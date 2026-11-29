@@ -245,13 +245,7 @@ table.dataTable.no-footer { border-bottom: none !important; }
 							</td>
 							<td>{{ workspace.name }}</td>
 							<td>{{ workspace.description }}</td>
-							{% if workspace.every %}
-								<td>{{ workspace.every }} {{ workspace.period }}</td>
-							{% elif workspace.day_of_week %}
-								<td>{{ workspace.day_of_week }} {{ workspace.hour }}:{{ workspace.minute }}</td>
-							{% else %}
-								<td></td>
-							{% endif %}
+							<td>{{ workspace.periodicity }}</td>
 							<td>{{ workspace.username }}</td>
 							<td></td>
 							<td></td>
@@ -314,13 +308,7 @@ table.dataTable.no-footer { border-bottom: none !important; }
 							</td>
 							<td>{{ workspace.name }}</td>
 							<td>{{ workspace.description }}</td>
-							{% if workspace.every %}
-								<td>{{ workspace.every }} {{ workspace.period }}</td>
-							{% elif workspace.day_of_week %}
-								<td>{{ workspace.day_of_week }} {{ workspace.hour }}:{{ workspace.minute }}</td>
-							{% else %}
-								<td></td>
-							{% endif %}
+							<td>{{ workspace.periodicity }}</td>
 							<td>{{ workspace.username }}</td>
 							<td>{{ workspace.workspace }}</td>
 							<td></td>
