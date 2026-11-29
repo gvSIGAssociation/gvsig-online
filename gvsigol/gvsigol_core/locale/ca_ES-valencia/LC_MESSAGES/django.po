@@ -1978,3 +1978,6 @@ msgstr "Tornar als meus projectes"
 #: templates/_gol_mobile_notice.html
 msgid "Open anyway"
 msgstr "Obrir igualment"
+
+msgid "Back to home"
+msgstr "Tornar a l'inici"

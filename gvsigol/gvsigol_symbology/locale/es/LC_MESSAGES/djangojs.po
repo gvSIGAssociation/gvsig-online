@@ -241,19 +241,19 @@ msgstr "Línea"
 #: static/js/lib/symbology/MarkSymbolizer.js:130
 #: static/js/lib/symbology/PolygonSymbolizer.js:96
 msgid "Stroke color"
-msgstr "Color del linea"
+msgstr "Color de línea"
 
 #: static/js/lib/symbology/LineSymbolizer.js:79
 #: static/js/lib/symbology/MarkSymbolizer.js:136
 #: static/js/lib/symbology/PolygonSymbolizer.js:102
 msgid "Stroke width"
-msgstr "Anchura de linea"
+msgstr "Anchura de línea"
 
 #: static/js/lib/symbology/LineSymbolizer.js:85
 #: static/js/lib/symbology/MarkSymbolizer.js:142
 #: static/js/lib/symbology/PolygonSymbolizer.js:108
 msgid "Stroke opacity"
-msgstr "Opacidad de linea"
+msgstr "Opacidad de línea"
 
 #: static/js/lib/symbology/LineSymbolizer.js:91
 #: static/js/lib/symbology/MarkSymbolizer.js:148

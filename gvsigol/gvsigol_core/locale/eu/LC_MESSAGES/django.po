@@ -1422,3 +1422,6 @@ msgstr "Itzuli nire proiektuetara"
 #: templates/_gol_mobile_notice.html
 msgid "Open anyway"
 msgstr "Ireki hala ere"
+
+msgid "Back to home"
+msgstr "Hasierara itzuli"

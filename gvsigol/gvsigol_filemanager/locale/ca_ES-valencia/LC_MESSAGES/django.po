@@ -840,3 +840,51 @@ msgstr "Obri o marca una carpeta"
 
 msgid "Mark a folder, or open it and press Select"
 msgstr "Marca una carpeta, o obri-la i prem Selecciona"
+
+msgid "GeoPackage layer"
+msgstr "Capa del GeoPackage"
+
+msgid "Each export loads one layer from the GeoPackage into PostGIS."
+msgstr "Cada exportació carrega una capa del GeoPackage en PostGIS."
+
+msgid "Before exporting the GeoPackage check the name of the columns. Column names can not contain spaces or special characters. Select the layer to export if the file contains more than one."
+msgstr "Abans d'exportar el GeoPackage, revisa el nom de les columnes: no poden contindre espais ni caràcters especials. Si el fitxer té més d'una capa, tria la que vols exportar."
+
+msgid "Could not read layers inside the GeoPackage."
+msgstr "No s'han pogut llegir les capes del GeoPackage."
+
+msgid "Could not read the file. Review the format and try again."
+msgstr "No s'ha pogut llegir el fitxer. Revisa el format i torna-ho a provar."
+
+msgid "Export task failed"
+msgstr "L'exportació ha fallat"
+
+msgid "The export task was lost or the worker did not respond"
+msgstr "L'exportació s'ha perdut o el procés en segon pla no ha respost"
+
+msgid "Finalizing..."
+msgstr "Acabant..."
+
+msgid "Running"
+msgstr "En execució"
+
+msgid "Connecting to geographic server"
+msgstr "Connectant amb el servidor geogràfic"
+
+msgid "Validating export parameters"
+msgstr "Comprovant els paràmetres de l'exportació"
+
+msgid "Exporting data to PostGIS"
+msgstr "Exportant les dades a PostGIS"
+
+msgid "Finalizing export"
+msgstr "Acabant l'exportació"
+
+msgid "Publishing layer"
+msgstr "Publicant la capa"
+
+msgid "Done"
+msgstr "Acabat"
+
+msgid "Done with warnings"
+msgstr "Acabat amb avisos"

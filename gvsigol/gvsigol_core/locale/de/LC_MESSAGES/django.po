@@ -1546,3 +1546,6 @@ msgstr "Zurück zu meinen Projekten"
 #: templates/_gol_mobile_notice.html
 msgid "Open anyway"
 msgstr "Trotzdem öffnen"
+
+msgid "Back to home"
+msgstr "Zurück zur Startseite"

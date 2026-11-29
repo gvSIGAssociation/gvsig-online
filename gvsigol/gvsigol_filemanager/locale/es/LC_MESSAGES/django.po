@@ -888,3 +888,51 @@ msgstr "Abre o marca una carpeta"
 
 msgid "Mark a folder, or open it and press Select"
 msgstr "Marca una carpeta, o ábrela y pulsa Seleccionar"
+
+msgid "GeoPackage layer"
+msgstr "Capa del GeoPackage"
+
+msgid "Each export loads one layer from the GeoPackage into PostGIS."
+msgstr "Cada exportación carga una capa del GeoPackage en PostGIS."
+
+msgid "Before exporting the GeoPackage check the name of the columns. Column names can not contain spaces or special characters. Select the layer to export if the file contains more than one."
+msgstr "Antes de exportar el GeoPackage, revisa el nombre de las columnas: no pueden contener espacios ni caracteres especiales. Si el fichero tiene más de una capa, elige la que quieres exportar."
+
+msgid "Could not read layers inside the GeoPackage."
+msgstr "No se han podido leer las capas del GeoPackage."
+
+msgid "Could not read the file. Review the format and try again."
+msgstr "No se ha podido leer el fichero. Revisa el formato e inténtalo de nuevo."
+
+msgid "Export task failed"
+msgstr "La exportación ha fallado"
+
+msgid "The export task was lost or the worker did not respond"
+msgstr "La exportación se ha perdido o el proceso en segundo plano no ha respondido"
+
+msgid "Finalizing..."
+msgstr "Terminando..."
+
+msgid "Running"
+msgstr "En ejecución"
+
+msgid "Connecting to geographic server"
+msgstr "Conectando con el servidor geográfico"
+
+msgid "Validating export parameters"
+msgstr "Comprobando los parámetros de la exportación"
+
+msgid "Exporting data to PostGIS"
+msgstr "Exportando los datos a PostGIS"
+
+msgid "Finalizing export"
+msgstr "Terminando la exportación"
+
+msgid "Publishing layer"
+msgstr "Publicando la capa"
+
+msgid "Done"
+msgstr "Terminado"
+
+msgid "Done with warnings"
+msgstr "Terminado con avisos"
