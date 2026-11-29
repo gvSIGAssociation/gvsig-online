@@ -465,10 +465,29 @@ def get_list(request, concat = False, datetime_string = False):
                 interval = IntervalSchedule.objects.get(id= interid)
                 workspace['every'] = interval.every
                 workspace['period'] = interval.period
+        workspace['periodicity'] = _periodicity_label(workspace)
 
         workspaces.append(workspace)
 
     return workspaces
+
+
+_DAY_LABELS = {'all': 'All days', 'monday': 'Monday', 'tuesday': 'Tuesday', 'wednesday': 'Wednesday',
+               'thursday': 'Thursday', 'friday': 'Friday', 'saturday': 'Saturday', 'sunday': 'Sunday'}
+_PERIOD_LABELS = {'minutes': 'minutes', 'hours': 'hours', 'days': 'days'}
+
+
+def _periodicity_label(workspace):
+    """Periodicidad legible y traducida para la lista: «Todos los días 03:00», «Cada 2 horas».
+    Los textos son los mismos del diálogo de programación (ya traducidos)."""
+    if workspace.get('every'):
+        period = workspace.get('period') or ''
+        return '%s %s %s' % (_('Every'), workspace['every'], _(_PERIOD_LABELS[period]) if period in _PERIOD_LABELS else period)
+    day = workspace.get('day_of_week')
+    if day:
+        label = _(_DAY_LABELS[day]) if day in _DAY_LABELS else day
+        return '%s %s:%s' % (label, str(workspace.get('hour', '00')).zfill(2), str(workspace.get('minute', '00')).zfill(2))
+    return ''
 
 
 @login_required()
