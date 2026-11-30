@@ -127,7 +127,7 @@ Rule.prototype.getTableUI = function(allowImport, type, editableRule) {
 			&& SymbolPresets.forType(this.utils.getFeatureType()).length) {
 		ui += 			'<a id="preset-symbol-button-' + this.id + '" href="javascript:void(0)" class="btn btn-sm btn-default btn-flat pull-right margin-r-5"><i class="fa fa-th-large margin-r-5"></i>' + symoptT('Presets') + '</a>';
 	}
-	if(type == 'clusteredpoints') {
+	if(type == 'clusteredpoints' || type == 'expressions') {
 		ui += 				'<a id="append-textsymbol-button-' + this.id + '" href="javascript:void(0)" class="btn btn-sm btn-default btn-flat pull-right margin-r-5"><i class="fa fa-font margin-r-5"></i>' + gettext('Append textsymbolizer') + '</a>';
 	}
 	if (allowImport){
@@ -307,12 +307,22 @@ Rule.prototype.registerEvents = function(type) {
 	});
 	
 	$("#append-textsymbol-button-" + this.id).on('click', function(e){
-		var textsymbolizer = self.addTextSymbolizer();
-		textsymbolizer.fill = "#ffffff";
-		textsymbolizer.label = "count";
-		textsymbolizer.is_actived = true;
-		textsymbolizer.AnchorPointX = 0.5;
-		textsymbolizer.AnchorPointY = 0.8;
+		e.preventDefault();
+		if (self.type == 'clusteredpoints') {
+			var textsymbolizer = self.addTextSymbolizer();
+			textsymbolizer.fill = "#ffffff";
+			textsymbolizer.label = "count";
+			textsymbolizer.is_actived = true;
+			textsymbolizer.AnchorPointX = 0.5;
+			textsymbolizer.AnchorPointY = 0.8;
+			return;
+		}
+		var textsymbolizer = self.addTextSymbolizer({is_actived: true});
+		self.placeSymbolizerFirst(textsymbolizer);
+		self.setSelected(textsymbolizer);
+		self.updateForm();
+		self.preview();
+		$('#modal-symbolizer').modal('show');
 	});
 	
 	$("#append-color-entry-button-" + this.id).on('click', function(e){
@@ -835,11 +845,10 @@ Rule.prototype.updateForm = function() {
 		this.selected.registerEvents();
 		
 	} else if (this.selected.type == 'TextSymbolizer') {
-		$('#tab-menu').append(this.selected.getTabMenu(this.type=="clusteredpoints"));
-		//$('#tab-content').append(this.selected.getGeneralTabUI(true));	
+		var embedded = this.type == "clusteredpoints" || this.type == "expressions";
+		$('#tab-menu').append(this.selected.getTabMenu(embedded));
 		$('#tab-content').append(this.selected.getFontTabUI(this.type=="clusteredpoints"));
-		$('#tab-content').append(this.selected.getHaloTabUI());	
-		//$('#tab-content').append(this.selected.getFilterTabUI());
+		$('#tab-content').append(this.selected.getHaloTabUI());
 		
 		$('.nav-tabs a[href="#label-font-tab"]').tab('show');
 		this.selected.registerEvents();
@@ -929,6 +938,21 @@ Rule.prototype.removeAllEntries = function(id) {
 
 Rule.prototype.removeLabel = function() {
 	this.label = null;
+};
+
+Rule.prototype.placeSymbolizerFirst = function(symbolizer) {
+	var tbody = $('#rule-' + this.id + '-symbolizers tbody');
+	var row = tbody.find('tr[data-rowid="' + symbolizer.id + '"]');
+	if (row.length) {
+		tbody.prepend(row);
+	}
+	var rows = tbody.children();
+	for (var i = 0; i < rows.length; i++) {
+		var symbol = this.getSymbolizerById(rows[i].dataset.rowid);
+		if (symbol) {
+			symbol.order = i;
+		}
+	}
 };
 
 Rule.prototype.getObject = function() {

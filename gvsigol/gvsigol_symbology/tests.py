@@ -969,6 +969,30 @@ class LabelSldCharacterizationTest(GoldenMixin, TestCase):
         _label(_rule(style, 'regla_etiqueta'), order=0)
         self.assertGolden('label_only_text_rule.sld', self.build(style, self.GEOMS['point']))
 
+    def test_expression_rules_keep_their_own_label(self):
+        style = _style('ex_per_rule', 'EX')
+        nucleos = _rule(style, 'rule_0', [{'type': 'expression', 'field': 'tipo', 'operation': 'is_equal_to', 'value': 'nucleo'}],
+                        order=0, title='Nucleos')
+        _poly(nucleos, order=1)
+        _label(nucleos, label='nombre', order=0)
+        caminos = _rule(style, 'rule_1', [{'type': 'expression', 'field': 'tipo', 'operation': 'is_equal_to', 'value': 'camino'}],
+                        order=1, title='Caminos')
+        _poly(caminos, order=1, fill='#00ff00')
+        _label(caminos, label='codigo', order=0)
+        sld = self.build(style, self.GEOMS['polygon']).decode('utf-8')
+        rules = sld.split('<sld:Rule>')
+        self.assertEqual(len(rules), 3)
+        self.assertIn('>nucleo<', rules[1])
+        self.assertIn('>nombre<', rules[1])
+        self.assertNotIn('>codigo<', rules[1])
+        self.assertIn('>camino<', rules[2])
+        self.assertIn('>codigo<', rules[2])
+        self.assertNotIn('>nombre<', rules[2])
+        self.assertNotIn('mapOnly', sld)
+        # Orden 0 se emite el último: la etiqueta queda encima del relleno.
+        self.assertLess(rules[1].find('PolygonSymbolizer'), rules[1].find('TextSymbolizer'))
+        self.assertLess(rules[2].find('PolygonSymbolizer'), rules[2].find('TextSymbolizer'))
+
     def test_label_without_postgis_geometry_fails_today(self):
         # Comportamiento ACTUAL (bug existente): si la capa no es v_PostGIS, get_geometry_field
         # devuelve '' y el bloque de etiquetas falla. Se documenta para no cambiarlo sin querer.

@@ -687,6 +687,7 @@ Expressions.prototype.loadRules = function(rules) {
 
 			} else {
 				if (symbolizer[0].model == 'gvsigol_symbology.textsymbolizer') {
+					options['is_actived'] = true;
 					rule.addTextSymbolizer(options);
 
 				}else{
