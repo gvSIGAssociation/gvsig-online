@@ -84,6 +84,7 @@ SymbologyUtils.prototype.external_graphic_formats = [
 SymbologyUtils.prototype.filter_operations = [
  	{value: 'is_equal_to', title: gettext('Is equal to') + ' ...'},
  	{value: 'is_null', title: gettext('Is null') + ' ...'},
+ 	{value: 'is_not_null', title: gettext('Is not null') + ' ...'},
  	{value: 'is_like', title: gettext('Contains') + ' ...'},
  	{value: 'is_not_equal', title: gettext('Is not equal') + ' ...'},
  	{value: 'is_greater_than', title: gettext('Is greater than') + ' ...'},
@@ -294,6 +295,9 @@ SymbologyUtils.prototype.setType = function(type) {
 }
 	
 SymbologyUtils.prototype.getFilter = function(json_filter) {
+	if ($.isArray(json_filter)) {
+		return this.getExpressionFilter(json_filter);
+	}
 	
 	var filter = '';
 	
@@ -303,7 +307,7 @@ SymbologyUtils.prototype.getFilter = function(json_filter) {
 		if (json_filter.type == 'is_equal_to') {
 			operator = 'PropertyIsEqualTo';
 			
-		} else if (json_filter.type == 'is_null') {
+		} else if (json_filter.type == 'is_null' || json_filter.type == 'is_not_null') {
 			operator = 'PropertyIsNull';
 			
 		} else if (json_filter.type == 'is_like') {
@@ -326,12 +330,16 @@ SymbologyUtils.prototype.getFilter = function(json_filter) {
 			
 		}
 		
-		filter += 	'<ogc:' + operator + '>';
-		filter += 		'<ogc:PropertyName>' + json_filter.property_name + '</ogc:PropertyName>';
-		if (json_filter.type != 'is_null') {
-			filter += 		'<ogc:Literal>' + json_filter.value + '</ogc:Literal>';
+		var clause = '<ogc:' + operator + '>';
+		clause += 		'<ogc:PropertyName>' + json_filter.property_name + '</ogc:PropertyName>';
+		if (json_filter.type != 'is_null' && json_filter.type != 'is_not_null') {
+			clause += 		'<ogc:Literal>' + json_filter.value + '</ogc:Literal>';
 		}
-		filter += 	'</ogc:' + operator + '>';
+		clause += 	'</ogc:' + operator + '>';
+		if (json_filter.type == 'is_not_null') {
+			clause = '<ogc:Not>' + clause + '</ogc:Not>';
+		}
+		filter += clause;
 		
 	} else {
 		filter += 	'<ogc:PropertyIsBetween>';
@@ -348,6 +356,60 @@ SymbologyUtils.prototype.getFilter = function(json_filter) {
 	filter += '</ogc:Filter>';
 	
 	return filter;
+};
+
+var _EXPRESSION_OPERATORS = {
+	is_equal_to: 'PropertyIsEqualTo',
+	is_like: 'PropertyIsLike',
+	is_not_equal: 'PropertyIsNotEqualTo',
+	is_greater_than: 'PropertyIsGreaterThan',
+	is_greater_than_or_equal_to: 'PropertyIsGreaterThanOrEqualTo',
+	is_less_than: 'PropertyIsLessThan',
+	is_less_than_or_equal_to: 'PropertyIsLessThanOrEqualTo'
+};
+
+SymbologyUtils.prototype.getExpressionFilter = function(items) {
+	var parts = [];
+	var logical = null;
+	for (var i = 0; i < items.length; i++) {
+		var item = items[i];
+		if (item.type == 'and' || item.type == 'or') {
+			logical = item.type;
+			continue;
+		}
+		if (item.type != 'expression') {
+			continue;
+		}
+		var clause = this._expressionClause(item);
+		if (!clause) {
+			continue;
+		}
+		if (parts.length === 0) {
+			parts.push(clause);
+		} else if (logical == 'or') {
+			parts = ['<ogc:Or>' + parts[0] + clause + '</ogc:Or>'];
+		} else {
+			parts = ['<ogc:And>' + parts[0] + clause + '</ogc:And>'];
+		}
+		logical = null;
+	}
+	return '<ogc:Filter>' + (parts[0] || '') + '</ogc:Filter>';
+};
+
+SymbologyUtils.prototype._expressionClause = function(item) {
+	var field = symbologyEscapeHtml(item.field);
+	if (item.operation == 'is_null') {
+		return '<ogc:PropertyIsNull><ogc:PropertyName>' + field + '</ogc:PropertyName></ogc:PropertyIsNull>';
+	}
+	if (item.operation == 'is_not_null') {
+		return '<ogc:Not><ogc:PropertyIsNull><ogc:PropertyName>' + field + '</ogc:PropertyName></ogc:PropertyIsNull></ogc:Not>';
+	}
+	var operator = _EXPRESSION_OPERATORS[item.operation];
+	if (!operator) {
+		return '';
+	}
+	var like = item.operation == 'is_like' ? ' wildCard="%" singleChar="." escapeChar="!"' : '';
+	return '<ogc:' + operator + like + '><ogc:PropertyName>' + field + '</ogc:PropertyName><ogc:Literal>' + symbologyEscapeHtml(item.value) + '</ogc:Literal></ogc:' + operator + '>';
 };
 
 SymbologyUtils.prototype.getColorMap = function(entries) {

@@ -421,6 +421,9 @@ msgstr "És igual a"
 msgid "Is null"
 msgstr "És nul"
 
+msgid "Is not null"
+msgstr "No és nul"
+
 #: gvsigol_symbology/static/js/lib/symbology/SymbologyUtils.js:73
 msgid "Contains"
 msgstr "Conté"

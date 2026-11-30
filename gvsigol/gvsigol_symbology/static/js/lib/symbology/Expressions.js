@@ -20,6 +20,9 @@
  * @author: Javier Rodrigo <jrodrigo@scolab.es>
  */
 
+function expressionOmitsValue(operation) {
+	return operation == 'is_null' || operation == 'is_not_null';
+}
 
 var Expressions = function(featureType, layerName, utils, previewUrl) {
 	this.selected = null;
@@ -163,7 +166,7 @@ Expressions.prototype.getFilterFormUI = function(ruleid) {
 				inputs += '</div>';
 				
 				$('#expression-value'+expression.id).empty();
-				if(expression.operation != 'is_null'){
+				if(!expressionOmitsValue(expression.operation)){
 					$('#expression-value'+expression.id).append(inputs);
 				}
 				self.loadUniqueValues(expression.field, expression.id);
@@ -222,7 +225,7 @@ Expressions.prototype.getFilterFormUI = function(ruleid) {
 				(self.expressions.length >0 && self.expressions[0].field != "" && self.expressions[0].operation != "" )){
 			for(var i=0; i<self.expressions.length; i++){
 				var expr = self.expressions[i];
-				if(expr.operation == "is_null"){
+				if(expressionOmitsValue(expr.operation)){
 					delete expr["value"];
 				}
 			}
@@ -342,7 +345,7 @@ Expressions.prototype.updateExpression = function(id, field, operation, value) {
 		if (this.expressions[i].id == id) {
 			this.expressions[i].field = field;
 			this.expressions[i].operation = operation;
-			if(operation == 'is_null'){
+			if(expressionOmitsValue(operation)){
 				delete this.expressions[i].value;
 			}else{
 				this.expressions[i].value = value;
@@ -506,6 +509,12 @@ Expressions.prototype.registerFilterEvents = function(expressionId) {
 	var self = this;
 
 	$('#expression-field'+expressionId).on('change', function(e) {
+		var operation = $('#expression-operation'+expressionId).val();
+		if (expressionOmitsValue(operation)) {
+			$('#expression-value'+expressionId).empty();
+			self.updateExpression(expressionId, $('#expression-field'+expressionId).val(), operation, "");
+			return;
+		}
 		var inputs = '';
 		inputs += '<div class="col-md-12 form-group">';
 		inputs += 	'<label>' + gettext('Value') + '</label>';
@@ -529,7 +538,7 @@ Expressions.prototype.registerFilterEvents = function(expressionId) {
 	$('#expression-operation'+expressionId).on('change', function(e) {
 		var id = $(this).attr("id");
 		var value_selected = $("#"+id+" option:selected").val();
-		if(value_selected != "is_null"){
+		if(!expressionOmitsValue(value_selected)){
 			var inputs = '';
 			inputs += '<div class="col-md-12 form-group">';
 			inputs += 	'<label>' + gettext('Value') + '</label>';

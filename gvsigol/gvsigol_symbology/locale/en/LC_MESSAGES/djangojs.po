@@ -412,6 +412,9 @@ msgstr ""
 msgid "Is null"
 msgstr ""
 
+msgid "Is not null"
+msgstr ""
+
 #: gvsigol_symbology/static/js/lib/symbology/SymbologyUtils.js:73
 msgid "Contains"
 msgstr ""

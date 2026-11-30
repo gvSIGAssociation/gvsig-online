@@ -173,6 +173,54 @@ class BuildSldCharacterizationTest(GoldenMixin, TestCase):
         _poly(_rule(style, 'ex_or', f_or, order=1))
         self.assertGolden('ex_complex.sld', self.build(style))
 
+    def test_expressions_is_not_null(self):
+        from lxml import etree
+        style = _style('ex_nn', 'EX')
+        _poly(_rule(style, 'solo', [{'type': 'expression', 'field': 'campo',
+                                     'operation': 'is_not_null'}], order=0, title='solo'))
+        _poly(_rule(style, 'con_valor', [
+            {'type': 'expression', 'field': 'campo', 'operation': 'is_not_null'},
+            {'type': 'and'},
+            {'type': 'expression', 'field': 'otro', 'operation': 'is_equal_to', 'value': 'a'},
+        ], order=1, title='con_valor'))
+        _poly(_rule(style, 'nulo', {'operation': 'is_null', 'field': 'campo'}, order=2, title='nulo'))
+        root = etree.fromstring(self.build(style))
+        ns = {'ogc': 'http://www.opengis.net/ogc', 'sld': 'http://www.opengis.net/sld'}
+
+        def rule(title):
+            found = root.xpath('//sld:Rule[sld:Title="%s"]' % title, namespaces=ns)
+            self.assertEqual(len(found), 1)
+            return found[0]
+
+        solo = rule('solo')
+        names = solo.xpath('./ogc:Filter/ogc:Not/ogc:PropertyIsNull/ogc:PropertyName', namespaces=ns)
+        self.assertEqual([n.text for n in names], ['campo'])
+        self.assertEqual(solo.xpath('.//ogc:Literal', namespaces=ns), [])
+
+        combinado = rule('con_valor')
+        self.assertEqual(
+            [n.text for n in combinado.xpath(
+                './ogc:Filter/ogc:And/ogc:Not/ogc:PropertyIsNull/ogc:PropertyName', namespaces=ns)],
+            ['campo'])
+        self.assertEqual(
+            [n.text for n in combinado.xpath(
+                './ogc:Filter/ogc:And/ogc:PropertyIsEqualTo/ogc:Literal', namespaces=ns)],
+            ['a'])
+
+        nulo = rule('nulo')
+        self.assertEqual(nulo.xpath('./ogc:Filter/ogc:Not', namespaces=ns), [])
+        self.assertEqual(
+            [n.text for n in nulo.xpath('./ogc:Filter/ogc:PropertyIsNull/ogc:PropertyName', namespaces=ns)],
+            ['campo'])
+
+        class _FilterWrap(object):
+            def __init__(self, node):
+                self._node = node
+        solo_filter = solo.xpath('./ogc:Filter', namespaces=ns)[0]
+        self.assertEqual(
+            utils.sld_filter_to_json(_FilterWrap(solo_filter)),
+            {'operation': 'is_not_null', 'field': 'campo'})
+
     def test_clustered_points(self):
         style = _style('cp', 'CP')
         _mark(_rule(style, 'cp_single', [{'type': 'expression', 'field': 'count',

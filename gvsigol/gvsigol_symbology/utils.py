@@ -783,6 +783,20 @@ def sld_filter_to_json(flt):
 
     tag = etree.QName(child).localname
 
+    if tag == 'Not':
+        inner = None
+        for c in child:
+            if isinstance(c.tag, str) and etree.QName(c).namespace == OGC:
+                inner = c
+                break
+        if inner is not None and etree.QName(inner).localname == 'PropertyIsNull':
+            hit = inner.xpath('ogc:PropertyName', namespaces=ns)
+            field = None
+            if hit and hit[0].text:
+                field = hit[0].text.strip()
+            return {'operation': 'is_not_null', 'field': field}
+        return None
+
     def _text(xpath):
         hit = child.xpath(xpath, namespaces=ns)
         if not hit:
