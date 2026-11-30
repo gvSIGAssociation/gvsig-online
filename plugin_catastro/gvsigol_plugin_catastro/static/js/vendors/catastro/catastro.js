@@ -171,6 +171,43 @@ var	ui = '<ul class="nav nav-tabs">';
 
 
 
+		showCatastroFormError('');
+
+		// No se lanza la llamada si faltan campos obligatorios
+		var missing = [];
+		if(tab == "tab-cadastral-reference"){
+			if(!params.rc || !params.rc.trim()){
+				missing.push(gettext('Referencia catastral'));
+			}
+		}
+		if(tab == "tab-location"){
+			if(isCatastroPlaceholder(params.provincia)){
+				missing.push(gettext('Provincia'));
+			}
+			if(isCatastroPlaceholder(params.municipio)){
+				missing.push(gettext('Municipio'));
+			}
+			if(params.urban_radio === true){
+				if(isCatastroPlaceholder($("#road-name-input").val())){
+					missing.push(gettext('Nombre vía'));
+				}
+				if(!params.numerovia || !params.numerovia.trim()){
+					missing.push(gettext('Número'));
+				}
+			}else if(params.urban_radio === false){
+				if(!params.poligonovia || !params.poligonovia.trim()){
+					missing.push(gettext('Polígono'));
+				}
+				if(!params.parcelavia || !params.parcelavia.trim()){
+					missing.push(gettext('Parcela'));
+				}
+			}
+		}
+		if(missing.length > 0){
+			showCatastroFormError(gettext('Campos obligatorios sin rellenar') + ': ' + missing.join(', '));
+			return;
+		}
+
 		var final_url = '/gvsigonline/catastro/get_referencia_catastral/'
 		if (show) {
 			$.ajax({
@@ -198,9 +235,15 @@ var	ui = '<ul class="nav nav-tabs">';
 						self.getRefCatastralInfo(parseFloat(data['xcen']), parseFloat(data['ycen']), data['srs'])
 					})
 				},
-				error: function(){
+				error: function(xhr){
 					console.log("Can't get RC");
-					$("#float-modal").modal('hide');
+					var message = gettext('No se pudo consultar Catastro. Inténtelo de nuevo.');
+					if(xhr.status == 404){
+						message = gettext('No se encontró ninguna referencia catastral con los datos indicados.');
+					}else if(xhr.status == 400){
+						message = gettext('Datos de búsqueda incompletos o no válidos.');
+					}
+					showCatastroFormError(message);
 				}
 			});
 		}
@@ -268,7 +311,7 @@ var	ui = '<ul class="nav nav-tabs">';
 		dataType: "xml",
 	  	url: provincias_url,
 		success: function(data){
-	  		var options = "<option value=\"---\">---</option>";
+	  		var options = CATASTRO_PLACEHOLDER_OPTION;
 	  		$(data).find('prov').each(function() {
                 var key = $(this).find("cpine").text();
                 var value = $(this).find("np").text();
@@ -473,6 +516,24 @@ CatastroForm.prototype.getRefCatastralPolygon = function(ref_catastral, showPopu
 }
 
 
+// Opción "sin selección" de los desplegables. Va deshabilitada para que el
+// usuario no la pueda elegir, y el JS no llama al backend con ese valor.
+var CATASTRO_PLACEHOLDER_OPTION = '<option value="" disabled selected>---</option>';
+
+function isCatastroPlaceholder(value) {
+	return !value || value === '---';
+}
+
+// Muestra (o limpia, si message está vacío) un aviso dentro del formulario de búsqueda
+function showCatastroFormError(message) {
+	var box = $('#catastro-form-error');
+	if (box.length === 0) {
+		box = $('<p id="catastro-form-error" class="text-danger" style="margin-top: 10px;"></p>');
+		$('#float-modal .modal-body').append(box);
+	}
+	box.text(message || '');
+}
+
 CatastroForm.prototype.onAddressKeyPress = function(){
 	var self = this;
 	var component = $("#provincia-input").select2('data');
@@ -490,6 +551,12 @@ CatastroForm.prototype.onAddressKeyPress = function(){
 		municipio = component2.text;
 	}
 
+	if (isCatastroPlaceholder(province) || isCatastroPlaceholder(municipio)) {
+		$("#road-name-input").empty().html(CATASTRO_PLACEHOLDER_OPTION);
+		$("#road-type-input").val('');
+		return;
+	}
+
 	var address_url = '/gvsigonline/catastro/get_vias/';
 
 	$.ajax({
@@ -501,7 +568,7 @@ CatastroForm.prototype.onAddressKeyPress = function(){
 	  		'municipio': municipio
 		},
 		success: function(data){
-	  		var options = "<option value=\"---\">---</option>";;
+	  		var options = CATASTRO_PLACEHOLDER_OPTION;
 
 	  		$(data).find('dir').each(function() {
                 var key = $(this).find("cv").text();
@@ -538,6 +605,12 @@ CatastroForm.prototype.onMunicipallyKeyPress = function(id){
 	}
     var suffix = id.substring("provincia-".length);
 
+	if (isCatastroPlaceholder(province)) {
+		$("#municipio-" + suffix).empty().html(CATASTRO_PLACEHOLDER_OPTION);
+		$("#road-name-input").empty().html(CATASTRO_PLACEHOLDER_OPTION);
+		return;
+	}
+
 	var municipio_url = '/gvsigonline/catastro/get_municipios/';
 
 	$.ajax({
@@ -548,7 +621,7 @@ CatastroForm.prototype.onMunicipallyKeyPress = function(id){
 	  		'provincia': province
 		},
 	  	success	:function(data){
-	  		var options = "<option value=\"---\">---</option>";
+	  		var options = CATASTRO_PLACEHOLDER_OPTION;
 
 	  		$(data).find('muni').each(function() {
                 var value = $(this).find("nm").text();
