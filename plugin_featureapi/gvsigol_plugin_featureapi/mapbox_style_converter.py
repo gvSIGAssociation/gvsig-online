@@ -525,6 +525,42 @@ def convert_filter_to_mapbox(filter_json_str):
         return None
 
 
+def is_else_filter(filter_json_str):
+    """True si la regla es la clase «resto de valores»."""
+    if not filter_json_str or not str(filter_json_str).strip():
+        return False
+    try:
+        data = json.loads(filter_json_str) if isinstance(filter_json_str, str) else filter_json_str
+    except (TypeError, ValueError):
+        return False
+    if isinstance(data, list):
+        return len(data) == 1 and is_else_filter(data[0])
+    if isinstance(data, dict):
+        return data.get('operation') == 'else' or data.get('type') == 'else'
+    return False
+
+
+def mapbox_else_filter(rules):
+    """
+    Filtro Mapbox de la clase resto: lo que no cumple ninguna otra regla de simbología.
+    Las reglas de etiqueta (_text) no cuentan: no deciden el símbolo.
+    """
+    parts = []
+    for rule in rules:
+        if (rule.name or '').endswith('_text') or is_else_filter(rule.filter):
+            continue
+        if not (rule.filter or '').strip():
+            return ["==", ["literal", 1], 0]
+        converted = convert_filter_to_mapbox(rule.filter)
+        if converted:
+            parts.append(converted)
+    if not parts:
+        return None
+    if len(parts) == 1:
+        return ["!", parts[0]]
+    return ["!", ["any"] + parts]
+
+
 # ---------------------------------------------------------------------------
 # Marcas que no son círculo (cuadrado, triángulo, estrella, cruz)
 # ---------------------------------------------------------------------------
@@ -2229,12 +2265,16 @@ def convert_style_to_mapbox(layer_id, style_id=None, tms_base_url=None, style_ob
         return mapbox_style
     
     geom_kind_cache = {}
+    else_filter = mapbox_else_filter(rules) if any(is_else_filter(r.filter) for r in rules) else None
     for rule in rules:
         rule_name = rule.name.replace(' ', '_').replace(':', '_')
         
         # Obtener filtro
         logger.debug(f"Rule '{rule.name}' filter value: '{rule.filter}'")
-        mapbox_filter = convert_filter_to_mapbox(rule.filter)
+        if is_else_filter(rule.filter):
+            mapbox_filter = else_filter
+        else:
+            mapbox_filter = convert_filter_to_mapbox(rule.filter)
         logger.debug(f"Rule '{rule.name}' mapbox_filter: {mapbox_filter}")
         
         # Obtener symbolizers
