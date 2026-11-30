@@ -1223,9 +1223,6 @@ def _layergroup_is_base(layer_group_id, selected_base_group):
         return False
 
 
-@login_required()
-@staff_required
-
 def _notify_project_form_saved(request, project, created):
     """Avisa a los plugins (gvsigol_core.signals.project_form_saved). Un fallo en un plugin no
     impide guardar el proyecto: se registra y se informa al usuario."""
@@ -1236,6 +1233,24 @@ def _notify_project_form_saved(request, project, created):
             logger.error('project_form_saved: %s', receiver, exc_info=(type(result), result, result.__traceback__))
             messages.warning(request, _('Some plugin settings of the project could not be saved'))
 
+def _overview_options_from_post(request):
+    """
+    Opciones del mapa guía enviadas por el formulario del proyecto, como JSON
+    normalizado. Devuelve None si el formulario no trae el bloque «Mapa guía»
+    (p. ej. una página antigua en caché), para no desactivarlo por error.
+    """
+    if request.POST.get('overview_options_form') != '1':
+        return None
+    options = Project.normalize_overview_options({
+        'enabled': 'overview_enabled' in request.POST,
+        'initial': request.POST.get('overview_initial'),
+        'source': request.POST.get('overview_source'),
+        'size': request.POST.get('overview_size'),
+    })
+    return json.dumps(options)
+
+@login_required()
+@staff_required
 def project_add(request):
 
     has_geocoding_plugin = False
@@ -1271,6 +1286,7 @@ def project_add(request):
         layer_overview = request.POST.get('selected_overview_layer')
         viewer_default_crs = request.POST.get('srs')
         viewer_preferred_ui = request.POST.get('viewer_preferred_ui', settings.DEFAULT_VIEWER_UI)
+        overview_options = _overview_options_from_post(request)
 
 
         is_public = False
@@ -1397,7 +1413,8 @@ def project_add(request):
             custom_overview = custom_overview,
             layer_overview = layer_overview,
             viewer_default_crs = viewer_default_crs,
-            viewer_preferred_ui = viewer_preferred_ui
+            viewer_preferred_ui = viewer_preferred_ui,
+            overview_options = overview_options
         )
         if expiration_date_utc is not None and expiration_date_utc != '':
             try:
@@ -1529,6 +1546,7 @@ def project_update(request, pid):
         layer_overview = request.POST.get('selected_overview_layer')
         viewer_default_crs = request.POST.get('srs')
         viewer_preferred_ui = request.POST.get('viewer_preferred_ui', settings.FALLBACK_VIEWER_UI)
+        overview_options = _overview_options_from_post(request)
 
         is_public = False
         if 'is_public' in request.POST:
@@ -1623,6 +1641,8 @@ def project_update(request, pid):
         project.layer_overview = layer_overview
         project.viewer_default_crs = viewer_default_crs
         project.viewer_preferred_ui = viewer_preferred_ui
+        if overview_options is not None:
+            project.overview_options = overview_options
 
         if expiration_date_utc is not None and expiration_date_utc != '':
             try:
@@ -2428,6 +2448,7 @@ def project_get_conf(request):
         'SHP_DOWNLOAD_DEFAULT_ENCODING': getattr(settings, 'SHP_DOWNLOAD_DEFAULT_ENCODING', 'UTF-8'),
         'custom_overview': project.custom_overview,
         'layer_overview': project.layer_overview,
+        'overview_options': project.get_overview_options(),
         'viewer_default_crs': project.viewer_default_crs      
         
     }

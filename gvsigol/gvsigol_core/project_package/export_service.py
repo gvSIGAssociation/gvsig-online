@@ -373,6 +373,7 @@ def _project_scalar(project: Project, include_tools=True):
         'expiration_date': project.expiration_date.isoformat() if project.expiration_date else None,
         'custom_overview': project.custom_overview,
         'layer_overview': project.layer_overview,
+        'overview_options': project.overview_options,
         'viewer_default_crs': project.viewer_default_crs,
         'viewer_preferred_ui': project.viewer_preferred_ui,
     })

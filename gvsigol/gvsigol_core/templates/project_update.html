@@ -253,6 +253,7 @@
 								</div>
 									</div>
 								</details>
+								{% include "project_overview_options.html" with ov=project.get_overview_options %}
 								<details class="gol-pg-section" data-gol-section="tags" data-gol-section-persist data-gol-meta-count="input[name^='label_']:checked" data-gol-meta-count-label="{% trans "{n} selected" context "core" %}">
 									<summary><span class="gol-pg-section__title"><i class="fa fa-tags" aria-hidden="true"></i> {% trans "Project tags" %}</span><span class="gol-pg-section__meta" aria-hidden="true"></span></summary>
 									<div class="gol-pg-section__body">

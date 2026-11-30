@@ -2231,3 +2231,68 @@ msgstr "Abrir mesmo assim"
 
 msgid "Back to home"
 msgstr "Voltar ao início"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Overview map"
+msgstr "Localizador"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Show the overview map in the viewer"
+msgstr "Mostrar o localizador no visualizador"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Map shown"
+msgstr "Mapa mostrado"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Base layer marked as Overview"
+msgstr "Camada base marcada como «Localizador»"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Follow the active base layer"
+msgstr "Seguir a camada base ativa"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "When the viewer opens"
+msgstr "Ao abrir o visualizador"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Expanded"
+msgstr "Expandido"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Collapsed"
+msgstr "Recolhido"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Initial size"
+msgstr "Tamanho inicial"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Small"
+msgstr "Pequeno"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Medium"
+msgstr "Médio"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Large"
+msgstr "Grande"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "If no base layer is marked as Overview, OpenStreetMap is shown. Each user can then expand, collapse or resize the overview map, and the viewer remembers it in their browser."
+msgstr "Se nenhuma camada base estiver marcada como «Localizador», é mostrado o OpenStreetMap. Depois, cada utilizador pode expandir, recolher ou redimensionar o localizador, e o visualizador recorda-o no seu navegador."

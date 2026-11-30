@@ -3092,3 +3092,68 @@ msgstr "Obrir igualment"
 
 msgid "Back to home"
 msgstr "Tornar a l'inici"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Overview map"
+msgstr "Localitzador"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Show the overview map in the viewer"
+msgstr "Mostrar el localitzador al visor"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Map shown"
+msgstr "Mapa que mostra"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Base layer marked as Overview"
+msgstr "Capa base marcada com a «Localitzador»"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Follow the active base layer"
+msgstr "Seguir la capa base activa"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "When the viewer opens"
+msgstr "En obrir el visor"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Expanded"
+msgstr "Desplegat"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Collapsed"
+msgstr "Plegat"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Initial size"
+msgstr "Mida inicial"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Small"
+msgstr "Petit"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Medium"
+msgstr "Mitjà"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Large"
+msgstr "Gran"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "If no base layer is marked as Overview, OpenStreetMap is shown. Each user can then expand, collapse or resize the overview map, and the viewer remembers it in their browser."
+msgstr "Si cap capa base no està marcada com a «Localitzador», es mostra OpenStreetMap. Després, cada usuari pot desplegar, plegar o canviar la mida del localitzador, i el visor ho recorda al seu navegador."

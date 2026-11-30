@@ -101,7 +101,50 @@ class Project(models.Model):
     layer_overview = models.CharField(max_length=250, null=True, blank=True, default=None)
     viewer_default_crs = models.CharField(max_length=250, null=True, blank=True, default='EPSG:3857')
     viewer_preferred_ui = models.TextField(choices=VIEWER_UI_CHOICES, blank=True, default="")
-    
+    # Opciones del mapa guía del visor (JSON). Vacío = comportamiento por defecto.
+    # TextField y no JSONField para mantener la compatibilidad con Django 2.2.
+    overview_options = models.TextField(null=True, blank=True, default=None)
+
+    OVERVIEW_SOURCE_LAYER = 'layer'          # capa base marcada como «Overview» (o OSM si no hay)
+    OVERVIEW_SOURCE_ACTIVE_BASE = 'active_base'  # sigue a la capa base activa del visor
+    OVERVIEW_SOURCE_OSM = 'osm'
+    OVERVIEW_SOURCES = (OVERVIEW_SOURCE_LAYER, OVERVIEW_SOURCE_ACTIVE_BASE, OVERVIEW_SOURCE_OSM)
+    OVERVIEW_INITIAL_STATES = ('open', 'closed')
+    OVERVIEW_SIZES = ('s', 'm', 'l')
+    OVERVIEW_DEFAULTS = {
+        'enabled': True,
+        'initial': 'open',
+        'source': OVERVIEW_SOURCE_LAYER,
+        'size': 'm',
+    }
+
+    @classmethod
+    def normalize_overview_options(cls, raw):
+        """
+        Devuelve las opciones del mapa guía completas y validadas a partir de un
+        dict o de su JSON. Los valores desconocidos o ausentes toman el valor por defecto.
+        """
+        if isinstance(raw, str):
+            try:
+                raw = json.loads(raw) if raw.strip() else {}
+            except ValueError:
+                raw = {}
+        if not isinstance(raw, dict):
+            raw = {}
+        options = dict(cls.OVERVIEW_DEFAULTS)
+        if isinstance(raw.get('enabled'), bool):
+            options['enabled'] = raw['enabled']
+        if raw.get('initial') in cls.OVERVIEW_INITIAL_STATES:
+            options['initial'] = raw['initial']
+        if raw.get('source') in cls.OVERVIEW_SOURCES:
+            options['source'] = raw['source']
+        if raw.get('size') in cls.OVERVIEW_SIZES:
+            options['size'] = raw['size']
+        return options
+
+    def get_overview_options(self):
+        return Project.normalize_overview_options(self.overview_options)
+
     def __str__(self):
         return self.name + ' - ' + self.description
     

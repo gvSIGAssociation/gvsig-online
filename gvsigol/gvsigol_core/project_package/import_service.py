@@ -3558,6 +3558,11 @@ def commit_job(job: ProjectPackageImportJob, username, progress_cb=None):
             expiration_date=exp_dt,
             custom_overview=False,
             layer_overview=None,
+            # Sin referencias a capas: se copia tal cual (normalizado); paquetes antiguos = None
+            overview_options=(
+                json.dumps(Project.normalize_overview_options(pdata.get('overview_options')))
+                if pdata.get('overview_options') else None
+            ),
             viewer_default_crs=pdata.get('viewer_default_crs') or 'EPSG:3857',
             viewer_preferred_ui=pdata.get('viewer_preferred_ui') or '',
         )

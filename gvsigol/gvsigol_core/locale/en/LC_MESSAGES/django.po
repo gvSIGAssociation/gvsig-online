@@ -1659,3 +1659,68 @@ msgstr "Open anyway"
 
 msgid "Back to home"
 msgstr "Back to home"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Overview map"
+msgstr "Overview map"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Show the overview map in the viewer"
+msgstr "Show the overview map in the viewer"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Map shown"
+msgstr "Map shown"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Base layer marked as Overview"
+msgstr "Base layer marked as Overview"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Follow the active base layer"
+msgstr "Follow the active base layer"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "When the viewer opens"
+msgstr "When the viewer opens"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Expanded"
+msgstr "Expanded"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Collapsed"
+msgstr "Collapsed"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Initial size"
+msgstr "Initial size"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Small"
+msgstr "Small"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Medium"
+msgstr "Medium"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Large"
+msgstr "Large"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "If no base layer is marked as Overview, OpenStreetMap is shown. Each user can then expand, collapse or resize the overview map, and the viewer remembers it in their browser."
+msgstr "If no base layer is marked as Overview, OpenStreetMap is shown. Each user can then expand, collapse or resize the overview map, and the viewer remembers it in their browser."
