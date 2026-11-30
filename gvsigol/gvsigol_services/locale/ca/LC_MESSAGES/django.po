@@ -5703,7 +5703,6 @@ msgstr "Els permisos indiquen quins rols poden utilitzar el magatzem o administr
 msgid "The schema \"%(schema)s\" is also used by other datastores (%(datastores)s) and cannot be deleted. Uncheck the schema deletion option to remove only this datastore."
 msgstr "L'esquema «%(schema)s» també l'usen altres magatzems de dades (%(datastores)s) i no es pot eliminar. Desmarqueu l'opció d'eliminar l'esquema per a esborrar només aquest magatzem."
 
-
 #: gvsigol_services/templates/server_update.html
 msgid "Leave blank to keep the current password"
 msgstr "Deixeu-la en blanc per a conservar la contrasenya actual"
@@ -5759,3 +5758,78 @@ msgstr "L'assistent d'IA no ha respost. Torna-ho a provar més tard."
 #: gvsigol_services/templates/layer_config.html
 msgid "Your session has expired or you do not have permission. Reload the page and try again."
 msgstr "La teua sessió ha caducat o no tens permís. Recarrega la pàgina i torna-ho a provar."
+
+#: gvsigol_services/download_clip_layers
+msgid "If empty, the layer title will be used."
+msgstr "Si està buit, s'usarà el títol de la capa."
+
+#: gvsigol_services/download_clip_layers
+msgid ""
+"Only polygonal layers (Polygon / MultiPolygon) can be used for clipping."
+msgstr ""
+"Només es poden fer servir capes poligonals (Polygon / MultiPolygon) per al "
+"retall."
+
+msgctxt "download"
+msgid "Clip"
+msgstr "Retall"
+
+msgid ""
+"Offer this layer in the Download application as a clip layer, so users can "
+"cut their downloads by one of its areas (state, municipality, basin...) with "
+"quick filters."
+msgstr ""
+"Ofereix aquesta capa a l'aplicació de Descàrregues com a capa de retall, "
+"perquè els usuaris puguin retallar les seves descàrregues per una de les "
+"seves àrees (província, municipi, conca...) amb filtres ràpids."
+
+msgid "Allows downloads"
+msgstr "Permet descàrregues"
+
+msgid "Public layer"
+msgstr "Capa pública"
+
+msgid "Polygon / MultiPolygon geometry"
+msgstr "Geometria Polygon / MultiPolygon"
+
+msgid "Use as download clip layer"
+msgstr "Utilitzar com a capa de retall en descàrregues"
+
+msgid "Label"
+msgstr "Etiqueta"
+
+msgid "Order"
+msgstr "Ordre"
+
+msgid "Quick filter fields"
+msgstr "Camps de filtre ràpid"
+
+msgid ""
+"Fields offered as quick filters in the Download app, in the order you pick "
+"them (e.g. state, then municipality name). Each one becomes a searchable list"
+" of values."
+msgstr ""
+"Camps que s'ofereixen com a filtres ràpids a l'aplicació de Descàrregues, en "
+"l'ordre en què els triïs (p. ex. província i després nom del municipi). "
+"Cadascun es converteix en una llista de valors amb cercador."
+
+msgid "Choose one or more fields..."
+msgstr "Tria un o diversos camps..."
+
+msgid "Only Polygon / MultiPolygon layers can be used as download clip layers."
+msgstr ""
+"Només les capes Polygon / MultiPolygon es poden utilitzar com a capes de "
+"retall en descàrregues."
+
+msgid "Requirements"
+msgstr "Requisits"
+
+msgid "Available once all the requirements are met."
+msgstr "Disponible quan es compleixin tots els requisits."
+
+msgid ""
+"The saved settings are kept, but the Download application will not offer this"
+" layer until all the requirements are met."
+msgstr ""
+"Es conserva la configuració desada, però l'aplicació de Descàrregues no "
+"oferirà aquesta capa fins que es compleixin tots els requisits."

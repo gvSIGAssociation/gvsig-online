@@ -56,6 +56,7 @@
           	<li class="active"><a href="#tab-layer-general" data-toggle="tab"><i class="fa fa-cog tab-icon"></i> {% trans "General" %}</a></li>
           	<li><a href="#tab-layer-properties" data-toggle="tab"><i class="fa fa-paint-brush tab-icon"></i> {% trans "Display properties" %}</a></li>
 			{% if MANAGE_PERMISSION_UI or user.is_superuser %} <li><a href="#tab-layer-permissions" data-toggle="tab"><i class="fa fa-lock tab-icon"></i> {% trans "Permissions" %}</a></li> {% endif %}
+          	<li id="tab-layer-clip-link" style="display:none;"><a href="#tab-layer-clip" data-toggle="tab"><i class="fa fa-crop tab-icon"></i> {% trans "Clip" context "download" %}</a></li>
           	<li><a href="#tab-layer-metadata" data-toggle="tab"><i class="fa fa-info-circle tab-icon"></i> {% trans "Metadata" %}</a></li>
           	<li><a href="#tab-layer-detailedinfo" data-toggle="tab"><i class="fa fa-file-text-o tab-icon"></i> {% trans "Detailed information" %}</a></li>
         </ul>
@@ -234,6 +235,7 @@
 			<div class="tab-pane" id="tab-layer-permissions">
 				{% include "select_layer_permissions.html" %}
 			</div>
+			{% include "layer_download_clip_tab.html" %}
 		    <div class="tab-pane" id="tab-layer-metadata">
           		<div class="row">
 					<div class="col-md-12">
@@ -314,6 +316,7 @@
 {% endblock %}
 
 {% block extra-scripts %}
+{% include "layer_download_clip_tab_js.html" %}
 <script type="text/javascript">
 	var datastore_types = {{ datastore_types|safe }};
 
@@ -649,6 +652,11 @@
 
 			if (id_datastore in datastore_types) {
 				var isVectorPostGIS = datastore_types[id_datastore] === 'v_PostGIS';
+
+				$("#tab-layer-clip-link").toggle(isVectorPostGIS);
+				if (!isVectorPostGIS) {
+					$("#download_clip_enabled").prop('checked', false).trigger('change');
+				}
 
 				if (isVectorPostGIS) {
 					$(".calculated_fields_property").css("display", "block");

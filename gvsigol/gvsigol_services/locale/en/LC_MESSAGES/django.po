@@ -5102,3 +5102,13 @@ msgstr "The selected layer group does not belong to the same server as the datas
 #: templates/connection_update.html
 msgid "External API"
 msgstr "External API"
+
+#: gvsigol_services/download_clip_layers
+msgid "If empty, the layer title will be used."
+msgstr "If empty, the layer title will be used."
+
+#: gvsigol_services/download_clip_layers
+msgid ""
+"Only polygonal layers (Polygon / MultiPolygon) can be used for clipping."
+msgstr ""
+"Only polygonal layers (Polygon / MultiPolygon) can be used for clipping."

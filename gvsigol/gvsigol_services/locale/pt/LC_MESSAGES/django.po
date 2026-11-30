@@ -4602,3 +4602,75 @@ msgstr "As camadas publicadas a partir deste armazém dependem dele: as alteraç
 msgctxt "services"
 msgid "Permissions define which roles can use the datastore or manage it."
 msgstr "As permissões indicam que funções podem utilizar o armazém ou geri-lo."
+
+#: gvsigol_services/download_clip_layers
+msgid "If empty, the layer title will be used."
+msgstr "Se estiver vazio, será usado o título da camada."
+
+#: gvsigol_services/download_clip_layers
+msgid ""
+"Only polygonal layers (Polygon / MultiPolygon) can be used for clipping."
+msgstr ""
+"Apenas camadas poligonais (Polygon / MultiPolygon) podem ser usadas para "
+"recorte."
+
+msgctxt "download"
+msgid "Clip"
+msgstr "Recorte"
+
+msgid ""
+"Offer this layer in the Download application as a clip layer, so users can "
+"cut their downloads by one of its areas (state, municipality, basin...) with "
+"quick filters."
+msgstr ""
+"Oferece esta camada na aplicação de Descargas como camada de recorte, para "
+"que os utilizadores possam recortar os seus downloads por uma das suas áreas "
+"(distrito, município, bacia...) com filtros rápidos."
+
+msgid "Allows downloads"
+msgstr "Permite downloads"
+
+msgid "Polygon / MultiPolygon geometry"
+msgstr "Geometria Polygon / MultiPolygon"
+
+msgid "Use as download clip layer"
+msgstr "Usar como camada de recorte nos downloads"
+
+msgid "Label"
+msgstr "Etiqueta"
+
+msgid "Order"
+msgstr "Ordem"
+
+msgid "Quick filter fields"
+msgstr "Campos de filtro rápido"
+
+msgid ""
+"Fields offered as quick filters in the Download app, in the order you pick "
+"them (e.g. state, then municipality name). Each one becomes a searchable list"
+" of values."
+msgstr ""
+"Campos oferecidos como filtros rápidos na aplicação de Descargas, pela ordem "
+"em que os escolher (p. ex. distrito e depois nome do município). Cada um "
+"torna-se uma lista de valores pesquisável."
+
+msgid "Choose one or more fields..."
+msgstr "Escolha um ou mais campos..."
+
+msgid "Only Polygon / MultiPolygon layers can be used as download clip layers."
+msgstr ""
+"Só as camadas Polygon / MultiPolygon podem ser usadas como camadas de recorte"
+" nos downloads."
+
+msgid "Requirements"
+msgstr "Requisitos"
+
+msgid "Available once all the requirements are met."
+msgstr "Disponível quando todos os requisitos forem cumpridos."
+
+msgid ""
+"The saved settings are kept, but the Download application will not offer this"
+" layer until all the requirements are met."
+msgstr ""
+"A configuração guardada é mantida, mas a aplicação de Descargas não oferecerá"
+" esta camada até que todos os requisitos sejam cumpridos."

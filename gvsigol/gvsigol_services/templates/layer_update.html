@@ -56,6 +56,7 @@
           	<li class="active"><a href="#tab-layer-general" data-toggle="tab"><i class="fa fa-cog tab-icon"></i> {% trans "General" %}</a></li>
           	<li><a href="#tab-layer-properties" data-toggle="tab"><i class="fa fa-paint-brush tab-icon"></i> {% trans "Display properties" %}</a></li>
 			{% if MANAGE_PERMISSION_UI or user.is_superuser %} <li><a href="#tab-layer-permissions" data-toggle="tab"><i class="fa fa-lock tab-icon"></i> {% trans "Permissions" %}</a></li> {% endif %}
+          	{% if datastore_type|slice:":9" == "v_PostGIS" %}<li><a href="#tab-layer-clip" data-toggle="tab"><i class="fa fa-crop tab-icon"></i> {% trans "Clip" context "download" %}</a></li>{% endif %}
           	<li><a href="#tab-layer-metadata" data-toggle="tab"><i class="fa fa-info-circle tab-icon"></i> {% trans "Metadata" %}</a></li>
           	<li><a href="#tab-layer-detailedinfo" data-toggle="tab"><i class="fa fa-file-text-o tab-icon"></i> {% trans "Detailed information" %}</a></li>
           	{% if 'gvsigol_plugin_geocopilot' in INSTALLED_APPS %}
@@ -293,6 +294,11 @@
 			<div class="tab-pane" id="tab-layer-permissions">
 				{% include "select_layer_permissions.html" %}
 			</div>
+			{% if datastore_type|slice:":9" == "v_PostGIS" %}
+			{% with clip_datastore_id=layer.datastore_id clip_table=layer.source_name|default:layer.name %}
+			{% include "layer_download_clip_tab.html" %}
+			{% endwith %}
+			{% endif %}
 		    <div class="tab-pane" id="tab-layer-metadata">
           		<div class="row">
 					<div class="col-md-12">
@@ -664,6 +670,8 @@
 {% endblock %}
 
 {% block extra-scripts %}
+{% if datastore_type|slice:":9" == "v_PostGIS" %}{% include "layer_download_clip_tab_js.html" %}
+{% endif %}
 <script type="text/javascript">
 $('#menu-manage-services').addClass("active");
 $('#submenu-layers').addClass("active");

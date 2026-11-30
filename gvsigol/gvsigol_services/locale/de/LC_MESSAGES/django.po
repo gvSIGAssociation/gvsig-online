@@ -4272,3 +4272,14 @@ msgstr "Aus diesem Datenspeicher veröffentlichte Ebenen hängen von ihm ab: Än
 msgctxt "services"
 msgid "Permissions define which roles can use the datastore or manage it."
 msgstr "Berechtigungen legen fest, welche Rollen den Datenspeicher verwenden oder verwalten können."
+
+#: gvsigol_services/download_clip_layers
+msgid "If empty, the layer title will be used."
+msgstr "Wenn leer, wird der Layer-Titel verwendet."
+
+#: gvsigol_services/download_clip_layers
+msgid ""
+"Only polygonal layers (Polygon / MultiPolygon) can be used for clipping."
+msgstr ""
+"Nur Polygon-Layer (Polygon / MultiPolygon) können zum Clippen verwendet "
+"werden."

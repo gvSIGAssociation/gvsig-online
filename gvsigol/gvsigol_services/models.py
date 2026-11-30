@@ -2309,3 +2309,26 @@ class AttributionProjectMembership(models.Model):
 
     def __str__(self):
         return '{} - {}'.format(self.config.name, self.project.name)
+
+
+class DownloadClipLayer(models.Model):
+    """
+    Preferred clip/recorte layers for the Download application.
+    Configured globally so the UI can offer fast fixed spatial filters
+    (UF, município, bacias, etc.) without scanning the whole map TOC.
+    """
+    layer = models.ForeignKey(Layer, on_delete=models.CASCADE, related_name='download_clip_entries')
+    label = models.CharField(max_length=150, null=True, blank=True)
+    order = models.IntegerField(default=100)
+    active = models.BooleanField(default=True)
+    # Field names offered as cascading quick filters (e.g. ["uf", "nome"]).
+    filter_fields = models.JSONField(default=list, blank=True)
+
+    class Meta:
+        ordering = ['order', 'id']
+        constraints = [
+            models.UniqueConstraint(fields=['layer'], name='unique_download_clip_layer'),
+        ]
+
+    def __str__(self):
+        return self.label or (self.layer.title if self.layer_id else str(self.pk))

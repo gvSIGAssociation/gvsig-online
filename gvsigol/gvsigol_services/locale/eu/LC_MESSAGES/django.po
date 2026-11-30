@@ -3851,3 +3851,14 @@ msgstr ""
 #: templates/connection_update.html
 msgid "External API"
 msgstr "Kanpoko APIa"
+
+#: gvsigol_services/download_clip_layers
+msgid "If empty, the layer title will be used."
+msgstr "Hutsik badago, geruzaren titulua erabiliko da."
+
+#: gvsigol_services/download_clip_layers
+msgid ""
+"Only polygonal layers (Polygon / MultiPolygon) can be used for clipping."
+msgstr ""
+"Mozketarako geruza poligonalak (Polygon / MultiPolygon) bakarrik erabil "
+"daitezke."

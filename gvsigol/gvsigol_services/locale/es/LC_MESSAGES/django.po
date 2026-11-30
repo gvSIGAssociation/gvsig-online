@@ -5739,7 +5739,6 @@ msgstr "Los permisos indican qué roles pueden usar el almacén o administrarlo.
 msgid "The schema \"%(schema)s\" is also used by other datastores (%(datastores)s) and cannot be deleted. Uncheck the schema deletion option to remove only this datastore."
 msgstr "El esquema «%(schema)s» lo usan también otros almacenes de datos (%(datastores)s) y no se puede eliminar. Desmarque la opción de eliminar el esquema para borrar solo este almacén."
 
-
 #: gvsigol_services/templates/server_update.html
 msgid "Leave blank to keep the current password"
 msgstr "Déjela en blanco para conservar la contraseña actual"
@@ -5795,3 +5794,78 @@ msgstr "El asistente de IA no ha respondido. Inténtalo más tarde."
 #: gvsigol_services/templates/layer_config.html
 msgid "Your session has expired or you do not have permission. Reload the page and try again."
 msgstr "Tu sesión ha caducado o no tienes permiso. Recarga la página y vuelve a intentarlo."
+
+#: gvsigol_services/download_clip_layers
+msgid "If empty, the layer title will be used."
+msgstr "Si está vacío, se usará el título de la capa."
+
+#: gvsigol_services/download_clip_layers
+msgid ""
+"Only polygonal layers (Polygon / MultiPolygon) can be used for clipping."
+msgstr ""
+"Solo se pueden usar capas poligonales (Polygon / MultiPolygon) para el "
+"recorte."
+
+msgctxt "download"
+msgid "Clip"
+msgstr "Recorte"
+
+msgid ""
+"Offer this layer in the Download application as a clip layer, so users can "
+"cut their downloads by one of its areas (state, municipality, basin...) with "
+"quick filters."
+msgstr ""
+"Ofrece esta capa en la aplicación de Descargas como capa de recorte, para que"
+" los usuarios puedan recortar sus descargas por una de sus áreas (provincia, "
+"municipio, cuenca...) con filtros rápidos."
+
+msgid "Allows downloads"
+msgstr "Permite descargas"
+
+msgid "Public layer"
+msgstr "Capa pública"
+
+msgid "Polygon / MultiPolygon geometry"
+msgstr "Geometría Polygon / MultiPolygon"
+
+msgid "Use as download clip layer"
+msgstr "Usar como capa de recorte en descargas"
+
+msgid "Label"
+msgstr "Etiqueta"
+
+msgid "Order"
+msgstr "Orden"
+
+msgid "Quick filter fields"
+msgstr "Campos de filtro rápido"
+
+msgid ""
+"Fields offered as quick filters in the Download app, in the order you pick "
+"them (e.g. state, then municipality name). Each one becomes a searchable list"
+" of values."
+msgstr ""
+"Campos que se ofrecen como filtros rápidos en la aplicación de Descargas, en "
+"el orden en que los elijas (p. ej. provincia y luego nombre del municipio). "
+"Cada uno se convierte en una lista de valores con buscador."
+
+msgid "Choose one or more fields..."
+msgstr "Elige uno o varios campos..."
+
+msgid "Only Polygon / MultiPolygon layers can be used as download clip layers."
+msgstr ""
+"Solo las capas Polygon / MultiPolygon pueden usarse como capas de recorte en "
+"descargas."
+
+msgid "Requirements"
+msgstr "Requisitos"
+
+msgid "Available once all the requirements are met."
+msgstr "Disponible cuando se cumplan todos los requisitos."
+
+msgid ""
+"The saved settings are kept, but the Download application will not offer this"
+" layer until all the requirements are met."
+msgstr ""
+"La configuración guardada se conserva, pero la aplicación de Descargas no "
+"ofrecerá esta capa hasta que se cumplan todos los requisitos."

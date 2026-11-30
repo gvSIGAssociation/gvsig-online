@@ -80,7 +80,7 @@ import gvsigol_services.tiling_service as tiling_service
 from .models import LayerFieldEnumeration, SqlView
 from .models import Workspace, Datastore, LayerGroup, Layer, Enumeration, EnumerationItem, \
     LayerLock, Server, Node, ServiceUrl, LayerGroupRole, LayerTopologyConfiguration, Connection, ConnectionRole, \
-    ConnectionTrigger, LayerConnectionTrigger, DatastoreRole
+    ConnectionTrigger, LayerConnectionTrigger, DatastoreRole, DownloadClipLayer
 from .rest_geoserver import RequestError
 from . import rest_geoserver
 from . import rest_geowebcache as geowebcache
@@ -96,6 +96,7 @@ from django_sendfile import sendfile
 from gvsigol_services.backend_geoserver import _valid_sql_name_regex
 from lxml import html
 from django.contrib import messages
+from gvsigol_services import download_clip
 
 
 from . import tasks
@@ -1728,6 +1729,8 @@ def layer_add_with_group(request, layergroup_id):
 
                 utils.set_layer_permissions(newRecord, is_public, assigned_read_roles, assigned_write_roles, assigned_manage_roles)
                 do_config_layer(server, newRecord, featuretype)
+                if not download_clip.save_layer_clip_config(newRecord, request.POST, allow_download, is_public):
+                    messages.warning(request, _('Only Polygon / MultiPolygon layers can be used as download clip layers.'))
                 if newRecord.cached:
                     tasks.update_wmts_layer_info.apply_async(args=[newRecord.id])
 
@@ -1786,6 +1789,7 @@ def layer_add_with_group(request, layergroup_id):
         datastore_types[datastore.id] = datastore.type
     return render(request, 'layer_add.html', {
             'form': form,
+            'clip': _posted_clip_context(request) if request.method == 'POST' else _layer_clip_context(),
             'datastore_types': json.dumps(datastore_types),
             'roles': roles,
             'resource_is_public': is_public,
@@ -2120,7 +2124,9 @@ def layer_update(request, layer_id):
                 gs.createOrUpdateGeoserverLayerGroup(new_layer_group)
 
             utils.set_layer_permissions(layer, is_public, assigned_read_roles, assigned_write_roles, assigned_manage_roles)
-            
+            if not download_clip.save_layer_clip_config(layer, request.POST, allow_download, is_public):
+                messages.warning(request, _('Only Polygon / MultiPolygon layers can be used as download clip layers.'))
+
             if layer.cached:
                 # Ensure GWC tile layer exists before WMTS options (sync; async task refreshes options)
                 try:
@@ -2220,6 +2226,7 @@ def _layer_update_build_render_context(request, layer, layer_id, layergroup_id, 
         'datastore_type': layer.datastore.type,
         'roles': roles,
         'resource_is_public': layer.public,
+        'clip': _layer_clip_context(layer),
         'is_view': is_view,
         'redirect_to_layergroup': redirect_to_layergroup,
         'layergroup_id': layergroup_id,
@@ -11479,3 +11486,39 @@ def attributions_public_download(request, file_path):
 
     filename = os.path.basename(str(resolved))
     return sendfile(request, str(resolved), attachment=True, attachment_filename=filename)
+
+
+@login_required()
+@staff_required
+@require_safe
+def download_clip_fields(request):
+    """Fields and polygon check of a datastore table, for the layer form "Clip" tab."""
+    datastore = Datastore.objects.filter(id=request.GET.get('datastore_id') or 0).first()
+    table = (request.GET.get('table') or '').strip()
+    if datastore is None or not table:
+        return JsonResponse({'fields': [], 'is_polygon': False})
+    if not utils.can_use_datastore(request, datastore):
+        return JsonResponse({'fields': [], 'is_polygon': False}, status=403)
+    return JsonResponse({
+        'fields': download_clip.table_attribute_fields(datastore, table),
+        'is_polygon': download_clip.table_has_polygon_geometry(datastore, table),
+    })
+
+
+def _layer_clip_context(layer=None):
+    entry = DownloadClipLayer.objects.filter(layer=layer).first() if layer is not None else None
+    return {
+        'enabled': entry is not None,
+        'label': entry.label if entry else '',
+        'order': entry.order if entry else 100,
+        'filter_fields': entry.filter_fields if entry else [],
+    }
+
+
+def _posted_clip_context(request):
+    return {
+        'enabled': 'download_clip_enabled' in request.POST,
+        'label': request.POST.get('download_clip_label', ''),
+        'order': request.POST.get('download_clip_order') or 100,
+        'filter_fields': download_clip.posted_clip_filter_fields(request.POST),
+    }

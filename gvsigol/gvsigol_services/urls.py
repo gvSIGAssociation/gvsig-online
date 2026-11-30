@@ -1,8 +1,22 @@
 from django.urls import path
 from gvsigol_services import views as services_views
 from gvsigol_services import calculated_fields
+from gvsigol_services.download_api import (
+    DownloadLayersView,
+    DownloadClipLayersView,
+    DownloadClipLayerValuesView,
+    DownloadLayerDescriptionView,
+    download_featurelist,
+)
 
 urlpatterns = [
+    path('api/v1/download/layers/', DownloadLayersView.as_view(), name='api_download_layers'),
+    path('api/v1/download/layers/<int:layer_id>/description/', DownloadLayerDescriptionView.as_view(), name='api_download_layer_description'),
+    path('api/v1/download/layers/<int:layer_id>/featurelist/', download_featurelist, name='api_download_layer_featurelist'),
+    path('api/v1/download/clip-layers/', DownloadClipLayersView.as_view(), name='api_download_clip_layers'),
+    path('api/v1/download/clip-layers/<int:entry_id>/values/', DownloadClipLayerValuesView.as_view(), name='api_download_clip_layer_values'),
+    path('download_clip_fields/', services_views.download_clip_fields, name='download_clip_fields'),
+
     path('server_list/', services_views.server_list, name='server_list'),
     path('server_add/', services_views.server_add, name='server_add'),
     path('server_delete/<int:svid>/', services_views.server_delete, name='server_delete'),
