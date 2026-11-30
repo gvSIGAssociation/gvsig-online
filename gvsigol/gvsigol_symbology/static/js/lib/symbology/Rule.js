@@ -92,7 +92,7 @@ Rule.prototype.getTableUI = function(allowImport, type, editableRule) {
 			ui += 					'</button>';
 			ui += 					'<ul class="dropdown-menu" role="menu">';
 			ui += 						'<li><a href="#" id="edit-rule-' + this.id + '" data-ruleid="' + this.id + '"><i class="fa fa-edit m-r-5"></i> ' + gettext('Edit rule') + '</a></li>';
-			if(type == 'expressions' || type == 'clusteredpoints') {
+			if((type == 'expressions' || type == 'clusteredpoints') && !SymbologyUtils.isElseFilter(this.filter)) {
 				ui += 					'<li><a href="#" class="create-expression" id="create-expression-' + this.id + '" data-ruleid="' + this.id + '"><i class="fa fa-filter m-r-5"></i> ' + gettext('Edit filter') + '</a></li>';
 				
 			}

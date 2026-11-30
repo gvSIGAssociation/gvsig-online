@@ -498,6 +498,12 @@ msgstr "Etiqueta filtrada por expresión"
 msgid "null_value"
 msgstr "Sin valor"
 
+msgid "Other values"
+msgstr "Resto de valores"
+
+msgid "There is already a rule for the other values"
+msgstr "Ya hay una regla para el resto de valores"
+
 #~ msgid "Loading components. Please wait"
 #~ msgstr "Cargando componentes. Por favor espere"
 

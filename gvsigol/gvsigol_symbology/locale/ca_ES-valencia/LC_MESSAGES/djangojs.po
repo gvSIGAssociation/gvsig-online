@@ -525,6 +525,12 @@ msgstr ""
 msgid "null_value"
 msgstr ""
 
+msgid "Other values"
+msgstr "Resta de valors"
+
+msgid "There is already a rule for the other values"
+msgstr "Ja hi ha una regla per a la resta de valors"
+
 #~ msgid "Loading components. Please wait"
 #~ msgstr "Cargando componentes. Por favor espere"
 

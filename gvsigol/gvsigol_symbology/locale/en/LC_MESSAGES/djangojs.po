@@ -512,6 +512,12 @@ msgstr ""
 msgid "null_value"
 msgstr ""
 
+msgid "Other values"
+msgstr "Other values"
+
+msgid "There is already a rule for the other values"
+msgstr "There is already a rule for the other values"
+
 #: gvsigol_symbology/templates/unique_values_update.html
 msgid "You must select a field first"
 msgstr "You must select a field first"

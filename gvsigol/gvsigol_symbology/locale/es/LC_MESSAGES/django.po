@@ -1267,6 +1267,12 @@ msgstr "Seleccionar campo para generar valores únicos"
 msgid "Add value"
 msgstr "Añadir valor"
 
+msgid "Other values"
+msgstr "Resto de valores"
+
+msgid "Draws the features that do not match any other rule"
+msgstr "Pinta los elementos que no entran en ninguna otra regla"
+
 #: gvsigol_symbology/templates/unique_values_add.html:196
 #: gvsigol_symbology/templates/unique_values_update.html:199
 msgid "Value"

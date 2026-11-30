@@ -294,7 +294,20 @@ SymbologyUtils.prototype.setType = function(type) {
 	this.type = type;
 }
 	
+SymbologyUtils.isElseFilter = function(filter) {
+	if (!filter || filter === '') {
+		return false;
+	}
+	if ($.isArray(filter)) {
+		return filter.length === 1 && SymbologyUtils.isElseFilter(filter[0]);
+	}
+	return filter.operation == 'else' || filter.type == 'else';
+};
+
 SymbologyUtils.prototype.getFilter = function(json_filter) {
+	if (SymbologyUtils.isElseFilter(json_filter)) {
+		return '<ElseFilter/>';
+	}
 	if ($.isArray(json_filter)) {
 		return this.getExpressionFilter(json_filter);
 	}

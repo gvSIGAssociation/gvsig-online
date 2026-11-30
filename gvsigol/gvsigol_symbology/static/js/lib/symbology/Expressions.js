@@ -110,6 +110,47 @@ Expressions.prototype.addNewRule = function() {
 	});
 };
 
+Expressions.prototype.hasOtherValues = function() {
+	for (var i = 0; i < this.rules.length; i++) {
+		if (!this.rules[i].name.endsWith("_text") && SymbologyUtils.isElseFilter(this.rules[i].filter)) {
+			return true;
+		}
+	}
+	return false;
+};
+
+Expressions.prototype.addOtherValues = function() {
+	if (this.hasOtherValues()) {
+		messageBox.show('warning', gettext('There is already a rule for the other values'));
+		return null;
+	}
+	var id = this.rules.length;
+	var name = "rule_" + id;
+	var title = gettext('Other values');
+	var options = {
+			"id" : id,
+			"name" : name,
+			"title" : title,
+			"abstract" : "",
+			"filter" : "",
+			"minscale" : $('#symbol-minscale').val(),
+			"maxscale" : $('#symbol-maxscale').val(),
+			"order" : id
+	};
+	var self = this;
+	var rule = new Rule(id, name, title, options, this.utils);
+	rule.setFilter({operation: 'else'});
+	$('#rules').append(rule.getTableUI(true, 'expressions'));
+	rule.registerEvents();
+	rule.addSymbolizer();
+	rule.preview();
+	this.addRule(rule);
+	$('.delete-rule[data-ruleid="' + rule.id + '"]').on('click', function(e){
+		self.deleteRule(this.dataset.ruleid);
+	});
+	return rule;
+};
+
 Expressions.prototype.getFilterFormUI = function(ruleid) {
 	var self = this;
 
@@ -706,6 +747,11 @@ Expressions.prototype.loadRules = function(rules) {
 			self.getFilterFormUI(this.dataset.ruleid);
 			$('#modal-expression').modal('show');
 		});
+		if(!rules[i].name.endsWith("_text")){
+			$('.delete-rule[data-ruleid="' + rule.id + '"]').on('click', function(e){
+				self.deleteRule(this.dataset.ruleid);
+			});
+		}
 	}
 };
 

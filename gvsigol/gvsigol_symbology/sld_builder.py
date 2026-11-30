@@ -53,15 +53,26 @@ def build_sld(layer, style, single_symbol = False):
     #if style.type == 'CP':
     #    tr = feature_type_style.create_transformation()
     
-    rules = ModelRule.objects.filter(style=style)
+    rules = list(ModelRule.objects.filter(style=style))
     # La geometría de la capa no cambia entre reglas: se consulta una sola vez
     # (antes se abría una conexión a PostGIS por cada regla).
     field_geom = None
-    for r in rules:
-        symbolizers = ModelSymbolizer.objects.filter(rule=r).order_by('-order')
-        if field_geom is None:
-            field_geom = utils.get_geometry_field(layer)
-        create_rule(r, symbolizers, feature_type_style, field_geom, style.type)
+    groups = [rules]
+    style_nodes = [feature_type_style]
+    if any(_is_else_filter(r.filter) for r in rules):
+        groups = [
+            [r for r in rules if not (r.name or '').endswith('_text')],
+            [r for r in rules if (r.name or '').endswith('_text')],
+        ]
+        groups = [group for group in groups if group]
+        while len(style_nodes) < len(groups):
+            style_nodes.append(_extra_feature_type_style(user_style))
+    for feature_style, group in zip(style_nodes, groups):
+        for r in group:
+            symbolizers = ModelSymbolizer.objects.filter(rule=r).order_by('-order')
+            if field_geom is None:
+                field_geom = utils.get_geometry_field(layer)
+            create_rule(r, symbolizers, feature_style, field_geom, style.type)
     
     sld_body = style_layer_descriptor.as_sld(True)
     if style.type == 'CP' and not single_symbol:
@@ -259,6 +270,33 @@ def _new_geometry_symbolizer(s):
 
 
 # style_type va en quinta posición (build_sld lo pasa así, r10287); ignore_options, siempre por nombre
+def _is_else_filter(raw):
+    """True si el JSON de la regla es la clase «resto de valores»."""
+    if not raw:
+        return False
+    try:
+        data = json.loads(raw) if isinstance(raw, str) else raw
+    except (TypeError, ValueError):
+        return False
+    if isinstance(data, list):
+        return len(data) == 1 and _is_else_filter(data[0])
+    if isinstance(data, dict):
+        return data.get('operation') == 'else' or data.get('type') == 'else'
+    return False
+
+
+def _extra_feature_type_style(user_style):
+    """Segundo FeatureTypeStyle. El constructor de la librería siempre envuelve el primero."""
+    elem = user_style._node.makeelement(
+        '{%s}FeatureTypeStyle' % SLDNode._nsmap['sld'], nsmap=SLDNode._nsmap)
+    user_style._node.append(elem)
+    from gvsigol_symbology.sld import FeatureTypeStyle
+    style = FeatureTypeStyle.__new__(FeatureTypeStyle)
+    style._node = elem
+    style._parent = user_style
+    return style
+
+
 def create_rule(r, symbolizers, feature_type_style, geom_field=None, style_type=None, ignore_options=False):
     min_scale_denominator = None
     max_scale_denominator = None
@@ -273,7 +311,9 @@ def create_rule(r, symbolizers, feature_type_style, geom_field=None, style_type=
         MaxScaleDenominator=max_scale_denominator
     )
     
-    if r.filter != '':
+    if _is_else_filter(r.filter):
+        rule.create_else_filter()
+    elif r.filter != '':
         f = json.loads(r.filter)
         if f is not None:
             if isinstance(f, list):

@@ -993,6 +993,23 @@ class LabelSldCharacterizationTest(GoldenMixin, TestCase):
         self.assertLess(rules[1].find('PolygonSymbolizer'), rules[1].find('TextSymbolizer'))
         self.assertLess(rules[2].find('PolygonSymbolizer'), rules[2].find('TextSymbolizer'))
 
+    def test_other_values_rule_is_else_filter(self):
+        style = _style('uv_else', 'UV')
+        classified = _rule(style, 'rule_0', {'operation': 'is_equal_to', 'field': 'tipo', 'value': 'A'},
+                           order=0, title='A')
+        _poly(classified)
+        rest = _rule(style, 'rule_else', {'operation': 'else'}, order=1, title='Resto')
+        _poly(rest, fill='#bbbbbb')
+        _label(_rule(style, 'rule_2_text', order=2, title='Etiqueta'))
+        sld = self.build(style, self.GEOMS['polygon']).decode('utf-8')
+        parts = sld.split('<sld:FeatureTypeStyle')
+        self.assertEqual(len(parts), 3)
+        self.assertIn('ElseFilter', parts[1])
+        self.assertIn('>A<', parts[1])
+        self.assertNotIn('nombre', parts[1])
+        self.assertNotIn('ElseFilter', parts[2])
+        self.assertIn('nombre', parts[2])
+
     def test_label_without_postgis_geometry_fails_today(self):
         # Comportamiento ACTUAL (bug existente): si la capa no es v_PostGIS, get_geometry_field
         # devuelve '' y el bloque de etiquetas falla. Se documenta para no cambiarlo sin querer.

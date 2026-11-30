@@ -1244,6 +1244,12 @@ msgstr ""
 msgid "Add value"
 msgstr "Add value"
 
+msgid "Other values"
+msgstr "Other values"
+
+msgid "Draws the features that do not match any other rule"
+msgstr "Draws the features that do not match any other rule"
+
 #: gvsigol_symbology/templates/unique_values_update.html
 msgid "Value"
 msgstr "Value"

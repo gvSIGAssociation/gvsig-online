@@ -151,6 +151,47 @@ UniqueValues.prototype.addSingleValue = function(selectedField, value) {
 	return rule;
 };
 
+UniqueValues.prototype.hasOtherValues = function() {
+	for (var i = 0; i < this.rules.length; i++) {
+		if (SymbologyUtils.isElseFilter(this.rules[i].filter)) {
+			return true;
+		}
+	}
+	return false;
+};
+
+UniqueValues.prototype.addOtherValues = function() {
+	if (this.hasOtherValues()) {
+		messageBox.show('warning', gettext('There is already a rule for the other values'));
+		return null;
+	}
+	var nextId = 0;
+	for (var j = 0; j < this.rules.length; j++) {
+		var ruleId = parseInt(this.rules[j].id, 10);
+		if (!isNaN(ruleId) && ruleId >= nextId) {
+			nextId = ruleId + 1;
+		}
+	}
+	var options = {
+		"id": nextId,
+		"name": "rule_" + nextId,
+		"title": gettext('Other values'),
+		"abstract": "",
+		"filter": "",
+		"minscale": $('#symbol-minscale').val(),
+		"maxscale": $('#symbol-maxscale').val(),
+		"order": this.rules.length
+	};
+	var rule = new Rule(nextId, options.name, options.title, options, this.utils);
+	rule.setFilter({operation: 'else'});
+	$('#rules').append(rule.getTableUI(true, 'unique_values'));
+	rule.registerEvents();
+	rule.addSymbolizer({fill: '#bdbdbd', stroke: '#666666'});
+	rule.preview();
+	this.addRule(rule);
+	return rule;
+};
+
 UniqueValues.prototype.deleteRule = function(id) {
 	for (var i=0; i < this.rules.length; i++) {
 		if (this.rules[i].id == id) {

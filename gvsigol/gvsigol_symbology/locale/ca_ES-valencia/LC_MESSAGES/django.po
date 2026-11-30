@@ -1370,6 +1370,12 @@ msgstr ""
 msgid "Add value"
 msgstr "Afegir valor"
 
+msgid "Other values"
+msgstr "Resta de valors"
+
+msgid "Draws the features that do not match any other rule"
+msgstr "Pinta els elements que no entren en cap altra regla"
+
 #: gvsigol_symbology/templates/unique_values_update.html
 msgid "Value"
 msgstr "Valor"
