@@ -346,20 +346,67 @@ Rule.prototype.registerCMEEvents = function() {
 	
 };
 
+Rule.prototype.externalGraphicPreview = function(baseUrl) {
+	var maxSize = 0;
+	for (var i = 0; i < this.symbolizers.length; i++) {
+		if (this.symbolizers[i].type !== 'ExternalGraphicSymbolizer') {
+			continue;
+		}
+		var n = parseInt(this.symbolizers[i].size, 10);
+		if (n > maxSize) {
+			maxSize = n;
+		}
+	}
+	if (!maxSize || !baseUrl) {
+		return null;
+	}
+	var url = baseUrl
+		.replace(/([?&])(?:WIDTH|HEIGHT)=[^&]*/gi, '')
+		.replace(/&&+/g, '&')
+		.replace(/\?&/g, '?')
+		.replace(/[?&]$/, '');
+	var dpi = 192;
+	if (/LEGEND_OPTIONS=/i.test(url)) {
+		url = url.replace(/LEGEND_OPTIONS=([^&]*)/i, function(_, value) {
+			var text = value;
+			try { text = decodeURIComponent(value); } catch (e) { text = value; }
+			var parts = text.split(';').filter(function(part) {
+				return part && !/^dpi:/i.test(part) && !/^forceLabels:/i.test(part);
+			});
+			parts.push('forceLabels:off');
+			parts.push('dpi:' + dpi);
+			return 'LEGEND_OPTIONS=' + parts.join(';');
+		});
+	} else {
+		url += (url.indexOf('?') >= 0 ? '&' : '?') + 'LEGEND_OPTIONS=forceLabels:off;dpi:' + dpi;
+	}
+	return {
+		url: url,
+		displayPx: Math.min(Math.max(maxSize, 16), 48)
+	};
+};
+
 Rule.prototype.preview = function() {
 	this.symbolizers.sort(function(a, b){
 		return parseInt(b.order) - parseInt(a.order);
 	});
 	
 	var url;
+	var displayPx = 0;
+	var graphicPreview = this.externalGraphicPreview(this.utils.getPreviewUrl());
 	if (typeof SymbolOptions !== 'undefined' && SymbolOptions.anyAdvanced(this.symbolizers)) {
 		// con simbología avanzada la vista previa la genera el servidor con el SLD que se publica
 		url = SymbolOptions.previewUrl(this.utils.getPreviewUrl(), this.symbolizers);
+	} else if (graphicPreview) {
+		var sldBody = this.utils.getSLDBody(this.symbolizers);
+		url = graphicPreview.url + '&SLD_BODY=' + encodeURIComponent(sldBody);
+		displayPx = graphicPreview.displayPx;
 	} else {
 		var sldBody = this.utils.getSLDBody(this.symbolizers);
 		url = this.utils.getPreviewUrl() + '&SLD_BODY=' + encodeURIComponent(sldBody);
 	}
-	var ui = '<img id="rule-preview-img" src="' + url + '" class="rule-preview"></img>';
+	var style = displayPx ? ' style="height:' + displayPx + 'px;width:auto;"' : '';
+	var ui = '<img id="rule-preview-img" src="' + url + '" class="rule-preview"' + style + '></img>';
 	$("#rule-preview-" + this.id).empty();
 	$("#rule-preview-" + this.id).append(ui);
 };

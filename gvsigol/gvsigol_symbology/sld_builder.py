@@ -25,7 +25,7 @@
 from .models import Rule as ModelRule, Symbolizer as ModelSymbolizer, ColorMapEntry as ModelColorMapEntry
 from gvsigol_symbology.sld import StyledLayerDescriptor, PointSymbolizer, LineSymbolizer, PolygonSymbolizer, TextSymbolizer, \
     Graphic, Mark, Fill, Stroke, Label, Font, Halo, RasterSymbolizer, ColorMap, ExternalGraphic, Filter, PropertyCriterion, \
-    Geometry, Function, LabelPlacement, LinePlacement, PointPlacement, AnchorPoint
+    Geometry, Function, LabelPlacement, LinePlacement, PointPlacement, AnchorPoint, SLDNode, SLDNode
 from . import utils
 from . import label_options, label_sld, symbol_options, symbol_sld
 import json
@@ -121,6 +121,20 @@ def build_library_symbol(rule, ignore_options=False):
     
     return sld_body
 
+def _make_null_filter(rule, field, negated=False):
+    # El filtro OGC no tiene «no es nulo»: es Not alrededor de PropertyIsNull.
+    f = Filter(rule)
+    f.PropertyIsNull = PropertyCriterion(f, 'PropertyIsNull')
+    f.PropertyIsNull.PropertyName = field
+    if negated:
+        prop = f._node[0]
+        f._node.remove(prop)
+        not_elem = f._node.makeelement('{%s}Not' % SLDNode._nsmap['ogc'], nsmap=SLDNode._nsmap)
+        not_elem.append(prop)
+        f._node.append(not_elem)
+    return f
+
+
 def get_operation_symbol(op):
     operation = None
     if op == 'is_equal_to':
@@ -186,16 +200,37 @@ def get_filter_section(f, op):
     
     return f
 
+def _property_is_null_filter(rule, field, negated=False):
+    """Filtro «es nulo». Con negated, «no es nulo»: ogc:Not alrededor de PropertyIsNull.
+
+    El filtro OGC no tiene PropertyIsNotNull. GeoServer resuelve la negación.
+    """
+    f = Filter(rule)
+    criterion = PropertyCriterion(f, 'PropertyIsNull')
+    criterion.PropertyName = field
+    if negated:
+        prop = f._node[0]
+        f._node.remove(prop)
+        not_elem = f._node.makeelement('{%s}Not' % SLDNode._nsmap['ogc'], nsmap=SLDNode._nsmap)
+        not_elem.append(prop)
+        f._node.append(not_elem)
+    return f
+
+
 def build_complex_filter(filters, rule):
     complex_filter = None
     operator = None
     for item in filters:
         if item.get('type') == 'expression':
-            f = Filter(rule)
-            filter_op = get_filter_section(f, item.get('operation'))
-            filter_op = PropertyCriterion(f, get_operation_name(item.get('operation')))
-            filter_op.PropertyName = item.get('field')
-            filter_op.Literal = item.get('value')
+            operation = item.get('operation')
+            if operation == 'is_null' or operation == 'is_not_null':
+                f = _property_is_null_filter(rule, item.get('field'), operation == 'is_not_null')
+            else:
+                f = Filter(rule)
+                filter_op = get_filter_section(f, operation)
+                filter_op = PropertyCriterion(f, get_operation_name(operation))
+                filter_op.PropertyName = item.get('field')
+                filter_op.Literal = item.get('value')
             
             if complex_filter == None:
                 complex_filter = f
@@ -243,12 +278,9 @@ def create_rule(r, symbolizers, feature_type_style, geom_field=None, style_type=
         if f is not None:
             if isinstance(f, list):
                 if len(f) == 1:
-                    if f[0].get('operation') == 'is_null':
-                        f2 = Filter(rule)
-                        f2.PropertyIsNull = PropertyCriterion(f2, 'PropertyIsNull')
-                        f2.PropertyIsNull.PropertyName = f[0].get('field')
-                        
-                        rule.Filter = f2 
+                    if f[0].get('operation') == 'is_null' or f[0].get('operation') == 'is_not_null':
+                        rule.Filter = _property_is_null_filter(
+                            rule, f[0].get('field'), f[0].get('operation') == 'is_not_null')
                     
                     else:
                         rule.create_filter(f[0].get('field'), get_operation_symbol(f[0].get('operation')), f[0].get('value'))
@@ -270,12 +302,9 @@ def create_rule(r, symbolizers, feature_type_style, geom_field=None, style_type=
                     rule.Filter = f1 + f2 
                     
                 else:
-                    if f.get('operation') == 'is_null':
-                        f2 = Filter(rule)
-                        f2.PropertyIsNull = PropertyCriterion(f2, 'PropertyIsNull')
-                        f2.PropertyIsNull.PropertyName = f.get('field')
-                        
-                        rule.Filter = f2 
+                    if f.get('operation') == 'is_null' or f.get('operation') == 'is_not_null':
+                        rule.Filter = _property_is_null_filter(
+                            rule, f.get('field'), f.get('operation') == 'is_not_null')
                     
                     else:
                         rule.create_filter(f.get('field'), get_operation_symbol(f.get('operation')), f.get('value'))
