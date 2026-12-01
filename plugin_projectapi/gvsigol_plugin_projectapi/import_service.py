@@ -13,10 +13,49 @@ import psycopg2
 from psycopg2 import sql
 from django.core.exceptions import ValidationError
 
+from django.conf import settings
+
 from gvsigol_services.layer_publish import publish_postgis_resource
 from gvsigol_services.shp2postgis import read_encoding
 
 logger = logging.getLogger(__name__)
+
+
+def _resolve_ogr2ogr():
+    """
+    Same binary the admin file manager uses (gdaltools / GDALTOOLS_BASEPATH).
+    shutil.which('ogr2ogr') can pick another PATH entry without the PostgreSQL
+    driver — that mismatch caused PRE imports to fail while admin still worked.
+    """
+    candidates = []
+    base = getattr(settings, 'GDALTOOLS_BASEPATH', '') or ''
+    if base:
+        candidates.append(os.path.join(base, 'ogr2ogr'))
+    try:
+        import gdaltools
+        wrapper_base = getattr(gdaltools.Wrapper, 'BASEPATH', '') or ''
+        if wrapper_base:
+            candidates.append(os.path.join(wrapper_base, 'ogr2ogr'))
+        ogr = gdaltools.ogr2ogr()
+        exe = getattr(ogr, 'executable', None) or getattr(ogr, 'cmd', None)
+        if isinstance(exe, (list, tuple)) and exe:
+            candidates.append(exe[0])
+        elif isinstance(exe, str) and exe:
+            candidates.append(exe)
+    except Exception:
+        pass
+    which = shutil.which('ogr2ogr')
+    if which:
+        candidates.append(which)
+
+    seen = set()
+    for path in candidates:
+        if not path or path in seen:
+            continue
+        seen.add(path)
+        if os.path.isfile(path) and os.access(path, os.X_OK):
+            return path
+    return which
 
 # Municipal / cadastral WKT often exceeds csv's default 128 KiB field limit.
 try:
@@ -587,9 +626,17 @@ def import_uploaded_resource(upload, datastore, layer_group, user, options):
         if _table_exists(params, schema, name):
             raise ValidationError(
                 'A table with this name already exists in the datastore')
-        ogr2ogr = shutil.which('ogr2ogr')
+        # Align with admin (gdaltools / GDALTOOLS_BASEPATH), not a random PATH binary.
+        try:
+            import gdaltools
+            if getattr(settings, 'GDALTOOLS_BASEPATH', ''):
+                gdaltools.Wrapper.BASEPATH = settings.GDALTOOLS_BASEPATH
+        except Exception:
+            pass
+        ogr2ogr = _resolve_ogr2ogr()
         if not ogr2ogr:
             raise RuntimeError('ogr2ogr is not installed on the server')
+        logger.info('import_uploaded_resource using ogr2ogr=%s', ogr2ogr)
         pg_dsn = (
             "PG:host={host} port={port} dbname={database} user={user}"
         ).format(**params)
@@ -692,9 +739,14 @@ def import_uploaded_resource(upload, datastore, layer_group, user, options):
         )
         stderr = result.stderr.decode('utf-8', errors='replace')
         if result.returncode:
+            message = stderr.strip()[-1000:]
+            if 'Unable to find driver' in message and 'PostgreSQL' in message:
+                message = (
+                    '{} (ogr2ogr={}, check GDALTOOLS_BASEPATH matches the '
+                    'binary used by the file manager / admin import)'
+                ).format(message, ogr2ogr)
             raise ValidationError(
-                'The file could not be imported: {}'.format(
-                    stderr.strip()[-1000:]))
+                'The file could not be imported: {}'.format(message))
 
         has_geometry = _has_geometry(params, schema, name)
         if force_tabular:
