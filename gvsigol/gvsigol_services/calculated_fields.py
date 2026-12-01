@@ -20,8 +20,10 @@ from gvsigol import settings
 from gvsigol_core.models import ProjectLayerGroup
 from gvsigol_services import geographic_servers, utils
 from gvsigol_services.backend_geoserver import _valid_sql_name_regex
-from gvsigol_services.formula_utils import FormulaError, compile_formula, validate_identifier
+from gvsigol_services.formula_utils import (
+    FormulaError, compile_formula, preview_units, validate_identifier)
 from gvsigol_services.models import Layer
+from gvsigol_services.unit_catalog import find_unit_code, suggest_result_unit
 
 logger = logging.getLogger(__name__)
 
@@ -336,6 +338,56 @@ def _read_conf(conf_manager):
     return conf if isinstance(conf, dict) else {}
 
 
+def _is_field_locked(layer, field_name):
+    """True when the layer configuration marks the field as not editable."""
+    conf = _read_conf(layer.get_config_manager())
+    for field in conf.get('fields') or []:
+        if str(field.get('name') or '').lower() == field_name.lower():
+            return field.get('editable', True) is False
+    return False
+
+
+def _unit_from_column(con, schema, table, column):
+    """Catalogue unit stored in ``column``, only when every row holds the same one."""
+    query = sqlbuilder.SQL(
+        'SELECT DISTINCT {col}::text FROM {schema}.{table} WHERE {col} IS NOT NULL LIMIT 2'
+    ).format(
+        col=sqlbuilder.Identifier(column),
+        schema=sqlbuilder.Identifier(schema),
+        table=sqlbuilder.Identifier(table),
+    )
+    con.cursor.execute(query)
+    values = [row[0] for row in con.cursor.fetchall()]
+    if len(values) != 1:
+        return None
+    return find_unit_code(values[0])
+
+
+def _configured_field_units(con, layer, schema, table, info):
+    """
+    Units set in the layer configuration for its numeric fields: either a
+    catalogue unit or a column of the table holding it (``unit_field``).
+    """
+    columns = {f.get('name') or f.get('column_name') for f in info}
+    units = {}
+    for field in _read_conf(layer.get_config_manager()).get('fields') or []:
+        name = field.get('name')
+        if name not in columns:
+            continue
+        code = None
+        unit_field = field.get('unit_field')
+        if unit_field and unit_field in columns:
+            try:
+                code = _unit_from_column(con, schema, table, unit_field)
+            except Exception:
+                logger.exception('unit from column failed')
+        if code is None:
+            code = find_unit_code(field.get('unit'))
+        if code:
+            units[name] = code
+    return units
+
+
 def _store_field_meta(layer, field_name, formula, unit=None, dimension=None,
                       extra=None, conf_manager=None):
     conf_manager = conf_manager or layer.get_config_manager()
@@ -401,6 +453,81 @@ def _refresh_layer_publication(layer):
     conf_manager.refresh_field_conf(include_pks=expose_pks)
     # Returned so the caller keeps writing on the already refreshed conf
     return conf_manager
+
+
+class _PostgisTransaction(object):
+    """
+    Explicit transaction on an Introspect connection, which runs in autocommit
+    mode. Whatever is not committed is rolled back when the block is left.
+    """
+
+    def __init__(self, con):
+        self.con = con
+        self.open = False
+
+    def __enter__(self):
+        self.con.set_transaction()
+        self.open = True
+        return self
+
+    def commit(self):
+        self.con.end_transaction_commit()
+        self.open = False
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if self.open:
+            self.open = False
+            try:
+                self.con.end_transaction_rollback()
+            except Exception:
+                logger.exception('rollback calculated field failed')
+        return False
+
+
+def _drop_created_column(layer, created_column):
+    """Undo a committed ADD COLUMN when publishing the new attribute failed."""
+    if not created_column or layer is None:
+        return
+    try:
+        iconn, _source, _schema = layer.get_db_connection()
+        with iconn as con, _PostgisTransaction(con) as tx:
+            con.delete_column(created_column[0], created_column[1], created_column[2])
+            tx.commit()
+        _refresh_layer_publication(layer)
+    except Exception:
+        logger.exception('cleanup column failed')
+
+
+def _control_field_assignments(columns, username, exclude=None, target=None):
+    """
+    SET fragments that keep the edition control fields (author, modification
+    dates and feature version) up to date on every row the calculator writes.
+    Only the control fields present in the table are touched.
+    """
+    version_field = getattr(settings, 'VERSION_FIELD', 'feat_version_gvol')
+    date_field = getattr(settings, 'DATE_FIELD', 'feat_date_gvol')
+    columns = set(columns) - {exclude}
+    assignments = []
+    if 'modified_by' in columns:
+        assignments.append(sqlbuilder.SQL('{0} = {1}').format(
+            sqlbuilder.Identifier('modified_by'), sqlbuilder.Literal(username)))
+    for name in ('last_modification', date_field):
+        if name in columns:
+            assignments.append(sqlbuilder.SQL('{0} = now()').format(
+                sqlbuilder.Identifier(name)))
+    if version_field in columns:
+        # Qualified on UPDATE ... FROM, where joined tables may share the name
+        current = sqlbuilder.Identifier(target, version_field) if target \
+            else sqlbuilder.Identifier(version_field)
+        assignments.append(sqlbuilder.SQL('{0} = COALESCE({1}, 0) + 1').format(
+            sqlbuilder.Identifier(version_field), current))
+    return assignments
+
+
+def _set_clause(field_name, expr_sql, control_assignments):
+    value = sqlbuilder.SQL('{0} = {1}').format(
+        sqlbuilder.Identifier(field_name), sqlbuilder.SQL(expr_sql))
+    return sqlbuilder.SQL(', ').join([value] + list(control_assignments))
 
 
 def _calculated_sources_meta(sources):
@@ -559,6 +686,7 @@ def calculated_field_joinable_layers(request):
                 is_view = con.is_view(schema, source_name)
                 numeric, info = _get_numeric_fields(con, schema, source_name)
                 all_fields = [f.get('name') or f.get('column_name') for f in info]
+                field_units = _configured_field_units(con, candidate, schema, source_name, info)
             result.append({
                 'id': candidate.id,
                 'name': candidate.name,
@@ -574,6 +702,7 @@ def calculated_field_joinable_layers(request):
                     not is_view and _can_receive_calculated(request, candidate)
                 ),
                 'numeric_fields': numeric,
+                'field_units': {k: v for k, v in field_units.items() if k in numeric},
                 'fields': [f for f in all_fields if f],
                 'is_current': candidate.id == layer.id,
             })
@@ -584,6 +713,37 @@ def calculated_field_joinable_layers(request):
     except Exception as exc:
         logger.exception('joinable layers')
         return _json_error(str(exc))
+
+
+_FORMULA_REF_RE = re.compile(r'\b([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)?)\b')
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def calculated_field_suggest_unit(request):
+    """
+    Result unit implied by the units of the fields in the formula. Only unit
+    algebra runs here (no SQL), so it is cheap enough to call while typing.
+    """
+    try:
+        data = _parse_json_body(request)
+        formula = data.get('formula') or ''
+        field_units = data.get('field_units') or {}
+        refs = set(_FORMULA_REF_RE.findall(formula))
+        compiled = preview_units(formula, refs, field_units)
+    except Exception:
+        # Incomplete or invalid formulas are reported by validate, not here
+        return JsonResponse({'status': 'ok', 'dimension': None, 'unit': None})
+    input_units = [
+        (meta.get('unit') if isinstance(meta, dict) else meta)
+        for name, meta in field_units.items() if name in compiled['referenced_fields']
+    ]
+    dimension = compiled['result_dimension']
+    return JsonResponse({
+        'status': 'ok',
+        'dimension': dimension,
+        'unit': suggest_result_unit(dimension, input_units),
+    })
 
 
 @api_view(['POST'])
@@ -886,9 +1046,12 @@ def calculated_field_create(request):
             if not _same_connection(layer, target_layer):
                 raise FormulaError(_('Target layer must share the same database connection'))
 
+        username = _request_user(request).username
         iconn, t_source, t_schema = target_layer.get_db_connection()
 
-        with iconn as con, transaction.atomic():
+        # ADD COLUMN, UPDATE and control fields form a single PostGIS
+        # transaction: any error rolls the table back to its previous state
+        with iconn as con, _PostgisTransaction(con) as tx:
             # Build allowed fields and aliases
             numeric, info = _get_numeric_fields(con, schema, source_name)
             allowed = set()
@@ -978,10 +1141,13 @@ def calculated_field_create(request):
                 if field_name in existing:
                     raise FormulaError(_('Field already exists: {0}').format(field_name))
                 con.add_column(t_schema, t_source, field_name, 'double precision')
-                created_column = (t_schema, t_source, field_name)
             else:
                 if field_name not in existing:
                     raise FormulaError(_('Field does not exist: {0}').format(field_name))
+                if _is_field_locked(target_layer, field_name):
+                    raise FormulaError(
+                        _('The field "{0}" is locked: it is not editable in the layer configuration')
+                        .format(field_name))
                 pks = set(con.get_pk_columns(t_source, t_schema) or [])
                 geoms = set(con.get_geometry_columns(t_source, t_schema) or [])
                 if field_name in pks:
@@ -1001,12 +1167,13 @@ def calculated_field_create(request):
             if not sources:
                 row_filter = _build_filter_where(table_filter, base_columns)
                 update_q = sqlbuilder.SQL(
-                    'UPDATE {schema}.{table} SET {field} = {expr} {where}'
+                    'UPDATE {schema}.{table} SET {assignments} {where}'
                 ).format(
                     schema=sqlbuilder.Identifier(t_schema),
                     table=sqlbuilder.Identifier(t_source),
-                    field=sqlbuilder.Identifier(field_name),
-                    expr=sqlbuilder.SQL(result_sql),
+                    assignments=_set_clause(
+                        field_name, result_sql,
+                        _control_field_assignments(existing, username, exclude=field_name)),
                     where=sqlbuilder.SQL('WHERE {0}').format(row_filter) if row_filter
                     else sqlbuilder.SQL(''),
                 )
@@ -1022,13 +1189,15 @@ def calculated_field_create(request):
                 result_sql2 = '({0})::double precision'.format(rewritten)
                 update_q = sqlbuilder.SQL(
                     'UPDATE {schema}.{table} AS {target} '
-                    'SET {field} = {expr} {where}'
+                    'SET {assignments} {where}'
                 ).format(
                     schema=sqlbuilder.Identifier(t_schema),
                     table=sqlbuilder.Identifier(t_source),
                     target=sqlbuilder.Identifier(target_alias),
-                    field=sqlbuilder.Identifier(field_name),
-                    expr=sqlbuilder.SQL(result_sql2),
+                    assignments=_set_clause(
+                        field_name, result_sql2,
+                        _control_field_assignments(
+                            existing, username, exclude=field_name, target=target_alias)),
                     where=sqlbuilder.SQL('WHERE {0}').format(row_filter) if row_filter
                     else sqlbuilder.SQL(''),
                 )
@@ -1096,32 +1265,46 @@ def calculated_field_create(request):
                 result_sql2 = '({0})::double precision'.format(rewritten)
                 update_q = sqlbuilder.SQL(
                     'UPDATE {schema}.{table} AS {target} '
-                    'SET {field} = {expr} FROM {joins} WHERE {where}'
+                    'SET {assignments} FROM {joins} WHERE {where}'
                 ).format(
                     schema=sqlbuilder.Identifier(t_schema),
                     table=sqlbuilder.Identifier(t_source),
                     target=sqlbuilder.Identifier(target_alias),
-                    field=sqlbuilder.Identifier(field_name),
-                    expr=sqlbuilder.SQL(result_sql2),
+                    assignments=_set_clause(
+                        field_name, result_sql2,
+                        _control_field_assignments(
+                            existing, username, exclude=field_name, target=target_alias)),
                     joins=sqlbuilder.SQL(', ').join(from_clauses),
                     where=sqlbuilder.SQL(' AND ').join(where_parts),
                 )
                 con.cursor.execute(update_q)
 
-            conf_manager = _refresh_layer_publication(target_layer)
-            extra = {
-                'calculated_sources': _calculated_sources_meta(sources),
-                'calculated_base': _calculated_base_meta(layer),
-            }
-            if title:
-                for lang_code, _lang_name in getattr(settings, 'LANGUAGES', (('es', 'Spanish'),)):
-                    extra['title-' + lang_code] = title
-            _store_field_meta(
-                target_layer, field_name, formula, unit=unit,
-                dimension=compiled.get('result_dimension'),
-                extra=extra,
-                conf_manager=conf_manager,
-            )
+            if mode == 'create':
+                # GeoServer only sees the new column once it is committed; if
+                # publishing fails afterwards the column is dropped again
+                tx.commit()
+                created_column = (t_schema, t_source, field_name)
+
+            with transaction.atomic():
+                conf_manager = _refresh_layer_publication(target_layer)
+                extra = {
+                    'calculated_sources': _calculated_sources_meta(sources),
+                    'calculated_base': _calculated_base_meta(layer),
+                }
+                if title:
+                    for lang_code, _lang_name in getattr(settings, 'LANGUAGES', (('es', 'Spanish'),)):
+                        extra['title-' + lang_code] = title
+                _store_field_meta(
+                    target_layer, field_name, formula, unit=unit,
+                    dimension=compiled.get('result_dimension'),
+                    extra=extra,
+                    conf_manager=conf_manager,
+                )
+                if tx.open:
+                    # Updates do not change the schema, so the PostGIS
+                    # transaction stays open until the layer metadata is
+                    # stored and both are undone together on failure
+                    tx.commit()
 
         return JsonResponse({
             'status': 'ok',
@@ -1141,15 +1324,9 @@ def calculated_field_create(request):
         return HttpResponseForbidden(json.dumps({'status': 'error', 'message': str(exc)}),
                                      content_type='application/json')
     except (FormulaError, Layer.DoesNotExist, TypeError, ValueError) as exc:
-        # best-effort cleanup
-        try:
-            if created_column and target_layer:
-                iconn, _t_source, _t_schema = target_layer.get_db_connection()
-                with iconn as con:
-                    con.delete_column(created_column[0], created_column[1], created_column[2])
-        except Exception:
-            logger.exception('cleanup column failed')
+        _drop_created_column(target_layer, created_column)
         return _json_error(str(exc), extra=_one_to_many_hint(join_sources))
     except Exception as exc:
         logger.exception('create calculated field')
+        _drop_created_column(target_layer, created_column)
         return _json_error(str(exc), extra=_one_to_many_hint(join_sources))

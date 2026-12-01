@@ -5834,6 +5834,44 @@ msgstr ""
 "Es conserva la configuració desada, però l'aplicació de Descàrregues no "
 "oferirà aquesta capa fins que es compleixin tots els requisits."
 
+msgid "Field units"
+msgstr "Unitats dels camps"
+
+msgid ""
+"Unit of the numeric fields. The attribute calculator uses it to convert "
+"values and to propose the unit of the result. When the unit is stored in "
+"another field of the table, select that field: it is only used if every "
+"record holds the same unit."
+msgstr ""
+"Unitat dels camps numèrics. La calculadora d'atributs la fa servir per "
+"convertir valors i proposar la unitat del resultat. Si la unitat està "
+"desada en un altre camp de la taula, selecciona aquest camp: només s'usa si "
+"tots els registres tenen la mateixa unitat."
+
+msgid "Unit"
+msgstr "Unitat"
+
+msgid "Unit taken from field"
+msgstr "Unitat presa del camp"
+
+msgid "The layer has no numeric fields"
+msgstr "La capa no té camps numèrics"
+
+msgid "Selected fields"
+msgstr "Camps seleccionats"
+
+msgid "or"
+msgstr "o"
+
+msgid "Apply to selected"
+msgstr "Aplica als seleccionats"
+
+msgid "Remove unit"
+msgstr "Lleva la unitat"
+
+msgid "The field \"{0}\" is locked: it is not editable in the layer configuration"
+msgstr "El camp \"{0}\" està bloquejat: no és editable en la configuració de la capa"
+
 #: gvsigol_services/shp2postgis.py
 msgid "Loading the file failed and the original data of the table have been kept. Cause: {cause}"
 msgstr "La càrrega del fitxer ha fallat i s'han conservat les dades originals de la taula. Causa: {cause}"

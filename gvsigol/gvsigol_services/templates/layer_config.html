@@ -78,6 +78,7 @@
 		<ul class="nav nav-tabs">
 			<li role="presentation" class="active"><a href="#tab-layer-config" data-toggle="tab">{% trans "Field management" %}</a></li>
 			<li role="presentation"><a href="#tab-layer-field-trans" data-toggle="tab">{% trans "Field titles" %}</a></li>
+			<li role="presentation"><a href="#tab-layer-field-units" data-toggle="tab">{% trans "Field units" %}</a></li>
 			<li role="presentation" class="tab-li-layer-fieldgroups"><a href="#tab-layer-fieldgroups" data-toggle="tab">{% trans "Field groups" %}</a></li>
 			<li role="presentation" class="tab-li-layer-fieldgroup-trans"><a href="#tab-layer-fieldgroup-trans" data-toggle="tab">{% trans "Group titles" %}</a></li>
 			<li role="presentation"><a href="#tab-editing-restrictions" data-toggle="tab">{% trans "Editing restrictions" %}</a></li>
@@ -269,6 +270,78 @@
 											</table>
 										</div>
 									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="tab-pane" id="tab-layer-field-units">
+				<div class="row">
+					<div class="col-md-12">
+						<div class="box">
+							<div class="box-body">
+								<p class="gol-lc-hint"><i class="fa fa-info-circle" aria-hidden="true"></i><span>{% trans "Unit of the numeric fields. The attribute calculator uses it to convert values and to propose the unit of the result. When the unit is stored in another field of the table, select that field: it is only used if every record holds the same unit." %}</span></p>
+								<div id="field-units-bulk" class="form-inline" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px;">
+									<span>{% trans "Selected fields" %}:</span>
+									<select id="field-units-bulk-unit" class="form-control" title="{% trans 'Unit' %}">
+										<option value="">{% trans "Unit" %}: —</option>
+										{% for u in unit_options %}
+										<option value="{{u.value}}">{{u.label}}</option>
+										{% endfor %}
+									</select>
+									<span>{% trans "or" %}</span>
+									<select id="field-units-bulk-field" class="form-control" title="{% trans 'Unit taken from field' %}">
+										<option value="">{% trans "Unit taken from field" %}: —</option>
+										{% for c in unit_columns %}
+										<option value="{{c}}">{{c}}</option>
+										{% endfor %}
+									</select>
+									<button type="button" id="field-units-bulk-apply" class="btn btn-default btn-sm" disabled>{% trans "Apply to selected" %}</button>
+									<button type="button" id="field-units-bulk-clear" class="btn btn-default btn-sm" disabled>{% trans "Remove unit" %}</button>
+								</div>
+								<div class="table-responsive">
+									<table id="field-units-table" class="table no-margin">
+										<thead>
+											<tr>
+												<th style="width: 1%;"><input type="checkbox" id="field-units-check-all" title="{% trans 'Click to select/deselect all' %}"></th>
+												<th>{% trans "Field name" %}</th>
+												<th>{% trans "Unit" %}</th>
+												<th>{% trans "Unit taken from field" %}</th>
+											</tr>
+										</thead>
+										<tbody>
+											{% for f in fields %}
+												{% with counter=forloop.counter %}
+												{% if f.is_numeric %}
+												<tr>
+													<td style="vertical-align: middle;"><input type="checkbox" class="field-units-check"></td>
+													<td><input readonly type="text" class="form-control" value="{{f.name}}"></td>
+													<td>
+														<select name="field-unit-{{counter}}" class="form-control field-unit-select" {% if f.unit_field %}disabled{% endif %}>
+															<option value="">—</option>
+															{% for u in unit_options %}
+															<option value="{{u.value}}" {% if u.value == f.unit %}selected{% endif %}>{{u.label}}</option>
+															{% endfor %}
+														</select>
+													</td>
+													<td>
+														<select name="field-unit-field-{{counter}}" class="form-control field-unit-field-select">
+															<option value="">—</option>
+															{% for c in unit_columns %}
+															<option value="{{c}}" {% if c == f.unit_field %}selected{% endif %}>{{c}}</option>
+															{% endfor %}
+														</select>
+													</td>
+												</tr>
+												{% endif %}
+												{% endwith %}
+											{% endfor %}
+											{% if not unit_fields_count %}
+											<tr><td colspan="4">{% trans "The layer has no numeric fields" %}</td></tr>
+											{% endif %}
+										</tbody>
+									</table>
 								</div>
 							</div>
 						</div>
@@ -709,6 +782,56 @@
 
 		var fields = {{ fields_json|safe }};
 		var available_languages = {{ available_languages_array|safe }};
+
+		// A unit read from another field replaces the one picked from the catalogue
+		$(document).on('change', '#field-units-table .field-unit-field-select', function() {
+			var unitSelect = $(this).closest('tr').find('.field-unit-select');
+			if ($(this).val()) {
+				unitSelect.val('').prop('disabled', true);
+			} else {
+				unitSelect.prop('disabled', false);
+			}
+		});
+
+		// Bulk assignment over the checked rows of the units tab
+		var refreshUnitsBulk = function() {
+			var checks = $('#field-units-table .field-units-check');
+			var checked = checks.filter(':checked').length;
+			var hasValue = $('#field-units-bulk-unit').val() || $('#field-units-bulk-field').val();
+			$('#field-units-check-all')
+				.prop('checked', checks.length > 0 && checked === checks.length)
+				.prop('indeterminate', checked > 0 && checked < checks.length);
+			$('#field-units-bulk-apply').prop('disabled', !checked || !hasValue);
+			$('#field-units-bulk-clear').prop('disabled', !checked);
+		};
+		var applyUnitToCheckedRows = function(unit, unitField) {
+			$('#field-units-table .field-units-check:checked').each(function() {
+				var row = $(this).closest('tr');
+				row.find('.field-unit-select').val(unit);
+				row.find('.field-unit-field-select').val(unitField).trigger('change');
+			});
+		};
+		$('#field-units-check-all').on('change', function() {
+			$('#field-units-table .field-units-check').prop('checked', $(this).is(':checked'));
+			refreshUnitsBulk();
+		});
+		$('#field-units-table').on('change', '.field-units-check', refreshUnitsBulk);
+		// Catalogue unit and source field are exclusive, as in each row
+		$('#field-units-bulk-unit').on('change', function() {
+			if ($(this).val()) $('#field-units-bulk-field').val('');
+			refreshUnitsBulk();
+		});
+		$('#field-units-bulk-field').on('change', function() {
+			if ($(this).val()) $('#field-units-bulk-unit').val('');
+			refreshUnitsBulk();
+		});
+		$('#field-units-bulk-apply').on('click', function() {
+			var unitField = $('#field-units-bulk-field').val() || '';
+			applyUnitToCheckedRows(unitField ? '' : $('#field-units-bulk-unit').val(), unitField);
+		});
+		$('#field-units-bulk-clear').on('click', function() {
+			applyUnitToCheckedRows('', '');
+		});
 
 		var getFieldTitleForLang = function(field, lang) {
 			var title = field["title-" + lang];

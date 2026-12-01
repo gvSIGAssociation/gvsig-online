@@ -4675,6 +4675,44 @@ msgstr ""
 "A configuração guardada é mantida, mas a aplicação de Descargas não oferecerá"
 " esta camada até que todos os requisitos sejam cumpridos."
 
+msgid "Field units"
+msgstr "Unidades dos campos"
+
+msgid ""
+"Unit of the numeric fields. The attribute calculator uses it to convert "
+"values and to propose the unit of the result. When the unit is stored in "
+"another field of the table, select that field: it is only used if every "
+"record holds the same unit."
+msgstr ""
+"Unidade dos campos numéricos. A calculadora de atributos utiliza-a para "
+"converter valores e propor a unidade do resultado. Se a unidade estiver "
+"guardada noutro campo da tabela, selecione esse campo: só é usado se todos "
+"os registos tiverem a mesma unidade."
+
+msgid "Unit"
+msgstr "Unidade"
+
+msgid "Unit taken from field"
+msgstr "Unidade obtida do campo"
+
+msgid "The layer has no numeric fields"
+msgstr "A camada não tem campos numéricos"
+
+msgid "Selected fields"
+msgstr "Campos selecionados"
+
+msgid "or"
+msgstr "ou"
+
+msgid "Apply to selected"
+msgstr "Aplicar aos selecionados"
+
+msgid "Remove unit"
+msgstr "Remover unidade"
+
+msgid "The field \"{0}\" is locked: it is not editable in the layer configuration"
+msgstr "O campo \"{0}\" está bloqueado: não é editável na configuração da camada"
+
 #: gvsigol_services/shp2postgis.py
 msgid "Loading the file failed and the original data of the table have been kept. Cause: {cause}"
 msgstr "O carregamento do ficheiro falhou e os dados originais da tabela foram mantidos. Causa: {cause}"

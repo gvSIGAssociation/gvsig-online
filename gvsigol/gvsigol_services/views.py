@@ -98,6 +98,7 @@ from gvsigol_services.backend_geoserver import _valid_sql_name_regex
 from lxml import html
 from django.contrib import messages
 from gvsigol_services import download_clip
+from gvsigol_services import unit_catalog
 
 
 from . import tasks
@@ -3547,7 +3548,10 @@ def layer_config(request, layer_id):
             }
         fields = []
         counter = int(request.POST.get('counter', 0))
-        
+        posted_field_names = {
+            request.POST.get('field-name-' + str(i)) for i in range(1, counter + 1)
+        } - {None, ''}
+
         existing_fields = {}
         if 'fields' in old_conf:
             for old_field in old_conf['fields']:
@@ -3565,6 +3569,11 @@ def layer_config(request, layer_id):
                 field['gvsigol_type'] = existing_field.get('gvsigol_type', '')
                 field['type_params'] = existing_field.get('type_params', {})
                 field['field_format'] = existing_field.get('field_format', {})
+                # Metadatos de la calculadora de atributos y de unidades
+                for key in _PRESERVED_FIELD_META:
+                    if key in existing_field:
+                        field[key] = existing_field[key]
+            _apply_posted_field_unit(request.POST, i, field, posted_field_names)
 
             for id, language in LANGUAGES:
                 posted_title = request.POST.get('field-title-' + id + '-' + str(i))
@@ -3649,6 +3658,8 @@ def layer_config(request, layer_id):
             expose_pks = gs.datastore_check_exposed_pks(layer.datastore)
             lyr_conf = layer.get_config_manager()
             fields = lyr_conf.get_field_viewconf(include_pks=expose_pks)
+            for f in fields:
+                f['is_numeric'] = _is_numeric_field_type(f.get('db_type') or f.get('type'))
             form_groups = _parse_form_groups(lyr_conf._conf.get('form_groups', []), fields)
         except:
             logger.exception("Retrieving fields")
@@ -3725,10 +3736,49 @@ def layer_config(request, layer_id):
             'connection_triggers': connection_triggers,
             'layer_connection_triggers': layer_connection_triggers,
             'calculated_fields_used': json.dumps(calculated_fields_used),
+            'unit_options': unit_catalog.list_units(),
+            'unit_columns': [f['name'] for f in fields if not f.get('is_numeric')],
+            'unit_fields_count': len([f for f in fields if f.get('is_numeric')]),
             # Asistente de IA para los títulos (lo aporta un plugin; None = sin botón)
             'ai_field_titles': ai_assist.get(ai_assist.FIELD_TITLES, request, layer),
         }
         return render(request, 'layer_config.html', data)
+
+_PRESERVED_FIELD_META = (
+    'unit', 'dimension', 'unit_field',
+    'calculated_formula', 'calculated_sources', 'calculated_base',
+)
+
+_NUMERIC_DB_TYPES = (
+    'integer', 'bigint', 'smallint', 'bigserial', 'serial', 'smallserial',
+    'double precision', 'float', 'real', 'decimal', 'double', 'numeric',
+)
+
+
+def _is_numeric_field_type(field_type):
+    return (field_type or '').lower().split('(')[0].strip() in _NUMERIC_DB_TYPES
+
+
+def _apply_posted_field_unit(post, index, field, column_names):
+    """
+    Unit of a numeric field from the "Units" tab: a catalogue unit or a column
+    of the table holding it. Fields without the inputs keep what they had.
+    """
+    unit_key = 'field-unit-' + str(index)
+    unit_field_key = 'field-unit-field-' + str(index)
+    if unit_key not in post and unit_field_key not in post:
+        return
+    for key in ('unit', 'dimension', 'unit_field'):
+        field.pop(key, None)
+    unit_field = (post.get(unit_field_key) or '').strip()
+    if unit_field and unit_field in column_names and unit_field != field['name']:
+        field['unit_field'] = unit_field
+        return
+    code = unit_catalog.find_unit_code(post.get(unit_key))
+    if code:
+        field['unit'] = code
+        field['dimension'] = unit_catalog.get_unit(code)['dimension']
+
 
 def _set_field_nullable(layer_id, field_name, nullable):
     """
