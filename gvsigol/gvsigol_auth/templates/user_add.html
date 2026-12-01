@@ -49,9 +49,6 @@
 
 			<ul class="nav nav-tabs">
 				<li class="active"><a href="#tab-general" data-toggle="tab"><i class="fa fa-user tab-icon"></i> {% trans "General" %}</a></li>
-				{% if AUTH_GROUPS %}
-				<li><a href="#tab-user-groups" data-toggle="tab"><i class="fa fa-users tab-icon"></i> {% trans "Groups" %}</a></li>
-				{% endif %}
 				<li><a href="#tab-roles" data-toggle="tab"><i class="fa fa-shield tab-icon"></i> {% trans "Roles" %}</a></li>
 			</ul>
 
@@ -120,29 +117,6 @@
 						</label>
 					</div>
 				</div>
-
-				{% if AUTH_GROUPS %}
-				<div class="tab-pane" id="tab-user-groups">
-					<p class="gol-pg-section-title">{% trans "Assign groups" %}</p>
-					{% if not groups %}<p class="gol-pg-empty">{% trans "There are no groups yet." context "auth" %}</p>{% endif %}
-					<ul class="assign-list">
-						{% for group in groups %}
-						<li class="assign-list__item">
-							<div class="assign-list__icon">
-								<img src="{% static "img/users.png" %}" alt="">
-							</div>
-							<div class="assign-list__info">
-								<div class="assign-list__name">{{ group.name }}</div>
-								<div class="assign-list__desc">{{ group.description }}</div>
-							</div>
-							<label class="assign-list__check">
-								<input type="checkbox" name="group-{{ group.name }}" id="group-{{ group.name }}"{% if group.checked %} checked{% endif %} />{% trans "Assign group" %}
-							</label>
-						</li>
-						{% endfor %}
-					</ul>
-				</div>
-				{% endif %}
 
 				<div class="tab-pane" id="tab-roles">
 					<p class="gol-pg-section-title">{% trans "Assign roles" %}</p>

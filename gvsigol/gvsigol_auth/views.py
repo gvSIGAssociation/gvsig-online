@@ -494,15 +494,19 @@ def user_add(request):
             user = None
             errors = []
             try:
-                assigned_groups = []
-                for key in form.data:
-                    if 'group-' in key:
-                        assigned_groups.append(key[len('group-'):])
-
                 assigned_roles = []
                 for key in form.data:
                     if 'role-' in key:
                         assigned_roles.append(key[len('role-'):])
+
+                assigned_groups = None
+                if auth_backend.check_group_support():
+                    posted_groups = []
+                    for key in form.data:
+                        if key.startswith('group-'):
+                            posted_groups.append(key[len('group-'):])
+                    if posted_groups:
+                        assigned_groups = posted_groups
                                 
                 if form.data['password1'] == form.data['password2']:
                     user = auth_backend.add_user(
@@ -572,8 +576,8 @@ def user_add(request):
     
 def _user_add_form_response(request, form, show_pass_form, errors=None):
     """
-    Renders user_add.html. After a rejected POST, the roles and groups
-    selected by the admin are kept checked.
+    Renders user_add.html. After a rejected POST, the roles selected
+    by the admin are kept checked.
     """
     roles = auth_backend.get_all_roles_details(exclude_system=True)
     for role in roles:
@@ -582,12 +586,6 @@ def _user_add_form_response(request, form, show_pass_form, errors=None):
     response = {'form': form, 'roles': roles, 'show_pass_form': show_pass_form}
     if errors is not None:
         response['errors'] = errors
-    if auth_backend.check_group_support():
-        groups = auth_backend.get_all_groups_details(exclude_system=True)
-        for group in groups:
-            group['checked'] = ('group-' + group['name']) in request.POST
-        groups.sort(key=default_sorter)
-        response['groups'] = groups
     return render(request, 'user_add.html', response)
 
 
