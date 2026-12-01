@@ -62,7 +62,7 @@ GEOCODING_PROVIDER = {
     },
     'nominatim': {
         #'url': 'http://osm.gvsigonline.com/nominatim',
-        'url': 'http://nominatim.openstreetmap.org',
+        'url': 'https://nominatim.openstreetmap.org',
         'country_codes': ''
     },
     'icv': {
