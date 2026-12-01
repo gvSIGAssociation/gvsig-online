@@ -4674,3 +4674,43 @@ msgid ""
 msgstr ""
 "A configuração guardada é mantida, mas a aplicação de Descargas não oferecerá"
 " esta camada até que todos os requisitos sejam cumpridos."
+
+#: gvsigol_services/shp2postgis.py
+msgid "Loading the file failed and the original data of the table have been kept. Cause: {cause}"
+msgstr "O carregamento do ficheiro falhou e os dados originais da tabela foram mantidos. Causa: {cause}"
+
+#: gvsigol_services/shp2postgis.py
+msgid "The table could not be copied before overwriting it, so nothing has been changed. Cause: {cause}"
+msgstr "Não foi possível copiar a tabela antes de a substituir, pelo que nada foi alterado. Causa: {cause}"
+
+#: gvsigol_services/url_safety.py
+msgid "The response of the server is too large."
+msgstr "A resposta do servidor é demasiado grande."
+
+#: gvsigol_services/url_safety.py
+msgid "The server answered with a redirection without destination."
+msgstr "O servidor respondeu com um redirecionamento sem destino."
+
+#: gvsigol_services/url_safety.py
+msgid "The server of the URL could not be found."
+msgstr "Não foi possível encontrar o servidor do URL."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL cannot include a user name or password."
+msgstr "O URL não pode incluir um nome de utilizador nem uma palavra-passe."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL is not valid."
+msgstr "O URL não é válido."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL must start with http:// or https:// and include a server name."
+msgstr "O URL deve começar por http:// ou https:// e incluir o nome de um servidor."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL points to a local, internal or reserved address, which is not allowed."
+msgstr "O URL aponta para um endereço local, interno ou reservado, o que não é permitido."
+
+#: gvsigol_services/url_safety.py
+msgid "Too many redirections."
+msgstr "Demasiados redirecionamentos."

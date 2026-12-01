@@ -86,6 +86,7 @@ from . import rest_geoserver
 from . import rest_geowebcache as geowebcache
 from . import signals
 from . import utils
+from . import url_safety
 import psycopg2
 from psycopg2 import sql
 
@@ -6247,9 +6248,6 @@ def _rollback_failed_external_wms_cache(layer, params, server, master_node_url):
     _best_effort_reload_gwc_nodes(server.id)
 
 
-@login_required()
-@require_http_methods(["GET", "POST", "HEAD"])
-@staff_required
 def _can_edit_external_layer_permissions(request):
     return bool(settings.MANAGE_PERMISSION_UI or request.user.is_superuser)
 
@@ -6258,6 +6256,11 @@ def _manage_roles_from_post(request):
     return [key[len('manage-usergroup-'):] for key in request.POST if key.startswith('manage-usergroup-')]
 
 
+# Los decoradores estaban sobre _can_edit_external_layer_permissions (al insertar las funciones
+# auxiliares quedaron separados de la vista): el alta de capas externas no exigía iniciar sesión.
+@login_required()
+@require_http_methods(["GET", "POST", "HEAD"])
+@staff_required
 def external_layer_add(request):
     back_url = reverse('external_layer_list')
     can_manage_permissions = _can_edit_external_layer_permissions(request)
@@ -6267,6 +6270,7 @@ def external_layer_add(request):
         roles = utils.get_layer_checked_roles_from_user_input([], [], assigned_manage_roles)
 
         try:
+            url_safety.check_external_layer_post(request.POST)
             is_visible = False
             if 'visible' in request.POST:
                 is_visible = True
@@ -6515,6 +6519,7 @@ def external_layer_update(request, external_layer_id):
         server = Server.objects.get(id=layer_group.server_id)
 
         try:
+            url_safety.check_external_layer_post(request.POST, external_layer.type)
             prev_params = {}
             if external_layer.external_params:
                 try:
@@ -6984,18 +6989,28 @@ def ows_get_capabilities(url, service, version, layer, remove_extra_params=True)
     matrix = {}
 
     auth = Authentication(verify=False)
+    # Protección SSRF (url_safety): la URL la introduce el usuario y la descarga el servidor
+    try:
+        url_safety.check_url(url)
+    except url_safety.UnsafeUrlError as e:
+        return {'response': '500', 'message': str(e)}
     try:
         if service == 'WMS':
             if not version:
                 try:
-                    response = requests.get(url, verify=False, timeout=(CONNECT_TIMEOUT, READ_TIMEOUT))
+                    response = url_safety.safe_get(url, verify=False, timeout=(CONNECT_TIMEOUT, READ_TIMEOUT))
                     data = xmltodict.parse(response.content)
                     version = data['WMT_MS_Capabilities']['@version']
+                except url_safety.UnsafeUrlError:
+                    raise
                 except:
                     version = WMS_MAX_VERSION
 
             print('Add base layer: ' + url+ ', version: ' + version)
-            wms = WebMapService(url, version=version, auth=auth)
+            capabilities_xml = url_safety.fetch_bytes(
+                url_safety.capabilities_url('WMS', url, version),
+                verify=False, timeout=(CONNECT_TIMEOUT, READ_TIMEOUT))
+            wms = WebMapService(url, version=version, xml=capabilities_xml, auth=auth)
 
             print('Add base layer type ' + wms.identification.type)
             title = wms.identification.title
@@ -7045,7 +7060,10 @@ def ows_get_capabilities(url, service, version, layer, remove_extra_params=True)
         elif service == 'WMTS':
             if not version:
                 version = WMTS_MAX_VERSION
-            wmts = WebMapTileService(url, version=version, auth=auth)
+            capabilities_xml = url_safety.fetch_bytes(
+                url_safety.capabilities_url('WMTS', url, version),
+                verify=False, timeout=(CONNECT_TIMEOUT, READ_TIMEOUT))
+            wmts = WebMapTileService(url, version=version, xml=capabilities_xml, auth=auth)
             title = wmts.identification.title
 
             layers = list(wmts.contents)
@@ -9483,7 +9501,13 @@ def _test_wms_connection(connection_params):
         username = (connection_params.get('username') or '').strip()
         password = connection_params.get('password') or ''
         auth = (username, password) if username else None
-        response = requests.get(url, auth=auth, timeout=20, verify=False, stream=True)
+        try:
+            response = url_safety.safe_get(url, auth=auth, timeout=20, verify=False, stream=True)
+        except url_safety.UnsafeUrlError as e:
+            return {
+                'error': _('Connection failed') + '<br>' + str(e),
+                'success': False
+            }
         try:
             status_code = response.status_code
             chunk = next(response.iter_content(8192), b'')

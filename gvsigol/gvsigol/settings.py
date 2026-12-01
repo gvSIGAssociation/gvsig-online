@@ -95,6 +95,10 @@ env = environ.Env(
     # set casting, default value
     DEBUG=(bool, False),    
     BASE_URL=(str,'https://localhost'),
+    # Capas externas: bloquear también las redes privadas (10/8, 172.16/12, 192.168/16, fc00::/7,
+    # 100.64/10) al descargar capacidades desde el servidor (gvsigol_services.url_safety).
+    # Loopback, enlace local (metadatos de nube), multicast y reservadas se bloquean siempre.
+    EXTERNAL_LAYERS_BLOCK_PRIVATE_NETWORKS=(bool, False),
     STATIC_ROOT=(str,default_static_dir),
     STATIC_URL=(str,default_static_url),
     MEDIA_ROOT=(str,'/opt/gvsigol_data/'),
@@ -579,6 +583,7 @@ SITE_ID=1
 #MEDIA_ROOT = '/usr/local/var/www/media/'
 #MEDIA_URL = 'https://localhost/media/'
 BASE_URL = env('BASE_URL') 
+EXTERNAL_LAYERS_BLOCK_PRIVATE_NETWORKS = env('EXTERNAL_LAYERS_BLOCK_PRIVATE_NETWORKS')
 MEDIA_ROOT = env('MEDIA_ROOT')
 MEDIA_URL = env('MEDIA_URL')
 STATIC_ROOT = env('STATIC_ROOT')

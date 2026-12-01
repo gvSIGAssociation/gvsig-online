@@ -346,8 +346,118 @@ def read_encoding(shp_path):
         except:
             pass
 
+
+def _restored_message(error):
+    detail = str(error) or getattr(error, 'server_message', '') or ''
+    return _("Loading the file failed and the original data of the table have been kept. Cause: {cause}").format(
+        cause=detail)
+
+
+class _OverwriteBackup(object):
+    """Copia de una tabla antes de sobrescribirla conservando su estructura (modo OW + truncate).
+
+    Si la carga falla, restore() devuelve los datos originales (DELETE + INSERT desde la copia y
+    secuencias recolocadas) y borra la copia. La tabla nunca se borra.
+    """
+
+    def __init__(self, host, port, db, user, password, schema, table):
+        self.params = dict(host=host, port=port, dbname=db, user=user, password=password)
+        self.schema = schema
+        self.table = table
+        self.name = None
+
+    def _connect(self):
+        return psycopg2.connect(connect_timeout=15, **self.params)
+
+    def _ident(self, name):
+        from psycopg2 import sql as psql
+        return psql.Identifier(self.schema), psql.Identifier(name)
+
+    def create(self):
+        import uuid
+        from psycopg2 import sql as psql
+        conn = None
+        try:
+            conn = self._connect()
+            with conn.cursor() as cur:
+                qualified = psql.SQL('{}.{}').format(*self._ident(self.table)).as_string(cur)
+                cur.execute('SELECT to_regclass(%s)', (qualified,))
+                if cur.fetchone()[0] is None:
+                    return  # la tabla no existe: no hay datos que conservar
+                name = '_gvsigol_bkp_' + uuid.uuid4().hex[:12]
+                cur.execute(psql.SQL('CREATE TABLE {}.{} AS SELECT * FROM {}.{}').format(
+                    *self._ident(name), *self._ident(self.table)))
+            conn.commit()
+            self.name = name
+        except Exception as e:
+            logger.exception('Error copying table %s.%s before overwriting it', self.schema, self.table)
+            if conn is not None:
+                conn.rollback()
+            raise rest_geoserver.RequestError(-1, _(
+                "The table could not be copied before overwriting it, so nothing has been changed. Cause: {cause}"
+            ).format(cause=str(e)))
+        finally:
+            if conn is not None:
+                conn.close()
+
+    def restore(self):
+        """True si los datos originales se han restaurado."""
+        from psycopg2 import sql as psql
+        if not self.name:
+            return False
+        conn = None
+        try:
+            conn = self._connect()
+            with conn.cursor() as cur:
+                table = psql.SQL('{}.{}').format(*self._ident(self.table))
+                cur.execute(psql.SQL('DELETE FROM {}').format(table))
+                cur.execute(psql.SQL('INSERT INTO {} SELECT * FROM {}.{}').format(table, *self._ident(self.name)))
+                qualified = table.as_string(cur)
+                cur.execute('SELECT attname FROM pg_attribute WHERE attrelid = %s::regclass AND attnum > 0 '
+                            'AND NOT attisdropped', (qualified,))
+                for (column,) in cur.fetchall():
+                    cur.execute('SELECT pg_get_serial_sequence(%s, %s)', (qualified, column))
+                    sequence = cur.fetchone()[0]
+                    if sequence:
+                        cur.execute(psql.SQL('SELECT setval(%s, coalesce((SELECT max({}) FROM {}), 0) + 1, false)')
+                                    .format(psql.Identifier(column), table), (sequence,))
+                cur.execute(psql.SQL('DROP TABLE {}.{}').format(*self._ident(self.name)))
+            conn.commit()
+            logger.warning('Overwrite of %s.%s failed: original data restored', self.schema, self.table)
+            self.name = None
+            return True
+        except Exception:
+            # La copia se conserva para recuperarla a mano
+            logger.exception('Could not restore %s.%s from backup table %s.%s', self.schema, self.table,
+                             self.schema, self.name)
+            if conn is not None:
+                conn.rollback()
+            return False
+        finally:
+            if conn is not None:
+                conn.close()
+
+    def drop(self):
+        from psycopg2 import sql as psql
+        if not self.name:
+            return
+        conn = None
+        try:
+            conn = self._connect()
+            with conn.cursor() as cur:
+                cur.execute(psql.SQL('DROP TABLE IF EXISTS {}.{}').format(*self._ident(self.name)))
+            conn.commit()
+            self.name = None
+        except Exception:
+            logger.exception('Could not drop backup table %s.%s', self.schema, self.name)
+        finally:
+            if conn is not None:
+                conn.close()
+
+
 def do_export_to_postgis(gs, name, datastore, creation_mode, shp_path, shp_fields, srs, encoding, pk_column=None, preserve_pk=None, truncate=None):
     tmp_folder = None
+    guard = None
     try:
         tmp_folder = get_tmp_folder()
         ds_params = json.loads(datastore.connection_params) 
@@ -396,6 +506,10 @@ def do_export_to_postgis(gs, name, datastore, creation_mode, shp_path, shp_field
                 # Note: -preserve_fid ogr2ogr flag will NOT keep PKs when exporting from SHP to postgres
                 preserve_fid = True
 
+        if creation_mode == MODE_OVERWRITE and truncate:
+            # Sobrescribir conservando la tabla: copia para restaurar los datos si la carga falla
+            guard = _OverwriteBackup(host, port, db, user, password, schema, name)
+            guard.create()
         stderr = shp2postgis(shp_path, name, srs, host, port, db, schema, user, password, creation_mode, encoding, sql=sql, preserve_fid=preserve_fid, creation_options=creation_options, config_options=config_options)
         if stderr.startswith("ERROR"): # some errors don't return non-0 status so will not directly raise an exception
             raise rest_geoserver.RequestError(-1, stderr)
@@ -432,14 +546,26 @@ def do_export_to_postgis(gs, name, datastore, creation_mode, shp_path, shp_field
             expose_pks = gs.datastore_check_exposed_pks(datastore)
             layer.get_config_manager().refresh_field_conf(include_pks=expose_pks)
             layer.save()
+        if guard is not None:
+            guard.drop()
+            guard = None
         if not stderr:
             return True
     except rest_geoserver.RequestError as e:
         logger.exception(e)
+        if guard is not None and guard.restore():
+            guard = None
+            raise rest_geoserver.RequestError(getattr(e, 'status_code', -1), _restored_message(e))
         raise
     except gdaltools.GdalToolsError as e:
         logger.exception(str(e))
         if e.code > 0:
+            if creation_mode == MODE_OVERWRITE and truncate:
+                # Antes se borraba la tabla y se recreaba solo con el fichero: ahora se conserva
+                # y se restauran sus datos originales
+                restored = guard is not None and guard.restore()
+                guard = None
+                raise rest_geoserver.RequestError(e.code, _restored_message(e) if restored else str(e))
             if creation_mode == MODE_OVERWRITE:
 
                 params = json.loads(datastore.connection_params)
@@ -469,6 +595,9 @@ def do_export_to_postgis(gs, name, datastore, creation_mode, shp_path, shp_field
         message =  _("Error uploading the layer. Review the file format. Cause: ") + str(e)
         raise rest_geoserver.RequestError(-1, message)
     finally:
+        if guard is not None:
+            # Fallo no contemplado arriba: los datos originales vuelven a la tabla
+            guard.restore()
         if tmp_folder:
             try:
                 shutil.rmtree(tmp_folder)
@@ -639,6 +768,7 @@ def detect_gpkg_output_geom_type(gpkg_path, layer_name=None, sample_limit=50):
 def do_export_gpkg_to_postgis(gs, name, datastore, creation_mode, gpkg_path, gpkg_layer, gpkg_fields, srs, encoding, pk_column=None, preserve_pk=None, truncate=None):
     """Export one GeoPackage layer to PostGIS with the same semantics as shapefile export."""
     tmp_folder = None
+    guard = None
     db_pk = pk_column or 'ogc_fid'
     try:
         tmp_folder = get_tmp_folder()
@@ -690,6 +820,10 @@ def do_export_gpkg_to_postgis(gs, name, datastore, creation_mode, gpkg_path, gpk
         # Concrete Multi* when detectable (GPKG "Unknown" + polygons → MULTIPOLYGON).
         nlt = detect_gpkg_output_geom_type(gpkg_path, gpkg_layer)
         # GPKG defaults to SQLite SQL dialect; field-only mapping SQL would drop geometry.
+        if creation_mode == MODE_OVERWRITE and truncate:
+            # Sobrescribir conservando la tabla: copia para restaurar los datos si la carga falla
+            guard = _OverwriteBackup(host, port, db, user, password, schema, name)
+            guard.create()
         stderr = shp2postgis(
             src_path, name, srs, host, port, db, schema, user, password, creation_mode, encoding,
             sql=sql, preserve_fid=preserve_fid, creation_options=creation_options, config_options=config_options,
@@ -736,14 +870,26 @@ def do_export_gpkg_to_postgis(gs, name, datastore, creation_mode, gpkg_path, gpk
             expose_pks = gs.datastore_check_exposed_pks(datastore)
             layer.get_config_manager().refresh_field_conf(include_pks=expose_pks)
             layer.save()
+        if guard is not None:
+            guard.drop()
+            guard = None
         if not stderr:
             return True
     except rest_geoserver.RequestError as e:
         logger.exception(e)
+        if guard is not None and guard.restore():
+            guard = None
+            raise rest_geoserver.RequestError(getattr(e, 'status_code', -1), _restored_message(e))
         raise
     except gdaltools.GdalToolsError as e:
         logger.exception(str(e))
         if e.code > 0:
+            if creation_mode == MODE_OVERWRITE and truncate:
+                # Antes se borraba la tabla y se recreaba solo con el fichero: ahora se conserva
+                # y se restauran sus datos originales
+                restored = guard is not None and guard.restore()
+                guard = None
+                raise rest_geoserver.RequestError(e.code, _restored_message(e) if restored else str(e))
             if creation_mode == MODE_OVERWRITE:
                 params = json.loads(datastore.connection_params)
                 host = params['host']
@@ -780,6 +926,9 @@ def do_export_gpkg_to_postgis(gs, name, datastore, creation_mode, gpkg_path, gpk
         message = _("Error uploading the layer. Review the file format. Cause: ") + str(e)
         raise rest_geoserver.RequestError(-1, message)
     finally:
+        if guard is not None:
+            # Fallo no contemplado arriba: los datos originales vuelven a la tabla
+            guard.restore()
         if tmp_folder:
             try:
                 shutil.rmtree(tmp_folder)

@@ -4283,3 +4283,43 @@ msgid ""
 msgstr ""
 "Nur Polygon-Layer (Polygon / MultiPolygon) können zum Clippen verwendet "
 "werden."
+
+#: gvsigol_services/shp2postgis.py
+msgid "Loading the file failed and the original data of the table have been kept. Cause: {cause}"
+msgstr "Das Laden der Datei ist fehlgeschlagen; die ursprünglichen Daten der Tabelle wurden beibehalten. Ursache: {cause}"
+
+#: gvsigol_services/shp2postgis.py
+msgid "The table could not be copied before overwriting it, so nothing has been changed. Cause: {cause}"
+msgstr "Die Tabelle konnte vor dem Überschreiben nicht kopiert werden, daher wurde nichts geändert. Ursache: {cause}"
+
+#: gvsigol_services/url_safety.py
+msgid "The response of the server is too large."
+msgstr "Die Antwort des Servers ist zu groß."
+
+#: gvsigol_services/url_safety.py
+msgid "The server answered with a redirection without destination."
+msgstr "Der Server hat mit einer Weiterleitung ohne Ziel geantwortet."
+
+#: gvsigol_services/url_safety.py
+msgid "The server of the URL could not be found."
+msgstr "Der Server der URL wurde nicht gefunden."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL cannot include a user name or password."
+msgstr "Die URL darf keinen Benutzernamen und kein Passwort enthalten."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL is not valid."
+msgstr "Die URL ist ungültig."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL must start with http:// or https:// and include a server name."
+msgstr "Die URL muss mit http:// oder https:// beginnen und einen Servernamen enthalten."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL points to a local, internal or reserved address, which is not allowed."
+msgstr "Die URL verweist auf eine lokale, interne oder reservierte Adresse, was nicht zulässig ist."
+
+#: gvsigol_services/url_safety.py
+msgid "Too many redirections."
+msgstr "Zu viele Weiterleitungen."
