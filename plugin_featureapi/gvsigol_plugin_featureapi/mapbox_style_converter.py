@@ -936,14 +936,15 @@ def convert_text_symbolizer(symbolizer, layer_id, rule_name, source_layer):
         layer["paint"]["text-color"] = "rgb(0, 0, 0)"
     
     # Halo (outline)
-    if symbolizer.halo_fill and symbolizer.halo_radius:
-        halo_color = hex_to_rgba(symbolizer.halo_fill, symbolizer.halo_fill_opacity or 1.0)
+    halo_opacity = 1.0 if symbolizer.halo_fill_opacity is None else symbolizer.halo_fill_opacity
+    if symbolizer.halo_fill and symbolizer.halo_radius and halo_opacity > 0:
+        halo_color = hex_to_rgba(symbolizer.halo_fill)
         if halo_color:
+            # Mapbox no tiene text-halo-opacity: la opacidad va en el alfa del color
+            if halo_opacity < 1.0 and halo_color.startswith('rgb('):
+                halo_color = halo_color.replace('rgb(', 'rgba(').replace(')', ', %s)' % round(halo_opacity, 3))
             layer["paint"]["text-halo-color"] = halo_color
             layer["paint"]["text-halo-width"] = symbolizer.halo_radius
-            # Aplicar opacidad del halo por separado
-            if symbolizer.halo_fill_opacity is not None and symbolizer.halo_fill_opacity < 1.0:
-                layer["paint"]["text-halo-opacity"] = symbolizer.halo_fill_opacity
     
     # Logging para debugging
     logger.debug(f"Generated text layer: id={layer['id']}, text-field={layer['layout'].get('text-field')}, text-font={layer['layout'].get('text-font')}")
@@ -1936,8 +1937,8 @@ def convert_new_text_symbolizer(symbolizer, options, layer_id, rule_name, source
     paint = {"text-color": hex_to_rgba(symbolizer.fill) or "rgb(0, 0, 0)"}
     if symbolizer.fill_opacity is not None and symbolizer.fill_opacity < 1.0:
         paint["text-opacity"] = symbolizer.fill_opacity
-    if options['style']['halo'] and symbolizer.halo_radius and symbolizer.halo_fill:
-        halo_opacity = symbolizer.halo_fill_opacity if symbolizer.halo_fill_opacity is not None else 1.0
+    halo_opacity = symbolizer.halo_fill_opacity if symbolizer.halo_fill_opacity is not None else 1.0
+    if options['style']['halo'] and symbolizer.halo_radius and symbolizer.halo_fill and halo_opacity > 0:
         rgb = hex_to_rgba(symbolizer.halo_fill)
         paint["text-halo-color"] = (rgb.replace('rgb(', 'rgba(').replace(')', ', %s)' % round(halo_opacity, 3))
                                     if halo_opacity < 1.0 and rgb and rgb.startswith('rgb(') else rgb)
@@ -2393,7 +2394,8 @@ def convert_style_to_mapbox(layer_id, style_id=None, tms_base_url=None, style_ob
 # 5: etiquetas de líneas que no siguen la línea, giradas según el tramo (alignToLine).
 # 6: fuentes de las etiquetas con equivalente para el navegador y la negrita conservada.
 # 7: guiones en múltiplos del grosor (como WMS) y simbolizadores nuevos de punto, línea y polígono.
-CONVERTER_VERSION = 7
+# 8: halo de las etiquetas con la opacidad en el alfa del color (sin text-halo-opacity) y sin halo si es 0.
+CONVERTER_VERSION = 8
 
 
 def _convert_any_geometry_symbolizer(sym, layer_id, rule_name, source_layer):
