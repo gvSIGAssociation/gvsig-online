@@ -928,6 +928,11 @@ msgctxt "symbology"
 msgid "With a background, WMS maps (GeoServer) only split the text into several lines when the label is centered without rotation or placed to the right of the point; otherwise it is drawn on a single line."
 msgstr "Con fondo, los mapas WMS (GeoServer) solo parten el texto en varias líneas si la etiqueta está centrada y sin rotación o a la derecha del punto; si no, se dibuja en una sola línea."
 
+#: static/js/lib/symbology/LabelOptionsEditor.js
+msgctxt "symbology"
+msgid "With a background and rotation, WMS maps (GeoServer) draw the label without rotation. Vector tiles keep both the rotation and the background."
+msgstr "Con fondo y rotación, los mapas WMS (GeoServer) dibujan la etiqueta sin girar. Las teselas vectoriales mantienen la rotación y el fondo."
+
 #: static/js/lib/symbology/SymbologyForms.js
 msgctxt "symbology"
 msgid "This name is not valid."
