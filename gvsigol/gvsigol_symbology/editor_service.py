@@ -401,7 +401,13 @@ def ai_style(request, layer):
     except ImportError:
         return None
     conf = ai_assist.get(ai_assist.STYLE_SUGGESTION, request, layer)
-    return {'url': conf['url']} if conf else None
+    if not conf:
+        return None
+    out = {'url': conf['url']}
+    # Asistente conversacional (v2) del visor, si el plugin lo ofrece; la administración usa solo 'url'
+    if isinstance(conf.get('assistant_url'), str) and conf['assistant_url']:
+        out['assistant_url'] = conf['assistant_url']
+    return out
 
 
 # --- Bibliotecas de símbolos y rampas (solo lectura) ----------------------------------------------

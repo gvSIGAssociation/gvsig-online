@@ -884,6 +884,10 @@ class AiStyleAvailabilityTest(_WriteBase):
             self.assertIsNone(svc.ai_style(self.request, self.layer))
             ai_assist.register(ai_assist.STYLE_SUGGESTION, lambda req, layer: {'url': '/x/%d/' % layer.id, 'extra': 1})
             self.assertEqual(svc.ai_style(self.request, self.layer), {'url': '/x/%d/' % self.layer.id})
+            # Con asistente conversacional (v2): su URL también llega al visor
+            ai_assist.register(ai_assist.STYLE_SUGGESTION,
+                               lambda req, layer: {'url': '/x/', 'assistant_url': '/y/', 'extra': 1})
+            self.assertEqual(svc.ai_style(self.request, self.layer), {'url': '/x/', 'assistant_url': '/y/'})
             ai_assist.register(ai_assist.STYLE_SUGGESTION, lambda req, layer: None)  # no disponible para esta capa
             self.assertIsNone(svc.ai_style(self.request, self.layer))
         finally:
