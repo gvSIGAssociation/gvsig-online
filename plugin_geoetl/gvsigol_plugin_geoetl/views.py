@@ -165,14 +165,14 @@ def etl_canvas(request):
 
     try:
 
-        from django.utils.encoding import force_str
         from gvsigol_plugin_geocoding.models import Provider
         from gvsigol_plugin_geocoding.settings import GEOCODING_SUPPORTED_TYPES
 
         # Los nombres de GEOCODING_SUPPORTED_TYPES son gettext_lazy.
         # json.dumps no los serializa y, si falla, el desplegable se queda solo con el ICV fijo.
+        # str() vale en Django 2.2 (imagen debian11) y en Django 4. force_str no existe en 2.2.
         type_names = {
-            engine_type: force_str(label)
+            engine_type: str(label)
             for engine_type, label in GEOCODING_SUPPORTED_TYPES
         }
         providers_list = [
