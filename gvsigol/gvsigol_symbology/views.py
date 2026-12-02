@@ -1081,7 +1081,9 @@ def sld_import(request, layer_id):
             is_default = True
         
         if 'sld-file' in request.FILES: 
-            if services.sld_import(style_name, is_default, layer_id, request.FILES['sld-file'], request, gs):
+            # services.sld_import(name, is_default, layer_id, file, mapservice, ...): antes se pasaba
+            # también request, que acababa en mapservice (y gs en style_type) y la importación fallaba
+            if services.sld_import(style_name, is_default, layer_id, request.FILES['sld-file'], gs):
                 gs.reload_nodes()
                 return redirect('style_layer_list')
             else:

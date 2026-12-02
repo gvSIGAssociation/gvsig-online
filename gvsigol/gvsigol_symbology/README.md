@@ -102,3 +102,30 @@ Las capas de vista previa `preview:preview_point/line/polygon` deben existir en 
 - Frontend: `symbolExtras.test.js` y `symbolExtras.olms.test.js` en `apps/common` (el fixture
   `__fixtures__/symbolExtras.layers.json` es una copia de `plugin_featureapi/test_golden/newsym_*.json`).
 - E2E: suite `symbology` de `gvsigol-e2e` (solo lectura).
+
+## Editor de simbología del visor
+
+El visor (SPA) tiene su propio editor de estilos: la app `@scolab/symbology` de `gvsigol-frontend`,
+que se abre con la acción «Editar simbología» del menú de cada capa. Usa una API JSON aditiva de este
+módulo; las vistas de la administración no cambian y los estilos son los mismos en los dos sitios.
+
+- **API** (`editor_api.py`, lógica en `editor_service.py`), bajo `/gvsigonline/symbology/api/v1/`, con
+  la autenticación DRF de la SPA (Bearer de Keycloak, JWT o Basic):
+    - `layers/<id>/styles/` (GET lista, POST crear), `styles/<sid>/` (GET, PUT con `fingerprint`,
+      DELETE `?fingerprint=`), `styles/<sid>/default/`, `styles/<sid>/sld/`.
+    - `layers/<id>/preview/` (POST crea o actualiza `<nombre>__tmp`; DELETE `?name=`), `editor-conf/?type=`,
+      `unique-values/?field=`, `minmax/?field=`, `raster-stats/`, `sld-import/` (multipart).
+    - `libraries/`, `libraries/<id>/symbols/`, `ramp-libraries/`, `ramp-libraries/<id>/` (solo lectura).
+- **Permisos**: los de la administración (`can_edit_style`: staff y gestor de la capa; bibliotecas y
+  rampas, staff). La configuración del proyecto (`plugin_projectapi`) trae `can_edit_style` por capa,
+  calculado con los roles pedidos una sola vez por petición.
+- **Mismo resultado que el editor clásico**: el visor envía el `style_data` de siempre y se llama a los
+  mismos `services_<tipo>`; los tests de `tests_editor_api.py` comprueban que leer y guardar sin cambios
+  deja el mismo SLD. Huella (`fingerprint`) para no pisar cambios ajenos (409).
+- **Despliegue**: la app se activa poniendo `@scolab/symbology` en el importmap del `root-config` del
+  proyecto (hoy `dev` y `test`) y su workspace en `package.spa*.json`. En Kubernetes, el configmap
+  `importmap` sale de `root-config/<proyecto>/src/importmap.dockerkeycloak.json` (`install-gvsigonline.sh`);
+  en una instalación existente hay que volver a crearlo. Sin la entrada en el importmap la acción no aparece.
+- **Manual**: `gvsig_doc`, manual del visor, página «Editar la simbología» (`visor/editar-simbologia.md`).
+- **Tests**: `tests_editor_api.py` (backend), jest de `apps/symbology` y `apps/common/src/project/refreshLayerStyle.test.js`,
+  y E2E `tests/viewer/symbology-editor.spec.ts` de `gvsigol-e2e` (solo lectura; la vista previa se simula).

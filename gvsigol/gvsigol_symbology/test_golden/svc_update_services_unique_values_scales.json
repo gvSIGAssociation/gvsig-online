@@ -1,0 +1,232 @@
+{
+ "maxscale": "50000",
+ "minscale": "1000",
+ "rules": [
+  {
+   "filter": "",
+   "maxscale": -1.0,
+   "minscale": -1.0,
+   "name": "services_unique_values_r0",
+   "order": 0,
+   "symbolizers": [
+    {
+     "json": [
+      {
+       "fields": {
+        "fill": "#aa0000",
+        "fill_opacity": 0.4,
+        "options": null,
+        "stroke": "#000000",
+        "stroke_dash_array": "4 2",
+        "stroke_opacity": 0.9,
+        "stroke_width": 2
+       },
+       "model": "gvsigol_symbology.polygonsymbolizer",
+       "pk": "PK"
+      }
+     ],
+     "order": 0,
+     "type": "PolygonSymbolizer"
+    },
+    {
+     "json": [
+      {
+       "fields": {
+        "options": null,
+        "stroke": "#00aa00",
+        "stroke_dash_array": "none",
+        "stroke_opacity": 0.7,
+        "stroke_width": 3
+       },
+       "model": "gvsigol_symbology.linesymbolizer",
+       "pk": "PK"
+      }
+     ],
+     "order": 1,
+     "type": "LineSymbolizer"
+    },
+    {
+     "json": [
+      {
+       "fields": {
+        "fill": "#0000aa",
+        "fill_opacity": 0.5,
+        "opacity": 1,
+        "options": null,
+        "rotation": 30,
+        "size": 12,
+        "stroke": "#111111",
+        "stroke_dash_array": "none",
+        "stroke_opacity": 1.0,
+        "stroke_width": 1,
+        "well_known_name": "triangle"
+       },
+       "model": "gvsigol_symbology.marksymbolizer",
+       "pk": "PK"
+      }
+     ],
+     "order": 2,
+     "type": "MarkSymbolizer"
+    },
+    {
+     "json": [
+      {
+       "fields": {
+        "format": "image/png",
+        "online_resource": "http://example.org/i.png",
+        "opacity": 1,
+        "rotation": 0,
+        "size": 24
+       },
+       "model": "gvsigol_symbology.externalgraphicsymbolizer",
+       "pk": "PK"
+      }
+     ],
+     "order": 3,
+     "type": "ExternalGraphicSymbolizer"
+    },
+    {
+     "json": [
+      {
+       "fields": {
+        "anchor_point_x": 0.5,
+        "anchor_point_y": -1.5,
+        "fill": "#222222",
+        "fill_opacity": 0.8,
+        "font_family": "Arial",
+        "font_size": 11,
+        "font_style": "italic",
+        "font_weight": "bold",
+        "halo_fill": "#ffffff",
+        "halo_fill_opacity": 0.6,
+        "halo_radius": 2,
+        "is_actived": false,
+        "label": "nombre",
+        "options": null
+       },
+       "model": "gvsigol_symbology.textsymbolizer",
+       "pk": "PK"
+      }
+     ],
+     "order": 4,
+     "type": "TextSymbolizer"
+    }
+   ],
+   "title": "T0"
+  },
+  {
+   "filter": "[{\"type\": \"expression\", \"field\": \"f\", \"operation\": \"is_equal_to\", \"value\": \"x\"}]",
+   "maxscale": -1.0,
+   "minscale": -1.0,
+   "name": "services_unique_values_r1",
+   "order": 1,
+   "symbolizers": [
+    {
+     "json": [
+      {
+       "fields": {
+        "fill": "#aa0000",
+        "fill_opacity": 0.4,
+        "options": null,
+        "stroke": "#000000",
+        "stroke_dash_array": "4 2",
+        "stroke_opacity": 0.9,
+        "stroke_width": 2
+       },
+       "model": "gvsigol_symbology.polygonsymbolizer",
+       "pk": "PK"
+      }
+     ],
+     "order": 0,
+     "type": "PolygonSymbolizer"
+    },
+    {
+     "json": [
+      {
+       "fields": {
+        "options": null,
+        "stroke": "#00aa00",
+        "stroke_dash_array": "none",
+        "stroke_opacity": 0.7,
+        "stroke_width": 3
+       },
+       "model": "gvsigol_symbology.linesymbolizer",
+       "pk": "PK"
+      }
+     ],
+     "order": 1,
+     "type": "LineSymbolizer"
+    },
+    {
+     "json": [
+      {
+       "fields": {
+        "fill": "#0000aa",
+        "fill_opacity": 0.5,
+        "opacity": 1,
+        "options": null,
+        "rotation": 30,
+        "size": 12,
+        "stroke": "#111111",
+        "stroke_dash_array": "none",
+        "stroke_opacity": 1.0,
+        "stroke_width": 1,
+        "well_known_name": "triangle"
+       },
+       "model": "gvsigol_symbology.marksymbolizer",
+       "pk": "PK"
+      }
+     ],
+     "order": 2,
+     "type": "MarkSymbolizer"
+    },
+    {
+     "json": [
+      {
+       "fields": {
+        "format": "image/png",
+        "online_resource": "http://example.org/i.png",
+        "opacity": 1,
+        "rotation": 0,
+        "size": 24
+       },
+       "model": "gvsigol_symbology.externalgraphicsymbolizer",
+       "pk": "PK"
+      }
+     ],
+     "order": 3,
+     "type": "ExternalGraphicSymbolizer"
+    },
+    {
+     "json": [
+      {
+       "fields": {
+        "anchor_point_x": 0.5,
+        "anchor_point_y": -1.5,
+        "fill": "#222222",
+        "fill_opacity": 0.8,
+        "font_family": "Arial",
+        "font_size": 11,
+        "font_style": "italic",
+        "font_weight": "bold",
+        "halo_fill": "#ffffff",
+        "halo_fill_opacity": 0.6,
+        "halo_radius": 2,
+        "is_actived": false,
+        "label": "nombre",
+        "options": null
+       },
+       "model": "gvsigol_symbology.textsymbolizer",
+       "pk": "PK"
+      }
+     ],
+     "order": 4,
+     "type": "TextSymbolizer"
+    }
+   ],
+   "title": "T1"
+  }
+ ],
+ "title": "services_unique_values t",
+ "type": "US"
+}

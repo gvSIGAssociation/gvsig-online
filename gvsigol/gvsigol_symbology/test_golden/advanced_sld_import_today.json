@@ -1,0 +1,52 @@
+[
+ [
+  {
+   "fill": "#383838",
+   "fill_opacity": 0.5,
+   "options": null,
+   "order": 0,
+   "stroke": "#000000",
+   "stroke_dash_array": "none",
+   "stroke_opacity": 0.0,
+   "stroke_width": 1,
+   "type": "PolygonSymbolizer"
+  }
+ ],
+ [
+  {
+   "options": null,
+   "order": 1,
+   "stroke": "#333333",
+   "stroke_dash_array": "none",
+   "stroke_opacity": 0.0,
+   "stroke_width": 3,
+   "type": "LineSymbolizer"
+  },
+  {
+   "options": null,
+   "order": 0,
+   "stroke": "#ffffff",
+   "stroke_dash_array": "10 20",
+   "stroke_opacity": 0.0,
+   "stroke_width": 1,
+   "type": "LineSymbolizer"
+  }
+ ],
+ [
+  {
+   "fill": "#383838",
+   "fill_opacity": 0.5,
+   "opacity": 1,
+   "options": null,
+   "order": 0,
+   "rotation": 0,
+   "size": 9.5,
+   "stroke": "#ff0000",
+   "stroke_dash_array": "none",
+   "stroke_opacity": 0.0,
+   "stroke_width": 2,
+   "type": "MarkSymbolizer",
+   "well_known_name": "shape://times"
+  }
+ ]
+]

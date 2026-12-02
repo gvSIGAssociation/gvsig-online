@@ -1,0 +1,12 @@
+{
+ "editable": true,
+ "has_custom_legend": false,
+ "id": "ID",
+ "is_default": false,
+ "maxscale": null,
+ "minscale": null,
+ "name": "zz_editor_cs",
+ "sld": "<StyledLayerDescriptor/>",
+ "title": "zz_editor_cs title",
+ "type": "CS"
+}

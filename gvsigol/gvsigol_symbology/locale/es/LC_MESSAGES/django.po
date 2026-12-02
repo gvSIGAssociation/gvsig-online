@@ -2048,3 +2048,99 @@ msgstr "Colores más suaves"
 msgctxt "symbology"
 msgid "Remove the labels"
 msgstr "Quita las etiquetas"
+
+#: gvsigol_symbology/editor_service.py
+msgid "GeoServer could not set the default style"
+msgstr "GeoServer no pudo aplicar el estilo predeterminado"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid color table entry"
+msgstr "Entrada de la tabla de color no válida"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid data"
+msgstr "Datos no válidos"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid filter"
+msgstr "Filtro no válido"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid rule"
+msgstr "Regla no válida"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid scale"
+msgstr "Escala no válida"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid style name"
+msgstr "Nombre de estilo no válido"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid symbolizer"
+msgstr "Símbolo no válido"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Missing fingerprint"
+msgstr "Falta la huella del estilo: vuelve a cargarlo"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Missing field"
+msgstr "Falta el campo"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Not a raster layer"
+msgstr "La capa no es ráster"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Not a vector layer"
+msgstr "La capa no es vectorial"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Not allowed"
+msgstr "No permitido"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Not found"
+msgstr "No encontrado"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Select the legend image"
+msgstr "Elige la imagen de la leyenda"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Style type not allowed for this layer"
+msgstr "Este tipo de estilo no se puede usar en esta capa"
+
+#: gvsigol_symbology/editor_service.py
+msgid "The SLD is empty"
+msgstr "El SLD está vacío"
+
+#: gvsigol_symbology/editor_service.py
+msgid "The color table needs at least one entry"
+msgstr "La tabla de color necesita al menos una entrada"
+
+#: gvsigol_symbology/editor_service.py
+msgid "The file is too large"
+msgstr "El fichero es demasiado grande"
+
+#: gvsigol_symbology/editor_service.py
+msgid "The style has been changed by someone else. Reload it before saving."
+msgstr "Otra persona ha cambiado el estilo. Vuelve a cargarlo antes de guardar."
+
+#: gvsigol_symbology/editor_service.py
+msgid "The style needs at least one rule"
+msgstr "El estilo necesita al menos una regla"
+
+#: gvsigol_symbology/editor_service.py
+msgid "The style type cannot be changed"
+msgstr "No se puede cambiar el tipo de un estilo"
+
+#: gvsigol_symbology/editor_service.py
+msgid "This style type cannot be edited"
+msgstr "Este tipo de estilo no se puede editar"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Unknown style type"
+msgstr "Tipo de estilo desconocido"

@@ -1,0 +1,104 @@
+[
+ {
+  "json": [
+   {
+    "fields": {
+     "fill": "#ff0000",
+     "fill_opacity": 0.5,
+     "options": null,
+     "stroke": "#000000",
+     "stroke_dash_array": "none",
+     "stroke_opacity": 1.0,
+     "stroke_width": 2
+    },
+    "model": "gvsigol_symbology.polygonsymbolizer",
+    "pk": "PK"
+   }
+  ],
+  "order": 0,
+  "type": "PolygonSymbolizer"
+ },
+ {
+  "json": [
+   {
+    "fields": {
+     "options": null,
+     "stroke": "#0000ff",
+     "stroke_dash_array": "none",
+     "stroke_opacity": 0.8,
+     "stroke_width": 3
+    },
+    "model": "gvsigol_symbology.linesymbolizer",
+    "pk": "PK"
+   }
+  ],
+  "order": 1,
+  "type": "LineSymbolizer"
+ },
+ {
+  "json": [
+   {
+    "fields": {
+     "fill": "#00ff00",
+     "fill_opacity": 1.0,
+     "opacity": 1,
+     "options": null,
+     "rotation": 0,
+     "size": 10,
+     "stroke": "#000000",
+     "stroke_dash_array": "none",
+     "stroke_opacity": 1.0,
+     "stroke_width": 1,
+     "well_known_name": "circle"
+    },
+    "model": "gvsigol_symbology.marksymbolizer",
+    "pk": "PK"
+   }
+  ],
+  "order": 2,
+  "type": "MarkSymbolizer"
+ },
+ {
+  "json": [
+   {
+    "fields": {
+     "anchor_point_x": 0.5,
+     "anchor_point_y": -1.5,
+     "fill": "#000000",
+     "fill_opacity": 1.0,
+     "font_family": "Arial",
+     "font_size": 12,
+     "font_style": "normal",
+     "font_weight": "bold",
+     "halo_fill": "#ffffff",
+     "halo_fill_opacity": 1.0,
+     "halo_radius": 1,
+     "is_actived": true,
+     "label": "nombre",
+     "options": null
+    },
+    "model": "gvsigol_symbology.textsymbolizer",
+    "pk": "PK"
+   }
+  ],
+  "order": 3,
+  "type": "TextSymbolizer"
+ },
+ {
+  "json": [
+   {
+    "fields": {
+     "format": "image/png",
+     "online_resource": "http://example.org/icon.png",
+     "opacity": 1,
+     "rotation": 0,
+     "size": 20
+    },
+    "model": "gvsigol_symbology.externalgraphicsymbolizer",
+    "pk": "PK"
+   }
+  ],
+  "order": 4,
+  "type": "ExternalGraphicSymbolizer"
+ }
+]

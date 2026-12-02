@@ -1,0 +1,87 @@
+{
+ "error": null,
+ "rules": {
+  "line": [
+   {
+    "options": null,
+    "order": 0,
+    "stroke": "#0000ff",
+    "stroke_dash_array": "15 10 5 10",
+    "stroke_opacity": 0.8,
+    "stroke_width": 3,
+    "type": "LineSymbolizer"
+   }
+  ],
+  "line_nodash": [
+   {
+    "options": null,
+    "order": 0,
+    "stroke": "#0000ff",
+    "stroke_dash_array": "none",
+    "stroke_opacity": 0.8,
+    "stroke_width": 3,
+    "type": "LineSymbolizer"
+   }
+  ],
+  "mark": [
+   {
+    "fill": "#ff8800",
+    "fill_opacity": 0.5,
+    "opacity": 1,
+    "options": null,
+    "order": 0,
+    "rotation": 30,
+    "size": 12,
+    "stroke": "#000000",
+    "stroke_dash_array": "5 10",
+    "stroke_opacity": 0.8,
+    "stroke_width": 2,
+    "type": "MarkSymbolizer",
+    "well_known_name": "star"
+   }
+  ],
+  "mark_nodash": [
+   {
+    "fill": "#00ff00",
+    "fill_opacity": 1.0,
+    "opacity": 1,
+    "options": null,
+    "order": 0,
+    "rotation": 0,
+    "size": 10,
+    "stroke": "#000000",
+    "stroke_dash_array": "none",
+    "stroke_opacity": 1.0,
+    "stroke_width": 1,
+    "type": "MarkSymbolizer",
+    "well_known_name": "square"
+   }
+  ],
+  "polygon": [
+   {
+    "fill": "#ff0000",
+    "fill_opacity": 0.5,
+    "options": null,
+    "order": 0,
+    "stroke": "#000000",
+    "stroke_dash_array": "5 1",
+    "stroke_opacity": 1.0,
+    "stroke_width": 2,
+    "type": "PolygonSymbolizer"
+   }
+  ],
+  "polygon_nodash": [
+   {
+    "fill": "#ff0000",
+    "fill_opacity": 0.5,
+    "options": null,
+    "order": 0,
+    "stroke": "#000000",
+    "stroke_dash_array": "none",
+    "stroke_opacity": 1.0,
+    "stroke_width": 2,
+    "type": "PolygonSymbolizer"
+   }
+  ]
+ }
+}

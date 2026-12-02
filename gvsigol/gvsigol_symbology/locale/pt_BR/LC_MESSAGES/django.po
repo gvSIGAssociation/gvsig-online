@@ -1862,3 +1862,99 @@ msgid "This library has %(counter)s symbol with advanced symbology. Earlier vers
 msgid_plural "This library has %(counter)s symbols with advanced symbology. Earlier versions of gvSIG Online cannot import them correctly: to use the library there, export it for earlier versions."
 msgstr[0] "Esta biblioteca tem %(counter)s símbolo com simbologia avançada. As versões anteriores do gvSIG Online não conseguem importá-lo corretamente: para usar a biblioteca nelas, exporte-a para versões anteriores."
 msgstr[1] "Esta biblioteca tem %(counter)s símbolos com simbologia avançada. As versões anteriores do gvSIG Online não conseguem importá-los corretamente: para usar a biblioteca nelas, exporte-a para versões anteriores."
+
+#: gvsigol_symbology/editor_service.py
+msgid "GeoServer could not set the default style"
+msgstr "O GeoServer não conseguiu aplicar o estilo padrão"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid color table entry"
+msgstr "Entrada da tabela de cores inválida"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid data"
+msgstr "Dados inválidos"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid filter"
+msgstr "Filtro inválido"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid rule"
+msgstr "Regra inválida"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid scale"
+msgstr "Escala inválida"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid style name"
+msgstr "Nome de estilo inválido"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid symbolizer"
+msgstr "Símbolo inválido"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Missing fingerprint"
+msgstr "Falta a impressão digital do estilo: recarregue-o"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Missing field"
+msgstr "Falta o campo"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Not a raster layer"
+msgstr "A camada não é raster"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Not a vector layer"
+msgstr "A camada não é vetorial"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Not allowed"
+msgstr "Não permitido"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Not found"
+msgstr "Não encontrado"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Select the legend image"
+msgstr "Escolha a imagem da legenda"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Style type not allowed for this layer"
+msgstr "Este tipo de estilo não pode ser usado nesta camada"
+
+#: gvsigol_symbology/editor_service.py
+msgid "The SLD is empty"
+msgstr "O SLD está vazio"
+
+#: gvsigol_symbology/editor_service.py
+msgid "The color table needs at least one entry"
+msgstr "A tabela de cores precisa de pelo menos uma entrada"
+
+#: gvsigol_symbology/editor_service.py
+msgid "The file is too large"
+msgstr "O arquivo é grande demais"
+
+#: gvsigol_symbology/editor_service.py
+msgid "The style has been changed by someone else. Reload it before saving."
+msgstr "Outra pessoa alterou o estilo. Recarregue-o antes de salvar."
+
+#: gvsigol_symbology/editor_service.py
+msgid "The style needs at least one rule"
+msgstr "O estilo precisa de pelo menos uma regra"
+
+#: gvsigol_symbology/editor_service.py
+msgid "The style type cannot be changed"
+msgstr "Não é possível alterar o tipo de um estilo"
+
+#: gvsigol_symbology/editor_service.py
+msgid "This style type cannot be edited"
+msgstr "Este tipo de estilo não pode ser editado"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Unknown style type"
+msgstr "Tipo de estilo desconhecido"

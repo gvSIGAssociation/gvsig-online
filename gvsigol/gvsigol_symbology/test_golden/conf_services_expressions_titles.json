@@ -1,0 +1,37 @@
+{
+ "featureType": "PolygonSymbolizer",
+ "fields": [
+  {
+   "binding": "java.lang.String",
+   "name": "nombre",
+   "title-en": "Name",
+   "title-es": "Nombre"
+  },
+  {
+   "binding": "java.lang.Integer",
+   "name": "poblacion",
+   "title-en": "poblacion",
+   "title-es": "poblacion"
+  },
+  {
+   "binding": "java.lang.Double",
+   "name": "superficie"
+  }
+ ],
+ "fonts": {
+  "Arial": "Arial",
+  "DejaVu Sans": "DejaVu Sans",
+  "Verdana": "Verdana"
+ },
+ "gs_proxy": true,
+ "json_alphanumeric_fields": "[{\"name\": \"nombre\", \"binding\": \"java.lang.String\", \"title-es\": \"Nombre\", \"title-en\": \"Name\"}, {\"name\": \"poblacion\", \"binding\": \"java.lang.Integer\", \"title-es\": \"poblacion\", \"title-en\": \"poblacion\"}, {\"name\": \"superficie\", \"binding\": \"java.lang.Double\"}]",
+ "layer_id": "ID",
+ "layer_name": "WS:LAYER",
+ "layer_url": "<env>",
+ "layer_wfs_url": "<env>",
+ "libraries": "<QuerySet Library>",
+ "preview_url": "<env>preview_polygon",
+ "style_name": "WS_LAYER_7",
+ "supported_crs": "<env>",
+ "username": "u"
+}

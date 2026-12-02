@@ -2041,3 +2041,99 @@ msgstr "Colors més suaus"
 msgctxt "symbology"
 msgid "Remove the labels"
 msgstr "Lleva les etiquetes"
+
+#: gvsigol_symbology/editor_service.py
+msgid "GeoServer could not set the default style"
+msgstr "GeoServer no ha pogut aplicar l'estil predeterminat"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid color table entry"
+msgstr "Entrada de la taula de color no vàlida"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid data"
+msgstr "Dades no vàlides"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid filter"
+msgstr "Filtre no vàlid"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid rule"
+msgstr "Regla no vàlida"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid scale"
+msgstr "Escala no vàlida"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid style name"
+msgstr "Nom d'estil no vàlid"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid symbolizer"
+msgstr "Símbol no vàlid"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Missing fingerprint"
+msgstr "Falta l'empremta de l'estil: torna a carregar-lo"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Missing field"
+msgstr "Falta el camp"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Not a raster layer"
+msgstr "La capa no és ràster"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Not a vector layer"
+msgstr "La capa no és vectorial"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Not allowed"
+msgstr "No permès"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Not found"
+msgstr "No trobat"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Select the legend image"
+msgstr "Tria la imatge de la llegenda"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Style type not allowed for this layer"
+msgstr "Aquest tipus d'estil no es pot fer servir en aquesta capa"
+
+#: gvsigol_symbology/editor_service.py
+msgid "The SLD is empty"
+msgstr "L'SLD és buit"
+
+#: gvsigol_symbology/editor_service.py
+msgid "The color table needs at least one entry"
+msgstr "La taula de color necessita almenys una entrada"
+
+#: gvsigol_symbology/editor_service.py
+msgid "The file is too large"
+msgstr "El fitxer és massa gran"
+
+#: gvsigol_symbology/editor_service.py
+msgid "The style has been changed by someone else. Reload it before saving."
+msgstr "Una altra persona ha canviat l'estil. Torna a carregar-lo abans de desar."
+
+#: gvsigol_symbology/editor_service.py
+msgid "The style needs at least one rule"
+msgstr "L'estil necessita almenys una regla"
+
+#: gvsigol_symbology/editor_service.py
+msgid "The style type cannot be changed"
+msgstr "No es pot canviar el tipus d'un estil"
+
+#: gvsigol_symbology/editor_service.py
+msgid "This style type cannot be edited"
+msgstr "Aquest tipus d'estil no es pot editar"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Unknown style type"
+msgstr "Tipus d'estil desconegut"
