@@ -1876,7 +1876,6 @@ def load_project(request, project_name):
             'is_shared_view': False,
             'main_page': settings.LOGOUT_REDIRECT_URL,
             'is_viewer_template': True,
-            'url_doc': get_manual(request, 'gvsigol_user_manual.pdf', default={}).get('url', 'javascript:void(0)'),
             'project_title' : project.title,
             'viewer_default_crs': project.viewer_default_crs
         }
@@ -1917,7 +1916,6 @@ def load_public_project(request, project_name):
         'is_shared_view': False,
         'main_page': settings.LOGOUT_REDIRECT_URL,
         'is_viewer_template': True,
-        'url_doc': get_manual(request, 'gvsigol_user_manual.pdf', default={}).get('url', 'javascript:void(0)'),
         'project_title' : project.title,
         'viewer_default_crs': project.viewer_default_crs
         }
@@ -2615,56 +2613,6 @@ def get_manual(request, doc_name, forced_lang=None, default=None):
     return default
 
 
-def _plugin_dashboard_menu_source(app_name):
-    """Lee la plantilla del apartado de menú del plugin, si existe."""
-    from django.apps import apps
-    short_name = app_name.replace('gvsigol_plugin_', '', 1)
-    try:
-        app_config = apps.get_app_config(app_name)
-    except LookupError:
-        return None
-    path = os.path.join(app_config.path, 'templates', 'dashboard_%s_menu.html' % short_name)
-    if not os.path.isfile(path):
-        return None
-    try:
-        with open(path, 'r', encoding='utf-8') as handle:
-            return handle.read()
-    except OSError:
-        return None
-
-
-def _menu_source_allows_staff(source):
-    """
-    Un usuario staff puede usar el apartado si el menú del plugin se le muestra.
-    Los apartados exclusivos de administrador no cuentan.
-    """
-    if not source or not source.strip():
-        return False
-    cleaned = re.sub(r'\{#.*?#\}', '', source, flags=re.DOTALL)
-    cleaned = re.sub(r'\{%\s*comment\s*%\}.*?\{%\s*endcomment\s*%\}', '', cleaned, flags=re.DOTALL)
-    cleaned = re.sub(r'<!--.*?-->', '', cleaned, flags=re.DOTALL)
-    if 'user.is_staff' in cleaned:
-        return True
-    if 'user.is_superuser' in cleaned:
-        return False
-    return True
-
-
-def _user_can_see_plugin_manual(user, app_name):
-    """
-    Administrador: todos los manuales de plugins instalados.
-    Staff: solo los de apartados en los que puede hacer algo.
-    Usuario básico: ninguno (solo ve los manuales de visor).
-    """
-    if not getattr(user, 'is_authenticated', False):
-        return False
-    if user.is_superuser:
-        return True
-    if user.is_staff:
-        return _menu_source_allows_staff(_plugin_dashboard_menu_source(app_name))
-    return False
-
-
 def _docs_lang_codes(lang):
     codes = []
     normalized = (lang or '').strip().lower().replace('_', '-')
@@ -2727,7 +2675,9 @@ def documentation(request):
     lang = request.LANGUAGE_CODE
     base_docs_url = getattr(settings, 'DOCS_PATH', os.path.join(settings.STATIC_ROOT, '../../docs'))
 
-    admin = get_manual(request, 'gvsigol_admin_guide.pdf')
+    # Visor y móvil: cualquiera, también sin sesión. La guía de administración, solo quien
+    # administra. El PDF no se pone en el contexto si este usuario no debe verlo.
+    admin = get_manual(request, 'gvsigol_admin_guide.pdf') if docs_center.can_read_admin_manuals(request.user) else None
     mobile = get_manual(request, 'gvsigmapps_manual.pdf')
     
     # Obtener viewers disponibles, por defecto ambos si no está definido
@@ -2758,34 +2708,15 @@ def documentation(request):
     
     plugins_base_path = base_docs_url + '/plugins'
     plugin_manuals = []
-    from_panels = request.GET.get('from') == 'panels'
-    project = None
-    project_id = request.GET.get('project_id')
-    if project_id:
-        try:
-            project = Project.objects.get(pk=int(project_id))
-        except (Project.DoesNotExist, TypeError, ValueError):
-            project = None
-    if from_panels:
-        # Desde un panel: el manual de paneles siempre, y el de otro plugin
-        # solo si ese plugin está añadido al proyecto.
-        allowed = set(core_utils.get_enabled_plugins(project)) if project else set()
-        allowed.add('gvsigol_plugin_panels')
-        apps_to_scan = [
-            app_name for app_name in settings.INSTALLED_APPS
-            if app_name in allowed
-        ]
-    else:
-        # Desde el escritorio o el visor el rol decide qué manuales se ven.
-        apps_to_scan = [
-            app_name for app_name in settings.INSTALLED_APPS
-            if app_name.startswith('gvsigol_plugin_') and _user_can_see_plugin_manual(request.user, app_name)
-        ]
+    # El mismo catálogo en el escritorio, en un plugin, en el visor clásico, en el SPA y en un panel.
+    apps_to_scan = docs_center.extension_manuals_to_scan(request.user, settings.INSTALLED_APPS)
 
-    # Los plugins con manual en Markdown (docs/docs.yml) ya no buscan su PDF
-    md_apps = docs_center.apps_with_manuals()
+    # Los plugins con manual en Markdown visible ya no buscan su PDF. Si el Markdown existe pero
+    # este usuario no puede verlo, se mantiene el PDF.
+    visible_md = docs_center.visible_manuals(request.user)
+    md_apps_visible = {manual.app for manual in visible_md}
     for app_name in apps_to_scan:
-        if app_name in md_apps:
+        if app_name in md_apps_visible:
             continue
         the_path, manual_lang = _find_plugin_manual(
             app_name, lang, plugins_base_path, base_docs_url
@@ -2808,11 +2739,12 @@ def documentation(request):
         })
         
     # Manuales en Markdown: el core según su público (visores o administración) y el resto con
-    # los plugins. Desde un panel, solo los de los plugins del proyecto.
+    # los plugins. El mismo reparto se usa en el índice y en el lateral del lector.
     md_cards = {'viewer': [], 'admin': [], 'plugins': []}
-    for manual in docs_center.visible_manuals(request.user, allowed_apps=allowed if from_panels else None):
+    admin_core = docs_center.STAFF_CORE_APPS | docs_center.SUPERUSER_CORE_APPS
+    for manual in visible_md:
         if manual.is_core:
-            group = 'admin' if manual.audience in ('staff', 'superuser') else 'viewer'
+            group = 'admin' if manual.audience in ('staff', 'superuser') or manual.app in admin_core else 'viewer'
         else:
             group = 'plugins'
         md_cards[group].append({

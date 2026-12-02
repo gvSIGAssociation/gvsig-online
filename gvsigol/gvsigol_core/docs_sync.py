@@ -72,7 +72,7 @@ def collect(app: str, user=None) -> Optional[Changes]:
         page = manual.page(edit.page) if manual else None
         if not page:
             continue    # la página ya no está en el manifiesto
-        if user is not None and not (dc.can_see(user, manual.audience) and dc.can_see(user, page.audience)):
+        if user is not None and not (dc.can_see_manual(user, manual) and dc.can_see(user, page.audience)):
             continue
         repo_path = dc.repo_file(manual, page, edit.lang)
         result.pages.append(Change(
