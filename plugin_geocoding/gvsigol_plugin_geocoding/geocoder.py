@@ -33,7 +33,10 @@ from .icv import icv
 from .uy_sudir import UY_SuDIR
 from .generic import GenericAPI
 import json, ast
+import logging
 from .models import Provider
+
+logger = logging.getLogger(__name__)
 
 class Geocoder():
     
@@ -93,11 +96,12 @@ class Geocoder():
         for geocoder_types in self.geocoders:
             for geocoder_type in geocoder_types:
                 geocoder = geocoder_types[geocoder_type]
-                if suggestions == []:
-                    suggestions = geocoder.geocode(query, exactly_one=False)
-                else:
-                    aux = geocoder.geocode(query, exactly_one=False)
-                    suggestions = suggestions + aux
+                try:
+                    found = geocoder.geocode(query, exactly_one=False) or []
+                except Exception:
+                    logger.exception("Geocoder %s failed for query %s", geocoder_type, query)
+                    continue
+                suggestions = suggestions + found
                  
         response = {
             "query": query,

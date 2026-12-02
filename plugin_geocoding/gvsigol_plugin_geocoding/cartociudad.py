@@ -45,14 +45,18 @@ class Cartociudad():
 
 
     def set_database_config(self,provider):
-        params = json.loads(provider.params)
+        try:
+            params = json.loads(provider.params)
 
-        datastore_id = params["datastore_id"]
-        datastore = Datastore.objects.get(id=datastore_id)
-        connection_params = json.loads(datastore.connection_params)
+            datastore_id = params["datastore_id"]
+            datastore = Datastore.objects.get(id=datastore_id)
+            connection_params = json.loads(datastore.connection_params)
 
-        response = requests.get(url=self.urls['configuration_url'], params=connection_params)
-        return response.status_code == 200
+            response = requests.get(url=self.urls['configuration_url'], params=connection_params, timeout=8)
+            return response.status_code == 200
+        except Exception:
+            logger.exception("Cartociudad source configuration failed")
+            return False
 
 
     def append(self, provider):
