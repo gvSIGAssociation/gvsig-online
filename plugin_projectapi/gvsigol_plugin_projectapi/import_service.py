@@ -4,7 +4,6 @@ import logging
 import os
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 import zipfile
@@ -21,41 +20,89 @@ from gvsigol_services.shp2postgis import read_encoding
 logger = logging.getLogger(__name__)
 
 
-def _resolve_ogr2ogr():
+def _configure_gdaltools():
     """
-    Same binary the admin file manager uses (gdaltools / GDALTOOLS_BASEPATH).
-    shutil.which('ogr2ogr') can pick another PATH entry without the PostgreSQL
-    driver — that mismatch caused PRE imports to fail while admin still worked.
+    Same GDAL setup as gvsigol_core.apps.config_gdaltools (used by the admin
+    file manager). Installed pygdaltools versions differ: some lack
+    Wrapper.CMD_PREFIX, so only assign settings that are configured and never
+    read attributes that may not exist.
     """
-    candidates = []
+    import gdaltools
     base = getattr(settings, 'GDALTOOLS_BASEPATH', '') or ''
     if base:
-        candidates.append(os.path.join(base, 'ogr2ogr'))
-    try:
-        import gdaltools
-        wrapper_base = getattr(gdaltools.Wrapper, 'BASEPATH', '') or ''
-        if wrapper_base:
-            candidates.append(os.path.join(wrapper_base, 'ogr2ogr'))
-        ogr = gdaltools.ogr2ogr()
-        exe = getattr(ogr, 'executable', None) or getattr(ogr, 'cmd', None)
-        if isinstance(exe, (list, tuple)) and exe:
-            candidates.append(exe[0])
-        elif isinstance(exe, str) and exe:
-            candidates.append(exe)
-    except Exception:
-        pass
-    which = shutil.which('ogr2ogr')
-    if which:
-        candidates.append(which)
+        gdaltools.Wrapper.BASEPATH = base
+    prefix = getattr(settings, 'GDALTOOLS_CMD_PREFIX', '') or ''
+    if prefix:
+        gdaltools.Wrapper.CMD_PREFIX = prefix
+    return gdaltools
 
-    seen = set()
-    for path in candidates:
-        if not path or path in seen:
-            continue
-        seen.add(path)
-        if os.path.isfile(path) and os.access(path, os.X_OK):
-            return path
-    return which
+
+def _load_to_postgis_via_gdaltools(
+        source_path, table_name, srs, params, schema,
+        encoding='autodetect', geom_type='PROMOTE_TO_MULTI',
+        creation_options=None, config_options=None, open_options=None):
+    """Load a vector file into PostGIS using pygdaltools (admin/core path)."""
+    gdaltools = _configure_gdaltools()
+    ogr = gdaltools.ogr2ogr()
+    get_command = getattr(ogr, '_get_command', None)
+    logger.info(
+        'import_uploaded_resource ogr2ogr=%s (BASEPATH=%s CMD_PREFIX=%r)',
+        get_command() if callable(get_command) else 'ogr2ogr',
+        getattr(gdaltools.Wrapper, 'BASEPATH', ''),
+        getattr(gdaltools.Wrapper, 'CMD_PREFIX', ''),
+    )
+    if encoding and encoding != 'autodetect':
+        ogr.set_encoding(encoding)
+    input_srs = srs if (srs and geom_type != 'NONE') else None
+    ogr.set_input(source_path, srs=input_srs)
+    conn = gdaltools.PgConnectionString(
+        host=params['host'],
+        port=params['port'],
+        dbname=params['database'],
+        schema=schema,
+        user=params['user'],
+        password=params.get('passwd', params.get('password', '')),
+    )
+    ogr.set_output(conn, table_name=table_name)
+    ogr.set_output_mode(
+        layer_mode=ogr.MODE_LAYER_CREATE,
+        data_source_mode=ogr.MODE_DS_UPDATE,
+    )
+    layer_creation_options = {
+        'LAUNDER': 'YES',
+        'PRECISION': 'NO',
+        'FID': 'ogc_fid',
+    }
+    if creation_options:
+        layer_creation_options.update(creation_options)
+    if geom_type != 'NONE':
+        layer_creation_options.setdefault('GEOMETRY_NAME', 'geom')
+    ogr.layer_creation_options = layer_creation_options
+    ogr.config_options = dict(config_options or {})
+    if open_options:
+        # Older pygdaltools has no open_options support; CSV WKT goes through
+        # a VRT anyway, so only the tabular-CSV hints are lost there.
+        if hasattr(type(ogr), 'open_options'):
+            ogr.open_options = dict(open_options)
+        else:
+            logger.warning(
+                'pygdaltools without open_options support; ignoring %s',
+                open_options)
+    ogr.set_dim('2')
+    ogr.geom_type = geom_type or 'PROMOTE_TO_MULTI'
+    try:
+        ogr.execute()
+    except gdaltools.GdalToolsError as exc:
+        detail = (getattr(exc, 'message', None) or str(exc) or '').strip()
+        raise ValidationError(
+            'The file could not be imported: {}'.format(detail[-1000:])
+        ) from exc
+    stderr = (ogr.stderr or '').strip()
+    if stderr.startswith('ERROR'):
+        raise ValidationError(
+            'The file could not be imported: {}'.format(stderr[-1000:])
+        )
+    return stderr
 
 # Municipal / cadastral WKT often exceeds csv's default 128 KiB field limit.
 try:
@@ -626,20 +673,6 @@ def import_uploaded_resource(upload, datastore, layer_group, user, options):
         if _table_exists(params, schema, name):
             raise ValidationError(
                 'A table with this name already exists in the datastore')
-        # Align with admin (gdaltools / GDALTOOLS_BASEPATH), not a random PATH binary.
-        try:
-            import gdaltools
-            if getattr(settings, 'GDALTOOLS_BASEPATH', ''):
-                gdaltools.Wrapper.BASEPATH = settings.GDALTOOLS_BASEPATH
-        except Exception:
-            pass
-        ogr2ogr = _resolve_ogr2ogr()
-        if not ogr2ogr:
-            raise RuntimeError('ogr2ogr is not installed on the server')
-        logger.info('import_uploaded_resource using ogr2ogr=%s', ogr2ogr)
-        pg_dsn = (
-            "PG:host={host} port={port} dbname={database} user={user}"
-        ).format(**params)
 
         srs = options.get('srs') or None
         encoding = options.get('encoding')
@@ -651,8 +684,8 @@ def import_uploaded_resource(upload, datastore, layer_group, user, options):
         expected_geometry = False
         force_tabular = False
         detected_geom_type = None
-        open_options = []
-        config_options = []
+        open_options = {}
+        config_options = {}
         nlt = 'PROMOTE_TO_MULTI'
 
         if extension == '.csv' or (
@@ -673,10 +706,9 @@ def import_uploaded_resource(upload, datastore, layer_group, user, options):
             ogr_separator = DELIMITER_TO_OGR.get(separator)
             if ogr_separator:
                 # Prefer config option: some GDAL builds warn on -oo SEPARATOR.
-                config_options.extend(
-                    ['--config', 'OGR_CSV_SEPARATOR', ogr_separator])
+                config_options['OGR_CSV_SEPARATOR'] = ogr_separator
             if encoding and encoding != 'autodetect':
-                open_options.extend(['-oo', 'ENCODING={}'.format(encoding)])
+                open_options['ENCODING'] = encoding
             if wkt_column:
                 detected_geom_type = _detect_csv_wkt_geometry_type(
                     source_path, wkt_column, delimiter=separator)
@@ -692,61 +724,34 @@ def import_uploaded_resource(upload, datastore, layer_group, user, options):
                 # GDAL still auto-probes names like wkt/geom/geometry unless we
                 # override GEOM_POSSIBLE_NAMES; that would eat the attribute.
                 nlt = 'NONE'
-                open_options.extend([
-                    '-oo', 'GEOM_POSSIBLE_NAMES=__no_geometry__',
-                    '-oo', 'KEEP_GEOM_COLUMNS=YES',
-                ])
+                open_options['GEOM_POSSIBLE_NAMES'] = '__no_geometry__'
+                open_options['KEEP_GEOM_COLUMNS'] = 'YES'
             else:
                 # No explicit column: help GDAL autodetect common names.
-                open_options.extend([
-                    '-oo',
-                    'GEOM_POSSIBLE_NAMES={}'.format(
-                        ','.join(WKT_COLUMN_CANDIDATES)),
-                    '-oo', 'KEEP_GEOM_COLUMNS=NO',
-                ])
+                open_options['GEOM_POSSIBLE_NAMES'] = ','.join(
+                    WKT_COLUMN_CANDIDATES)
+                open_options['KEEP_GEOM_COLUMNS'] = 'NO'
 
-        command = [ogr2ogr]
-        command.extend(config_options)
-        command.extend([
-            '-f', 'PostgreSQL', pg_dsn, source_path,
-            '-nln', '{}.{}'.format(schema, name),
-            # PROMOTE_TO_MULTI for spatial layers; NONE for forced tabular CSV.
-            '-nlt', nlt,
-            '-lco', 'FID=ogc_fid', '-lco', 'LAUNDER=YES',
-        ])
-        if nlt != 'NONE':
-            command.extend(['-lco', 'GEOMETRY_NAME=geom'])
-        if srs and not force_tabular:
-            command.extend(['-a_srs', srs])
-        command.extend(open_options)
-
+        shape_encoding = encoding
         if extension in ('.zip', '.shp'):
-            shape_encoding = encoding
             if not shape_encoding or shape_encoding == 'autodetect':
                 shape_encoding = read_encoding(source_path)
             # When a CPG is present GDAL reads it itself and read_encoding
             # intentionally returns None. Otherwise use File Manager's
             # detected/fallback encoding.
-            if shape_encoding and shape_encoding != 'autodetect':
-                command[1:1] = [
-                    '--config', 'SHAPE_ENCODING', shape_encoding]
-        environment = os.environ.copy()
-        environment['PGPASSWORD'] = params.get(
-            'passwd', params.get('password', ''))
-        result = subprocess.run(
-            command, env=environment, capture_output=True,
-            timeout=3600,
+
+        # Same stack as admin/core: pygdaltools + GDALTOOLS_CMD_PREFIX.
+        _load_to_postgis_via_gdaltools(
+            source_path=source_path,
+            table_name=name,
+            srs=None if force_tabular else srs,
+            params=params,
+            schema=schema,
+            encoding=shape_encoding or encoding or 'autodetect',
+            geom_type=nlt,
+            config_options=config_options,
+            open_options=open_options,
         )
-        stderr = result.stderr.decode('utf-8', errors='replace')
-        if result.returncode:
-            message = stderr.strip()[-1000:]
-            if 'Unable to find driver' in message and 'PostgreSQL' in message:
-                message = (
-                    '{} (ogr2ogr={}, check GDALTOOLS_BASEPATH matches the '
-                    'binary used by the file manager / admin import)'
-                ).format(message, ogr2ogr)
-            raise ValidationError(
-                'The file could not be imported: {}'.format(message))
 
         has_geometry = _has_geometry(params, schema, name)
         if force_tabular:
