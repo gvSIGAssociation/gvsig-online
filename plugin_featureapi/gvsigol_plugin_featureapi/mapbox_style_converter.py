@@ -600,10 +600,14 @@ def _mark_shape_points(name, size):
             a = math.radians(-90 + i * 36)
             pts.append((radius * math.cos(a), radius * math.sin(a)))
         return pts
-    if name == 'cross':
+    if name in ('cross', 'x'):
         t = size * 0.125  # media anchura del brazo (cruz de GeoTools: brazo de 1/4 del tamaño)
-        return [(-t, -r), (t, -r), (t, -t), (r, -t), (r, t), (t, t), (t, r), (-t, r), (-t, t), (-r, t),
-                (-r, -t), (-t, -t)]
+        pts = [(-t, -r), (t, -r), (t, -t), (r, -t), (r, t), (t, t), (t, r), (-t, r), (-t, t), (-r, t),
+               (-r, -t), (-t, -t)]
+        if name == 'x':
+            c, s = math.cos(math.radians(45)), math.sin(math.radians(45))
+            pts = [(x * c - y * s, x * s + y * c) for x, y in pts]
+        return pts
     return None
 
 
@@ -2165,6 +2169,30 @@ def convert_raster_symbolizer(symbolizer, layer_id, rule_name, source_layer):
     return layer
 
 
+def _append_classic(mapbox_style, symbolizers, convert, layer_id, rule_name, source_layer, mapbox_filter, rule):
+    '''
+    Simbolizadores clásicos de un tipo, en orden de pintado del SLD (mayor order debajo).
+    Con más de uno, cada capa Mapbox lleva el id del simbolizador: si no, comparten id y el
+    de encima no se distingue.
+    '''
+    ordered = sorted(list(symbolizers), key=lambda sym: (-(sym.order or 0), sym.pk or 0))
+    total = len(ordered)
+    for sym in ordered:
+        produced = convert(sym, layer_id, rule_name, source_layer)
+        if not produced:
+            continue
+        layers = produced if isinstance(produced, list) else [produced]
+        if total > 1:
+            token = '_s%s' % (sym.pk or 0)
+            for lyr in layers:
+                lyr['id'] = '%s%s' % (lyr['id'], token)
+        for lyr in layers:
+            if mapbox_filter:
+                lyr['filter'] = mapbox_filter
+            lyr = apply_scale_to_layer(lyr, rule.minscale, rule.maxscale)
+            mapbox_style['layers'].append(lyr)
+
+
 def convert_style_to_mapbox(layer_id, style_id=None, tms_base_url=None, style_obj=None, layer_obj=None):
     """
     Convierte el estilo de una capa de gvSIG Online a formato Mapbox GL Style JSON.
@@ -2304,9 +2332,6 @@ def convert_style_to_mapbox(layer_id, style_id=None, tms_base_url=None, style_ob
             # Si es un heatmap, no procesamos los otros symbolizers
             continue
         
-        # Reglas con algún simbolizador nuevo (con opciones): se dibujan en el orden de GeoServer
-        # (de mayor a menor «order», como sld_builder). Las reglas solo con simbolizadores
-        # antiguos siguen exactamente como antes (agrupados por tipo).
         geometry_symbolizers = list(polygon_symbolizers) + list(line_symbolizers) + list(mark_symbolizers)
         if any(symbol_options.of(sym) is not None for sym in geometry_symbolizers):
             ordered = geometry_symbolizers + list(external_graphic_symbolizers)
@@ -2319,36 +2344,14 @@ def convert_style_to_mapbox(layer_id, style_id=None, tms_base_url=None, style_ob
                     mapbox_style["layers"].append(lyr)
             polygon_symbolizers = line_symbolizers = mark_symbolizers = external_graphic_symbolizers = []
 
-        # Convertir cada tipo de symbolizer (solo si no es heatmap)
-        for sym in polygon_symbolizers:
-            layers = convert_polygon_symbolizer(sym, layer_id, rule_name, source_layer)
-            for lyr in layers:
-                if mapbox_filter:
-                    lyr["filter"] = mapbox_filter
-                lyr = apply_scale_to_layer(lyr, rule.minscale, rule.maxscale)
-                mapbox_style["layers"].append(lyr)
-        
-        for sym in line_symbolizers:
-            lyr = convert_line_symbolizer(sym, layer_id, rule_name, source_layer)
-            if mapbox_filter:
-                lyr["filter"] = mapbox_filter
-            lyr = apply_scale_to_layer(lyr, rule.minscale, rule.maxscale)
-            mapbox_style["layers"].append(lyr)
-        
-        for sym in mark_symbolizers:
-            lyr = convert_mark_symbolizer(sym, layer_id, rule_name, source_layer)
-            if mapbox_filter:
-                lyr["filter"] = mapbox_filter
-            lyr = apply_scale_to_layer(lyr, rule.minscale, rule.maxscale)
-            mapbox_style["layers"].append(lyr)
-        
-        for sym in external_graphic_symbolizers:
-            lyr = convert_external_graphic_symbolizer(sym, layer_id, rule_name, source_layer)
-            if lyr:
-                if mapbox_filter:
-                    lyr["filter"] = mapbox_filter
-                lyr = apply_scale_to_layer(lyr, rule.minscale, rule.maxscale)
-                mapbox_style["layers"].append(lyr)
+        _append_classic(mapbox_style, polygon_symbolizers, convert_polygon_symbolizer,
+                        layer_id, rule_name, source_layer, mapbox_filter, rule)
+        _append_classic(mapbox_style, line_symbolizers, convert_line_symbolizer,
+                        layer_id, rule_name, source_layer, mapbox_filter, rule)
+        _append_classic(mapbox_style, mark_symbolizers, convert_mark_symbolizer,
+                        layer_id, rule_name, source_layer, mapbox_filter, rule)
+        _append_classic(mapbox_style, external_graphic_symbolizers, convert_external_graphic_symbolizer,
+                        layer_id, rule_name, source_layer, mapbox_filter, rule)
         
         for sym in text_symbolizers:
             label_opts = new_label_options(sym)
@@ -2395,7 +2398,7 @@ def convert_style_to_mapbox(layer_id, style_id=None, tms_base_url=None, style_ob
 # 6: fuentes de las etiquetas con equivalente para el navegador y la negrita conservada.
 # 7: guiones en múltiplos del grosor (como WMS) y simbolizadores nuevos de punto, línea y polígono.
 # 8: halo de las etiquetas con la opacidad en el alfa del color (sin text-halo-opacity) y sin halo si es 0.
-CONVERTER_VERSION = 8
+CONVERTER_VERSION = 9
 
 
 def _convert_any_geometry_symbolizer(sym, layer_id, rule_name, source_layer):
