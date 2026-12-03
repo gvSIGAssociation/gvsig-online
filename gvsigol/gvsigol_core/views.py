@@ -2047,6 +2047,7 @@ def get_layer_styles(layer):
                 'name' : stl.name,
                 'title' : stl.title,
                 'is_default': stl.is_default,
+                'type': stl.type,
                 'has_custom_legend': stl.has_custom_legend,
                 'custom_legend_url': stl.custom_legend_url,
                 'custom_legend_http_url': custom_legend_http_url,
