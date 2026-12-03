@@ -216,6 +216,12 @@ def serialize_base_layer(layer, default_id=None):
         except Exception:
             logger.debug('Unusable wmts_options for base layer %s', layer.id, exc_info=True)
             params.pop('wmts_options', None)
+    # Capas del catálogo de mapas base: nombre, atribución y miniatura (sin catálogo, no cambia nada)
+    try:
+        from gvsigol_services.basemap_catalog import enrich_external_params
+        params = enrich_external_params(params)
+    except ImportError:
+        pass
     return {
         'id': layer.id,
         'title': layer.title or layer.name,
