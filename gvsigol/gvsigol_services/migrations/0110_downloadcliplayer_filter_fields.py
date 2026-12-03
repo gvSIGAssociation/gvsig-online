@@ -1,4 +1,9 @@
-from django.db import migrations, models
+from django.db import migrations
+
+try:
+    from django.db.models import JSONField
+except ImportError:
+    from django_jsonfield_backport.models import JSONField
 
 
 class Migration(migrations.Migration):
@@ -11,6 +16,6 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='downloadcliplayer',
             name='filter_fields',
-            field=models.JSONField(blank=True, default=list),
+            field=JSONField(blank=True, default=list),
         ),
     ]
