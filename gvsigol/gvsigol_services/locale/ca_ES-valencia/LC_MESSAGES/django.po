@@ -5176,3 +5176,35 @@ msgstr "Llegiu les condicions"
 msgctxt "basemap"
 msgid "OpenStreetMap"
 msgstr "OpenStreetMap"
+
+# Formulario de enumeraciones (enumeration_add/update.html)
+msgctxt "services"
+msgid "Definition"
+msgstr "Definició"
+
+msgctxt "services"
+msgid "Unique internal identifier of the enumeration."
+msgstr "Identificador intern únic de l'enumeració."
+
+msgctxt "services"
+msgid "It cannot be changed once created."
+msgstr "No es pot canviar una vegada creada."
+
+msgctxt "services"
+msgid "The name users will see."
+msgstr "És el nom que veuran els usuaris."
+
+msgctxt "services"
+msgid "The field starts filled in with the first item."
+msgstr "El camp apareix ja omplit amb el primer element."
+
+msgctxt "services"
+msgid "There are no items yet. Type the first one below."
+msgstr "Encara no hi ha elements. Escriu el primer davall."
+
+msgctxt "services"
+msgid "New item, press Enter to add it"
+msgstr "Element nou; prem Intro per a afegir-lo"
+
+msgid "You must enter a name for the enumeration"
+msgstr "Ha d'introduir un nom per a l'enumeració"

@@ -4903,84 +4903,97 @@ def enumeration_list(request):
     return render(request, 'enumeration_list.html', response)
 
 
+def _enumeration_name_taken(name):
+    """El nombre ya está en uso, sin distinguir mayúsculas ni espacios a los lados."""
+    wanted = name.strip().lower()
+    return any((n or '').strip().lower() == wanted
+               for n in Enumeration.objects.values_list('name', flat=True))
+
+
+def _suggest_enumeration_name():
+    """Primer enm_<n> libre. Antes se usaba el número de enumeraciones, que tras
+    borrar alguna podía proponer un nombre ya existente."""
+    taken = set((n or '').strip().lower() for n in Enumeration.objects.values_list('name', flat=True))
+    index = len(taken)
+    while 'enm_' + str(index) in taken:
+        index += 1
+    return 'enm_' + str(index)
+
+
+def _enumeration_items_from_post(post):
+    """Elementos del formulario en el orden en que llegan, sin vacíos ni dobles espacios."""
+    items_data = []
+    for key in post:
+        if 'item-content' in key:
+            aux_name = post.get(key).strip()
+            while '  ' in aux_name:
+                aux_name = aux_name.replace('  ', ' ')
+            if aux_name.__len__() > 0:
+                items_data.append(aux_name)
+    return items_data
+
+
 @login_required()
 @staff_required
 def enumeration_add(request):
     if request.method == 'POST':
-        name = request.POST.get('enumeration_name')
-        title = request.POST.get('enumeration_title')
+        name = (request.POST.get('enumeration_name') or '').strip()
+        title = (request.POST.get('enumeration_title') or '').strip()
         order_type = request.POST.get('order_type')
+        if order_type not in (Enumeration.MANUAL, Enumeration.ALPHABETICAL):
+            order_type = Enumeration.MANUAL
         show_first_value = False
         if 'show_first_value' in request.POST:
             show_first_value = True
+        items_data = _enumeration_items_from_post(request.POST)
 
-        name_exists = False
-        enums = Enumeration.objects.all()
-        for enum in enums:
-            if name == enum.name:
-                name_exists = True
-
-        if not name_exists:
-            if title != '':
-                enum = Enumeration(
-                    name = name,
-                    title = title,
-                    created_by = request.user.username,
-                    order_type = order_type,
-                    show_first_value = show_first_value
-                )
-                enum.save()
-
-                items_data = []
-                for key in request.POST:
-                    if 'item-content' in key:
-                        aux_name = request.POST.get(key).strip()
-                        while '  ' in aux_name:
-                            aux_name = aux_name.replace('  ', ' ')
-
-                        if aux_name.__len__() > 0:
-                            items_data.append(aux_name)
-
-                if order_type == Enumeration.ALPHABETICAL:
-                    items_data.sort(key=lambda x: x.lower())
-
-                for index, item_name in enumerate(items_data):
-                    item = EnumerationItem(
-                        enumeration = enum,
-                        name = item_name,
-                        selected = False,
-                        order = index 
-                    )
-                    item.save()
-
-            else:
-                index = len(Enumeration.objects.all())
-                enum_name = 'enm_' + str(index)
-                message = _('You must enter a title for enumeration')
-                return render(request, 'enumeration_add.html', {
-                    'message': message, 
-                    'enum_name': enum_name,
-                    'MANUAL': Enumeration.MANUAL,
-                    'ALPHABETICAL': Enumeration.ALPHABETICAL
-                })
-        else:
-            index = len(Enumeration.objects.all())
-            enum_name = 'enm_' + str(index)
+        message = None
+        if not name:
+            message = _('You must enter a name for the enumeration')
+        elif _enumeration_name_taken(name):
             message = _('Name already taken')
+        elif title == '':
+            message = _('You must enter a title for enumeration')
+
+        if message:
+            # Se vuelve a mostrar lo que había escrito para no perderlo
             return render(request, 'enumeration_add.html', {
-                'message': message, 
-                'enum_name': enum_name,
+                'message': message,
+                'enum_name': name,
+                'enum_title': title,
+                'order_type': order_type,
+                'show_first_value': show_first_value,
+                'items': [{'id': 'r' + str(i), 'name': n} for i, n in enumerate(items_data)],
                 'MANUAL': Enumeration.MANUAL,
                 'ALPHABETICAL': Enumeration.ALPHABETICAL
             })
 
+        enum = Enumeration(
+            name = name,
+            title = title,
+            created_by = request.user.username,
+            order_type = order_type,
+            show_first_value = show_first_value
+        )
+        enum.save()
+
+        if order_type == Enumeration.ALPHABETICAL:
+            items_data.sort(key=lambda x: x.lower())
+
+        for index, item_name in enumerate(items_data):
+            item = EnumerationItem(
+                enumeration = enum,
+                name = item_name,
+                selected = False,
+                order = index
+            )
+            item.save()
+
         return redirect('enumeration_list')
 
     else:
-        index = len(Enumeration.objects.all())
-        enum_name = 'enm_' + str(index)
         return render(request, 'enumeration_add.html', {
-            'enum_name': enum_name,
+            'enum_name': _suggest_enumeration_name(),
             'MANUAL': Enumeration.MANUAL,
             'ALPHABETICAL': Enumeration.ALPHABETICAL
         })

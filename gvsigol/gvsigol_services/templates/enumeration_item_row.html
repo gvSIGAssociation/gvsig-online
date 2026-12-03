@@ -1,0 +1,7 @@
+{% load i18n %}{% comment %}Fila de un elemento de enumeración. La usan enumeration_add/update para las filas
+del servidor y, dentro de un <template>, para las que se añaden (golEnumerationForm.js).{% endcomment %}<li class="gol-enum-item" data-itemid="{{ item_id }}">
+	<span class="gol-enum-item__handle" aria-hidden="true"><i class="fa fa-ellipsis-v"></i><i class="fa fa-ellipsis-v"></i></span>
+	<span class="gol-enum-item__num" aria-hidden="true"></span>
+	<input type="text" class="form-control" name="item-content-{{ item_id }}" id="item-content-{{ item_id }}" value="{{ item_name }}" pattern="^[^;]+$" title="{% trans "Items cannot contain semicolons (;)." context "services" %}" placeholder="{% trans "Insert item name" %}" aria-label="{% trans "Insert item name" %}">
+	<button type="button" class="btn-delete-item gol-enum-item__del" title="{% trans "Delete" %}" aria-label="{% trans "Delete" %}"><i class="fa fa-times" aria-hidden="true"></i></button>
+</li>

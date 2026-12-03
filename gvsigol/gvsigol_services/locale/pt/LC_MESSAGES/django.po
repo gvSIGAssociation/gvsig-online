@@ -4752,3 +4752,35 @@ msgstr "O URL aponta para um endereço local, interno ou reservado, o que não �
 #: gvsigol_services/url_safety.py
 msgid "Too many redirections."
 msgstr "Demasiados redirecionamentos."
+
+# Formulario de enumeraciones (enumeration_add/update.html)
+msgctxt "services"
+msgid "Definition"
+msgstr "Definição"
+
+msgctxt "services"
+msgid "Unique internal identifier of the enumeration."
+msgstr "Identificador interno único da enumeração."
+
+msgctxt "services"
+msgid "It cannot be changed once created."
+msgstr "Não pode ser alterada depois de criada."
+
+msgctxt "services"
+msgid "The name users will see."
+msgstr "É o nome que os utilizadores verão."
+
+msgctxt "services"
+msgid "The field starts filled in with the first item."
+msgstr "O campo aparece já preenchido com o primeiro item."
+
+msgctxt "services"
+msgid "There are no items yet. Type the first one below."
+msgstr "Ainda não há itens. Escreva o primeiro abaixo."
+
+msgctxt "services"
+msgid "New item, press Enter to add it"
+msgstr "Novo item; prima Enter para o adicionar"
+
+msgid "You must enter a name for the enumeration"
+msgstr "Tem de indicar um nome para a enumeração"
