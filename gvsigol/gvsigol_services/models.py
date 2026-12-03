@@ -2322,7 +2322,7 @@ class DownloadClipLayer(models.Model):
     order = models.IntegerField(default=100)
     active = models.BooleanField(default=True)
     # Field names offered as cascading quick filters (e.g. ["uf", "nome"]).
-    filter_fields = models.JSONField(default=list, blank=True)
+    filter_fields = JSONField(default=list, blank=True)
 
     class Meta:
         ordering = ['order', 'id']
