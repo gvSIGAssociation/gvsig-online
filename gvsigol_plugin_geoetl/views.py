@@ -564,6 +564,18 @@ def etl_concat_workspaces(request):
     """Compatibilidad: la lista concatenada vive ahora en etl_workspace_list (pestaña concat)."""
     return redirect(reverse('etl_workspace_list') + '?tab=concat')
 
+def _initial_last_run_at():
+    """
+    Última ejecución con la que nace una tarea periódica: el momento en que se programa.
+
+    Si se deja vacía, django-celery-beat toma «ahora» cada vez que reconstruye sus entradas (cada vez
+    que cambia cualquier tarea periódica) y no lo guarda. Cuando otra tarea cambia la programación más
+    a menudo que el intervalo (p. ej. cada minuto), un proceso «cada 5 minutos» no vence nunca.
+    Guardándola, la primera ejecución llega a los N minutos de programarlo.
+    """
+    return timezone.now()
+
+
 @transaction.atomic
 def save_periodic_workspace(request, workspace):
 
@@ -615,6 +627,7 @@ def save_periodic_workspace(request, workspace):
             name=my_task_name,
             kwargs=json.dumps({'jsonCanvas': jsonCanvas, 'id_ws': workspace.id, 'username': request.POST['username'], 'parameters': params, 'concat': concat}),
             task='gvsigol_plugin_geoetl.tasks.run_canvas_background',
+            last_run_at=_initial_last_run_at(),
         )
     else:
 
@@ -642,6 +655,7 @@ def save_periodic_workspace(request, workspace):
             name=my_task_name,
             kwargs=json.dumps({'jsonCanvas': jsonCanvas, 'id_ws': workspace.id, 'username': request.POST['username'], 'parameters': params, 'concat': concat}),
             task='gvsigol_plugin_geoetl.tasks.run_canvas_background',
+            last_run_at=_initial_last_run_at(),
         )
 
     # Crear o actualizar el status del workspace (evitar duplicados).
@@ -2330,6 +2344,8 @@ def update_clean_temp_tables_task(ttl_hours):
     task, created = PeriodicTask.objects.get_or_create(name=my_task_name)
     task.interval = interval
     task.task = 'gvsigol_plugin_geoetl.tasks.clean_old_temp_tables'
+    if task.last_run_at is None:
+        task.last_run_at = _initial_last_run_at()
     task.save()
     
 

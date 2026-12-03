@@ -912,6 +912,8 @@ def setup_clean_old_temp_tables(**kwargs):
             interval=interval,
             name=my_task_name,
             task='gvsigol_plugin_geoetl.tasks.clean_old_temp_tables',
+            # Sin última ejecución, cada recarga del planificador reinicia la cuenta (ver views._initial_last_run_at)
+            last_run_at=timezone.now(),
         )
 
 @celery_app.task
