@@ -126,7 +126,6 @@ def not_found_view(request):
 def forbidden_view(request):
     return render(request, 'illegal_operation.html', {}, status=403)
 
-@login_required()
 def _home_edit_rights(request):
     """
     Qué puede editar el usuario desde el inicio (lápiz junto a «Abrir»). Mismas
@@ -191,6 +190,7 @@ def _home_panel_edit_urls(rights, panel_items):
         logger.exception('home: no se pudo calcular la edición de los cuadros de mando')
 
 
+@login_required()
 def home(request):
     hidden_prefix = getattr(settings, 'UI_HIDEN_PROJECTS_PREFIX', '')
     edit_rights = _home_edit_rights(request)
