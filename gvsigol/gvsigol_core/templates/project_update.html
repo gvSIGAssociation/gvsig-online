@@ -752,12 +752,66 @@
 		}
 	}
 
+	// --- Grupos de capas: grupo base, base por defecto y mapa guía -----------------------------
+	// La lista de grupos está paginada con List.js, que saca del documento los grupos de las otras
+	// páginas: sus botones de opción dejan de ser excluyentes con los visibles y, al reinsertarlos
+	// para guardar, ganaría el último de la lista y no el elegido. Por eso la elección se guarda
+	// aquí, al hacerla, y se vuelve a aplicar antes de enviar el formulario.
+	var lgSelection = { baseGroup: null, baseLayer: null, overview: null };
+
+	/** Elementos de la lista de grupos que cumplen el selector, estén en la página visible o no. */
+	function lgFind(selector) {
+		var $found = $(selector);
+		var list = window.golLayerGroupList;
+		if (list && list.items) {
+			for (var i = 0; i < list.items.length; i++) {
+				var elm = list.items[i].elm;
+				if (elm && !document.body.contains(elm)) {
+					$found = $found.add($(elm).find(selector));
+				}
+			}
+		}
+		return $found;
+	}
+
+	/** Lee la selección inicial. Antes de crear la lista paginada: todos los grupos están en el documento. */
+	function lgInitSelection() {
+		lgSelection.baseGroup = $('input:radio[name=selected-base-group-btn]:checked').val() || null;
+		lgSelection.baseLayer = $('input:radio[name=baselayers-default]:checked').val() || null;
+		lgSelection.overview = $('input:radio[name=overview-layer]:checked').val() || null;
+	}
+
+	/** Marca los botones según la selección guardada. Con todos los grupos ya en el documento. */
+	function lgApplySelection() {
+		$('input:radio[name=selected-base-group-btn]').prop('checked', false);
+		$('input:radio[name=baselayers-default]').prop('checked', false);
+		$('input:radio[name=overview-layer]').prop('checked', false);
+		if (lgSelection.baseGroup) { $('#selected-base-group-' + lgSelection.baseGroup).prop('checked', true); }
+		if (lgSelection.baseLayer) { $('#baselayer-' + lgSelection.baseLayer + '-default').prop('checked', true); }
+		if (lgSelection.overview) { $('#overview-' + lgSelection.overview).prop('checked', true); }
+	}
+
+	function lgIsBaseGroup(id) {
+		return !!lgSelection.baseGroup && String(lgSelection.baseGroup) === String(id);
+	}
+
+	function lgTocEntry(id, name, title) {
+		return '<div id="lg_'+id+'" data-groupid="' + id +'" data-name="'+name+'" data-title="'+title+'" data-order="'+500+'" class="box box-default collapsed-box toc-layergroup">'+
+			'<div class="box-header with-border">'+
+			'	<span class="handle" style="margin-right: 20px;"> '+
+			'		<i class="fa fa-ellipsis-v"></i>'+
+			'		<i class="fa fa-ellipsis-v"></i>'+
+			'	</span>'+
+			'	<span class="text">'+title+'</span>'+
+			'</div>'+
+			'</div>';
+	}
+
 	function syncSelectableWithBaseGroup() {
-		$('.selectable-group').each(function() {
+		lgFind('.selectable-group').each(function() {
 			var id = $(this).attr('data-groupid');
-			var isBase = $('#selected-base-group-' + id).is(':checked');
-			var locked = $('#layergroup-' + id).is(':disabled');
-			if (isBase) {
+			var locked = lgFind('#layergroup-' + id).is(':disabled');
+			if (lgIsBaseGroup(id)) {
 				$(this).prop('checked', false).prop('disabled', true);
 			} else if (!locked) {
 				$(this).prop('disabled', false);
@@ -765,95 +819,78 @@
 		});
 	}
 
+	// Manejadores delegados: se enlazan una sola vez aunque la lista se vuelva a pintar
 	function setOnSelectedBasegroupChanged() {
 		syncSelectableWithBaseGroup();
-		$('input[name=selected-base-group-btn]').parent().mouseup(function(e) {
-			var previousSelection = $('input:radio[name=selected-base-group-btn]:checked');
-			var data_id = $(previousSelection).attr("data-groupid");
-			if ($(previousSelection).is(':checked')){
-	  			$("#layergroup-" + data_id).prop("checked", false);
-				$("#lg_"+data_id).remove();
-	  		}
-		});
-		$('input[name=selected-base-group-btn]').change(function(e) {
-	  		var data_id = $(this).attr("data-groupid");
-	  		var data_title = $(this).attr("data-title");
-	  		
-	  		$('.baselayers-default').each(function( index ) {
-	  			$(this).prop("checked", false);
-	  		});
-			$('.basegroup-layers').css("display", "none");
-			$('#basegroup-layers-' + data_id).css("display", "block");
-			
-			$('#basegroup-layers-' + data_id + " li").first().find( "input" ).prop("checked", true);
-			if(!$("#layergroup-" + data_id).is(':checked')){
-	  			$("#layergroup-" + data_id).prop("checked", true);
-	  		}
-			
-			$("#lg_"+data_id).remove();
-			
-			$('.layergroup-input').each(function( index ) {
+		$(document).off('change.lgbase').on('change.lgbase', 'input[name=selected-base-group-btn]', function() {
+			var data_id = $(this).attr("data-groupid");
+			var prev = lgSelection.baseGroup;
+			// El grupo base anterior sale del proyecto (solo si se ha elegido otro)
+			if (prev && String(prev) !== String(data_id)) {
+				lgFind('#layergroup-' + prev).prop("checked", false);
+				lgFind('#selected-base-group-' + prev).prop("checked", false);
+				$("#lg_" + prev).remove();
+			}
+			lgSelection.baseGroup = data_id;
+
+			// Base por defecto: la primera capa del grupo nuevo. El mapa guía se elige aparte.
+			lgFind('.baselayers-default').prop("checked", false);
+			lgFind('.overview-layer').prop("checked", false);
+			lgSelection.overview = null;
+			lgFind('.basegroup-layers').css("display", "none");
+			lgFind('#basegroup-layers-' + data_id).css("display", "block");
+			var firstBase = lgFind('#basegroup-layers-' + data_id + " li").first().find(".baselayers-default");
+			firstBase.prop("checked", true);
+			lgSelection.baseLayer = firstBase.val() || null;
+
+			if (!$("#layergroup-" + data_id).is(':checked')) {
+				$("#layergroup-" + data_id).prop("checked", true);
+			}
+			$("#lg_" + data_id).remove();
+
+			lgFind('.layergroup-input').each(function() {
 				var id = $(this).attr("data-groupid");
-		  		var name = $(this).attr("data-name");
-		  		var title = $(this).attr("data-title");
-		  		
-				if ($("#layergroup-" + id).is(':checked')) {
-					var exists = ($("#lg_" + id).length>0);
-					if (!exists) {
-						var newdata = '<div id="lg_'+id+'" data-groupid="' + id +'" data-name="'+name+'" data-title="'+title+'" data-order="'+500+'" class="box box-default collapsed-box toc-layergroup">'+
-						'<div class="box-header with-border">'+
-						'	<span class="handle" style="margin-right: 20px;"> '+
-						'		<i class="fa fa-ellipsis-v"></i>'+
-						'		<i class="fa fa-ellipsis-v"></i>'+
-						'	</span>'+
-						'	<span class="text">'+title+'</span>'+
-						'</div>'+	
-						'</div>';	
-						$("#toc").append(newdata);	
-					}
-					
+				if ($(this).is(':checked') && $("#lg_" + id).length === 0) {
+					$("#toc").append(lgTocEntry(id, $(this).attr("data-name"), $(this).attr("data-title")));
 				}
 			});
 			syncSelectableWithBaseGroup();
 		});
+		$(document).off('change.lgdefault').on('change.lgdefault', 'input[name=baselayers-default]', function() {
+			if (this.checked) { lgSelection.baseLayer = this.value; }
+		});
+		$(document).off('change.lgoverview').on('change.lgoverview', 'input[name=overview-layer]', function() {
+			if (this.checked) { lgSelection.overview = this.value; }
+		});
 	}
 
 	function setOnSelectedLayergroupChanged() {
-		$(".layergroup-input").unbind("click").on("click", function(){
-			if($(this).is(':checked')){	
-				var data_id = $(this).attr("data-groupid");
-				var data_name = $(this).attr("data-name");
-				var data_title = $(this).attr("data-title");
-				
-				var newdata = '<div id="lg_'+data_id+'" data-groupid="' + data_id +'" data-name="'+data_name+'" data-title="'+data_title+'" data-order="'+500+'" class="box box-default collapsed-box toc-layergroup">'+
-					'<div class="box-header with-border">'+
-					'	<span class="handle" style="margin-right: 20px;"> '+
-					'		<i class="fa fa-ellipsis-v"></i>'+
-					'		<i class="fa fa-ellipsis-v"></i>'+
-					'	</span>'+
-					'	<span class="text">'+data_title+'</span>'+
-					'</div>'+	
-					'</div>';	
-				if($("#selected-base-group-" + data_id).is(':checked')){
-					$("#toc").append(newdata);
+		$(document).off('click.lgadd').on('click.lgadd', '.layergroup-input', function() {
+			var data_id = $(this).attr("data-groupid");
+			if ($(this).is(':checked')) {
+				var entry = lgTocEntry(data_id, $(this).attr("data-name"), $(this).attr("data-title"));
+				if (lgIsBaseGroup(data_id)) {
+					$("#toc").append(entry);
+				} else {
+					$("#toc").prepend(entry);
 				}
-				else {
-					$("#toc").prepend(newdata);
-				}
-			}else{
-				var data_id = $(this).attr("data-groupid");
-				
-				if ($("#selected-base-group-" + data_id).is(':checked')) {
+			} else {
+				// Quitar el grupo base del proyecto deja el proyecto sin grupo base
+				if (lgIsBaseGroup(data_id)) {
 					$("#selected-base-group-" + data_id).prop("checked", false);
-					$('.basegroup-layers').css("display", "none");
+					lgFind('.basegroup-layers').css("display", "none");
+					lgFind('.baselayers-default').prop("checked", false);
+					lgFind('.overview-layer').prop("checked", false);
+					lgSelection.baseGroup = null;
+					lgSelection.baseLayer = null;
+					lgSelection.overview = null;
 				}
-				
-				$("#lg_"+data_id).remove();
+				$("#lg_" + data_id).remove();
 				syncSelectableWithBaseGroup();
 				$("#selectable-group-" + data_id).prop("checked", false);
 			}
 		});
-		$(".selectable-group").on("change", function() {
+		$(document).off('change.lgselectable').on('change.lgselectable', '.selectable-group', function() {
 			var id = $(this).attr("data-groupid");
 			var addBox = $("#layergroup-" + id);
 			if ($(this).is(":checked") && !addBox.is(":checked") && !addBox.is(":disabled")) {
@@ -997,6 +1034,7 @@
 			return t.getFullYear() + '-' + month + '-' + day //+ "T" + time
 		};
 		
+		lgInitSelection();
 		var searcheableList = new List('user-list-box', {
 			valueNames: ['searchable-rolename', 'searchable-roledesc'],
 			listClass:'list',
@@ -1012,6 +1050,7 @@
 			page: 6,
 			pagination: { outerWindow: 1 }	// muestra siempre la primera y la última página
 		});
+		window.golLayerGroupList = searcheableList2;
 		
 		var searchablePluginList = new List('tool-list-box', {
 			valueNames: ['searchable-plugintitle', 'searchable-plugindesc'],
@@ -1036,15 +1075,17 @@
 				var item = searcheableList2.items[i];
 				item.show();
 			}
+			lgApplySelection();
+			syncSelectableWithBaseGroup();
 			for(var i=0; i<searchablePluginList.items.length; i++){
 				var item = searchablePluginList.items[i];
 				item.show();
 			}
 			$(".project-usergroup-checkbox").prop( "disabled", false);
 			$(".layergroup-input").prop( "disabled", false);
-			var selectedBaseLayer = $('input:radio[name=baselayers-default]:checked').val();
-			var selectedBaseGroup = $('input:radio[name=selected-base-group-btn]:checked').val();
-			var selectedOverviewLayer = $('input:radio[name=overview-layer]:checked').val();
+			var selectedBaseLayer = lgSelection.baseLayer || '';
+			var selectedBaseGroup = lgSelection.baseGroup || '';
+			var selectedOverviewLayer = lgSelection.overview || '';
 			
 			$("#selected_base_layer").val(selectedBaseLayer);
 			$("#selected_base_group").val(selectedBaseGroup);

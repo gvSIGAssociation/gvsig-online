@@ -1387,9 +1387,13 @@ def project_add(request):
         except:
             selected_base_layer = None
             
+        # Número, como en project_update: get_json_toc lo compara con el id del grupo
         selected_base_group = None
         if 'selected_base_group' in request.POST:
-            selected_base_group = request.POST.get('selected_base_group')
+            try:
+                selected_base_group = int(request.POST.get('selected_base_group'))
+            except (TypeError, ValueError):
+                pass
 
         labels_added = None
         if 'labels_added' in request.POST:
@@ -1511,7 +1515,7 @@ def project_add(request):
         for alg in assigned_layergroups:
             layergroup = LayerGroup.objects.get(id=alg)
             baselayer_group = False
-            if selected_base_group != '' and alg == int(selected_base_group):
+            if selected_base_group is not None and alg == selected_base_group:
                 baselayer_group = True
             project_layergroup = ProjectLayerGroup(
                 project = project,
