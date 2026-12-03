@@ -4903,3 +4903,272 @@ msgstr "La URL apunta a una adreça local, interna o reservada, i no està perm�
 #: gvsigol_services/url_safety.py
 msgid "Too many redirections."
 msgstr "Massa redireccions."
+
+# Catálogo de mapas base (gvsigol_services/basemap_catalog.py)
+msgctxt "basemap"
+msgid "Light"
+msgstr "Clars"
+
+msgctxt "basemap"
+msgid "Relief"
+msgstr "Relleu"
+
+msgctxt "basemap"
+msgid "Imagery"
+msgstr "Imatge"
+
+msgctxt "basemap"
+msgid "Topographic"
+msgstr "Topogràfics"
+
+msgctxt "basemap"
+msgid "Labels"
+msgstr "Etiquetes"
+
+msgctxt "basemap"
+msgid "World"
+msgstr "Món"
+
+msgctxt "basemap"
+msgid "IGN gray base map"
+msgstr "Mapa base gris de l'IGN"
+
+msgctxt "basemap"
+msgid "IGN simplified base map"
+msgstr "Mapa base simplificat de l'IGN"
+
+msgctxt "basemap"
+msgid "IGN base map"
+msgstr "Mapa base de l'IGN"
+
+msgctxt "basemap"
+msgid "IGN raster map (MTN)"
+msgstr "Mapa ràster de l'IGN (MTN)"
+
+msgctxt "basemap"
+msgid "IGN shaded relief"
+msgstr "Relleu ombrejat de l'IGN"
+
+msgctxt "basemap"
+msgid "PNOA orthophoto"
+msgstr "Ortofoto PNOA"
+
+msgctxt "basemap"
+msgid "IGN place names and roads"
+msgstr "Topònims i carreteres de l'IGN"
+
+msgctxt "basemap"
+msgid "Sentinel-2 cloudless 2016"
+msgstr "Sentinel-2 sense núvols 2016"
+
+msgctxt "basemap"
+msgid "Blue Marble relief and bathymetry"
+msgstr "Relleu i batimetria Blue Marble"
+
+msgctxt "basemap"
+msgid "Night lights 2012"
+msgstr "Llums nocturnes 2012"
+
+msgctxt "basemap"
+msgid "All"
+msgstr "Totes"
+
+msgctxt "basemap"
+msgid "Attribution"
+msgstr "Atribució"
+
+msgctxt "basemap"
+msgid "Base map catalogue"
+msgstr "Catàleg de mapes base"
+
+msgctxt "basemap"
+msgid "Base map from the catalogue"
+msgstr "Mapa base del catàleg"
+
+msgctxt "basemap"
+msgid "Filter by category"
+msgstr "Filtrar per categoria"
+
+msgctxt "basemap"
+msgid "Free services, already checked. Choosing one fills in the service fields below; you can still review them."
+msgstr "Serveis lliures ja comprovats. En triar-ne un s'emplenen els camps del servei de davall; pots revisar-los igualment."
+
+msgctxt "basemap"
+msgid "Hide"
+msgstr "Amagar"
+
+msgctxt "basemap"
+msgid "If you point the layer to another service or layer, it will be saved as a normal external layer."
+msgstr "Si apuntes la capa a un altre servei o capa, es guardarà com una capa externa normal."
+
+msgctxt "basemap"
+msgid "Labels only, transparent background: add it to a normal layer group above your thematic layers, not to the base layers group."
+msgstr "Només etiquetes, amb fons transparent: afig-la a un grup de capes normal per damunt de les teues capes temàtiques, no al grup de capes base."
+
+msgctxt "basemap"
+msgid "Labels on top"
+msgstr "Etiquetes damunt"
+
+msgctxt "basemap"
+msgid "Maximum zoom"
+msgstr "Zoom màxim"
+
+msgctxt "basemap"
+msgid "Remove choice"
+msgstr "Llevar l'elecció"
+
+msgctxt "basemap"
+msgid "Service fields filled in. Review the title and the layer group, then save."
+msgstr "Camps del servei emplenats. Revisa el títol i el grup de capes i guarda."
+
+msgctxt "basemap"
+msgid "Show"
+msgstr "Mostrar"
+
+msgctxt "basemap"
+msgid "The service did not respond as expected. Try again later or fill in the fields by hand."
+msgstr "El servei no ha respost com s'esperava. Torna-ho a provar més tard o emplena els camps a mà."
+
+msgctxt "basemap"
+msgid "Connecting to the service…"
+msgstr "Connectant amb el servei…"
+
+msgctxt "effects"
+msgid "Display effects"
+msgstr "Efectes de presentació"
+
+msgctxt "effects"
+msgid "Soften a base map so the thematic layers stand out. Applied in the 2D viewer; in 3D without night mode or blending; not printed."
+msgstr "Suavitza un mapa base perquè destaquen les capes temàtiques. S'aplica al visor 2D; en 3D sense mode nit ni mescla; no s'imprimeix."
+
+msgctxt "effects"
+msgid "Reset"
+msgstr "Restableix"
+
+msgctxt "effects"
+msgid "Grayscale"
+msgstr "Escala de grisos"
+
+msgctxt "effects"
+msgid "Brightness"
+msgstr "Brillantor"
+
+msgctxt "effects"
+msgid "Contrast"
+msgstr "Contrast"
+
+msgctxt "effects"
+msgid "Saturation"
+msgstr "Saturació"
+
+msgctxt "effects"
+msgid "Opacity"
+msgstr "Opacitat"
+
+msgctxt "effects"
+msgid "Blend mode"
+msgstr "Mode de mescla"
+
+msgctxt "effects"
+msgid "Normal"
+msgstr "Normal"
+
+msgctxt "effects"
+msgid "Multiply (relief over another map)"
+msgstr "Multiplica (relleu sobre un altre mapa)"
+
+msgctxt "effects"
+msgid "Screen"
+msgstr "Trama"
+
+msgctxt "effects"
+msgid "Overlay"
+msgstr "Superposa"
+
+msgctxt "effects"
+msgid "Soft light"
+msgstr "Llum suau"
+
+msgctxt "effects"
+msgid "Darken"
+msgstr "Enfosqueix"
+
+msgctxt "effects"
+msgid "Lighten"
+msgstr "Aclareix"
+
+msgctxt "effects"
+msgid "Night mode (inverts the colours: a dark map from a light one)"
+msgstr "Mode nit (invertix els colors: un mapa fosc a partir d'un de clar)"
+
+msgctxt "effects"
+msgid "Blend modes only change the result when the layer is above another one (for example, relief above a base map)."
+msgstr "Els modes de mescla només canvien el resultat quan la capa està damunt d'una altra (per exemple, relleu sobre un mapa base)."
+
+msgctxt "effects"
+msgid "Approximate preview"
+msgstr "Previsualització orientativa"
+
+msgctxt "basemap"
+msgid "Dark"
+msgstr "Fosques"
+
+msgctxt "basemap"
+msgid "Esri terms of use"
+msgstr "Condicions d'ús d'Esri"
+
+msgctxt "basemap"
+msgid "CARTO terms of use"
+msgstr "Condicions d'ús de CARTO"
+
+msgctxt "basemap"
+msgid "CARTO Positron (light)"
+msgstr "CARTO Positron (clar)"
+
+msgctxt "basemap"
+msgid "CARTO Positron without labels"
+msgstr "CARTO Positron sense etiquetes"
+
+msgctxt "basemap"
+msgid "CARTO Dark Matter (dark)"
+msgstr "CARTO Dark Matter (fosc)"
+
+msgctxt "basemap"
+msgid "CARTO Voyager"
+msgstr "CARTO Voyager"
+
+msgctxt "basemap"
+msgid "CARTO labels"
+msgstr "Etiquetes de CARTO"
+
+msgctxt "basemap"
+msgid "Esri World Imagery"
+msgstr "Imatge mundial d'Esri"
+
+msgctxt "basemap"
+msgid "Esri light gray canvas"
+msgstr "Llenç gris clar d'Esri"
+
+msgctxt "basemap"
+msgid "Esri dark gray canvas"
+msgstr "Llenç gris fosc d'Esri"
+
+msgctxt "basemap"
+msgid "Esri topographic"
+msgstr "Topogràfic d'Esri"
+
+msgctxt "basemap"
+msgid "Esri streets"
+msgstr "Carrerer d'Esri"
+
+msgctxt "basemap"
+msgid "Esri hillshade"
+msgstr "Relleu ombrejat d'Esri"
+
+msgctxt "basemap"
+msgid "This provider has its own terms of use (usage limits, commercial licence, mandatory attribution). Check them before using it."
+msgstr "Este proveïdor té les seues pròpies condicions d'ús (límits d'ús, llicència comercial, atribució obligatòria). Reviseu-les abans d'usar-lo."
+
+msgctxt "basemap"
+msgid "Read the terms"
+msgstr "Llegiu les condicions"

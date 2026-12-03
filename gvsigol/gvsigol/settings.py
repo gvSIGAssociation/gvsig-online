@@ -747,6 +747,13 @@ if 'gvsigol_plugin_restapi' in INSTALLED_APPS or 'gvsigol_plugin_featureapi' in 
 
 EXTERNAL_LAYER_SUPPORTED_TYPES = ['WMS', 'WMTS', 'XYZ', 'Bing', 'OSM', 'MVT']
 
+# Catálogo de mapas base libres del formulario de capa externa (gvsigol_services.basemap_catalog).
+# Todo opcional: sin estas variables se ofrece el catálogo por defecto.
+BASEMAP_CATALOG_ENABLED = env.bool('BASEMAP_CATALOG_ENABLED', default=True)
+BASEMAP_CATALOG_DISABLED = env.list('BASEMAP_CATALOG_DISABLED', default=[])
+BASEMAP_CATALOG_ENABLE = env.list('BASEMAP_CATALOG_ENABLE', default=[])
+BASEMAP_CATALOG_EXTRA_FILE = env.str('BASEMAP_CATALOG_EXTRA_FILE', default='')
+
 WMTS_MAX_VERSION = '1.0.0'
 WMS_MAX_VERSION = '1.3.0'
 BING_LAYERS = ['Road','Aerial','AerialWithLabels']

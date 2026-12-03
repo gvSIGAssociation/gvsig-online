@@ -87,6 +87,8 @@ from . import rest_geowebcache as geowebcache
 from . import signals
 from . import utils
 from . import url_safety
+from . import basemap_catalog
+from . import layer_effects
 import psycopg2
 from psycopg2 import sql
 
@@ -6464,7 +6466,11 @@ def external_layer_add(request):
                 params['srs'] = external_layer.native_srs
             else:
                 external_layer.vector_tile = False
-                
+
+            # Catálogo de mapas base: solo si el formulario lo envía y la capa es la de la entrada
+            params.update(basemap_catalog.catalog_params_from_post(request.POST, external_layer.type, params))
+            # Efectos de presentación (gris, brillo...): solo si difieren de los de por defecto
+            layer_effects.apply_to_params(params, layer_effects.effects_from_post(request.POST))
             external_layer.external_params = json.dumps(params)
             external_layer.save()
 
@@ -6515,6 +6521,12 @@ def external_layer_add(request):
     return render(request, 'external_layer_add.html', {
         'form': form, 'bing_layers': BING_LAYERS, 'back_url': back_url,
         'roles': roles, 'can_manage_permissions': can_manage_permissions,
+        'basemap_catalog': basemap_catalog.picker_data(),
+        'basemap_catalog_selected': request.POST.get('catalog_id', '') if request.method == 'POST' else '',
+        'layer_effects': layer_effects.form_values(
+            {layer_effects.EFFECTS_KEY: layer_effects.effects_from_post(request.POST)}
+            if request.method == 'POST' else None),
+        'layer_effects_preview': layer_effects.preview_image(),
     })
 
 @login_required()
@@ -6797,6 +6809,11 @@ def external_layer_update(request, external_layer_id):
             else:
                 external_layer.vector_tile = False
 
+            # Catálogo de mapas base: se conserva mientras la capa siga apuntando al mismo servicio
+            params.update(basemap_catalog.catalog_params_from_post(
+                request.POST, external_layer.type, params, prev_params))
+            # Efectos de presentación: sin la sección en el formulario se conservan los de antes
+            layer_effects.apply_to_params(params, layer_effects.effects_from_post(request.POST, prev_params))
             #geographic_servers.get_instance().get_server_by_id(server.id).updateThumbnail(external_layer)
             external_layer.external_params = json.dumps(params)
             external_layer.save()
@@ -6931,6 +6948,17 @@ def external_layer_update(request, external_layer_id):
             'layer_id': external_layer.id,
         }
 
+    response['basemap_catalog_entry'] = basemap_catalog.layer_summary(external_layer.external_params)
+    try:
+        current_params = json.loads(external_layer.external_params) if external_layer.external_params else {}
+    except Exception:
+        current_params = {}
+    if request.method == 'POST':
+        # Formulario devuelto con un error: se muestran los efectos que se habían elegido
+        current_params = {layer_effects.EFFECTS_KEY: layer_effects.effects_from_post(request.POST, current_params),
+                          basemap_catalog.CATALOG_ID_KEY: current_params.get(basemap_catalog.CATALOG_ID_KEY)}
+    response['layer_effects'] = layer_effects.form_values(current_params)
+    response['layer_effects_preview'] = layer_effects.preview_image(current_params)
     return render(request, 'external_layer_update.html', response)
 
 

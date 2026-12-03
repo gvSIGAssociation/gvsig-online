@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="{% static "css/gol-form-with-aside.css" %}">
 <link rel="stylesheet" href="{% static "css/gol-form-roles.css" %}">
 <link rel="stylesheet" href="{% static "css/gol-form-permissions.css" %}">
+<link rel="stylesheet" href="{% static "css/gol-external-layer-form.css" %}">
 {% endblock %}
 
 {% block content %}
@@ -49,7 +50,7 @@
 		<div class="gol-pg-card gol-pg-card--full gol-pg-card--aside gol-pg-card--keep-fields">
 		<ul class="nav nav-tabs">
           	<li class="active"><a href="#tab-layer-general" data-toggle="tab"><i class="fa fa-cog tab-icon"></i> {% trans "General" %}</a></li>
-          	<li><a href="#tab-layer-properties" data-toggle="tab"><i class="fa fa-paint-brush tab-icon"></i> {% trans "Display properties" %}</a></li>
+          	<li><a href="#tab-layer-properties" data-toggle="tab"><i class="fa fa-eye tab-icon"></i> {% trans "Display properties" %}</a></li>
           	{% if can_manage_permissions %}<li><a href="#tab-layer-permissions" data-toggle="tab"><i class="fa fa-lock tab-icon"></i> {% trans "Permissions" %}</a></li>{% endif %}
           	<li><a href="#tab-layer-metadata" data-toggle="tab"><i class="fa fa-info-circle tab-icon"></i> {% trans "Metadata" %}</a></li>
           	<li><a href="#tab-layer-detailedinfo" data-toggle="tab"><i class="fa fa-file-text-o tab-icon"></i> {% trans "Detailed information" %}</a></li>
@@ -61,7 +62,8 @@
           		<div class="row">
 					<div class="col-md-12">
 						<div class="box">
-          					<div class="box-body">
+          					<div class="box-body gol-ext-general">
+								{% include "basemap_catalog_picker.html" %}
           						<div class="row">
 									<div class="col-md-12 form-group">
 										<label for="id_type">{% trans "Type" %}</label>
@@ -184,7 +186,7 @@
 				</div>
           	</div>
 
-          	<div class="tab-pane" id="tab-layer-properties">
+          	<div class="tab-pane gol-switches" id="tab-layer-properties">
           		<div class="row">
 					<div class="col-md-12">
 						<div class="box">
@@ -213,6 +215,7 @@
 										<div id="cached-single-image-notice" class="alert-box-message"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> <span class="cached-single-image-notice-text"></span></div>
 									</div>
 								</div>
+								{% include "layer_effects_fields.html" %}
 							</div>
 						</div>
 					</div>
@@ -707,6 +710,56 @@ $(document).ready(function(){
 			}
 		});
 
+	}
+
+	// Catálogo de mapas base: elegir una base rellena los mismos campos que se rellenan a mano
+	// (tipo, URL, conectar, capa, formato, MatrixSet). Sin catálogo no existe #basemap-catalog.
+	var basemapCatalogRoot = document.getElementById('basemap-catalog');
+	if (basemapCatalogRoot && window.golBasemapCatalog) {
+		var basemapAutoTitle = '';
+		var selectIfPresent = function(sel, value) {
+			if (!value) { return true; }
+			if ($(sel + ' option').filter(function() { return this.value === value; }).length) {
+				// change.select2 solo refresca lo que se ve (select2); no lanza los change del formulario
+				$(sel).val(value).trigger('change.select2');
+				return true;
+			}
+			return false;
+		};
+		window.golBasemapCatalog.init({
+			root: basemapCatalogRoot,
+			data: JSON.parse(document.getElementById('basemap-catalog-data').textContent),
+			watch: ['#id_type', '#id_url', '#id_layers', '#id_format', '#id_matrixset'],
+			onPick: function(entry, t) {
+				var prevTitle = $('#id_title').val();
+				$('#form-error ul').empty();
+				$('#id_type').val(entry.type).trigger('change');
+				$('#id_url').val(entry.url);
+				if (entry.type === 'WMTS' || entry.type === 'WMS') {
+					url = entry.url;
+					type = entry.type;
+					version = '';
+					format_or = entry.format || '';
+					matrixset = entry.matrixset || '';
+					getNewLayersFromCapabilities(entry.url, entry.type, '', entry.layer || '', true);
+					var ok = selectIfPresent('#id_layers', entry.layer)
+						&& selectIfPresent('#id_format', entry.format)
+						&& (entry.type !== 'WMTS' || selectIfPresent('#id_matrixset', entry.matrixset));
+					if (!ok) {
+						return { ok: false, message: t.error };
+					}
+					if (entry.type === 'WMTS') {
+						$('#id_matrixset').trigger('change');
+					}
+				}
+				if (!prevTitle || prevTitle === basemapAutoTitle) {
+					$('#id_title').val(entry.name);
+					basemapAutoTitle = entry.name;
+				}
+				$('#id_srs').val('EPSG:3857').trigger('change');
+				return { ok: true, message: t.ready };
+			}
+		});
 	}
 
 	$('#id_style_url').on('input', function() {
