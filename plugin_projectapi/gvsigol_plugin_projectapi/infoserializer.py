@@ -502,6 +502,7 @@ class LayerSerializer(serializers.ModelSerializer):
                         'name': stl.name,
                         'title': stl.title,
                         'is_default': stl.is_default,
+                        'type': stl.type,
                         'has_custom_legend': stl.has_custom_legend,
                         # data URI for in-browser display (avoids auth/CORS on <img>)
                         'custom_legend_url': self._custom_legend_payload(stl.custom_legend_url),
