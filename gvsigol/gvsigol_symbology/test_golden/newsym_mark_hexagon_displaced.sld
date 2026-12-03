@@ -6,6 +6,7 @@
       <sld:Title>newsym_mark_hexagon_displaced title</sld:Title>
       <sld:FeatureTypeStyle>
         <sld:Rule>
+          <sld:Name>newsym_r</sld:Name>
           <sld:Title>newsym_r</sld:Title>
           <sld:PointSymbolizer>
             <sld:Graphic>

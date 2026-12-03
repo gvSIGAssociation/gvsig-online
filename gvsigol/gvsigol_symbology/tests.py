@@ -2148,7 +2148,8 @@ class NewGeometrySymbolizersImportTest(TestCase):
         # el primero del SLD se pinta debajo: order más alto (como al crearlo en el editor)
         self.assertEqual([r['order'] for r in rows], [1, 0])
         rebuilt = self._rebuild(style, POLYGON_GEOM).replace(b'imp_new_mixed', b'newsym_mixed').replace(
-            b'<sld:Title>newsym_r</sld:Title>', b'<sld:Title>mixed_r</sld:Title>')
+            b'<sld:Title>newsym_r</sld:Title>', b'<sld:Title>mixed_r</sld:Title>').replace(
+            b'<sld:Name>newsym_r</sld:Name>', b'<sld:Name>mixed_r</sld:Name>')
         self.assertEqual(rebuilt.decode('utf-8'), original.decode('utf-8'))
 
 

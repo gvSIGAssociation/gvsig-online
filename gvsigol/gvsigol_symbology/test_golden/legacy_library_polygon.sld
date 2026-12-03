@@ -6,6 +6,7 @@
       <sld:Title>lib_lib_polygon</sld:Title>
       <sld:FeatureTypeStyle>
         <sld:Rule>
+          <sld:Name>lib_lib_polygon</sld:Name>
           <sld:Title>S&#237;mbolo polygon</sld:Title>
           <sld:PolygonSymbolizer>
             <sld:Fill>

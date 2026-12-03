@@ -6,6 +6,7 @@
       <sld:Title>lbl_onlytext title</sld:Title>
       <sld:FeatureTypeStyle>
         <sld:Rule>
+          <sld:Name>regla_etiqueta</sld:Name>
           <sld:Title>regla_etiqueta</sld:Title>
           <sld:TextSymbolizer>
             <sld:Label>

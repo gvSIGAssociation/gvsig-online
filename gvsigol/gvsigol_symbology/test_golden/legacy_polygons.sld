@@ -6,6 +6,7 @@
       <sld:Title>legacy_polygons title</sld:Title>
       <sld:FeatureTypeStyle>
         <sld:Rule>
+          <sld:Name>poly_0</sld:Name>
           <sld:Title>poly_0</sld:Title>
           <sld:PolygonSymbolizer>
             <sld:Fill>
@@ -20,6 +21,7 @@
           </sld:PolygonSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>poly_1</sld:Name>
           <sld:Title>poly_1</sld:Title>
           <sld:PolygonSymbolizer>
             <sld:Fill>
@@ -35,6 +37,7 @@
           </sld:PolygonSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>poly_2</sld:Name>
           <sld:Title>poly_2</sld:Title>
           <sld:PolygonSymbolizer>
             <sld:Fill>
@@ -50,6 +53,7 @@
           </sld:PolygonSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>poly_3</sld:Name>
           <sld:Title>poly_3</sld:Title>
           <sld:PolygonSymbolizer>
             <sld:Fill>
@@ -65,6 +69,7 @@
           </sld:PolygonSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>poly_4</sld:Name>
           <sld:Title>poly_4</sld:Title>
           <sld:PolygonSymbolizer>
             <sld:Fill>
@@ -80,6 +85,7 @@
           </sld:PolygonSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>poly_5</sld:Name>
           <sld:Title>poly_5</sld:Title>
           <sld:PolygonSymbolizer>
             <sld:Fill>
@@ -95,6 +101,7 @@
           </sld:PolygonSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>poly_6</sld:Name>
           <sld:Title>poly_6</sld:Title>
           <sld:PolygonSymbolizer>
             <sld:Fill>
@@ -110,8 +117,8 @@
           </sld:PolygonSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>poly_stack</sld:Name>
           <sld:Title>poly_stack</sld:Title>
-          <sld:LineSymbolizer/>
           <sld:LineSymbolizer>
             <sld:Stroke>
               <sld:CssParameter name="stroke">#ffffff</sld:CssParameter>

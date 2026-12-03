@@ -6,6 +6,7 @@
       <sld:Title>lbl_line title</sld:Title>
       <sld:FeatureTypeStyle>
         <sld:Rule>
+          <sld:Name>lbl_line_r0</sld:Name>
           <sld:Title>lbl_line_r0</sld:Title>
           <sld:PolygonSymbolizer>
             <sld:Fill>
@@ -20,6 +21,7 @@
           </sld:PolygonSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>lbl_line_text</sld:Name>
           <sld:Title>lbl_line_text</sld:Title>
           <sld:TextSymbolizer>
             <sld:Label>

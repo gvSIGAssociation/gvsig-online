@@ -6,6 +6,7 @@
       <sld:Title>newsym_mixed title</sld:Title>
       <sld:FeatureTypeStyle>
         <sld:Rule>
+          <sld:Name>mixed_r</sld:Name>
           <sld:Title>mixed_r</sld:Title>
           <sld:PolygonSymbolizer>
             <sld:Fill>

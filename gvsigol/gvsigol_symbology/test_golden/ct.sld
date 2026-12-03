@@ -6,6 +6,7 @@
       <sld:Title>ct title</sld:Title>
       <sld:FeatureTypeStyle>
         <sld:Rule>
+          <sld:Name>ct_rule</sld:Name>
           <sld:Title>ct_rule</sld:Title>
           <sld:RasterSymbolizer>
             <sld:ColorMap type="intervals">

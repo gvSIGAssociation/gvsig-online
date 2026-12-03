@@ -6,6 +6,7 @@
       <sld:Title>lbl_misc title</sld:Title>
       <sld:FeatureTypeStyle>
         <sld:Rule>
+          <sld:Name>lbl_misc_r0</sld:Name>
           <sld:Title>lbl_misc_r0</sld:Title>
           <sld:PolygonSymbolizer>
             <sld:Fill>
@@ -20,6 +21,7 @@
           </sld:PolygonSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>lbl_misc_text</sld:Name>
           <sld:Title>lbl_misc_text</sld:Title>
           <sld:MinScaleDenominator>1000.0</sld:MinScaleDenominator>
           <sld:MaxScaleDenominator>50000.0</sld:MaxScaleDenominator>

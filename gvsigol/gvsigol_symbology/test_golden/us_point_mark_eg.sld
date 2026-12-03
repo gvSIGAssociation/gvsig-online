@@ -6,6 +6,7 @@
       <sld:Title>us_point title</sld:Title>
       <sld:FeatureTypeStyle>
         <sld:Rule>
+          <sld:Name>us_point_rule</sld:Name>
           <sld:Title>us_point_rule</sld:Title>
           <sld:PointSymbolizer>
             <sld:Graphic>
@@ -39,6 +40,7 @@
           </sld:PointSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>us_point_text</sld:Name>
           <sld:Title>us_point_text</sld:Title>
           <sld:TextSymbolizer>
             <sld:Label>

@@ -6,6 +6,7 @@
       <sld:Title>ex_complex title</sld:Title>
       <sld:FeatureTypeStyle>
         <sld:Rule>
+          <sld:Name>ex_and</sld:Name>
           <sld:Title>ex_and</sld:Title>
           <ogc:Filter>
             <ogc:And>
@@ -32,6 +33,7 @@
           </sld:PolygonSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>ex_or</sld:Name>
           <sld:Title>ex_or</sld:Title>
           <ogc:Filter>
             <ogc:Or>

@@ -6,6 +6,7 @@
       <sld:Title>ex title</sld:Title>
       <sld:FeatureTypeStyle>
         <sld:Rule>
+          <sld:Name>ex_is_equal_to</sld:Name>
           <sld:Title>ex_is_equal_to</sld:Title>
           <ogc:Filter>
             <ogc:PropertyIsEqualTo>
@@ -26,6 +27,7 @@
           </sld:PolygonSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>ex_is_less_than_or_equal_to</sld:Name>
           <sld:Title>ex_is_less_than_or_equal_to</sld:Title>
           <ogc:Filter>
             <ogc:PropertyIsLessThanOrEqualTo>
@@ -46,6 +48,7 @@
           </sld:PolygonSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>ex_is_less_than</sld:Name>
           <sld:Title>ex_is_less_than</sld:Title>
           <ogc:Filter>
             <ogc:PropertyIsLessThan>
@@ -66,6 +69,7 @@
           </sld:PolygonSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>ex_is_greater_than_or_equal_to</sld:Name>
           <sld:Title>ex_is_greater_than_or_equal_to</sld:Title>
           <ogc:Filter>
             <ogc:PropertyIsGreaterThanOrEqualTo>
@@ -86,6 +90,7 @@
           </sld:PolygonSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>ex_is_greater_than</sld:Name>
           <sld:Title>ex_is_greater_than</sld:Title>
           <ogc:Filter>
             <ogc:PropertyIsGreaterThan>
@@ -106,6 +111,7 @@
           </sld:PolygonSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>ex_is_not_equal</sld:Name>
           <sld:Title>ex_is_not_equal</sld:Title>
           <ogc:Filter>
             <ogc:PropertyIsNotEqualTo>
@@ -126,6 +132,7 @@
           </sld:PolygonSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>ex_is_like</sld:Name>
           <sld:Title>ex_is_like</sld:Title>
           <ogc:Filter>
             <ogc:PropertyIsLike>
@@ -146,6 +153,7 @@
           </sld:PolygonSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>ex_is_null</sld:Name>
           <sld:Title>ex_is_null</sld:Title>
           <ogc:Filter>
             <ogc:PropertyIsNull>

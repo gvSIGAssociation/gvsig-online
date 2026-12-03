@@ -6,6 +6,7 @@
       <sld:Title>us_polygon title</sld:Title>
       <sld:FeatureTypeStyle>
         <sld:Rule>
+          <sld:Name>us_polygon_rule</sld:Name>
           <sld:Title>us_polygon_rule</sld:Title>
           <sld:PolygonSymbolizer>
             <sld:Fill>
@@ -21,6 +22,7 @@
           </sld:PolygonSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>us_polygon_text</sld:Name>
           <sld:Title>us_polygon_text</sld:Title>
           <sld:TextSymbolizer>
             <sld:Geometry>

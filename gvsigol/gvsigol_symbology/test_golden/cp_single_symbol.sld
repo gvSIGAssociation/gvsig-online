@@ -6,6 +6,7 @@
       <sld:Title>cp title</sld:Title>
       <sld:FeatureTypeStyle>
         <sld:Rule>
+          <sld:Name>cp_single</sld:Name>
           <sld:Title>cp_single</sld:Title>
           <ogc:Filter>
             <ogc:PropertyIsEqualTo>
@@ -34,6 +35,7 @@
           </sld:PointSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>cp_cluster</sld:Name>
           <sld:Title>cp_cluster</sld:Title>
           <ogc:Filter>
             <ogc:PropertyIsGreaterThan>

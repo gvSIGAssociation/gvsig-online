@@ -6,8 +6,8 @@
       <sld:Title>lib_lib_line</sld:Title>
       <sld:FeatureTypeStyle>
         <sld:Rule>
+          <sld:Name>lib_lib_line</sld:Name>
           <sld:Title>S&#237;mbolo line</sld:Title>
-          <sld:LineSymbolizer/>
           <sld:LineSymbolizer>
             <sld:Stroke>
               <sld:CssParameter name="stroke">#0000ff</sld:CssParameter>

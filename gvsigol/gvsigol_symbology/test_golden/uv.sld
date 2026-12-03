@@ -6,6 +6,7 @@
       <sld:Title>uv title</sld:Title>
       <sld:FeatureTypeStyle>
         <sld:Rule>
+          <sld:Name>uv_A</sld:Name>
           <sld:Title>uv_A</sld:Title>
           <ogc:Filter>
             <ogc:PropertyIsEqualTo>
@@ -26,6 +27,7 @@
           </sld:PolygonSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>uv_B</sld:Name>
           <sld:Title>uv_B</sld:Title>
           <ogc:Filter>
             <ogc:PropertyIsEqualTo>
@@ -46,6 +48,7 @@
           </sld:PolygonSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>uv_C</sld:Name>
           <sld:Title>uv_C</sld:Title>
           <ogc:Filter>
             <ogc:PropertyIsEqualTo>
@@ -66,6 +69,7 @@
           </sld:PolygonSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>uv_null</sld:Name>
           <sld:Title>uv_null</sld:Title>
           <ogc:Filter>
             <ogc:PropertyIsNull>

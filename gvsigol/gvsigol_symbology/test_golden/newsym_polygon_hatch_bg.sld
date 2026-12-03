@@ -6,6 +6,7 @@
       <sld:Title>newsym_polygon_hatch_bg title</sld:Title>
       <sld:FeatureTypeStyle>
         <sld:Rule>
+          <sld:Name>newsym_r</sld:Name>
           <sld:Title>newsym_r</sld:Title>
           <sld:PolygonSymbolizer>
             <sld:Fill>

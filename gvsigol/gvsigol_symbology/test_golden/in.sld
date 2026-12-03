@@ -6,6 +6,7 @@
       <sld:Title>in title</sld:Title>
       <sld:FeatureTypeStyle>
         <sld:Rule>
+          <sld:Name>in_0</sld:Name>
           <sld:Title>in_0</sld:Title>
           <ogc:Filter>
             <ogc:And>
@@ -32,6 +33,7 @@
           </sld:PolygonSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>in_1</sld:Name>
           <sld:Title>in_1</sld:Title>
           <ogc:Filter>
             <ogc:And>
@@ -58,6 +60,7 @@
           </sld:PolygonSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>in_2</sld:Name>
           <sld:Title>in_2</sld:Title>
           <ogc:Filter>
             <ogc:And>

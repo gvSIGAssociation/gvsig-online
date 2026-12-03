@@ -6,6 +6,7 @@
       <sld:Title>lbl_multipoint title</sld:Title>
       <sld:FeatureTypeStyle>
         <sld:Rule>
+          <sld:Name>lbl_multipoint_r0</sld:Name>
           <sld:Title>lbl_multipoint_r0</sld:Title>
           <sld:PolygonSymbolizer>
             <sld:Fill>
@@ -20,6 +21,7 @@
           </sld:PolygonSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>lbl_multipoint_text</sld:Name>
           <sld:Title>lbl_multipoint_text</sld:Title>
           <sld:TextSymbolizer>
             <sld:Label>

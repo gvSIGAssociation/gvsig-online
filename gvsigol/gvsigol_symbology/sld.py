@@ -951,10 +951,9 @@ class LineSymbolizer(Symbolizer):
         @type  descendant: boolean
         @param descendant: A flag indicating if this is a descendant node of the parent.
         """
+        # Symbolizer.__init__ ya crea y añade el nodo; antes se creaba otra vez aquí y cada línea
+        # salía con un <sld:LineSymbolizer/> vacío delante (la leyenda JSON de GeoServer lo listaba)
         super(LineSymbolizer, self).__init__(parent, 'Line*', descendant)
-    
-        self._node = self._parent.makeelement('{%s}LineSymbolizer' % SLDNode._nsmap['sld'], nsmap=SLDNode._nsmap)
-        self._parent.append(self._node)
 
 
 class TextSymbolizer(Symbolizer):

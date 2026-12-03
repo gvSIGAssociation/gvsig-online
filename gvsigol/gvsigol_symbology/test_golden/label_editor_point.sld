@@ -6,6 +6,7 @@
       <sld:Title>editor_point title</sld:Title>
       <sld:FeatureTypeStyle>
         <sld:Rule>
+          <sld:Name>editor_point_r0</sld:Name>
           <sld:Title>editor_point_r0</sld:Title>
           <sld:PolygonSymbolizer>
             <sld:Fill>
@@ -20,6 +21,7 @@
           </sld:PolygonSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>editor_point_text</sld:Name>
           <sld:Title>editor_point_text</sld:Title>
           <sld:TextSymbolizer>
             <sld:Label>

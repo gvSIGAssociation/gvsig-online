@@ -53,7 +53,8 @@ def build_sld(layer, style, single_symbol = False):
     #if style.type == 'CP':
     #    tr = feature_type_style.create_transformation()
     
-    rules = list(ModelRule.objects.filter(style=style))
+    # Orden del editor (sin order_by salían en el orden físico de la tabla, que cambia al editar)
+    rules = list(ModelRule.objects.filter(style=style).order_by('order', 'id'))
     # La geometría de la capa no cambia entre reglas: se consulta una sola vez
     # (antes se abría una conexión a PostGIS por cada regla).
     field_geom = None
@@ -310,7 +311,14 @@ def create_rule(r, symbolizers, feature_type_style, geom_field=None, style_type=
         MinScaleDenominator=min_scale_denominator, 
         MaxScaleDenominator=max_scale_denominator
     )
-    
+    # Nombre de la regla (primer hijo, como pide el esquema): GetLegendGraphic con RULE= lo
+    # necesita para dar el icono de una sola clase (leyenda propia del visor)
+    rule_name = (getattr(r, 'name', '') or '').strip()
+    if rule_name:
+        name_node = rule._node.makeelement('{%s}Name' % SLDNode._nsmap['sld'], nsmap=SLDNode._nsmap)
+        name_node.text = rule_name
+        rule._node.insert(0, name_node)
+
     if _is_else_filter(r.filter):
         rule.create_else_filter()
     elif r.filter != '':

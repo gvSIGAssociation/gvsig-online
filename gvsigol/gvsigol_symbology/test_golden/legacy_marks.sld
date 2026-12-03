@@ -6,6 +6,7 @@
       <sld:Title>legacy_marks title</sld:Title>
       <sld:FeatureTypeStyle>
         <sld:Rule>
+          <sld:Name>mark_circle</sld:Name>
           <sld:Title>mark_circle</sld:Title>
           <sld:PointSymbolizer>
             <sld:Graphic>
@@ -28,6 +29,7 @@
           </sld:PointSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>mark_square</sld:Name>
           <sld:Title>mark_square</sld:Title>
           <sld:PointSymbolizer>
             <sld:Graphic>
@@ -51,6 +53,7 @@
           </sld:PointSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>mark_triangle</sld:Name>
           <sld:Title>mark_triangle</sld:Title>
           <sld:PointSymbolizer>
             <sld:Graphic>
@@ -74,6 +77,7 @@
           </sld:PointSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>mark_star</sld:Name>
           <sld:Title>mark_star</sld:Title>
           <sld:PointSymbolizer>
             <sld:Graphic>
@@ -97,6 +101,7 @@
           </sld:PointSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>mark_cross</sld:Name>
           <sld:Title>mark_cross</sld:Title>
           <sld:PointSymbolizer>
             <sld:Graphic>
@@ -120,6 +125,7 @@
           </sld:PointSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>mark_stack</sld:Name>
           <sld:Title>mark_stack</sld:Title>
           <sld:PointSymbolizer>
             <sld:Graphic>

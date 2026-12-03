@@ -6,6 +6,7 @@
       <sld:Title>lib_lib_external_graphic</sld:Title>
       <sld:FeatureTypeStyle>
         <sld:Rule>
+          <sld:Name>lib_lib_external_graphic</sld:Name>
           <sld:Title>S&#237;mbolo external_graphic</sld:Title>
           <sld:PointSymbolizer>
             <sld:Graphic>

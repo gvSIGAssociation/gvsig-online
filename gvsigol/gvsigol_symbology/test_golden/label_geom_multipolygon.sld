@@ -6,6 +6,7 @@
       <sld:Title>lbl_multipolygon title</sld:Title>
       <sld:FeatureTypeStyle>
         <sld:Rule>
+          <sld:Name>lbl_multipolygon_r0</sld:Name>
           <sld:Title>lbl_multipolygon_r0</sld:Title>
           <sld:PolygonSymbolizer>
             <sld:Fill>
@@ -20,6 +21,7 @@
           </sld:PolygonSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>lbl_multipolygon_text</sld:Name>
           <sld:Title>lbl_multipolygon_text</sld:Title>
           <sld:TextSymbolizer>
             <sld:Geometry>

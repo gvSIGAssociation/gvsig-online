@@ -6,10 +6,10 @@
       <sld:Title>us_line title</sld:Title>
       <sld:FeatureTypeStyle>
         <sld:Rule>
+          <sld:Name>us_line_rule</sld:Name>
           <sld:Title>us_line_rule</sld:Title>
           <sld:MinScaleDenominator>1000.0</sld:MinScaleDenominator>
           <sld:MaxScaleDenominator>50000.0</sld:MaxScaleDenominator>
-          <sld:LineSymbolizer/>
           <sld:LineSymbolizer>
             <sld:Stroke>
               <sld:CssParameter name="stroke">#0000ff</sld:CssParameter>
@@ -19,6 +19,7 @@
           </sld:LineSymbolizer>
         </sld:Rule>
         <sld:Rule>
+          <sld:Name>us_line_text</sld:Name>
           <sld:Title>us_line_text</sld:Title>
           <sld:TextSymbolizer>
             <sld:Label>
