@@ -639,6 +639,14 @@ class LayerSerializer(serializers.ModelSerializer):
                     external_params = handler.serialize_params(obj, external_params, self.context)
                 except Exception:
                     logger.exception('serialize_params failed for external layer id=%s type=%s', obj.id, obj.type)
+            # Capas del catálogo de mapas base: nombre, atribución y miniatura para el visor.
+            # Con un core sin el catálogo (gvsigol_services.basemap_catalog) no cambia nada.
+            try:
+                from gvsigol_services.basemap_catalog import enrich_external_params
+            except ImportError:
+                enrich_external_params = None
+            if enrich_external_params is not None:
+                external_params = enrich_external_params(external_params)
         return external_params
     
     def get_featureapi_endpoint_(self, obj):
