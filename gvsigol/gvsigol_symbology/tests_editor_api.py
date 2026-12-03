@@ -346,6 +346,21 @@ class EditorApiTest(TestCase):
         self.assertEqual(self._get('ramp-libraries/', self.staff).status_code, 200)
 
 
+    def test_presets(self):
+        '''Catálogo de predefinidos: cualquier usuario autenticado, filtro por tipo y traducido con ?lang=.'''
+        self.client.force_authenticate(user=None)
+        self.assertIn(self.client.get(API + 'presets/').status_code, (401, 403))
+        resp = self._get('presets/', self.plain)
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(sorted(resp.json()['catalog']), ['LineSymbolizer', 'PointSymbolizer', 'PolygonSymbolizer'])
+        resp = self._get('presets/?feature_type=LineSymbolizer&lang=es', self.plain)
+        catalog = resp.json()['catalog']
+        self.assertEqual(list(catalog), ['LineSymbolizer'])
+        road = next(p for p in catalog['LineSymbolizer']['presets'] if p['id'] == 'main_road')
+        self.assertEqual(road['name'], 'Carretera principal')
+        self.assertEqual([s['order'] for s in road['symbolizers']], [0, 1])
+        self.assertEqual(self._get('presets/?feature_type=Nope', self.plain).status_code, 400)
+
 # --- F2: escritura ------------------------------------------------------------------------------
 
 from gvsigol_symbology import sld_builder, utils as sym_utils  # noqa: E402

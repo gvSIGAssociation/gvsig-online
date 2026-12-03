@@ -1484,3 +1484,23 @@ msgstr "Lámina de agua"
 msgctxt "symbology"
 msgid "X mark"
 msgstr "Aspa"
+
+#: gvsigol_symbology/static/js/lib/symbology/SymbolPresets.js
+msgctxt "symbology"
+msgid "Search presets"
+msgstr "Buscar símbolos"
+
+#: gvsigol_symbology/static/js/lib/symbology/SymbolPresets.js
+msgctxt "symbology"
+msgid "Categories"
+msgstr "Categorías"
+
+#: gvsigol_symbology/static/js/lib/symbology/SymbolPresets.js
+msgctxt "symbology"
+msgid "All"
+msgstr "Todos"
+
+#: gvsigol_symbology/static/js/lib/symbology/SymbolPresets.js
+msgctxt "symbology"
+msgid "No presets match the search."
+msgstr "Ningún símbolo coincide con la búsqueda."

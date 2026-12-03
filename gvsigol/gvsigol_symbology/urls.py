@@ -85,6 +85,7 @@ urlpatterns = [
     path('api/v1/layers/<int:layer_id>/editor-conf/', editor_api.EditorConfView.as_view(), name='symbology_api_editor_conf'),
     path('api/v1/layers/<int:layer_id>/unique-values/', editor_api.UniqueValuesView.as_view(), name='symbology_api_unique_values'),
     path('api/v1/layers/<int:layer_id>/minmax/', editor_api.MinMaxView.as_view(), name='symbology_api_minmax'),
+    path('api/v1/presets/', editor_api.PresetsView.as_view(), name='symbology_api_presets'),
     path('api/v1/libraries/', editor_api.LibrariesView.as_view(), name='symbology_api_libraries'),
     path('api/v1/libraries/<int:library_id>/symbols/', editor_api.LibrarySymbolsView.as_view(), name='symbology_api_library_symbols'),
     path('api/v1/ramp-libraries/', editor_api.RampLibrariesView.as_view(), name='symbology_api_ramp_libraries'),

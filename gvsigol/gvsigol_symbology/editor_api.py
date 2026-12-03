@@ -160,6 +160,32 @@ class RampLibraryView(_LibraryView):
         return Response({'ok': True, 'folders': svc.ramp_library_tree(library_id)})
 
 
+class PresetsView(EditorAPIView):
+    '''
+    GET: catálogo de símbolos predefinidos (symbol_presets.py), el mismo del editor de la administración.
+    ?feature_type=PointSymbolizer|LineSymbolizer|PolygonSymbolizer limita a un tipo; ?lang= traduce
+    los nombres al idioma del visor (si es uno de settings.LANGUAGES; si no, el de la petición).
+    '''
+
+    def get(self, request):
+        from django.conf import settings
+        from django.utils import translation
+        from . import symbol_presets
+        feature_type = request.query_params.get('feature_type') or None
+        if feature_type is not None and feature_type not in symbol_presets.FEATURE_TYPES:
+            return _error(_('Invalid data'), 400)
+        lang = str(request.query_params.get('lang') or '').lower()
+        codes = [code.lower() for code, _name in settings.LANGUAGES]
+        if lang not in codes and lang.split('-')[0] in codes:
+            lang = lang.split('-')[0]
+        if lang in codes:
+            with translation.override(lang):
+                data = symbol_presets.catalog(feature_type)
+        else:
+            data = symbol_presets.catalog(feature_type)
+        return Response({'ok': True, 'catalog': data})
+
+
 class RasterStatsView(EditorAPIView):
     '''GET: estadísticas por banda del ráster (tabla de color).'''
 

@@ -2203,3 +2203,713 @@ msgstr "Este tipus d'estil no es pot editar"
 #: gvsigol_symbology/editor_service.py
 msgid "Unknown style type"
 msgstr "Tipus d'estil desconegut"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "General"
+msgstr "General"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Status and incidents"
+msgstr "Estat i incidències"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Urban services"
+msgstr "Serveis urbans"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Natural environment"
+msgstr "Medi natural"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Topography"
+msgstr "Topografia"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Direction"
+msgstr "Direcció"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Transport"
+msgstr "Transport"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Hydrography"
+msgstr "Hidrografia"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Utility networks"
+msgstr "Xarxes de serveis"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Boundaries"
+msgstr "Límits"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Relief"
+msgstr "Relleu"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Routes and flows"
+msgstr "Rutes i fluxos"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Land use"
+msgstr "Usos del sòl"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Urban planning"
+msgstr "Planejament urbanístic"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Risks and constraints"
+msgstr "Riscos i afeccions"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Cadastre"
+msgstr "Cadastre"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Highlight"
+msgstr "Ressalt"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Point of interest"
+msgstr "Punt d'interés"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Target"
+msgstr "Diana"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Highlighted star"
+msgstr "Estrela destacada"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Diamond"
+msgstr "Rombe"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Hexagon"
+msgstr "Hexàgon"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "X mark"
+msgstr "Aspa"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Pin"
+msgstr "Xinxeta"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Small dot"
+msgstr "Punt xicotet"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Point with halo"
+msgstr "Punt amb halo"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Square"
+msgstr "Quadrat"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Pentagon"
+msgstr "Pentàgon"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Status: correct"
+msgstr "Estat: correcte"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Status: pending"
+msgstr "Estat: pendent"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Status: critical"
+msgstr "Estat: crític"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Status: inactive"
+msgstr "Estat: inactiu"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Warning"
+msgstr "Avís"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Incident"
+msgstr "Incidència"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Resolved"
+msgstr "Resolt"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Fire hydrant"
+msgstr "Hidrant"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Manhole"
+msgstr "Pou de registre"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Street light"
+msgstr "Fanal"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Waste container"
+msgstr "Contenidor de residus"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Bus stop"
+msgstr "Parada d'autobús"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Antenna"
+msgstr "Antena"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Utility pole"
+msgstr "Suport d'estesa"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Tree"
+msgstr "Arbre"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Notable tree"
+msgstr "Arbre singular"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Spring"
+msgstr "Font o brollador"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Water well"
+msgstr "Pou d'aigua"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Fire"
+msgstr "Incendi"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Survey point"
+msgstr "Vèrtex geodèsic"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Spot height"
+msgstr "Cota"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Control point"
+msgstr "Punt de control"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Boundary marker"
+msgstr "Fita"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Peak"
+msgstr "Cim"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "North arrow"
+msgstr "Fletxa cap amunt"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Oriented arrow"
+msgstr "Fletxa orientada"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Arrowhead"
+msgstr "Punta de fletxa"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Start point"
+msgstr "Punt d'inici"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "End point"
+msgstr "Punt final"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Main road"
+msgstr "Carretera principal"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Secondary road"
+msgstr "Carretera secundària"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Track"
+msgstr "Camí"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Footpath"
+msgstr "Senda"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Railway"
+msgstr "Ferrocarril"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Railway (classic)"
+msgstr "Ferrocarril (clàssic)"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Motorway"
+msgstr "Autopista"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Street"
+msgstr "Carrer"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Cycle lane"
+msgstr "Carril bici"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Drove road"
+msgstr "Via pecuària"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Tram"
+msgstr "Tramvia"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "High-speed railway"
+msgstr "Ferrocarril d'alta velocitat"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Underground line"
+msgstr "Línia de metro"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "River"
+msgstr "Riu"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "River with flow direction"
+msgstr "Riu amb sentit del corrent"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Canal"
+msgstr "Canal"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Major river"
+msgstr "Riu principal"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Intermittent stream"
+msgstr "Barranc o rierol intermitent"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Irrigation ditch"
+msgstr "Séquia"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Power line"
+msgstr "Línia elèctrica"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "High-voltage line"
+msgstr "Línia d'alta tensió"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Low-voltage line"
+msgstr "Línia de baixa tensió"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Water supply pipe"
+msgstr "Conducció d'abastiment"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Sewer"
+msgstr "Sanejament"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Gas pipe"
+msgstr "Conducció de gas"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Telecommunications"
+msgstr "Telecomunicacions"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Administrative boundary"
+msgstr "Límit administratiu"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Municipal boundary"
+msgstr "Límit municipal"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "National border"
+msgstr "Frontera"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Provincial boundary"
+msgstr "Límit provincial"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Public domain boundary"
+msgstr "Delimitació del domini públic"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Protected area boundary"
+msgstr "Límit d'espai protegit"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Parcel boundary"
+msgstr "Límit de parcel·la"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Index contour"
+msgstr "Corba de nivell mestra"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Contour line"
+msgstr "Corba de nivell"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Embankment"
+msgstr "Talús"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Wall"
+msgstr "Mur"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Geological fault"
+msgstr "Falla geològica"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Line with end arrow"
+msgstr "Línia amb fletxa final"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Route"
+msgstr "Ruta"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Planned route"
+msgstr "Ruta prevista"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Line with direction arrows"
+msgstr "Línia amb fletxes de sentit"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "GPS track"
+msgstr "Traça GPS"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Fence"
+msgstr "Tanca"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Double line"
+msgstr "Línia doble"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Building"
+msgstr "Edificació"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Water body"
+msgstr "Làmina d'aigua"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Green area"
+msgstr "Zona verda"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Vegetation"
+msgstr "Vegetació"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Crops"
+msgstr "Cultiu"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Residential"
+msgstr "Residencial"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Industrial"
+msgstr "Industrial"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Commercial"
+msgstr "Comercial"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Public facilities"
+msgstr "Equipaments"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Irrigated land"
+msgstr "Regadiu"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Vineyard"
+msgstr "Vinya"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Olive grove"
+msgstr "Oliverar"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Orchard"
+msgstr "Fruiters"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Forest"
+msgstr "Bosc"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Scrubland"
+msgstr "Matoll"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Grassland"
+msgstr "Pastura"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Beach or sand"
+msgstr "Platja o arenal"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Wetland"
+msgstr "Zona humida"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Bare rock"
+msgstr "Roca nua"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Urban land"
+msgstr "Sòl urbà"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Developable land"
+msgstr "Sòl urbanitzable"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Non-developable land"
+msgstr "Sòl no urbanitzable"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Protected non-developable land"
+msgstr "Sòl no urbanitzable protegit"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Road space"
+msgstr "Viari"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Flood zone"
+msgstr "Zona inundable"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Protected area"
+msgstr "Espai protegit"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Restricted area"
+msgstr "Àrea restringida"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Flood hazard: low"
+msgstr "Perillositat d'inundació: baixa"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Flood hazard: medium"
+msgstr "Perillositat d'inundació: mitjana"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Flood hazard: high"
+msgstr "Perillositat d'inundació: alta"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Fire risk"
+msgstr "Risc d'incendi"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Easement zone"
+msgstr "Zona de servitud"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Works zone"
+msgstr "Zona d'obres"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Parcel outline"
+msgstr "Contorn de parcel·la"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Dashed outline"
+msgstr "Contorn discontinu"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Subparcel"
+msgstr "Subparcel·la"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Urban block"
+msgstr "Illa"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Selection"
+msgstr "Selecció"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Outline with halo"
+msgstr "Contorn amb halo"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Buffer area"
+msgstr "Àrea d'influència"

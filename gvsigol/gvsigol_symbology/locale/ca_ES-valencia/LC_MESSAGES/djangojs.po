@@ -1500,3 +1500,23 @@ msgstr "Làmina d'aigua"
 msgctxt "symbology"
 msgid "X mark"
 msgstr "Aspa"
+
+#: gvsigol_symbology/static/js/lib/symbology/SymbolPresets.js
+msgctxt "symbology"
+msgid "Search presets"
+msgstr "Cerca símbols"
+
+#: gvsigol_symbology/static/js/lib/symbology/SymbolPresets.js
+msgctxt "symbology"
+msgid "Categories"
+msgstr "Categories"
+
+#: gvsigol_symbology/static/js/lib/symbology/SymbolPresets.js
+msgctxt "symbology"
+msgid "All"
+msgstr "Tots"
+
+#: gvsigol_symbology/static/js/lib/symbology/SymbolPresets.js
+msgctxt "symbology"
+msgid "No presets match the search."
+msgstr "Cap símbol coincidix amb la cerca."

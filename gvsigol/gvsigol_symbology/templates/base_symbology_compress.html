@@ -2,6 +2,7 @@
 {% load static %}
 {% load i18n %}
 {% load include_if_exists %}
+{% load symbology_presets %}
 
 {% get_current_language as LANGUAGE_CODE %}
 {% get_available_languages as LANGUAGES %}
@@ -31,7 +32,7 @@
 	<link rel="stylesheet" href="{% static "js/vendors/codemirror-5.49.0/lib/codemirror.css" %}" />
 	<link rel="stylesheet" href="{% static "js/vendors/codemirror-5.49.0/addon/hint/show-hint.css" %}" />
 	<link rel="stylesheet" href="{% static "js/vendors/codemirror-5.49.0/theme/xq-dark.css" %}" />
-	<link rel="stylesheet" href="{% static "css/symbology.css" %}?v=20261120d">
+	<link rel="stylesheet" href="{% static "css/symbology.css" %}?v=20261203b">
 	<link rel="stylesheet" href="{% static "css/googlefonts.css" %}">
 	<link rel="stylesheet" href="{% static "css/gvsigOL.css" %}">
 	<link rel="stylesheet" href="{% static "css/gol-tokens.css" %}">
@@ -259,6 +260,7 @@
 	<script type="text/javascript" src="{% static "js/vendors/snap.svg-min.js" %}"></script>
 	
 	<script type="text/javascript" src="{% static "js/dist/gvsigol-compress.js" %}"></script>
+	{% symbol_presets_json %}
 	<script>
 		var messageBox = new messageBox();
 		window.GVSIGOL_MEDIA_URL = "{{ MEDIA_URL|escapejs }}";

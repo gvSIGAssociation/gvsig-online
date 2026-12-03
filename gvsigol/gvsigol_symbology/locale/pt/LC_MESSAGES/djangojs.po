@@ -1488,3 +1488,23 @@ msgstr "Massa de água"
 msgctxt "symbology"
 msgid "X mark"
 msgstr "Marca em X"
+
+#: gvsigol_symbology/static/js/lib/symbology/SymbolPresets.js
+msgctxt "symbology"
+msgid "Search presets"
+msgstr "Pesquisar símbolos"
+
+#: gvsigol_symbology/static/js/lib/symbology/SymbolPresets.js
+msgctxt "symbology"
+msgid "Categories"
+msgstr "Categorias"
+
+#: gvsigol_symbology/static/js/lib/symbology/SymbolPresets.js
+msgctxt "symbology"
+msgid "All"
+msgstr "Todos"
+
+#: gvsigol_symbology/static/js/lib/symbology/SymbolPresets.js
+msgctxt "symbology"
+msgid "No presets match the search."
+msgstr "Nenhum símbolo corresponde à pesquisa."
