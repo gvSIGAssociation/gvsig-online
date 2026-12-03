@@ -48,6 +48,7 @@ from django.views.decorators.cache import cache_control
 from gvsigol import settings
 from django.conf import settings as django_settings
 import gvsigol_services.utils as services_utils
+from gvsigol_services import basemap_catalog
 from operator import itemgetter
 from django.core.mail import send_mail
 from owslib.wmts import WebMapTileService
@@ -126,8 +127,73 @@ def forbidden_view(request):
     return render(request, 'illegal_operation.html', {}, status=403)
 
 @login_required()
+def _home_edit_rights(request):
+    """
+    Qué puede editar el usuario desde el inicio (lápiz junto a «Abrir»). Mismas
+    reglas que las vistas de edición, que además llevan @staff_required:
+    proyectos = Project.can_manage, aplicaciones = superusuario o autor,
+    cuadros de mando = Panel.can_manage. Los roles se piden una sola vez.
+    Devuelve None si no puede editar nada.
+    """
+    user = request.user
+    if not user.is_authenticated or not user.is_staff:
+        return None
+    if user.is_superuser:
+        return {'all': True, 'username': user.username, 'roles': [], 'projects': set()}
+    try:
+        roles = list(auth_backend.get_roles(request))
+    except Exception:
+        logger.exception('home: no se pudieron obtener los roles para el lápiz de edición')
+        roles = []
+    managed = set(ProjectRole.objects.filter(
+        permission=ProjectRole.PERM_MANAGE, role__in=roles
+    ).values_list('project_id', flat=True)) if roles else set()
+    return {'all': False, 'username': user.username, 'roles': roles, 'projects': managed}
+
+
+def _home_project_edit_url(rights, project):
+    if rights and (rights['all'] or project.created_by == rights['username'] or project.id in rights['projects']):
+        return reverse('project_update', args=[project.id])
+    return ''
+
+
+def _home_app_edit_url(rights, app):
+    if rights and (rights['all'] or app.created_by == rights['username']):
+        return reverse('application_update', args=[app.id])
+    return ''
+
+
+def _home_panel_edit_urls(rights, panel_items):
+    """Añade edit_url a las tarjetas de cuadros de mando (gvsigol_plugin_panels)."""
+    if not panel_items:
+        return
+    for item in panel_items:
+        item.setdefault('edit_url', '')
+    if not rights:
+        return
+    try:
+        from gvsigol_plugin_panels.models import Panel, PanelRole
+        ids = [item['id'] for item in panel_items]
+        editable = set()
+        for panel in Panel.objects.filter(id__in=ids).select_related('project'):
+            if (rights['all'] or panel.created_by == rights['username']
+                    or (panel.project_id and (panel.project.created_by == rights['username']
+                                              or panel.project_id in rights['projects']))):
+                editable.add(panel.id)
+        if rights['roles']:
+            editable.update(PanelRole.objects.filter(
+                panel_id__in=ids, permission=PanelRole.PERM_MANAGE, role__in=rights['roles']
+            ).values_list('panel_id', flat=True))
+        for item in panel_items:
+            if item['id'] in editable:
+                item['edit_url'] = reverse('panels_dashboard_update', args=[item['id']])
+    except Exception:
+        logger.exception('home: no se pudo calcular la edición de los cuadros de mando')
+
+
 def home(request):
     hidden_prefix = getattr(settings, 'UI_HIDEN_PROJECTS_PREFIX', '')
+    edit_rights = _home_edit_rights(request)
     projects = []
     public_projects = []
     if request.user.is_superuser:
@@ -145,6 +211,7 @@ def home(request):
         project['description'] = p.description
         project['image'] = unquote(image)
         project['url'] = p.url
+        project['edit_url'] = _home_project_edit_url(edit_rights, p)
 
         if p.is_public:
             project['item_type'] = 'public'
@@ -169,12 +236,14 @@ def home(request):
             'image': app.image_url,
             'url': app.absurl,
             'item_type': 'app',
+            'edit_url': _home_app_edit_url(edit_rights, app),
         })
 
     panels = []
     if 'gvsigol_plugin_panels' in settings.INSTALLED_APPS:
         from gvsigol_plugin_panels.utils import home_panel_items
         panels = home_panel_items(request)
+        _home_panel_edit_urls(edit_rights, panels)
 
     order_type = UserHomeOrder.ORDER_ALPHA
     all_items_ordered = None
@@ -247,6 +316,7 @@ def home(request):
         'manage_passwords_url': manage_passwords_url,
         'use_classic_viewer': useClassicViewer,
         'has_hidden_items': bool(hidden_prefix),
+        'hidden_prefix': hidden_prefix,
     })
 
 
@@ -297,6 +367,7 @@ def home_hidden_items(request):
     if not hidden_prefix:
         return JsonResponse({'items': []})
 
+    edit_rights = _home_edit_rights(request)
     items = []
     if request.user.is_superuser:
         proj_query = Project.objects.filter(
@@ -313,6 +384,7 @@ def home_hidden_items(request):
             'image': unquote(p.image_url),
             'url': p.url,
             'item_type': 'public' if p.is_public else 'private',
+            'edit_url': _home_project_edit_url(edit_rights, p),
         })
 
     if request.user.is_superuser:
@@ -328,6 +400,7 @@ def home_hidden_items(request):
             'image': app.image_url,
             'url': app.absurl,
             'item_type': 'app',
+            'edit_url': _home_app_edit_url(edit_rights, app),
         })
 
     return JsonResponse({'items': items})
@@ -2361,6 +2434,9 @@ def project_get_conf(request):
                         params['styles'] = services_utils.mark_default_external_wms_style(
                             params.get('styles') or [], params.get('layers')
                         )
+                    # Capas del catálogo de mapas base: nombre, atribución y miniatura. Después de
+                    # cualquier guardado de params, para que estos datos no lleguen a la BD.
+                    params = basemap_catalog.enrich_external_params(params)
                     layer.update(params)
                     if params.get('get_map_url'):
                         layer['url'] = params.get('get_map_url')

@@ -2296,3 +2296,106 @@ msgstr "Grande"
 msgctxt "overview"
 msgid "If no base layer is marked as Overview, OpenStreetMap is shown. Each user can then expand, collapse or resize the overview map, and the viewer remembers it in their browser."
 msgstr "Se nenhuma camada base estiver marcada como «Localizador», é mostrado o OpenStreetMap. Depois, cada utilizador pode expandir, recolher ou redimensionar o localizador, e o visualizador recorda-o no seu navegador."
+
+#: gvsigol_core/templates/home.html
+msgid "Hello"
+msgstr "Olá"
+
+#: gvsigol_core/templates/home.html
+msgid "Good morning"
+msgstr "Bom dia"
+
+#: gvsigol_core/templates/home.html
+msgid "Good afternoon"
+msgstr "Boa tarde"
+
+#: gvsigol_core/templates/home.html
+msgid "Good evening"
+msgstr "Boa noite"
+
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Type"
+msgstr "Tipo"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Open viewer"
+msgstr "Abrir visualizador"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Sort"
+msgstr "Ordenar"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Order applies to"
+msgstr "Ordem para"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Drag the items to reorder them and save the order."
+msgstr "Arraste os elementos para os reordenar e guarde a ordem."
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Save to apply the alphabetical order."
+msgstr "Guarde para aplicar a ordem alfabética."
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "To move an item to another page, drag it and drop it on the bar that appears at the bottom."
+msgstr "Para levar um elemento para outra página, arraste-o e largue-o na barra que aparece em baixo."
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Move to"
+msgstr "Levar para"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Page"
+msgstr "Página"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "You are here"
+msgstr "Está aqui"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "At the very start"
+msgstr "No início de tudo"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "At the very end"
+msgstr "No fim de tudo"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "items"
+msgstr "elementos"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "More pages"
+msgstr "Mais páginas"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Edit"
+msgstr "Editar"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "There are no hidden items."
+msgstr "Não há elementos ocultos."
+
+#: gvsigol_core/templates/home.html
+#, python-format
+msgctxt "home"
+msgid "Projects and applications whose name starts with «%(prefix)s» are kept out of the list and only appear here."
+msgstr "Os projetos e aplicações cujo nome começa por «%(prefix)s» não aparecem na lista, só aqui."

@@ -1,0 +1,10 @@
+{% comment %}
+Avatar de usuario dibujado: el mismo que el saludo de la página de inicio (home.html),
+pero autónomo (no necesita gol-home.css), para la cabecera y el menú de usuario.
+Círculo con el acento de la skin, silueta e insignia según el rol (escudo para gestores,
+escudo con marca para administradores). La insignia sobresale del círculo como en el saludo.
+Parámetros:
+  uid   identificador único en la página (los degradados y recortes usan id)
+  size  tamaño en px
+  cls   clases extra (p. ej. «user-image» en el botón de la cabecera)
+{% endcomment %}<svg class="gol-avatar{% if cls %} {{ cls }}{% endif %}" viewBox="0 0 56 56" width="{{ size }}" height="{{ size }}" style="overflow:visible" aria-hidden="true" focusable="false"><defs><linearGradient id="gol-avatar-bg-{{ uid }}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#7ea4c0;stop-color:color-mix(in srgb, var(--gol-accent, #4a7fa5) 72%, #fff)"/><stop offset="1" style="stop-color:var(--gol-accent-dk, #2d5f80)"/></linearGradient><clipPath id="gol-avatar-clip-{{ uid }}"><circle cx="28" cy="28" r="28"/></clipPath></defs><g clip-path="url(#gol-avatar-clip-{{ uid }})"><rect width="56" height="56" fill="url(#gol-avatar-bg-{{ uid }})"/><path d="M28 -6A34 34 0 0 1 62 28H56A28 28 0 0 0 28 0Z" fill="#fff" fill-opacity="0.14"/><path d="M8 60c0-13 9-21 20-21s20 8 20 21Z" fill="#fff" fill-opacity="0.95"/><circle cx="28" cy="23" r="9.5" fill="#fff" fill-opacity="0.95"/></g>{% if user.is_superuser or user.is_staff %}<g class="gol-avatar__badge"><circle cx="49" cy="48" r="11.5" fill="#000" fill-opacity="0.12"/><circle cx="49" cy="48" r="11" fill="#fff"/><g transform="translate(42.5 41.5) scale(0.8125)"><path d="M8 1.5 13 3.5v4c0 3.2-2.1 5.9-5 7-2.9-1.1-5-3.8-5-7v-4Z" style="fill:#2d5f80;fill:var(--gol-accent-dk, #2d5f80)"/>{% if user.is_superuser %}<path d="m5.6 8 1.7 1.7 3.2-3.4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>{% endif %}</g></g>{% endif %}</svg>

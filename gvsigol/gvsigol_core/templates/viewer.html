@@ -135,7 +135,7 @@
 						</a>
 						<ul class="dropdown-menu">
 							<li class="user-header">
-								<img src="{% static "img/users_dashboard.png" %}" class="img-circle" alt="User Image">
+								{% include "includes/gol_user_avatar.html" with uid="menu" size=60 cls="img-circle" %}
 								<p>
 									{{user.username}}<small>{{user.email}}</small>
 								</p>

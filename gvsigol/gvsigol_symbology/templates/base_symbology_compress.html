@@ -113,15 +113,19 @@
 							
 						<li class="dropdown user user-menu">
 							<a href="#" class="dropdown-toggle" data-toggle="dropdown"> 
-								<img src="{% static "img/users_dashboard.png" %}" class="user-image" alt="User Image"> 
+								{% include "includes/gol_user_avatar.html" with uid="hdr" size=26 cls="user-image" %} 
 								<span class="hidden-xs">{{user.username}}</span>
 							</a>
 							<ul class="dropdown-menu">
 								<li class="user-header">
-									<img src="{% static "img/users_dashboard.png" %}" class="img-circle" alt="User Image">
+									{% include "includes/gol_user_avatar.html" with uid="menu" size=52 cls="img-circle" %}
 									<p>
 										{{user.username}}<small>{{user.email}}</small>
 									</p>
+							</li>
+							{# Por encima de 768 px: «Mi perfil» abre en el inicio los detalles y el cambio de contraseña #}
+							<li class="gol-desktop-menu">
+								<a class="gol-desktop-menu__item" href="{% url 'home' %}#perfil"><i class="fa fa-user" aria-hidden="true"></i>{% trans "My profile" %}</a>
 							</li>
 							{# Solo por debajo de 768 px (gol-layout.css): idioma, ayuda y perfil pasan al menú de usuario. Va en un <form> propio para que Bootstrap no cierre el menú al tocar el selector. #}
 							<li class="gol-mobile-menu">

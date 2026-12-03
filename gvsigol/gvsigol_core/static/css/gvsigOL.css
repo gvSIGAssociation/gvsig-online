@@ -1097,6 +1097,13 @@ a:focus {
   border-color: transparent;
   border-color: rgba(255, 255, 255, 0.2);
 }
+/* Avatar dibujado (includes/gol_user_avatar.html) en lugar de la imagen */
+.navbar-nav > .user-menu > .dropdown-menu > li.user-header > .gol-avatar {
+  display: inline-block;
+  vertical-align: top;
+  border: 3px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+}
 .navbar-nav > .user-menu > .dropdown-menu > li.user-header > p {
   z-index: 5;
   color: #fff;

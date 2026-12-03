@@ -298,11 +298,39 @@ body[class*="skin-"] .main-footer {
 	text-align: center;
 	border-bottom: none;
 }
-.navbar-custom-menu .user-menu .dropdown-menu .user-header img {
+.navbar-custom-menu .user-menu .dropdown-menu .user-header img,
+.navbar-custom-menu .user-menu .dropdown-menu .user-header .gol-avatar {
 	width: 52px;
 	height: 52px;
 	border: 3px solid rgba(255, 255, 255, 0.4);
 	margin-bottom: 8px;
+}
+
+/* «Mi perfil» en escritorio (en el movil va en .gol-mobile-menu) */
+.navbar-custom-menu .user-menu .gol-desktop-menu {
+	padding: 4px 0;
+	border-bottom: 1px solid #eef1f4;
+}
+.navbar-custom-menu .user-menu .gol-desktop-menu__item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 9px 16px;
+	color: #2b3a46;
+	font-size: 13px;
+	font-weight: 600;
+	text-decoration: none;
+}
+.navbar-custom-menu .user-menu .gol-desktop-menu__item:hover,
+.navbar-custom-menu .user-menu .gol-desktop-menu__item:focus {
+	background: #f4f7f9;
+	color: var(--gol-accent, #2d5f80);
+}
+.navbar-custom-menu .user-menu .gol-desktop-menu__item .fa {
+	width: 16px;
+	text-align: center;
+	font-size: 14px;
+	color: var(--gol-accent, #2d5f80);
 }
 .navbar-custom-menu .user-menu .dropdown-menu .user-header p {
 	font-size: 14px;
@@ -566,6 +594,9 @@ body[class*="skin-"] .main-footer {
 /* Entradas del menu de usuario que solo existen en el movil */
 .navbar-custom-menu .user-menu .gol-mobile-menu {
 	display: none;
+}
+@media (max-width: 767px) {
+	.navbar-custom-menu .user-menu .gol-desktop-menu { display: none; }
 }
 
 @media (max-width: 767px) {
