@@ -408,6 +408,10 @@ def create_rule(r, symbolizers, feature_type_style, geom_field=None, style_type=
             # Etiqueta nueva (con opciones avanzadas): ver label_sld.py
             label_sld.build_text_symbolizer(rule, s.textsymbolizer, geom_field, label_options.of(s.textsymbolizer))
 
+        elif hasattr(s, 'textsymbolizer') and not (s.textsymbolizer.label or '').strip():
+            # GeoServer rejects the whole style on an empty <ogc:PropertyName/>.
+            pass
+
         elif hasattr(s, 'textsymbolizer'):
             symbolizer = TextSymbolizer(rule)
             if geom_field:

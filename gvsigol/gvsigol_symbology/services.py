@@ -279,6 +279,10 @@ def _sld_import_symbolizers(rule_node, model_rule, geom_field=None):
             # Label field (PropertyName inside Label element)
             label_pn = _sld_first_text(child, 'sld:Label/sld:PropertyName') or \
                        _sld_first_text(child, 'sld:Label/ogc:PropertyName') or ''
+            if not label_pn:
+                # Expression labels (Concatenate, numberFormat…): a classic label can
+                # only hold one field, use the first one rather than an empty name.
+                label_pn = _sld_first_text(child, 'sld:Label//ogc:PropertyName') or ''
 
             # Font CSS parameters
             font_family = 'Arial'

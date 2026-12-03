@@ -90,6 +90,7 @@ def _import_layer_style(server, lyr, style_name, is_def, sld_text, style_type, t
         return False
     return True
 from gvsigol_core.project_package.gdal_io import (
+    gpkg_layer_summary,
     import_gpkg_to_postgis,
     is_gdal_available,
     list_gpkg_layers,
@@ -182,7 +183,7 @@ def _truncate_postgis_table(target_datastore, schema, table_name):
     """TRUNCATE schema.table_name. Raises on failure."""
     intro = None
     try:
-        intro, _ = target_datastore.get_db_connection()
+        intro, _db_params = target_datastore.get_db_connection()
         # Identifiers already sanitized by callers for model layers.
         intro.cursor.execute(
             'TRUNCATE TABLE "%s"."%s" RESTART IDENTITY CASCADE'
@@ -1807,7 +1808,7 @@ def _import_vector_layer(
     table_exists = False
     intro_check = None
     try:
-        intro_check, _ = target_datastore.get_db_connection()
+        intro_check, _db_params = target_datastore.get_db_connection()
         table_exists = _postgis_table_taken(intro_check, schema, table_base)
     except Exception:
         table_exists = False
@@ -1905,9 +1906,20 @@ def _import_vector_layer(
     pg_conn = pg_connection_from_datastore(target_datastore, schema=schema)
     gpkg_layer = _gpkg_source_layer_name(gpkg_path, layer_entry)
     append_mode = bool(exact_table_name and table_exists and truncate_before_load)
+    geometry_name, srs_defined = gpkg_layer_summary(gpkg_path, gpkg_layer)
+    assign_srs = None
+    if geometry_name and not srs_defined:
+        assign_srs = ld.get('native_srs') or 'EPSG:4326'
+        report.append({
+            'warning': _(
+                'Layer "%(layer)s" was packaged without a coordinate system; '
+                'assigning %(srs)s.'
+            ) % {'layer': layer_label, 'srs': assign_srs},
+        })
     try:
         import_gpkg_to_postgis(
             gpkg_path, gpkg_layer, pg_conn, table_name, schema, append=append_mode,
+            geometry_name=geometry_name, assign_srs=assign_srs,
         )
     except Exception as gpkg_ex:
         LOG.warning(
