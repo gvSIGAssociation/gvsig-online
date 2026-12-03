@@ -39,6 +39,7 @@ import time
 import math
 import numpy as np
 from . import etl_schema
+from . import etl_json
 # Nodos predictivos / ráster (el motor los resuelve con getattr(etl_tasks, tipo))
 from .etl_raster import input_Raster, trans_RasterSample, trans_RandomForest, trans_RasterPredict, trans_RasterPolygonize, trans_RasterMajority, trans_RasterIndex, trans_ClassAssess, trans_RasterStack, trans_TablePredict, trans_RasterClip, trans_StratifiedSample, trans_AreaEstimate  # noqa: F401
 from .etl_raster_publish import output_RasterPublish  # noqa: F401
@@ -5186,45 +5187,12 @@ def input_Json(dicc):
 
     table_name = dicc['id']
 
-    if dicc.get('api-rest') == 'true':
+    # Fichero o API REST; reconoce también GeoJSON y el JSON de consulta de ArcGIS (etl_json)
+    df = etl_json.read_json_input(dicc)
 
-        """if dicc['is-pag'] == 'true':
-
-            start = int(dicc['init-pag'])
-
-            first = True
-
-            while requests.get(dicc['url']+'&'+dicc['pag-par']+'='+str(start)).status_code == 200:
-                
-                df = pd.read_json(dicc['url']+'&'+dicc['pag-par']+'='+str(start))
-
-                if first:
-                    df_obj = df.select_dtypes(['object'])
-                    df[df_obj.columns] = df_obj.apply(lambda x: x.str.lstrip(' '))
-                    df.to_sql(table_name, con=conn, schema= GEOETL_DB['schema'], if_exists='replace', index=False)
-                    first = False
-                else:
-                    df_obj = df.select_dtypes(['object'])
-                    df[df_obj.columns] = df_obj.apply(lambda x: x.str.lstrip(' '))
-                    df.to_sql(table_name, con=conn, schema= GEOETL_DB['schema'], if_exists='append', index=False)
-
-                print('pagina: '+ str(start))
-
-                start +=1
-
-        else:"""
-        
-        df = pd.read_json(dicc['url'])
-
-        """df_obj = df.select_dtypes(['object'])
-        df[df_obj.columns] = df_obj.apply(lambda x: x.str.lstrip(' '))
-        df.to_sql(table_name, con=conn, schema= GEOETL_DB['schema'], if_exists='replace', index=False)"""
-    
-    else:
-        df = pd.read_json(dicc['json-file'])
-
-    df_obj = df.select_dtypes(['object'])
-    df[df_obj.columns] = df_obj.apply(lambda x: x.str.lstrip(' '))
+    # Solo a los textos: con .str.lstrip una columna con booleanos y nulos fallaba y los números de
+    # columnas mixtas pasaban a nulos
+    df = etl_json.lstrip_text_columns(df)
     df.to_sql(table_name, con=conn, schema= GEOETL_DB['schema'], if_exists='replace', index=False)
     
     conn.close()
