@@ -23,6 +23,9 @@
 	   el acento, va en --h-text. */
 	--h-fill:       var(--h-accent-dk);
 	--h-fill-hover: color-mix(in srgb, var(--h-accent-dk) 82%, #000000);
+	/* Botón «Abrir» al pasar por la tarjeta: tinte suave del acento */
+	--h-btn-soft:    color-mix(in srgb, var(--h-accent) 16%, var(--h-white));
+	--h-btn-soft-bd: color-mix(in srgb, var(--h-accent) 40%, var(--h-white));
 }
 
 /* ============================================================
@@ -701,12 +704,12 @@
 	.projects-grid:not(.projects-grid--list) .project-card__btn .fa { font-size: 12px; color: var(--h-muted); transition: color var(--h-transition); }
 	.projects-grid:not(.projects-grid--list) .project-card:hover .project-card__btn,
 	.projects-grid:not(.projects-grid--list) .project-card__btn:focus-visible {
-		background: var(--h-fill);
-		border-color: var(--h-fill);
-		color: #fff !important;
+		background: var(--h-btn-soft);
+		border-color: var(--h-btn-soft-bd);
+		color: var(--h-text) !important;
 	}
 	.projects-grid:not(.projects-grid--list) .project-card:hover .project-card__btn .fa,
-	.projects-grid:not(.projects-grid--list) .project-card__btn:focus-visible .fa { color: #fff; }
+	.projects-grid:not(.projects-grid--list) .project-card__btn:focus-visible .fa { color: var(--h-accent-dk); }
 	.projects-grid:not(.projects-grid--list) .project-card__btn::after {
 		content: "";
 		position: absolute;
@@ -1063,6 +1066,36 @@ body.home-dragging #home-pager { display: none !important; }
 		color: var(--h-accent-dk) !important;
 	}
 	.project-card__edit:focus-visible { outline: 2px solid var(--h-accent); outline-offset: 2px; }
+
+	/* Pie de tarjetas estrechas (portátil, 3-4 columnas): la pastilla de
+	   tipo nunca parte su texto, y la de los cuadros de mando («Cuadro de
+	   mando · Público», la más larga) baja a su propia fila con lápiz y
+	   botón debajo, alineados a la derecha, cuando la tarjeta no llega al
+	   ancho de las dos piezas juntas. */
+	.projects-grid:not(.projects-grid--list) .project-card__type-tag { white-space: nowrap; }
+	.projects-grid:not(.projects-grid--list) > li { container-type: inline-size; }
+}
+@container (max-width: 479px) {
+	.projects-grid:not(.projects-grid--list) .project-card:has(.project-card__type-tag--panel) {
+		grid-template-rows: auto 1fr auto auto;
+		grid-template-areas:
+			"thumb name name"
+			"thumb desc desc"
+			"tag   tag  tag"
+			"btn   btn  btn";
+	}
+	/* En modo orden hay una columna más a la izquierda para el asa */
+	.projects-grid.sortable-mode:not(.projects-grid--list) .project-card:has(.project-card__type-tag--panel) {
+		grid-template-areas:
+			"grip thumb name name"
+			"grip thumb desc desc"
+			"grip tag   tag  tag"
+			"grip btn   btn  btn";
+	}
+	.projects-grid:not(.projects-grid--list) .project-card:has(.project-card__type-tag--panel) .project-card__footer {
+		justify-self: end;
+		margin-top: 8px;
+	}
 }
 
 /* Elemento recién llevado a otra página */
@@ -1924,12 +1957,12 @@ body.home-dragging #home-pager { display: none !important; }
 	.projects-grid--list .project-card__btn .fa { font-size: 12px; color: var(--h-muted); }
 	.projects-grid--list .project-card:hover .project-card__btn,
 	.projects-grid--list .project-card__btn:focus-visible {
-		background: var(--h-fill);
-		border-color: var(--h-fill);
-		color: #fff !important;
+		background: var(--h-btn-soft);
+		border-color: var(--h-btn-soft-bd);
+		color: var(--h-text) !important;
 	}
 	.projects-grid--list .project-card:hover .project-card__btn .fa,
-	.projects-grid--list .project-card__btn:focus-visible .fa { color: #fff; }
+	.projects-grid--list .project-card__btn:focus-visible .fa { color: var(--h-accent-dk); }
 	.projects-grid--list .project-card__btn::after {
 		content: "";
 		position: absolute;
