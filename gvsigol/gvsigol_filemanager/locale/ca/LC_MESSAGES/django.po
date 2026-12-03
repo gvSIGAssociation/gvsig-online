@@ -891,3 +891,36 @@ msgstr "Acabat"
 
 msgid "Done with warnings"
 msgstr "Acabat amb avisos"
+
+# Rediseño de export_to_database (gol-pg)
+msgctxt "filemanager"
+msgid "Loads the file into a PostGIS table of the selected data store and, optionally, publishes it as a layer."
+msgstr "Carrega el fitxer en una taula PostGIS del magatzem de dades seleccionat i, si es vol, la publica com a capa."
+
+msgctxt "filemanager"
+msgid "Source file"
+msgstr "Fitxer d'origen"
+
+msgctxt "filemanager"
+msgid "Destination table"
+msgstr "Taula de destinació"
+
+msgctxt "filemanager"
+msgid "Structure and primary key"
+msgstr "Estructura i clau primària"
+
+msgctxt "filemanager"
+msgid "Publication"
+msgstr "Publicació"
+
+msgctxt "filemanager"
+msgid "Create makes a new table. Overwrite replaces the content of an existing table and Append adds the records to it."
+msgstr "«Crea» genera una taula nova. «Sobreescriure» reemplaça el contingut d'una taula existent i «Afegir» hi afegeix els registres."
+
+msgctxt "filemanager"
+msgid "If the file has no projection (.prj), choose its coordinate reference system."
+msgstr "Si el fitxer no té projecció (.prj), trieu-ne el sistema de referència de coordenades."
+
+msgctxt "filemanager"
+msgid "The export runs in the background: you will see its progress in the export history."
+msgstr "L'exportació s'executa en segon pla: en veureu el progrés a l'historial d'exportacions."

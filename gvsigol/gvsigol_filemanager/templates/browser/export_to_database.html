@@ -4,15 +4,70 @@
 
 {% block header %}
 <link rel="stylesheet" href="{% static "css/gol-form-page.css" %}">
-<link rel="stylesheet" href="{% static "css/gol-services-form.css" %}">
+<link rel="stylesheet" href="{% static "css/gol-form-with-aside.css" %}">
 <link rel="stylesheet" href="{% static "css/gol-filemanager.css" %}">
 <style>
-/* Aqui guardar es un enlace, no un boton. */
-.btn-pf-save { text-decoration: none !important; }
-/* El selector de grupo de capas es un select2, que mide su ancho solo. */
-#publish-options #id_layer_group,
-#publish-options .select2-container { width: 100% !important; max-width: 100%; }
-#publish-options .select2-container .select2-selection--single .select2-selection__rendered { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Mismo diseño que los formularios gol-pg- (datastore_add, layer_add...):
+   cabecera con título, tarjeta por secciones con pie de acciones y panel
+   de ayuda. Solo aspecto: ids, names y JS son los de siempre. */
+#export-shp-form .gol-pg-card .form-control { max-width: none; }
+#export-shp-form .gol-pg-section-title { display: flex; align-items: center; gap: 8px; margin: 6px 0 14px; }
+#export-shp-form .gol-pg-section-title .fa { color: var(--gol-accent); font-size: 13px; }
+#export-shp-form .exp-section + .exp-section { margin-top: 10px; padding-top: 18px; border-top: 1px solid var(--gol-border); }
+
+/* Aviso de nombres de columna: nota discreta en vez del bloque naranja */
+.exp-note {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	margin: 0 0 20px;
+	padding: 11px 14px;
+	border: 1px solid #f1dfba;
+	border-left: 3px solid #d9902f;
+	border-radius: 8px;
+	background: #fff9ee;
+	color: #7a5312;
+	font-size: 12.5px;
+	line-height: 1.5;
+}
+.exp-note > .fa { margin-top: 2px; color: #d9902f; }
+.gol-pg-card > .gol-pg-alert.exp-alert { margin: 22px 28px 4px; }
+
+/* Desplegables select2 con el mismo marco y altura que los campos */
+#export-shp-form .select2-container { width: 100% !important; max-width: 100%; }
+#export-shp-form .select2-container--default .select2-selection--single {
+	height: 34px;
+	border: 1px solid var(--gol-pg-input-border);
+	border-radius: 8px;
+	background-color: var(--gol-white);
+	transition: border-color var(--gol-transition);
+}
+#export-shp-form .select2-container--default .select2-selection--single:hover { border-color: var(--gol-pg-input-border-hv); }
+#export-shp-form .select2-container--default .select2-selection--single .select2-selection__rendered {
+	line-height: 32px;
+	padding-left: 11px;
+	font-size: 13px;
+	color: var(--gol-text);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+#export-shp-form .select2-container--default .select2-selection--single .select2-selection__arrow { height: 32px; }
+#export-shp-form .select2-container--default.select2-container--focus .select2-selection--single,
+#export-shp-form .select2-container--default.select2-container--open .select2-selection--single {
+	border-color: var(--gol-accent);
+	box-shadow: 0 0 0 1px var(--gol-accent);
+}
+#export-shp-form .select2-container--default.select2-container--disabled .select2-selection--single {
+	background-color: var(--gol-bg);
+	border-color: var(--gol-border);
+	cursor: not-allowed;
+}
+#export-shp-form .select2-container--default.select2-container--disabled .select2-selection__rendered { color: var(--gol-muted); }
+
+/* Publicar: tarjeta de opción a todo el ancho */
+#export-shp-form .gol-pg-options { grid-template-columns: 1fr; margin-bottom: 4px; }
+#publish-options { margin-top: 14px; }
 </style>
 {% endblock %}
 
@@ -20,154 +75,183 @@
 
 {% block content %}
 <div class="row">
-	<div class="col-md-12">
+	<div class="gol-pg-page col-md-12">
 
 		<form id="export-shp-form" role="form" enctype="multipart/form-data" method="post"
 			action="{% url 'filemanager:export-to-database' %}">
 
-			<div class="pf-topbar">
-				<a href="{{back_url}}" class="btn-pf-back"><i class="fa fa-chevron-left"></i> {% trans "Back" %}</a>
-				{% if not_supported_error == None %}
-				<button id="upload-button" type="submit" class="btn-pf-save">{% trans "Export" %} <i class="fa fa-upload"></i></button>
-				{% endif %}
+			<div class="gol-pg-header">
+				<h1 class="gol-pg-title"><span class="gol-pg-icon" aria-hidden="true"><i class="fa fa-database"></i></span>{% trans "Export to database" %}{% if file.filename %}<span class="gol-pg-chip" title="{{ file.filepath }}"><i class="fa fa-file-o" aria-hidden="true"></i> {{ file.filename }}</span>{% endif %}</h1>
+				<p class="gol-pg-lead">{% trans "Loads the file into a PostGIS table of the selected data store and, optionally, publishes it as a layer." context "filemanager" %}</p>
 			</div>
 
-			<div class="pf-card">
-				{% csrf_token %}
+			{% csrf_token %}
 
-				{% if form.errors %}
-				<div class="pf-error-msg">
-					<ul>
-						{{ form.non_field_errors }}
-						{% for field in form %}
-						{% if field.errors %}
-						<li>{{field.label}}. {{ field.errors|striptags }}</li>
-						{% endif %}
-						{% endfor %}
-					</ul>
-				</div>
-				{% endif %}
-
-				{% if messages %}
-				<ul class="pf-messages">
-					{% for message in messages %}
-					{% if message.tags == "info" %}
-					<li class="msg-info">{{ message }}</li>
-					{% elif message.tags == "error" %}
-					<li class="msg-error">{{ message }}</li>
+			{% if form.errors %}
+			<div class="pf-error-msg">
+				<ul>
+					{{ form.non_field_errors }}
+					{% for field in form %}
+					{% if field.errors %}
+					<li>{{field.label}}. {{ field.errors|striptags }}</li>
 					{% endif %}
 					{% endfor %}
 				</ul>
+			</div>
+			{% endif %}
+
+			{% if messages %}
+			<ul class="pf-messages">
+				{% for message in messages %}
+				{% if message.tags == "info" %}
+				<li class="msg-info">{{ message }}</li>
+				{% elif message.tags == "error" %}
+				<li class="msg-error">{{ message }}</li>
+				{% endif %}
+				{% endfor %}
+			</ul>
+			{% endif %}
+
+			<input type="hidden" name="directory_path" value="{{file.directory}}">
+			<input type="hidden" name="file_path" value="{{file.filepath}}">
+			<input id="id_file" class="form-control" type="hidden" name="file" value="{{file.fileurl}}">
+
+			<div class="gol-pg-grid">
+			<div class="gol-pg-card gol-pg-card--grow">
+
+				{% if not_supported_error %}
+				<div class="gol-pg-alert exp-alert" role="alert">
+					<i class="fa fa-exclamation-circle" aria-hidden="true"></i>
+					<div>
+						<p><strong>{% trans "Error!" %}</strong></p>
+						<p>{{ not_supported_error }}</p>
+					</div>
+				</div>
 				{% endif %}
 
-				<div class="row" style="margin-top: 8px;">
-					<div class="col-md-12 form-group">
-						{% if not_supported_error %}
-						<div class="alert alert-danger">
-							<h4><i class="icon fa fa-warning"></i> {% trans "Error!" %}</h4>
-							{{ not_supported_error }}
-						</div>
-						{% else %}
-						<div class="alert alert-warning alert-dismissible">
-							<button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
-							<h4><i class="icon fa fa-warning"></i>{% trans "Warning!" %}</h4>
+				<div class="gol-pg-body">
+
+					{% if not not_supported_error %}
+					<div class="exp-note" role="note">
+						<i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+						<div>
 							{% if is_gpkg %}
 							{% trans "Before exporting the GeoPackage check the name of the columns. Column names can not contain spaces or special characters. Select the layer to export if the file contains more than one." %}
 							{% else %}
 							{% trans "Before exporting the shapefile check the name of the columns. Column names can not contain spaces or special characters." %}
 							{% endif %}
 						</div>
+					</div>
+					{% endif %}
+
+					<div class="exp-section">
+						<h2 class="gol-pg-section-title"><i class="fa fa-database" aria-hidden="true"></i>{% trans "Destination table" context "filemanager" %}</h2>
+						<div class="row">
+							<div class="col-md-4 form-group">
+								<label for="id_mode">{% trans "Table creation mode" %}</label>
+								{{ form.mode }}
+							</div>
+							<div class="col-md-8 form-group">
+								<label for="id_datastore">{% trans "Data store" %}</label>
+								{{ form.datastore }}
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-md-12 form-group">
+								<label for="id_name">{% trans "Name" %}</label>
+								{{ form.name }}
+								<select id="table_name_select" class="form-control js-example-basic-single select2-hidden-accessible"
+									style="visibility: hidden;"></select>
+								<p class="gol-pg-hint">{% trans "Layer will be uploaded to the selected data store" %}.</p>
+							</div>
+						</div>
+					</div>
+
+					<div class="exp-section">
+						<h2 class="gol-pg-section-title"><i class="fa fa-file-o" aria-hidden="true"></i>{% trans "Source file" context "filemanager" %}</h2>
+						{% if is_gpkg %}
+						<div class="row">
+							<div class="col-md-12 form-group">
+								<label for="id_gpkg_layer">{% trans "GeoPackage layer" %}</label>
+								{{ form.gpkg_layer }}
+								<p class="gol-pg-hint">{% trans "Each export loads one layer from the GeoPackage into PostGIS." %}</p>
+							</div>
+						</div>
 						{% endif %}
-					</div>
-				</div>
-
-				<input type="hidden" name="directory_path" value="{{file.directory}}">
-				<input type="hidden" name="file_path" value="{{file.filepath}}">
-				<input id="id_file" class="form-control" type="hidden" name="file" value="{{file.fileurl}}">
-
-				{% if is_gpkg %}
-				<div class="row">
-					<div class="col-md-12 form-group">
-						<label for="id_gpkg_layer">{% trans "GeoPackage layer" %}</label>
-						{{ form.gpkg_layer }}
-						<p class="text-muted" style="font-size: 12px; margin-top: 4px;">{% trans "Each export loads one layer from the GeoPackage into PostGIS." %}</p>
-					</div>
-				</div>
-				{% endif %}
-
-				<div class="row">
-					<div class="col-md-12 form-group">
-						<label for="id_mode">{% trans "Table creation mode" %}</label>
-						{{ form.mode }}
-					</div>
-				</div>
-
-				<div class="row">
-					<div class="col-md-12 form-group">
-						<label for="id_datastore">{% trans "Data store" %}</label>
-						{{ form.datastore }}
-					</div>
-				</div>
-
-				<div class="row">
-					<div class="col-md-12 form-group">
-						<label for="id_name">{% trans "Name" %}</label>
-						{{ form.name }}
-						<select id="table_name_select" class="form-control js-example-basic-single select2-hidden-accessible"
-							style="visibility: hidden;"></select>
-						<p class="text-muted" style="font-size: 12px; margin-top: 4px;">* {% trans "Layer will be uploaded to the selected data store" %}.</p>
-					</div>
-				</div>
-
-				<div class="row">
-					<div class="col-md-6 form-group">
-						<label for="id_encoding">{% trans "Character encoding" %}</label>
-						{{ form.encoding }}
-					</div>
-					<div class="col-md-6 form-group">
-						<label for="id_srs">{% trans "Coordinate reference system" %}</label>
-						{{ form.srs }}
-					</div>
-				</div>
-
-				<div class="row">
-					<div class="col-md-6 form-group">
-						<label for="id_truncate">{% trans "Preserve table structure" %}</label>
-						{{ form.truncate }}
-					</div>
-					<div class="col-md-3 form-group">
-						<label for="id_pk_column">{% trans "Primary key column" %}</label>
-						{{ form.pk_column }}
-					</div>
-					<div class="col-md-3 form-group">
-						<label for="id_preserve_pk">{% trans "Primary key values" %}</label>
-						{{ form.preserve_pk }}
-					</div>
-				</div>
-
-				<div class="row" style="margin-top: 8px;">
-					<div class="col-md-12 form-group">
-						<label for="id_publish" style="display: inline-flex; align-items: center; gap: 8px; text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; color: var(--pf-text); cursor: pointer;">
-							{{ form.publish }}
-							{% trans "Publish layer after export" %}
-						</label>
-						<p class="text-muted" style="font-size: 12px; margin-top: 4px; margin-bottom: 0;">{% trans "Exports the data to the database and publishes the layer in one step." %}</p>
-					</div>
-				</div>
-
-				<div id="publish-options" style="display: none;">
-					<div class="row">
-						<div class="col-md-6 form-group">
-							<label for="id_title">{% trans "Title" %}</label>
-							{{ form.title }}
-						</div>
-						<div class="col-md-6 form-group">
-							<label for="id_layer_group">{% trans "Layer group" %}</label>
-							{{ form.layer_group }}
+						<div class="row">
+							<div class="col-md-6 form-group">
+								<label for="id_encoding">{% trans "Character encoding" %}</label>
+								{{ form.encoding }}
+							</div>
+							<div class="col-md-6 form-group">
+								<label for="id_srs">{% trans "Coordinate reference system" %}</label>
+								{{ form.srs }}
+							</div>
 						</div>
 					</div>
+
+					<div class="exp-section">
+						<h2 class="gol-pg-section-title"><i class="fa fa-key" aria-hidden="true"></i>{% trans "Structure and primary key" context "filemanager" %}</h2>
+						<div class="row">
+							<div class="col-md-4 form-group">
+								<label for="id_truncate">{% trans "Preserve table structure" %}</label>
+								{{ form.truncate }}
+							</div>
+							<div class="col-md-4 form-group">
+								<label for="id_pk_column">{% trans "Primary key column" %}</label>
+								{{ form.pk_column }}
+							</div>
+							<div class="col-md-4 form-group">
+								<label for="id_preserve_pk">{% trans "Primary key values" %}</label>
+								{{ form.preserve_pk }}
+							</div>
+						</div>
+					</div>
+
+					<div class="exp-section">
+						<h2 class="gol-pg-section-title"><i class="fa fa-globe" aria-hidden="true"></i>{% trans "Publication" context "filemanager" %}</h2>
+						<div class="gol-pg-options">
+							<label class="gol-pg-option" for="id_publish">
+								{{ form.publish }}
+								<span class="gol-pg-option__text">
+									<span class="gol-pg-option__title">{% trans "Publish layer after export" %}</span>
+									<span class="gol-pg-option__desc">{% trans "Exports the data to the database and publishes the layer in one step." %}</span>
+								</span>
+							</label>
+						</div>
+
+						<div id="publish-options" style="display: none;">
+							<div class="row">
+								<div class="col-md-6 form-group">
+									<label for="id_title">{% trans "Title" %}</label>
+									{{ form.title }}
+								</div>
+								<div class="col-md-6 form-group">
+									<label for="id_layer_group">{% trans "Layer group" %}</label>
+									{{ form.layer_group }}
+								</div>
+							</div>
+						</div>
+					</div>
+
 				</div>
 
+				<div class="gol-pg-footer gol-pg-footer--sticky">
+					<a href="{{back_url}}" class="btn-pf-back"><i class="fa fa-chevron-left"></i> {% trans "Back" %}</a>
+					{% if not_supported_error == None %}
+					<button id="upload-button" type="submit" class="btn-pf-save"><i class="fa fa-upload"></i> {% trans "Export" %}</button>
+					{% endif %}
+				</div>
+			</div>
+
+			<aside class="gol-pg-aside">
+				<h2 class="gol-pg-aside-title"><i class="fa fa-info-circle" aria-hidden="true"></i>{% trans "Good to know" context "services" %}</h2>
+				<ul class="gol-pg-aside-list gol-pg-aside-list--info">
+					<li>{% trans "Create makes a new table. Overwrite replaces the content of an existing table and Append adds the records to it." context "filemanager" %}</li>
+					<li>{% trans "If the file has no projection (.prj), choose its coordinate reference system." context "filemanager" %}</li>
+					<li>{% trans "The export runs in the background: you will see its progress in the export history." context "filemanager" %}</li>
+				</ul>
+			</aside>
 			</div>
 		</form>
 
