@@ -41,11 +41,11 @@ class CatalogContentTest(SimpleTestCase):
     def test_entries_are_3857_grids_with_thumbnail(self):
         static_dir = os.path.join(os.path.dirname(bc.__file__), 'static', 'img', 'basemaps')
         for entry in bc._BUILTIN:
-            self.assertIn(entry['type'], ('WMTS', 'XYZ', 'WMS'))
+            self.assertIn(entry['type'], ('WMTS', 'XYZ', 'WMS', 'OSM'))
             if entry['type'] == 'WMTS':
                 # El visor 3D solo admite rejillas 3857
                 self.assertRegex(entry['matrixset'], r'GoogleMaps')
-            if entry.get('terms_url'):
+            if entry['thumbnail'].startswith('http'):
                 # Proveedores con condiciones propias: la miniatura es una tesela del servicio
                 self.assertTrue(entry['thumbnail'].startswith('https://'), entry['id'])
                 self.assertNotIn('{', entry['thumbnail'], entry['id'])
@@ -160,10 +160,17 @@ class EnrichExternalParamsTest(SimpleTestCase):
         params = _params_for('ign_base_gris', catalog_id='ign_base_gris', max_zoom=15)
         self.assertEqual(bc.enrich_external_params(params)['max_zoom'], 15)
 
-    def test_entry_missing_in_this_deployment_leaves_layer_as_is(self):
+    def test_entry_disabled_in_this_deployment_keeps_attribution(self):
+        # Quitada del catálogo: no se ofrece para capas nuevas, pero la capa guardada conserva
+        # su atribución
         params = _params_for('ign_base_gris', catalog_id='ign_base_gris')
         with self.settings(BASEMAP_CATALOG_DISABLED=['ign_base_gris']):
-            self.assertIs(bc.enrich_external_params(params), params)
+            self.assertIsNone(bc.get_entry('ign_base_gris'))
+            self.assertTrue(bc.enrich_external_params(params)['catalog_attribution'])
+
+    def test_unknown_entry_leaves_layer_as_is(self):
+        params = {'url': 'https://x', 'catalog_id': 'no_existe'}
+        self.assertIs(bc.enrich_external_params(params), params)
 
     @override_settings(BASE_URL='https://gvsigol.example.org/')
     def test_thumbnail_is_absolute(self):
@@ -205,26 +212,42 @@ class ThirdPartyProvidersTest(SimpleTestCase):
     """Esri y CARTO: XYZ en 3857, sin subdominios, con condiciones y max_zoom."""
 
     def _third_party(self):
-        return [e for e in bc._BUILTIN if e.get('terms_url')]
+        return [e for e in bc._BUILTIN if e.get('provider') in ('Esri', 'CARTO')]
 
     def test_entries(self):
         entries = self._third_party()
         self.assertEqual({e['provider'] for e in entries}, {'Esri', 'CARTO'})
         for e in entries:
+            self.assertTrue(e.get('terms_url'), e['id'])
             self.assertEqual(e['type'], 'XYZ', e['id'])
             self.assertNotIn('{a-', e['url'], e['id'])  # Cesium no entiende {a-d}
             for ph in ('{z}', '{x}', '{y}'):
                 self.assertIn(ph, e['url'], e['id'])
             self.assertIsInstance(e['max_zoom'], int)
 
-    @override_settings(BASEMAP_CATALOG_DISABLED=['esri_light_gray'])
-    def test_can_be_disabled(self):
-        self.assertIsNone(bc.get_entry('esri_light_gray'))
+    @override_settings(BASEMAP_CATALOG_ENABLE=[])
+    def test_disabled_by_default(self):
+        ids = {e['id'] for e in bc.get_catalog()}
+        self.assertFalse(ids & {e['id'] for e in self._third_party()})
+        self.assertIn('ign_pnoa', ids)
 
+    @override_settings(BASEMAP_CATALOG_ENABLE=['Esri', ''])
+    def test_enable_by_provider(self):
+        providers = {e.get('provider') for e in bc.get_catalog()}
+        self.assertIn('Esri', providers)
+        self.assertNotIn('CARTO', providers)
+        self.assertIn('IGN', providers)
+
+    @override_settings(BASEMAP_CATALOG_ENABLE=['carto_positron'], BASEMAP_CATALOG_DISABLED=['ign'])
+    def test_enable_by_id_and_disable_by_provider(self):
+        ids = {e['id'] for e in bc.get_catalog()}
+        self.assertIn('carto_positron', ids)
+        self.assertNotIn('carto_voyager', ids)
+        self.assertFalse(any(i.startswith('ign_') for i in ids))
+
+    @override_settings(BASEMAP_CATALOG_ENABLE=['esri', 'carto'])
     def test_xyz_save_and_enrich(self):
         entry = bc.get_entry('esri_light_gray')
-        if entry is None:
-            self.skipTest('desactivado en este despliegue')
         params = {'url': entry['url'], 'key': ''}
         saved = bc.catalog_params_from_post({'catalog_id': 'esri_light_gray'}, 'XYZ', params)
         self.assertEqual(saved, {'catalog_id': 'esri_light_gray', 'max_zoom': 16})
@@ -233,7 +256,71 @@ class ThirdPartyProvidersTest(SimpleTestCase):
             {'catalog_id': 'esri_light_gray'}, 'XYZ', {'url': 'https://otro/{z}/{x}/{y}.png'}), {})
         enriched = bc.enrich_external_params(dict(params, **saved))
         self.assertEqual(enriched['catalog_attribution_short'], 'Powered by Esri')
+        self.assertTrue(enriched['catalog_terms_url'].startswith('https://'))
+        # Las del IGN no tienen condiciones propias
+        self.assertEqual(bc.enrich_external_params(
+            _params_for('ign_pnoa', catalog_id='ign_pnoa'))['catalog_terms_url'], '')
         self.assertTrue(enriched['catalog_thumbnail'].startswith('https://server.arcgisonline.com/'))
         data = bc.serialize_entry(entry)
         self.assertIsInstance(data['license'], str)
         self.assertTrue(data['terms_url'].startswith('https://'))
+
+
+class SavedLayerKeepsAttributionTest(SimpleTestCase):
+
+    @override_settings(BASEMAP_CATALOG_ENABLE=[], BASEMAP_CATALOG_DISABLED=['carto'])
+    def test_disabled_entry_still_enriches_saved_layer(self):
+        self.assertIsNone(bc.get_entry('carto_positron'))
+        entry = bc.get_known_entry('carto_positron')
+        params = {'url': entry['url'], 'catalog_id': 'carto_positron', 'max_zoom': 20}
+        enriched = bc.enrich_external_params(params)
+        self.assertEqual(enriched['catalog_attribution_short'], '© OpenStreetMap · © CARTO')
+        self.assertTrue(enriched['catalog_terms_url'])
+        self.assertIsNone(bc.get_known_entry('no_existe'))
+
+
+class OpenStreetMapEntryTest(SimpleTestCase):
+
+    def test_visible_by_default_as_osm_type(self):
+        entry = bc.get_entry('osm_standard')
+        self.assertEqual(entry['type'], 'OSM')
+        self.assertEqual(entry['url'], '')  # Cesium añade la plantilla a la URL base
+        self.assertTrue(bc.thumbnail_url(entry).endswith('/img/basemaps/osm_standard.png'))
+
+    def test_save_with_empty_url(self):
+        saved = bc.catalog_params_from_post({'catalog_id': 'osm_standard'}, 'OSM', {'url': '', 'key': ''})
+        self.assertEqual(saved, {'catalog_id': 'osm_standard', 'max_zoom': 19})
+        # Con una URL propia deja de ser la entrada del catálogo
+        self.assertEqual(bc.catalog_params_from_post(
+            {'catalog_id': 'osm_standard'}, 'OSM', {'url': 'https://mi.servidor/{z}/{x}/{y}.png'}), {})
+        enriched = bc.enrich_external_params({'url': '', 'catalog_id': 'osm_standard'})
+        self.assertEqual(enriched['catalog_attribution_short'], '© OpenStreetMap')
+        self.assertTrue(enriched['catalog_terms_url'])
+
+
+class RetiredTypesTest(SimpleTestCase):
+    """Bing: fuera del alta, pero se conserva al editar una capa Bing existente."""
+
+    def _form(self, *args, **kwargs):
+        from unittest import mock
+        from gvsigol_services import forms_services
+        from gvsigol_services.models import Layer
+        with mock.patch.object(forms_services, 'get_user_layergroups') as groups:
+            groups.return_value.order_by.return_value.distinct.return_value = Layer.objects.none()
+            return forms_services.ExternalLayerForm(object(), *args, **kwargs)
+
+    def _types(self, form):
+        return [c[0] for c in form.fields['type'].choices]
+
+    def test_new_layer_without_bing(self):
+        types = self._types(self._form())
+        self.assertNotIn('Bing', types)
+        self.assertIn('OSM', types)
+        self.assertIn('WMTS', types)
+
+    def test_existing_bing_layer_keeps_it(self):
+        from gvsigol_services.models import Layer
+        layer = Layer(type='Bing')
+        layer.pk = 1
+        self.assertIn('Bing', self._types(self._form(instance=layer)))
+        self.assertIn('Bing', self._types(self._form({'type': 'Bing'})))

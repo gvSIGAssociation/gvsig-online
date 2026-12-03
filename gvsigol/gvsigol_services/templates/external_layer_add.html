@@ -726,9 +726,16 @@ $(document).ready(function(){
 			}
 			return false;
 		};
+		var basemapCatalogData = JSON.parse(document.getElementById('basemap-catalog-data').textContent);
+		// OpenStreetMap se añade desde el catálogo: se oculta del desplegable de tipo (sigue
+		// existiendo para que el catálogo lo pueda elegir y para volver tras un error)
+		if ((basemapCatalogData.entries || []).some(function (e) { return e.type === 'OSM'; })
+				&& $('#id_type').val() !== 'OSM') {
+			$('#id_type option[value="OSM"]').prop('hidden', true);
+		}
 		window.golBasemapCatalog.init({
 			root: basemapCatalogRoot,
-			data: JSON.parse(document.getElementById('basemap-catalog-data').textContent),
+			data: basemapCatalogData,
 			watch: ['#id_type', '#id_url', '#id_layers', '#id_format', '#id_matrixset'],
 			onPick: function(entry, t) {
 				var prevTitle = $('#id_title').val();

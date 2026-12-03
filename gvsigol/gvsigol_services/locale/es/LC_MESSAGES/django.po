@@ -6210,9 +6210,13 @@ msgid "Esri hillshade"
 msgstr "Relieve sombreado de Esri"
 
 msgctxt "basemap"
-msgid "This provider has its own terms of use (usage limits, commercial licence, mandatory attribution). Check them before using it."
-msgstr "Este proveedor tiene sus propias condiciones de uso (límites de uso, licencia comercial, atribución obligatoria). Revísalas antes de usarlo."
+msgid "This provider has its own terms of use (for example usage limits, licences for commercial use or mandatory attribution). Check them before using it."
+msgstr "Este proveedor tiene sus propias condiciones de uso (por ejemplo, límites de uso, licencias para uso comercial o atribución obligatoria). Revísalas antes de usarlo."
 
 msgctxt "basemap"
 msgid "Read the terms"
 msgstr "Leer las condiciones"
+
+msgctxt "basemap"
+msgid "OpenStreetMap"
+msgstr "OpenStreetMap"

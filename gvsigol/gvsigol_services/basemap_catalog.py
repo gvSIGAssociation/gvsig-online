@@ -15,15 +15,17 @@ Si la capa no tiene ``catalog_id`` o la entrada no existe en este despliegue, no
 Configuración del despliegue (variables de entorno, todas opcionales):
 
     BASEMAP_CATALOG_ENABLED       false = no se ofrece el catálogo en el formulario
-    BASEMAP_CATALOG_DISABLED      ids que se quitan del catálogo (lista separada por comas)
-    BASEMAP_CATALOG_ENABLE        ids desactivados por defecto que se activan
+    BASEMAP_CATALOG_DISABLED      ids o proveedores que se quitan del catálogo (lista separada por comas)
+    BASEMAP_CATALOG_ENABLE        ids o proveedores desactivados por defecto que se activan
+                                  (p. ej. «esri,carto» o «carto_positron,esri_light_gray»)
     BASEMAP_CATALOG_EXTRA_FILE    ruta a un JSON con una lista de entradas propias (mismas claves)
 
 Las rejillas son siempre las de EPSG:3857 (GoogleMapsCompatible): son las únicas que el visor 3D
 (Cesium) admite y OpenLayers las reproyecta si el proyecto usa otro sistema.
 
 Las miniaturas (static/img/basemaps/*.png, 152 px) son recortes de teselas de cada servicio, con
-la misma licencia y atribución que la entrada: IGN y EOX 2016 CC BY 4.0, NASA GIBS sin restricción.
+la misma licencia y atribución que la entrada: IGN y EOX 2016 CC BY 4.0, NASA GIBS sin restricción,
+OpenStreetMap © OpenStreetMap contributors (ODbL).
 
 Proveedores con condiciones propias (Esri y CARTO, ``terms_url``): no son libres en sentido
 estricto (límites de uso, uso comercial con licencia, atribución obligatoria). Sus miniaturas no
@@ -49,7 +51,8 @@ CATALOG_ID_KEY = 'catalog_id'
 
 #: Claves que añade enrich_external_params (nunca se guardan en la base de datos)
 ENRICHED_KEYS = ('catalog_name', 'catalog_category', 'catalog_role', 'catalog_attribution',
-                 'catalog_attribution_url', 'catalog_attribution_short', 'catalog_thumbnail')
+                 'catalog_attribution_url', 'catalog_attribution_short', 'catalog_thumbnail',
+                 'catalog_terms_url')
 
 CATEGORIES = (
     ('light', _('Light')),
@@ -263,10 +266,39 @@ _BUILTIN = (
     },
 )
 
+# --- OpenStreetMap -------------------------------------------------------------------------------
+# Tipo OSM de siempre con la URL vacía: OpenLayers, Cesium y la impresión ya usan
+# tile.openstreetmap.org por defecto (Cesium añade él la plantilla, así que no puede llevarla).
+# Datos ODbL con atribución obligatoria; el servidor de teselas tiene su política de uso
+# (sin uso intensivo): terms_url activa el aviso del formulario y la atribución siempre visible.
+_BUILTIN = _BUILTIN + (
+    {
+        'id': 'osm_standard',
+        'name': _('OpenStreetMap'),
+        'provider': 'OpenStreetMap',
+        'category': 'topo',
+        'role': 'base',
+        'type': 'OSM',
+        'url': '',
+        'max_zoom': 19,
+        'attribution': '© OpenStreetMap contributors',
+        'attribution_url': 'https://www.openstreetmap.org/copyright',
+        'attribution_short': '© OpenStreetMap',
+        'license': 'ODbL',
+        'terms_url': 'https://operations.osmfoundation.org/policies/tiles/',
+        # Local: el servidor de OSM bloquea las teselas pedidas desde la administración
+        # (política de uso); recorte de una tesela, © OpenStreetMap contributors (ODbL)
+        'thumbnail': 'osm_standard.png',
+        'default': True,
+    },
+)
+
 # --- Proveedores con condiciones de uso propias ------------------------------------------------
-#: PRUEBAS: activados por defecto para revisarlos. Antes de subir, decidir si pasan a False
-#: (solo los despliegues que los activen con BASEMAP_CATALOG_ENABLE, tras aceptar sus condiciones).
-_THIRD_PARTY_DEFAULT = True
+#: Desactivados por defecto (decisión 03/12): solo los despliegues cuyo cliente haya aceptado las
+#: condiciones del proveedor los activan con BASEMAP_CATALOG_ENABLE (ids o proveedor: esri, carto).
+#: Hoy no piden clave. Su atribución no se pliega en el visor y la impresión avisa si la plantilla
+#: no la puede llevar (catalog_terms_url).
+_THIRD_PARTY_DEFAULT = False
 
 # Tesela de muestra para la miniatura (València, nivel 10): se pide al propio servicio
 _THUMB_Z, _THUMB_X, _THUMB_Y = 10, 510, 389
@@ -315,7 +347,7 @@ def _carto(entry_id, name, category, style, max_zoom=20, role='base'):
         'max_zoom': max_zoom,
         'attribution': '© OpenStreetMap contributors © CARTO',
         'attribution_url': 'https://carto.com/attributions',
-        'attribution_short': '© OSM · © CARTO',
+        'attribution_short': '© OpenStreetMap · © CARTO',
         'license': _('CARTO terms of use'),
         'terms_url': _CARTO_TERMS,
         'thumbnail': url.format(z=_THUMB_Z, x=_THUMB_X, y=_THUMB_Y),
@@ -346,7 +378,7 @@ _BUILTIN = _BUILTIN + (
 )
 
 _REQUIRED_KEYS = ('id', 'name', 'type', 'url')
-_SUPPORTED_TYPES = ('WMTS', 'XYZ', 'WMS')
+_SUPPORTED_TYPES = ('WMTS', 'XYZ', 'WMS', 'OSM')
 
 
 def _setting(name, default):
@@ -390,15 +422,19 @@ def _extra_entries():
 def get_catalog():
     """Entradas activas en este despliegue, en orden. Nunca lanza excepciones."""
     try:
-        disabled = set(_setting('BASEMAP_CATALOG_DISABLED', []) or [])
-        enabled = set(_setting('BASEMAP_CATALOG_ENABLE', []) or [])
+        # Ids o nombres de proveedor (sin distinguir mayúsculas): «esri» activa todas las de Esri
+        disabled = {str(v).strip().lower() for v in (_setting('BASEMAP_CATALOG_DISABLED', []) or [])}
+        enabled = {str(v).strip().lower() for v in (_setting('BASEMAP_CATALOG_ENABLE', []) or [])}
+        disabled.discard('')
+        enabled.discard('')
         entries = []
         seen = set()
         for entry in list(_BUILTIN) + _extra_entries():
             eid = entry['id']
-            if eid in seen or eid in disabled:
+            keys = {eid.lower(), str(entry.get('provider') or '').lower()}
+            if eid in seen or keys & disabled:
                 continue
-            if not entry.get('default', True) and eid not in enabled:
+            if not entry.get('default', True) and not keys & enabled:
                 continue
             seen.add(eid)
             entries.append(entry)
@@ -415,6 +451,25 @@ def get_entry(entry_id):
     for entry in get_catalog():
         if entry['id'] == entry_id:
             return entry
+    return None
+
+
+def get_known_entry(entry_id):
+    """Entrada con ese id aunque el despliegue no la ofrezca (desactivada o no activada).
+
+    Para las capas ya guardadas: si se quita una entrada del catálogo, su capa debe seguir
+    mostrando la atribución (obligatoria en Esri y CARTO). Activa primero; luego las internas y
+    las del fichero extra.
+    """
+    entry = get_entry(entry_id)
+    if entry or not entry_id or not isinstance(entry_id, str):
+        return entry
+    try:
+        for candidate in list(_BUILTIN) + _extra_entries():
+            if candidate['id'] == entry_id:
+                return candidate
+    except Exception:
+        logger.exception('Error al buscar la entrada %s del catálogo de mapas base', entry_id)
     return None
 
 
@@ -508,7 +563,7 @@ def enrich_external_params(params):
     if not isinstance(params, dict) or not params.get(CATALOG_ID_KEY):
         return params
     try:
-        entry = get_entry(params.get(CATALOG_ID_KEY))
+        entry = get_known_entry(params.get(CATALOG_ID_KEY))
         if not entry:
             return params
         enriched = copy.copy(params)
@@ -519,6 +574,8 @@ def enrich_external_params(params):
         enriched['catalog_attribution_url'] = entry.get('attribution_url', '')
         enriched['catalog_attribution_short'] = entry.get('attribution_short') or entry.get('attribution', '')
         enriched['catalog_thumbnail'] = thumbnail_url(entry)
+        # Proveedor con condiciones propias: atribución obligatoria siempre visible (y en papel)
+        enriched['catalog_terms_url'] = entry.get('terms_url', '')
         if enriched.get('max_zoom') is None and entry.get('max_zoom') is not None:
             enriched['max_zoom'] = int(entry['max_zoom'])
         return enriched

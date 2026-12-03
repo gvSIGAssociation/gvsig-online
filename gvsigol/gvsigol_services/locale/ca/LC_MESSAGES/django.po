@@ -6174,9 +6174,13 @@ msgid "Esri hillshade"
 msgstr "Relleu ombrejat d'Esri"
 
 msgctxt "basemap"
-msgid "This provider has its own terms of use (usage limits, commercial licence, mandatory attribution). Check them before using it."
-msgstr "Aquest proveïdor té les seues pròpies condicions d'ús (límits d'ús, llicència comercial, atribució obligatòria). Reviseu-les abans d'usar-lo."
+msgid "This provider has its own terms of use (for example usage limits, licences for commercial use or mandatory attribution). Check them before using it."
+msgstr "Aquest proveïdor té les seues pròpies condicions d'ús (per exemple, límits d'ús, llicències per a ús comercial o atribució obligatòria). Reviseu-les abans d'usar-lo."
 
 msgctxt "basemap"
 msgid "Read the terms"
 msgstr "Llegiu les condicions"
+
+msgctxt "basemap"
+msgid "OpenStreetMap"
+msgstr "OpenStreetMap"

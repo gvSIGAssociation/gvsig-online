@@ -40,6 +40,9 @@ EXTERNAL_LAYER_LABELS = {
     'MVT': 'Vector tiles (MVT)'
 }
 
+#: Tipos que solo se mantienen para las capas que ya existen (no se ofrecen al crear)
+RETIRED_EXTERNAL_LAYER_TYPES = ('Bing',)
+
 external_layer_supported_types = tuple(
     (x, EXTERNAL_LAYER_LABELS.get(x, x)) for x in EXTERNAL_LAYER_SUPPORTED_TYPES
 )
@@ -392,6 +395,17 @@ class ExternalLayerForm(forms.ModelForm):
     def __init__(self, request, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['layer_group'].queryset = get_user_layergroups(request).order_by('name').distinct()
+        # Bing ya no se ofrece para capas nuevas (03/12: sin cuentas gratuitas de Microsoft).
+        # Se conserva al editar una capa Bing existente: la edición toma el tipo del formulario.
+        current = None
+        if self.instance is not None and self.instance.pk:
+            current = self.instance.type
+        elif self.is_bound:
+            current = self.data.get('type')
+        if current not in RETIRED_EXTERNAL_LAYER_TYPES:
+            self.fields['type'].choices = [
+                c for c in self.fields['type'].choices if c[0] not in RETIRED_EXTERNAL_LAYER_TYPES
+            ]
 
 class ServiceUrlForm(forms.ModelForm):
     class Meta:
