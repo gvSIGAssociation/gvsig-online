@@ -2041,7 +2041,7 @@ def _import_vector_layer(
         latlong_extent=ld.get('latlong_extent') or '-180,-90,180,90',
         source_name=table_name,
         real_time=ld.get('real_time', False),
-        update_interval=ld.get('update_interval') or 1000,
+        update_interval=ld.get('update_interval') or 60000,
         featureapi_endpoint=ld.get('featureapi_endpoint') or '/api/v1',
     )
     lyr.save()
@@ -2388,7 +2388,7 @@ def _import_postgis_definition_layer(
         latlong_extent=ld.get('latlong_extent') or '-180,-90,180,90',
         source_name=table_name,
         real_time=ld.get('real_time', False),
-        update_interval=ld.get('update_interval') or 1000,
+        update_interval=ld.get('update_interval') or 60000,
         featureapi_endpoint=ld.get('featureapi_endpoint') or '/api/v1',
     )
     lyr.save()
@@ -2867,7 +2867,7 @@ def _import_wms_cascading_layer(
             latlong_extent=ld.get('latlong_extent') or '-180,-90,180,90',
             source_name=source_name,
             real_time=ld.get('real_time', False),
-            update_interval=ld.get('update_interval') or 1000,
+            update_interval=ld.get('update_interval') or 60000,
             featureapi_endpoint=ld.get('featureapi_endpoint') or '/api/v1',
         )
         lyr.save()
@@ -2975,7 +2975,7 @@ def _import_external_layer(layer_entry, layer_group, username, id_map, report):
         latlong_extent=ld.get('latlong_extent') or '-180,-90,180,90',
         source_name=ld.get('source_name'),
         real_time=ld.get('real_time', False),
-        update_interval=ld.get('update_interval') or 1000,
+        update_interval=ld.get('update_interval') or 60000,
         featureapi_endpoint=ld.get('featureapi_endpoint') or '/api/v1',
     )
     lyr.save()

@@ -1491,6 +1491,20 @@ def create_symbology(server, layer):
 
 
 
+# «Actualizar capa cada...»: el formulario trabaja en segundos y en la BD se guardan milisegundos, que es
+# lo que leen los visores (SPA y clásico), con el mismo mínimo de 30 s que aplican ellos
+REAL_TIME_MIN_SECONDS = 30
+REAL_TIME_DEFAULT_SECONDS = 60
+
+
+def _update_interval_ms_from_form(value):
+    try:
+        seconds = int(round(float(str(value).strip().replace(',', '.'))))
+    except (TypeError, ValueError, OverflowError):
+        seconds = REAL_TIME_DEFAULT_SECONDS
+    return max(seconds, REAL_TIME_MIN_SECONDS) * 1000
+
+
 @login_required()
 @require_http_methods(["GET", "POST", "HEAD"])
 @staff_required
@@ -1718,7 +1732,7 @@ def layer_add_with_group(request, layergroup_id):
                 newRecord.timeout = request.POST.get('timeout')
                 newRecord.real_time = real_time
                 newRecord.vector_tile = vector_tile
-                newRecord.update_interval = request.POST.get('update_interval')
+                newRecord.update_interval = _update_interval_ms_from_form(request.POST.get('update_interval'))
 
                 params = {}
                 params['format'] = format_value
@@ -2032,10 +2046,7 @@ def layer_update(request, layer_id):
                 layer.timeout = None
             layer.real_time = real_time
             layer.vector_tile = vector_tile
-            try:
-                layer.update_interval = int(request.POST.get('update_interval'))
-            except:
-                layer.update_interval = None
+            layer.update_interval = _update_interval_ms_from_form(request.POST.get('update_interval'))
 
             params = {}
             params['format'] = format_value

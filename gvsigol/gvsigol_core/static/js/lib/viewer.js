@@ -1487,7 +1487,13 @@ viewer.core = {
 			}
 
 			if (layerConf.real_time) {
-				var updateInterval = layerConf.update_interval;
+				// Mismo criterio que la SPA (common/src/project/realTimeRefresh.js): 60 s si no hay valor
+				// válido y nunca menos de 30 s, para no pedir el mapa cada segundo
+				var updateInterval = parseInt(layerConf.update_interval, 10);
+				if (!(updateInterval > 0)) {
+					updateInterval = 60000;
+				}
+				updateInterval = Math.max(updateInterval, 30000);
 				setInterval(function() {
 					wmsLayer.getSource().updateParams({"_time": Date.now()});
 				}, updateInterval);

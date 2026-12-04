@@ -223,8 +223,8 @@
 								</div>
 								<div class="row">
 									<div class="col-md-4 form-group update_interval_layer_property">
-									  	<label for="update_interval">{% trans "Update interval (miliseconds)" %}</label>
-									  	<input name="update_interval" id="update_interval" value="{{layer.update_interval}}" type="number" class="form-control">
+									  	<label for="update_interval">{% trans "Update interval (seconds, minimum 30)" %}</label>
+									  	<input name="update_interval" id="update_interval" value="{{ layer.update_interval_seconds }}" type="number" step="1" class="form-control">
 								  	</div>
 							  	</div>
 								<div class="box-body time_enabled-check">

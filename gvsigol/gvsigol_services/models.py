@@ -1310,12 +1310,24 @@ class Layer(models.Model):
     # table name for postgis layers, not defined for the rest
     source_name = models.TextField(null=True, blank=True)
     real_time = models.BooleanField(default=False)
-    update_interval = models.IntegerField(null=True, default=1000)
+    # Intervalo de refresco de «Ver en tiempo real», en milisegundos (los visores aplican un mínimo de 30 s)
+    update_interval = models.IntegerField(null=True, default=60000)
     featureapi_endpoint = models.CharField(
         max_length=100, null=False, default='/api/v1')
 
     def __str__(self):
         return self.name
+
+    @property
+    def update_interval_seconds(self):
+        """Intervalo en segundos tal como lo aplican los visores: 60 si no hay valor y nunca menos de 30."""
+        try:
+            seconds = int(round(self.update_interval / 1000))
+        except (TypeError, ValueError):
+            return 60
+        if seconds <= 0:
+            return 60
+        return max(seconds, 30)
 
     def get_qualified_name(self):
         return self.datastore.workspace.name + ":" + self.name
