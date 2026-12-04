@@ -49,8 +49,26 @@ from gvsigol_symbology.services import sld_import
 from gvsigol_core.project_package.connection_utils import _params_fingerprint
 
 
+def _apply_style_fields(lyr, style_name, style_entry):
+    """Escalas y orden de la fila Style (no van en el SLD)."""
+    if not isinstance(style_entry, dict):
+        return
+    from gvsigol_symbology.models import Style
+
+    fields = {}
+    for key in ('minscale', 'maxscale'):
+        val = style_entry.get(key)
+        if isinstance(val, (int, float)) and not isinstance(val, bool):
+            fields[key] = float(val)
+    order = style_entry.get('order')
+    if isinstance(order, int) and not isinstance(order, bool):
+        fields['order'] = order
+    if fields:
+        Style.objects.filter(name=style_name, stylelayer__layer=lyr).update(**fields)
+
+
 def _import_layer_style(server, lyr, style_name, is_def, sld_text, style_type, title,
-                        legend_bytes, report):
+                        legend_bytes, report, style_entry=None):
     """Import one style via sld_import and record failures in *report*.
 
     A False return or exception used to be silent: the layer kept GeoServer's
@@ -88,6 +106,10 @@ def _import_layer_style(server, lyr, style_name, is_def, sld_text, style_type, t
             },
         })
         return False
+    try:
+        _apply_style_fields(lyr, style_name, style_entry)
+    except Exception as exc:
+        LOG.warning('Could not restore scale/order of style %s: %s', style_name, exc)
     return True
 from gvsigol_core.project_package.gdal_io import (
     gpkg_layer_info,
@@ -1606,7 +1628,13 @@ def _apply_datastore_roles(datastore, layer_entry, import_permissions):
         role = dr.get('role')
         if role:
             _ensure_role_exists(role)
-            DatastoreRole.objects.get_or_create(datastore=datastore, role=role)
+            # Paquetes antiguos solo traen el rol: valores por defecto del modelo.
+            # Una fila existente no se cambia.
+            defaults = {}
+            for flag in ('can_use', 'can_manage'):
+                if isinstance(dr.get(flag), bool):
+                    defaults[flag] = dr[flag]
+            DatastoreRole.objects.get_or_create(datastore=datastore, role=role, defaults=defaults)
 
 
 def _publish_vector_layer_on_geoserver(
@@ -1701,18 +1729,115 @@ def _reload_geoserver_vector_layer(server, layer):
         )
 
 
-def _import_symbol_libraries(snapshot, extract_dir, report):
-    """Restore symbol library image files from the package and create Library
-    records on the target server if they do not already exist.
+def _unpack_library_package(extract_dir, lib_name, report):
+    """Valida y extrae symbology/library_packages/<lib>.zip.
 
-    Files are stored in the ZIP under  symbology/libraries/{lib_name}/{file}.
-    They are extracted to  MEDIA_ROOT/symbol_libraries/{lib_name}/{file}.
+    Devuelve (ruta_zip, {fichero_recurso: ruta_extraída}) o (None, {}) si el
+    paquete no la trae o no es válida (se avisa y se sigue con los iconos sueltos).
+    """
+    zip_path = package_path(extract_dir, 'symbology/library_packages', lib_name + '.zip')
+    if not os.path.isfile(zip_path):
+        return None, {}
+    from gvsigol_symbology.services_library import remove_accents
+
+    try:
+        unpack_dir = package_path(extract_dir, 'symbology/library_packages', '_unpacked', lib_name)
+        safe_extract_zip(zip_path, unpack_dir)
+    except Exception as exc:
+        report.append({
+            'symbol_library_package_invalid': {'library': lib_name, 'error': str(exc)[:300]},
+            'warning': _(
+                'The full symbol library "%(lib)s" in the package is not valid; '
+                'only the icons used by the styles were imported.'
+            ) % {'lib': lib_name},
+        })
+        return None, {}
+    resources = {}
+    res_dir = os.path.join(unpack_dir, 'resources')
+    if os.path.isdir(res_dir):
+        for fname in os.listdir(res_dir):
+            full = os.path.join(res_dir, fname)
+            if os.path.isfile(full):
+                # upload_library guarda los recursos con remove_accents().
+                resources[remove_accents(fname)] = full
+    return zip_path, resources
+
+
+def _create_full_library(lib_name, description, zip_path, dest_dir, report):
+    """Crea la biblioteca con todos sus símbolos mediante upload_library.
+
+    Lo creado queda en el registro de la importación. Si falla a medias se
+    deshace en el momento y devuelve None (el llamador sigue con los iconos sueltos).
+    """
+    from gvsigol_core.project_package.ledger import delete_library_records
+    from gvsigol_symbology.services_library import upload_library
+
+    dir_existed = os.path.isdir(dest_dir)
+    before = set(os.listdir(dest_dir)) if dir_existed else set()
+
+    def _new_files():
+        if not os.path.isdir(dest_dir):
+            return []
+        return [os.path.join(dest_dir, f) for f in sorted(set(os.listdir(dest_dir)) - before)]
+
+    try:
+        upload_library(lib_name, description, zip_path)
+        lib_obj = Library.objects.filter(name=lib_name).order_by('-id').first()
+        if lib_obj is None:
+            raise RuntimeError('library not created')
+    except Exception as exc:
+        LOG.warning('Could not create full symbol library %s: %s', lib_name, exc, exc_info=True)
+        # Antes de llamar no existía ninguna con este nombre: lo que haya es de este intento.
+        for partial in Library.objects.filter(name=lib_name):
+            try:
+                delete_library_records(partial.id)
+            except Exception:
+                LOG.warning('Could not remove partial library %s', lib_name, exc_info=True)
+        for path in _new_files():
+            try:
+                if os.path.isfile(path):
+                    os.remove(path)
+            except OSError:
+                pass
+        if not dir_existed and os.path.isdir(dest_dir) and not os.listdir(dest_dir):
+            os.rmdir(dest_dir)
+        report.append({
+            'symbol_library_full_failed': {'library': lib_name, 'error': str(exc)[:300]},
+            'warning': _(
+                'The full symbol library "%(lib)s" could not be created; '
+                'only the icons used by the styles were imported.'
+            ) % {'lib': lib_name},
+        })
+        return None
+    if not dir_existed:
+        record('dir', path=dest_dir)
+    record('library', id=lib_obj.id)
+    for path in _new_files():
+        record('file', path=path)
+    return lib_obj
+
+
+def _import_symbol_libraries(snapshot, extract_dir, report):
+    """Restore symbol libraries from the package.
+
+    Paquetes nuevos: la biblioteca completa va en
+    symbology/library_packages/{lib}.zip (formato de «Exportar biblioteca») y,
+    si no existe en el destino, se crea con todos sus símbolos (upload_library).
+    Siempre van además los iconos usados por los estilos, en
+    symbology/libraries/{lib}/{file}; son lo único que se usa con paquetes
+    antiguos, si la biblioteca ya existe o si la completa falla.
+
+    Nunca se sobrescribe nada: si la biblioteca existe con algún icono distinto
+    entra con otro nombre (choose_library_name) y se reescriben los estilos.
 
     Permissions must match a normal library upload (FILE/FOLDER_DEFAULT_PERMISSIONS).
     On shared NFS, GeoServer runs as another user and reads ExternalGraphic icons
     via file://MEDIA_ROOT/...; without world/group-readable modes it falls back
     to the default grey square even though the Django library looks fine.
     """
+    from gvsigol_symbology.external_graphics import sanitize_svg_file
+    from gvsigol_symbology.models import Style
+
     libs = snapshot.get('symbol_libraries') or []
     if not libs:
         return
@@ -1735,11 +1860,16 @@ def _import_symbol_libraries(snapshot, extract_dir, report):
         for fname in lib_data.get('files') or []:
             fname = safe_name_component(fname)
             package_files[fname] = package_path(extract_dir, 'symbology/libraries', src_lib_name, fname)
+        full_zip, full_resources = (None, {})
+        if lib_data.get('library_zip'):
+            full_zip, full_resources = _unpack_library_package(extract_dir, src_lib_name, report)
         # Nunca se sobrescriben iconos de otra biblioteca: si alguno existe con
-        # otro contenido, la biblioteca entra con otro nombre y se reescriben
-        # las referencias de los estilos del paquete.
+        # otro contenido (también entre los de la biblioteca completa), entra
+        # con otro nombre y se reescriben las referencias de los estilos del paquete.
+        check_files = dict(full_resources)
+        check_files.update(package_files)
         lib_name, conflicts = choose_library_name(
-            src_lib_name, parent_dir, package_files,
+            src_lib_name, parent_dir, check_files,
             lambda n: Library.objects.filter(name=n).exists(),
         )
         if lib_name != src_lib_name:
@@ -1757,6 +1887,22 @@ def _import_symbol_libraries(snapshot, extract_dir, report):
                 ) % {'src': src_lib_name, 'dst': lib_name},
             })
         dest_dir = os.path.join(parent_dir, lib_name)
+        description = lib_data.get('description') or ''
+
+        lib_obj = Library.objects.filter(name=lib_name).order_by('id').first()
+        action = 'reused' if lib_obj is not None else None
+        n_symbols = 0
+        if (
+            lib_obj is None and full_zip
+            # upload_library nombra los estilos <lib>_lib_<símbolo>: si ya hay
+            # alguno, GeoServer no los crearía (o mezclaría símbolos ajenos).
+            and not Style.objects.filter(name__startswith=lib_name + '_lib_').exists()
+        ):
+            lib_obj = _create_full_library(lib_name, description, full_zip, dest_dir, report)
+            if lib_obj is not None:
+                action = 'created_full'
+                n_symbols = lib_obj.libraryrule_set.count()
+
         if not os.path.isdir(dest_dir):
             record('dir', path=dest_dir)
         try:
@@ -1777,30 +1923,31 @@ def _import_symbol_libraries(snapshot, extract_dir, report):
                     continue
                 record('file', path=dest_file)
                 shutil.copy2(src, dest_file)
+                # Los SVG se limpian igual que al subir una biblioteca: los que
+                # no se pueden limpiar no se instalan.
+                if fname.lower().endswith('.svg') and not sanitize_svg_file(dest_file):
+                    os.remove(dest_file)
+                    LOG.warning('Symbol library SVG discarded on import: %s', fname)
+                    continue
                 # copy2 preserves zip/umask modes; force the env default so
                 # GeoServer can open file:///…/symbol_libraries/… icons.
                 services_utils.set_default_permissions(dest_file)
                 copied += 1
             except Exception as _cp_exc:
                 LOG.warning('Could not restore symbol library file %s: %s', fname, _cp_exc)
-        # Create the Library record if absent
-        try:
-            lib_obj, created = Library.objects.get_or_create(
-                name=lib_name,
-                defaults={'description': lib_data.get('description') or ''},
-            )
-            action = 'created' if created else 'reused'
-            if created:
+        if lib_obj is None:
+            # Sin biblioteca completa: solo el registro (con los iconos usados).
+            try:
+                lib_obj = Library.objects.create(name=lib_name, description=description)
                 record('library', id=lib_obj.id)
-            report.append({
-                'symbol_library_imported': {
-                    'name': lib_name,
-                    'files_copied': copied,
-                    'action': action,
-                },
-            })
-        except Exception as _lib_exc:
-            LOG.warning('Could not create/reuse Library record "%s": %s', lib_name, _lib_exc)
+                action = 'created'
+            except Exception as _lib_exc:
+                LOG.warning('Could not create Library record "%s": %s', lib_name, _lib_exc)
+                continue
+        entry = {'name': lib_name, 'files_copied': copied, 'action': action}
+        if action == 'created_full':
+            entry['symbols'] = n_symbols
+        report.append({'symbol_library_imported': entry})
 
 
 def _import_layer_enumerations(layer_entry, lyr, username):
@@ -2310,7 +2457,7 @@ def _import_vector_layer(
             server, lyr, style_name, is_def, sld_text,
             st.get('type'), st.get('title'),
             _style_legend_bytes(extract_dir, layer_entry, i, st),
-            report,
+            report, style_entry=st,
         )
 
     _reload_geoserver_vector_layer(server, lyr)
@@ -2670,7 +2817,7 @@ def _import_postgis_definition_layer(
             server, lyr, style_name, is_def, sld_text,
             st.get('type'), st.get('title'),
             _style_legend_bytes(extract_dir, layer_entry, i, st),
-            report,
+            report, style_entry=st,
         )
 
     _reload_geoserver_vector_layer(server, lyr)
@@ -3560,7 +3707,7 @@ def _import_raster_layer(
             server_obj, lyr, style_name, is_def, sld_text,
             st.get('type'), st.get('title'),
             _style_legend_bytes(extract_dir, layer_entry, i, st),
-            report,
+            report, style_entry=st,
         ):
             default_done = default_done or is_def
 
@@ -3848,6 +3995,54 @@ def commit_job(job: ProjectPackageImportJob, username, progress_cb=None):
 # o en otro esquema). 'packaged' son las relaciones que trae el paquete con sus
 # datos; si una vista lee una de ellas que no se ha cargado, no se crea.
 _RELATIONS = ContextVar('project_package_relations', default=None)
+
+
+def _loaded_relation(schema, name):
+    """(esquema, tabla) con que se cargó una tabla del paquete, o None."""
+    state = _RELATIONS.get()
+    if state is None:
+        return None
+    return state['loaded'].get(_relation_key(schema, name))
+
+
+def _apply_imported_extras(snapshot, project, id_map, username, report, shared_view_ids):
+    """Pasada final: extras de capas y proyecto (extras.py) e ids de las vistas compartidas.
+
+    Los extras de capa solo se aplican a capas que ha creado esta importación
+    (las del registro); las reutilizadas del destino no se tocan.
+    """
+    from django.contrib.auth.models import User
+
+    from gvsigol_core.project_package.extras import (
+        apply_layer_extras,
+        apply_project_extras,
+        remap_shared_view_state,
+    )
+    from gvsigol_core.project_package.ledger import current as _current_ledger
+
+    ledger = _current_ledger()
+    created_layers = {
+        data.get('id') for kind, data in (ledger.entries if ledger else []) if kind == 'layer'
+    }
+    user = User.objects.filter(username=username).first() if username else None
+    source_to_target = {}
+    for group in snapshot.get('layer_groups') or []:
+        for entry in group.get('layers') or []:
+            lid = id_map.get(entry.get('export_id'))
+            src_id = entry.get('source_layer_id')
+            if lid and isinstance(src_id, int):
+                source_to_target[src_id] = lid
+            if not lid or lid not in created_layers or not entry.get('extras'):
+                continue
+            lyr = Layer.objects.filter(id=lid).first()
+            if lyr is not None:
+                apply_layer_extras(entry, lyr, user, report, relation_resolver=_loaded_relation)
+    apply_project_extras(snapshot.get('project_extras'), project, id_map, username, report)
+    for sv in SharedView.objects.filter(id__in=shared_view_ids):
+        new_state = remap_shared_view_state(sv.state, source_to_target)
+        if new_state != sv.state:
+            sv.state = new_state
+            sv.save(update_fields=['state'])
 
 
 def _relation_key(schema, name):
@@ -4159,6 +4354,7 @@ def _commit_job_body(job: ProjectPackageImportJob, username, progress_cb=None):
 
         # Restore shared views (bookmarks / marcadores) for the project
         _sv_imported = 0
+        _sv_created_ids = []
         for sv_data in snapshot.get('shared_views', []):
             try:
                 new_name = datetime.date.today().strftime('%Y%m%d') + get_random_string(length=32)
@@ -4173,7 +4369,7 @@ def _commit_job_body(job: ProjectPackageImportJob, username, progress_cb=None):
                         sv_exp = None
                 if sv_exp is None:
                     sv_exp = datetime.date.max
-                SharedView(
+                _sv_obj = SharedView(
                     name=new_name,
                     project_id=project.id,
                     description=sv_data.get('description') or '',
@@ -4182,7 +4378,9 @@ def _commit_job_body(job: ProjectPackageImportJob, username, progress_cb=None):
                     expiration_date=sv_exp,
                     created_by=sv_data.get('created_by') or username,
                     internal=bool(sv_data.get('internal', False)),
-                ).save()
+                )
+                _sv_obj.save()
+                _sv_created_ids.append(_sv_obj.id)
                 _sv_imported += 1
             except Exception as _sv_exc:
                 LOG.warning('Could not restore shared view: %s', _sv_exc)
@@ -4752,6 +4950,8 @@ def _commit_job_body(job: ProjectPackageImportJob, username, progress_cb=None):
                 report.append({
                     'layer_overview_missing': pending_layer_overview_eid,
                 })
+
+        _apply_imported_extras(snapshot, project, id_map, username, report, _sv_created_ids)
 
         if import_permissions:
             for pr in snapshot.get('project_roles', []):

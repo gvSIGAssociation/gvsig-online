@@ -3518,3 +3518,27 @@ msgstr "Capa «%(layer)s»: los datos se han cargado, pero no se han podido rest
 
 msgid "View layer \"%(layer)s\" was not imported: it reads tables of the package that were not imported (%(tables)s). Creating it would read other data on this server."
 msgstr "La capa de vista «%(layer)s» no se ha importado: lee tablas del paquete que no se han importado (%(tables)s). Crearla haría que leyera otros datos de este servidor."
+
+msgid "The full symbol library \"%(lib)s\" in the package is not valid; only the icons used by the styles were imported."
+msgstr "La biblioteca de símbolos completa «%(lib)s» del paquete no es válida; solo se han importado los iconos que usan los estilos."
+
+msgid "The full symbol library \"%(lib)s\" could not be created; only the icons used by the styles were imported."
+msgstr "No se ha podido crear la biblioteca de símbolos completa «%(lib)s»; solo se han importado los iconos que usan los estilos."
+
+msgid "Layer \"%(layer)s\": %(kind)s could not be restored."
+msgstr "Capa «%(layer)s»: no se ha podido restaurar %(kind)s."
+
+msgid "Layer \"%(layer)s\": the calculated field \"%(field)s\" was not restored."
+msgstr "Capa «%(layer)s»: no se ha restaurado el campo calculado «%(field)s»."
+
+msgid "Layer \"%(layer)s\": the trigger \"%(trigger)s\" was not assigned (it must exist in the layer connection and be usable by you)."
+msgstr "Capa «%(layer)s»: no se ha asignado el disparador «%(trigger)s» (debe existir en la conexión de la capa y tener permiso para usarlo)."
+
+msgid "Layer \"%(layer)s\": the trigger \"%(trigger)s\" could not be installed."
+msgstr "Capa «%(layer)s»: no se ha podido instalar el disparador «%(trigger)s»."
+
+msgid "The attributions logo and attachments point to files of the file manager; copy them to this server if they do not exist."
+msgstr "El logotipo y los adjuntos de las atribuciones apuntan a ficheros del gestor de archivos; cópielos a este servidor si no existen."
+
+msgid "Generic attributions not found on this server: %(names)s."
+msgstr "Atribuciones genéricas que no existen en este servidor: %(names)s."

@@ -33,6 +33,7 @@ from gvsigol_symbology.models import ExternalGraphicSymbolizer, Library, Library
 from gvsigol_symbology import sld_builder
 
 from gvsigol_core.project_package.constants import MANIFEST_PATH, PROJECT_JSON, REPORTS_EXPORT_LOG
+from gvsigol_core.project_package.extras import serialize_layer_extras, serialize_project_extras
 from gvsigol_core.project_package.manifest import build_base_manifest, compute_inventory
 from gvsigol_core.project_package.raster_sidecars import (
     build_sidecar_manifest,  # noqa: F401 (compatibilidad)
@@ -99,7 +100,7 @@ def _layer_group_to_dict(lg: LayerGroup, export_permissions=False):
 
 def _serialize_datastore_roles(datastore):
     """Serialize DatastoreRole rows for a datastore (for permission export)."""
-    return list(DatastoreRole.objects.filter(datastore=datastore).values('role'))
+    return list(DatastoreRole.objects.filter(datastore=datastore).values('role', 'can_use', 'can_manage'))
 
 
 def _serialize_permissions(layer):
@@ -321,6 +322,33 @@ def _collect_symbol_library_assets(layer):
     return libs
 
 
+def _write_library_package(lib_name, dest_dir):
+    """Escribe <dest_dir>/<lib_name>.zip con la biblioteca completa.
+
+    Devuelve True si se escribió. Si la biblioteca no existe en BD (iconos
+    sueltos en disco) o falla la exportación, el paquete sigue llevando solo
+    los iconos usados, como antes.
+    """
+    from gvsigol_symbology.services_library import export_library
+
+    lib = Library.objects.filter(name=lib_name).order_by('id').first()
+    if lib is None:
+        return False
+    rules = LibraryRule.objects.filter(library=lib).select_related('rule').order_by('id')
+    if not rules.exists():
+        return False
+    try:
+        content = export_library(lib, rules).content
+        dest_dir = os.path.normpath(dest_dir)
+        os.makedirs(dest_dir, exist_ok=True)
+        with open(os.path.join(dest_dir, lib_name + '.zip'), 'wb') as f:
+            f.write(content)
+        return True
+    except Exception as exc:
+        LOG.warning('Could not export full symbol library %s: %s', lib_name, exc)
+        return False
+
+
 def _styles_payload(layer, skip_db_sld=False):
     """Returns (styles_list, sld_errors_list).
 
@@ -389,6 +417,10 @@ def _styles_payload(layer, skip_db_sld=False):
             'has_custom_legend': bool(st.has_custom_legend and legend_abs),
             'custom_legend_file': os.path.basename(legend_abs) if legend_abs else None,
             '_custom_legend_abs': legend_abs,
+            # No van en el SLD: se restauran en la fila Style al importar.
+            'minscale': st.minscale,
+            'maxscale': st.maxscale,
+            'order': st.order,
         })
     return out, sld_errors
 
@@ -576,6 +608,12 @@ def build_project_zip(project: Project, export_options=None, progress_cb=None, d
                     'layer_resources': [],  # populated below
                     'raster_bundle': None,
                 }
+                try:
+                    _extras = serialize_layer_extras(layer)
+                    if _extras:
+                        layer_entry['extras'] = _extras
+                except Exception as _extras_exc:
+                    LOG.warning('Could not export extras of layer %s: %s', layer.id, _extras_exc)
 
                 # Populate layer_resources and copy attachment files into the ZIP
                 _lr_zip_dir = os.path.join(root, 'layer_resources', eid)
@@ -831,6 +869,13 @@ def build_project_zip(project: Project, export_options=None, progress_cb=None, d
                 except Exception as _img_exc:
                     LOG.warning('Could not copy project image %s: %s', img_field.name, _img_exc)
 
+        try:
+            _pextras = serialize_project_extras(project, all_layer_export_id_by_pk)
+            if _pextras:
+                prj_snapshot['project_extras'] = _pextras
+        except Exception as _pextras_exc:
+            LOG.warning('Could not export project extras of %s: %s', project.id, _pextras_exc)
+
         # Write symbol library files into the ZIP and populate the metadata section.
         lib_root = os.path.join(sym_dir, '..', 'libraries')
         lib_root = os.path.normpath(lib_root)
@@ -845,11 +890,16 @@ def build_project_zip(project: Project, export_options=None, progress_cb=None, d
                     file_names.append(fname)
                 except Exception as _cp_exc:
                     LOG.warning('Could not copy library file %s: %s', abs_path, _cp_exc)
-            prj_snapshot['symbol_libraries'].append({
+            lib_entry = {
                 'name': lib_name,
                 'description': lib_data.get('description') or '',
                 'files': file_names,
-            })
+            }
+            # Biblioteca completa (todos sus símbolos), en el mismo formato que
+            # «Exportar biblioteca»: en el destino se crea con upload_library.
+            if _write_library_package(lib_name, os.path.join(lib_root, '..', 'library_packages')):
+                lib_entry['library_zip'] = True
+            prj_snapshot['symbol_libraries'].append(lib_entry)
 
         pj = os.path.join(root, PROJECT_JSON.replace('/', os.sep))
         os.makedirs(os.path.dirname(pj), exist_ok=True)

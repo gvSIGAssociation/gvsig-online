@@ -109,9 +109,32 @@ def library_conflicts(dest_dir, package_files):
         return conflicts
     for fname, src in package_files.items():
         dest = os.path.join(dest_dir, fname)
-        if os.path.isfile(dest) and os.path.isfile(src) and file_sha256(dest) != file_sha256(src):
+        if os.path.isfile(dest) and os.path.isfile(src) and not same_icon(dest, src):
             conflicts.append(fname)
     return conflicts
+
+
+def same_icon(dest, src):
+    """True si el icono del destino es el del paquete.
+
+    Los SVG se limpian al importar una biblioteca (sanitize_svg), así que el
+    del destino puede ser la versión limpia del que trae el paquete.
+    """
+    dest_hash = file_sha256(dest)
+    if dest_hash == file_sha256(src):
+        return True
+    if not src.lower().endswith('.svg'):
+        return False
+    try:
+        from gvsigol_symbology.external_graphics import sanitize_svg
+
+        with open(src, 'rb') as f:
+            clean = sanitize_svg(f.read())
+    except Exception:
+        return False
+    if isinstance(clean, str):
+        clean = clean.encode('utf-8')
+    return hashlib.sha256(clean).hexdigest() == dest_hash
 
 
 def choose_library_name(lib_name, parent_dir, package_files, name_in_use):

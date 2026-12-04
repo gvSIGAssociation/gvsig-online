@@ -107,9 +107,11 @@ class ImportLedger:
                 errors.append('%s %s: %s' % (kind, data, ex))
         # Los grupos de GeoServer que conservan capas se republican sin las borradas.
         if gs is not None and touched_groups:
-            from gvsigol_services.models import LayerGroup
+            from gvsigol_services.models import Layer, LayerGroup
 
-            for lg in LayerGroup.objects.filter(id__in=touched_groups):
+            # Sin capas no se publica (GeoServer rechaza un grupo vacío).
+            groups_with_layers = Layer.objects.filter(layer_group_id__in=touched_groups).values('layer_group_id')
+            for lg in LayerGroup.objects.filter(id__in=groups_with_layers):
                 try:
                     gs.createOrUpdateGeoserverLayerGroup(lg)
                 except Exception as ex:
@@ -149,9 +151,29 @@ class ImportLedger:
         Role.objects.filter(name=name, users__isnull=True).delete()
 
     def _undo_library(self, gs, id, touched_groups=None):
-        from gvsigol_symbology.models import Library
+        delete_library_records(id)
 
-        Library.objects.filter(id=id).delete()
+    def _undo_calculated_field(self, gs, id, touched_groups=None):
+        from gvsigol_services.models import Trigger
+
+        trigger = Trigger.objects.filter(id=id).select_related('procedure', 'layer').first()
+        if trigger is None:
+            return
+        try:
+            trigger.drop()
+        finally:
+            trigger.delete()
+
+    def _undo_connection_trigger(self, gs, id, touched_groups=None):
+        from gvsigol_services.models import LayerConnectionTrigger
+
+        link = LayerConnectionTrigger.objects.filter(id=id).select_related('trigger', 'layer').first()
+        if link is None:
+            return
+        try:
+            link.uninstall()
+        finally:
+            link.delete()
 
     def _undo_enumeration(self, gs, id, touched_groups=None):
         from gvsigol_services.models import Enumeration
@@ -203,6 +225,14 @@ class ImportLedger:
         if lyr is None:
             return
         if gs is not None:
+            # GeoServer no borra una capa que esté en un grupo: como en el borrado
+            # normal (layer_delete), se quita antes el grupo y al final se vuelve a
+            # publicar con las capas que le queden (touched_groups).
+            if lyr.layer_group_id and lyr.layer_group.name != '__default__':
+                try:
+                    gs.deleteGeoserverLayerGroup(lyr.layer_group)
+                except Exception:
+                    LOG.warning('rollback: GeoServer layer group %s not removed', lyr.layer_group.name, exc_info=True)
             if lyr.datastore_id and not lyr.external:
                 gs.deleteResource(lyr.datastore.workspace, lyr.datastore, lyr)
             gs.deleteLayerStyles(lyr)
@@ -303,3 +333,47 @@ class ImportLedger:
         if Datastore.objects.filter(workspace=ws).exists():
             raise RuntimeError('workspace %s still has datastores; kept' % ws.name)
         services_utils._workspace_delete(ws, delete_data=False)
+
+
+def delete_library_records(library_id):
+    """Borra una biblioteca creada por la importación, con sus símbolos.
+
+    Igual que library_delete (simbología): estilos en GeoServer (servidor por
+    defecto, donde los crea upload_library), simbolizadores, reglas y estilos.
+    No toca la carpeta: sus ficheros se anotan aparte (file/dir) y solo se
+    borran los que añadió la importación.
+    """
+    from gvsigol_symbology.models import Library, LibraryRule, Rule, Style, Symbolizer
+
+    lib = Library.objects.filter(id=library_id).first()
+    if lib is None:
+        return
+    rule_ids = list(LibraryRule.objects.filter(library=lib).values_list('rule_id', flat=True))
+    style_ids = list(Rule.objects.filter(id__in=rule_ids).values_list('style_id', flat=True))
+    style_names = list(Style.objects.filter(id__in=style_ids).values_list('name', flat=True))
+    gs = None
+    if style_names:
+        try:
+            from gvsigol_services import geographic_servers
+
+            gs = geographic_servers.get_instance().get_default_server()
+        except Exception:
+            LOG.warning('Package import rollback: default GeoServer not available', exc_info=True)
+    for name in style_names:
+        if gs is None:
+            break
+        try:
+            gs.deleteStyle(name)
+        except Exception as ex:
+            LOG.warning('Package import rollback: could not delete library style %s: %s', name, ex)
+    LibraryRule.objects.filter(library=lib).delete()
+    Symbolizer.objects.filter(rule_id__in=rule_ids).delete()
+    Rule.objects.filter(id__in=rule_ids).delete()
+    # Solo estilos propios de la biblioteca (no asociados a ninguna capa).
+    Style.objects.filter(id__in=style_ids, stylelayer__isnull=True).delete()
+    lib.delete()
+    if gs is not None:
+        try:
+            gs.reload_nodes()
+        except Exception:
+            LOG.warning('Package import rollback: reload_nodes failed', exc_info=True)
