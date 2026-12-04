@@ -59,6 +59,7 @@ urlpatterns = [
     path('project_package_job/<str:job_type>/<uuid:job_id>/cancel/', core_views.cancel_package_job, name='cancel_package_job'),
     path('project_package_activity_log/', core_views.project_package_activity_log, name='project_package_activity_log'),
     path('project_package_activity_log/inprogress.json', core_views.activity_log_inprogress_json, name='activity_log_inprogress_json'),
+    path('project_package_activity_log/clear_failed/', core_views.project_package_activity_clear_failed, name='project_package_activity_clear_failed'),
     path('project_permissions_to_layers/<int:pid>/', core_views.project_permissions_to_layer, name='project_permissions_to_layers'),
     path('extend_permissions_to_layer/', core_views.extend_permissions_to_layer, name='extend_permissions_to_layer'),
 

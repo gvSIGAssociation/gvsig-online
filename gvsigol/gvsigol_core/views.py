@@ -37,7 +37,7 @@ from django.http import FileResponse, HttpResponseForbidden
 from .models import Project, ProjectLayerGroup, ProjectRole, Application, ApplicationRole, UserHomeOrder
 from gvsigol_services.models import Server, Workspace, Datastore, Layer, LayerGroup, ServiceUrl, LayerReadRole, LayerGroupRole, SqlView
 from django.contrib.auth.decorators import login_required
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext as _, ngettext
 from django.contrib.auth.models import User, AnonymousUser
 from django.urls import reverse
 from gvsigol_auth.utils import superuser_required, is_superuser, staff_required, get_primary_user_role_details
@@ -54,7 +54,7 @@ from django.core.mail import send_mail
 from owslib.wmts import WebMapTileService
 from django.utils import timezone
 import gvsigol
-from urllib.parse import urlparse, quote, unquote, urljoin
+from urllib.parse import urlparse, quote, unquote, urljoin, urlencode
 import random
 import datetime
 import string
@@ -659,11 +659,7 @@ def activity_log_inprogress_json(request):
     Used by the activity log page for non-flickering live updates.
     """
     from django.http import JsonResponse
-    from django.utils import timezone
-    from datetime import timedelta
-    from gvsigol_core.models import ProjectPackageExportJob, ProjectPackageImportJob
-
-    cutoff = timezone.now() - timedelta(hours=2)
+    from gvsigol_core.models import ProjectPackageImportJob
 
     def _celery_progress(celery_task_id):
         """Read percent/step from Celery result backend if available."""
@@ -681,11 +677,16 @@ def activity_log_inprogress_json(request):
             pass
         return None, None
 
+    try:
+        from gvsigol_core.project_package.activity_log import reap_stale_jobs
+
+        reap_stale_jobs()
+    except Exception:
+        logger.exception('activity_log_inprogress_json: reap_stale_jobs')
+
+    export_jobs, import_jobs = _package_jobs_in_progress(request.user)
     exports = []
-    for job in ProjectPackageExportJob.objects.filter(
-        status__in=[ProjectPackageExportJob.ST_PENDING, ProjectPackageExportJob.ST_RUNNING],
-        created_at__gte=cutoff,
-    ).order_by('created_at'):
+    for job in export_jobs:
         percent, step = _celery_progress(job.celery_task_id)
         exports.append({
             'id': str(job.id),
@@ -697,15 +698,10 @@ def activity_log_inprogress_json(request):
         })
 
     imports = []
-    for job in ProjectPackageImportJob.objects.filter(
-        status__in=[
-            ProjectPackageImportJob.ST_DRAFT,
-            ProjectPackageImportJob.ST_PREFLIGHT_OK,
-            ProjectPackageImportJob.ST_RUNNING,
-        ],
-        created_at__gte=cutoff,
-    ).order_by('created_at'):
-        percent, step = _celery_progress(job.celery_task_id)
+    for job in import_jobs:
+        if job.status == ProjectPackageImportJob.ST_PREFLIGHT_OK:
+            continue  # espera al usuario en el asistente: no cambia sola
+        percent, step = _celery_progress(job.celery_task_id) if job.status == ProjectPackageImportJob.ST_RUNNING else (None, None)
         project_name = ''
         if job.manifest_json:
             project_name = (job.manifest_json.get('source_project_name') or '')
@@ -780,6 +776,13 @@ def cancel_package_job(request, job_type, job_id):
                     os.remove(job.zip_path)
                 except OSError:
                     pass
+            try:
+                from gvsigol_core.project_package.activity_log import OUTCOME_CANCELLED, record_export_failure
+
+                job.refresh_from_db()
+                record_export_failure(job, cancelled_msg, outcome=OUTCOME_CANCELLED)
+            except Exception:
+                logger.exception('cancel_package_job: could not record the cancelled export')
     elif job_type == 'import':
         job = get_object_or_404(ProjectPackageImportJob, pk=job_id)
         if job.created_by != request.user.username and not request.user.is_superuser:
@@ -798,11 +801,24 @@ def cancel_package_job(request, job_type, job_id):
                 _revoke(job.celery_task_id)
             # cancel_requested también: si la tarea seguía viva, se detiene y deshace.
             wiz['cancel_requested'] = True
+            was_launched = job.status == ProjectPackageImportJob.ST_RUNNING
             ProjectPackageImportJob.objects.filter(pk=job.pk).update(
                 status=ProjectPackageImportJob.ST_FAILED,
                 wizard_json=wiz,
                 summary_json={**(job.summary_json or {}), 'status': 'failed', 'error': cancelled_msg, 'cancelled': True},
             )
+            # Al historial solo las importaciones lanzadas; descartar un paquete en
+            # el asistente no es una operación.
+            if was_launched:
+                try:
+                    from gvsigol_core.project_package.activity_log import (
+                        OUTCOME_CANCELLED, record_failed_import_activity,
+                    )
+
+                    job.refresh_from_db()
+                    record_failed_import_activity(job, cancelled_msg, outcome=OUTCOME_CANCELLED)
+                except Exception:
+                    logger.exception('cancel_package_job: could not record the cancelled import')
     return redirect('project_package_activity_log')
 
 
@@ -1492,80 +1508,134 @@ def project_package_export_result(request, log_id):
     )
 
 
+def _package_jobs_in_progress(user):
+    """Trabajos de paquetes en curso visibles para el usuario (los suyos, o todos si es superusuario).
+
+    Devuelve (exportaciones, importaciones). Las importaciones que esperan en el
+    asistente solo se muestran el primer día: después se consideran abandonadas.
+    """
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from gvsigol_core.models import ProjectPackageExportJob, ProjectPackageImportJob
+
+    exports = ProjectPackageExportJob.objects.filter(
+        status__in=[ProjectPackageExportJob.ST_PENDING, ProjectPackageExportJob.ST_RUNNING],
+    )
+    imports = ProjectPackageImportJob.objects.filter(
+        Q(status=ProjectPackageImportJob.ST_RUNNING)
+        | Q(status__in=[ProjectPackageImportJob.ST_DRAFT, ProjectPackageImportJob.ST_PREFLIGHT_OK],
+            created_at__gte=timezone.now() - timedelta(days=1)),
+    )
+    if not user.is_superuser:
+        exports = exports.filter(created_by=user.username)
+        imports = imports.filter(created_by=user.username)
+    return list(exports.order_by('-created_at')[:20]), list(imports.order_by('-created_at')[:20])
+
+
+def _package_activity_filters(request):
+    op = request.GET.get('op') or ''
+    if op not in ('import', 'export'):
+        op = ''
+    return {
+        'op': op,
+        'problems': request.GET.get('status') == 'problems',
+        'q': (request.GET.get('q') or '').strip()[:100],
+    }
+
+
 @login_required()
 @staff_required
 def project_package_activity_log(request):
-    """Last 20 import/export operations, plus any jobs still in progress."""
+    """Historial de importaciones y exportaciones, con filtros, y trabajos en curso."""
+    from django.core.paginator import Paginator
     from django.db.utils import OperationalError, ProgrammingError
 
-    from gvsigol_core.project_package.activity_log import RECENT_ACTIVITY_LIMIT, get_package_report_rows
-    from gvsigol_core.models import ProjectPackageExportJob, ProjectPackageImportJob
+    from gvsigol_core.models import ProjectPackageActivityLog
+    from gvsigol_core.project_package.activity_log import (
+        RECENT_ACTIVITY_LIMIT, activity_queryset, decorate_rows, reap_stale_jobs,
+    )
+    from gvsigol_core.project_package.cleanup import retention_days
 
+    try:
+        reap_stale_jobs()
+    except Exception:
+        logger.exception('project_package_activity_log: reap_stale_jobs')
+
+    filters = _package_activity_filters(request)
     migration_missing = False
     report_rows = []
+    page = None
+    failed_count = 0
+    total_count = 0
     try:
-        rows = get_package_report_rows(limit=RECENT_ACTIVITY_LIMIT)
-        # Attach download URL for completed exports that still have a zip on disk
-        for row in rows:
-            ej_id = (row.get('summary') or {}).get('export_job_id')
-            if ej_id:
-                try:
-                    ej = ProjectPackageExportJob.objects.get(pk=ej_id)
-                    if ej.status == ProjectPackageExportJob.ST_DONE and ej.zip_path:
-                        row['download_url'] = reverse('export_job_download', kwargs={'job_id': ej_id})
-                        row['zip_filename'] = ej.zip_filename
-                except ProjectPackageExportJob.DoesNotExist:
-                    pass
-        report_rows = rows
+        qs = activity_queryset(request.user, operation=filters['op'] or None,
+                               problems=filters['problems'], query=filters['q'])
+        page = Paginator(qs, RECENT_ACTIVITY_LIMIT).get_page(request.GET.get('page'))
+        report_rows = decorate_rows(page.object_list, retention_days=retention_days())
+        mine = activity_queryset(request.user)
+        total_count = mine.count()
+        failed_count = mine.filter(status=ProjectPackageActivityLog.ST_FAILED).count()
     except (ProgrammingError, OperationalError):
         migration_missing = True
     except Exception:
         logger.exception('project_package_activity_log')
 
-    # In-progress jobs: only show those created in the last 2 hours to avoid
-    # infinite refresh from orphaned/stuck jobs.
-    from django.utils import timezone as _tz
-    import datetime as _dt
-    _cutoff = _tz.now() - _dt.timedelta(hours=2)
-    in_progress_exports = []
-    in_progress_imports = []
+    in_progress_exports, in_progress_imports = [], []
     try:
-        in_progress_exports = list(
-            ProjectPackageExportJob.objects
-            .filter(
-                status__in=[ProjectPackageExportJob.ST_PENDING, ProjectPackageExportJob.ST_RUNNING],
-                created_at__gte=_cutoff,
-            )
-            .order_by('-created_at')[:10]
-        )
-        in_progress_imports = list(
-            ProjectPackageImportJob.objects
-            .filter(
-                status__in=[
-                    ProjectPackageImportJob.ST_DRAFT,
-                    ProjectPackageImportJob.ST_PREFLIGHT_OK,
-                    ProjectPackageImportJob.ST_RUNNING,
-                ],
-                created_at__gte=_cutoff,
-            )
-            .order_by('-created_at')[:10]
-        )
+        in_progress_exports, in_progress_imports = _package_jobs_in_progress(request.user)
     except Exception:
-        pass
+        logger.exception('project_package_activity_log: in progress')
 
-    has_in_progress = bool(in_progress_exports or in_progress_imports)
+    # Se sondea solo lo que cambia solo (validando o importando/exportando); lo
+    # que espera en el asistente depende del usuario.
+    has_in_progress = bool(in_progress_exports) or any(
+        j.status != 'preflight_ok' for j in in_progress_imports
+    )
+    query_base = urlencode({k: v for k, v in (
+        ('op', filters['op']), ('status', 'problems' if filters['problems'] else ''), ('q', filters['q']),
+    ) if v})
     return render(
         request,
         'project_package_activity_log.html',
         {
             'report_rows': report_rows,
-            'limit': RECENT_ACTIVITY_LIMIT,
+            'page': page,
+            'filters': filters,
+            'filtered': bool(filters['op'] or filters['problems'] or filters['q']),
+            'query_base': query_base,
+            'total_count': total_count,
+            'failed_count': failed_count,
+            'retention_days': retention_days(),
+            'is_superuser': request.user.is_superuser,
             'migration_missing': migration_missing,
             'in_progress_exports': in_progress_exports,
             'in_progress_imports': in_progress_imports,
             'has_in_progress': has_in_progress,
         },
     )
+
+
+@login_required()
+@staff_required
+@require_http_methods(['POST'])
+def project_package_activity_clear_failed(request):
+    """Borra del historial las operaciones fallidas (las propias; todas si es superusuario)."""
+    from gvsigol_core.project_package.activity_log import clear_failed_activity
+
+    try:
+        count = clear_failed_activity(request.user)
+    except Exception:
+        logger.exception('project_package_activity_clear_failed')
+        messages.error(request, _('The failed operations could not be removed.'))
+    else:
+        messages.success(request, ngettext(
+            '%(count)d failed operation removed from the history.',
+            '%(count)d failed operations removed from the history.',
+            count,
+        ) % {'count': count})
+    return redirect('project_package_activity_log')
 
 
 def _get_prepared_layer_groups(request):

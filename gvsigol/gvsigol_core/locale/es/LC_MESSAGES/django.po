@@ -3860,3 +3860,237 @@ msgstr "El paquete se creó con una versión anterior (formato %(version)s) y no
 
 msgid "package format %(version)s"
 msgstr "paquete con formato %(version)s"
+
+msgctxt "package report"
+msgid "History"
+msgstr "Historial"
+
+msgctxt "package report"
+msgid "What to include"
+msgstr "Qué incluir"
+
+msgctxt "package report"
+msgid "Drag the .zip file here or click to choose it"
+msgstr "Arrastre aquí el fichero .zip o haga clic para elegirlo"
+
+msgid "Cancelled by the user. Nothing was left half done."
+msgstr "Cancelada por el usuario. No ha quedado nada a medias."
+
+msgid "The process stopped before finishing (for example, the server was restarted)."
+msgstr "El proceso se detuvo antes de terminar (por ejemplo, porque se reinició el servidor)."
+
+msgid "It exceeded the maximum time allowed."
+msgstr "Superó el tiempo máximo permitido."
+
+msgid "The server could not write to the package folder (file permissions)."
+msgstr "El servidor no pudo escribir en la carpeta de paquetes (permisos de ficheros)."
+
+msgid "The uploaded file was not found on the server."
+msgstr "No se encontró en el servidor el fichero subido."
+
+msgid "The file is not a valid ZIP package."
+msgstr "El fichero no es un paquete ZIP válido."
+
+#, python-format
+msgid "Unsupported package format version (%s)."
+msgstr "Versión del formato de paquete no admitida (%s)."
+
+msgid "The package contains unsafe paths or files and was rejected."
+msgstr "El paquete contiene rutas o ficheros no seguros y se ha rechazado."
+
+msgid "The package is damaged: its contents could not be read."
+msgstr "El paquete está dañado: no se pudo leer su contenido."
+
+msgid "The failed operations could not be removed."
+msgstr "No se pudieron borrar las operaciones fallidas."
+
+#, python-format
+msgid "%(count)d failed operation removed from the history."
+msgid_plural "%(count)d failed operations removed from the history."
+msgstr[0] "Se ha borrado %(count)d operación fallida del historial."
+msgstr[1] "Se han borrado %(count)d operaciones fallidas del historial."
+
+#, python-format
+msgctxt "package report"
+msgid "%(time)s ago"
+msgstr "hace %(time)s"
+
+#, python-format
+msgctxt "package report"
+msgid "Available until %(date)s"
+msgstr "Disponible hasta el %(date)s"
+
+msgctxt "package report"
+msgid "Download expired"
+msgstr "Descarga caducada"
+
+#, python-format
+msgctxt "package report"
+msgid "%(n)s layer"
+msgid_plural "%(n)s layers"
+msgstr[0] "%(n)s capa"
+msgstr[1] "%(n)s capas"
+
+#, python-format
+msgctxt "package report"
+msgid "%(n)s layer with errors"
+msgid_plural "%(n)s layers with errors"
+msgstr[0] "%(n)s capa con errores"
+msgstr[1] "%(n)s capas con errores"
+
+#, python-format
+msgctxt "package report"
+msgid "%(n)s layer created"
+msgid_plural "%(n)s layers created"
+msgstr[0] "%(n)s capa creada"
+msgstr[1] "%(n)s capas creadas"
+
+#, python-format
+msgctxt "package report"
+msgid "%(n)s reused"
+msgid_plural "%(n)s reused"
+msgstr[0] "%(n)s reutilizada"
+msgstr[1] "%(n)s reutilizadas"
+
+#, python-format
+msgctxt "package report"
+msgid "%(n)s skipped"
+msgid_plural "%(n)s skipped"
+msgstr[0] "%(n)s omitida"
+msgstr[1] "%(n)s omitidas"
+
+#, python-format
+msgctxt "package report"
+msgid "%(n)s to review"
+msgid_plural "%(n)s to review"
+msgstr[0] "%(n)s por revisar"
+msgstr[1] "%(n)s por revisar"
+
+msgctxt "package report"
+msgid "Imports and exports of all users."
+msgstr "Importaciones y exportaciones de todos los usuarios."
+
+msgctxt "package report"
+msgid "Your imports and exports."
+msgstr "Sus importaciones y exportaciones."
+
+#, python-format
+msgctxt "package report"
+msgid "Exported packages can be downloaded for %(days)s days."
+msgstr "Los paquetes exportados se pueden descargar durante %(days)s días."
+
+msgctxt "package report"
+msgid "Export operation"
+msgstr "Exportación"
+
+msgctxt "package report"
+msgid "Import operation"
+msgstr "Importación"
+
+msgctxt "package report"
+msgid "Waiting in the import wizard"
+msgstr "esperando en el asistente de importación"
+
+msgctxt "package report"
+msgid "Validating the package"
+msgstr "validando el paquete"
+
+msgctxt "package report"
+msgid "Continue"
+msgstr "Continuar"
+
+msgctxt "package report"
+msgid "Discard"
+msgstr "Descartar"
+
+msgctxt "package report"
+msgid "Imports"
+msgstr "Importaciones"
+
+msgctxt "package report"
+msgid "Exports"
+msgstr "Exportaciones"
+
+msgctxt "package report"
+msgid "With problems"
+msgstr "Con problemas"
+
+msgctxt "package report"
+msgid "Project or user…"
+msgstr "Proyecto o usuario…"
+
+msgctxt "package report"
+msgid "Project…"
+msgstr "Proyecto…"
+
+msgctxt "package report"
+msgid "Clear failed"
+msgstr "Limpiar fallidas"
+
+#, python-format
+msgctxt "package report"
+msgid "Remove %(n)s failed operation from the history?"
+msgid_plural "Remove %(n)s failed operations from the history?"
+msgstr[0] "¿Borrar del historial %(n)s operación fallida?"
+msgstr[1] "¿Borrar del historial %(n)s operaciones fallidas?"
+
+msgctxt "package report"
+msgid "project deleted"
+msgstr "proyecto borrado"
+
+msgctxt "package report"
+msgid "Completed"
+msgstr "Completada"
+
+msgctxt "package report"
+msgid "With omissions"
+msgstr "Con omisiones"
+
+msgctxt "package report"
+msgid "Cancelled"
+msgstr "Cancelada"
+
+msgctxt "package report"
+msgid "Interrupted"
+msgstr "Interrumpida"
+
+msgctxt "package report"
+msgid "Invalid package"
+msgstr "Paquete no válido"
+
+msgctxt "package report"
+msgid "Failed"
+msgstr "Fallida"
+
+msgctxt "package report"
+msgid "No operations match the filters."
+msgstr "Ninguna operación coincide con los filtros."
+
+msgctxt "package report"
+msgid "Clear filters"
+msgstr "Quitar filtros"
+
+msgctxt "package report"
+msgid "Newer"
+msgstr "Más recientes"
+
+msgctxt "package report"
+msgid "Older"
+msgstr "Más antiguas"
+
+#, python-format
+msgctxt "package report"
+msgid "Page %(n)s of %(total)s"
+msgstr "Página %(n)s de %(total)s"
+
+msgctxt "package report"
+msgid "Export finished"
+msgstr "Exportación terminada"
+
+msgctxt "package report"
+msgid "Import finished"
+msgstr "Importación terminada"
+
+msgctxt "package report"
+msgid "Search"
+msgstr "Buscar"

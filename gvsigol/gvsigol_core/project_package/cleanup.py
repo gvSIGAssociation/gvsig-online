@@ -196,7 +196,15 @@ def purge_import_files(days=None, dry_run=False, log=None):
         else:
             _do('Delete legacy uploaded file %s' % path, _remove, path)
 
-    # 4. ZIPs de exportaciones fallidas o canceladas.
+    # 4. ZIPs de exportaciones terminadas: se pueden descargar durante los días
+    #    de retención (lo que dice el manual y muestra el historial) y luego se borran.
+    for job in ProjectPackageExportJob.objects.filter(
+        status=ProjectPackageExportJob.ST_DONE, created_at__lt=cutoff,
+    ).exclude(zip_path=''):
+        if os.path.isfile(job.zip_path):
+            _do('Delete expired export ZIP %s' % job.zip_path, _remove, job.zip_path)
+
+    # 5. ZIPs de exportaciones fallidas o canceladas.
     for job in ProjectPackageExportJob.objects.filter(status=ProjectPackageExportJob.ST_FAILED).exclude(zip_path=''):
         if os.path.isfile(job.zip_path):
             _do('Delete failed export ZIP %s' % job.zip_path, _remove, job.zip_path)

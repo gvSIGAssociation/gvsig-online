@@ -24,10 +24,12 @@ Al agotarse el límite blando la importación se deshace igual que si fallara.
 """
 
 import os
+import time
 
 from celery.exceptions import SoftTimeLimitExceeded
 from celery.utils.log import get_task_logger
 from django.conf import settings
+from django.utils import timezone
 
 from gvsigol.celery import app
 
@@ -83,7 +85,9 @@ def export_project_task(self, export_job_id, pid, export_options, username):
     and updates the ProjectPackageExportJob record accordingly.
     """
     from gvsigol_core.models import Project
-    from gvsigol_core.project_package.activity_log import record_export_activity
+    from gvsigol_core.project_package.activity_log import (
+        OUTCOME_CANCELLED, OUTCOME_TIMEOUT, record_export_activity, record_export_failure,
+    )
     from gvsigol_core.project_package.export_service import build_project_zip
     from gvsigol_core.models import ProjectPackageExportJob
 
@@ -95,7 +99,6 @@ def export_project_task(self, export_job_id, pid, export_options, username):
     if not started:
         logger.info('export_project_task: job %s is not pending (%s); skipping', export_job_id, job.status)
         return
-    _progress(self, 5, 'starting')
 
     def _cancel_requested():
         opts = ProjectPackageExportJob.objects.filter(pk=export_job_id).values_list(
@@ -103,8 +106,13 @@ def export_project_task(self, export_job_id, pid, export_options, username):
         ).first()
         return isinstance(opts, dict) and bool(opts.get('cancel_requested'))
 
-    zip_path = os.path.join(_export_zip_dir(), '%s.zip' % str(export_job_id))
+    # Todo lo que puede fallar va dentro del try: si no, el trabajo se quedaba
+    # «en curso» para siempre (p. ej. sin permiso para crear la carpeta de exportación).
+    zip_path = ''
+    t0 = time.time()
     try:
+        _progress(self, 5, 'starting')
+        zip_path = os.path.join(_export_zip_dir(), '%s.zip' % str(export_job_id))
         project = Project.objects.get(pk=int(pid))
         _progress(self, 15, 'building_zip')
 
@@ -120,11 +128,6 @@ def export_project_task(self, export_job_id, pid, export_options, username):
         if _cancel_requested():
             raise ExportCancelled()
         _progress(self, 85, 'recording')
-
-        try:
-            record_export_activity(username, project, export_options, report_lines=export_log_lines, export_job_id=export_job_id)
-        except Exception:
-            logger.exception('export_project_task: record_export_activity failed')
 
         import json as _json
         export_errors = []
@@ -152,6 +155,17 @@ def export_project_task(self, export_job_id, pid, export_options, username):
         )
         if not done and os.path.isfile(zip_path):
             os.remove(zip_path)
+        # Al historial solo cuando de verdad ha terminado (una cancelación de
+        # última hora la registra quien la hizo, como cancelada).
+        if done:
+            try:
+                record_export_activity(
+                    username, project, export_options, report_lines=export_log_lines,
+                    export_job_id=export_job_id, duration_s=time.time() - t0,
+                    zip_size=os.path.getsize(zip_path) if os.path.isfile(zip_path) else None,
+                )
+            except Exception:
+                logger.exception('export_project_task: record_export_activity failed')
         logger.info('export_project_task: done for project %s -> %s', pid, zip_path)
 
     except BaseException as exc:
@@ -159,7 +173,7 @@ def export_project_task(self, export_job_id, pid, export_options, username):
         timed_out = isinstance(exc, SoftTimeLimitExceeded)
         if not cancelled:
             logger.exception('export_project_task: failed for project %s', pid)
-        if os.path.isfile(zip_path):
+        if zip_path and os.path.isfile(zip_path):
             try:
                 os.remove(zip_path)
             except OSError:
@@ -174,6 +188,12 @@ def export_project_task(self, export_job_id, pid, export_options, username):
             status=ProjectPackageExportJob.ST_FAILED,
             summary_json={'status': 'failed', 'error': error, 'cancelled': cancelled},
         )
+        try:
+            job.refresh_from_db()
+            outcome = OUTCOME_CANCELLED if cancelled else (OUTCOME_TIMEOUT if timed_out else '')
+            record_export_failure(job, error, outcome=outcome, duration_s=time.time() - t0)
+        except Exception:
+            logger.exception('export_project_task: record_export_failure failed')
         if not isinstance(exc, Exception):
             raise
 
@@ -208,9 +228,14 @@ def preflight_import_task(self, import_job_id):
         }
         job.save(update_fields=['status', 'summary_json'])
         # El paquete no es válido: no hace falta conservar nada de él.
+        from gvsigol_core.project_package.activity_log import OUTCOME_INVALID, record_failed_import_activity
         from gvsigol_core.project_package.cleanup import remove_job_files
 
         remove_job_files(job, keep_zip=False)
+        try:
+            record_failed_import_activity(job, job.summary_json.get('error'), outcome=OUTCOME_INVALID)
+        except Exception:
+            logger.exception('preflight_import_task: record_failed_import_activity failed')
 
 
 @app.task(
@@ -226,7 +251,9 @@ def import_project_task(self, import_job_id):
     The ImportJob must already have wizard_json populated (done by the wizard view
     before firing this task).
     """
-    from gvsigol_core.project_package.activity_log import record_failed_import_activity
+    from gvsigol_core.project_package.activity_log import (
+        OUTCOME_CANCELLED, OUTCOME_TIMEOUT, annotate_import_activity, record_failed_import_activity,
+    )
     from gvsigol_core.project_package.cleanup import remove_job_files
     from gvsigol_core.project_package.import_service import commit_job
     from gvsigol_core.models import ProjectPackageImportJob
@@ -235,8 +262,12 @@ def import_project_task(self, import_job_id):
     if job.status != ProjectPackageImportJob.ST_RUNNING:
         logger.info('import_project_task: job %s is not running (%s); skipping', import_job_id, job.status)
         return
+    # started_at: el trabajo ya está en un worker (antes podía estar esperando en
+    # la cola); con él, reap_stale_jobs distingue un trabajo encolado de uno muerto.
+    t0 = time.time()
     job.celery_task_id = self.request.id
-    job.save(update_fields=['celery_task_id'])
+    job.summary_json = {'started_at': timezone.now().isoformat()}
+    job.save(update_fields=['celery_task_id', 'summary_json'])
     _progress(self, 5, 'starting')
 
     try:
@@ -252,6 +283,10 @@ def import_project_task(self, import_job_id):
         # Importado: el ZIP y la carpeta de trabajo ya no hacen falta.
         job.refresh_from_db()
         remove_job_files(job, keep_zip=False)
+        try:
+            annotate_import_activity(job.id, duration_s=int(time.time() - t0))
+        except Exception:
+            logger.exception('import_project_task: annotate_import_activity failed')
     except BaseException as exc:
         logger.exception('import_project_task: failed for job %s', import_job_id)
         if isinstance(exc, SoftTimeLimitExceeded):
@@ -265,7 +300,14 @@ def import_project_task(self, import_job_id):
         ).update(status=ProjectPackageImportJob.ST_FAILED)
         try:
             job.refresh_from_db()
-            record_failed_import_activity(job, message)
+            wiz = job.wizard_json if isinstance(job.wizard_json, dict) else {}
+            if isinstance(exc, SoftTimeLimitExceeded):
+                outcome = OUTCOME_TIMEOUT
+            elif wiz.get('cancel_requested'):
+                outcome = OUTCOME_CANCELLED
+            else:
+                outcome = None
+            record_failed_import_activity(job, message, outcome=outcome, duration_s=time.time() - t0)
         except Exception:
             logger.exception('import_project_task: record_failed_import_activity also failed')
         if not isinstance(exc, Exception):
@@ -275,6 +317,11 @@ def import_project_task(self, import_job_id):
 @app.task(bind=True, name='gvsigol_project_package.tasks.purge_project_package_files')
 def purge_project_package_files(self):
     """Tarea diaria: borra ZIPs y carpetas de trabajo de importaciones antiguas."""
+    from gvsigol_core.project_package.activity_log import reap_stale_jobs
     from gvsigol_core.project_package.cleanup import purge_import_files
 
+    try:
+        reap_stale_jobs(force=True)
+    except Exception:
+        logger.exception('purge_project_package_files: reap_stale_jobs failed')
     purge_import_files()
