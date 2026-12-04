@@ -136,6 +136,12 @@ class ImportLedger:
 
     # Cada _undo_<tipo> recibe los datos anotados con record('<tipo>', ...).
 
+    def _undo_object(self, gs, model, pk, touched_groups=None):
+        """Objeto de un modelo creado por un enganche de plugin (hooks.py)."""
+        from django.apps import apps
+
+        apps.get_model(model).objects.filter(pk=pk).delete()
+
     def _undo_file(self, gs, path, touched_groups=None):
         if path and os.path.isfile(path):
             os.remove(path)

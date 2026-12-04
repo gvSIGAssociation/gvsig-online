@@ -1,0 +1,82 @@
+{# Estilos comunes de la revisión y del informe de importación de proyectos (prefijo pp-). #}
+<style>
+/* ── Revisión e informe de importación ── */
+.pp-modal { border-radius: var(--gol-radius, 8px); overflow: hidden; }
+.pp-modal .modal-header { border-bottom: 1px solid var(--gol-border, #e3e8ee); }
+.pp-modal .modal-body { max-height: calc(100vh - 220px); overflow-y: auto; padding: 20px 24px; }
+.pp-modal .modal-footer #modal-import-preview-errors { margin-bottom: 10px; }
+.pp-preview { color: var(--gol-text, #2b3440); font-size: 13px; }
+.pp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+.pp-eyebrow { text-transform: uppercase; letter-spacing: .06em; font-size: 11px; color: var(--gol-muted, #7a8794); }
+.pp-title { font-size: 20px; font-weight: 600; line-height: 1.25; }
+.pp-sub code { background: var(--gol-bg, #f4f6f9); color: var(--gol-text, #2b3440); border-radius: 4px; }
+.pp-hint { color: var(--gol-muted, #7a8794); font-size: 12px; }
+.pp-chip { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; border: 1px solid transparent; }
+.pp-chip-create { background: var(--gol-accent-lt, #e8f0f8); color: var(--gol-accent-dk, #1d4268); }
+.pp-chip-reuse { background: #eaf5ee; color: #276b43; }
+.pp-chip-skip { background: #fbf1e4; color: #8a5a14; }
+.pp-chip-muted { background: var(--gol-bg, #f4f6f9); color: var(--gol-muted, #7a8794); border-color: var(--gol-border, #e3e8ee); }
+.pp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+.pp-stat { border: 1px solid var(--gol-border, #e3e8ee); border-radius: var(--gol-radius, 8px); padding: 10px 14px; background: var(--gol-white, #fff); }
+.pp-stat-n { display: block; font-size: 22px; font-weight: 600; line-height: 1.1; }
+.pp-stat-l { color: var(--gol-muted, #7a8794); font-size: 12px; }
+.pp-stat-create { border-left: 3px solid var(--gol-accent, #285A8C); }
+.pp-stat-reuse { border-left: 3px solid #3c9a63; }
+.pp-stat-skip { border-left: 3px solid #d4943a; }
+.pp-section { margin-bottom: 18px; }
+.pp-section-title { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--gol-muted, #7a8794); margin-bottom: 8px; }
+.pp-attention { margin: 0; padding: 10px 14px 10px 30px; background: #fdf8ef; border: 1px solid #f1e0c2; border-radius: var(--gol-radius, 8px); }
+.pp-attention li + li { margin-top: 4px; }
+.pp-duplicate { background: #fdf3f1; border: 1px solid #f0d0c9; border-radius: var(--gol-radius, 8px); padding: 12px 14px; margin-bottom: 16px; }
+.pp-duplicate-title { font-weight: 600; color: #8f3a2b; margin-bottom: 6px; }
+.pp-duplicate ul { margin: 0 0 8px; padding-left: 18px; }
+.pp-confirm { font-weight: 600; margin: 0; cursor: pointer; }
+.pp-confirm input { margin-right: 6px; }
+.pp-group { border: 1px solid var(--gol-border, #e3e8ee); border-radius: var(--gol-radius, 8px); margin-bottom: 8px; background: var(--gol-white, #fff); }
+.pp-group > summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 14px; cursor: pointer; list-style: none; }
+.pp-group > summary::-webkit-details-marker { display: none; }
+.pp-group > summary::before { content: "\f105"; font-family: FontAwesome; color: var(--gol-muted, #7a8794); margin-right: 8px; transition: transform .15s; }
+.pp-group[open] > summary::before { transform: rotate(90deg); }
+.pp-group-title { flex: 1; font-weight: 600; }
+.pp-group-meta { color: var(--gol-muted, #7a8794); font-size: 12px; display: flex; gap: 8px; align-items: center; }
+.pp-group-note { padding: 0 14px 6px 34px; color: var(--gol-muted, #7a8794); font-size: 12px; }
+.pp-layers { width: 100%; border-top: 1px solid var(--gol-border, #e3e8ee); }
+.pp-layers td { padding: 7px 14px; vertical-align: top; border-bottom: 1px solid var(--gol-bg, #f4f6f9); }
+.pp-layers tr:last-child td { border-bottom: 0; }
+.pp-layer-name { width: 42%; padding-left: 34px !important; }
+.pp-layer-state { width: 1%; white-space: nowrap; }
+.pp-layer-note { color: var(--gol-muted, #7a8794); font-size: 12px; }
+.pp-kind { color: var(--gol-muted, #7a8794); font-size: 11px; }
+.pp-row-skip .pp-layer-name { color: var(--gol-muted, #7a8794); }
+.pp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.pp-line { margin-bottom: 6px; }
+.pp-plain { list-style: none; padding: 0; margin: 0; }
+.pp-plain li + li { margin-top: 4px; }
+.pp-footnote { color: var(--gol-muted, #7a8794); font-size: 12px; border-top: 1px solid var(--gol-border, #e3e8ee); padding-top: 12px; margin: 4px 0 0; }
+@media (max-width: 767px) {
+	.pp-stats, .pp-grid { grid-template-columns: 1fr; }
+	.pp-layer-name { width: auto; }
+}
+/* Informe de resultado */
+.pp-status { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-weight: 600; font-size: 12px; }
+.pp-status-ok { background: #eaf5ee; color: #276b43; }
+.pp-status-partial { background: #fbf1e4; color: #8a5a14; }
+.pp-status-failed { background: #fdf3f1; color: #8f3a2b; }
+.pp-status-running { background: var(--gol-accent-lt, #e8f0f8); color: var(--gol-accent-dk, #1d4268); }
+.pp-stats-4 { grid-template-columns: repeat(4, 1fr); }
+.pp-stat-warn { border-left: 3px solid #c8553d; }
+.pp-report { width: 100%; border: 1px solid var(--gol-border, #e3e8ee); border-radius: var(--gol-radius, 8px); border-collapse: separate; border-spacing: 0; overflow: hidden; background: var(--gol-white, #fff); }
+.pp-report th { background: var(--gol-bg, #f4f6f9); color: var(--gol-muted, #7a8794); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; font-weight: 600; padding: 8px 12px; border-bottom: 1px solid var(--gol-border, #e3e8ee); }
+.pp-report td { padding: 8px 12px; border-bottom: 1px solid var(--gol-bg, #f4f6f9); vertical-align: top; }
+.pp-report tr:last-child td { border-bottom: 0; }
+.pp-chip-created { background: var(--gol-accent-lt, #e8f0f8); color: var(--gol-accent-dk, #1d4268); }
+.pp-chip-reused { background: #eaf5ee; color: #276b43; }
+.pp-chip-skipped { background: #fbf1e4; color: #8a5a14; }
+.pp-chip-warning { background: #fdf8ef; color: #8a5a14; border-color: #f1e0c2; }
+.pp-chip-error { background: #fdf3f1; color: #8f3a2b; }
+.pp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.pp-filter { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+.pp-filter button { border: 1px solid var(--gol-border, #e3e8ee); background: var(--gol-white, #fff); border-radius: 999px; padding: 3px 12px; font-size: 12px; color: var(--gol-text, #2b3440); }
+.pp-filter button.active { background: var(--gol-accent, #285A8C); border-color: var(--gol-accent, #285A8C); color: #fff; }
+@media (max-width: 767px) { .pp-stats-4 { grid-template-columns: repeat(2, 1fr); } }
+</style>

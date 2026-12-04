@@ -34,6 +34,7 @@ from gvsigol_symbology import sld_builder
 
 from gvsigol_core.project_package.constants import MANIFEST_PATH, PROJECT_JSON, REPORTS_EXPORT_LOG
 from gvsigol_core.project_package.extras import serialize_layer_extras, serialize_project_extras
+from gvsigol_core.project_package import hooks as plugin_hooks
 from gvsigol_core.project_package.manifest import build_base_manifest, compute_inventory
 from gvsigol_core.project_package.raster_sidecars import (
     build_sidecar_manifest,  # noqa: F401 (compatibilidad)
@@ -547,6 +548,8 @@ def build_project_zip(project: Project, export_options=None, progress_cb=None, d
         # Accumulated symbol library assets across all layers: {lib_name: {...}}
         _all_lib_assets = {}
         all_layer_export_id_by_pk = {}
+        # Datos de plugins (hooks.py): los ids de capa se rellenan en el bucle.
+        _plugin_ctx = plugin_hooks.ExportContext(project, all_layer_export_id_by_pk, export_permissions)
 
         # Pre-count total layers for progress reporting
         _total_layers = sum(
@@ -614,6 +617,9 @@ def build_project_zip(project: Project, export_options=None, progress_cb=None, d
                         layer_entry['extras'] = _extras
                 except Exception as _extras_exc:
                     LOG.warning('Could not export extras of layer %s: %s', layer.id, _extras_exc)
+                _plugin_layer = plugin_hooks.export_layer(layer, _plugin_ctx)
+                if _plugin_layer:
+                    layer_entry['plugins'] = _plugin_layer
 
                 # Populate layer_resources and copy attachment files into the ZIP
                 _lr_zip_dir = os.path.join(root, 'layer_resources', eid)
@@ -875,6 +881,9 @@ def build_project_zip(project: Project, export_options=None, progress_cb=None, d
                 prj_snapshot['project_extras'] = _pextras
         except Exception as _pextras_exc:
             LOG.warning('Could not export project extras of %s: %s', project.id, _pextras_exc)
+        _plugin_project = plugin_hooks.export_project(project, _plugin_ctx)
+        if _plugin_project:
+            prj_snapshot['plugins'] = _plugin_project
 
         # Write symbol library files into the ZIP and populate the metadata section.
         lib_root = os.path.join(sym_dir, '..', 'libraries')
@@ -922,7 +931,7 @@ def build_project_zip(project: Project, export_options=None, progress_cb=None, d
                 'layer_vector_modes': export_options.get('layer_vector_modes') or {},
             },
             [],
-            {'gdaltools': True},
+            {'gdaltools': True, 'plugins': _plugin_ctx.capabilities()},
         )
         inv = compute_inventory(root)
         manifest['inventory'] = inv

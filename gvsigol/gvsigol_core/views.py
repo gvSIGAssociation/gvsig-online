@@ -912,6 +912,185 @@ def _package_validate_import_targets(user, server_id, wiz):
     return errors
 
 
+def _parse_import_wizard_post(request):
+    """Opciones del asistente de importación a partir del formulario.
+
+    Devuelve (wiz, []) o (None, [errores]). La usan la vista previa y el
+    lanzamiento, para que lo que se revisa sea exactamente lo que se importa.
+    """
+    try:
+        target_server_id = int(request.POST.get('target_server'))
+        Server.objects.get(id=target_server_id)
+    except (TypeError, ValueError, Server.DoesNotExist):
+        return None, [_('Select a valid target server.')]
+    wiz = {
+        'target_server_id': target_server_id,
+    }
+    foreign_connection_map = {}
+    for key in request.POST:
+        if not key.startswith('foreign_connection_'):
+            continue
+        ck = key[len('foreign_connection_'):]
+        # Several rows can share the same connection_key; ignore empties.
+        for val in request.POST.getlist(key):
+            if not val:
+                continue
+            try:
+                foreign_connection_map[ck] = int(val)
+                break
+            except (TypeError, ValueError):
+                pass
+    if foreign_connection_map:
+        wiz['foreign_connection_map'] = foreign_connection_map
+    gpkg_foreign_datastores = {}
+    for key in request.POST:
+        if not key.startswith('gpkg_datastore_'):
+            continue
+        ck = key[len('gpkg_datastore_'):]
+        # Multiple rows share the same name per connection_key; empty values
+        # from skipped/unconfigured rows must not overwrite a real choice.
+        for val in request.POST.getlist(key):
+            if not val:
+                continue
+            try:
+                gpkg_foreign_datastores[ck] = int(val)
+                break
+            except (TypeError, ValueError):
+                pass
+    if gpkg_foreign_datastores:
+        wiz['gpkg_foreign_datastores'] = gpkg_foreign_datastores
+    skip_foreign_connections = []
+    for key, val in request.POST.items():
+        if key.startswith('skip_foreign_connection_') and val:
+            skip_foreign_connections.append(key[len('skip_foreign_connection_'):])
+    if skip_foreign_connections:
+        wiz['skip_foreign_connection_keys'] = skip_foreign_connections
+    skip_definition_layers = []
+    for key, val in request.POST.items():
+        if key.startswith('skip_definition_layer_') and val:
+            skip_definition_layers.append(key[len('skip_definition_layer_'):])
+    if skip_definition_layers:
+        wiz['skip_definition_layer_export_ids'] = skip_definition_layers
+    skip_gpkg_connections = []
+    for key, val in request.POST.items():
+        if key.startswith('skip_gpkg_connection_') and val:
+            skip_gpkg_connections.append(key[len('skip_gpkg_connection_'):])
+    if skip_gpkg_connections:
+        wiz['skip_gpkg_connection_keys'] = skip_gpkg_connections
+    skip_gpkg_layers = []
+    for key, val in request.POST.items():
+        if key.startswith('skip_gpkg_layer_') and val:
+            skip_gpkg_layers.append(key[len('skip_gpkg_layer_'):])
+    if skip_gpkg_layers:
+        wiz['skip_gpkg_layer_export_ids'] = skip_gpkg_layers
+    skip_rasters = []
+    for key, val in request.POST.items():
+        if key.startswith('skip_raster_') and val:
+            skip_rasters.append(key[len('skip_raster_'):])
+    if skip_rasters:
+        wiz['skip_raster_export_ids'] = skip_rasters
+    skip_externals = []
+    for key, val in request.POST.items():
+        if key.startswith('skip_external_') and val:
+            skip_externals.append(key[len('skip_external_'):])
+    if skip_externals:
+        wiz['skip_external_export_ids'] = skip_externals
+    skip_view_layers = []
+    for key, val in request.POST.items():
+        if key.startswith('skip_view_layer_') and val:
+            skip_view_layers.append(key[len('skip_view_layer_'):])
+    if skip_view_layers:
+        wiz['skip_view_layer_export_ids'] = skip_view_layers
+    skip_model_public = []
+    for key, val in request.POST.items():
+        if key.startswith('skip_model_public_') and val:
+            skip_model_public.append(key[len('skip_model_public_'):])
+    if skip_model_public:
+        wiz['skip_model_public_export_ids'] = skip_model_public
+    # Vaciar tablas existentes del destino: solo superusuarios.
+    truncate_model_layers = []
+    for key, val in request.POST.items():
+        if request.user.is_superuser and key.startswith('truncate_model_layer_') and val:
+            truncate_model_layers.append(key[len('truncate_model_layer_'):])
+    if truncate_model_layers:
+        wiz['truncate_model_layer_export_ids'] = truncate_model_layers
+    skip_wms_cascading = []
+    for key, val in request.POST.items():
+        if key.startswith('skip_wms_cascading_') and val:
+            skip_wms_cascading.append(key[len('skip_wms_cascading_'):])
+    if skip_wms_cascading:
+        wiz['skip_wms_cascading_export_ids'] = skip_wms_cascading
+    # Editar el SQL de las vistas solo lo puede hacer un superusuario: se
+    # ejecuta en la BD de destino. Para el resto se usa el SQL del paquete
+    # (el formulario siempre envía el texto original en un campo oculto).
+    view_sql_overrides = {}
+    if request.user.is_superuser:
+        from gvsigol_core.project_package.safety import PackageSecurityError, validate_view_sql
+
+        sql_errors = []
+        for key, val in request.POST.items():
+            if key.startswith('view_sql_') and val.strip():
+                eid = key[len('view_sql_'):]
+                try:
+                    view_sql_overrides[eid] = validate_view_sql(val)
+                except PackageSecurityError as ex:
+                    sql_errors.append(str(ex))
+        if sql_errors:
+            return None, [
+                _('The SQL of a view is not a single read-only query: %(errors)s')
+                % {'errors': ', '.join(sql_errors)}
+            ]
+    if view_sql_overrides:
+        wiz['view_sql_overrides'] = view_sql_overrides
+    # Target datastore overrides for local GPKG layers and SQL views
+    local_ds_overrides = {}
+    for key, val in request.POST.items():
+        if key.startswith('local_ds_') and val:
+            eid = key[len('local_ds_'):]
+            try:
+                local_ds_overrides[eid] = int(val)
+            except (TypeError, ValueError):
+                pass
+    if local_ds_overrides:
+        wiz['local_datastore_overrides'] = local_ds_overrides
+    # Si falla una capa: deshacer todo (por defecto) o seguir sin ella.
+    wiz['on_layer_error'] = 'continue' if request.POST.get('on_layer_error') == 'continue' else 'rollback'
+    # Permisos: importar o no y a qué rol del destino va cada rol del paquete.
+    if request.POST.get('permissions_section'):
+        from gvsigol_auth.models import Role as AuthRole
+
+        wiz['import_permissions'] = bool(request.POST.get('import_permissions'))
+        role_map = {}
+        role_errors = []
+        for key, src in request.POST.items():
+            if not key.startswith('role_src_'):
+                continue
+            dst = (request.POST.get('role_dst_' + key[len('role_src_'):]) or '').strip()
+            if dst == '__discard__':
+                role_map[src] = ''
+            elif dst and dst != src:
+                if AuthRole.objects.filter(name=dst).exists():
+                    role_map[src] = dst
+                else:
+                    role_errors.append(dst)
+        if role_errors:
+            return None, [
+                _('These roles do not exist on this server: %(roles)s') % {'roles': ', '.join(role_errors)}
+            ]
+        if role_map:
+            wiz['role_map'] = role_map
+    target_errors = _package_validate_import_targets(request.user, target_server_id, wiz)
+    if target_errors:
+        return None, target_errors
+    on = (request.POST.get('override_project_name') or '').strip()
+    if on:
+        wiz['override_project_name'] = on
+    ot = (request.POST.get('override_project_title') or '').strip()
+    if ot:
+        wiz['override_project_title'] = ot
+    return wiz, []
+
+
 @login_required()
 @staff_required
 @require_http_methods(['GET', 'POST'])
@@ -942,176 +1121,29 @@ def project_package_import_wizard(request, job_id):
             return _wizard_errors([
                 _('This import has already been launched or its package did not pass validation.')
             ])
-        try:
-            target_server_id = int(request.POST.get('target_server'))
-            Server.objects.get(id=target_server_id)
-        except (TypeError, ValueError, Server.DoesNotExist):
-            return _wizard_errors([_('Select a valid target server.')])
-        wiz = {
-            'target_server_id': target_server_id,
-        }
-        foreign_connection_map = {}
-        for key in request.POST:
-            if not key.startswith('foreign_connection_'):
-                continue
-            ck = key[len('foreign_connection_'):]
-            # Several rows can share the same connection_key; ignore empties.
-            for val in request.POST.getlist(key):
-                if not val:
-                    continue
-                try:
-                    foreign_connection_map[ck] = int(val)
-                    break
-                except (TypeError, ValueError):
-                    pass
-        if foreign_connection_map:
-            wiz['foreign_connection_map'] = foreign_connection_map
-        gpkg_foreign_datastores = {}
-        for key in request.POST:
-            if not key.startswith('gpkg_datastore_'):
-                continue
-            ck = key[len('gpkg_datastore_'):]
-            # Multiple rows share the same name per connection_key; empty values
-            # from skipped/unconfigured rows must not overwrite a real choice.
-            for val in request.POST.getlist(key):
-                if not val:
-                    continue
-                try:
-                    gpkg_foreign_datastores[ck] = int(val)
-                    break
-                except (TypeError, ValueError):
-                    pass
-        if gpkg_foreign_datastores:
-            wiz['gpkg_foreign_datastores'] = gpkg_foreign_datastores
-        skip_foreign_connections = []
-        for key, val in request.POST.items():
-            if key.startswith('skip_foreign_connection_') and val:
-                skip_foreign_connections.append(key[len('skip_foreign_connection_'):])
-        if skip_foreign_connections:
-            wiz['skip_foreign_connection_keys'] = skip_foreign_connections
-        skip_definition_layers = []
-        for key, val in request.POST.items():
-            if key.startswith('skip_definition_layer_') and val:
-                skip_definition_layers.append(key[len('skip_definition_layer_'):])
-        if skip_definition_layers:
-            wiz['skip_definition_layer_export_ids'] = skip_definition_layers
-        skip_gpkg_connections = []
-        for key, val in request.POST.items():
-            if key.startswith('skip_gpkg_connection_') and val:
-                skip_gpkg_connections.append(key[len('skip_gpkg_connection_'):])
-        if skip_gpkg_connections:
-            wiz['skip_gpkg_connection_keys'] = skip_gpkg_connections
-        skip_gpkg_layers = []
-        for key, val in request.POST.items():
-            if key.startswith('skip_gpkg_layer_') and val:
-                skip_gpkg_layers.append(key[len('skip_gpkg_layer_'):])
-        if skip_gpkg_layers:
-            wiz['skip_gpkg_layer_export_ids'] = skip_gpkg_layers
-        skip_rasters = []
-        for key, val in request.POST.items():
-            if key.startswith('skip_raster_') and val:
-                skip_rasters.append(key[len('skip_raster_'):])
-        if skip_rasters:
-            wiz['skip_raster_export_ids'] = skip_rasters
-        skip_externals = []
-        for key, val in request.POST.items():
-            if key.startswith('skip_external_') and val:
-                skip_externals.append(key[len('skip_external_'):])
-        if skip_externals:
-            wiz['skip_external_export_ids'] = skip_externals
-        skip_view_layers = []
-        for key, val in request.POST.items():
-            if key.startswith('skip_view_layer_') and val:
-                skip_view_layers.append(key[len('skip_view_layer_'):])
-        if skip_view_layers:
-            wiz['skip_view_layer_export_ids'] = skip_view_layers
-        skip_model_public = []
-        for key, val in request.POST.items():
-            if key.startswith('skip_model_public_') and val:
-                skip_model_public.append(key[len('skip_model_public_'):])
-        if skip_model_public:
-            wiz['skip_model_public_export_ids'] = skip_model_public
-        # Vaciar tablas existentes del destino: solo superusuarios.
-        truncate_model_layers = []
-        for key, val in request.POST.items():
-            if request.user.is_superuser and key.startswith('truncate_model_layer_') and val:
-                truncate_model_layers.append(key[len('truncate_model_layer_'):])
-        if truncate_model_layers:
-            wiz['truncate_model_layer_export_ids'] = truncate_model_layers
-        skip_wms_cascading = []
-        for key, val in request.POST.items():
-            if key.startswith('skip_wms_cascading_') and val:
-                skip_wms_cascading.append(key[len('skip_wms_cascading_'):])
-        if skip_wms_cascading:
-            wiz['skip_wms_cascading_export_ids'] = skip_wms_cascading
-        # Editar el SQL de las vistas solo lo puede hacer un superusuario: se
-        # ejecuta en la BD de destino. Para el resto se usa el SQL del paquete
-        # (el formulario siempre envía el texto original en un campo oculto).
-        view_sql_overrides = {}
-        if request.user.is_superuser:
-            from gvsigol_core.project_package.safety import PackageSecurityError, validate_view_sql
+        wiz, parse_errors = _parse_import_wizard_post(request)
+        if parse_errors:
+            return _wizard_errors(parse_errors)
+        from gvsigol_core.project_package.preview import build_import_preview, find_previous_imports
 
-            sql_errors = []
-            for key, val in request.POST.items():
-                if key.startswith('view_sql_') and val.strip():
-                    eid = key[len('view_sql_'):]
-                    try:
-                        view_sql_overrides[eid] = validate_view_sql(val)
-                    except PackageSecurityError as ex:
-                        sql_errors.append(str(ex))
-            if sql_errors:
-                return _wizard_errors([
-                    _('The SQL of a view is not a single read-only query: %(errors)s')
-                    % {'errors': ', '.join(sql_errors)}
-                ])
-        if view_sql_overrides:
-            wiz['view_sql_overrides'] = view_sql_overrides
-        # Target datastore overrides for local GPKG layers and SQL views
-        local_ds_overrides = {}
-        for key, val in request.POST.items():
-            if key.startswith('local_ds_') and val:
-                eid = key[len('local_ds_'):]
-                try:
-                    local_ds_overrides[eid] = int(val)
-                except (TypeError, ValueError):
-                    pass
-        if local_ds_overrides:
-            wiz['local_datastore_overrides'] = local_ds_overrides
-        # Si falla una capa: deshacer todo (por defecto) o seguir sin ella.
-        wiz['on_layer_error'] = 'continue' if request.POST.get('on_layer_error') == 'continue' else 'rollback'
-        # Permisos: importar o no y a qué rol del destino va cada rol del paquete.
-        if request.POST.get('permissions_section'):
-            from gvsigol_auth.models import Role as AuthRole
+        if request.POST.get('preview') == '1':
+            # Ventana de revisión: ensayo de solo lectura con las opciones elegidas.
+            try:
+                preview = build_import_preview(job, wiz, request.user)
+            except Exception:
+                logger.exception('project_package_import_wizard: preview failed (job %s)', job.id)
+                return _wizard_errors([_('The import preview could not be prepared.')])
+            from django.template.loader import render_to_string
 
-            wiz['import_permissions'] = bool(request.POST.get('import_permissions'))
-            role_map = {}
-            role_errors = []
-            for key, src in request.POST.items():
-                if not key.startswith('role_src_'):
-                    continue
-                dst = (request.POST.get('role_dst_' + key[len('role_src_'):]) or '').strip()
-                if dst == '__discard__':
-                    role_map[src] = ''
-                elif dst and dst != src:
-                    if AuthRole.objects.filter(name=dst).exists():
-                        role_map[src] = dst
-                    else:
-                        role_errors.append(dst)
-            if role_errors:
-                return _wizard_errors([
-                    _('These roles do not exist on this server: %(roles)s') % {'roles': ', '.join(role_errors)}
-                ])
-            if role_map:
-                wiz['role_map'] = role_map
-        target_errors = _package_validate_import_targets(request.user, target_server_id, wiz)
-        if target_errors:
-            return _wizard_errors(target_errors)
-        on = (request.POST.get('override_project_name') or '').strip()
-        if on:
-            wiz['override_project_name'] = on
-        ot = (request.POST.get('override_project_title') or '').strip()
-        if ot:
-            wiz['override_project_title'] = ot
+            html = render_to_string(
+                'project_package_import_preview.html', {'preview': preview, 'job': job}, request=request,
+            )
+            return JsonResponse({'ok': True, 'html': html,
+                                 'needs_duplicate_confirm': bool(preview['previous_imports'])})
+        if find_previous_imports(job) and not request.POST.get('confirm_duplicate'):
+            return _wizard_errors([
+                _('This package was already imported on this server. Confirm that you want to import it again.')
+            ])
         # Se reserva el trabajo de forma atómica: un doble clic o un segundo
         # envío no lanza otra importación del mismo paquete.
         claimed = ProjectPackageImportJob.objects.filter(
@@ -1300,7 +1332,7 @@ def project_package_import_wizard(request, job_id):
                 if probe_ds is not None:
                     intro = None
                     try:
-                        intro, _ = probe_ds.get_db_connection()
+                        intro, _params = probe_ds.get_db_connection()  # no usar «_»: es gettext en toda la vista
                         for m in model_rows:
                             tname = (m.get('table_name') or '').strip()
                             m['table_exists'] = bool(
@@ -1386,6 +1418,9 @@ def project_package_import_result(request, job_id):
         except Project.DoesNotExist:
             project = None
 
+    from gvsigol_core.project_package.report_summary import report_rows
+
+    rows = report_rows(summary)
     return render(
         request,
         'project_package_import_result.html',
@@ -1393,8 +1428,32 @@ def project_package_import_result(request, job_id):
             'job': job,
             'summary': summary,
             'project': project,
+            'attention_rows': [r for r in rows if r['attention']],
+            'layer_rows': [r for r in rows if not r['attention']],
         },
     )
+
+
+@login_required()
+@staff_required
+def project_package_import_report_csv(request, job_id):
+    """Informe de la importación por elemento, en CSV (lo pendiente de revisar marcado)."""
+    import io
+
+    from django.http import HttpResponse
+
+    from gvsigol_core.models import ProjectPackageImportJob
+    from gvsigol_core.project_package.report_summary import report_csv, summarize_import_report
+
+    job = get_object_or_404(ProjectPackageImportJob, pk=job_id)
+    if job.created_by != request.user.username and not request.user.is_superuser:
+        raise PermissionDenied
+    summary = summarize_import_report(job.report_json) if job.report_json else (job.summary_json or {})
+    buf = io.StringIO()
+    report_csv(summary, buf)
+    response = HttpResponse(buf.getvalue(), content_type='text/csv; charset=utf-8')
+    response['Content-Disposition'] = 'attachment; filename="informe_importacion_%s.csv"' % str(job.id)[:8]
+    return response
 
 
 @login_required()

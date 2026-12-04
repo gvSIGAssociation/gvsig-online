@@ -138,6 +138,7 @@ from gvsigol_core.project_package.identity import (
     rewrite_library_refs,
 )
 from gvsigol_core.project_package._compat import ContextVar
+from gvsigol_core.project_package import hooks as plugin_hooks
 from gvsigol_core.project_package.ledger import ImportCancelled, ImportLedger, record
 from gvsigol_core.project_package.safety import (
     PackageSecurityError,
@@ -1042,6 +1043,14 @@ def preflight_job(job: ProjectPackageImportJob):
                 'GDAL (pygdaltools) is not available on this server; '
                 'vector GeoPackage import/export will fail.'
             ),
+        })
+    _missing = plugin_hooks.missing_plugins(man2)
+    if _missing:
+        report.append({
+            'warning': _(
+                'The package has data of plugins that are not installed on this server; '
+                'it will not be imported and their own layers will be skipped: %(plugins)s'
+            ) % {'plugins': ', '.join(label for _key, label in _missing)},
         })
     job.manifest_json = man2
     job.status = ProjectPackageImportJob.ST_PREFLIGHT_OK
@@ -4045,6 +4054,23 @@ def _apply_imported_extras(snapshot, project, id_map, username, report, shared_v
             sv.save(update_fields=['state'])
 
 
+def _apply_plugin_data(snapshot, project, ctx):
+    """Datos de plugins (hooks.py): solo capas creadas por esta importación y el proyecto."""
+    from gvsigol_core.project_package.ledger import current as _current_ledger
+
+    ledger = _current_ledger()
+    ctx.created_layer_ids = {
+        data.get('id') for kind, data in (ledger.entries if ledger else []) if kind == 'layer'
+    }
+    for group in snapshot.get('layer_groups') or []:
+        for entry in group.get('layers') or []:
+            lid = ctx.layer_ids.get(entry.get('export_id'))
+            src_id = entry.get('source_layer_id')
+            if lid and isinstance(src_id, int):
+                ctx.source_layer_ids[src_id] = lid
+    plugin_hooks.import_all(snapshot, project, ctx)
+
+
 def _relation_key(schema, name):
     return ((schema or 'public').strip(), (name or '').strip())
 
@@ -4333,6 +4359,18 @@ def _commit_job_body(job: ProjectPackageImportJob, username, progress_cb=None):
         )
         project.save()
         record('project', id=project.id)
+        from django.contrib.auth.models import User as _User
+
+        _hook_ctx = plugin_hooks.ImportContext(
+            project,
+            _User.objects.filter(username=username).first() if username else None,
+            username,
+            report,
+            layer_ids=id_map,
+            role_map=wiz.get('role_map') or {},
+            import_permissions=wants_permissions,
+            manifest=job.manifest_json,
+        )
 
         # Restore project logo and image from the package
         for field_name, file_key in (('logo', 'logo_file'), ('image', 'image_file')):
@@ -4687,6 +4725,16 @@ def _commit_job_body(job: ProjectPackageImportJob, username, progress_cb=None):
                         )
                         continue
 
+                    _blocked = plugin_hooks.layer_blocker(layer_entry, _hook_ctx)
+                    if _blocked:
+                        _ldb = layer_entry.get('layer') or {}
+                        report.append({'plugin_layer_skipped': {
+                            'export_id': layer_entry.get('export_id'),
+                            'layer': _ldb.get('title') or _ldb.get('name'),
+                            'layer_type': lt,
+                            'message': _blocked,
+                        }})
+                        continue
                     if _is_view_sql_layer_entry(layer_entry):
                         # Las vistas se crean al final, con todas las tablas del paquete
                         # ya cargadas: así se reescriben con sus nombres en el destino.
@@ -4952,6 +5000,7 @@ def _commit_job_body(job: ProjectPackageImportJob, username, progress_cb=None):
                 })
 
         _apply_imported_extras(snapshot, project, id_map, username, report, _sv_created_ids)
+        _apply_plugin_data(snapshot, project, _hook_ctx)
 
         if import_permissions:
             for pr in snapshot.get('project_roles', []):

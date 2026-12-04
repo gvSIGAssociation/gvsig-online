@@ -487,8 +487,25 @@
 			</p>
 
 		<div id="wizard-submit-errors" class="alert alert-danger" style="display:none"></div>
-		<button type="submit" class="btn btn-primary" id="btn-execute-import">{% trans "Execute import" %}</button>
+		<button type="submit" class="btn btn-primary" id="btn-execute-import">{% trans "Review and import" %}</button>
 	</form>
+
+	<div class="modal fade" id="modal-import-preview" tabindex="-1" role="dialog" aria-labelledby="modal-import-preview-title">
+		<div class="modal-dialog modal-lg" role="document">
+			<div class="modal-content pp-modal">
+				<div class="modal-header">
+					<button type="button" class="close" data-dismiss="modal" aria-label="{% trans 'Close' %}"><span aria-hidden="true">&times;</span></button>
+					<h4 class="modal-title" id="modal-import-preview-title">{% trans "Review the import" %}</h4>
+				</div>
+				<div class="modal-body" id="modal-import-preview-body"></div>
+				<div class="modal-footer">
+					<div id="modal-import-preview-errors" class="alert alert-danger text-left" style="display:none"></div>
+					<button type="button" class="btn btn-default" data-dismiss="modal">{% trans "Back to the wizard" %}</button>
+					<button type="button" class="btn btn-primary" id="btn-confirm-import">{% trans "Import" %}</button>
+				</div>
+			</div>
+		</div>
+	</div>
 </div>
 </div>
 {% endblock %}
@@ -510,6 +527,7 @@
 	opacity: 0.85;
 }
 </style>
+{% include "_project_package_styles.html" %}
 <script>
 $(document).ready(function () {
 
@@ -630,34 +648,82 @@ $(document).ready(function () {
         $('#modal-edit-view-sql').modal('hide');
     });
 
-    /* ── Form submission (fetch + immediate navigate, avoids Origin:null) ── */
-    $('form[method="post"]').on('submit', function (ev) {
-        ev.preventDefault();
-        var form = this;
-        $('#btn-execute-import').prop('disabled', true).text('{% trans "Importing…" %}');
-        var activityUrl = '{% url "project_package_activity_log" %}';
-        var $btn = $('#btn-execute-import');
-        var $errors = $('#wizard-submit-errors');
-        $errors.hide().empty();
-        /* Se espera la respuesta: si la validación falla, el servidor devuelve
-           los errores en JSON y se muestran aquí sin perder lo elegido. */
-        fetch(window.location.href, {
+    /* ── Envío en dos pasos: revisión (ensayo sin crear nada) y confirmación ── */
+    var $form = $('form[method="post"]').first();
+    var $btn = $('#btn-execute-import');
+    var $errors = $('#wizard-submit-errors');
+    var $modal = $('#modal-import-preview');
+    var $confirm = $('#btn-confirm-import');
+    var $modalErrors = $('#modal-import-preview-errors');
+    var activityUrl = '{% url "project_package_activity_log" %}';
+    var reviewLabel = '{% filter escapejs %}{% trans "Review and import" %}{% endfilter %}';
+    var importLabel = '{% filter escapejs %}{% trans "Import" %}{% endfilter %}';
+
+    function postWizard(extra) {
+        var data = new FormData($form[0]);
+        Object.keys(extra || {}).forEach(function (k) { data.append(k, extra[k]); });
+        return fetch(window.location.href, {
             method: 'POST',
             credentials: 'same-origin',
             headers: {
                 'X-CSRFToken': Cookies.get('csrftoken'),
                 'X-Requested-With': 'XMLHttpRequest'
             },
-            body: new FormData(form)
+            body: data
         }).then(function (resp) {
             return resp.json().catch(function () { return { ok: resp.ok }; });
-        }).then(function (data) {
-            if (data && data.ok === false) {
-                var $ul = $('<ul style="margin:0"></ul>');
-                (data.errors || []).forEach(function (msg) { $ul.append($('<li></li>').text(msg)); });
-                $errors.append($ul).show();
+        });
+    }
+
+    function showErrors($box, errors) {
+        var $ul = $('<ul style="margin:0"></ul>');
+        (errors || []).forEach(function (msg) { $ul.append($('<li></li>').text(msg)); });
+        $box.empty().append($ul).show();
+    }
+
+    function syncConfirm() {
+        var $dup = $('#pp-confirm-duplicate');
+        $confirm.prop('disabled', $dup.length > 0 && !$dup.is(':checked'));
+    }
+
+    $form.on('submit', function (ev) {
+        ev.preventDefault();
+        $errors.hide().empty();
+        $btn.prop('disabled', true).text('{% filter escapejs %}{% trans "Preparing the review…" %}{% endfilter %}');
+        postWizard({ preview: '1' }).then(function (data) {
+            $btn.prop('disabled', false).text(reviewLabel);
+            if (!data || data.ok === false || !data.html) {
+                showErrors($errors, (data && data.errors) || ['{% filter escapejs %}{% trans "The import preview could not be prepared." %}{% endfilter %}']);
                 $('html, body').animate({ scrollTop: $errors.offset().top - 80 }, 200);
-                $btn.prop('disabled', false).text('{% filter escapejs %}{% trans "Execute import" %}{% endfilter %}');
+                return;
+            }
+            $('#modal-import-preview-body').html(data.html);
+            $modalErrors.hide().empty();
+            $confirm.text(importLabel);
+            syncConfirm();
+            $modal.modal('show');
+        }).catch(function () {
+            $btn.prop('disabled', false).text(reviewLabel);
+            showErrors($errors, ['{% filter escapejs %}{% trans "The import preview could not be prepared." %}{% endfilter %}']);
+        });
+    });
+
+    $modal.on('change', '#pp-confirm-duplicate', syncConfirm);
+
+    $confirm.on('click', function () {
+        var extra = {};
+        if ($('#pp-confirm-duplicate').is(':checked')) {
+            extra.confirm_duplicate = '1';
+        }
+        $confirm.prop('disabled', true).text('{% trans "Importing…" %}');
+        $modalErrors.hide().empty();
+        /* Se espera la respuesta: si la validación falla, los errores se
+           muestran en la ventana sin perder lo elegido. */
+        postWizard(extra).then(function (data) {
+            if (data && data.ok === false) {
+                showErrors($modalErrors, data.errors);
+                $confirm.text(importLabel);
+                syncConfirm();
                 return;
             }
             window.location = (data && data.redirect) || activityUrl;

@@ -3542,3 +3542,294 @@ msgstr "El logotipo y los adjuntos de las atribuciones apuntan a ficheros del ge
 
 msgid "Generic attributions not found on this server: %(names)s."
 msgstr "Atribuciones genéricas que no existen en este servidor: %(names)s."
+
+msgid "The plugin \"%(plugin)s\" is not installed on this server."
+msgstr "El plugin «%(plugin)s» no está instalado en este servidor."
+
+msgid "The data of \"%(plugin)s\" could not be imported for %(target)s: %(error)s"
+msgstr "No se han podido importar los datos de «%(plugin)s» para %(target)s: %(error)s"
+
+msgid "The package has data of the plugin \"%(plugin)s\", which is not installed on this server: it was not imported."
+msgstr "El paquete trae datos del plugin «%(plugin)s», que no está instalado en este servidor: no se han importado."
+
+msgid "The package has data of plugins that are not installed on this server; it will not be imported and their own layers will be skipped: %(plugins)s"
+msgstr "El paquete trae datos de plugins que no están instalados en este servidor; no se importarán y se omitirán sus capas propias: %(plugins)s"
+
+msgid "Plugin data not available"
+msgstr "Faltan los datos del plugin"
+
+msgid "Skipped in this wizard."
+msgstr "Omitida en este asistente."
+
+msgid "3D"
+msgstr "3D"
+
+msgid "Vector (with data)"
+msgstr "Vectorial (con datos)"
+
+msgid "Vector (existing table)"
+msgstr "Vectorial (tabla existente)"
+
+msgid "This layer type cannot be imported."
+msgstr "Este tipo de capa no se puede importar."
+
+msgid "Created at the end, reading the tables of this import."
+msgstr "Se crea al final, leyendo las tablas de esta importación."
+
+msgid "New table; if the name is taken it is loaded with a suffix (_1, _2…)."
+msgstr "Tabla nueva; si el nombre está ocupado se carga con un sufijo (_1, _2…)."
+
+msgid "Publishes a table that must already exist in the selected connection."
+msgstr "Publica una tabla que ya debe existir en la conexión elegida."
+
+msgid "The project is private and no project permissions are imported: only administrators and its owner will open it until you assign roles."
+msgstr "El proyecto es privado y no se importan permisos de proyecto: solo lo abrirán los administradores y su propietario hasta que asignes roles."
+
+msgid "Permissions are not imported: layers and groups keep only the default access."
+msgstr "No se importan los permisos: las capas y los grupos quedan solo con el acceso por defecto."
+
+msgid "Data policies of GeoAgents or MCP that give more access than the default of this server are only imported by a superuser; you will keep the default."
+msgstr "Las políticas de datos de GeoAgents o MCP que den más acceso que el valor por defecto de este servidor solo las importa un superusuario; se quedará el valor por defecto."
+
+msgid "Uses the existing model table."
+msgstr "Usa la tabla modelo existente."
+
+msgid "Same base layers as another group of the package: they are shared."
+msgstr "Mismas capas base que otro grupo del paquete: se comparten."
+
+msgid "Already on this server with the same icons."
+msgstr "Ya existe en este servidor con los mismos iconos."
+
+msgid "Calculated fields and triggers (%(n)d) are only linked if the same procedures and triggers exist on this server."
+msgstr "Los campos calculados y disparadores (%(n)d) solo se enlazan si existen los mismos procedimientos y disparadores en este servidor."
+
+msgid "The package does not carry passwords: enter them again on this server for: %(layers)s."
+msgstr "El paquete no lleva contraseñas: vuelve a escribirlas en este servidor para: %(layers)s."
+
+msgid "Data of plugins that are not installed here is not imported: %(plugins)s."
+msgstr "No se importan los datos de plugins que no están instalados aquí: %(plugins)s."
+
+msgid "The existing model table is emptied and loaded with the package data."
+msgstr "Se vacía la tabla modelo existente y se carga con los datos del paquete."
+
+msgid "Shared base layer group of the server."
+msgstr "Grupo de capas base compartido del servidor."
+
+msgid "Only the icons used by the styles."
+msgstr "Solo los iconos que usan los estilos."
+
+msgid "A group with the same name and layers already exists."
+msgstr "Ya existe un grupo con el mismo nombre y las mismas capas."
+
+msgid "The library in the package is not valid."
+msgstr "La biblioteca del paquete no es válida."
+
+msgid "Complete library (%(n)d symbols)."
+msgstr "Biblioteca completa (%(n)d símbolos)."
+
+msgid "A library \"%(name)s\" with other icons exists: it is imported as \"%(final)s\"."
+msgstr "Existe una biblioteca «%(name)s» con otros iconos: se importa como «%(final)s»."
+
+msgid "Only external layers are added to an existing group."
+msgstr "A un grupo existente solo se añaden capas externas."
+
+msgid "This package was already imported on this server. Confirm that you want to import it again."
+msgstr "Este paquete ya se importó en este servidor. Confirma que quieres importarlo otra vez."
+
+msgid "The import preview could not be prepared."
+msgstr "No se ha podido preparar la revisión de la importación."
+
+msgid "New project"
+msgstr "Proyecto nuevo"
+
+msgid "This package was already imported on this server"
+msgstr "Este paquete ya se importó en este servidor"
+
+msgid "the project was deleted afterwards"
+msgstr "el proyecto se borró después"
+
+msgid "I want to import it again (a new, separate project will be created)"
+msgstr "Quiero importarlo otra vez (se creará otro proyecto, independiente)"
+
+msgid "layers to create"
+msgstr "capas nuevas"
+
+msgid "layers to reuse"
+msgstr "capas reutilizadas"
+
+msgid "layers skipped"
+msgstr "capas omitidas"
+
+msgid "Review before importing"
+msgstr "Revisa antes de importar"
+
+msgid "Layer groups and layers"
+msgstr "Grupos de capas y capas"
+
+msgid "base layers"
+msgstr "capas base"
+
+msgid "The package has no layer groups."
+msgstr "El paquete no tiene grupos de capas."
+
+msgid "Symbol libraries"
+msgstr "Bibliotecas de símbolos"
+
+msgid "The package carries no permissions."
+msgstr "El paquete no lleva permisos."
+
+msgid "They are not imported."
+msgstr "No se importan."
+
+msgid "Roles that will be created"
+msgstr "Roles que se crearán"
+
+msgid "Also included"
+msgstr "También se incluye"
+
+msgid "not installed"
+msgstr "no instalado"
+
+msgid "Nothing else."
+msgstr "Nada más."
+
+msgid "If a layer fails, the import continues without it."
+msgstr "Si falla una capa, la importación sigue sin ella."
+
+msgid "If a layer fails, everything is undone and nothing is left on this server."
+msgstr "Si falla una capa, se deshace todo y no queda nada en este servidor."
+
+msgid "Nothing that already exists on this server is modified or deleted."
+msgstr "No se modifica ni se borra nada de lo que ya existe en este servidor."
+
+msgid "\"%(wanted)s\" is already in use"
+msgstr "«%(wanted)s» ya está en uso"
+
+msgid "%(n)s role"
+msgid_plural "%(n)s roles"
+msgstr[0] "%(n)s rol"
+msgstr[1] "%(n)s roles"
+
+msgid "%(n)s reassigned"
+msgstr "%(n)s reasignados"
+
+msgid "%(n)s discarded"
+msgstr "%(n)s descartados"
+
+msgid "%(n)s shared view"
+msgid_plural "%(n)s shared views"
+msgstr[0] "%(n)s vista compartida"
+msgstr[1] "%(n)s vistas compartidas"
+
+msgid "%(n)s bookmark"
+msgid_plural "%(n)s bookmarks"
+msgstr[0] "%(n)s marcador"
+msgstr[1] "%(n)s marcadores"
+
+msgid "%(n)s shared filter"
+msgid_plural "%(n)s shared filters"
+msgstr[0] "%(n)s filtro compartido"
+msgstr[1] "%(n)s filtros compartidos"
+
+msgid "Data of %(name)s"
+msgstr "Datos de %(name)s"
+
+msgid "Review and import"
+msgstr "Revisar e importar"
+
+msgid "Review the import"
+msgstr "Revisa la importación"
+
+msgid "Back to the wizard"
+msgstr "Volver al asistente"
+
+msgid "Preparing the review…"
+msgstr "Preparando la revisión…"
+
+msgid "%(n)s layer"
+msgid_plural "%(n)s layers"
+msgstr[0] "%(n)s capa"
+msgstr[1] "%(n)s capas"
+
+msgid "Existing group"
+msgstr "Grupo existente"
+
+msgid "New group"
+msgstr "Grupo nuevo"
+
+msgid "Will be created"
+msgstr "Se crea"
+
+msgid "Will be reused"
+msgstr "Se reutiliza"
+
+msgid "Will be skipped"
+msgstr "Se omite"
+
+msgid "The package has no symbol libraries."
+msgstr "El paquete no trae bibliotecas de símbolos."
+
+msgid "Download report (CSV)"
+msgstr "Descargar informe (CSV)"
+
+msgid "Project import"
+msgstr "Importación de proyecto"
+
+msgid "Completed with omissions"
+msgstr "Completada con omisiones"
+
+msgid "Everything the import had created was undone; nothing that already existed was modified."
+msgstr "Se ha deshecho todo lo que había creado la importación; no se ha modificado nada de lo que ya existía."
+
+msgid "layers created"
+msgstr "capas creadas"
+
+msgid "layers reused"
+msgstr "capas reutilizadas"
+
+msgid "to review"
+msgstr "por revisar"
+
+msgctxt "package report"
+msgid "To review"
+msgstr "Por revisar"
+
+msgctxt "package report"
+msgid "Element"
+msgstr "Elemento"
+
+msgctxt "package report"
+msgid "Section"
+msgstr "Apartado"
+
+msgctxt "package report"
+msgid "Layers"
+msgstr "Capas"
+
+msgctxt "package report"
+msgid "Created"
+msgstr "Creada"
+
+msgctxt "package report"
+msgid "Reused"
+msgstr "Reutilizada"
+
+msgctxt "package report"
+msgid "Skipped"
+msgstr "Omitida"
+
+msgctxt "package report"
+msgid "Warning"
+msgstr "Aviso"
+
+msgctxt "package report"
+msgid "Error"
+msgstr "Error"
+
+msgctxt "package report"
+msgid "Import"
+msgstr "Importación"
+
+msgctxt "package report"
+msgid "Review"
+msgstr "Revisión"

@@ -1,0 +1,132 @@
+{% load i18n %}
+{# Ventana de revisión de la importación (se carga en el asistente con fetch). #}
+<div class="pp-preview">
+	<div class="pp-head">
+		<div>
+			<div class="pp-eyebrow">{% trans "New project" %}</div>
+			<div class="pp-title">{{ preview.project.title }}</div>
+			<div class="pp-sub">
+				<code>{{ preview.project.name }}</code>
+				{% if preview.project.renamed %}
+				<span class="pp-hint">{% blocktrans with wanted=preview.project.wanted_name %}"{{ wanted }}" is already in use{% endblocktrans %}</span>
+				{% endif %}
+			</div>
+		</div>
+		<span class="pp-chip {% if preview.project.public %}pp-chip-reuse{% else %}pp-chip-muted{% endif %}">
+			{% if preview.project.public %}{% trans "Public" %}{% else %}{% trans "Private" %}{% endif %}
+		</span>
+	</div>
+
+	{% if preview.previous_imports %}
+	<div class="pp-duplicate">
+		<div class="pp-duplicate-title"><i class="fa fa-clone"></i> {% trans "This package was already imported on this server" %}</div>
+		<ul>
+			{% for prev in preview.previous_imports %}
+			<li>
+				{{ prev.created_at|date:"d/m/Y H:i" }} · {{ prev.created_by }} ·
+				{% if prev.project_deleted %}<span class="pp-hint">{% trans "the project was deleted afterwards" %}</span>
+				{% else %}<a href="{% url 'project_update' pid=prev.project_id %}" target="_blank" rel="noopener">{{ prev.project_title }}</a>{% endif %}
+			</li>
+			{% endfor %}
+		</ul>
+		<label class="pp-confirm">
+			<input type="checkbox" id="pp-confirm-duplicate">
+			{% trans "I want to import it again (a new, separate project will be created)" %}
+		</label>
+	</div>
+	{% endif %}
+
+	<div class="pp-stats">
+		<div class="pp-stat pp-stat-create"><span class="pp-stat-n">{{ preview.counts.create }}</span><span class="pp-stat-l">{% trans "layers to create" %}</span></div>
+		<div class="pp-stat pp-stat-reuse"><span class="pp-stat-n">{{ preview.counts.reuse }}</span><span class="pp-stat-l">{% trans "layers to reuse" %}</span></div>
+		<div class="pp-stat pp-stat-skip"><span class="pp-stat-n">{{ preview.counts.skip }}</span><span class="pp-stat-l">{% trans "layers skipped" %}</span></div>
+	</div>
+
+	{% if preview.attention %}
+	<div class="pp-section">
+		<div class="pp-section-title">{% trans "Review before importing" %}</div>
+		<ul class="pp-attention">
+			{% for item in preview.attention %}<li>{{ item }}</li>{% endfor %}
+		</ul>
+	</div>
+	{% endif %}
+
+	<div class="pp-section">
+		<div class="pp-section-title">{% trans "Layer groups and layers" %}</div>
+		{% for g in preview.groups %}
+		<details class="pp-group"{% if g.has_skips or preview.groups|length == 1 %} open{% endif %}>
+			<summary>
+				<span class="pp-group-title">{{ g.title }}{% if g.baselayer %} <span class="pp-hint">· {% trans "base layers" %}</span>{% endif %}</span>
+				<span class="pp-group-meta">
+					{% blocktrans count n=g.layers|length %}{{ n }} layer{% plural %}{{ n }} layers{% endblocktrans %}
+					<span class="pp-chip pp-chip-{{ g.action }}">{% if g.action == 'reuse' %}{% trans "Existing group" %}{% else %}{% trans "New group" %}{% endif %}</span>
+				</span>
+			</summary>
+			{% if g.note %}<div class="pp-group-note">{{ g.note }}</div>{% endif %}
+			<table class="pp-layers">
+				<tbody>
+				{% for ly in g.layers %}
+				<tr class="pp-row-{{ ly.action }}">
+					<td class="pp-layer-name">{{ ly.title }}<div class="pp-kind">{{ ly.kind }}</div></td>
+					<td class="pp-layer-state">
+						<span class="pp-chip pp-chip-{{ ly.action }}">{% if ly.action == 'create' %}{% trans "Will be created" %}{% elif ly.action == 'reuse' %}{% trans "Will be reused" %}{% else %}{% trans "Will be skipped" %}{% endif %}</span>
+					</td>
+					<td class="pp-layer-note">{{ ly.note }}</td>
+				</tr>
+				{% endfor %}
+				</tbody>
+			</table>
+		</details>
+		{% empty %}
+		<p class="pp-hint">{% trans "The package has no layer groups." %}</p>
+		{% endfor %}
+	</div>
+
+	<div class="pp-grid">
+		<div class="pp-section">
+			<div class="pp-section-title">{% trans "Symbol libraries" %}</div>
+			{% for lib in preview.libraries %}
+			<div class="pp-line">
+				<span class="pp-chip pp-chip-{{ lib.action }}">{% if lib.action == 'create' %}{% trans "Will be created" %}{% elif lib.action == 'reuse' %}{% trans "Will be reused" %}{% else %}{% trans "Will be skipped" %}{% endif %}</span>
+				<strong>{{ lib.final_name }}</strong> <span class="pp-hint">{{ lib.note }}</span>
+			</div>
+			{% empty %}
+			<p class="pp-hint">{% trans "The package has no symbol libraries." %}</p>
+			{% endfor %}
+		</div>
+		<div class="pp-section">
+			<div class="pp-section-title">{% trans "Permissions" %}</div>
+			{% if not preview.permissions.had %}
+			<p class="pp-hint">{% trans "The package carries no permissions." %}</p>
+			{% elif not preview.permissions.import %}
+			<p>{% trans "They are not imported." %}</p>
+			{% else %}
+			<p>{% blocktrans count n=preview.permissions.roles|length %}{{ n }} role{% plural %}{{ n }} roles{% endblocktrans %}{% if preview.permissions.mapped %} · {% blocktrans with n=preview.permissions.mapped %}{{ n }} reassigned{% endblocktrans %}{% endif %}{% if preview.permissions.discarded %} · {% blocktrans with n=preview.permissions.discarded %}{{ n }} discarded{% endblocktrans %}{% endif %}</p>
+			{% if preview.permissions.new_roles %}
+			<p class="pp-hint">{% trans "Roles that will be created" %}: {{ preview.permissions.new_roles|join:", " }}</p>
+			{% endif %}
+			{% endif %}
+		</div>
+		<div class="pp-section">
+			<div class="pp-section-title">{% trans "Also included" %}</div>
+			<ul class="pp-plain">
+				{% if preview.extras.shared_views %}<li>{% blocktrans count n=preview.extras.shared_views %}{{ n }} shared view{% plural %}{{ n }} shared views{% endblocktrans %}</li>{% endif %}
+				{% if preview.extras.markers %}<li>{% blocktrans count n=preview.extras.markers %}{{ n }} bookmark{% plural %}{{ n }} bookmarks{% endblocktrans %}</li>{% endif %}
+				{% if preview.extras.favorite_filters %}<li>{% blocktrans count n=preview.extras.favorite_filters %}{{ n }} shared filter{% plural %}{{ n }} shared filters{% endblocktrans %}</li>{% endif %}
+				{% for p in preview.plugins %}
+				<li>{% if p.installed %}{% blocktrans with name=p.label %}Data of {{ name }}{% endblocktrans %}{% else %}<s>{% blocktrans with name=p.label %}Data of {{ name }}{% endblocktrans %}</s> <span class="pp-hint">{% trans "not installed" %}</span>{% endif %}</li>
+				{% endfor %}
+				{% if not preview.extras.shared_views and not preview.extras.markers and not preview.extras.favorite_filters and not preview.plugins %}<li class="pp-hint">{% trans "Nothing else." %}</li>{% endif %}
+			</ul>
+		</div>
+	</div>
+
+	<p class="pp-footnote">
+		{% if preview.on_layer_error == 'continue' %}
+		{% trans "If a layer fails, the import continues without it." %}
+		{% else %}
+		{% trans "If a layer fails, everything is undone and nothing is left on this server." %}
+		{% endif %}
+		{% trans "Nothing that already exists on this server is modified or deleted." %}
+	</p>
+</div>
