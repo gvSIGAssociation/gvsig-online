@@ -6,6 +6,7 @@ Usage:
     python manage.py purge_package_exports
     python manage.py purge_package_exports --keep 20   # default
     python manage.py purge_package_exports --dry-run
+    python manage.py purge_package_exports --import-files [--days 7]
 """
 import os
 
@@ -22,6 +23,15 @@ class Command(BaseCommand):
         parser.add_argument(
             '--keep', type=int, default=RECENT_ACTIVITY_LIMIT,
             help='Number of most-recent activity log rows to keep (default: %d).' % RECENT_ACTIVITY_LIMIT,
+        )
+        parser.add_argument(
+            '--import-files', action='store_true',
+            help='Also delete uploaded ZIPs and work folders of old imports, and move '
+                 'ZIPs out of the old public folders (same as the daily task).',
+        )
+        parser.add_argument(
+            '--days', type=int, default=None,
+            help='Retention in days for failed or unfinished imports (with --import-files).',
         )
         parser.add_argument(
             '--dry-run', action='store_true',
@@ -89,5 +99,13 @@ class Command(BaseCommand):
                 ej.delete()
             else:
                 self.stdout.write('[DRY-RUN] Would delete orphan ExportJob %s' % ej.pk)
+
+        # ── 4. Ficheros de importaciones y carpetas públicas antiguas ──────
+        if options.get('import_files'):
+            from gvsigol_core.project_package.cleanup import purge_import_files
+
+            actions = purge_import_files(days=options.get('days'), dry_run=dry, log=self.stdout.write)
+            if not actions:
+                self.stdout.write('No import files to delete.')
 
         self.stdout.write(self.style.SUCCESS('%sDone.' % prefix))

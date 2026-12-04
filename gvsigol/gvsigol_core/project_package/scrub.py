@@ -3,8 +3,8 @@ import copy
 import json
 
 _SECRET_KEYS = frozenset({
-    'password', 'passwd', 'secret', 'token', 'api_key', 'apikey', 'authorization',
-    'client_secret', 'refresh_token',
+    'password', 'passwd', 'pwd', 'secret', 'token', 'api_key', 'apikey', 'authorization',
+    'client_secret', 'refresh_token', 'access_token',
 })
 
 
@@ -22,7 +22,9 @@ def scrub_dict(d):
         lk = str(k).lower()
         if lk in _SECRET_KEYS:
             out[k] = '****'
-        elif lk == 'connection_params':
+        elif lk == 'connection_params' or lk.endswith('_connection_params'):
+            # También datastore_connection_params: antes se escapaba y los paquetes
+            # llevaban la contraseña de la base de datos en claro.
             if isinstance(v, str):
                 try:
                     parsed = json.loads(v)

@@ -35,7 +35,8 @@ from gvsigol_symbology import sld_builder
 from gvsigol_core.project_package.constants import MANIFEST_PATH, PROJECT_JSON, REPORTS_EXPORT_LOG
 from gvsigol_core.project_package.manifest import build_base_manifest, compute_inventory
 from gvsigol_core.project_package.raster_sidecars import (
-    build_sidecar_manifest,
+    build_sidecar_manifest,  # noqa: F401 (compatibilidad)
+    sha256_file,
     collect_sidecar_paths,
     extract_primary_raster_path_from_connection_params,
 )
@@ -46,6 +47,7 @@ from gvsigol_core.project_package.connection_utils import (
 )
 from gvsigol_core.project_package.gdal_io import export_postgis_to_gpkg, pg_connection_from_params
 from gvsigol_core.project_package.scrub import scrub_json_tree
+from gvsigol_core.project_package.safety import scrub_layer_secrets
 
 LOG = logging.getLogger('gvsigol')
 
@@ -183,6 +185,25 @@ def _export_view_sql_definition(layer, ds, schema, report):
                 pass
 
 
+def _describe_source_table(ds, schema, table, layer_name, log_lines):
+    from gvsigol_core.project_package.table_ddl import describe_table
+
+    intro = None
+    try:
+        intro, _ = ds.get_db_connection()
+        return describe_table(intro.cursor, schema, table)
+    except Exception as ex:
+        LOG.warning('Could not describe %s.%s for export: %s', schema, table, ex)
+        log_lines.append(json.dumps({'layer': layer_name, 'table_schema_error': str(ex)}))
+        return None
+    finally:
+        if intro:
+            try:
+                intro.close()
+            except Exception:
+                pass
+
+
 def _serialize_layer(layer: Layer, datastore):
     if datastore is not None:
         ws = datastore.workspace
@@ -245,7 +266,12 @@ def _serialize_layer(layer: Layer, datastore):
         'datastore_connection_label': datastore_connection_label(datastore) if datastore else '',
         'datastore_is_foreign': is_foreign_postgis_datastore(datastore) if datastore else False,
         'datastore_type': datastore.type if datastore else '',
-        'datastore_connection_params': datastore.connection_params if datastore else '',
+        # Solo los almacenes WMS en cascada necesitan sus parámetros para recrearse
+        # (URL del servicio). Los de bases de datos llevaban host, usuario y
+        # contraseña, y en el destino no se usan.
+        'datastore_connection_params': (
+            datastore.connection_params if datastore and datastore.type == 'e_WMS' else ''
+        ),
         'is_model_public_layer': bool(
             datastore
             and not is_foreign_postgis_datastore(datastore)
@@ -402,12 +428,28 @@ def _project_scalar(project: Project, include_tools=True):
     })
 
 
-def build_project_zip(project: Project, export_options=None, progress_cb=None):
+# Ya comprimidos: deflate no reduce su tamaño y solo gasta CPU.
+_STORED_EXTENSIONS = ('.zip', '.gz', '.jpg', '.jpeg', '.png', '.webp', '.ecw', '.jp2', '.sid', '.laz')
+
+
+def _write_tree_to_zip(zf, root):
+    for dirpath, _, filenames in os.walk(root):
+        for fn in sorted(filenames):
+            abs_path = os.path.join(dirpath, fn)
+            rel = os.path.relpath(abs_path, root).replace(os.sep, '/')
+            compress = zipfile.ZIP_STORED if fn.lower().endswith(_STORED_EXTENSIONS) else zipfile.ZIP_DEFLATED
+            zf.write(abs_path, rel, compress_type=compress)
+
+
+def build_project_zip(project: Project, export_options=None, progress_cb=None, dest_path=None):
     """
     Build ZIP bytes for the given project (manage permission must be checked by caller).
 
     Returns:
-        Tuple ``(zip_buffer: BytesIO, download_filename: str, report_lines: list[str])``.
+        Tuple ``(zip_buffer_or_path, download_filename: str, report_lines: list[str])``.
+        With *dest_path* the ZIP is written straight to that file (and its path is
+        returned) instead of being built in memory: projects with large vector or
+        raster data no longer need the whole package in RAM.
         ``report_lines`` equals the lines written to ``reports/export_log.jsonl`` in the ZIP.
 
     export_options:
@@ -420,7 +462,11 @@ def build_project_zip(project: Project, export_options=None, progress_cb=None):
     include_raster_sidecars = bool(export_options.get('include_raster_sidecars', True))
     include_tools = bool(export_options.get('include_tools', True))
 
-    root = tempfile.mkdtemp(prefix='prjpkg_')
+    # Carpeta de trabajo en el almacenamiento privado (no en /tmp, que en los
+    # contenedores suele ser pequeño): GPKG y rásteres pueden ocupar mucho.
+    from gvsigol_core.project_package.safety import private_storage_dir
+
+    root = private_storage_dir('work', 'export_%s' % uuid.uuid4().hex)
     try:
         data_dir = os.path.join(root, 'data', 'vector')
         raster_dir = os.path.join(root, 'data', 'raster')
@@ -501,11 +547,21 @@ def build_project_zip(project: Project, export_options=None, progress_cb=None):
                             '; '.join(e['error'] for e in _sld_errs),
                         ),
                     }))
+                _layer_dict = _serialize_layer(layer, ds)
+                # Contraseñas y tokens dentro de URLs (capas externas, WMS en
+                # cascada, endpoints): no deben viajar a otro entorno o cliente.
+                _scrubbed = scrub_layer_secrets(_layer_dict)
+                if _scrubbed:
+                    log_lines.append(json.dumps({
+                        'layer': layer.name,
+                        'credentials_removed': _scrubbed,
+                        'note': 'URL credentials replaced by ****; re-enter them on the target server',
+                    }))
                 layer_entry = {
                     'export_id': eid,
                     'source_layer_id': layer.id,
                     'is_default_baselayer': is_default_base,
-                    'layer': _serialize_layer(layer, ds),
+                    'layer': _layer_dict,
                     'layer_type': layer.type,
                     'vector_gpkg': None,
                     'styles': _styles,
@@ -629,6 +685,10 @@ def build_project_zip(project: Project, export_options=None, progress_cb=None):
                             )
                             layer_entry['vector_gpkg'] = gpkg_rel
                             layer_entry['gpkg_layer_name'] = gpkg_layer
+                            # Tipos, valores por defecto e índices que el GPKG pierde.
+                            _desc = _describe_source_table(ds, schema, table, layer.name, log_lines)
+                            if _desc:
+                                layer_entry['table_schema'] = _desc
                             log_lines.append(json.dumps({'layer': layer.name, 'vector': gpkg_rel}))
                         elif vmode == 'definition_only':
                             log_lines.append(json.dumps({
@@ -655,18 +715,23 @@ def build_project_zip(project: Project, export_options=None, progress_cb=None):
                                 bundle_files = []
                                 dest_sub = os.path.join(raster_dir, eid)
                                 os.makedirs(dest_sub, exist_ok=True)
+                                sidecar_manifest = []
                                 for p in paths:
                                     bn = os.path.basename(p)
                                     rel = 'data/raster/%s/%s' % (eid, bn)
-                                    shutil.copy2(p, os.path.join(root, rel.replace('/', os.sep)))
                                     _abs = os.path.join(root, rel.replace('/', os.sep))
-                                    with open(_abs, 'rb') as _bf:
-                                        _dig = hashlib.sha256(_bf.read()).hexdigest()
+                                    shutil.copy2(p, _abs)
+                                    # Suma por bloques: antes se leía el fichero entero en memoria.
+                                    _dig = sha256_file(_abs)
                                     bundle_files.append({'path_in_zip': rel, 'sha256': _dig})
+                                    sidecar_manifest.append({
+                                        'name': bn, 'size': os.path.getsize(_abs), 'sha256': _dig,
+                                    })
                                 layer_entry['raster_bundle'] = {
                                     'primary': os.path.basename(primary),
                                     'files': bundle_files,
-                                    'sidecar_manifest': build_sidecar_manifest(paths),
+                                    # Sin rutas absolutas del servidor de origen.
+                                    'sidecar_manifest': sidecar_manifest,
                                 }
                                 log_lines.append(json.dumps({'layer': layer.name, 'raster': layer_entry['raster_bundle']['files']}))
                             else:
@@ -817,14 +882,21 @@ def build_project_zip(project: Project, export_options=None, progress_cb=None):
         with open(manifest_path, 'w', encoding='utf-8') as f:
             json.dump(manifest, f, ensure_ascii=False, indent=2)
 
+        download_name = '%s_project_package.zip' % project.name.replace(' ', '_')
+        if dest_path:
+            part = dest_path + '.part'
+            try:
+                with zipfile.ZipFile(part, 'w', zipfile.ZIP_DEFLATED, allowZip64=True) as zf:
+                    _write_tree_to_zip(zf, root)
+                os.replace(part, dest_path)
+            finally:
+                if os.path.exists(part):
+                    os.remove(part)
+            return dest_path, download_name, list(log_lines)
         buf = BytesIO()
-        with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as zf:
-            for dirpath, _, filenames in os.walk(root):
-                for fn in filenames:
-                    abs_path = os.path.join(dirpath, fn)
-                    rel = os.path.relpath(abs_path, root).replace(os.sep, '/')
-                    zf.write(abs_path, rel)
+        with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED, allowZip64=True) as zf:
+            _write_tree_to_zip(zf, root)
         buf.seek(0)
-        return buf, '%s_project_package.zip' % project.name.replace(' ', '_'), list(log_lines)
+        return buf, download_name, list(log_lines)
     finally:
         shutil.rmtree(root, ignore_errors=True)

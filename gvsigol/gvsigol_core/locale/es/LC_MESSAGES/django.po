@@ -3358,3 +3358,163 @@ msgstr "No hay elementos ocultos."
 msgctxt "home"
 msgid "Projects and applications whose name starts with «%(prefix)s» are kept out of the list and only appear here."
 msgstr "Los proyectos y aplicaciones cuyo nombre empieza por «%(prefix)s» no salen en la lista y solo aparecen aquí."
+
+#: gvsigol_core/project_package/import_service.py
+#, python-format
+msgid "Scripts and event handlers were removed from the detailed information HTML of these layers: %(layers)s"
+msgstr "Se han quitado scripts y manejadores de eventos del HTML de información detallada de estas capas: %(layers)s"
+
+#: gvsigol_core/project_package/import_service.py
+#, python-format
+msgid "View layer \"%(layer)s\" was not imported: the SQL definition is not a single read-only query (%(error)s)."
+msgstr "La capa de vista «%(layer)s» no se ha importado: la definición SQL no es una única consulta de solo lectura (%(error)s)."
+
+#: gvsigol_core/views.py
+#, python-format
+msgid "The package is too large (%(size)d MB). The maximum allowed is %(limit)d MB."
+msgstr "El paquete es demasiado grande (%(size)d MB). El máximo permitido es %(limit)d MB."
+
+#: gvsigol_core/views.py
+#, python-format
+msgid "The SQL of a view is not a single read-only query: %(errors)s"
+msgstr "El SQL de una vista no es una única consulta de solo lectura: %(errors)s"
+
+#: gvsigol_core/templates/project_package_import_wizard.html
+msgid "Only a superuser can empty an existing table before loading."
+msgstr "Solo un superusuario puede vaciar una tabla existente antes de cargar."
+
+#: gvsigol_core/views.py
+msgid "This import has already been launched or its package did not pass validation."
+msgstr "Esta importación ya se ha lanzado o su paquete no superó la validación."
+
+#: gvsigol_core/views.py
+msgid "Select a valid target server."
+msgstr "Selecciona un servidor de destino válido."
+
+#: gvsigol_core/views.py
+#, python-format
+msgid "These roles do not exist on this server: %(roles)s"
+msgstr "Estos roles no existen en este servidor: %(roles)s"
+
+#: gvsigol_core/views.py
+msgid "This import has already been launched."
+msgstr "Esta importación ya se ha lanzado."
+
+#: gvsigol_core/views.py
+msgid "The import could not be queued. Try again later."
+msgstr "No se ha podido poner en cola la importación. Inténtalo más tarde."
+
+#: gvsigol_core/views.py
+msgid "The selected datastore does not exist on the target server."
+msgstr "El almacén elegido no existe en el servidor de destino."
+
+#: gvsigol_core/views.py
+#, python-format
+msgid "You are not allowed to use the datastore \"%(ws)s / %(ds)s\"."
+msgstr "No tienes permiso para usar el almacén «%(ws)s / %(ds)s»."
+
+#: gvsigol_core/views.py
+msgid "The selected database connection does not exist."
+msgstr "La conexión de base de datos elegida no existe."
+
+#: gvsigol_core/views.py
+#, python-format
+msgid "You are not allowed to use the database connection \"%(name)s\"."
+msgstr "No tienes permiso para usar la conexión de base de datos «%(name)s»."
+
+#: gvsigol_core/project_package/import_service.py
+#, python-format
+msgid "Symbol library \"%(src)s\" already exists on this server with different icons; it was imported as \"%(dst)s\"."
+msgstr "La biblioteca de símbolos «%(src)s» ya existe en este servidor con otros iconos; se ha importado como «%(dst)s»."
+
+#: gvsigol_core/project_package/import_service.py
+msgid "The project is private and no project permissions were imported: only administrators and its owner can open it until you assign roles."
+msgstr "El proyecto es privado y no se han importado permisos de proyecto: solo lo pueden abrir los administradores y su propietario hasta que le asignes roles."
+
+#: gvsigol_core/project_package/import_service.py
+#, python-format
+msgid "You are not allowed to use the existing datastore \"%(ws)s / %(ds)s\". Choose another target datastore in the wizard."
+msgstr "No tienes permiso para usar el almacén existente «%(ws)s / %(ds)s». Elige otro almacén de destino en el asistente."
+
+#: gvsigol_core/templates/project_package_import_wizard.html
+msgid "Import the permissions included in the package"
+msgstr "Importar los permisos que trae el paquete"
+
+#: gvsigol_core/templates/project_package_import_wizard.html
+msgid "Roles are matched by name only: a role with the same name on this server may belong to other people. Check where each role of the package will go."
+msgstr "Los roles se emparejan solo por nombre: un rol con el mismo nombre en este servidor puede ser de otras personas. Revisa a dónde va cada rol del paquete."
+
+#: gvsigol_core/templates/project_package_import_wizard.html
+msgid "Role in the package"
+msgstr "Rol en el paquete"
+
+#: gvsigol_core/templates/project_package_import_wizard.html
+msgid "Role on this server"
+msgstr "Rol en este servidor"
+
+#: gvsigol_core/templates/project_package_import_wizard.html
+#, python-format
+msgid "\"%(name)s\" (existing role with the same name)"
+msgstr "«%(name)s» (rol existente con el mismo nombre)"
+
+#: gvsigol_core/templates/project_package_import_wizard.html
+#, python-format
+msgid "Create role \"%(name)s\""
+msgstr "Crear el rol «%(name)s»"
+
+#: gvsigol_core/templates/project_package_import_wizard.html
+msgid "Do not import (discard)"
+msgstr "No importar (descartar)"
+
+#: gvsigol_core/templates/project_package_import_wizard.html
+msgid "Other roles on this server"
+msgstr "Otros roles de este servidor"
+
+#: gvsigol_core/templates/project_package_import_wizard.html
+msgid "Loads GPKG into the target datastores, publishes layers, and creates the project. Permissions are applied as set in the Permissions section, and the project keeps the visibility it had on the source server."
+msgstr "Carga los GPKG en los almacenes de destino, publica las capas y crea el proyecto. Los permisos se aplican según la sección Permisos y el proyecto mantiene la visibilidad que tenía en el servidor de origen."
+
+msgid "Import cancelled by the user."
+msgstr "Importación cancelada por el usuario."
+
+msgid "Layer \"%(layer)s\" could not be imported and was left out: %(error)s"
+msgstr "La capa «%(layer)s» no se ha podido importar y se ha dejado fuera: %(error)s"
+
+msgid "Cancellation requested. The export will stop shortly."
+msgstr "Cancelación solicitada. La exportación se detendrá en breve."
+
+msgid "Cancellation requested. Everything imported so far will be undone."
+msgstr "Cancelación solicitada. Se deshará todo lo importado hasta ahora."
+
+msgid "Import cancelled by the user. Everything it had created has been undone."
+msgstr "Importación cancelada por el usuario. Se ha deshecho todo lo que había creado."
+
+msgid "Validating the package (extracting files and checking their integrity)… The import options will appear when it finishes."
+msgstr "Validando el paquete (extrayendo los ficheros y comprobando su integridad)… Las opciones de importación aparecerán al terminar."
+
+msgid "If a layer fails"
+msgstr "Si falla una capa"
+
+msgid "Undo the whole import (recommended)"
+msgstr "Deshacer toda la importación (recomendado)"
+
+msgid "Continue without that layer"
+msgstr "Continuar sin esa capa"
+
+msgid "In both cases nothing that already existed on this server is modified or deleted. If the import is cancelled, everything it had created is undone."
+msgstr "En ambos casos no se modifica ni se borra nada de lo que ya existía en este servidor. Si se cancela la importación, se deshace todo lo que había creado."
+
+msgid "WMS cascading layer \"%(layer)s\": the package does not include the service credentials. The store was created without them; enter them again in the datastore settings if the service requires them."
+msgstr "Capa WMS en cascada «%(layer)s»: el paquete no incluye las credenciales del servicio. El almacén se ha creado sin ellas; vuelve a introducirlas en la configuración del almacén si el servicio las necesita."
+
+msgid "Raster layer \"%(layer)s\": file \"%(file)s\" already exists on this server and was not overwritten."
+msgstr "Capa ráster «%(layer)s»: el fichero «%(file)s» ya existe en este servidor y no se ha sobrescrito."
+
+msgid "Layer \"%(layer)s\": some column types, defaults or indexes of the source table could not be restored: %(details)s"
+msgstr "Capa «%(layer)s»: no se han podido restaurar algunos tipos de columna, valores por defecto o índices de la tabla de origen: %(details)s"
+
+msgid "Layer \"%(layer)s\": the data was loaded, but the source column types, defaults and indexes could not be restored: %(error)s"
+msgstr "Capa «%(layer)s»: los datos se han cargado, pero no se han podido restaurar los tipos de columna, valores por defecto e índices del origen: %(error)s"
+
+msgid "View layer \"%(layer)s\" was not imported: it reads tables of the package that were not imported (%(tables)s). Creating it would read other data on this server."
+msgstr "La capa de vista «%(layer)s» no se ha importado: lee tablas del paquete que no se han importado (%(tables)s). Crearla haría que leyera otros datos de este servidor."

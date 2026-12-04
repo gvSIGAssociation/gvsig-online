@@ -6,6 +6,7 @@ import zipfile
 
 from gvsigol_core.project_package.constants import (
     MANIFEST_PATH,
+    PROJECT_JSON,
     PACKAGE_FORMAT_VERSION,
     PACKAGE_FORMAT_VERSION_MAX,
     PACKAGE_FORMAT_VERSION_MIN,
@@ -49,11 +50,25 @@ def compute_inventory(root_dir, exclude_relative=None):
 
 
 def verify_manifest_against_dir(manifest, root_dir):
+    """Comprueba el inventario: rutas seguras, sumas, tamaños y nada sin declarar.
+
+    Los ficheros extraídos que no están en el inventario (salvo el propio
+    manifiesto) se rechazan: el exportador lo declara todo, así que un fichero
+    extra indica un paquete manipulado.
+    """
+    from gvsigol_core.project_package.safety import PackageSecurityError, package_path
+
     errors = []
     inv = manifest.get('inventory') or []
+    declared = {MANIFEST_PATH}
     for item in inv:
-        rel = item['path']
-        path = os.path.join(root_dir, rel.replace('/', os.sep))
+        rel = item.get('path') if isinstance(item, dict) else None
+        try:
+            path = package_path(root_dir, rel)
+        except PackageSecurityError as ex:
+            errors.append('unsafe_path:%s' % ex)
+            continue
+        declared.add(rel)
         if not os.path.isfile(path):
             errors.append('missing_file:%s' % rel)
             continue
@@ -65,6 +80,13 @@ def verify_manifest_against_dir(manifest, root_dir):
             errors.append('checksum_mismatch:%s' % rel)
         if os.path.getsize(path) != item.get('size'):
             errors.append('size_mismatch:%s' % rel)
+    if PROJECT_JSON not in declared:
+        errors.append('missing_file:%s' % PROJECT_JSON)
+    for dirpath, _dirs, filenames in os.walk(root_dir):
+        for fn in filenames:
+            rel = os.path.relpath(os.path.join(dirpath, fn), root_dir).replace(os.sep, '/')
+            if rel not in declared:
+                errors.append('undeclared_file:%s' % rel)
     return errors
 
 
