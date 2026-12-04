@@ -1,7 +1,7 @@
 ##
 # requirements.txt
 # Python target: 3.6
-# Ensure all lib versions are compatible with the target Python version
+# Ensure all lib versions and code are compatible with the target Python version
 
 ## django
 django==2.2.28
@@ -26,14 +26,14 @@ django-rest-swagger==2.2.0
 django-rest-swagger-swaggerdoc==1.0.post3
 django-cors-headers==3.7.0
 
-##Instalamos el driver de PostgreSQL para python:
+## Install the PostgreSQL driver for Python:
 psycopg2==2.8.6
-# *NOTE:* Es necesario instalar previamente la libreria _libpq-dev_
+# *NOTE:* The _libpq-dev_ library must be installed beforehand
 #psycopg2-binary>=2.8,<2.9
 
-##Instalamos Pillow para que django soporte la gestion de images;
+## Install Pillow so Django can handle images;
 pillow==8.3.2
-# *NOTE:* Es necesario instalar previamente la libreria _libjpeg-dev_
+# *NOTE:* The _libjpeg-dev_ library must be installed beforehand
 
 ## gsconfig
 geoserver-restconfig==2.0.4.8
@@ -62,19 +62,19 @@ lxml==4.9.1
 python-slugify[unidecode]==6.1.2
 unidecode==1.3.8
 
-# Cron para aguas de valencia
+# Cron for Aguas de Valencia
 schedule==1.0.0
 
-# Ver #3727
+# See #3727
 openpyxl==3.0.7
-# Lectura de DBFs
+# DBF reading
 dbfread==2.0.7
 django-excel==0.0.10
 pyexcel-xls==0.6.2
 pyexcel-xlsx==0.6.0
 pyexcel-ods3==0.6.0
 
-# Parseo del getCapabilities (baseLayers)
+# Parsing getCapabilities (baseLayers)
 pyproj==2.2.2 # to be updated
 OWSLib==0.23.0
 
@@ -91,13 +91,13 @@ django-sendfile2==0.6.0
 # streaming zip files created on the fly
 zipfly==6.0.5
 
-# Comprobar el timestamp de un fichero antes de bajarlo
+# Check a file timestamp before downloading it
 tzlocal==2.1
 
 # language code database
 iso-639
 
-# aqui me quedo --- python3
+# stopped here --- python3
 # job and queque manager, for download manager and email queues
 celery==5.0.5
 django-celery-beat==2.2.0
@@ -138,13 +138,13 @@ SQLAlchemy==1.3.18
 pymssql==2.2.10
 pyenchant==3.2.2
 
-# necesario si se configura OIDC/Keycloak con gvsigol_plugin_oidc_mozilla
+# required when OIDC/Keycloak is configured with gvsigol_plugin_oidc_mozilla
 mozilla-django-oidc==2.0.0
 oauthlib==3.2.2
 requests-oauthlib==1.3.1
 
 
-#QRs para Canarias
+# QRs for Canarias
 qrcode==6.1
 
 # read environment
@@ -164,5 +164,5 @@ django-simple-history==3.0.0
 ## Plugin building3d_lidar
 rasterio==1.2.10
 fiona==1.8.22
-geopandas==0.9.0 # debemos mantener compatibilidad en codigo con geopandas 1.0.x
+geopandas==0.9.0 # keep code compatible with geopandas 1.0.x
 rtree==0.9.7
