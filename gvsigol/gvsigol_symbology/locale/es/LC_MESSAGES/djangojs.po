@@ -241,19 +241,19 @@ msgstr "Línea"
 #: static/js/lib/symbology/MarkSymbolizer.js:130
 #: static/js/lib/symbology/PolygonSymbolizer.js:96
 msgid "Stroke color"
-msgstr "Color del linea"
+msgstr "Color de línea"
 
 #: static/js/lib/symbology/LineSymbolizer.js:79
 #: static/js/lib/symbology/MarkSymbolizer.js:136
 #: static/js/lib/symbology/PolygonSymbolizer.js:102
 msgid "Stroke width"
-msgstr "Anchura de linea"
+msgstr "Anchura de línea"
 
 #: static/js/lib/symbology/LineSymbolizer.js:85
 #: static/js/lib/symbology/MarkSymbolizer.js:142
 #: static/js/lib/symbology/PolygonSymbolizer.js:108
 msgid "Stroke opacity"
-msgstr "Opacidad de linea"
+msgstr "Opacidad de línea"
 
 #: static/js/lib/symbology/LineSymbolizer.js:91
 #: static/js/lib/symbology/MarkSymbolizer.js:148
@@ -393,6 +393,9 @@ msgstr "Es igual a"
 msgid "Is null"
 msgstr "Es nulo"
 
+msgid "Is not null"
+msgstr "No es nulo"
+
 #: static/js/lib/symbology/SymbologyUtils.js:73
 msgid "Contains"
 msgstr "Contiene"
@@ -494,6 +497,12 @@ msgstr "Etiqueta filtrada por expresión"
 #: static/js/lib/symbology/UniqueValues.js:163
 msgid "null_value"
 msgstr "Sin valor"
+
+msgid "Other values"
+msgstr "Resto de valores"
+
+msgid "There is already a rule for the other values"
+msgstr "Ya hay una regla para el resto de valores"
 
 #~ msgid "Loading components. Please wait"
 #~ msgstr "Cargando componentes. Por favor espere"
@@ -918,6 +927,11 @@ msgstr "Etiqueta"
 msgctxt "symbology"
 msgid "With a background, WMS maps (GeoServer) only split the text into several lines when the label is centered without rotation or placed to the right of the point; otherwise it is drawn on a single line."
 msgstr "Con fondo, los mapas WMS (GeoServer) solo parten el texto en varias líneas si la etiqueta está centrada y sin rotación o a la derecha del punto; si no, se dibuja en una sola línea."
+
+#: static/js/lib/symbology/LabelOptionsEditor.js
+msgctxt "symbology"
+msgid "With a background and rotation, WMS maps (GeoServer) draw the label without rotation. Vector tiles keep both the rotation and the background."
+msgstr "Con fondo y rotación, los mapas WMS (GeoServer) dibujan la etiqueta sin girar. Las teselas vectoriales mantienen la rotación y el fondo."
 
 #: static/js/lib/symbology/SymbologyForms.js
 msgctxt "symbology"
@@ -1470,3 +1484,23 @@ msgstr "Lámina de agua"
 msgctxt "symbology"
 msgid "X mark"
 msgstr "Aspa"
+
+#: gvsigol_symbology/static/js/lib/symbology/SymbolPresets.js
+msgctxt "symbology"
+msgid "Search presets"
+msgstr "Buscar símbolos"
+
+#: gvsigol_symbology/static/js/lib/symbology/SymbolPresets.js
+msgctxt "symbology"
+msgid "Categories"
+msgstr "Categorías"
+
+#: gvsigol_symbology/static/js/lib/symbology/SymbolPresets.js
+msgctxt "symbology"
+msgid "All"
+msgstr "Todos"
+
+#: gvsigol_symbology/static/js/lib/symbology/SymbolPresets.js
+msgctxt "symbology"
+msgid "No presets match the search."
+msgstr "Ningún símbolo coincide con la búsqueda."

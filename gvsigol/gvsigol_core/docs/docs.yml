@@ -18,6 +18,8 @@
 #   a otro manual, doc:<paquete>/<página>.md#ancla (p. ej. doc:gvsigol_plugin_viewer3d/index.md).
 # - audience: public (cualquiera, también sin iniciar sesión) | user (con sesión) |
 #   staff (personal y superusuarios) | superuser. Una página puede restringirse más que su manual.
+#   En el producto eso no basta para un plugin: el manual solo aparece si el plugin está
+#   instalado y el usuario puede usar esa herramienta. El administrador ve todos los instalados.
 # - Los textos con varios idiomas se escriben como {es: ..., en: ...}; si falta el idioma, se usa es.
 
 manuals: []

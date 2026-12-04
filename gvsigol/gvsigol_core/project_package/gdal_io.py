@@ -10,6 +10,9 @@ from django.conf import settings
 LOG = logging.getLogger('gvsigol')
 
 _GPKG_LAYER_LINE = re.compile(r'^\s*\d+:\s+(.+?)\s*$')
+_GEOMETRY_COLUMN_LINE = re.compile(r'^\s*Geometry Column\s*=\s*(\S+)\s*$', re.MULTILINE)
+_UNDEFINED_SRS = re.compile(r'Layer SRS WKT:\s*\n\s*(?:\(unknown\)|\w+\["Undefined )')
+_SQL_IDENTIFIER = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
 
 
 def is_gdal_available():
@@ -138,10 +141,13 @@ def list_gpkg_layers(gpkg_path):
     return layers
 
 
-def export_postgis_to_gpkg(schema, table, dest_gpkg, pg_conn=None):
+def export_postgis_to_gpkg(schema, table, dest_gpkg, pg_conn=None, geometry_column=None):
     """
     Export a PostGIS table to GeoPackage. Returns the layer name stored in the GPKG.
     pg_conn: gdaltools.PgConnectionString (or None for default CartoDB).
+    geometry_column: registered geometry column to read. The PostgreSQL driver
+    otherwise treats any column named "wkb_geometry" as the geometry, even a text
+    one (CSV uploads keep the WKT column under that name), and drops the real one.
 
     We reference the table directly (not via a SQL query) so that the PostgreSQL
     OGR driver reads the geometry type from PostGIS metadata (geometry_columns).
@@ -153,6 +159,8 @@ def export_postgis_to_gpkg(schema, table, dest_gpkg, pg_conn=None):
     for ident in (schema, table):
         if not ident or not all(c.isalnum() or c in '_-' for c in ident):
             raise ValueError('Invalid schema or table name for export')
+    if geometry_column and not _SQL_IDENTIFIER.match(geometry_column):
+        raise ValueError('Invalid geometry column name for export')
     if pg_conn is None:
         pg_conn = pg_connection_from_cartodb(schema=schema)
 
@@ -163,7 +171,8 @@ def export_postgis_to_gpkg(schema, table, dest_gpkg, pg_conn=None):
     ogr = gdaltools.ogr2ogr()
     # Use table_name directly so the PostgreSQL driver reads geometry type from
     # geometry_columns metadata — crucial for empty tables.
-    ogr.set_input(pg_conn, table_name=table)
+    source = '%s(%s)' % (table, geometry_column) if geometry_column else table
+    ogr.set_input(pg_conn, table_name=source)
     # pygdaltools defaults unknown extensions to ESRI Shapefile (10-char field names,
     # directory output). Must force GPKG explicitly.
     ogr.set_output(dest_gpkg, file_type='GPKG', table_name=gpkg_layer)
@@ -181,18 +190,46 @@ def export_postgis_to_gpkg(schema, table, dest_gpkg, pg_conn=None):
     return gpkg_layer
 
 
-def import_gpkg_to_postgis(gpkg_path, gpkg_layer, pg_conn, table_name, schema, append=False):
+def gpkg_layer_summary(gpkg_path, gpkg_layer):
+    """Return (geometry_column, srs_defined) for one GPKG layer.
+
+    geometry_column is None when the layer has no geometry or it cannot be read.
+    srs_defined is False when the layer CRS is GDAL's "Undefined ... SRS"
+    (PostGIS SRID 0 on export); ogr2ogr then tries to INSERT a custom row into
+    spatial_ref_sys, which datastore users are not allowed to do.
+    """
+    import gdaltools
+
+    try:
+        info = _decode_ogrinfo_output(
+            gdaltools.ogrinfo(os.path.abspath(gpkg_path), gpkg_layer, readonly=True, summary=True)
+        )
+    except Exception as ex:
+        LOG.warning('Could not read GPKG layer summary %s/%s: %s', gpkg_path, gpkg_layer, ex)
+        return None, True
+    match = _GEOMETRY_COLUMN_LINE.search(info)
+    geometry_column = match.group(1) if match else None
+    if geometry_column and not _SQL_IDENTIFIER.match(geometry_column):
+        geometry_column = None
+    return geometry_column, not _UNDEFINED_SRS.search(info)
+
+
+def import_gpkg_to_postgis(gpkg_path, gpkg_layer, pg_conn, table_name, schema, append=False,
+                           geometry_name=None, assign_srs=None):
     """Load one GPKG layer into PostGIS.
 
     When append=False (default): create a new table (MODE_LAYER_CREATE).
     When append=True: append rows into an existing table (MODE_LAYER_APPEND),
     used after TRUNCATE for model/public layers that must keep their name.
+    geometry_name: geometry column to create; styles and filters exported with
+    the layer reference the source name, so callers pass the packaged one.
+    assign_srs: CRS (e.g. "EPSG:25830") for layers packaged without a CRS.
     """
     import gdaltools
 
     gpkg_path = os.path.abspath(gpkg_path)
     ogr = gdaltools.ogr2ogr()
-    ogr.set_input(gpkg_path, table_name=gpkg_layer)
+    ogr.set_input(gpkg_path, table_name=gpkg_layer, srs=assign_srs or None)
     ogr.set_output(pg_conn, table_name=table_name)
     layer_mode = ogr.MODE_LAYER_APPEND if append else ogr.MODE_LAYER_CREATE
     ogr.set_output_mode(
@@ -201,6 +238,6 @@ def import_gpkg_to_postgis(gpkg_path, gpkg_layer, pg_conn, table_name, schema, a
     )
     ogr.layer_creation_options = {
         'SCHEMA': schema,
-        'GEOMETRY_NAME': 'wkb_geometry',
+        'GEOMETRY_NAME': geometry_name or 'wkb_geometry',
         'LAUNDER': 'NO',    }
     _execute_ogr(ogr, 'import_gpkg_to_postgis')

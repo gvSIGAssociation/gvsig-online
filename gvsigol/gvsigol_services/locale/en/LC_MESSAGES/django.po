@@ -4573,6 +4573,21 @@ msgstr ""
 msgid "Error: workspace could not be created"
 msgstr ""
 
+#: gvsigol_services/views.py
+#, python-brace-format
+msgid "The workspace '{value}' cannot be created because it already exists."
+msgstr "The workspace '{value}' cannot be created because it already exists."
+
+#: gvsigol_services/views.py
+#, python-brace-format
+msgid "The workspace '{value}' cannot be created because that name already exists on the map server and is not in the list."
+msgstr "The workspace '{value}' cannot be created because that name already exists on the map server and is not in the list."
+
+#: gvsigol_services/views.py
+#, python-brace-format
+msgid "The workspace '{value}' could not be deleted from the map server, so it remains in the list."
+msgstr "The workspace '{value}' could not be deleted from the map server, so it remains in the list."
+
 #: gvsigol_services/views.py:599 gvsigol_services/views.py:4300
 #, python-brace-format
 msgid ""
@@ -5087,3 +5102,53 @@ msgstr "The selected layer group does not belong to the same server as the datas
 #: templates/connection_update.html
 msgid "External API"
 msgstr "External API"
+
+#: gvsigol_services/download_clip_layers
+msgid "If empty, the layer title will be used."
+msgstr "If empty, the layer title will be used."
+
+#: gvsigol_services/download_clip_layers
+msgid ""
+"Only polygonal layers (Polygon / MultiPolygon) can be used for clipping."
+msgstr ""
+"Only polygonal layers (Polygon / MultiPolygon) can be used for clipping."
+
+#: gvsigol_services/shp2postgis.py
+msgid "Loading the file failed and the original data of the table have been kept. Cause: {cause}"
+msgstr "Loading the file failed and the original data of the table have been kept. Cause: {cause}"
+
+#: gvsigol_services/shp2postgis.py
+msgid "The table could not be copied before overwriting it, so nothing has been changed. Cause: {cause}"
+msgstr "The table could not be copied before overwriting it, so nothing has been changed. Cause: {cause}"
+
+#: gvsigol_services/url_safety.py
+msgid "The response of the server is too large."
+msgstr "The response of the server is too large."
+
+#: gvsigol_services/url_safety.py
+msgid "The server answered with a redirection without destination."
+msgstr "The server answered with a redirection without destination."
+
+#: gvsigol_services/url_safety.py
+msgid "The server of the URL could not be found."
+msgstr "The server of the URL could not be found."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL cannot include a user name or password."
+msgstr "The URL cannot include a user name or password."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL is not valid."
+msgstr "The URL is not valid."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL must start with http:// or https:// and include a server name."
+msgstr "The URL must start with http:// or https:// and include a server name."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL points to a local, internal or reserved address, which is not allowed."
+msgstr "The URL points to a local, internal or reserved address, which is not allowed."
+
+#: gvsigol_services/url_safety.py
+msgid "Too many redirections."
+msgstr "Too many redirections."

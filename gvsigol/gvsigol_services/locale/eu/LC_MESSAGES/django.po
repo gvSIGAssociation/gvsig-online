@@ -3851,3 +3851,54 @@ msgstr ""
 #: templates/connection_update.html
 msgid "External API"
 msgstr "Kanpoko APIa"
+
+#: gvsigol_services/download_clip_layers
+msgid "If empty, the layer title will be used."
+msgstr "Hutsik badago, geruzaren titulua erabiliko da."
+
+#: gvsigol_services/download_clip_layers
+msgid ""
+"Only polygonal layers (Polygon / MultiPolygon) can be used for clipping."
+msgstr ""
+"Mozketarako geruza poligonalak (Polygon / MultiPolygon) bakarrik erabil "
+"daitezke."
+
+#: gvsigol_services/shp2postgis.py
+msgid "Loading the file failed and the original data of the table have been kept. Cause: {cause}"
+msgstr "Fitxategia kargatzeak huts egin du eta taularen jatorrizko datuak gorde dira. Kausa: {cause}"
+
+#: gvsigol_services/shp2postgis.py
+msgid "The table could not be copied before overwriting it, so nothing has been changed. Cause: {cause}"
+msgstr "Ezin izan da taula kopiatu gainidatzi aurretik, beraz ez da ezer aldatu. Kausa: {cause}"
+
+#: gvsigol_services/url_safety.py
+msgid "The response of the server is too large."
+msgstr "Zerbitzariaren erantzuna handiegia da."
+
+#: gvsigol_services/url_safety.py
+msgid "The server answered with a redirection without destination."
+msgstr "Zerbitzariak helmugarik gabeko birbideratze batekin erantzun du."
+
+#: gvsigol_services/url_safety.py
+msgid "The server of the URL could not be found."
+msgstr "Ez da URLaren zerbitzaria aurkitu."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL cannot include a user name or password."
+msgstr "URLak ezin du erabiltzaile-izenik edo pasahitzik izan."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL is not valid."
+msgstr "URLa ez da baliozkoa."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL must start with http:// or https:// and include a server name."
+msgstr "URLak http:// edo https:// hasiera izan behar du eta zerbitzari baten izena eduki behar du."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL points to a local, internal or reserved address, which is not allowed."
+msgstr "URLak helbide lokal, barneko edo erreserbatu batera seinalatzen du, eta hori ez da onartzen."
+
+#: gvsigol_services/url_safety.py
+msgid "Too many redirections."
+msgstr "Birbideratze gehiegi."

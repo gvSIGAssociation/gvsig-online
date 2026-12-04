@@ -247,12 +247,12 @@
 			</section>
 			{% endif %}
 
-			{% if md_admin_manuals or admin and user.is_active and user.is_superuser or admin and user.is_active and user.is_staff %}
+			{% if md_admin_manuals or admin %}
 			<section class="doc-group">
 				<h2 class="doc-group__title">{% trans "Administration" context "documentation" %}</h2>
 				<div class="doc-grid">
 					{% for manual in md_admin_manuals %}{% include "documentation_md_card.html" %}{% endfor %}
-					{% if admin and user.is_active %}{% if user.is_superuser or user.is_staff %}
+					{% if admin %}
 					<a class="doc-card" href="{{admin.url}}" target="_blank" rel="noopener">
 						<span class="doc-card__top">
 							<span class="doc-card__icon" aria-hidden="true"><i class="fa fa-cogs"></i></span>
@@ -267,7 +267,7 @@
 							<span class="doc-card__open">{% trans "Open manual" context "documentation" %} <i class="fa fa-external-link" aria-hidden="true"></i></span>
 						</span>
 					</a>
-					{% endif %}{% endif %}
+					{% endif %}
 				</div>
 			</section>
 			{% endif %}
@@ -318,12 +318,12 @@
 			</section>
 			{% endif %}
 
-			{% if not viewer and not spaviewer and not mobile and not plugin_manuals and not md_viewer_manuals and not md_admin_manuals and not md_plugin_manuals %}{% if not admin or not user.is_active or not user.is_superuser and not user.is_staff %}
+			{% if not viewer and not spaviewer and not mobile and not admin and not plugin_manuals and not md_viewer_manuals and not md_admin_manuals and not md_plugin_manuals %}
 			<div class="doc-empty">
 				<i class="fa fa-book" aria-hidden="true"></i>
 				<p>{% trans "No manuals are available at the moment." context "documentation" %}</p>
 			</div>
-			{% endif %}{% endif %}
+			{% endif %}
 
 		</div>
 	</main>

@@ -321,7 +321,12 @@ def update_external_wmts_layer_options(layer):
             if params.get('url') and params.get('layers'):
                 url = get_absolute_url(params.get('url'))
                 auth = AuthPatch(verify=False)
-                wmts = WebMapTileService(url, version=settings.WMTS_MAX_VERSION, auth=auth)
+                # Protección SSRF: la URL de una capa externa la introdujo un usuario
+                from gvsigol_services import url_safety
+                capabilities_xml = url_safety.fetch_bytes(
+                    url_safety.capabilities_url('WMTS', url, settings.WMTS_MAX_VERSION),
+                    verify=False, timeout=(10, 60))
+                wmts = WebMapTileService(url, version=settings.WMTS_MAX_VERSION, xml=capabilities_xml, auth=auth)
                 wmts_options = get_wmts_options(wmts, params['layers'])
                 if wmts_options:
                     params['wmts_options'] = wmts_options

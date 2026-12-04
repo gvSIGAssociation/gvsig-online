@@ -1842,10 +1842,13 @@ defineEtlNode({
         $('#layer-name-' + ID).val(saved['layer-name'] || '');
         $('#public-' + ID).prop('checked', saved['public'] === 'true');
         $('#abstract-' + ID).val(saved.abstract || '');
+        var $modal = $('#dialog-output_LayerPublish-' + ID);
         function fill(force) {
             var current = $('#datastore-' + ID).val() || saved.datastore;
             etlFillSelect($('#datastore-' + ID), [], '', gettext('Loading…'));
             etlFillSelect($('#layer-group-' + ID), [], '', gettext('Loading…'));
+            etlEnableSearchSelect($('#datastore-' + ID), $modal);
+            etlEnableSearchSelect($('#layer-group-' + ID), $modal);
             etlLoadLayerTargets(force).done(function (data) {
                 etlFillSelect($('#datastore-' + ID), data.datastores, current, gettext('Choose…'));
                 etlFillSelect($('#layer-group-' + ID), data.layer_groups.map(function (g) {

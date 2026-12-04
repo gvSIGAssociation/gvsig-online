@@ -78,7 +78,7 @@
 				
 				<h4 class="gol-sym-section-title gol-sym-section-title--rules">{% trans "Rules" %}</h4>
 				<div class="row gol-sym-rules-toolbar">
-					<div class="col-md-6 form-group">
+					<div class="col-md-4 form-group">
 						<label>{% trans "Select field to generate unique values" %}</label>
 						<select id="select-unique-values-field" class="form-control">
 							<option disabled selected value> -- {% trans "Select field" %} -- </option>
@@ -88,7 +88,11 @@
 						<label class="gol-sym-label-spacer" aria-hidden="true">&nbsp;</label>
 						<button id="add-unique-value" class="btn-pf-secondary gol-sym-btn-block"><i class="fa fa-plus"></i> {% trans "Add value" %}</button>
 					</div>
-					<div class="col-md-4 form-group">
+					<div class="col-md-3 form-group">
+						<label class="gol-sym-label-spacer" aria-hidden="true">&nbsp;</label>
+						<button id="add-other-values" type="button" class="btn-pf-secondary gol-sym-btn-block" title="{% trans "Draws the features that do not match any other rule" %}"><i class="fa fa-plus"></i> {% trans "Other values" %}</button>
+					</div>
+					<div class="col-md-3 form-group">
 						<label class="gol-sym-label-spacer" aria-hidden="true">&nbsp;</label>
 						<button id="select-ramp-color" class="btn-pf-secondary gol-sym-btn-block"><i class="fa fa-barcode"></i> {% trans "Apply ramp color" %}</button>
 					</div>
@@ -457,6 +461,11 @@ $(document).ready(function() {
 		});
 	});
 {% block unique_values_v16 %}{% endblock %}	
+	$("#add-other-values").on('click', function(e) {
+		e.preventDefault();
+		uniqueValues.addOtherValues();
+	});
+
 	$("#add-unique-value").on('click', function(e) {
 		e.preventDefault();
 		var selectedField = $('#select-unique-values-field').val();

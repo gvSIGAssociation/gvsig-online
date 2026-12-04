@@ -320,14 +320,124 @@ def can_see(user, audience: str) -> bool:
     return user.is_superuser
 
 
+# Apartados del escritorio. En la web de documentación esos manuales son públicos; dentro del
+# producto solo los ve quien puede abrir el apartado.
+STAFF_CORE_APPS = frozenset({
+    'gvsigol_services',
+    'gvsigol_symbology',
+    'gvsigol_filemanager',
+})
+SUPERUSER_CORE_APPS = frozenset({
+    'gvsigol_auth',
+    'gvsigol_statistics',
+})
+
+
+def _active(user) -> bool:
+    return bool(getattr(user, 'is_authenticated', False) and getattr(user, 'is_active', False))
+
+
+def is_extension_app(app_name: str) -> bool:
+    """Plugin o app de proyecto: su manual depende de que esté instalado y de quién lo usa."""
+    return bool(app_name) and (app_name.startswith('gvsigol_plugin_') or app_name.startswith('gvsigol_app_'))
+
+
+def plugin_menu_source(app_name: str) -> Optional[str]:
+    """Plantilla del apartado de menú del plugin o de la app de proyecto, si existe."""
+    short_name = app_name
+    for prefix in ('gvsigol_plugin_', 'gvsigol_app_'):
+        if short_name.startswith(prefix):
+            short_name = short_name[len(prefix):]
+            break
+    try:
+        app_config = apps.get_app_config(app_name)
+    except LookupError:
+        return None
+    path = os.path.join(app_config.path, 'templates', 'dashboard_%s_menu.html' % short_name)
+    if not os.path.isfile(path):
+        return None
+    try:
+        with open(path, 'r', encoding='utf-8') as handle:
+            return handle.read()
+    except OSError:
+        return None
+
+
+def menu_source_allows_staff(source: Optional[str]) -> bool:
+    """
+    Un usuario staff puede usar el apartado si el menú del plugin se le muestra.
+    Los apartados exclusivos de administrador no cuentan. Sin menú, tampoco: no hay
+    herramienta que ese usuario administre.
+    """
+    if not source or not source.strip():
+        return False
+    cleaned = re.sub(r'\{#.*?#\}', '', source, flags=re.DOTALL)
+    cleaned = re.sub(r'\{%\s*comment\s*%\}.*?\{%\s*endcomment\s*%\}', '', cleaned, flags=re.DOTALL)
+    cleaned = re.sub(r'<!--.*?-->', '', cleaned, flags=re.DOTALL)
+    if 'user.is_staff' in cleaned:
+        return True
+    if 'user.is_superuser' in cleaned:
+        return False
+    return True
+
+
+def user_can_see_plugin_manual(user, app_name: str) -> bool:
+    """
+    Administrador: todos los manuales de plugins instalados.
+    Personal: solo los de apartados en los que puede hacer algo.
+    Usuario sin ese acceso, también sin sesión: ninguno.
+    """
+    if not _active(user):
+        return False
+    if user.is_superuser:
+        return True
+    if user.is_staff:
+        return menu_source_allows_staff(plugin_menu_source(app_name))
+    return False
+
+
+def can_read_admin_manuals(user) -> bool:
+    """Guía de administración y manuales de los apartados del escritorio."""
+    return _active(user) and (user.is_staff or user.is_superuser)
+
+
+def app_allows_manual(user, app_name: str) -> bool:
+    """Además de la audiencia del manifiesto: el manual sigue al acceso a la herramienta.
+    La misma regla vale en el escritorio, en un plugin, en el visor y en un panel."""
+    if is_extension_app(app_name):
+        return user_can_see_plugin_manual(user, app_name)
+    if app_name in SUPERUSER_CORE_APPS:
+        return _active(user) and user.is_superuser
+    if app_name in STAFF_CORE_APPS:
+        return can_read_admin_manuals(user)
+    return True
+
+
+def can_see_manual(user, manual: Manual) -> bool:
+    """Audiencia del manifiesto y acceso real a la app. El administrador pasa las dos."""
+    if not can_see(user, manual.audience):
+        return False
+    return app_allows_manual(user, manual.app)
+
+
+def extension_manuals_to_scan(user, installed) -> List[str]:
+    """Plugins y apps de proyecto instalados cuyo manual puede ver este usuario."""
+    return [
+        app_name for app_name in installed
+        if is_extension_app(app_name) and user_can_see_plugin_manual(user, app_name)
+    ]
+
+
 def visible_manuals(user, allowed_apps=None) -> List[Manual]:
-    """Manuales que el usuario puede ver. allowed_apps limita las apps de plugins (p. ej. a las
-    del proyecto desde el que se abre la ayuda); el core no se limita."""
+    """Manuales que el usuario puede ver. El resultado no depende de desde dónde se abre la ayuda.
+
+    allowed_apps se conserva por compatibilidad y, si se indica, limita además las apps de
+    plugins; el core no se limita."""
     if not available():
         return []
     result = []
     for manual in all_manuals():
-        if not can_see(user, manual.audience):
+        if not can_see_manual(user, manual):
             continue
         if allowed_apps is not None and not manual.is_core and manual.app not in allowed_apps:
             continue

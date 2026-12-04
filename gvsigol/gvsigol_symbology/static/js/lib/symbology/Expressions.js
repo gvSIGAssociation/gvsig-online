@@ -20,6 +20,9 @@
  * @author: Javier Rodrigo <jrodrigo@scolab.es>
  */
 
+function expressionOmitsValue(operation) {
+	return operation == 'is_null' || operation == 'is_not_null';
+}
 
 var Expressions = function(featureType, layerName, utils, previewUrl) {
 	this.selected = null;
@@ -107,6 +110,47 @@ Expressions.prototype.addNewRule = function() {
 	});
 };
 
+Expressions.prototype.hasOtherValues = function() {
+	for (var i = 0; i < this.rules.length; i++) {
+		if (!this.rules[i].name.endsWith("_text") && SymbologyUtils.isElseFilter(this.rules[i].filter)) {
+			return true;
+		}
+	}
+	return false;
+};
+
+Expressions.prototype.addOtherValues = function() {
+	if (this.hasOtherValues()) {
+		messageBox.show('warning', gettext('There is already a rule for the other values'));
+		return null;
+	}
+	var id = this.rules.length;
+	var name = "rule_" + id;
+	var title = gettext('Other values');
+	var options = {
+			"id" : id,
+			"name" : name,
+			"title" : title,
+			"abstract" : "",
+			"filter" : "",
+			"minscale" : $('#symbol-minscale').val(),
+			"maxscale" : $('#symbol-maxscale').val(),
+			"order" : id
+	};
+	var self = this;
+	var rule = new Rule(id, name, title, options, this.utils);
+	rule.setFilter({operation: 'else'});
+	$('#rules').append(rule.getTableUI(true, 'expressions'));
+	rule.registerEvents();
+	rule.addSymbolizer();
+	rule.preview();
+	this.addRule(rule);
+	$('.delete-rule[data-ruleid="' + rule.id + '"]').on('click', function(e){
+		self.deleteRule(this.dataset.ruleid);
+	});
+	return rule;
+};
+
 Expressions.prototype.getFilterFormUI = function(ruleid) {
 	var self = this;
 
@@ -163,7 +207,7 @@ Expressions.prototype.getFilterFormUI = function(ruleid) {
 				inputs += '</div>';
 				
 				$('#expression-value'+expression.id).empty();
-				if(expression.operation != 'is_null'){
+				if(!expressionOmitsValue(expression.operation)){
 					$('#expression-value'+expression.id).append(inputs);
 				}
 				self.loadUniqueValues(expression.field, expression.id);
@@ -222,7 +266,7 @@ Expressions.prototype.getFilterFormUI = function(ruleid) {
 				(self.expressions.length >0 && self.expressions[0].field != "" && self.expressions[0].operation != "" )){
 			for(var i=0; i<self.expressions.length; i++){
 				var expr = self.expressions[i];
-				if(expr.operation == "is_null"){
+				if(expressionOmitsValue(expr.operation)){
 					delete expr["value"];
 				}
 			}
@@ -342,7 +386,7 @@ Expressions.prototype.updateExpression = function(id, field, operation, value) {
 		if (this.expressions[i].id == id) {
 			this.expressions[i].field = field;
 			this.expressions[i].operation = operation;
-			if(operation == 'is_null'){
+			if(expressionOmitsValue(operation)){
 				delete this.expressions[i].value;
 			}else{
 				this.expressions[i].value = value;
@@ -506,6 +550,12 @@ Expressions.prototype.registerFilterEvents = function(expressionId) {
 	var self = this;
 
 	$('#expression-field'+expressionId).on('change', function(e) {
+		var operation = $('#expression-operation'+expressionId).val();
+		if (expressionOmitsValue(operation)) {
+			$('#expression-value'+expressionId).empty();
+			self.updateExpression(expressionId, $('#expression-field'+expressionId).val(), operation, "");
+			return;
+		}
 		var inputs = '';
 		inputs += '<div class="col-md-12 form-group">';
 		inputs += 	'<label>' + gettext('Value') + '</label>';
@@ -529,7 +579,7 @@ Expressions.prototype.registerFilterEvents = function(expressionId) {
 	$('#expression-operation'+expressionId).on('change', function(e) {
 		var id = $(this).attr("id");
 		var value_selected = $("#"+id+" option:selected").val();
-		if(value_selected != "is_null"){
+		if(!expressionOmitsValue(value_selected)){
 			var inputs = '';
 			inputs += '<div class="col-md-12 form-group">';
 			inputs += 	'<label>' + gettext('Value') + '</label>';
@@ -678,6 +728,7 @@ Expressions.prototype.loadRules = function(rules) {
 
 			} else {
 				if (symbolizer[0].model == 'gvsigol_symbology.textsymbolizer') {
+					options['is_actived'] = true;
 					rule.addTextSymbolizer(options);
 
 				}else{
@@ -696,6 +747,11 @@ Expressions.prototype.loadRules = function(rules) {
 			self.getFilterFormUI(this.dataset.ruleid);
 			$('#modal-expression').modal('show');
 		});
+		if(!rules[i].name.endsWith("_text")){
+			$('.delete-rule[data-ruleid="' + rule.id + '"]').on('click', function(e){
+				self.deleteRule(this.dataset.ruleid);
+			});
+		}
 	}
 };
 

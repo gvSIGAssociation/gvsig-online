@@ -4822,6 +4822,21 @@ msgstr ""
 msgid "Error: workspace could not be created"
 msgstr "Error: el workspace no puede ser creado"
 
+#: gvsigol_services/views.py
+#, python-brace-format
+msgid "The workspace '{value}' cannot be created because it already exists."
+msgstr "No es posible crear el espacio de trabajo '{value}' porque ya existe."
+
+#: gvsigol_services/views.py
+#, python-brace-format
+msgid "The workspace '{value}' cannot be created because that name already exists on the map server and is not in the list."
+msgstr "No es posible crear el espacio de trabajo '{value}' porque ese nombre ya existe en el servidor de mapas y no figura en el listado."
+
+#: gvsigol_services/views.py
+#, python-brace-format
+msgid "The workspace '{value}' could not be deleted from the map server, so it remains in the list."
+msgstr "No se ha podido eliminar el espacio de trabajo '{value}' en el servidor de mapas, así que sigue en el listado."
+
 #: gvsigol_services/views.py:598 gvsigol_services/views.py:4327
 #, python-brace-format
 msgid ""
@@ -5724,7 +5739,6 @@ msgstr "Los permisos indican qué roles pueden usar el almacén o administrarlo.
 msgid "The schema \"%(schema)s\" is also used by other datastores (%(datastores)s) and cannot be deleted. Uncheck the schema deletion option to remove only this datastore."
 msgstr "El esquema «%(schema)s» lo usan también otros almacenes de datos (%(datastores)s) y no se puede eliminar. Desmarque la opción de eliminar el esquema para borrar solo este almacén."
 
-
 #: gvsigol_services/templates/server_update.html
 msgid "Leave blank to keep the current password"
 msgstr "Déjela en blanco para conservar la contraseña actual"
@@ -5780,3 +5794,461 @@ msgstr "El asistente de IA no ha respondido. Inténtalo más tarde."
 #: gvsigol_services/templates/layer_config.html
 msgid "Your session has expired or you do not have permission. Reload the page and try again."
 msgstr "Tu sesión ha caducado o no tienes permiso. Recarga la página y vuelve a intentarlo."
+
+#: gvsigol_services/download_clip_layers
+msgid "If empty, the layer title will be used."
+msgstr "Si está vacío, se usará el título de la capa."
+
+#: gvsigol_services/download_clip_layers
+msgid ""
+"Only polygonal layers (Polygon / MultiPolygon) can be used for clipping."
+msgstr ""
+"Solo se pueden usar capas poligonales (Polygon / MultiPolygon) para el "
+"recorte."
+
+msgctxt "download"
+msgid "Clip"
+msgstr "Recorte"
+
+msgid ""
+"Offer this layer in the Download application as a clip layer, so users can "
+"cut their downloads by one of its areas (state, municipality, basin...) with "
+"quick filters."
+msgstr ""
+"Ofrece esta capa en la aplicación de Descargas como capa de recorte, para que"
+" los usuarios puedan recortar sus descargas por una de sus áreas (provincia, "
+"municipio, cuenca...) con filtros rápidos."
+
+msgid "Allows downloads"
+msgstr "Permite descargas"
+
+msgid "Public layer"
+msgstr "Capa pública"
+
+msgid "Polygon / MultiPolygon geometry"
+msgstr "Geometría Polygon / MultiPolygon"
+
+msgid "Use as download clip layer"
+msgstr "Usar como capa de recorte en descargas"
+
+msgid "Label"
+msgstr "Etiqueta"
+
+msgid "Order"
+msgstr "Orden"
+
+msgid "Quick filter fields"
+msgstr "Campos de filtro rápido"
+
+msgid ""
+"Fields offered as quick filters in the Download app, in the order you pick "
+"them (e.g. state, then municipality name). Each one becomes a searchable list"
+" of values."
+msgstr ""
+"Campos que se ofrecen como filtros rápidos en la aplicación de Descargas, en "
+"el orden en que los elijas (p. ej. provincia y luego nombre del municipio). "
+"Cada uno se convierte en una lista de valores con buscador."
+
+msgid "Choose one or more fields..."
+msgstr "Elige uno o varios campos..."
+
+msgid "Only Polygon / MultiPolygon layers can be used as download clip layers."
+msgstr ""
+"Solo las capas Polygon / MultiPolygon pueden usarse como capas de recorte en "
+"descargas."
+
+msgid "Requirements"
+msgstr "Requisitos"
+
+msgid "Available once all the requirements are met."
+msgstr "Disponible cuando se cumplan todos los requisitos."
+
+msgid ""
+"The saved settings are kept, but the Download application will not offer this"
+" layer until all the requirements are met."
+msgstr ""
+"La configuración guardada se conserva, pero la aplicación de Descargas no "
+"ofrecerá esta capa hasta que se cumplan todos los requisitos."
+
+msgid "Field units"
+msgstr "Unidades de los campos"
+
+msgid ""
+"Unit of the numeric fields. The attribute calculator uses it to convert "
+"values and to propose the unit of the result. When the unit is stored in "
+"another field of the table, select that field: it is only used if every "
+"record holds the same unit."
+msgstr ""
+"Unidad de los campos numéricos. La calculadora de atributos la usa para "
+"convertir valores y proponer la unidad del resultado. Si la unidad está "
+"guardada en otro campo de la tabla, selecciona ese campo: solo se usa si "
+"todos los registros tienen la misma unidad."
+
+msgid "Unit"
+msgstr "Unidad"
+
+msgid "Unit taken from field"
+msgstr "Unidad tomada del campo"
+
+msgid "The layer has no numeric fields"
+msgstr "La capa no tiene campos numéricos"
+
+msgid "Selected fields"
+msgstr "Campos seleccionados"
+
+msgid "or"
+msgstr "o"
+
+msgid "Apply to selected"
+msgstr "Aplicar a los seleccionados"
+
+msgid "Remove unit"
+msgstr "Quitar unidad"
+
+msgid "The field \"{0}\" is locked: it is not editable in the layer configuration"
+msgstr "El campo \"{0}\" está bloqueado: no es editable en la configuración de la capa"
+
+#: gvsigol_services/shp2postgis.py
+msgid "Loading the file failed and the original data of the table have been kept. Cause: {cause}"
+msgstr "La carga del fichero ha fallado y se han conservado los datos originales de la tabla. Causa: {cause}"
+
+#: gvsigol_services/shp2postgis.py
+msgid "The table could not be copied before overwriting it, so nothing has been changed. Cause: {cause}"
+msgstr "No se ha podido copiar la tabla antes de sobrescribirla, así que no se ha cambiado nada. Causa: {cause}"
+
+#: gvsigol_services/url_safety.py
+msgid "The response of the server is too large."
+msgstr "La respuesta del servidor es demasiado grande."
+
+#: gvsigol_services/url_safety.py
+msgid "The server answered with a redirection without destination."
+msgstr "El servidor ha respondido con una redirección sin destino."
+
+#: gvsigol_services/url_safety.py
+msgid "The server of the URL could not be found."
+msgstr "No se encuentra el servidor de la URL."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL cannot include a user name or password."
+msgstr "La URL no puede incluir un usuario ni una contraseña."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL is not valid."
+msgstr "La URL no es válida."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL must start with http:// or https:// and include a server name."
+msgstr "La URL debe empezar por http:// o https:// e incluir el nombre de un servidor."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL points to a local, internal or reserved address, which is not allowed."
+msgstr "La URL apunta a una dirección local, interna o reservada, y no está permitido."
+
+#: gvsigol_services/url_safety.py
+msgid "Too many redirections."
+msgstr "Demasiadas redirecciones."
+
+# Catálogo de mapas base (gvsigol_services/basemap_catalog.py)
+msgctxt "basemap"
+msgid "Light"
+msgstr "Claras"
+
+msgctxt "basemap"
+msgid "Relief"
+msgstr "Relieve"
+
+msgctxt "basemap"
+msgid "Imagery"
+msgstr "Imagen"
+
+msgctxt "basemap"
+msgid "Topographic"
+msgstr "Topográficas"
+
+msgctxt "basemap"
+msgid "Labels"
+msgstr "Etiquetas"
+
+msgctxt "basemap"
+msgid "World"
+msgstr "Mundo"
+
+msgctxt "basemap"
+msgid "IGN gray base map"
+msgstr "Mapa base gris del IGN"
+
+msgctxt "basemap"
+msgid "IGN simplified base map"
+msgstr "Mapa base simplificado del IGN"
+
+msgctxt "basemap"
+msgid "IGN base map"
+msgstr "Mapa base del IGN"
+
+msgctxt "basemap"
+msgid "IGN raster map (MTN)"
+msgstr "Mapa raster del IGN (MTN)"
+
+msgctxt "basemap"
+msgid "IGN shaded relief"
+msgstr "Relieve sombreado del IGN"
+
+msgctxt "basemap"
+msgid "PNOA orthophoto"
+msgstr "Ortofoto PNOA"
+
+msgctxt "basemap"
+msgid "IGN place names and roads"
+msgstr "Topónimos y carreteras del IGN"
+
+msgctxt "basemap"
+msgid "Sentinel-2 cloudless 2016"
+msgstr "Sentinel-2 sin nubes 2016"
+
+msgctxt "basemap"
+msgid "Blue Marble relief and bathymetry"
+msgstr "Relieve y batimetría Blue Marble"
+
+msgctxt "basemap"
+msgid "Night lights 2012"
+msgstr "Luces nocturnas 2012"
+
+msgctxt "basemap"
+msgid "All"
+msgstr "Todas"
+
+msgctxt "basemap"
+msgid "Attribution"
+msgstr "Atribución"
+
+msgctxt "basemap"
+msgid "Base map catalogue"
+msgstr "Catálogo de mapas base"
+
+msgctxt "basemap"
+msgid "Base map from the catalogue"
+msgstr "Mapa base del catálogo"
+
+msgctxt "basemap"
+msgid "Filter by category"
+msgstr "Filtrar por categoría"
+
+msgctxt "basemap"
+msgid "Free services, already checked. Choosing one fills in the service fields below; you can still review them."
+msgstr "Servicios libres ya comprobados. Al elegir uno se rellenan los campos del servicio de abajo; puedes revisarlos igualmente."
+
+msgctxt "basemap"
+msgid "Hide"
+msgstr "Ocultar"
+
+msgctxt "basemap"
+msgid "If you point the layer to another service or layer, it will be saved as a normal external layer."
+msgstr "Si apuntas la capa a otro servicio o capa, se guardará como una capa externa normal."
+
+msgctxt "basemap"
+msgid "Labels only, transparent background: add it to a normal layer group above your thematic layers, not to the base layers group."
+msgstr "Solo etiquetas, con fondo transparente: añádela a un grupo de capas normal por encima de tus capas temáticas, no al grupo de capas base."
+
+msgctxt "basemap"
+msgid "Labels on top"
+msgstr "Etiquetas encima"
+
+msgctxt "basemap"
+msgid "Maximum zoom"
+msgstr "Zoom máximo"
+
+msgctxt "basemap"
+msgid "Remove choice"
+msgstr "Quitar elección"
+
+msgctxt "basemap"
+msgid "Service fields filled in. Review the title and the layer group, then save."
+msgstr "Campos del servicio rellenados. Revisa el título y el grupo de capas y guarda."
+
+msgctxt "basemap"
+msgid "Show"
+msgstr "Mostrar"
+
+msgctxt "basemap"
+msgid "The service did not respond as expected. Try again later or fill in the fields by hand."
+msgstr "El servicio no ha respondido como se esperaba. Inténtalo más tarde o rellena los campos a mano."
+
+msgctxt "basemap"
+msgid "Connecting to the service…"
+msgstr "Conectando con el servicio…"
+
+msgctxt "effects"
+msgid "Display effects"
+msgstr "Efectos de presentación"
+
+msgctxt "effects"
+msgid "Soften a base map so the thematic layers stand out. Applied in the 2D viewer; in 3D without night mode or blending; not printed."
+msgstr "Suaviza un mapa base para que destaquen las capas temáticas. Se aplica en el visor 2D; en 3D sin modo noche ni mezcla; no se imprime."
+
+msgctxt "effects"
+msgid "Reset"
+msgstr "Restablecer"
+
+msgctxt "effects"
+msgid "Grayscale"
+msgstr "Escala de grises"
+
+msgctxt "effects"
+msgid "Brightness"
+msgstr "Brillo"
+
+msgctxt "effects"
+msgid "Contrast"
+msgstr "Contraste"
+
+msgctxt "effects"
+msgid "Saturation"
+msgstr "Saturación"
+
+msgctxt "effects"
+msgid "Opacity"
+msgstr "Opacidad"
+
+msgctxt "effects"
+msgid "Blend mode"
+msgstr "Modo de mezcla"
+
+msgctxt "effects"
+msgid "Normal"
+msgstr "Normal"
+
+msgctxt "effects"
+msgid "Multiply (relief over another map)"
+msgstr "Multiplicar (relieve sobre otro mapa)"
+
+msgctxt "effects"
+msgid "Screen"
+msgstr "Trama"
+
+msgctxt "effects"
+msgid "Overlay"
+msgstr "Superponer"
+
+msgctxt "effects"
+msgid "Soft light"
+msgstr "Luz suave"
+
+msgctxt "effects"
+msgid "Darken"
+msgstr "Oscurecer"
+
+msgctxt "effects"
+msgid "Lighten"
+msgstr "Aclarar"
+
+msgctxt "effects"
+msgid "Night mode (inverts the colours: a dark map from a light one)"
+msgstr "Modo noche (invierte los colores: un mapa oscuro a partir de uno claro)"
+
+msgctxt "effects"
+msgid "Blend modes only change the result when the layer is above another one (for example, relief above a base map)."
+msgstr "Los modos de mezcla solo cambian el resultado cuando la capa está encima de otra (por ejemplo, relieve sobre un mapa base)."
+
+msgctxt "effects"
+msgid "Approximate preview"
+msgstr "Vista previa orientativa"
+
+msgctxt "basemap"
+msgid "Dark"
+msgstr "Oscuras"
+
+msgctxt "basemap"
+msgid "Esri terms of use"
+msgstr "Condiciones de uso de Esri"
+
+msgctxt "basemap"
+msgid "CARTO terms of use"
+msgstr "Condiciones de uso de CARTO"
+
+msgctxt "basemap"
+msgid "CARTO Positron (light)"
+msgstr "CARTO Positron (claro)"
+
+msgctxt "basemap"
+msgid "CARTO Positron without labels"
+msgstr "CARTO Positron sin etiquetas"
+
+msgctxt "basemap"
+msgid "CARTO Dark Matter (dark)"
+msgstr "CARTO Dark Matter (oscuro)"
+
+msgctxt "basemap"
+msgid "CARTO Voyager"
+msgstr "CARTO Voyager"
+
+msgctxt "basemap"
+msgid "CARTO labels"
+msgstr "Etiquetas de CARTO"
+
+msgctxt "basemap"
+msgid "Esri World Imagery"
+msgstr "Imagen mundial de Esri"
+
+msgctxt "basemap"
+msgid "Esri light gray canvas"
+msgstr "Lienzo gris claro de Esri"
+
+msgctxt "basemap"
+msgid "Esri dark gray canvas"
+msgstr "Lienzo gris oscuro de Esri"
+
+msgctxt "basemap"
+msgid "Esri topographic"
+msgstr "Topográfico de Esri"
+
+msgctxt "basemap"
+msgid "Esri streets"
+msgstr "Callejero de Esri"
+
+msgctxt "basemap"
+msgid "Esri hillshade"
+msgstr "Relieve sombreado de Esri"
+
+msgctxt "basemap"
+msgid "This provider has its own terms of use (for example usage limits, licences for commercial use or mandatory attribution). Check them before using it."
+msgstr "Este proveedor tiene sus propias condiciones de uso (por ejemplo, límites de uso, licencias para uso comercial o atribución obligatoria). Revísalas antes de usarlo."
+
+msgctxt "basemap"
+msgid "Read the terms"
+msgstr "Leer las condiciones"
+
+msgctxt "basemap"
+msgid "OpenStreetMap"
+msgstr "OpenStreetMap"
+
+# Formulario de enumeraciones (enumeration_add/update.html)
+msgctxt "services"
+msgid "Definition"
+msgstr "Definición"
+
+msgctxt "services"
+msgid "Unique internal identifier of the enumeration."
+msgstr "Identificador interno único de la enumeración."
+
+msgctxt "services"
+msgid "It cannot be changed once created."
+msgstr "No se puede cambiar una vez creada."
+
+msgctxt "services"
+msgid "The name users will see."
+msgstr "Es el nombre que verán los usuarios."
+
+msgctxt "services"
+msgid "The field starts filled in with the first item."
+msgstr "El campo aparece ya relleno con el primer elemento."
+
+msgctxt "services"
+msgid "There are no items yet. Type the first one below."
+msgstr "Todavía no hay elementos. Escribe el primero abajo."
+
+msgctxt "services"
+msgid "New item, press Enter to add it"
+msgstr "Nuevo elemento; pulsa Intro para añadirlo"
+
+msgid "You must enter a name for the enumeration"
+msgstr "Debe introducir un nombre para la enumeración"

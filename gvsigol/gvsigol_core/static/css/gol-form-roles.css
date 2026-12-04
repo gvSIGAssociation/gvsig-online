@@ -85,6 +85,19 @@
 	text-transform: none;
 	letter-spacing: 0;
 }
+/* gol-services-form.css y gol-form-page.css ponen «.tab-content label { display: block;
+   margin-bottom: 5px }», más específica que la clase del chip: en las páginas que las cargan
+   (p. ej. capas externas) la casilla quedaba pegada al texto y desalineada. */
+.tab-content label.proj-perm-chip,
+.tab-content label.app-public-chip,
+.tab-content label.lp-perm-chip,
+.tab-content label.lp-public,
+.tab-content label.cp-perm-chip,
+.tab-content label.dp-perm-chip,
+.tab-content label.perm-chip {
+	display: inline-flex;
+	margin: 0;
+}
 .proj-perm-chip input[type="checkbox"],
 .app-public-chip input[type="checkbox"],
 .lp-perm-chip input[type="checkbox"],

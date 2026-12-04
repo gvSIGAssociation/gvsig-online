@@ -82,7 +82,44 @@ legend.prototype.reloadLegend = function() {
 	});
 };
 
-legend.prototype._loadLegendImg = function(image, src) {
+
+legend.prototype._prepareLegendUrl = function(src) {
+	if (!src || src.indexOf('data:') === 0 || !/getlegendgraphic/i.test(src)) {
+		return {url: src, scale: 1};
+	}
+	var scale = 2;
+	var dpi = Math.round(96 * scale);
+	var url = src;
+	if (/LEGEND_OPTIONS=/i.test(url)) {
+		url = url.replace(/LEGEND_OPTIONS=([^&]*)/i, function(_, value) {
+			var text = value;
+			try { text = decodeURIComponent(value); } catch (e) { text = value; }
+			var parts = text.split(';').filter(function(part) { return part && !/^dpi:/i.test(part); });
+			parts.push('dpi:' + dpi);
+			return 'LEGEND_OPTIONS=' + parts.join(';');
+		});
+	} else {
+		url += (url.indexOf('?') >= 0 ? '&' : '?') + 'LEGEND_OPTIONS=dpi:' + dpi;
+	}
+	return {url: url, scale: scale};
+};
+
+legend.prototype._fitLegendImg = function(image, scale) {
+	if (!image) {
+		return;
+	}
+	if (!scale || scale <= 1 || !image.naturalWidth) {
+		image.style.width = '';
+		image.style.height = '';
+		return;
+	}
+	image.style.width = Math.round(image.naturalWidth / scale) + 'px';
+	image.style.height = 'auto';
+	image.style.visibility = 'visible';
+};
+
+legend.prototype._loadLegendImg = function(image, src, scale) {
+	var self = this;
 	var xhr = new XMLHttpRequest();
 	xhr.open("GET", src);
 	if (this.conf.user && this.conf.user.token) {
@@ -122,6 +159,9 @@ legend.prototype._loadLegendImg = function(image, src) {
 		}
 		var urlCreator = window.URL || window.webkitURL;
 		var imageUrl = urlCreator.createObjectURL(this.response);
+		image.onload = function() {
+			self._fitLegendImg(image, scale);
+		};
 		image.src = imageUrl;
 	};
 	xhr.send();
@@ -133,6 +173,7 @@ legend.prototype._loadLegendImg = function(image, src) {
  */
 legend.prototype.getLegendsFromVisibleLayers = function() {
 	
+	var legendWidget = this;
 	var html = '';
 	html += '<div class="box">';
 	html += '	<div class="box-body">';
@@ -151,9 +192,10 @@ legend.prototype.getLegendsFromVisibleLayers = function() {
 					}
 
 					if (layers[i].legend != "") {
+						var preparedLegend = (!layers[i].external) ? this._prepareLegendUrl(layers[i].legend) : {url: layers[i].legend, scale: 1};
 						layerLegend = 		'<div class="box box-widget">';
 						layerLegend += 			'<div class="box-header with-border">';
-						layerLegend += 				'<div class="user-block" data-legend="' + layers[i].legend + '">';
+						layerLegend += 				'<div class="user-block" data-legend="' + preparedLegend.url + '">';
 						layerLegend += 					'<span class="username">' + layers[i].title + '</span>';
 						layerLegend +=						'<i class="fa fa-expand"></i>';
 						layerLegend += 				'</div>';
@@ -164,11 +206,18 @@ legend.prototype.getLegendsFromVisibleLayers = function() {
 						layerLegend += 		'</div>';
 						layerLegend = $(layerLegend);
 						img = layerLegend.find('img')[0];
+						if (preparedLegend.scale > 1) {
+							img.style.visibility = 'hidden';
+						}
 						if (this.conf.user && this.conf.user.token && !layers[i].external) {
-							this._loadLegendImg(img, layers[i].legend);
+							this._loadLegendImg(img, preparedLegend.url, preparedLegend.scale);
 						}
 						else {
-							img.src = layers[i].legend;
+							img.setAttribute('data-legend-scale', preparedLegend.scale);
+							img.onload = function() {
+								legendWidget._fitLegendImg(this, parseFloat(this.getAttribute('data-legend-scale')) || 1);
+							};
+							img.src = preparedLegend.url;
 						}
 						html.append(layerLegend);
 					}	

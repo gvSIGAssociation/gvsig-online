@@ -1,8 +1,22 @@
 from django.urls import path
 from gvsigol_services import views as services_views
 from gvsigol_services import calculated_fields
+from gvsigol_services.download_api import (
+    DownloadLayersView,
+    DownloadClipLayersView,
+    DownloadClipLayerValuesView,
+    DownloadLayerDescriptionView,
+    download_featurelist,
+)
 
 urlpatterns = [
+    path('api/v1/download/layers/', DownloadLayersView.as_view(), name='api_download_layers'),
+    path('api/v1/download/layers/<int:layer_id>/description/', DownloadLayerDescriptionView.as_view(), name='api_download_layer_description'),
+    path('api/v1/download/layers/<int:layer_id>/featurelist/', download_featurelist, name='api_download_layer_featurelist'),
+    path('api/v1/download/clip-layers/', DownloadClipLayersView.as_view(), name='api_download_clip_layers'),
+    path('api/v1/download/clip-layers/<int:entry_id>/values/', DownloadClipLayerValuesView.as_view(), name='api_download_clip_layer_values'),
+    path('download_clip_fields/', services_views.download_clip_fields, name='download_clip_fields'),
+
     path('server_list/', services_views.server_list, name='server_list'),
     path('server_add/', services_views.server_add, name='server_add'),
     path('server_delete/<int:svid>/', services_views.server_delete, name='server_delete'),
@@ -129,6 +143,7 @@ urlpatterns = [
     path('db_delete_field_format/', services_views.db_delete_field_format, name='db_delete_field_format'),
     path('db_field_add/', services_views.db_add_field, name='db_field_add'),
     path('api/calculated_field/joinable_layers/', calculated_fields.calculated_field_joinable_layers, name='calculated_field_joinable_layers'),
+    path('api/calculated_field/suggest_unit/', calculated_fields.calculated_field_suggest_unit, name='calculated_field_suggest_unit'),
     path('api/calculated_field/join_cardinality/', calculated_fields.calculated_field_join_cardinality, name='calculated_field_join_cardinality'),
     path('api/calculated_field/validate/', calculated_fields.calculated_field_validate, name='calculated_field_validate'),
     path('api/calculated_field/create/', calculated_fields.calculated_field_create, name='calculated_field_create'),

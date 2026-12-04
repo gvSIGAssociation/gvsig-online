@@ -471,7 +471,7 @@ ClusteredPoints.prototype.addExpression = function(expression) {
 	ui += 				'<select data-expressionid="'+count+'" id="expression-operation'+count+'" class="form-control expression-operation">';
 	ui += 					'<option disabled selected value> -- ' + gettext('Select operation') + ' -- </option>';
 	for (var i in operations) {
-		if (operations[i].value != 'is_like' && operations[i].value != 'is_between' && operations[i].value != 'is_null') {
+		if (operations[i].value != 'is_like' && operations[i].value != 'is_between' && operations[i].value != 'is_null' && operations[i].value != 'is_not_null') {
 			if (expression.operation == operations[i].value) {
 				ui += 			'<option selected value="' + operations[i].value + '">' + operations[i].title + '</option>';
 			} else {

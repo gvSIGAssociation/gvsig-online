@@ -61,7 +61,8 @@ def _navigation(request, current_manual, current_page):
     """Índice lateral: los manuales visibles con sus páginas."""
     lang = _lang(request)
     nav = []
-    for manual in dc.visible_manuals(request.user):
+    manuals = dc.visible_manuals(request.user)
+    for manual in manuals:
         pages = [{
             'title': dc.page_title(manual, page, lang),
             'url': dc.page_url(manual, page),
@@ -82,7 +83,7 @@ def _navigation(request, current_manual, current_page):
 def documentation_manual(request, app, manual):
     """La dirección de un manual lleva a su primera página visible."""
     found = dc.find_manual(app, manual)
-    if not found or not dc.can_see(request.user, found.audience):
+    if not found or not dc.can_see_manual(request.user, found):
         return _deny(request)
     pages = dc.visible_pages(request.user, found)
     if not pages:
@@ -95,7 +96,7 @@ def documentation_manual(request, app, manual):
 def documentation_page(request, app, manual, page):
     found = dc.find_manual(app, manual)
     current = found.page(page) if found else None
-    if not found or not current or not dc.can_see(request.user, found.audience) \
+    if not found or not current or not dc.can_see_manual(request.user, found) \
             or not dc.can_see(request.user, current.audience):
         return _deny(request)
 
@@ -138,7 +139,7 @@ def documentation_page(request, app, manual, page):
 def documentation_pdf(request, app, manual):
     """El manual entero en PDF, con las páginas que ve el usuario y en su idioma."""
     found = dc.find_manual(app, manual)
-    if not found or not dc.can_see(request.user, found.audience):
+    if not found or not dc.can_see_manual(request.user, found):
         return _deny(request)
     pages = dc.visible_pages(request.user, found)
     if not pages:
@@ -173,7 +174,7 @@ def documentation_export_all(request, app, manual):
     """ZIP con todas las páginas editadas y las imágenes subidas desde la web del paquete, con
     sus rutas en el repositorio. En desarrollo se puede usar el comando docs_to_repo."""
     found = dc.find_manual(app, manual)
-    if not found or not dc.can_see(request.user, found.audience):
+    if not found or not dc.can_see_manual(request.user, found):
         return _deny(request)
     if not dc.can_edit(request.user):
         return HttpResponseForbidden()
@@ -193,7 +194,7 @@ def documentation_file(request, app, path):
     manuals = [m for m in dc.all_manuals() if m.app == app]
     if not manuals:
         raise Http404()
-    if not any(dc.can_see(request.user, m.audience) for m in manuals):
+    if not any(dc.can_see_manual(request.user, m) for m in manuals):
         return _deny(request)
 
     rel = dc.safe_relpath(path)
@@ -232,7 +233,8 @@ def _editable(request, app, manual, page):
         return None
     found = dc.find_manual(app, manual)
     current = found.page(page) if found else None
-    if not current or not dc.can_see(request.user, current.audience):
+    if not found or not current or not dc.can_see_manual(request.user, found) \
+            or not dc.can_see(request.user, current.audience):
         return None
     _text, used_lang, _v = dc.page_source(found, current, _lang(request))
     if used_lang is None:

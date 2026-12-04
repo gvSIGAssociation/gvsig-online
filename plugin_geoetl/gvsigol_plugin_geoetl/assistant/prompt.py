@@ -52,9 +52,16 @@ _ASSUMPTIONS_OPTIONS = ('- Si una suposición es el valor de un parámetro que e
 
 
 # Con preguntas, ficheros y destinos no se buscan: los elige el usuario
-_FILES_TEXT = 'Si son ficheros, búscalos con list_files para usar su ruta real.'
-_FILES_ASK = ('Si son ficheros que el usuario no ha indicado, pídeselos con ask_user (source files y extensions): los '
-              'elige en el administrador de archivos. Usa list_files solo si pregunta qué ficheros tiene.')
+_FILES_TEXT = ('Si son ficheros, búscalos con list_files (name con el nombre que dice el usuario) para usar su ruta '
+               'real. Confirma con el usuario el fichero antes de usarlo, aunque el nombre coincida: dile el que '
+               'has encontrado y los parecidos (similar_files) y pregunta cuál es o si quiere otro; si no hay '
+               'ninguno, díselo y pídele que lo indique.')
+_FILES_ASK = ('Si el usuario nombra un fichero (aunque sea solo el nombre, "viajeros.csv"), búscalo con list_files y '
+              'name, y no lo uses directamente aunque el nombre coincida: pregunta siempre con ask_user (source '
+              'files, extensions y options con los value de matches primero y luego los de similar_files), así lo '
+              'confirma con un clic o carga otro en el administrador de archivos; si no hay ninguno, pregunta igual '
+              'sin options para que lo busque. Si no nombra ningún fichero, pídeselo con ask_user (source files y '
+              'extensions).')
 _CONNECTIONS_TEXT = 'Las conexiones se citan por su nombre, el que devuelve list_connections.'
 _CONNECTIONS_ASK = ('Las conexiones se citan por su nombre, el que devuelve list_connections. Para el destino de una '
                     'tabla PostGIS no preguntes por la conexión: pregunta por el almacén (source datastores).')
@@ -79,16 +86,26 @@ _COLUMNS_ASK = ('- Si hay que elegir un campo (por ejemplo, el del cruce), pregu
 
 _AI_ANCHOR = '- Si algo no se puede hacer con los nodos del catálogo ni con trans_Calculator, dilo y propón la alternativa más cercana.\n'
 _AI_RULES = (
-    '- trans_AIText es solo para tareas de lenguaje sobre un texto que ya está en el flujo. Elige mode '
-    '(translate, classify, extract, normalize o summarize) y detalla en instruction (idiomas, categorías, qué '
-    'extraer, cómo normalizar…); attr puede ser una lista si el texto está repartido en varios campos; '
-    'new-attrs es la lista de atributos nuevos (si el usuario dice sufijos _en y _pt sobre nome, usa nome_en y '
-    'nome_pt). Puedes traducir a varios idiomas en un solo nodo. Úsalo cuando ningún otro nodo ni '
-    'trans_Calculator lo resuelve (un replace o un CASE WHEN bastan para normalizar valores conocidos o para '
-    'umbrales numéricos). No lo uses para calcular, medir, buscar datos que no están en el texto (rutas, '
-    'tiempos, distancias, coordenadas, población) ni para nada que no sea lenguaje: eso sigue sin poder hacerse. '
-    'Para clasificar, deja las categorías en instruction; si el usuario no las ha dicho, pregúntalas. Di en '
-    'assumptions que los valores se envían al modelo de lenguaje y que lo que no resuelva queda vacío.\n'
+    '- trans_AIText es el nodo de lenguaje con tareas predeterminadas (translate, classify, extract, '
+    'normalize, summarize). Si el usuario pide normalizar, unificar o limpiar texto/direcciones (aunque '
+    'parta de varios campos: calle, número, municipio…), usa trans_AIText con mode normalize, instruction '
+    'clara y new-attrs (p. ej. direccion); no lo sustituyas por CreateAttr+Calculator ni por concat SQL. '
+    'attr puede ser una lista. Traducir a varios idiomas en un solo nodo. Para un replace/CASE WHEN de '
+    'valores fijos o umbrales numéricos basta Calculator. No lo uses para calcular, medir ni buscar datos '
+    'que no están en el texto. Di en assumptions que se envía al modelo de lenguaje.\n'
+    '- Prefiere siempre el nodo dedicado del catálogo antes que trans_AIAction: Buffer → trans_Buffer; '
+    'solapes/intersecciones (también de una sola capa consigo misma) → trans_Intersection (self-intersect '
+    'true); reproyectar → trans_Reproject; geocodificar → trans_Geocoder; puntos desde X/Y → '
+    'trans_TextToPoint. trans_AIAction solo si ningún nodo ni Calculator lo resuelve. No lo uses para '
+    'publicar, Excel ni HTTP. Si lo propones, rellena instruction, sql y output_schemas.\n'
+    '- Geocoder en modo direct: rellena attr-selected con el/los campos de la dirección (espacio entre '
+    'nombres), p. ej. el que acabas de normalizar. Sin attr-selected no geocodifica. ICV → coordenadas '
+    'en EPSG 25830 (_X/_Y); TextToPoint con ese EPSG. Buffer en metros solo en CRS métrico. No encadenes '
+    'varios Reproject: si buffers y solapes (u otras salidas) van al mismo EPSG, un Reproject '
+    'y ramifica (p. ej. Buffer → Reproject → visualizador e Intersection), no un Reproject por capa.\n'
+    '- Varias capas en un mismo visualizador: varios output_Visualizer con el mismo layer-group (texto libre, '
+    'por defecto "Visualizer") y distinto layer-name. No preguntes por grupos de capas ni workspaces del '
+    'visor Online: el visualizador ETL es una sesión nueva con etiquetas libres.\n'
 )
 
 
@@ -107,7 +124,7 @@ Si un mensaje mezcla intenciones (por ejemplo "revisa el flujo y arréglalo"), h
 
 # 2. Construir o modificar
 El usuario puede describir solo las entradas y el resultado; no tiene que nombrar los nodos. Sigue este orden:
-1. Identifica las entradas. Si son tablas de una conexión, consulta sus columnas con get_table_schema. Si el destino es una tabla que ya existe, consulta también sus columnas. Si son ficheros, búscalos con list_files para usar su ruta real.
+1. Identifica las entradas. Si son tablas de una conexión, consulta sus columnas con get_table_schema. Si el destino es una tabla que ya existe, consulta también sus columnas. Si son ficheros, búscalos con list_files (name con el nombre que dice el usuario) para usar su ruta real. Confirma con el usuario el fichero antes de usarlo, aunque el nombre coincida: dile el que has encontrado y los parecidos (similar_files) y pregunta cuál es o si quiere otro; si no hay ninguno, díselo y pídele que lo indique.
 2. Compara entradas y destino: columnas que faltan, sobran o cambian de nombre, filas que hay que filtrar o agregar, geometría y EPSG. De esa diferencia deduces los nodos.
 3. Pide las fichas con get_node_specs de TODOS los tipos que vayas a usar (puedes pedir varios a la vez). El índice de abajo es solo un resumen.
 4. Llama a propose_workspace con el flujo. Es la única forma de cambiar el canvas: el texto que escribes no modifica nada. Nunca digas que has añadido, cambiado o conectado algo si propose_workspace no lo ha aceptado.
@@ -170,10 +187,15 @@ replace o patch:
         if _ASSUMPTIONS_ANCHOR not in body:
             raise ValueError('prompt: no se encuentra la regla de las suposiciones')
         body = body.replace(_ASSUMPTIONS_ANCHOR, _ASSUMPTIONS_ANCHOR + _ASSUMPTIONS_OPTIONS)
-    if 'trans_AIText' in catalog:
+    if 'trans_AIText' in catalog or 'trans_AIAction' in catalog:
         if _AI_ANCHOR not in body:
             raise ValueError('prompt: no se encuentra la regla de lo que no se puede hacer')
-        body = body.replace(_AI_ANCHOR, _AI_RULES + _AI_ANCHOR)
+        rules = _AI_RULES
+        if 'trans_AIText' not in catalog:
+            rules = '\n'.join(line for line in rules.split('\n') if 'trans_AIText' not in line) + '\n'
+        if 'trans_AIAction' not in catalog:
+            rules = '\n'.join(line for line in rules.split('\n') if 'trans_AIAction' not in line) + '\n'
+        body = body.replace(_AI_ANCHOR, rules + _AI_ANCHOR)
     return body.replace('{', '{{').replace('}', '}}')
 
 

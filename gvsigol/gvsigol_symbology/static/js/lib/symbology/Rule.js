@@ -92,7 +92,7 @@ Rule.prototype.getTableUI = function(allowImport, type, editableRule) {
 			ui += 					'</button>';
 			ui += 					'<ul class="dropdown-menu" role="menu">';
 			ui += 						'<li><a href="#" id="edit-rule-' + this.id + '" data-ruleid="' + this.id + '"><i class="fa fa-edit m-r-5"></i> ' + gettext('Edit rule') + '</a></li>';
-			if(type == 'expressions' || type == 'clusteredpoints') {
+			if((type == 'expressions' || type == 'clusteredpoints') && !SymbologyUtils.isElseFilter(this.filter)) {
 				ui += 					'<li><a href="#" class="create-expression" id="create-expression-' + this.id + '" data-ruleid="' + this.id + '"><i class="fa fa-filter m-r-5"></i> ' + gettext('Edit filter') + '</a></li>';
 				
 			}
@@ -127,7 +127,7 @@ Rule.prototype.getTableUI = function(allowImport, type, editableRule) {
 			&& SymbolPresets.forType(this.utils.getFeatureType()).length) {
 		ui += 			'<a id="preset-symbol-button-' + this.id + '" href="javascript:void(0)" class="btn btn-sm btn-default btn-flat pull-right margin-r-5"><i class="fa fa-th-large margin-r-5"></i>' + symoptT('Presets') + '</a>';
 	}
-	if(type == 'clusteredpoints') {
+	if(type == 'clusteredpoints' || type == 'expressions') {
 		ui += 				'<a id="append-textsymbol-button-' + this.id + '" href="javascript:void(0)" class="btn btn-sm btn-default btn-flat pull-right margin-r-5"><i class="fa fa-font margin-r-5"></i>' + gettext('Append textsymbolizer') + '</a>';
 	}
 	if (allowImport){
@@ -307,12 +307,22 @@ Rule.prototype.registerEvents = function(type) {
 	});
 	
 	$("#append-textsymbol-button-" + this.id).on('click', function(e){
-		var textsymbolizer = self.addTextSymbolizer();
-		textsymbolizer.fill = "#ffffff";
-		textsymbolizer.label = "count";
-		textsymbolizer.is_actived = true;
-		textsymbolizer.AnchorPointX = 0.5;
-		textsymbolizer.AnchorPointY = 0.8;
+		e.preventDefault();
+		if (self.type == 'clusteredpoints') {
+			var textsymbolizer = self.addTextSymbolizer();
+			textsymbolizer.fill = "#ffffff";
+			textsymbolizer.label = "count";
+			textsymbolizer.is_actived = true;
+			textsymbolizer.AnchorPointX = 0.5;
+			textsymbolizer.AnchorPointY = 0.8;
+			return;
+		}
+		var textsymbolizer = self.addTextSymbolizer({is_actived: true});
+		self.placeSymbolizerFirst(textsymbolizer);
+		self.setSelected(textsymbolizer);
+		self.updateForm();
+		self.preview();
+		$('#modal-symbolizer').modal('show');
 	});
 	
 	$("#append-color-entry-button-" + this.id).on('click', function(e){
@@ -346,20 +356,67 @@ Rule.prototype.registerCMEEvents = function() {
 	
 };
 
+Rule.prototype.externalGraphicPreview = function(baseUrl) {
+	var maxSize = 0;
+	for (var i = 0; i < this.symbolizers.length; i++) {
+		if (this.symbolizers[i].type !== 'ExternalGraphicSymbolizer') {
+			continue;
+		}
+		var n = parseInt(this.symbolizers[i].size, 10);
+		if (n > maxSize) {
+			maxSize = n;
+		}
+	}
+	if (!maxSize || !baseUrl) {
+		return null;
+	}
+	var url = baseUrl
+		.replace(/([?&])(?:WIDTH|HEIGHT)=[^&]*/gi, '')
+		.replace(/&&+/g, '&')
+		.replace(/\?&/g, '?')
+		.replace(/[?&]$/, '');
+	var dpi = 192;
+	if (/LEGEND_OPTIONS=/i.test(url)) {
+		url = url.replace(/LEGEND_OPTIONS=([^&]*)/i, function(_, value) {
+			var text = value;
+			try { text = decodeURIComponent(value); } catch (e) { text = value; }
+			var parts = text.split(';').filter(function(part) {
+				return part && !/^dpi:/i.test(part) && !/^forceLabels:/i.test(part);
+			});
+			parts.push('forceLabels:off');
+			parts.push('dpi:' + dpi);
+			return 'LEGEND_OPTIONS=' + parts.join(';');
+		});
+	} else {
+		url += (url.indexOf('?') >= 0 ? '&' : '?') + 'LEGEND_OPTIONS=forceLabels:off;dpi:' + dpi;
+	}
+	return {
+		url: url,
+		displayPx: Math.min(Math.max(maxSize, 16), 48)
+	};
+};
+
 Rule.prototype.preview = function() {
 	this.symbolizers.sort(function(a, b){
 		return parseInt(b.order) - parseInt(a.order);
 	});
 	
 	var url;
+	var displayPx = 0;
+	var graphicPreview = this.externalGraphicPreview(this.utils.getPreviewUrl());
 	if (typeof SymbolOptions !== 'undefined' && SymbolOptions.anyAdvanced(this.symbolizers)) {
 		// con simbología avanzada la vista previa la genera el servidor con el SLD que se publica
 		url = SymbolOptions.previewUrl(this.utils.getPreviewUrl(), this.symbolizers);
+	} else if (graphicPreview) {
+		var sldBody = this.utils.getSLDBody(this.symbolizers);
+		url = graphicPreview.url + '&SLD_BODY=' + encodeURIComponent(sldBody);
+		displayPx = graphicPreview.displayPx;
 	} else {
 		var sldBody = this.utils.getSLDBody(this.symbolizers);
 		url = this.utils.getPreviewUrl() + '&SLD_BODY=' + encodeURIComponent(sldBody);
 	}
-	var ui = '<img id="rule-preview-img" src="' + url + '" class="rule-preview"></img>';
+	var style = displayPx ? ' style="height:' + displayPx + 'px;width:auto;"' : '';
+	var ui = '<img id="rule-preview-img" src="' + url + '" class="rule-preview"' + style + '></img>';
 	$("#rule-preview-" + this.id).empty();
 	$("#rule-preview-" + this.id).append(ui);
 };
@@ -788,11 +845,10 @@ Rule.prototype.updateForm = function() {
 		this.selected.registerEvents();
 		
 	} else if (this.selected.type == 'TextSymbolizer') {
-		$('#tab-menu').append(this.selected.getTabMenu(this.type=="clusteredpoints"));
-		//$('#tab-content').append(this.selected.getGeneralTabUI(true));	
+		var embedded = this.type == "clusteredpoints" || this.type == "expressions";
+		$('#tab-menu').append(this.selected.getTabMenu(embedded));
 		$('#tab-content').append(this.selected.getFontTabUI(this.type=="clusteredpoints"));
-		$('#tab-content').append(this.selected.getHaloTabUI());	
-		//$('#tab-content').append(this.selected.getFilterTabUI());
+		$('#tab-content').append(this.selected.getHaloTabUI());
 		
 		$('.nav-tabs a[href="#label-font-tab"]').tab('show');
 		this.selected.registerEvents();
@@ -882,6 +938,21 @@ Rule.prototype.removeAllEntries = function(id) {
 
 Rule.prototype.removeLabel = function() {
 	this.label = null;
+};
+
+Rule.prototype.placeSymbolizerFirst = function(symbolizer) {
+	var tbody = $('#rule-' + this.id + '-symbolizers tbody');
+	var row = tbody.find('tr[data-rowid="' + symbolizer.id + '"]');
+	if (row.length) {
+		tbody.prepend(row);
+	}
+	var rows = tbody.children();
+	for (var i = 0; i < rows.length; i++) {
+		var symbol = this.getSymbolizerById(rows[i].dataset.rowid);
+		if (symbol) {
+			symbol.order = i;
+		}
+	}
 };
 
 Rule.prototype.getObject = function() {

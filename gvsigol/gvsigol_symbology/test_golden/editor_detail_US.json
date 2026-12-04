@@ -1,0 +1,59 @@
+{
+ "editable": true,
+ "has_custom_legend": false,
+ "id": "ID",
+ "is_default": false,
+ "maxscale": 50000,
+ "minscale": null,
+ "name": "zz_editor_us",
+ "property_name": "nombre",
+ "rules": [
+  {
+   "abstract": "",
+   "filter": {
+    "field": "nombre",
+    "type": "is_equal_to",
+    "value": "x"
+   },
+   "id": "ID",
+   "maxscale": -1.0,
+   "minscale": -1.0,
+   "name": "us_rule",
+   "order": 0,
+   "symbolizers": [
+    {
+     "fill": "#ff0000",
+     "fill_opacity": 0.5,
+     "options": null,
+     "order": 0,
+     "stroke": "#000000",
+     "stroke_dash_array": "none",
+     "stroke_opacity": 1.0,
+     "stroke_width": 2,
+     "type": "PolygonSymbolizer"
+    },
+    {
+     "anchor_point_x": 0.5,
+     "anchor_point_y": -1.5,
+     "fill": "#000000",
+     "fill_opacity": 1.0,
+     "font_family": "Arial",
+     "font_size": 12,
+     "font_style": "normal",
+     "font_weight": "bold",
+     "halo_fill": "#ffffff",
+     "halo_fill_opacity": 1.0,
+     "halo_radius": 1,
+     "is_actived": true,
+     "label": "nombre",
+     "options": null,
+     "order": 1,
+     "type": "TextSymbolizer"
+    }
+   ],
+   "title": "us_rule"
+  }
+ ],
+ "title": "zz_editor_us title",
+ "type": "US"
+}

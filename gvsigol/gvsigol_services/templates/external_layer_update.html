@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="{% static "css/gol-form-with-aside.css" %}">
 <link rel="stylesheet" href="{% static "css/gol-form-roles.css" %}">
 <link rel="stylesheet" href="{% static "css/gol-form-permissions.css" %}">
+<link rel="stylesheet" href="{% static "css/gol-external-layer-form.css" %}">
 {% endblock %}
 
 {% block content %}
@@ -64,7 +65,7 @@
 		<div class="gol-pg-card gol-pg-card--full gol-pg-card--aside gol-pg-card--keep-fields">
 		<ul class="nav nav-tabs">
           	<li class="active"><a href="#tab-layer-general" data-toggle="tab"><i class="fa fa-cog tab-icon"></i> {% trans "General" %}</a></li>
-          	<li><a href="#tab-layer-properties" data-toggle="tab"><i class="fa fa-paint-brush tab-icon"></i> {% trans "Display properties" %}</a></li>
+          	<li><a href="#tab-layer-properties" data-toggle="tab"><i class="fa fa-eye tab-icon"></i> {% trans "Display properties" %}</a></li>
           	{% if can_manage_permissions %}<li><a href="#tab-layer-permissions" data-toggle="tab"><i class="fa fa-lock tab-icon"></i> {% trans "Permissions" %}</a></li>{% endif %}
           	<li><a href="#tab-layer-metadata" data-toggle="tab"><i class="fa fa-info-circle tab-icon"></i> {% trans "Metadata" %}</a></li>
           	<li><a href="#tab-layer-detailedinfo" data-toggle="tab"><i class="fa fa-file-text-o tab-icon"></i> {% trans "Detailed information" %}</a></li>
@@ -75,7 +76,18 @@
 
         	<div class="tab-pane active" id="tab-layer-general">
           		<div class="row">
-					<div class="col-md-12">
+					<div class="col-md-12 gol-ext-general">
+						{% if basemap_catalog_entry %}
+						<link rel="stylesheet" href="{% static "css/gol-basemap-catalog.css" %}">
+						<div class="gol-bm-info" id="basemap-catalog-info">
+							{% if basemap_catalog_entry.thumbnail %}<img src="{{ basemap_catalog_entry.thumbnail }}" alt="">{% endif %}
+							<div>
+								<p><strong>{% trans "Base map from the catalogue" context "basemap" %}: {{ basemap_catalog_entry.name }}</strong></p>
+								<p>{{ basemap_catalog_entry.provider }}{% if basemap_catalog_entry.license %} · {{ basemap_catalog_entry.license }}{% endif %}{% if basemap_catalog_entry.attribution %} · {{ basemap_catalog_entry.attribution }}{% endif %}</p>
+								<p>{% trans "If you point the layer to another service or layer, it will be saved as a normal external layer." context "basemap" %}</p>
+							</div>
+						</div>
+						{% endif %}
 						<div class="row">
 							<div class="col-md-12 form-group">
 								<label for="id_type">{% trans "Type" %}</label>
@@ -196,7 +208,7 @@
 				</div>
           	</div>
 
-          	<div class="tab-pane" id="tab-layer-properties">
+          	<div class="tab-pane gol-switches" id="tab-layer-properties">
           		<div class="row">
 					<div class="col-md-12">
 						<div class="box">
@@ -234,6 +246,7 @@
 										<div id="cached-single-image-notice" class="alert-box-message"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> <span class="cached-single-image-notice-text"></span></div>
 									</div>
 								</div>
+								{% include "layer_effects_fields.html" %}
 							</div>
 						</div>
 					</div>

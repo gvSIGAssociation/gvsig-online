@@ -6,18 +6,12 @@
 <link rel="stylesheet" href="{% static "css/gol-form-page.css" %}">
 <link rel="stylesheet" href="{% static "css/gol-services-form.css" %}">
 <link rel="stylesheet" href="{% static "css/gol-form-with-aside.css" %}">
-<style>
-/* Subpanel de items */
-
-.enum-item-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px;}
-.enum-item-row:last-child { margin-bottom: 0;}
-.enum-item-row .form-control { border-radius: 7px; border: 1px solid var(--pf-border); background: var(--pf-bg); font-size: 13px; color: var(--pf-text); box-shadow: none; padding: 6px 12px; flex: 1;}
-.enum-item-row .form-control:focus { border-color: var(--pf-accent); background: var(--pf-white); box-shadow: 0 0 0 3px rgba(74,127,165,0.12); outline: none;}
-</style>
+<link rel="stylesheet" href="{% static "css/gol-enumeration-form.css" %}">
 {% endblock %}
 
 {% block content %}
-<form role="form" method="post" action="/gvsigonline/services/enumeration_add/">
+<form role="form" method="post" action="/gvsigonline/services/enumeration_add/" id="enumeration-form">
+{% csrf_token %}
 <div class="gol-pg-page">
 	<div class="gol-pg-header">
 		<nav aria-label="{% trans "Breadcrumb" context "services" %}">
@@ -30,116 +24,89 @@
 		<h1 class="gol-pg-title"><span class="gol-pg-icon" aria-hidden="true"><i class="fa fa-list-ol"></i></span>{% trans "Add enumeration" %}</h1>
 		<p class="gol-pg-lead">{% trans "A closed list of values that users can choose from when they edit a field." context "services" %}</p>
 	</div>
+
+	{% if form.errors %}
+	<div class="pf-error-msg">
+		<ul>
+		{% for field in form %}
+			{% if field.errors %}
+				<li>{{field.label}}. {{ field.errors|striptags }}</li>
+			{% endif %}
+		{% endfor %}
+		</ul>
+	</div>
+	{% endif %}
+
+	{% if message %}
+	<div class="pf-error-msg">
+		<p>* {{ message }}</p>
+	</div>
+	{% endif %}
+
 	<div class="gol-pg-grid">
-		<div class="gol-pg-card gol-pg-card--wide gol-pg-card--keep-fields">
-			<div class="pf-card">
-				{% csrf_token %}
+		<div class="gol-pg-card gol-pg-card--wide">
+			<div class="gol-enum{% if order_type == ALPHABETICAL %} is-alpha{% endif %}" data-manual="{{ MANUAL }}">
+				<div class="gol-enum__def">
+					<h2 class="gol-enum__title">{% trans "Definition" context "services" %}</h2>
 
-				{% if form.errors %}
-				<div class="pf-error-msg">
-					<ul>
-					{% for field in form %}
-						{% if field.errors %}
-							<li>{{field.label}}. {{ field.errors|striptags }}</li>
-						{% endif %}
-					{% endfor %}
-					</ul>
-				</div>
-				{% endif %}
-
-				{% if message %}
-				<div class="pf-error-msg">
-					<p>* {{ message }}</p>
-				</div>
-				{% endif %}
-
-				<div class="row form-group">
-					<div class="col-md-12">
-						<label for="enumeration_name">{% trans "Name" %}</label>
-						<input name="enumeration_name" id="enumeration_name" type="text" class="form-control" value="{{enum_name}}">
+					<div class="form-group">
+						<label for="enumeration_name">{% trans "Name" %} <span class="gol-pg-required" aria-hidden="true">*</span></label>
+						<input name="enumeration_name" id="enumeration_name" type="text" class="form-control" value="{{enum_name}}" required>
+						<p class="gol-pg-hint">{% trans "Unique internal identifier of the enumeration." context "services" %}</p>
 					</div>
-				</div>
 
-				<div class="row form-group">
-					<div class="col-md-12">
-						<label for="enumeration_title">{% trans "Title" %}</label>
-						<input name="enumeration_title" id="enumeration_title" type="text" class="form-control">
+					<div class="form-group">
+						<label for="enumeration_title">{% trans "Title" %} <span class="gol-pg-required" aria-hidden="true">*</span></label>
+						<input name="enumeration_title" id="enumeration_title" type="text" class="form-control" value="{{ enum_title|default:'' }}" required>
+						<p class="gol-pg-hint">{% trans "The name users will see." context "services" %}</p>
 					</div>
-				</div>
 
-				<div class="row form-group">
-					<div class="col-md-6">
-						<label for="order_type">{% trans "Order type" %}</label>
-						<select class="form-control" id="order_type" name="order_type" tabindex="-1" aria-hidden="true">
-							<option value="{{ MANUAL }}">{% trans "Manual" %}</option>
-							<option value="{{ ALPHABETICAL }}">{% trans "Alphabetical" %}</option>
-						</select>
-					</div>
-				</div>
-
-				<div class="row">
-					<div class="col-md-12 form-group">
-						<input type="checkbox" name="show_first_value" id="show_first_value"/>
-						<label for="show_first_value" style="display: inline; text-transform: none; font-size: 13px; font-weight: 500; letter-spacing: 0;">{% trans "Show first value by default" %}</label>
-					</div>
-				</div>
-
-				<div id="enumeration-items" class="row" style="margin-top: 16px;">
-					<div class="col-md-12">
-						<div class="pf-subpanel">
-							<div class="pf-subpanel__header">{% trans "Enumeration items" %}</div>
-							<div id="enumeration-items-list" class="pf-subpanel__body"></div>
-							<div class="pf-subpanel__footer">
-								<a id="add-item-button" href="javascript:void(0)" class="btn-pf-add-item">
-									<i class="fa fa-plus"></i> {% trans "Add item" %}
-								</a>
-							</div>
+					<div class="form-group">
+						<label id="order_type_label">{% trans "Order type" %}</label>
+						<div class="gol-enum-seg" role="radiogroup" aria-labelledby="order_type_label">
+							<label for="order_type_manual"><input type="radio" name="order_type" id="order_type_manual" value="{{ MANUAL }}"{% if order_type != ALPHABETICAL %} checked{% endif %}>{% trans "Manual" %}</label>
+							<label for="order_type_alphabetical"><input type="radio" name="order_type" id="order_type_alphabetical" value="{{ ALPHABETICAL }}"{% if order_type == ALPHABETICAL %} checked{% endif %}>{% trans "Alphabetical" %}</label>
 						</div>
+						<p class="gol-pg-hint gol-enum-hint-manual">{% trans "With manual order, drag the items to sort them." context "services" %}</p>
+						<p class="gol-pg-hint gol-enum-hint-alpha">{% trans "With alphabetical order the items are sorted when you save." context "services" %}</p>
 					</div>
+
+					<label class="gol-enum-switch" for="show_first_value">
+						<input type="checkbox" name="show_first_value" id="show_first_value"{% if show_first_value %} checked{% endif %}>
+						<span class="gol-enum-switch__track" aria-hidden="true"></span>
+						<span class="gol-enum-switch__text">{% trans "Show first value by default" %}<small>{% trans "The field starts filled in with the first item." context "services" %}</small></span>
+					</label>
 				</div>
 
+				<div class="gol-enum__items" id="enumeration-items">
+					<h2 class="gol-enum__title">{% trans "Enumeration items" %}<span class="gol-enum__count" id="enumeration-items-count" aria-hidden="true">{{ items|length }}</span></h2>
+					<ol class="gol-enum-list" id="enumeration-items-list">
+						{% for item in items %}{% include "enumeration_item_row.html" with item_id=item.id item_name=item.name %}{% endfor %}
+					</ol>
+					<p class="gol-enum-empty" id="enumeration-items-empty"{% if items %} hidden{% endif %}>{% trans "There are no items yet. Type the first one below." context "services" %}</p>
+					<div class="gol-enum-add">
+						<input type="text" class="form-control" id="enumeration-new-item" placeholder="{% trans "New item, press Enter to add it" context "services" %}" aria-label="{% trans "Insert item name" %}" aria-describedby="enumeration-new-item-hint">
+						<button type="button" id="add-item-button" class="btn-pf-add-item"><i class="fa fa-plus" aria-hidden="true"></i> {% trans "Add item" %}</button>
+					</div>
+					<p class="gol-pg-hint" id="enumeration-new-item-hint">{% trans "Items cannot contain semicolons (;)." context "services" %}</p>
+				</div>
 			</div>
 			<div class="gol-pg-footer">
 				<a href="{% url 'enumeration_list' %}" class="btn-pf-secondary">{% trans "Cancel" %}</a>
 				<button type="submit" class="btn-pf-save"><i class="fa fa-floppy-o"></i> {% trans "Save" %}</button>
 			</div>
 		</div>
-		<aside class="gol-pg-aside">
-			<h2 class="gol-pg-aside-title"><i class="fa fa-info-circle" aria-hidden="true"></i>{% trans "Good to know" context "services" %}</h2>
-			<ul class="gol-pg-aside-list gol-pg-aside-list--info">
-				<li>{% trans "The title is required: it is the name users will see." context "services" %}</li>
-				<li>{% trans "Items cannot contain semicolons (;)." context "services" %}</li>
-				<li>{% trans "With alphabetical order the items are sorted when you save." context "services" %}</li>
-			</ul>
-		</aside>
 	</div>
 </div>
+<input type="hidden" id="toc_value" name="toc_value" value=""/>
+<template id="enumeration-item-template">{% include "enumeration_item_row.html" with item_id="" item_name="" %}</template>
 </form>
 {% endblock %}
 
 {% block extra-scripts %}
+<script src="{% static "js/golEnumerationForm.js" %}"></script>
 <script>
 	$('#menu-manage-datatypes').addClass("active");
 	$('#submenu-enumerations').addClass("active");
-
-	$(document).ready(function() {
-		var itemCount = 0;
-
-		$("#add-item-button").on('click', function(e){
-			var ui = '';
-			ui += '<div id="item-' + itemCount + '" class="enum-item-row">';
-			ui += 	'<input pattern="^[^;]+$" title="'+gettext("Enumeration cannot contain point-colon")+'" placeholder="' + gettext('Insert item name') + '" name="item-content-' + itemCount + '" id="item-content-' + itemCount + '" type="text" class="form-control">';
-			ui += 	'<button type="button" data-itemid="' + itemCount + '" id="delete-item-' + itemCount + '" class="delete-item btn-delete-item"><i class="fa fa-times"></i></button>';
-			ui += '</div>';
-
-			$('#enumeration-items-list').append(ui);
-
-			$(".delete-item").on('click', function(e){
-				$('#item-' + this.dataset.itemid).remove();
-			});
-
-			itemCount++;
-		});
-	});
 </script>
 {% endblock %}

@@ -10,7 +10,7 @@ from .models import (ETLworkspaces, ETLstatus, cadastral_requests, SendEmails, S
 from gvsigol_services.models import Connection
 from gvsigol import settings
 
-from . import etl_tasks, views, etl_raster, etl_cancel
+from . import etl_tasks, views, etl_raster, etl_cancel, etl_security
 from .settings import GEOETL_DB, ETL_CANVAS_MAX_DELIVERIES
 
 import psycopg2
@@ -239,6 +239,10 @@ def _run_canvas_background_impl(kwargs, task=None):
             except Exception:
                 logger.exception('No se pudo determinar el propietario del workspace %s', id_ws)
 
+        # Permisos de conexión: quien envía el JSON desde el editor, o el dueño del workspace guardado
+        # (ejecuciones desde la lista y tareas programadas).
+        auth_username = kwargs.get('auth_username') or models_owner
+
         nodes=[]
         edges =[]
 
@@ -303,6 +307,25 @@ def _run_canvas_background_impl(kwargs, task=None):
         #### ####
 
         try:
+
+            # El JSON del canvas llega del cliente: tipos de nodo y conexiones se validan aquí,
+            # no solo en el editor.
+            errormsg = 'ERROR: '
+            for n in nodes:
+                etl_security.resolve_node_function(etl_tasks, n[1].get('type'))
+            node_params = []
+            for n in nodes:
+                try:
+                    node_params.append(n[1]['entities'][0]['parameters'][0])
+                except (KeyError, IndexError, TypeError):
+                    pass
+            etl_security.assert_connections_allowed(
+                auth_username,
+                etl_security.canvas_connection_names(
+                    node_params,
+                    params if params and not statusModel.name.startswith('current_canvas') else None,
+                ),
+            )
 
             if params and not statusModel.name.startswith('current_canvas'):
                 if len(params['sql-before']) > 0:
@@ -391,52 +414,66 @@ def _run_canvas_background_impl(kwargs, task=None):
                                     if parameters['move'] != '':
                                         move.append(n[1])
 
-                                method_to_call = getattr(etl_tasks, n[1]['type'])
+                                method_to_call = etl_security.resolve_node_function(etl_tasks, n[1]['type'])
                                 result = method_to_call(parameters)
                                 n.append(result)
                                 tables_list_name.append(result)
                             
                             #execute trasnformers or outputs tasks    
                             else:
-                                
-                                for ip in n[1]['ports']:
-                                    if ip['name'].startswith('input'):
-                                        
-                                        targetPort = ip['name']
-                                        targetPortRepeated = False
-                                        for e in edges:
-                                            if e['target']['port'] == targetPort:
+                                # Orden de entradas: puertos del nodo + cualquier cable
+                                # a este nodo cuyo puerto no esté en la lista (caché draw2d stale).
+                                node_id = n[1]['id']
+                                input_port_names = [
+                                    ip['name'] for ip in (n[1].get('ports') or [])
+                                    if str(ip.get('name') or '').startswith('input')
+                                ]
+                                for e in edges:
+                                    tgt = e.get('target') or {}
+                                    if tgt.get('node') != node_id:
+                                        continue
+                                    tp = str(tgt.get('port') or '')
+                                    if tp.startswith('input') and tp not in input_port_names:
+                                        input_port_names.append(tp)
 
-                                                sourceNode = e['source']['node']
-                                                sourcePort = e['source']['port']
-                                                
-                                                for nd in nodes:
-                                                    if nd[1]['id'] == sourceNode:
-                                                        
-                                                        outputPortCounter=-1
-                                                        for op in nd[1]['ports']:
-                                                            
-                                                            if op['name'].startswith('output'):
-                                                                outputPortCounter+=1
-                                                            if op['name']== sourcePort:
-                                                                break
-                                                        if 'data' in parameters:
-                                                            parameters['data'].append(nd[2][outputPortCounter])
-                                                        else:
-                                                            parameters['data'] = [nd[2][outputPortCounter]]
-                                                            
+                                for targetPort in input_port_names:
+                                    targetPortRepeated = False
+                                    for e in edges:
+                                        if e['target']['port'] != targetPort:
+                                            continue
+                                        if e['target'].get('node') and e['target']['node'] != node_id:
+                                            continue
+
+                                        sourceNode = e['source']['node']
+                                        sourcePort = e['source']['port']
+
+                                        for nd in nodes:
+                                            if nd[1]['id'] == sourceNode:
+
+                                                outputPortCounter = -1
+                                                for op in nd[1]['ports']:
+
+                                                    if op['name'].startswith('output'):
+                                                        outputPortCounter += 1
+                                                    if op['name'] == sourcePort:
                                                         break
-                                                
-                                                #if more than one edge have the end in the same port
-                                                if targetPortRepeated == True:
-                                                    
-                                                    result = etl_tasks.merge_tables(parameters['data'])
-                                                    parameters['data'] = result
-                                                    tables_list_name.append(result)
-                                                
-                                                targetPortRepeated = True      
+                                                if 'data' in parameters:
+                                                    parameters['data'].append(nd[2][outputPortCounter])
+                                                else:
+                                                    parameters['data'] = [nd[2][outputPortCounter]]
 
-                                method_to_call = getattr(etl_tasks, n[1]['type'])
+                                                break
+
+                                        # if more than one edge have the end in the same port
+                                        if targetPortRepeated is True:
+
+                                            result = etl_tasks.merge_tables(parameters['data'])
+                                            parameters['data'] = result
+                                            tables_list_name.append(result)
+
+                                        targetPortRepeated = True
+
+                                method_to_call = etl_security.resolve_node_function(etl_tasks, n[1]['type'])
                                 parameters['id'] = n[1]['id']
 
                                 if n[1]['type'] == 'output_Visualizer':
@@ -451,8 +488,7 @@ def _run_canvas_background_impl(kwargs, task=None):
                                             expires_at=timezone.now() + timedelta(hours=get_ttl_hours()),
                                         )
 
-                                    node_id = n[1]['id']
-                                    layer_order = visualizer_node_order.get(node_id, 0)
+                                    layer_order = visualizer_node_order.get(n[1]['id'], 0)
                                     parameters['_session_id'] = str(visualizer_session.session_id)
                                     parameters['_layer_order'] = layer_order
                                     if not parameters.get('layer-name', '').strip():
@@ -876,6 +912,8 @@ def setup_clean_old_temp_tables(**kwargs):
             interval=interval,
             name=my_task_name,
             task='gvsigol_plugin_geoetl.tasks.clean_old_temp_tables',
+            # Sin última ejecución, cada recarga del planificador reinicia la cuenta (ver views._initial_last_run_at)
+            last_run_at=timezone.now(),
         )
 
 @celery_app.task

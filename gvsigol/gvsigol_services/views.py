@@ -80,12 +80,15 @@ import gvsigol_services.tiling_service as tiling_service
 from .models import LayerFieldEnumeration, SqlView
 from .models import Workspace, Datastore, LayerGroup, Layer, Enumeration, EnumerationItem, \
     LayerLock, Server, Node, ServiceUrl, LayerGroupRole, LayerTopologyConfiguration, Connection, ConnectionRole, \
-    ConnectionTrigger, LayerConnectionTrigger, DatastoreRole
+    ConnectionTrigger, LayerConnectionTrigger, DatastoreRole, DownloadClipLayer
 from .rest_geoserver import RequestError
 from . import rest_geoserver
 from . import rest_geowebcache as geowebcache
 from . import signals
 from . import utils
+from . import url_safety
+from . import basemap_catalog
+from . import layer_effects
 import psycopg2
 from psycopg2 import sql
 
@@ -96,6 +99,8 @@ from django_sendfile import sendfile
 from gvsigol_services.backend_geoserver import _valid_sql_name_regex
 from lxml import html
 from django.contrib import messages
+from gvsigol_services import download_clip
+from gvsigol_services import unit_catalog
 
 
 from . import tasks
@@ -412,15 +417,20 @@ def workspace_add(request):
                 form.add_error(None, _("Invalid workspace name: '{value}'. Identifiers must begin with a letter or an underscore (_). Subsequent characters can be letters, underscores or numbers").format(value=name))
             else:
                 form.cleaned_data['is_public'] = form.cleaned_data['is_public'] if form.cleaned_data['is_public'] else False
-                if utils.create_workspace(form.cleaned_data['server'].id,
-                                       form.cleaned_data['name'],
-                                       form.cleaned_data['uri'],
-                                       form.cleaned_data,
-                                       request.user.username):
-                    return HttpResponseRedirect(reverse('workspace_list'))
+                if Workspace.objects.filter(name=name).exists():
+                    form.add_error(None, _("The workspace '{value}' cannot be created because it already exists.").format(value=name))
                 else:
-                    # FIXME: the backend should raise an exception to identify the cause (e.g. workspace exists, backend is offline)
-                    form.add_error(None, _("Error: workspace could not be created"))
+                    gs = geographic_servers.get_instance().get_server_by_id(form.cleaned_data['server'].id)
+                    if gs.getWorkspace(name):
+                        form.add_error(None, _("The workspace '{value}' cannot be created because that name already exists on the map server and is not in the list.").format(value=name))
+                    elif utils.create_workspace(form.cleaned_data['server'].id,
+                                           form.cleaned_data['name'],
+                                           form.cleaned_data['uri'],
+                                           form.cleaned_data,
+                                           request.user.username):
+                        return HttpResponseRedirect(reverse('workspace_list'))
+                    else:
+                        form.add_error(None, _("Error: workspace could not be created"))
 
     else:
         sv = None
@@ -476,12 +486,15 @@ def workspace_delete(request, wsid):
         return HttpResponseRedirect(reverse('workspace_list'))
     except BackendNotAvailable:
         return HttpResponse('The map server is not available. Try again later or contact the system administrators', status=503)
-    except:
-        if ws:
-            ws_str = ws.name
-        else:
-            ws_str = wsid
-        return HttpResponseNotFound('Workspace not found: {0}'.format(ws_str))
+    except Workspace.DoesNotExist:
+        return HttpResponseNotFound('Workspace not found: {0}'.format(wsid))
+    except Exception:
+        logger.exception("Error deleting workspace")
+        ws_name = ws.name if ws else wsid
+        return HttpResponse(
+            _("The workspace '{value}' could not be deleted from the map server, so it remains in the list.").format(value=ws_name),
+            status=409,
+        )
 
 @login_required()
 @superuser_required
@@ -1720,6 +1733,8 @@ def layer_add_with_group(request, layergroup_id):
 
                 utils.set_layer_permissions(newRecord, is_public, assigned_read_roles, assigned_write_roles, assigned_manage_roles)
                 do_config_layer(server, newRecord, featuretype)
+                if not download_clip.save_layer_clip_config(newRecord, request.POST, allow_download, is_public):
+                    messages.warning(request, _('Only Polygon / MultiPolygon layers can be used as download clip layers.'))
                 if newRecord.cached:
                     tasks.update_wmts_layer_info.apply_async(args=[newRecord.id])
 
@@ -1778,6 +1793,7 @@ def layer_add_with_group(request, layergroup_id):
         datastore_types[datastore.id] = datastore.type
     return render(request, 'layer_add.html', {
             'form': form,
+            'clip': _posted_clip_context(request) if request.method == 'POST' else _layer_clip_context(),
             'datastore_types': json.dumps(datastore_types),
             'roles': roles,
             'resource_is_public': is_public,
@@ -2112,7 +2128,9 @@ def layer_update(request, layer_id):
                 gs.createOrUpdateGeoserverLayerGroup(new_layer_group)
 
             utils.set_layer_permissions(layer, is_public, assigned_read_roles, assigned_write_roles, assigned_manage_roles)
-            
+            if not download_clip.save_layer_clip_config(layer, request.POST, allow_download, is_public):
+                messages.warning(request, _('Only Polygon / MultiPolygon layers can be used as download clip layers.'))
+
             if layer.cached:
                 # Ensure GWC tile layer exists before WMTS options (sync; async task refreshes options)
                 try:
@@ -2212,6 +2230,7 @@ def _layer_update_build_render_context(request, layer, layer_id, layergroup_id, 
         'datastore_type': layer.datastore.type,
         'roles': roles,
         'resource_is_public': layer.public,
+        'clip': _layer_clip_context(layer),
         'is_view': is_view,
         'redirect_to_layergroup': redirect_to_layergroup,
         'layergroup_id': layergroup_id,
@@ -3531,7 +3550,10 @@ def layer_config(request, layer_id):
             }
         fields = []
         counter = int(request.POST.get('counter', 0))
-        
+        posted_field_names = {
+            request.POST.get('field-name-' + str(i)) for i in range(1, counter + 1)
+        } - {None, ''}
+
         existing_fields = {}
         if 'fields' in old_conf:
             for old_field in old_conf['fields']:
@@ -3549,6 +3571,11 @@ def layer_config(request, layer_id):
                 field['gvsigol_type'] = existing_field.get('gvsigol_type', '')
                 field['type_params'] = existing_field.get('type_params', {})
                 field['field_format'] = existing_field.get('field_format', {})
+                # Metadatos de la calculadora de atributos y de unidades
+                for key in _PRESERVED_FIELD_META:
+                    if key in existing_field:
+                        field[key] = existing_field[key]
+            _apply_posted_field_unit(request.POST, i, field, posted_field_names)
 
             for id, language in LANGUAGES:
                 posted_title = request.POST.get('field-title-' + id + '-' + str(i))
@@ -3633,6 +3660,8 @@ def layer_config(request, layer_id):
             expose_pks = gs.datastore_check_exposed_pks(layer.datastore)
             lyr_conf = layer.get_config_manager()
             fields = lyr_conf.get_field_viewconf(include_pks=expose_pks)
+            for f in fields:
+                f['is_numeric'] = _is_numeric_field_type(f.get('db_type') or f.get('type'))
             form_groups = _parse_form_groups(lyr_conf._conf.get('form_groups', []), fields)
         except:
             logger.exception("Retrieving fields")
@@ -3709,10 +3738,49 @@ def layer_config(request, layer_id):
             'connection_triggers': connection_triggers,
             'layer_connection_triggers': layer_connection_triggers,
             'calculated_fields_used': json.dumps(calculated_fields_used),
+            'unit_options': unit_catalog.list_units(),
+            'unit_columns': [f['name'] for f in fields if not f.get('is_numeric')],
+            'unit_fields_count': len([f for f in fields if f.get('is_numeric')]),
             # Asistente de IA para los títulos (lo aporta un plugin; None = sin botón)
             'ai_field_titles': ai_assist.get(ai_assist.FIELD_TITLES, request, layer),
         }
         return render(request, 'layer_config.html', data)
+
+_PRESERVED_FIELD_META = (
+    'unit', 'dimension', 'unit_field',
+    'calculated_formula', 'calculated_sources', 'calculated_base',
+)
+
+_NUMERIC_DB_TYPES = (
+    'integer', 'bigint', 'smallint', 'bigserial', 'serial', 'smallserial',
+    'double precision', 'float', 'real', 'decimal', 'double', 'numeric',
+)
+
+
+def _is_numeric_field_type(field_type):
+    return (field_type or '').lower().split('(')[0].strip() in _NUMERIC_DB_TYPES
+
+
+def _apply_posted_field_unit(post, index, field, column_names):
+    """
+    Unit of a numeric field from the "Units" tab: a catalogue unit or a column
+    of the table holding it. Fields without the inputs keep what they had.
+    """
+    unit_key = 'field-unit-' + str(index)
+    unit_field_key = 'field-unit-field-' + str(index)
+    if unit_key not in post and unit_field_key not in post:
+        return
+    for key in ('unit', 'dimension', 'unit_field'):
+        field.pop(key, None)
+    unit_field = (post.get(unit_field_key) or '').strip()
+    if unit_field and unit_field in column_names and unit_field != field['name']:
+        field['unit_field'] = unit_field
+        return
+    code = unit_catalog.find_unit_code(post.get(unit_key))
+    if code:
+        field['unit'] = code
+        field['dimension'] = unit_catalog.get_unit(code)['dimension']
+
 
 def _set_field_nullable(layer_id, field_name, nullable):
     """
@@ -4835,84 +4903,97 @@ def enumeration_list(request):
     return render(request, 'enumeration_list.html', response)
 
 
+def _enumeration_name_taken(name):
+    """El nombre ya está en uso, sin distinguir mayúsculas ni espacios a los lados."""
+    wanted = name.strip().lower()
+    return any((n or '').strip().lower() == wanted
+               for n in Enumeration.objects.values_list('name', flat=True))
+
+
+def _suggest_enumeration_name():
+    """Primer enm_<n> libre. Antes se usaba el número de enumeraciones, que tras
+    borrar alguna podía proponer un nombre ya existente."""
+    taken = set((n or '').strip().lower() for n in Enumeration.objects.values_list('name', flat=True))
+    index = len(taken)
+    while 'enm_' + str(index) in taken:
+        index += 1
+    return 'enm_' + str(index)
+
+
+def _enumeration_items_from_post(post):
+    """Elementos del formulario en el orden en que llegan, sin vacíos ni dobles espacios."""
+    items_data = []
+    for key in post:
+        if 'item-content' in key:
+            aux_name = post.get(key).strip()
+            while '  ' in aux_name:
+                aux_name = aux_name.replace('  ', ' ')
+            if aux_name.__len__() > 0:
+                items_data.append(aux_name)
+    return items_data
+
+
 @login_required()
 @staff_required
 def enumeration_add(request):
     if request.method == 'POST':
-        name = request.POST.get('enumeration_name')
-        title = request.POST.get('enumeration_title')
+        name = (request.POST.get('enumeration_name') or '').strip()
+        title = (request.POST.get('enumeration_title') or '').strip()
         order_type = request.POST.get('order_type')
+        if order_type not in (Enumeration.MANUAL, Enumeration.ALPHABETICAL):
+            order_type = Enumeration.MANUAL
         show_first_value = False
         if 'show_first_value' in request.POST:
             show_first_value = True
+        items_data = _enumeration_items_from_post(request.POST)
 
-        name_exists = False
-        enums = Enumeration.objects.all()
-        for enum in enums:
-            if name == enum.name:
-                name_exists = True
-
-        if not name_exists:
-            if title != '':
-                enum = Enumeration(
-                    name = name,
-                    title = title,
-                    created_by = request.user.username,
-                    order_type = order_type,
-                    show_first_value = show_first_value
-                )
-                enum.save()
-
-                items_data = []
-                for key in request.POST:
-                    if 'item-content' in key:
-                        aux_name = request.POST.get(key).strip()
-                        while '  ' in aux_name:
-                            aux_name = aux_name.replace('  ', ' ')
-
-                        if aux_name.__len__() > 0:
-                            items_data.append(aux_name)
-
-                if order_type == Enumeration.ALPHABETICAL:
-                    items_data.sort(key=lambda x: x.lower())
-
-                for index, item_name in enumerate(items_data):
-                    item = EnumerationItem(
-                        enumeration = enum,
-                        name = item_name,
-                        selected = False,
-                        order = index 
-                    )
-                    item.save()
-
-            else:
-                index = len(Enumeration.objects.all())
-                enum_name = 'enm_' + str(index)
-                message = _('You must enter a title for enumeration')
-                return render(request, 'enumeration_add.html', {
-                    'message': message, 
-                    'enum_name': enum_name,
-                    'MANUAL': Enumeration.MANUAL,
-                    'ALPHABETICAL': Enumeration.ALPHABETICAL
-                })
-        else:
-            index = len(Enumeration.objects.all())
-            enum_name = 'enm_' + str(index)
+        message = None
+        if not name:
+            message = _('You must enter a name for the enumeration')
+        elif _enumeration_name_taken(name):
             message = _('Name already taken')
+        elif title == '':
+            message = _('You must enter a title for enumeration')
+
+        if message:
+            # Se vuelve a mostrar lo que había escrito para no perderlo
             return render(request, 'enumeration_add.html', {
-                'message': message, 
-                'enum_name': enum_name,
+                'message': message,
+                'enum_name': name,
+                'enum_title': title,
+                'order_type': order_type,
+                'show_first_value': show_first_value,
+                'items': [{'id': 'r' + str(i), 'name': n} for i, n in enumerate(items_data)],
                 'MANUAL': Enumeration.MANUAL,
                 'ALPHABETICAL': Enumeration.ALPHABETICAL
             })
 
+        enum = Enumeration(
+            name = name,
+            title = title,
+            created_by = request.user.username,
+            order_type = order_type,
+            show_first_value = show_first_value
+        )
+        enum.save()
+
+        if order_type == Enumeration.ALPHABETICAL:
+            items_data.sort(key=lambda x: x.lower())
+
+        for index, item_name in enumerate(items_data):
+            item = EnumerationItem(
+                enumeration = enum,
+                name = item_name,
+                selected = False,
+                order = index
+            )
+            item.save()
+
         return redirect('enumeration_list')
 
     else:
-        index = len(Enumeration.objects.all())
-        enum_name = 'enm_' + str(index)
         return render(request, 'enumeration_add.html', {
-            'enum_name': enum_name,
+            'enum_name': _suggest_enumeration_name(),
             'MANUAL': Enumeration.MANUAL,
             'ALPHABETICAL': Enumeration.ALPHABETICAL
         })
@@ -6232,9 +6313,6 @@ def _rollback_failed_external_wms_cache(layer, params, server, master_node_url):
     _best_effort_reload_gwc_nodes(server.id)
 
 
-@login_required()
-@require_http_methods(["GET", "POST", "HEAD"])
-@staff_required
 def _can_edit_external_layer_permissions(request):
     return bool(settings.MANAGE_PERMISSION_UI or request.user.is_superuser)
 
@@ -6243,6 +6321,11 @@ def _manage_roles_from_post(request):
     return [key[len('manage-usergroup-'):] for key in request.POST if key.startswith('manage-usergroup-')]
 
 
+# Los decoradores estaban sobre _can_edit_external_layer_permissions (al insertar las funciones
+# auxiliares quedaron separados de la vista): el alta de capas externas no exigía iniciar sesión.
+@login_required()
+@require_http_methods(["GET", "POST", "HEAD"])
+@staff_required
 def external_layer_add(request):
     back_url = reverse('external_layer_list')
     can_manage_permissions = _can_edit_external_layer_permissions(request)
@@ -6252,6 +6335,7 @@ def external_layer_add(request):
         roles = utils.get_layer_checked_roles_from_user_input([], [], assigned_manage_roles)
 
         try:
+            url_safety.check_external_layer_post(request.POST)
             is_visible = False
             if 'visible' in request.POST:
                 is_visible = True
@@ -6395,7 +6479,11 @@ def external_layer_add(request):
                 params['srs'] = external_layer.native_srs
             else:
                 external_layer.vector_tile = False
-                
+
+            # Catálogo de mapas base: solo si el formulario lo envía y la capa es la de la entrada
+            params.update(basemap_catalog.catalog_params_from_post(request.POST, external_layer.type, params))
+            # Efectos de presentación (gris, brillo...): solo si difieren de los de por defecto
+            layer_effects.apply_to_params(params, layer_effects.effects_from_post(request.POST))
             external_layer.external_params = json.dumps(params)
             external_layer.save()
 
@@ -6446,6 +6534,12 @@ def external_layer_add(request):
     return render(request, 'external_layer_add.html', {
         'form': form, 'bing_layers': BING_LAYERS, 'back_url': back_url,
         'roles': roles, 'can_manage_permissions': can_manage_permissions,
+        'basemap_catalog': basemap_catalog.picker_data(),
+        'basemap_catalog_selected': request.POST.get('catalog_id', '') if request.method == 'POST' else '',
+        'layer_effects': layer_effects.form_values(
+            {layer_effects.EFFECTS_KEY: layer_effects.effects_from_post(request.POST)}
+            if request.method == 'POST' else None),
+        'layer_effects_preview': layer_effects.preview_image(),
     })
 
 @login_required()
@@ -6500,6 +6594,7 @@ def external_layer_update(request, external_layer_id):
         server = Server.objects.get(id=layer_group.server_id)
 
         try:
+            url_safety.check_external_layer_post(request.POST, external_layer.type)
             prev_params = {}
             if external_layer.external_params:
                 try:
@@ -6727,6 +6822,11 @@ def external_layer_update(request, external_layer_id):
             else:
                 external_layer.vector_tile = False
 
+            # Catálogo de mapas base: se conserva mientras la capa siga apuntando al mismo servicio
+            params.update(basemap_catalog.catalog_params_from_post(
+                request.POST, external_layer.type, params, prev_params))
+            # Efectos de presentación: sin la sección en el formulario se conservan los de antes
+            layer_effects.apply_to_params(params, layer_effects.effects_from_post(request.POST, prev_params))
             #geographic_servers.get_instance().get_server_by_id(server.id).updateThumbnail(external_layer)
             external_layer.external_params = json.dumps(params)
             external_layer.save()
@@ -6861,6 +6961,17 @@ def external_layer_update(request, external_layer_id):
             'layer_id': external_layer.id,
         }
 
+    response['basemap_catalog_entry'] = basemap_catalog.layer_summary(external_layer.external_params)
+    try:
+        current_params = json.loads(external_layer.external_params) if external_layer.external_params else {}
+    except Exception:
+        current_params = {}
+    if request.method == 'POST':
+        # Formulario devuelto con un error: se muestran los efectos que se habían elegido
+        current_params = {layer_effects.EFFECTS_KEY: layer_effects.effects_from_post(request.POST, current_params),
+                          basemap_catalog.CATALOG_ID_KEY: current_params.get(basemap_catalog.CATALOG_ID_KEY)}
+    response['layer_effects'] = layer_effects.form_values(current_params)
+    response['layer_effects_preview'] = layer_effects.preview_image(current_params)
     return render(request, 'external_layer_update.html', response)
 
 
@@ -6969,18 +7080,28 @@ def ows_get_capabilities(url, service, version, layer, remove_extra_params=True)
     matrix = {}
 
     auth = Authentication(verify=False)
+    # Protección SSRF (url_safety): la URL la introduce el usuario y la descarga el servidor
+    try:
+        url_safety.check_url(url)
+    except url_safety.UnsafeUrlError as e:
+        return {'response': '500', 'message': str(e)}
     try:
         if service == 'WMS':
             if not version:
                 try:
-                    response = requests.get(url, verify=False, timeout=(CONNECT_TIMEOUT, READ_TIMEOUT))
+                    response = url_safety.safe_get(url, verify=False, timeout=(CONNECT_TIMEOUT, READ_TIMEOUT))
                     data = xmltodict.parse(response.content)
                     version = data['WMT_MS_Capabilities']['@version']
+                except url_safety.UnsafeUrlError:
+                    raise
                 except:
                     version = WMS_MAX_VERSION
 
             print('Add base layer: ' + url+ ', version: ' + version)
-            wms = WebMapService(url, version=version, auth=auth)
+            capabilities_xml = url_safety.fetch_bytes(
+                url_safety.capabilities_url('WMS', url, version),
+                verify=False, timeout=(CONNECT_TIMEOUT, READ_TIMEOUT))
+            wms = WebMapService(url, version=version, xml=capabilities_xml, auth=auth)
 
             print('Add base layer type ' + wms.identification.type)
             title = wms.identification.title
@@ -7030,7 +7151,10 @@ def ows_get_capabilities(url, service, version, layer, remove_extra_params=True)
         elif service == 'WMTS':
             if not version:
                 version = WMTS_MAX_VERSION
-            wmts = WebMapTileService(url, version=version, auth=auth)
+            capabilities_xml = url_safety.fetch_bytes(
+                url_safety.capabilities_url('WMTS', url, version),
+                verify=False, timeout=(CONNECT_TIMEOUT, READ_TIMEOUT))
+            wmts = WebMapTileService(url, version=version, xml=capabilities_xml, auth=auth)
             title = wmts.identification.title
 
             layers = list(wmts.contents)
@@ -9468,7 +9592,13 @@ def _test_wms_connection(connection_params):
         username = (connection_params.get('username') or '').strip()
         password = connection_params.get('password') or ''
         auth = (username, password) if username else None
-        response = requests.get(url, auth=auth, timeout=20, verify=False, stream=True)
+        try:
+            response = url_safety.safe_get(url, auth=auth, timeout=20, verify=False, stream=True)
+        except url_safety.UnsafeUrlError as e:
+            return {
+                'error': _('Connection failed') + '<br>' + str(e),
+                'success': False
+            }
         try:
             status_code = response.status_code
             chunk = next(response.iter_content(8192), b'')
@@ -11471,3 +11601,39 @@ def attributions_public_download(request, file_path):
 
     filename = os.path.basename(str(resolved))
     return sendfile(request, str(resolved), attachment=True, attachment_filename=filename)
+
+
+@login_required()
+@staff_required
+@require_safe
+def download_clip_fields(request):
+    """Fields and polygon check of a datastore table, for the layer form "Clip" tab."""
+    datastore = Datastore.objects.filter(id=request.GET.get('datastore_id') or 0).first()
+    table = (request.GET.get('table') or '').strip()
+    if datastore is None or not table:
+        return JsonResponse({'fields': [], 'is_polygon': False})
+    if not utils.can_use_datastore(request, datastore):
+        return JsonResponse({'fields': [], 'is_polygon': False}, status=403)
+    return JsonResponse({
+        'fields': download_clip.table_attribute_fields(datastore, table),
+        'is_polygon': download_clip.table_has_polygon_geometry(datastore, table),
+    })
+
+
+def _layer_clip_context(layer=None):
+    entry = DownloadClipLayer.objects.filter(layer=layer).first() if layer is not None else None
+    return {
+        'enabled': entry is not None,
+        'label': entry.label if entry else '',
+        'order': entry.order if entry else 100,
+        'filter_fields': entry.filter_fields if entry else [],
+    }
+
+
+def _posted_clip_context(request):
+    return {
+        'enabled': 'download_clip_enabled' in request.POST,
+        'label': request.POST.get('download_clip_label', ''),
+        'order': request.POST.get('download_clip_order') or 100,
+        'filter_fields': download_clip.posted_clip_filter_fields(request.POST),
+    }

@@ -431,14 +431,14 @@
 		    zoom: '2'
 		})
 	});
-{% block map_heat_v19 %}	var wmsSource = new ol.source.TileWMS({
+{% block map_heat_v19 %}	var wmsSource = new ol.source.ImageWMS({
 {% endblock %}		url: layerUrl,
 		visible: true,
 {% block map_heat_v20 %}		params: {'LAYERS': layerName, 'FORMAT': 'image/png', 'VERSION': '1.1.1'},
 {% endblock %}		serverType: 'geoserver',
-{% block map_heat_v21 %}		tileLoadFunction: imagePostFunction
+{% block map_heat_v21 %}		imageLoadFunction: imagePostFunction
 {% endblock %}	});
-{% block map_heat_v22 %}	wmsLayer = new ol.layer.Tile({
+{% block map_heat_v22 %}	wmsLayer = new ol.layer.Image({
 {% endblock %}		id: 'preview-layer',
 		source: wmsSource,
 		visible: true

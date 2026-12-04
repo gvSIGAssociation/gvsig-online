@@ -1394,3 +1394,137 @@ msgstr "Ustekabeko errore bat gertatu da zerbitzarian. Saiatu berriro une batzuk
 msgctxt "errors"
 msgid "Try again"
 msgstr "Saiatu berriro"
+
+#: templates/base.html
+msgid "Language"
+msgstr "Hizkuntza"
+
+#: templates/base.html
+msgid "My profile"
+msgstr "Nire profila"
+
+#: templates/base.html
+msgid "Help"
+msgstr "Laguntza"
+
+#: templates/_gol_mobile_notice.html
+msgid "This page is designed for larger screens"
+msgstr "Orri hau pantaila handietarako pentsatuta dago"
+
+#: templates/_gol_mobile_notice.html
+msgid "Administration needs more room than a phone screen offers. Open it on a computer or a tablet."
+msgstr "Administrazioak mugikor batek baino leku gehiago behar du. Ireki ordenagailu edo tableta batean."
+
+#: templates/_gol_mobile_notice.html
+msgid "Back to my projects"
+msgstr "Itzuli nire proiektuetara"
+
+#: templates/_gol_mobile_notice.html
+msgid "Open anyway"
+msgstr "Ireki hala ere"
+
+msgid "Back to home"
+msgstr "Hasierara itzuli"
+
+#: gvsigol_core/templates/home.html
+msgid "Hello"
+msgstr "Kaixo"
+
+#: gvsigol_core/templates/home.html
+msgid "Good morning"
+msgstr "Egun on"
+
+#: gvsigol_core/templates/home.html
+msgid "Good afternoon"
+msgstr "Arratsalde on"
+
+#: gvsigol_core/templates/home.html
+msgid "Good evening"
+msgstr "Gabon"
+
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Type"
+msgstr "Mota"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Open viewer"
+msgstr "Bisorea ireki"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Sort"
+msgstr "Ordenatu"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Order applies to"
+msgstr "Ordena honetarako"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Drag the items to reorder them and save the order."
+msgstr "Arrastatu elementuak berrantolatzeko eta gorde ordena."
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Save to apply the alphabetical order."
+msgstr "Gorde ordena alfabetikoa aplikatzeko."
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "To move an item to another page, drag it and drop it on the bar that appears at the bottom."
+msgstr "Elementu bat beste orrialde batera eramateko, arrastatu eta jaregin behean agertzen den barran."
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Move to"
+msgstr "Eraman hona"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Page"
+msgstr "Orrialdea"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "You are here"
+msgstr "Hemen zaude"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "At the very start"
+msgstr "Hasiera-hasieran"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "At the very end"
+msgstr "Amaiera-amaieran"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "items"
+msgstr "elementu"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "More pages"
+msgstr "Orrialde gehiago"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Edit"
+msgstr "Editatu"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "There are no hidden items."
+msgstr "Ez dago elementu ezkuturik."
+
+#: gvsigol_core/templates/home.html
+#, python-format
+msgctxt "home"
+msgid "Projects and applications whose name starts with «%(prefix)s» are kept out of the list and only appear here."
+msgstr "Izena «%(prefix)s»-rekin hasten duten proiektuak eta aplikazioak ez dira zerrendan agertzen, hemen bakarrik."

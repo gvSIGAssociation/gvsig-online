@@ -1267,6 +1267,12 @@ msgstr "Seleccionar campo para generar valores únicos"
 msgid "Add value"
 msgstr "Añadir valor"
 
+msgid "Other values"
+msgstr "Resto de valores"
+
+msgid "Draws the features that do not match any other rule"
+msgstr "Pinta los elementos que no entran en ninguna otra regla"
+
 #: gvsigol_symbology/templates/unique_values_add.html:196
 #: gvsigol_symbology/templates/unique_values_update.html:199
 msgid "Value"
@@ -2042,3 +2048,809 @@ msgstr "Colores más suaves"
 msgctxt "symbology"
 msgid "Remove the labels"
 msgstr "Quita las etiquetas"
+
+#: gvsigol_symbology/editor_service.py
+msgid "GeoServer could not set the default style"
+msgstr "GeoServer no pudo aplicar el estilo predeterminado"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid color table entry"
+msgstr "Entrada de la tabla de color no válida"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid data"
+msgstr "Datos no válidos"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid filter"
+msgstr "Filtro no válido"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid rule"
+msgstr "Regla no válida"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid scale"
+msgstr "Escala no válida"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid style name"
+msgstr "Nombre de estilo no válido"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid symbolizer"
+msgstr "Símbolo no válido"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Missing fingerprint"
+msgstr "Falta la huella del estilo: vuelve a cargarlo"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Missing field"
+msgstr "Falta el campo"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Not a raster layer"
+msgstr "La capa no es ráster"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Not a vector layer"
+msgstr "La capa no es vectorial"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Not allowed"
+msgstr "No permitido"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Not found"
+msgstr "No encontrado"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Select the legend image"
+msgstr "Elige la imagen de la leyenda"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Style type not allowed for this layer"
+msgstr "Este tipo de estilo no se puede usar en esta capa"
+
+#: gvsigol_symbology/editor_service.py
+msgid "The SLD is empty"
+msgstr "El SLD está vacío"
+
+#: gvsigol_symbology/editor_service.py
+msgid "The color table needs at least one entry"
+msgstr "La tabla de color necesita al menos una entrada"
+
+#: gvsigol_symbology/editor_service.py
+msgid "The file is too large"
+msgstr "El fichero es demasiado grande"
+
+#: gvsigol_symbology/editor_service.py
+msgid "The style has been changed by someone else. Reload it before saving."
+msgstr "Otra persona ha cambiado el estilo. Vuelve a cargarlo antes de guardar."
+
+#: gvsigol_symbology/editor_service.py
+msgid "The style needs at least one rule"
+msgstr "El estilo necesita al menos una regla"
+
+#: gvsigol_symbology/editor_service.py
+msgid "The style type cannot be changed"
+msgstr "No se puede cambiar el tipo de un estilo"
+
+#: gvsigol_symbology/editor_service.py
+msgid "This style type cannot be edited"
+msgstr "Este tipo de estilo no se puede editar"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Unknown style type"
+msgstr "Tipo de estilo desconocido"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "General"
+msgstr "General"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Status and incidents"
+msgstr "Estado e incidencias"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Urban services"
+msgstr "Servicios urbanos"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Natural environment"
+msgstr "Medio natural"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Topography"
+msgstr "Topografía"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Direction"
+msgstr "Dirección"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Transport"
+msgstr "Transporte"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Hydrography"
+msgstr "Hidrografía"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Utility networks"
+msgstr "Redes de servicios"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Boundaries"
+msgstr "Límites"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Relief"
+msgstr "Relieve"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Routes and flows"
+msgstr "Rutas y flujos"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Land use"
+msgstr "Usos del suelo"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Urban planning"
+msgstr "Planeamiento urbanístico"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Risks and constraints"
+msgstr "Riesgos y afecciones"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Cadastre"
+msgstr "Catastro"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset category"
+msgid "Highlight"
+msgstr "Resalte"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Point of interest"
+msgstr "Punto de interés"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Target"
+msgstr "Diana"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Highlighted star"
+msgstr "Estrella destacada"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Diamond"
+msgstr "Rombo"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Hexagon"
+msgstr "Hexágono"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "X mark"
+msgstr "Aspa"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Pin"
+msgstr "Chincheta"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Small dot"
+msgstr "Punto pequeño"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Point with halo"
+msgstr "Punto con halo"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Square"
+msgstr "Cuadrado"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Pentagon"
+msgstr "Pentágono"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Status: correct"
+msgstr "Estado: correcto"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Status: pending"
+msgstr "Estado: pendiente"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Status: critical"
+msgstr "Estado: crítico"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Status: inactive"
+msgstr "Estado: inactivo"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Warning"
+msgstr "Aviso"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Incident"
+msgstr "Incidencia"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Resolved"
+msgstr "Resuelto"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Fire hydrant"
+msgstr "Hidrante"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Manhole"
+msgstr "Pozo de registro"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Street light"
+msgstr "Farola"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Waste container"
+msgstr "Contenedor de residuos"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Bus stop"
+msgstr "Parada de autobús"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Antenna"
+msgstr "Antena"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Utility pole"
+msgstr "Apoyo de tendido"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Tree"
+msgstr "Árbol"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Notable tree"
+msgstr "Árbol singular"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Spring"
+msgstr "Fuente o manantial"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Water well"
+msgstr "Pozo de agua"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Fire"
+msgstr "Incendio"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Survey point"
+msgstr "Vértice geodésico"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Spot height"
+msgstr "Cota"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Control point"
+msgstr "Punto de control"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Boundary marker"
+msgstr "Mojón"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Peak"
+msgstr "Cima"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "North arrow"
+msgstr "Flecha hacia arriba"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Oriented arrow"
+msgstr "Flecha orientada"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Arrowhead"
+msgstr "Punta de flecha"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Start point"
+msgstr "Punto de inicio"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "End point"
+msgstr "Punto final"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Main road"
+msgstr "Carretera principal"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Secondary road"
+msgstr "Carretera secundaria"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Track"
+msgstr "Camino"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Footpath"
+msgstr "Senda"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Railway"
+msgstr "Ferrocarril"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Railway (classic)"
+msgstr "Ferrocarril (clásico)"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Motorway"
+msgstr "Autopista"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Street"
+msgstr "Calle"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Cycle lane"
+msgstr "Carril bici"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Drove road"
+msgstr "Vía pecuaria"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Tram"
+msgstr "Tranvía"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "High-speed railway"
+msgstr "Ferrocarril de alta velocidad"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Underground line"
+msgstr "Línea de metro"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "River"
+msgstr "Río"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "River with flow direction"
+msgstr "Río con sentido de la corriente"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Canal"
+msgstr "Canal"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Major river"
+msgstr "Río principal"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Intermittent stream"
+msgstr "Barranco o arroyo intermitente"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Irrigation ditch"
+msgstr "Acequia"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Power line"
+msgstr "Línea eléctrica"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "High-voltage line"
+msgstr "Línea de alta tensión"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Low-voltage line"
+msgstr "Línea de baja tensión"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Water supply pipe"
+msgstr "Conducción de abastecimiento"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Sewer"
+msgstr "Saneamiento"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Gas pipe"
+msgstr "Conducción de gas"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Telecommunications"
+msgstr "Telecomunicaciones"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Administrative boundary"
+msgstr "Límite administrativo"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Municipal boundary"
+msgstr "Límite municipal"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "National border"
+msgstr "Frontera"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Provincial boundary"
+msgstr "Límite provincial"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Public domain boundary"
+msgstr "Deslinde del dominio público"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Protected area boundary"
+msgstr "Límite de espacio protegido"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Parcel boundary"
+msgstr "Lindero de parcela"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Index contour"
+msgstr "Curva de nivel maestra"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Contour line"
+msgstr "Curva de nivel"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Embankment"
+msgstr "Talud"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Wall"
+msgstr "Muro"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Geological fault"
+msgstr "Falla geológica"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Line with end arrow"
+msgstr "Línea con flecha final"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Route"
+msgstr "Ruta"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Planned route"
+msgstr "Ruta prevista"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Line with direction arrows"
+msgstr "Línea con flechas de sentido"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "GPS track"
+msgstr "Track GPS"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Fence"
+msgstr "Valla"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Double line"
+msgstr "Línea doble"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Building"
+msgstr "Edificación"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Water body"
+msgstr "Lámina de agua"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Green area"
+msgstr "Zona verde"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Vegetation"
+msgstr "Vegetación"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Crops"
+msgstr "Cultivo"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Residential"
+msgstr "Residencial"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Industrial"
+msgstr "Industrial"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Commercial"
+msgstr "Comercial"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Public facilities"
+msgstr "Equipamientos"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Irrigated land"
+msgstr "Regadío"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Vineyard"
+msgstr "Viñedo"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Olive grove"
+msgstr "Olivar"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Orchard"
+msgstr "Frutales"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Forest"
+msgstr "Bosque"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Scrubland"
+msgstr "Matorral"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Grassland"
+msgstr "Pastizal"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Beach or sand"
+msgstr "Playa o arenal"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Wetland"
+msgstr "Humedal"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Bare rock"
+msgstr "Roca desnuda"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Urban land"
+msgstr "Suelo urbano"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Developable land"
+msgstr "Suelo urbanizable"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Non-developable land"
+msgstr "Suelo no urbanizable"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Protected non-developable land"
+msgstr "Suelo no urbanizable protegido"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Road space"
+msgstr "Viario"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Flood zone"
+msgstr "Zona inundable"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Protected area"
+msgstr "Espacio protegido"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Restricted area"
+msgstr "Área restringida"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Flood hazard: low"
+msgstr "Peligrosidad de inundación: baja"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Flood hazard: medium"
+msgstr "Peligrosidad de inundación: media"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Flood hazard: high"
+msgstr "Peligrosidad de inundación: alta"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Fire risk"
+msgstr "Riesgo de incendio"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Easement zone"
+msgstr "Zona de servidumbre"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Works zone"
+msgstr "Zona de obras"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Parcel outline"
+msgstr "Contorno de parcela"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Dashed outline"
+msgstr "Contorno discontinuo"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Subparcel"
+msgstr "Subparcela"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Urban block"
+msgstr "Manzana"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Selection"
+msgstr "Selección"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Outline with halo"
+msgstr "Contorno con halo"
+
+#: gvsigol_symbology/symbol_presets.py
+msgctxt "symbol preset"
+msgid "Buffer area"
+msgstr "Área de influencia"

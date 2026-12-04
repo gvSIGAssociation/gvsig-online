@@ -35,6 +35,7 @@
 	<link rel="stylesheet" href="{% static "css/gol-themes.css" %}">
 	<link rel="stylesheet" href="{% static "css/gol-skin-base.css" %}">
 	<link rel="stylesheet" href="{% static "css/gol-layout.css" %}">
+	<link rel="stylesheet" href="{% static "css/gol-breadcrumbs.css" %}">
 	<link rel="stylesheet" href="{% static "js/vendors/codemirror-5.49.0/lib/codemirror.css" %}" />
 	<link rel="stylesheet" href="{% static "js/vendors/codemirror-5.49.0/addon/hint/show-hint.css" %}" />
 	<link rel="stylesheet" href="{% static "js/vendors/codemirror-5.49.0/theme/xq-dark.css" %}" />
@@ -94,8 +95,10 @@
 				<a href="#" class="sidebar-toggle" data-toggle="offcanvas" role="button" {% if HIDE_DASHBOARD_SIDEBAR %} style="display: none" {% endif %}> <span class="sr-only">Toggle navigation</span></a>				
 				<div class="navbar-custom-menu">
 					<ul class="nav navbar-nav">
-						<li><a href="{% url 'documentation' %}" target="_blank" id="help" class="dropdown-toggle"> <i style="font-size: 18px;" class="fa fa-question-circle"></i></a></li>
-						<li>
+						{# Subidas y procesos del gestor de ficheros en curso (solo personal; oculto si no hay) #}
+						{% include "filemanager_processes_indicator.html" %}
+						<li class="gol-hdr-desktop"><a href="{% url 'documentation' %}" target="_blank" id="help" class="dropdown-toggle"> <i style="font-size: 18px;" class="fa fa-question-circle"></i></a></li>
+						<li class="gol-hdr-desktop">
 							<form id="select-language-form" action="{% url 'set_language' %}" method="post">{% csrf_token %}
 								<input name="next" type="hidden" value="{{ request.get_full_path }}" />
 							    <select id="select-language" name="language" class="form-control" style="margin-top: 10px;">
@@ -115,15 +118,33 @@
 							
 						<li class="dropdown user user-menu">
 							<a href="#" class="dropdown-toggle" data-toggle="dropdown"> 
-								<img src="{% static "img/users_dashboard.png" %}" class="user-image" alt="User Image"> 
+								{% include "includes/gol_user_avatar.html" with uid="hdr" size=26 cls="user-image" %} 
 								<span class="hidden-xs">{{user.username}}</span>
 							</a>
 							<ul class="dropdown-menu">
 								<li class="user-header">
-									<img src="{% static "img/users_dashboard.png" %}" class="img-circle" alt="User Image">
+									{% include "includes/gol_user_avatar.html" with uid="menu" size=52 cls="img-circle" %}
 									<p>
 										{{user.username}}<small>{{user.email}}</small>
 									</p>
+								</li>
+								{# Por encima de 768 px: «Mi perfil» abre en el inicio los detalles y el cambio de contraseña #}
+								<li class="gol-desktop-menu">
+									<a class="gol-desktop-menu__item" href="{% url 'home' %}#perfil"><i class="fa fa-user" aria-hidden="true"></i>{% trans "My profile" %}</a>
+								</li>
+								{# Solo por debajo de 768 px (gol-layout.css): idioma, ayuda y perfil pasan al menú de usuario. Va en un <form> propio para que Bootstrap no cierre el menú al tocar el selector. #}
+								<li class="gol-mobile-menu">
+									<form class="gol-mobile-menu__item gol-mobile-menu__lang" action="{% url 'set_language' %}" method="post">{% csrf_token %}
+										<input name="next" type="hidden" value="{{ request.get_full_path }}" />
+										<label for="select-language-m"><i class="fa fa-language" aria-hidden="true"></i>{% trans "Language" %}</label>
+										<select id="select-language-m" name="language" onchange="this.form.submit()">
+											{% for language in languages %}
+											<option value="{{ language.code }}"{% if language.code == LANGUAGE_CODE %} selected="selected"{% endif %}>{% trans language.name_translated %}{% if language.code == 'pt' %} (BR){% endif %}</option>
+											{% endfor %}
+										</select>
+									</form>
+									<a class="gol-mobile-menu__item" href="{% url 'home' %}#perfil"><i class="fa fa-user" aria-hidden="true"></i>{% trans "My profile" %}</a>
+									<a class="gol-mobile-menu__item" href="{% url 'documentation' %}" target="_blank"><i class="fa fa-question-circle" aria-hidden="true"></i>{% trans "Help" %}</a>
 								</li>
 								<li class="user-footer">
 									<div class="pull-right">
@@ -190,6 +211,10 @@
 
 		<div class="content-wrapper" id="base-content-wrapper" {% if IFRAME_MODE_UI or HIDE_DASHBOARD_SIDEBAR %} style="margin-left: 0px !important;" {% endif %}>
 			<section class="content">
+				{# Ruta de navegación: se rellena sola (golBreadcrumbs.js) salvo que la página defina sus migas #}
+				{# Aviso en el móvil: la administración es para pantallas grandes (_gol_mobile_notice.html) #}
+				{% if user.is_authenticated and not IFRAME_MODE_UI %}{% block gol_mobile_notice %}{% include "_gol_mobile_notice.html" %}{% endblock %}{% endif %}
+				{% if not IFRAME_MODE_UI %}{% block breadcrumbs %}{% include "_gol_crumbs_slot.html" %}{% endblock %}{% endif %}
 				{% block content %}{% endblock %}
 			</section>
 		</div>
@@ -224,6 +249,7 @@
 	<script type="text/javascript" src="{% static "js/vendors/DataTables-1.10.11/extensions/Select/js/dataTables.select.js" %}"></script>
 	{% include "_gol_datatables_lang.html" %}
 	<script type="text/javascript" src="{% static "js/lib/golListPage.js" %}"></script>
+	<script type="text/javascript" src="{% static "js/lib/golBreadcrumbs.js" %}"></script>
 	<script type="text/javascript" src="{% static "js/vendors/jQuery/jquery.autocomplete.js" %}"></script>
 	<script type="text/javascript" src="{% static "js/vendors/proj4js/proj4.js" %}"></script>
 	<script type="text/javascript" src="{% static "js/vendors/ol-4.0.1/ol.js" %}"></script>

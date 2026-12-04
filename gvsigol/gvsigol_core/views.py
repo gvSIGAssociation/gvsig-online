@@ -48,6 +48,7 @@ from django.views.decorators.cache import cache_control
 from gvsigol import settings
 from django.conf import settings as django_settings
 import gvsigol_services.utils as services_utils
+from gvsigol_services import basemap_catalog
 from operator import itemgetter
 from django.core.mail import send_mail
 from owslib.wmts import WebMapTileService
@@ -125,9 +126,74 @@ def not_found_view(request):
 def forbidden_view(request):
     return render(request, 'illegal_operation.html', {}, status=403)
 
+def _home_edit_rights(request):
+    """
+    Qué puede editar el usuario desde el inicio (lápiz junto a «Abrir»). Mismas
+    reglas que las vistas de edición, que además llevan @staff_required:
+    proyectos = Project.can_manage, aplicaciones = superusuario o autor,
+    cuadros de mando = Panel.can_manage. Los roles se piden una sola vez.
+    Devuelve None si no puede editar nada.
+    """
+    user = request.user
+    if not user.is_authenticated or not user.is_staff:
+        return None
+    if user.is_superuser:
+        return {'all': True, 'username': user.username, 'roles': [], 'projects': set()}
+    try:
+        roles = list(auth_backend.get_roles(request))
+    except Exception:
+        logger.exception('home: no se pudieron obtener los roles para el lápiz de edición')
+        roles = []
+    managed = set(ProjectRole.objects.filter(
+        permission=ProjectRole.PERM_MANAGE, role__in=roles
+    ).values_list('project_id', flat=True)) if roles else set()
+    return {'all': False, 'username': user.username, 'roles': roles, 'projects': managed}
+
+
+def _home_project_edit_url(rights, project):
+    if rights and (rights['all'] or project.created_by == rights['username'] or project.id in rights['projects']):
+        return reverse('project_update', args=[project.id])
+    return ''
+
+
+def _home_app_edit_url(rights, app):
+    if rights and (rights['all'] or app.created_by == rights['username']):
+        return reverse('application_update', args=[app.id])
+    return ''
+
+
+def _home_panel_edit_urls(rights, panel_items):
+    """Añade edit_url a las tarjetas de cuadros de mando (gvsigol_plugin_panels)."""
+    if not panel_items:
+        return
+    for item in panel_items:
+        item.setdefault('edit_url', '')
+    if not rights:
+        return
+    try:
+        from gvsigol_plugin_panels.models import Panel, PanelRole
+        ids = [item['id'] for item in panel_items]
+        editable = set()
+        for panel in Panel.objects.filter(id__in=ids).select_related('project'):
+            if (rights['all'] or panel.created_by == rights['username']
+                    or (panel.project_id and (panel.project.created_by == rights['username']
+                                              or panel.project_id in rights['projects']))):
+                editable.add(panel.id)
+        if rights['roles']:
+            editable.update(PanelRole.objects.filter(
+                panel_id__in=ids, permission=PanelRole.PERM_MANAGE, role__in=rights['roles']
+            ).values_list('panel_id', flat=True))
+        for item in panel_items:
+            if item['id'] in editable:
+                item['edit_url'] = reverse('panels_dashboard_update', args=[item['id']])
+    except Exception:
+        logger.exception('home: no se pudo calcular la edición de los cuadros de mando')
+
+
 @login_required()
 def home(request):
     hidden_prefix = getattr(settings, 'UI_HIDEN_PROJECTS_PREFIX', '')
+    edit_rights = _home_edit_rights(request)
     projects = []
     public_projects = []
     if request.user.is_superuser:
@@ -145,6 +211,7 @@ def home(request):
         project['description'] = p.description
         project['image'] = unquote(image)
         project['url'] = p.url
+        project['edit_url'] = _home_project_edit_url(edit_rights, p)
 
         if p.is_public:
             project['item_type'] = 'public'
@@ -169,12 +236,14 @@ def home(request):
             'image': app.image_url,
             'url': app.absurl,
             'item_type': 'app',
+            'edit_url': _home_app_edit_url(edit_rights, app),
         })
 
     panels = []
     if 'gvsigol_plugin_panels' in settings.INSTALLED_APPS:
         from gvsigol_plugin_panels.utils import home_panel_items
         panels = home_panel_items(request)
+        _home_panel_edit_urls(edit_rights, panels)
 
     order_type = UserHomeOrder.ORDER_ALPHA
     all_items_ordered = None
@@ -247,6 +316,7 @@ def home(request):
         'manage_passwords_url': manage_passwords_url,
         'use_classic_viewer': useClassicViewer,
         'has_hidden_items': bool(hidden_prefix),
+        'hidden_prefix': hidden_prefix,
     })
 
 
@@ -297,6 +367,7 @@ def home_hidden_items(request):
     if not hidden_prefix:
         return JsonResponse({'items': []})
 
+    edit_rights = _home_edit_rights(request)
     items = []
     if request.user.is_superuser:
         proj_query = Project.objects.filter(
@@ -313,6 +384,7 @@ def home_hidden_items(request):
             'image': unquote(p.image_url),
             'url': p.url,
             'item_type': 'public' if p.is_public else 'private',
+            'edit_url': _home_project_edit_url(edit_rights, p),
         })
 
     if request.user.is_superuser:
@@ -328,6 +400,7 @@ def home_hidden_items(request):
             'image': app.image_url,
             'url': app.absurl,
             'item_type': 'app',
+            'edit_url': _home_app_edit_url(edit_rights, app),
         })
 
     return JsonResponse({'items': items})
@@ -1201,8 +1274,27 @@ def _get_prepared_layer_groups(request):
     prepared_layer_groups.sort(key=_layer_group_sort_key)
     return prepared_layer_groups
 
-@login_required()
-@staff_required
+
+def _posted_selectable_group_ids(post):
+    prefix = 'selectable-group-'
+    ids = set()
+    for key in post:
+        if key.startswith(prefix):
+            try:
+                ids.add(int(key[len(prefix):]))
+            except (TypeError, ValueError):
+                pass
+    return ids
+
+
+def _layergroup_is_base(layer_group_id, selected_base_group):
+    if selected_base_group in (None, ''):
+        return False
+    try:
+        return int(layer_group_id) == int(selected_base_group)
+    except (TypeError, ValueError):
+        return False
+
 
 def _notify_project_form_saved(request, project, created):
     """Avisa a los plugins (gvsigol_core.signals.project_form_saved). Un fallo en un plugin no
@@ -1214,6 +1306,24 @@ def _notify_project_form_saved(request, project, created):
             logger.error('project_form_saved: %s', receiver, exc_info=(type(result), result, result.__traceback__))
             messages.warning(request, _('Some plugin settings of the project could not be saved'))
 
+def _overview_options_from_post(request):
+    """
+    Opciones del mapa guía enviadas por el formulario del proyecto, como JSON
+    normalizado. Devuelve None si el formulario no trae el bloque «Mapa guía»
+    (p. ej. una página antigua en caché), para no desactivarlo por error.
+    """
+    if request.POST.get('overview_options_form') != '1':
+        return None
+    options = Project.normalize_overview_options({
+        'enabled': 'overview_enabled' in request.POST,
+        'initial': request.POST.get('overview_initial'),
+        'source': request.POST.get('overview_source'),
+        'size': request.POST.get('overview_size'),
+    })
+    return json.dumps(options)
+
+@login_required()
+@staff_required
 def project_add(request):
 
     has_geocoding_plugin = False
@@ -1249,6 +1359,7 @@ def project_add(request):
         layer_overview = request.POST.get('selected_overview_layer')
         viewer_default_crs = request.POST.get('srs')
         viewer_preferred_ui = request.POST.get('viewer_preferred_ui', settings.DEFAULT_VIEWER_UI)
+        overview_options = _overview_options_from_post(request)
 
 
         is_public = False
@@ -1258,11 +1369,7 @@ def project_add(request):
         show_project_icon = False
         if 'show_project_icon' in request.POST:
             show_project_icon = True
-        
-        selectable_groups = False
-        if 'selectable_groups' in request.POST:
-            selectable_groups = True
-            
+
         restricted_extent = False
         if 'restricted_extent' in request.POST:
             restricted_extent = True
@@ -1280,9 +1387,13 @@ def project_add(request):
         except:
             selected_base_layer = None
             
+        # Número, como en project_update: get_json_toc lo compara con el id del grupo
         selected_base_group = None
         if 'selected_base_group' in request.POST:
-            selected_base_group = request.POST.get('selected_base_group')
+            try:
+                selected_base_group = int(request.POST.get('selected_base_group'))
+            except (TypeError, ValueError):
+                pass
 
         labels_added = None
         if 'labels_added' in request.POST:
@@ -1295,6 +1406,7 @@ def project_add(request):
         assigned_layergroups = []
         assigned_read_roles = []
         assigned_manage_roles = []
+        selectable_group_ids = _posted_selectable_group_ids(request.POST)
         for key in request.POST:
             if 'layergroup-' in key:
                 assigned_layergroups.append(int(key.split('-')[1]))
@@ -1302,6 +1414,10 @@ def project_add(request):
                 assigned_read_roles.append(key[len('read-role-'):])
             if 'manage-role-' in key:
                 assigned_manage_roles.append(key[len('manage-role-'):])
+        selectable_groups = any(
+            alg in selectable_group_ids and not _layergroup_is_base(alg, selected_base_group)
+            for alg in assigned_layergroups
+        )
 
         if name == '':
             groups = core_utils.get_checked_project_roles(assigned_read_roles, assigned_manage_roles, creator_user_role)
@@ -1374,7 +1490,8 @@ def project_add(request):
             custom_overview = custom_overview,
             layer_overview = layer_overview,
             viewer_default_crs = viewer_default_crs,
-            viewer_preferred_ui = viewer_preferred_ui
+            viewer_preferred_ui = viewer_preferred_ui,
+            overview_options = overview_options
         )
         if expiration_date_utc is not None and expiration_date_utc != '':
             try:
@@ -1398,13 +1515,14 @@ def project_add(request):
         for alg in assigned_layergroups:
             layergroup = LayerGroup.objects.get(id=alg)
             baselayer_group = False
-            if selected_base_group != '' and alg == int(selected_base_group):
+            if selected_base_group is not None and alg == selected_base_group:
                 baselayer_group = True
             project_layergroup = ProjectLayerGroup(
                 project = project,
                 layer_group = layergroup,
                 multiselect = True,
-                baselayer_group = baselayer_group
+                baselayer_group = baselayer_group,
+                selectable = (not baselayer_group) and alg in selectable_group_ids,
             )
             project_layergroup.save()
             if baselayer_group and selected_base_layer:
@@ -1505,6 +1623,7 @@ def project_update(request, pid):
         layer_overview = request.POST.get('selected_overview_layer')
         viewer_default_crs = request.POST.get('srs')
         viewer_preferred_ui = request.POST.get('viewer_preferred_ui', settings.FALLBACK_VIEWER_UI)
+        overview_options = _overview_options_from_post(request)
 
         is_public = False
         if 'is_public' in request.POST:
@@ -1513,11 +1632,7 @@ def project_update(request, pid):
         show_project_icon = False
         if 'show_project_icon' in request.POST:
             show_project_icon = True
-            
-        selectable_groups = False
-        if 'selectable_groups' in request.POST:
-            selectable_groups = True
-            
+
         restricted_extent = False
         if 'restricted_extent' in request.POST:
             restricted_extent = True
@@ -1541,6 +1656,7 @@ def project_update(request, pid):
         assigned_layergroups = []
         assigned_read_roles = []
         assigned_manage_roles = []
+        selectable_group_ids = _posted_selectable_group_ids(request.POST)
         for key in request.POST:
             if 'layergroup-' in key:
                 assigned_layergroups.append(int(key.split('-')[1]))
@@ -1548,6 +1664,10 @@ def project_update(request, pid):
                 assigned_read_roles.append(key[len('read-role-'):])
             if 'manage-role-' in key:
                 assigned_manage_roles.append(key[len('manage-role-'):])
+        selectable_groups = any(
+            alg in selectable_group_ids and not _layergroup_is_base(alg, selected_base_group)
+            for alg in assigned_layergroups
+        )
 
         has_image = False
         if 'project-image' in request.FILES:
@@ -1598,6 +1718,8 @@ def project_update(request, pid):
         project.layer_overview = layer_overview
         project.viewer_default_crs = viewer_default_crs
         project.viewer_preferred_ui = viewer_preferred_ui
+        if overview_options is not None:
+            project.overview_options = overview_options
 
         if expiration_date_utc is not None and expiration_date_utc != '':
             try:
@@ -1634,7 +1756,8 @@ def project_update(request, pid):
                 project = project,
                 layer_group = layergroup,
                 multiselect = True,
-                baselayer_group = baselayer_group
+                baselayer_group = baselayer_group,
+                selectable = (not baselayer_group) and alg in selectable_group_ids,
             )
             project_layergroup.save()
             if baselayer_group and selected_base_layer:
@@ -1830,7 +1953,6 @@ def load_project(request, project_name):
             'is_shared_view': False,
             'main_page': settings.LOGOUT_REDIRECT_URL,
             'is_viewer_template': True,
-            'url_doc': get_manual(request, 'gvsigol_user_manual.pdf', default={}).get('url', 'javascript:void(0)'),
             'project_title' : project.title,
             'viewer_default_crs': project.viewer_default_crs
         }
@@ -1871,7 +1993,6 @@ def load_public_project(request, project_name):
         'is_shared_view': False,
         'main_page': settings.LOGOUT_REDIRECT_URL,
         'is_viewer_template': True,
-        'url_doc': get_manual(request, 'gvsigol_user_manual.pdf', default={}).get('url', 'javascript:void(0)'),
         'project_title' : project.title,
         'viewer_default_crs': project.viewer_default_crs
         }
@@ -1926,6 +2047,7 @@ def get_layer_styles(layer):
                 'name' : stl.name,
                 'title' : stl.title,
                 'is_default': stl.is_default,
+                'type': stl.type,
                 'has_custom_legend': stl.has_custom_legend,
                 'custom_legend_url': stl.custom_legend_url,
                 'custom_legend_http_url': custom_legend_http_url,
@@ -2002,6 +2124,7 @@ def project_get_conf(request):
         if project_group.baselayer_group:
             conf_group['visible'] = False 
         conf_group['basegroup'] = project_group.baselayer_group
+        conf_group['selectable'] = bool(project_group.selectable) and not project_group.baselayer_group
         conf_group['wms_endpoint'] = server.getWmsEndpoint(relative=True)
         conf_group['wfs_endpoint'] = server.getWfsEndpoint(relative=True)
         conf_group['cache_endpoint'] = server.getCacheEndpoint(relative=True)
@@ -2316,6 +2439,9 @@ def project_get_conf(request):
                         params['styles'] = services_utils.mark_default_external_wms_style(
                             params.get('styles') or [], params.get('layers')
                         )
+                    # Capas del catálogo de mapas base: nombre, atribución y miniatura. Después de
+                    # cualquier guardado de params, para que estos datos no lleguen a la BD.
+                    params = basemap_catalog.enrich_external_params(params)
                     layer.update(params)
                     if params.get('get_map_url'):
                         layer['url'] = params.get('get_map_url')
@@ -2391,7 +2517,7 @@ def project_get_conf(request):
         'tile_size': gvsigol.settings.TILE_SIZE,
         'is_public_project': project.is_public,
         'show_project_icon': project.show_project_icon,
-        'selectable_groups': project.selectable_groups,
+        'selectable_groups': any(g.get('selectable') for g in ordered_layer_groups),
         'resource_manager': resource_manager,
         'remote_auth': settings.AUTH_WITH_REMOTE_USER,
         'temporal_advanced_parameters': gvsigol.settings.TEMPORAL_ADVANCED_PARAMETERS,
@@ -2401,6 +2527,7 @@ def project_get_conf(request):
         'SHP_DOWNLOAD_DEFAULT_ENCODING': getattr(settings, 'SHP_DOWNLOAD_DEFAULT_ENCODING', 'UTF-8'),
         'custom_overview': project.custom_overview,
         'layer_overview': project.layer_overview,
+        'overview_options': project.get_overview_options(),
         'viewer_default_crs': project.viewer_default_crs      
         
     }
@@ -2567,56 +2694,6 @@ def get_manual(request, doc_name, forced_lang=None, default=None):
     return default
 
 
-def _plugin_dashboard_menu_source(app_name):
-    """Lee la plantilla del apartado de menú del plugin, si existe."""
-    from django.apps import apps
-    short_name = app_name.replace('gvsigol_plugin_', '', 1)
-    try:
-        app_config = apps.get_app_config(app_name)
-    except LookupError:
-        return None
-    path = os.path.join(app_config.path, 'templates', 'dashboard_%s_menu.html' % short_name)
-    if not os.path.isfile(path):
-        return None
-    try:
-        with open(path, 'r', encoding='utf-8') as handle:
-            return handle.read()
-    except OSError:
-        return None
-
-
-def _menu_source_allows_staff(source):
-    """
-    Un usuario staff puede usar el apartado si el menú del plugin se le muestra.
-    Los apartados exclusivos de administrador no cuentan.
-    """
-    if not source or not source.strip():
-        return False
-    cleaned = re.sub(r'\{#.*?#\}', '', source, flags=re.DOTALL)
-    cleaned = re.sub(r'\{%\s*comment\s*%\}.*?\{%\s*endcomment\s*%\}', '', cleaned, flags=re.DOTALL)
-    cleaned = re.sub(r'<!--.*?-->', '', cleaned, flags=re.DOTALL)
-    if 'user.is_staff' in cleaned:
-        return True
-    if 'user.is_superuser' in cleaned:
-        return False
-    return True
-
-
-def _user_can_see_plugin_manual(user, app_name):
-    """
-    Administrador: todos los manuales de plugins instalados.
-    Staff: solo los de apartados en los que puede hacer algo.
-    Usuario básico: ninguno (solo ve los manuales de visor).
-    """
-    if not getattr(user, 'is_authenticated', False):
-        return False
-    if user.is_superuser:
-        return True
-    if user.is_staff:
-        return _menu_source_allows_staff(_plugin_dashboard_menu_source(app_name))
-    return False
-
-
 def _docs_lang_codes(lang):
     codes = []
     normalized = (lang or '').strip().lower().replace('_', '-')
@@ -2679,7 +2756,9 @@ def documentation(request):
     lang = request.LANGUAGE_CODE
     base_docs_url = getattr(settings, 'DOCS_PATH', os.path.join(settings.STATIC_ROOT, '../../docs'))
 
-    admin = get_manual(request, 'gvsigol_admin_guide.pdf')
+    # Visor y móvil: cualquiera, también sin sesión. La guía de administración, solo quien
+    # administra. El PDF no se pone en el contexto si este usuario no debe verlo.
+    admin = get_manual(request, 'gvsigol_admin_guide.pdf') if docs_center.can_read_admin_manuals(request.user) else None
     mobile = get_manual(request, 'gvsigmapps_manual.pdf')
     
     # Obtener viewers disponibles, por defecto ambos si no está definido
@@ -2710,34 +2789,15 @@ def documentation(request):
     
     plugins_base_path = base_docs_url + '/plugins'
     plugin_manuals = []
-    from_panels = request.GET.get('from') == 'panels'
-    project = None
-    project_id = request.GET.get('project_id')
-    if project_id:
-        try:
-            project = Project.objects.get(pk=int(project_id))
-        except (Project.DoesNotExist, TypeError, ValueError):
-            project = None
-    if from_panels:
-        # Desde un panel: el manual de paneles siempre, y el de otro plugin
-        # solo si ese plugin está añadido al proyecto.
-        allowed = set(core_utils.get_enabled_plugins(project)) if project else set()
-        allowed.add('gvsigol_plugin_panels')
-        apps_to_scan = [
-            app_name for app_name in settings.INSTALLED_APPS
-            if app_name in allowed
-        ]
-    else:
-        # Desde el escritorio o el visor el rol decide qué manuales se ven.
-        apps_to_scan = [
-            app_name for app_name in settings.INSTALLED_APPS
-            if app_name.startswith('gvsigol_plugin_') and _user_can_see_plugin_manual(request.user, app_name)
-        ]
+    # El mismo catálogo en el escritorio, en un plugin, en el visor clásico, en el SPA y en un panel.
+    apps_to_scan = docs_center.extension_manuals_to_scan(request.user, settings.INSTALLED_APPS)
 
-    # Los plugins con manual en Markdown (docs/docs.yml) ya no buscan su PDF
-    md_apps = docs_center.apps_with_manuals()
+    # Los plugins con manual en Markdown visible ya no buscan su PDF. Si el Markdown existe pero
+    # este usuario no puede verlo, se mantiene el PDF.
+    visible_md = docs_center.visible_manuals(request.user)
+    md_apps_visible = {manual.app for manual in visible_md}
     for app_name in apps_to_scan:
-        if app_name in md_apps:
+        if app_name in md_apps_visible:
             continue
         the_path, manual_lang = _find_plugin_manual(
             app_name, lang, plugins_base_path, base_docs_url
@@ -2760,11 +2820,12 @@ def documentation(request):
         })
         
     # Manuales en Markdown: el core según su público (visores o administración) y el resto con
-    # los plugins. Desde un panel, solo los de los plugins del proyecto.
+    # los plugins. El mismo reparto se usa en el índice y en el lateral del lector.
     md_cards = {'viewer': [], 'admin': [], 'plugins': []}
-    for manual in docs_center.visible_manuals(request.user, allowed_apps=allowed if from_panels else None):
+    admin_core = docs_center.STAFF_CORE_APPS | docs_center.SUPERUSER_CORE_APPS
+    for manual in visible_md:
         if manual.is_core:
-            group = 'admin' if manual.audience in ('staff', 'superuser') else 'viewer'
+            group = 'admin' if manual.audience in ('staff', 'superuser') or manual.app in admin_core else 'viewer'
         else:
             group = 'plugins'
         md_cards[group].append({

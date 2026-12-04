@@ -25,7 +25,7 @@
 from .models import Rule as ModelRule, Symbolizer as ModelSymbolizer, ColorMapEntry as ModelColorMapEntry
 from gvsigol_symbology.sld import StyledLayerDescriptor, PointSymbolizer, LineSymbolizer, PolygonSymbolizer, TextSymbolizer, \
     Graphic, Mark, Fill, Stroke, Label, Font, Halo, RasterSymbolizer, ColorMap, ExternalGraphic, Filter, PropertyCriterion, \
-    Geometry, Function, LabelPlacement, LinePlacement, PointPlacement, AnchorPoint
+    Geometry, Function, LabelPlacement, LinePlacement, PointPlacement, AnchorPoint, SLDNode, SLDNode
 from . import utils
 from . import label_options, label_sld, symbol_options, symbol_sld
 import json
@@ -53,15 +53,27 @@ def build_sld(layer, style, single_symbol = False):
     #if style.type == 'CP':
     #    tr = feature_type_style.create_transformation()
     
-    rules = ModelRule.objects.filter(style=style)
+    # Orden del editor (sin order_by salían en el orden físico de la tabla, que cambia al editar)
+    rules = list(ModelRule.objects.filter(style=style).order_by('order', 'id'))
     # La geometría de la capa no cambia entre reglas: se consulta una sola vez
     # (antes se abría una conexión a PostGIS por cada regla).
     field_geom = None
-    for r in rules:
-        symbolizers = ModelSymbolizer.objects.filter(rule=r).order_by('-order')
-        if field_geom is None:
-            field_geom = utils.get_geometry_field(layer)
-        create_rule(r, symbolizers, feature_type_style, field_geom, style.type)
+    groups = [rules]
+    style_nodes = [feature_type_style]
+    if any(_is_else_filter(r.filter) for r in rules):
+        groups = [
+            [r for r in rules if not (r.name or '').endswith('_text')],
+            [r for r in rules if (r.name or '').endswith('_text')],
+        ]
+        groups = [group for group in groups if group]
+        while len(style_nodes) < len(groups):
+            style_nodes.append(_extra_feature_type_style(user_style))
+    for feature_style, group in zip(style_nodes, groups):
+        for r in group:
+            symbolizers = ModelSymbolizer.objects.filter(rule=r).order_by('-order')
+            if field_geom is None:
+                field_geom = utils.get_geometry_field(layer)
+            create_rule(r, symbolizers, feature_style, field_geom, style.type)
     
     sld_body = style_layer_descriptor.as_sld(True)
     if style.type == 'CP' and not single_symbol:
@@ -120,6 +132,20 @@ def build_library_symbol(rule, ignore_options=False):
     sld_body = style_layer_descriptor.as_sld(True)
     
     return sld_body
+
+def _make_null_filter(rule, field, negated=False):
+    # El filtro OGC no tiene «no es nulo»: es Not alrededor de PropertyIsNull.
+    f = Filter(rule)
+    f.PropertyIsNull = PropertyCriterion(f, 'PropertyIsNull')
+    f.PropertyIsNull.PropertyName = field
+    if negated:
+        prop = f._node[0]
+        f._node.remove(prop)
+        not_elem = f._node.makeelement('{%s}Not' % SLDNode._nsmap['ogc'], nsmap=SLDNode._nsmap)
+        not_elem.append(prop)
+        f._node.append(not_elem)
+    return f
+
 
 def get_operation_symbol(op):
     operation = None
@@ -186,16 +212,37 @@ def get_filter_section(f, op):
     
     return f
 
+def _property_is_null_filter(rule, field, negated=False):
+    """Filtro «es nulo». Con negated, «no es nulo»: ogc:Not alrededor de PropertyIsNull.
+
+    El filtro OGC no tiene PropertyIsNotNull. GeoServer resuelve la negación.
+    """
+    f = Filter(rule)
+    criterion = PropertyCriterion(f, 'PropertyIsNull')
+    criterion.PropertyName = field
+    if negated:
+        prop = f._node[0]
+        f._node.remove(prop)
+        not_elem = f._node.makeelement('{%s}Not' % SLDNode._nsmap['ogc'], nsmap=SLDNode._nsmap)
+        not_elem.append(prop)
+        f._node.append(not_elem)
+    return f
+
+
 def build_complex_filter(filters, rule):
     complex_filter = None
     operator = None
     for item in filters:
         if item.get('type') == 'expression':
-            f = Filter(rule)
-            filter_op = get_filter_section(f, item.get('operation'))
-            filter_op = PropertyCriterion(f, get_operation_name(item.get('operation')))
-            filter_op.PropertyName = item.get('field')
-            filter_op.Literal = item.get('value')
+            operation = item.get('operation')
+            if operation == 'is_null' or operation == 'is_not_null':
+                f = _property_is_null_filter(rule, item.get('field'), operation == 'is_not_null')
+            else:
+                f = Filter(rule)
+                filter_op = get_filter_section(f, operation)
+                filter_op = PropertyCriterion(f, get_operation_name(operation))
+                filter_op.PropertyName = item.get('field')
+                filter_op.Literal = item.get('value')
             
             if complex_filter == None:
                 complex_filter = f
@@ -224,6 +271,33 @@ def _new_geometry_symbolizer(s):
 
 
 # style_type va en quinta posición (build_sld lo pasa así, r10287); ignore_options, siempre por nombre
+def _is_else_filter(raw):
+    """True si el JSON de la regla es la clase «resto de valores»."""
+    if not raw:
+        return False
+    try:
+        data = json.loads(raw) if isinstance(raw, str) else raw
+    except (TypeError, ValueError):
+        return False
+    if isinstance(data, list):
+        return len(data) == 1 and _is_else_filter(data[0])
+    if isinstance(data, dict):
+        return data.get('operation') == 'else' or data.get('type') == 'else'
+    return False
+
+
+def _extra_feature_type_style(user_style):
+    """Segundo FeatureTypeStyle. El constructor de la librería siempre envuelve el primero."""
+    elem = user_style._node.makeelement(
+        '{%s}FeatureTypeStyle' % SLDNode._nsmap['sld'], nsmap=SLDNode._nsmap)
+    user_style._node.append(elem)
+    from gvsigol_symbology.sld import FeatureTypeStyle
+    style = FeatureTypeStyle.__new__(FeatureTypeStyle)
+    style._node = elem
+    style._parent = user_style
+    return style
+
+
 def create_rule(r, symbolizers, feature_type_style, geom_field=None, style_type=None, ignore_options=False):
     min_scale_denominator = None
     max_scale_denominator = None
@@ -237,18 +311,24 @@ def create_rule(r, symbolizers, feature_type_style, geom_field=None, style_type=
         MinScaleDenominator=min_scale_denominator, 
         MaxScaleDenominator=max_scale_denominator
     )
-    
-    if r.filter != '':
+    # Nombre de la regla (primer hijo, como pide el esquema): GetLegendGraphic con RULE= lo
+    # necesita para dar el icono de una sola clase (leyenda propia del visor)
+    rule_name = (getattr(r, 'name', '') or '').strip()
+    if rule_name:
+        name_node = rule._node.makeelement('{%s}Name' % SLDNode._nsmap['sld'], nsmap=SLDNode._nsmap)
+        name_node.text = rule_name
+        rule._node.insert(0, name_node)
+
+    if _is_else_filter(r.filter):
+        rule.create_else_filter()
+    elif r.filter != '':
         f = json.loads(r.filter)
         if f is not None:
             if isinstance(f, list):
                 if len(f) == 1:
-                    if f[0].get('operation') == 'is_null':
-                        f2 = Filter(rule)
-                        f2.PropertyIsNull = PropertyCriterion(f2, 'PropertyIsNull')
-                        f2.PropertyIsNull.PropertyName = f[0].get('field')
-                        
-                        rule.Filter = f2 
+                    if f[0].get('operation') == 'is_null' or f[0].get('operation') == 'is_not_null':
+                        rule.Filter = _property_is_null_filter(
+                            rule, f[0].get('field'), f[0].get('operation') == 'is_not_null')
                     
                     else:
                         rule.create_filter(f[0].get('field'), get_operation_symbol(f[0].get('operation')), f[0].get('value'))
@@ -270,12 +350,9 @@ def create_rule(r, symbolizers, feature_type_style, geom_field=None, style_type=
                     rule.Filter = f1 + f2 
                     
                 else:
-                    if f.get('operation') == 'is_null':
-                        f2 = Filter(rule)
-                        f2.PropertyIsNull = PropertyCriterion(f2, 'PropertyIsNull')
-                        f2.PropertyIsNull.PropertyName = f.get('field')
-                        
-                        rule.Filter = f2 
+                    if f.get('operation') == 'is_null' or f.get('operation') == 'is_not_null':
+                        rule.Filter = _property_is_null_filter(
+                            rule, f.get('field'), f.get('operation') == 'is_not_null')
                     
                     else:
                         rule.create_filter(f.get('field'), get_operation_symbol(f.get('operation')), f.get('value'))
@@ -338,6 +415,10 @@ def create_rule(r, symbolizers, feature_type_style, geom_field=None, style_type=
         elif hasattr(s, 'textsymbolizer') and label_options.of(s.textsymbolizer) is not None:
             # Etiqueta nueva (con opciones avanzadas): ver label_sld.py
             label_sld.build_text_symbolizer(rule, s.textsymbolizer, geom_field, label_options.of(s.textsymbolizer))
+
+        elif hasattr(s, 'textsymbolizer') and not (s.textsymbolizer.label or '').strip():
+            # GeoServer rejects the whole style on an empty <ogc:PropertyName/>.
+            pass
 
         elif hasattr(s, 'textsymbolizer'):
             symbolizer = TextSymbolizer(rule)

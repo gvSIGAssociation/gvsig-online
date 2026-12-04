@@ -40,8 +40,13 @@ def _configure_gdaltools():
 def _load_to_postgis_via_gdaltools(
         source_path, table_name, srs, params, schema,
         encoding='autodetect', geom_type='PROMOTE_TO_MULTI',
-        creation_options=None, config_options=None, open_options=None):
-    """Load a vector file into PostGIS using pygdaltools (admin/core path)."""
+        creation_options=None, config_options=None, open_options=None,
+        target_srs=None):
+    """Load a vector file into PostGIS using pygdaltools (admin/core path).
+
+    ``srs`` is the CRS of the source coordinates; when ``target_srs`` differs,
+    ogr2ogr reprojects (-s_srs/-t_srs) instead of just assigning (-a_srs).
+    """
     gdaltools = _configure_gdaltools()
     ogr = gdaltools.ogr2ogr()
     get_command = getattr(ogr, '_get_command', None)
@@ -63,7 +68,10 @@ def _load_to_postgis_via_gdaltools(
         user=params['user'],
         password=params.get('passwd', params.get('password', '')),
     )
-    ogr.set_output(conn, table_name=table_name)
+    output_srs = None
+    if target_srs and geom_type != 'NONE' and target_srs != input_srs:
+        output_srs = target_srs
+    ogr.set_output(conn, table_name=table_name, srs=output_srs)
     ogr.set_output_mode(
         layer_mode=ogr.MODE_LAYER_CREATE,
         data_source_mode=ogr.MODE_DS_UPDATE,
@@ -405,6 +413,16 @@ def _launder_name(name):
     return cleaned[:63] or 'geom_text'
 
 
+def _source_declares_crs(extension, source_path, source_is_geojson=False):
+    """True when GDAL can read the CRS from the file itself."""
+    if extension in ('.zip', '.shp'):
+        base = os.path.splitext(source_path)[0]
+        return any(os.path.exists(base + ext) for ext in ('.prj', '.PRJ', '.Prj'))
+    # KML is always WGS84; GeoJSON is WGS84 unless it carries a "crs" member.
+    return extension in ('.kml', '.geojson') or (
+        extension == '.json' and source_is_geojson)
+
+
 def _srs_to_srid(srs):
     if not srs:
         return 4326
@@ -675,6 +693,9 @@ def import_uploaded_resource(upload, datastore, layer_group, user, options):
                 'A table with this name already exists in the datastore')
 
         srs = options.get('srs') or None
+        # Temporary layers are uploaded as GeoJSON in EPSG:4326 (source_srs)
+        # but must be stored in the CRS of their data origin (srs).
+        source_srs = options.get('source_srs') or None
         encoding = options.get('encoding')
         wkt_column = options.get('wkt_column') or None
         if isinstance(wkt_column, str):
@@ -740,17 +761,27 @@ def import_uploaded_resource(upload, datastore, layer_group, user, options):
             # intentionally returns None. Otherwise use File Manager's
             # detected/fallback encoding.
 
+        # Files that declare their own CRS are reprojected to the chosen srs;
+        # assigning it (-a_srs) would mislocate e.g. a 25830 shapefile.
+        if source_srs:
+            input_srs, target_srs = source_srs, srs
+        elif _source_declares_crs(extension, source_path, source_is_geojson):
+            input_srs, target_srs = None, srs
+        else:
+            input_srs, target_srs = srs, None
+
         # Same stack as admin/core: pygdaltools + GDALTOOLS_CMD_PREFIX.
         _load_to_postgis_via_gdaltools(
             source_path=source_path,
             table_name=name,
-            srs=None if force_tabular else srs,
+            srs=None if force_tabular else input_srs,
             params=params,
             schema=schema,
             encoding=shape_encoding or encoding or 'autodetect',
             geom_type=nlt,
             config_options=config_options,
             open_options=open_options,
+            target_srs=None if force_tabular else target_srs,
         )
 
         has_geometry = _has_geometry(params, schema, name)

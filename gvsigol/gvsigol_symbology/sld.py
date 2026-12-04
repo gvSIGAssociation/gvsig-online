@@ -951,10 +951,9 @@ class LineSymbolizer(Symbolizer):
         @type  descendant: boolean
         @param descendant: A flag indicating if this is a descendant node of the parent.
         """
+        # Symbolizer.__init__ ya crea y añade el nodo; antes se creaba otra vez aquí y cada línea
+        # salía con un <sld:LineSymbolizer/> vacío delante (la leyenda JSON de GeoServer lo listaba)
         super(LineSymbolizer, self).__init__(parent, 'Line*', descendant)
-    
-        self._node = self._parent.makeelement('{%s}LineSymbolizer' % SLDNode._nsmap['sld'], nsmap=SLDNode._nsmap)
-        self._parent.append(self._node)
 
 
 class TextSymbolizer(Symbolizer):
@@ -1717,7 +1716,7 @@ class Rule(SLDNode):
         is modified in place.
         """
         order = [
-            'sld:Title', 'ogc:Filter', 'sld:MinScaleDenominator',
+            'sld:Title', 'ogc:Filter', 'sld:ElseFilter', 'sld:MinScaleDenominator',
             'sld:MaxScaleDenominator', 'sld:PolygonSymbolizer',
             'sld:LineSymbolizer', 'sld:TextSymbolizer', 'sld:PointSymbolizer',
             'sld:VendorOption']
@@ -1744,6 +1743,12 @@ class Rule(SLDNode):
             elem.text = value
 
         return VendorOption(self, len(self._node) - 1)
+
+    def create_else_filter(self):
+        """Regla que pinta lo que no ha encajado en ninguna otra regla del mismo estilo."""
+        elem = self._node.makeelement('{%s}ElseFilter' % SLDNode._nsmap['sld'], nsmap=SLDNode._nsmap)
+        self._node.append(elem)
+        return elem
 
     def create_filter(self, propname=None, comparitor=None, value=None):
         """

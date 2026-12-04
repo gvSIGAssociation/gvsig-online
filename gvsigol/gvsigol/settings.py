@@ -95,6 +95,10 @@ env = environ.Env(
     # set casting, default value
     DEBUG=(bool, False),    
     BASE_URL=(str,'https://localhost'),
+    # Capas externas: bloquear también las redes privadas (10/8, 172.16/12, 192.168/16, fc00::/7,
+    # 100.64/10) al descargar capacidades desde el servidor (gvsigol_services.url_safety).
+    # Loopback, enlace local (metadatos de nube), multicast y reservadas se bloquean siempre.
+    EXTERNAL_LAYERS_BLOCK_PRIVATE_NETWORKS=(bool, False),
     STATIC_ROOT=(str,default_static_dir),
     STATIC_URL=(str,default_static_url),
     MEDIA_ROOT=(str,'/opt/gvsigol_data/'),
@@ -198,6 +202,9 @@ env = environ.Env(
     COUNTRIES_FIRST = (list, []),
     COUNTRIES_FIRST_BREAK = (str,"----"),
     GEOSERVER_USE_KEEPALIVE = (bool,True),
+    # Añadir a GeoServer (2.24+) la regla de URL checks que permite los iconos de las
+    # bibliotecas de símbolos (MEDIA_ROOT/symbol_libraries). Desactivado: no se toca GeoServer.
+    GEOSERVER_ENSURE_SYMBOL_URLCHECK = (bool, False),
 
     UI_HIDEN_PROJECTS_PREFIX=(str,'_'),
     FILEMANAGER_NEW_UI=(bool, False),  # interfaz nueva del gestor de ficheros (explorador)
@@ -576,6 +583,7 @@ SITE_ID=1
 #MEDIA_ROOT = '/usr/local/var/www/media/'
 #MEDIA_URL = 'https://localhost/media/'
 BASE_URL = env('BASE_URL') 
+EXTERNAL_LAYERS_BLOCK_PRIVATE_NETWORKS = env('EXTERNAL_LAYERS_BLOCK_PRIVATE_NETWORKS')
 MEDIA_ROOT = env('MEDIA_ROOT')
 MEDIA_URL = env('MEDIA_URL')
 STATIC_ROOT = env('STATIC_ROOT')
@@ -608,6 +616,7 @@ GVSIGOL_USERS_CARTODB = {
     'jndiname': env('DB_JNDI_NAME')
 }
 GEOSERVER_USE_KEEPALIVE = env('GEOSERVER_USE_KEEPALIVE')
+GEOSERVER_ENSURE_SYMBOL_URLCHECK = env('GEOSERVER_ENSURE_SYMBOL_URLCHECK')
 
 MOSAIC_DB = {
     'host': env('DB_HOST'),
@@ -737,6 +746,13 @@ if 'gvsigol_plugin_restapi' in INSTALLED_APPS or 'gvsigol_plugin_featureapi' in 
         }])
 
 EXTERNAL_LAYER_SUPPORTED_TYPES = ['WMS', 'WMTS', 'XYZ', 'Bing', 'OSM', 'MVT']
+
+# Catálogo de mapas base libres del formulario de capa externa (gvsigol_services.basemap_catalog).
+# Todo opcional: sin estas variables se ofrece el catálogo por defecto.
+BASEMAP_CATALOG_ENABLED = env.bool('BASEMAP_CATALOG_ENABLED', default=True)
+BASEMAP_CATALOG_DISABLED = env.list('BASEMAP_CATALOG_DISABLED', default=[])
+BASEMAP_CATALOG_ENABLE = env.list('BASEMAP_CATALOG_ENABLE', default=[])
+BASEMAP_CATALOG_EXTRA_FILE = env.str('BASEMAP_CATALOG_EXTRA_FILE', default='')
 
 WMTS_MAX_VERSION = '1.0.0'
 WMS_MAX_VERSION = '1.3.0'

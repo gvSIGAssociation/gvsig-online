@@ -39,12 +39,14 @@ import time
 import math
 import numpy as np
 from . import etl_schema
+from . import etl_json
 # Nodos predictivos / ráster (el motor los resuelve con getattr(etl_tasks, tipo))
 from .etl_raster import input_Raster, trans_RasterSample, trans_RandomForest, trans_RasterPredict, trans_RasterPolygonize, trans_RasterMajority, trans_RasterIndex, trans_ClassAssess, trans_RasterStack, trans_TablePredict, trans_RasterClip, trans_StratifiedSample, trans_AreaEstimate  # noqa: F401
 from .etl_raster_publish import output_RasterPublish  # noqa: F401
 from .etl_layer_publish import output_LayerPublish  # noqa: F401
 from .etl_models import input_Model, output_ModelSave  # noqa: F401
 from .etl_ai import trans_AIText  # noqa: F401
+from .etl_ai_action import trans_AIAction  # noqa: F401
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from celery.utils.log import get_task_logger
@@ -3549,7 +3551,7 @@ def trans_CurrentDate(dicc):
     cur.execute(sqlDup)
     conn.commit()
 
-    if dicc['checkbox'] == 'true':
+    if dicc.get('checkbox', '') == 'true':
         sqlAdd = sql.SQL('ALTER TABLE {schema}.{tbl_target} ADD COLUMN {attr} TIMESTAMP; UPDATE {schema}.{tbl_target} SET {attr} = CURRENT_TIMESTAMP;').format(
             schema = sql.Identifier(GEOETL_DB["schema"]),
             tbl_target = sql.Identifier(table_name_target),
@@ -3794,9 +3796,9 @@ def trans_Intersection(dicc):
 
     table_name_target = dicc['id']
 
-    merge = dicc['merge']
+    merge = dicc.get('merge', '')
 
-    self_int = dicc['self-intersect']
+    self_int = dicc.get('self-intersect', '')
 
     schemas = dicc['schema']
 
@@ -3895,10 +3897,60 @@ def trans_Intersection(dicc):
         cur.execute(sqlDropCol)
         conn.commit()
 
+    sources = [table_name_source_0] if self_int != '' else [table_name_source_0, table_name_source_1]
+    _type_overlay_output(cur, conn, table_name_target, sources)
+
     conn.close()
     cur.close()
 
     return [table_name_target]
+
+
+_GEOM_DIMENSION = {'POINT': 1, 'LINESTRING': 2, 'POLYGON': 3}
+_MULTI_BY_DIMENSION = {1: 'MultiPoint', 2: 'MultiLineString', 3: 'MultiPolygon'}
+
+
+def _source_srid_and_dimension(cur, table_name):
+    srid, type_geom = get_type_n_srid(table_name)
+    dimension = _GEOM_DIMENSION.get(str(type_geom or '').upper().replace('MULTI', ''))
+    if not srid or not dimension:
+        cur.execute(sql.SQL('SELECT ST_SRID(wkb_geometry), ST_Dimension(wkb_geometry) FROM {schema}.{tbl} '
+                            'WHERE wkb_geometry IS NOT NULL AND NOT ST_IsEmpty(wkb_geometry) LIMIT 1').format(
+            schema=sql.Identifier(GEOETL_DB["schema"]), tbl=sql.Identifier(table_name)))
+        row = cur.fetchone()
+        if row:
+            srid = srid or row[0]
+            dimension = dimension or (row[1] + 1 if row[1] is not None else None)
+    return srid or 0, dimension
+
+
+def _type_overlay_output(cur, conn, table_name_target, sources):
+    """La salida de un CREATE TABLE AS con ST_Intersection queda como geometry genérica (sin tipo ni EPSG)
+    y puede mezclar tipos: se deja solo la dimensión del resultado, en Multi, con el EPSG de la entrada.
+    Si la entrada no tiene EPSG conocido no se asigna ninguno."""
+    found = [_source_srid_and_dimension(cur, name) for name in sources]
+    dims = [dim for _, dim in found if dim]
+    srids = [srid for srid, _ in found if srid]
+    if not dims:
+        return
+    dimension = min(dims)
+    srid = srids[0] if srids else 0
+    target = sql.SQL('{}.{}').format(sql.Identifier(GEOETL_DB["schema"]), sql.Identifier(table_name_target))
+
+    cur.execute(sql.SQL('UPDATE {target} SET wkb_geometry = ST_Multi(ST_CollectionExtract(wkb_geometry, %s))').format(
+        target=target), [dimension])
+    cur.execute(sql.SQL('DELETE FROM {target} WHERE wkb_geometry IS NULL OR ST_IsEmpty(wkb_geometry)').format(
+        target=target))
+    geom_type = _MULTI_BY_DIMENSION[dimension]
+    if srid:
+        cur.execute(sql.SQL('ALTER TABLE {target} ALTER COLUMN wkb_geometry TYPE geometry({kind}, {srid}) '
+                            'USING ST_SetSRID(wkb_geometry, {srid})').format(
+            target=target, kind=sql.SQL(geom_type), srid=sql.Literal(int(srid))))
+    else:
+        cur.execute(sql.SQL('ALTER TABLE {target} ALTER COLUMN wkb_geometry TYPE geometry({kind})').format(
+            target=target, kind=sql.SQL(geom_type)))
+    conn.commit()
+
 
 def trans_FilterDupli(dicc):
 
@@ -3995,7 +4047,7 @@ def trans_PadAttr(dicc):
     cur.execute(sqlDrop)
     conn.commit()
 
-    if dicc['side-option'] == 'Right':
+    if dicc.get('side-option', 'Right') == 'Right':
         side = 'rpad'
     else:
         side = 'lpad'
@@ -4628,6 +4680,25 @@ def trans_RemoveGeom(dicc):
 
     return [table_name_target]
 
+_ICV_COUNTRY_WORDS = {'españa', 'spain', 'espanya'}
+
+
+def _icv_queries(address):
+    """El buscador del ICV no devuelve nada si la dirección acaba en el país o repite el municipio como provincia."""
+    queries = [address]
+    parts = [p.strip() for p in address.split(',') if p.strip()]
+    while parts and parts[-1].lower() in _ICV_COUNTRY_WORDS:
+        parts.pop()
+    cleaned = []
+    for part in parts:
+        if not cleaned or part.lower() != cleaned[-1].lower():
+            cleaned.append(part)
+    candidate = ', '.join(cleaned)
+    if candidate and candidate not in queries:
+        queries.append(candidate)
+    return queries
+
+
 def trans_Geocoder(dicc):
 
     table_name_source = dicc['data'][0]
@@ -4660,6 +4731,9 @@ def trans_Geocoder(dicc):
 
     if mode == 'direct':
         attrs = dicc["attr-selected"].split(' ')
+        print('Geocoder %s: motor %s, campos %s' % (table_name_target, engine, attrs))
+        total = found = 0
+        not_found = []
 
         sqlAlter = sql.SQL('ALTER TABLE {schema}.{table_target}  ADD COLUMN IF NOT EXISTS "_X" FLOAT, ADD COLUMN IF NOT EXISTS "_Y" FLOAT, ADD COLUMN IF NOT EXISTS _id_temp SERIAL').format(
             schema = sql.Identifier(GEOETL_DB["schema"]),
@@ -4693,29 +4767,32 @@ def trans_Geocoder(dicc):
                 if row[x]:
                     address_list.append(str(row[x]))
             address = ' '.join(address_list)
+            total += 1
             
             if engine == 'ICV':
-                
-                r = requests.get(URL_GEOCODER['icv-direct'] % address)
 
                 try:
-                    payload = json.loads(r.content.decode('utf-8'))
-                    resp = payload.get('response', payload)
-                    results = resp.get('results') or []
-                    if not results:
-                        continue
-                    bbox_str = results[0].get('bbox', '')
-                    if not bbox_str:
-                        continue
-                    parts = [p.strip() for p in bbox_str.split(',')]
+                    results = []
+                    for query in _icv_queries(address):
+                        r = requests.get(URL_GEOCODER['icv-direct'] % query)
+                        payload = json.loads(r.content.decode('utf-8'))
+                        resp = payload.get('response', payload)
+                        results = resp.get('results') or []
+                        if results:
+                            break
+                    bbox_str = results[0].get('bbox', '') if results else ''
+                    parts = [p.strip() for p in bbox_str.split(',')] if bbox_str else []
                     if len(parts) < 4:
+                        not_found.append(address)
                         continue
                     xmin, ymin, xmax, ymax = float(parts[0]), float(parts[1]), float(parts[2]), float(parts[3])
                     coord_x = (xmin + xmax) / 2
                     coord_y = (ymin + ymax) / 2
                     cur_2.execute(sqlUpdate, [coord_x, coord_y, row[0]])
                     conn_2.commit()
+                    found += 1
                 except Exception as e:
+                    not_found.append(address)
                     print(e)
 
             #En este else entran todos los motores de búsqueda del plugin_geocoding que estén configurados
@@ -4736,9 +4813,14 @@ def trans_Geocoder(dicc):
                     else:
                         cur_2.execute(sqlUpdate,[result['address'][0]['lng'], result['address'][0]['lat'], row[0]])
                         conn_2.commit()
+                    found += 1
 
                 except Exception as e:
+                    not_found.append(address)
                     print(e)
+
+        print('Geocoder %s: %d de %d direcciones geocodificadas. Sin resultado: %s'
+              % (table_name_target, found, total, not_found[:20]))
 
     else:
 
@@ -5105,45 +5187,12 @@ def input_Json(dicc):
 
     table_name = dicc['id']
 
-    if dicc['api-rest'] == 'true':
+    # Fichero o API REST; reconoce también GeoJSON y el JSON de consulta de ArcGIS (etl_json)
+    df = etl_json.read_json_input(dicc)
 
-        """if dicc['is-pag'] == 'true':
-
-            start = int(dicc['init-pag'])
-
-            first = True
-
-            while requests.get(dicc['url']+'&'+dicc['pag-par']+'='+str(start)).status_code == 200:
-                
-                df = pd.read_json(dicc['url']+'&'+dicc['pag-par']+'='+str(start))
-
-                if first:
-                    df_obj = df.select_dtypes(['object'])
-                    df[df_obj.columns] = df_obj.apply(lambda x: x.str.lstrip(' '))
-                    df.to_sql(table_name, con=conn, schema= GEOETL_DB['schema'], if_exists='replace', index=False)
-                    first = False
-                else:
-                    df_obj = df.select_dtypes(['object'])
-                    df[df_obj.columns] = df_obj.apply(lambda x: x.str.lstrip(' '))
-                    df.to_sql(table_name, con=conn, schema= GEOETL_DB['schema'], if_exists='append', index=False)
-
-                print('pagina: '+ str(start))
-
-                start +=1
-
-        else:"""
-        
-        df = pd.read_json(dicc['url'])
-
-        """df_obj = df.select_dtypes(['object'])
-        df[df_obj.columns] = df_obj.apply(lambda x: x.str.lstrip(' '))
-        df.to_sql(table_name, con=conn, schema= GEOETL_DB['schema'], if_exists='replace', index=False)"""
-    
-    else:
-        df = pd.read_json(dicc['json-file'])
-
-    df_obj = df.select_dtypes(['object'])
-    df[df_obj.columns] = df_obj.apply(lambda x: x.str.lstrip(' '))
+    # Solo a los textos: con .str.lstrip una columna con booleanos y nulos fallaba y los números de
+    # columnas mixtas pasaban a nulos
+    df = etl_json.lstrip_text_columns(df)
     df.to_sql(table_name, con=conn, schema= GEOETL_DB['schema'], if_exists='replace', index=False)
     
     conn.close()
@@ -5341,6 +5390,19 @@ def crea_Grid(dicc):
     return[table_name_target]
 
 
+def _column_names(value):
+    """Nombres de columna de una lista de esquema: aplana listas por puerto y descarta lo que no es texto."""
+    names = []
+    for item in value if isinstance(value, list) else []:
+        if isinstance(item, list):
+            names.extend(_column_names(item))
+        elif isinstance(item, dict) and isinstance(item.get('name'), str):
+            names.append(item['name'])
+        elif isinstance(item, str) and item:
+            names.append(item)
+    return names
+
+
 def trans_ExposeAttr(dicc):
 
     table_name_source = dicc['data'][0]
@@ -5364,10 +5426,16 @@ def trans_ExposeAttr(dicc):
     source_columns = [row[0] for row in cur.fetchall()]
 
     # Sin lista guardada (nodo no aceptado en su diálogo): todas las columnas más las expuestas
-    schemaListDups = dicc.get('schema') or source_columns + str(dicc.get('attrs') or dicc.get('attr') or '').split()
+    exposed = dicc.get('attrs') or dicc.get('attr') or ''
+    if isinstance(exposed, list):
+        exposed = ' '.join(str(name) for name in exposed if name)
+    schemaListDups = _column_names(dicc.get('schema')) or source_columns + str(exposed).split()
 
+    # Solo se pueden seleccionar columnas que existen en la tabla de entrada
     schemaList = []
-    [schemaList.append(x) for x in schemaListDups if x not in schemaList]
+    [schemaList.append(x) for x in schemaListDups if x in source_columns and x not in schemaList]
+    if not schemaList:
+        schemaList = list(source_columns)
 
     if 'wkb_geometry' in source_columns and 'wkb_geometry' not in schemaList:
         schemaList.append('wkb_geometry')
@@ -5433,7 +5501,7 @@ def trans_ValGeom(dicc):
     cur.execute(sqlDup2)
     conn.commit()
 
-    if dicc['stop'] == 'true':
+    if dicc.get('stop', 'false') == 'true':
         sqlCount = sql.SQL("SELECT * from {schema}.{tbl_target} LIMIT 1").format(
             schema = sql.Identifier(GEOETL_DB["schema"]),
             tbl_target = sql.Identifier(table_name_target_invalid)
@@ -5495,7 +5563,7 @@ def trans_SimpGeom(dicc):
     cur.execute(sqlDup2)
     conn.commit()
 
-    if dicc['stop'] == 'true':
+    if dicc.get('stop', 'false') == 'true':
         sqlCount = sql.SQL("SELECT * from {schema}.{tbl_target} LIMIT 1").format(
             schema = sql.Identifier(GEOETL_DB["schema"]),
             tbl_target = sql.Identifier(table_name_target_no_simple)
@@ -5919,7 +5987,7 @@ def input_SqlServer(dicc):
 def trans_NearestNeighbor(dicc):
 
     attr = dicc['attr']
-    tol = dicc['tol']
+    tol = dicc.get('tol', '')
 
 
     table_name_source_0 = dicc['data'][0]
@@ -6334,8 +6402,8 @@ def trans_NearestNeighbor(dicc):
 def trans_CorrectSpelling(dicc):
 
     attr = dicc['attr']
-    lang = dicc['lang-option']
-    accent_mark = dicc['accent-mark']
+    lang = dicc.get('lang-option', 'es_ES')
+    accent_mark = dicc.get('accent-mark', 'false')
 
     table_name_source = dicc['data'][0]
     table_name_target = dicc['id']
@@ -6461,12 +6529,21 @@ def trans_Cluster(dicc):
     minpoints = dicc['minpoints']
     num_clusters = dicc['number-clusters']
     max_radius = dicc['max-radius']
-    attr = dicc['attr']
+    attr = str(dicc.get('attr') or '-').strip() or '-'
     table_name_source = dicc['data'][0]
     table_name_target = dicc['id']
 
     conn = psycopg2.connect(user = GEOETL_DB["user"], password = GEOETL_DB["password"], host = GEOETL_DB["host"], port = GEOETL_DB["port"], database = GEOETL_DB["database"])
     cur = conn.cursor()
+
+    if attr != '-':
+        # K-means solo pondera con un atributo numérico (cuarta dimensión); otro tipo agrupa solo por posición
+        cur.execute('SELECT data_type FROM information_schema.columns WHERE table_schema = %s AND table_name = %s AND column_name = %s',
+                    [GEOETL_DB["schema"], table_name_source, attr])
+        row = cur.fetchone()
+        if not row or row[0] not in ('smallint', 'integer', 'bigint', 'numeric', 'real', 'double precision'):
+            print('Cluster %s: "%s" no es un atributo numérico; se agrupa solo por posición.' % (dicc['id'], attr))
+            attr = '-'
 
     sqlDrop = sql.SQL("DROP TABLE IF EXISTS {}.{}").format(
         sql.Identifier(GEOETL_DB["schema"]),
@@ -6544,7 +6621,7 @@ def trans_Cluster(dicc):
                 schema = sql.Identifier(GEOETL_DB["schema"]),
                 tbl_target = sql.Identifier(table_name_target),
                 num_clusters = sql.SQL(str(num_clusters)),
-                attr = sql.SQL(str(attr)),
+                attr = sql.Identifier(attr),
                 max_radius = sql.SQL(str(max_radius)))
 
     cur.execute(sqlUpdate)
@@ -6610,7 +6687,7 @@ def trans_Cluster(dicc):
         """).format(
             schema = sql.Identifier(GEOETL_DB["schema"]),
             tbl_target = sql.Identifier(table_name_target),
-            attr = sql.SQL(str(attr)))
+            attr = sql.Identifier(attr))
     else:
         # Para DBSCAN o K-Means sin atributo, calcular ambos valores solo espaciales
         sqlDistances = sql.SQL(""" 
@@ -6675,7 +6752,7 @@ def trans_Cluster(dicc):
 
 def trans_Voronoi(dicc):
     
-    tolerance = dicc['tolerance']
+    tolerance = dicc.get('tolerance', '0.0')
     table_name_source = dicc['data'][0]
     table_name_target = dicc['id']
 

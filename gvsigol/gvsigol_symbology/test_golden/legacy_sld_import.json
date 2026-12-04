@@ -1,0 +1,346 @@
+{
+ "lines": [
+  [
+   {
+    "options": null,
+    "order": 0,
+    "stroke": "#3366cc",
+    "stroke_dash_array": "none",
+    "stroke_opacity": 1.0,
+    "stroke_width": 1,
+    "type": "LineSymbolizer"
+   }
+  ],
+  [
+   {
+    "options": null,
+    "order": 0,
+    "stroke": "#3366cc",
+    "stroke_dash_array": "5 10",
+    "stroke_opacity": 0.5,
+    "stroke_width": 2,
+    "type": "LineSymbolizer"
+   }
+  ],
+  [
+   {
+    "options": null,
+    "order": 0,
+    "stroke": "#3366cc",
+    "stroke_dash_array": "10 5",
+    "stroke_opacity": 0.0,
+    "stroke_width": 3,
+    "type": "LineSymbolizer"
+   }
+  ],
+  [
+   {
+    "options": null,
+    "order": 0,
+    "stroke": "#3366cc",
+    "stroke_dash_array": "5 1",
+    "stroke_opacity": 1.0,
+    "stroke_width": 4,
+    "type": "LineSymbolizer"
+   }
+  ],
+  [
+   {
+    "options": null,
+    "order": 0,
+    "stroke": "#3366cc",
+    "stroke_dash_array": "1 5",
+    "stroke_opacity": 0.5,
+    "stroke_width": 5,
+    "type": "LineSymbolizer"
+   }
+  ],
+  [
+   {
+    "options": null,
+    "order": 0,
+    "stroke": "#3366cc",
+    "stroke_dash_array": "15 10 5 10",
+    "stroke_opacity": 0.0,
+    "stroke_width": 6,
+    "type": "LineSymbolizer"
+   }
+  ],
+  [
+   {
+    "options": null,
+    "order": 0,
+    "stroke": "#3366cc",
+    "stroke_dash_array": "5 5 1 5",
+    "stroke_opacity": 1.0,
+    "stroke_width": 7,
+    "type": "LineSymbolizer"
+   }
+  ],
+  [
+   {
+    "options": null,
+    "order": 1,
+    "stroke": "#ffcc00",
+    "stroke_dash_array": "none",
+    "stroke_opacity": 1.0,
+    "stroke_width": 4,
+    "type": "LineSymbolizer"
+   },
+   {
+    "options": null,
+    "order": 0,
+    "stroke": "#000000",
+    "stroke_dash_array": "none",
+    "stroke_opacity": 1.0,
+    "stroke_width": 6,
+    "type": "LineSymbolizer"
+   }
+  ],
+  [
+   {
+    "options": null,
+    "order": 0,
+    "stroke": "#ff0000",
+    "stroke_dash_array": "4,2",
+    "stroke_opacity": 1.0,
+    "stroke_width": 0,
+    "type": "LineSymbolizer"
+   }
+  ]
+ ],
+ "marks": [
+  [
+   {
+    "fill": "#008040",
+    "fill_opacity": 0.4,
+    "opacity": 1,
+    "options": null,
+    "order": 0,
+    "rotation": 0,
+    "size": 6,
+    "stroke": "#101010",
+    "stroke_dash_array": "none",
+    "stroke_opacity": 1.0,
+    "stroke_width": 0,
+    "type": "MarkSymbolizer",
+    "well_known_name": "circle"
+   }
+  ],
+  [
+   {
+    "fill": "#288040",
+    "fill_opacity": 1.0,
+    "opacity": 1,
+    "options": null,
+    "order": 0,
+    "rotation": 15,
+    "size": 8,
+    "stroke": "#101010",
+    "stroke_dash_array": "5 10",
+    "stroke_opacity": 0.7,
+    "stroke_width": 1,
+    "type": "MarkSymbolizer",
+    "well_known_name": "square"
+   }
+  ],
+  [
+   {
+    "fill": "#508040",
+    "fill_opacity": 0.0,
+    "opacity": 1,
+    "options": null,
+    "order": 0,
+    "rotation": 30,
+    "size": 10,
+    "stroke": "#101010",
+    "stroke_dash_array": "10 5",
+    "stroke_opacity": 0.0,
+    "stroke_width": 2,
+    "type": "MarkSymbolizer",
+    "well_known_name": "triangle"
+   }
+  ],
+  [
+   {
+    "fill": "#788040",
+    "fill_opacity": 0.7,
+    "opacity": 1,
+    "options": null,
+    "order": 0,
+    "rotation": 45,
+    "size": 12,
+    "stroke": "#101010",
+    "stroke_dash_array": "5 1",
+    "stroke_opacity": 1.0,
+    "stroke_width": 3,
+    "type": "MarkSymbolizer",
+    "well_known_name": "star"
+   }
+  ],
+  [
+   {
+    "fill": "#a08040",
+    "fill_opacity": 0.5,
+    "opacity": 1,
+    "options": null,
+    "order": 0,
+    "rotation": 60,
+    "size": 14,
+    "stroke": "#101010",
+    "stroke_dash_array": "1 5",
+    "stroke_opacity": 0.3,
+    "stroke_width": 4,
+    "type": "MarkSymbolizer",
+    "well_known_name": "cross"
+   }
+  ],
+  [
+   {
+    "fill": "#ffffff",
+    "fill_opacity": 1.0,
+    "opacity": 1,
+    "options": null,
+    "order": 1,
+    "rotation": 0,
+    "size": 3,
+    "stroke": "#000000",
+    "stroke_dash_array": "none",
+    "stroke_opacity": 1.0,
+    "stroke_width": 0,
+    "type": "MarkSymbolizer",
+    "well_known_name": "circle"
+   },
+   {
+    "fill": "#00ff00",
+    "fill_opacity": 1.0,
+    "opacity": 1,
+    "options": null,
+    "order": 0,
+    "rotation": 0,
+    "size": 10,
+    "stroke": "#000000",
+    "stroke_dash_array": "none",
+    "stroke_opacity": 1.0,
+    "stroke_width": 1,
+    "type": "MarkSymbolizer",
+    "well_known_name": "circle"
+   }
+  ]
+ ],
+ "polygons": [
+  [
+   {
+    "fill": "#88aa00",
+    "fill_opacity": 0.5,
+    "options": null,
+    "order": 0,
+    "stroke": "#222222",
+    "stroke_dash_array": "none",
+    "stroke_opacity": 1.0,
+    "stroke_width": 0,
+    "type": "PolygonSymbolizer"
+   }
+  ],
+  [
+   {
+    "fill": "#88aa1e",
+    "fill_opacity": 0.0,
+    "options": null,
+    "order": 0,
+    "stroke": "#222222",
+    "stroke_dash_array": "5 10",
+    "stroke_opacity": 0.4,
+    "stroke_width": 1,
+    "type": "PolygonSymbolizer"
+   }
+  ],
+  [
+   {
+    "fill": "#88aa3c",
+    "fill_opacity": 1.0,
+    "options": null,
+    "order": 0,
+    "stroke": "#222222",
+    "stroke_dash_array": "10 5",
+    "stroke_opacity": 1.0,
+    "stroke_width": 2,
+    "type": "PolygonSymbolizer"
+   }
+  ],
+  [
+   {
+    "fill": "#88aa5a",
+    "fill_opacity": 0.5,
+    "options": null,
+    "order": 0,
+    "stroke": "#222222",
+    "stroke_dash_array": "5 1",
+    "stroke_opacity": 0.4,
+    "stroke_width": 3,
+    "type": "PolygonSymbolizer"
+   }
+  ],
+  [
+   {
+    "fill": "#88aa78",
+    "fill_opacity": 0.0,
+    "options": null,
+    "order": 0,
+    "stroke": "#222222",
+    "stroke_dash_array": "1 5",
+    "stroke_opacity": 1.0,
+    "stroke_width": 4,
+    "type": "PolygonSymbolizer"
+   }
+  ],
+  [
+   {
+    "fill": "#88aa96",
+    "fill_opacity": 1.0,
+    "options": null,
+    "order": 0,
+    "stroke": "#222222",
+    "stroke_dash_array": "15 10 5 10",
+    "stroke_opacity": 0.4,
+    "stroke_width": 5,
+    "type": "PolygonSymbolizer"
+   }
+  ],
+  [
+   {
+    "fill": "#88aab4",
+    "fill_opacity": 0.5,
+    "options": null,
+    "order": 0,
+    "stroke": "#222222",
+    "stroke_dash_array": "5 5 1 5",
+    "stroke_opacity": 1.0,
+    "stroke_width": 6,
+    "type": "PolygonSymbolizer"
+   }
+  ],
+  [
+   {
+    "options": null,
+    "order": 1,
+    "stroke": "#ffffff",
+    "stroke_dash_array": "5 5 1 5",
+    "stroke_opacity": 1.0,
+    "stroke_width": 1,
+    "type": "LineSymbolizer"
+   },
+   {
+    "fill": "#ff0000",
+    "fill_opacity": 0.5,
+    "options": null,
+    "order": 0,
+    "stroke": "#000000",
+    "stroke_dash_array": "none",
+    "stroke_opacity": 1.0,
+    "stroke_width": 2,
+    "type": "PolygonSymbolizer"
+   }
+  ]
+ ]
+}

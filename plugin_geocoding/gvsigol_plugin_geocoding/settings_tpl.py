@@ -51,15 +51,15 @@ GEOCODING_PROVIDER = {
         'max_results': 10
     },
     'new_cartociudad': {
-        'candidates_url': 'http://www.cartociudad.es/geocoder/api/geocoder/candidatesJsonp',
-        'find_url': 'http://www.cartociudad.es/geocoder/api/geocoder/findJsonp',
-        'reverse_url': 'http://www.cartociudad.es/geocoder/api/geocoder/reverseGeocode', 
+        'candidates_url': 'https://www.cartociudad.es/geocoder/api/geocoder/candidatesJsonp',
+        'find_url': 'https://www.cartociudad.es/geocoder/api/geocoder/findJsonp',
+        'reverse_url': 'https://www.cartociudad.es/geocoder/api/geocoder/reverseGeocode', 
         'max_results': 10,
         'cod_postal_filter': ''
     },
     'nominatim': {
         #'url': 'http://osm.gvsigonline.com/nominatim',
-        'url': 'http://nominatim.openstreetmap.org',
+        'url': 'https://nominatim.openstreetmap.org',
         'country_codes': ''
     },
     'icv': {

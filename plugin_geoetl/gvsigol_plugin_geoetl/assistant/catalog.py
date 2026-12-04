@@ -8,6 +8,31 @@ import yaml
 NODES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'nodes')
 
 
+def _geocoder_engine_choices():
+    """ICV (integrado) + motores del plugin de geocodificación, como en el diálogo del nodo."""
+    choices = ['ICV']
+    try:
+        from gvsigol_plugin_geocoding.models import Provider
+        for provider in Provider.objects.all():
+            engine = getattr(provider, 'type', None)
+            if engine and engine not in choices:
+                choices.append(engine)
+    except Exception:
+        pass
+    return choices
+
+
+def _enrich_geocoder_spec(spec):
+    if (spec.get('type') or '') != 'trans_Geocoder':
+        return
+    for item in spec.get('parameters') or []:
+        if item.get('name') != 'engine-option':
+            continue
+        item['choices'] = _geocoder_engine_choices()
+        item.setdefault('default', 'ICV')
+        break
+
+
 def load_catalog(directory=None):
     directory = directory or NODES_DIR
     catalog = {}
@@ -25,19 +50,20 @@ def load_catalog(directory=None):
         spec.setdefault('ports', [])
         spec.setdefault('connection_types', [])
         spec.setdefault('sql_parameters', [])
+        _enrich_geocoder_spec(spec)
         catalog[type_name] = spec
     return catalog
 
 
-AI_TEXT = 'trans_AIText'
+AI_NODES = ('trans_AIText', 'trans_AIAction')
 
 
 def available(catalog):
-    """El catálogo sin los nodos que la instalación tiene apagados."""
+    """El catálogo sin los nodos IA que la instalación tiene apagados."""
     from gvsigol_plugin_geoetl.etl_ai import feature_enabled
-    if feature_enabled() or AI_TEXT not in catalog:
+    if feature_enabled():
         return catalog
-    return {name: spec for name, spec in catalog.items() if name != AI_TEXT}
+    return {name: spec for name, spec in catalog.items() if name not in AI_NODES}
 
 
 def port_count(spec, direction):
@@ -50,6 +76,25 @@ def port_kind(spec, direction, index):
     if 0 <= index < len(ports):
         return ports[index].get('kind') or 'table'
     return 'table'
+
+
+def _matches(params, condition):
+    return all(str(params.get(name) or '').strip().lower() == str(value or '').strip().lower()
+               for name, value in condition.items())
+
+
+def is_required(item, params):
+    """Obligatorio según la ficha: required, y si los hay, required_when / required_unless {parámetro: valor}."""
+    if not item.get('required'):
+        return False
+    params = params or {}
+    when = item.get('required_when')
+    if isinstance(when, dict) and not _matches(params, when):
+        return False
+    unless = item.get('required_unless')
+    if isinstance(unless, dict) and _matches(params, unless):
+        return False
+    return True
 
 
 def first_sentence(text, limit=160):

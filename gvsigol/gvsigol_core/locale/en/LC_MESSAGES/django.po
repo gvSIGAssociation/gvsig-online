@@ -1628,3 +1628,202 @@ msgstr "An unexpected error occurred on the server. Please try again in a few mo
 msgctxt "errors"
 msgid "Try again"
 msgstr "Try again"
+
+#: templates/base.html
+msgid "Language"
+msgstr "Language"
+
+#: templates/base.html
+msgid "My profile"
+msgstr "My profile"
+
+#: templates/base.html
+msgid "Help"
+msgstr "Help"
+
+#: templates/_gol_mobile_notice.html
+msgid "This page is designed for larger screens"
+msgstr "This page is designed for larger screens"
+
+#: templates/_gol_mobile_notice.html
+msgid "Administration needs more room than a phone screen offers. Open it on a computer or a tablet."
+msgstr "Administration needs more room than a phone screen offers. Open it on a computer or a tablet."
+
+#: templates/_gol_mobile_notice.html
+msgid "Back to my projects"
+msgstr "Back to my projects"
+
+#: templates/_gol_mobile_notice.html
+msgid "Open anyway"
+msgstr "Open anyway"
+
+msgid "Back to home"
+msgstr "Back to home"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Overview map"
+msgstr "Overview map"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Show the overview map in the viewer"
+msgstr "Show the overview map in the viewer"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Map shown"
+msgstr "Map shown"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Base layer marked as Overview"
+msgstr "Base layer marked as Overview"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Follow the active base layer"
+msgstr "Follow the active base layer"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "When the viewer opens"
+msgstr "When the viewer opens"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Expanded"
+msgstr "Expanded"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Collapsed"
+msgstr "Collapsed"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Initial size"
+msgstr "Initial size"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Small"
+msgstr "Small"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Medium"
+msgstr "Medium"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "Large"
+msgstr "Large"
+
+#: gvsigol_core/templates/project_overview_options.html
+msgctxt "overview"
+msgid "If no base layer is marked as Overview, OpenStreetMap is shown. Each user can then expand, collapse or resize the overview map, and the viewer remembers it in their browser."
+msgstr "If no base layer is marked as Overview, OpenStreetMap is shown. Each user can then expand, collapse or resize the overview map, and the viewer remembers it in their browser."
+
+#: gvsigol_core/templates/home.html
+msgid "Hello"
+msgstr "Hello"
+
+#: gvsigol_core/templates/home.html
+msgid "Good morning"
+msgstr "Good morning"
+
+#: gvsigol_core/templates/home.html
+msgid "Good afternoon"
+msgstr "Good afternoon"
+
+#: gvsigol_core/templates/home.html
+msgid "Good evening"
+msgstr "Good evening"
+
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Type"
+msgstr "Type"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Open viewer"
+msgstr "Open viewer"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Sort"
+msgstr "Sort"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Order applies to"
+msgstr "Order applies to"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Drag the items to reorder them and save the order."
+msgstr "Drag the items to reorder them and save the order."
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Save to apply the alphabetical order."
+msgstr "Save to apply the alphabetical order."
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "To move an item to another page, drag it and drop it on the bar that appears at the bottom."
+msgstr "To move an item to another page, drag it and drop it on the bar that appears at the bottom."
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Move to"
+msgstr "Move to"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Page"
+msgstr "Page"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "You are here"
+msgstr "You are here"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "At the very start"
+msgstr "At the very start"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "At the very end"
+msgstr "At the very end"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "items"
+msgstr "items"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "More pages"
+msgstr "More pages"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Edit"
+msgstr "Edit"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "There are no hidden items."
+msgstr "There are no hidden items."
+
+#: gvsigol_core/templates/home.html
+#, python-format
+msgctxt "home"
+msgid "Projects and applications whose name starts with «%(prefix)s» are kept out of the list and only appear here."
+msgstr "Projects and applications whose name starts with «%(prefix)s» are kept out of the list and only appear here."

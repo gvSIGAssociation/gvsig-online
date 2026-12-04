@@ -1,0 +1,238 @@
+{
+ "point": {
+  "id": 5,
+  "type": "TextSymbolizer",
+  "is_actived": true,
+  "is_label_actived": true,
+  "label": "nombre",
+  "title": "t",
+  "font_family": "Arial",
+  "font_size": "20",
+  "font_weight": "normal",
+  "font_style": "normal",
+  "fill": "#000000",
+  "fill_opacity": 1,
+  "halo_fill": "#ffffff",
+  "halo_fill_opacity": 0.8,
+  "halo_radius": 1,
+  "minscale": -1,
+  "maxscale": -1,
+  "anchor_point_x": 0.5,
+  "anchor_point_y": 0.5,
+  "filter": null,
+  "order": 0,
+  "options": {
+   "v": 1,
+   "content": {
+    "case": "upper",
+    "parts": [
+     {
+      "type": "field",
+      "name": "nombre"
+     },
+     {
+      "type": "text",
+      "value": " ("
+     },
+     {
+      "type": "field",
+      "name": "poblacion",
+      "number": {
+       "decimals": 0,
+       "thousands": true,
+       "locale": "es"
+      }
+     },
+     {
+      "type": "text",
+      "value": " hab.)"
+     }
+    ]
+   },
+   "placement": {
+    "point": {
+     "position": "bottom-right",
+     "dx": 200,
+     "dy": 18
+    },
+    "line": {
+     "follow": true,
+     "repeat": 0,
+     "offset": 0,
+     "max_angle": 25
+    },
+    "polygon": {
+     "mode": "interior"
+    },
+    "rotation": {
+     "angle": 0,
+     "field": null
+    },
+    "wrap": 120
+   },
+   "priority": {
+    "field": "poblacion",
+    "allow_overlap": false,
+    "space_around": 4
+   },
+   "style": {
+    "letter_spacing": 0,
+    "halo": true
+   },
+   "background": {
+    "type": "box",
+    "fill": "#ffffee",
+    "fill_opacity": 0.8,
+    "stroke": "#000000",
+    "stroke_width": 1,
+    "padding": 2
+   }
+  }
+ },
+ "line": {
+  "id": 5,
+  "type": "TextSymbolizer",
+  "is_actived": true,
+  "is_label_actived": true,
+  "label": "nombre",
+  "title": "t",
+  "font_family": "Arial",
+  "font_size": 12,
+  "font_weight": "normal",
+  "font_style": "normal",
+  "fill": "#000000",
+  "fill_opacity": 1,
+  "halo_fill": "#ffffff",
+  "halo_fill_opacity": 0.8,
+  "halo_radius": 1,
+  "minscale": -1,
+  "maxscale": -1,
+  "anchor_point_x": 0.5,
+  "anchor_point_y": 0.5,
+  "filter": null,
+  "order": 0,
+  "options": {
+   "v": 1,
+   "content": {
+    "case": "none",
+    "parts": [
+     {
+      "type": "field",
+      "name": "nombre"
+     }
+    ]
+   },
+   "placement": {
+    "point": {
+     "position": "top",
+     "dx": 0,
+     "dy": 0
+    },
+    "line": {
+     "follow": true,
+     "repeat": 300,
+     "offset": 15,
+     "max_angle": 25
+    },
+    "polygon": {
+     "mode": "interior"
+    },
+    "rotation": {
+     "angle": 0,
+     "field": null
+    },
+    "wrap": 120
+   },
+   "priority": {
+    "field": null,
+    "allow_overlap": false,
+    "space_around": 0
+   },
+   "style": {
+    "letter_spacing": 0,
+    "halo": true
+   },
+   "background": {
+    "type": "none",
+    "fill": "#ffffff",
+    "fill_opacity": 1,
+    "stroke": "#000000",
+    "stroke_width": 1,
+    "padding": 2
+   }
+  }
+ },
+ "polygon": {
+  "id": 5,
+  "type": "TextSymbolizer",
+  "is_actived": true,
+  "is_label_actived": true,
+  "label": "nombre",
+  "title": "t",
+  "font_family": "Arial",
+  "font_size": 12,
+  "font_weight": "normal",
+  "font_style": "normal",
+  "fill": "#000000",
+  "fill_opacity": 1,
+  "halo_fill": "#ffffff",
+  "halo_fill_opacity": 0.8,
+  "halo_radius": 1,
+  "minscale": -1,
+  "maxscale": -1,
+  "anchor_point_x": 0.5,
+  "anchor_point_y": 0.5,
+  "filter": null,
+  "order": 0,
+  "options": {
+   "v": 1,
+   "content": {
+    "case": "none",
+    "parts": [
+     {
+      "type": "field",
+      "name": "nombre"
+     }
+    ]
+   },
+   "placement": {
+    "point": {
+     "position": "top",
+     "dx": 0,
+     "dy": 0
+    },
+    "line": {
+     "follow": true,
+     "repeat": 0,
+     "offset": 0,
+     "max_angle": 25
+    },
+    "polygon": {
+     "mode": "interior"
+    },
+    "rotation": {
+     "angle": 0,
+     "field": null
+    },
+    "wrap": 120
+   },
+   "priority": {
+    "field": null,
+    "allow_overlap": false,
+    "space_around": 0
+   },
+   "style": {
+    "letter_spacing": 0,
+    "halo": true
+   },
+   "background": {
+    "type": "none",
+    "fill": "#ffffff",
+    "fill_opacity": 1,
+    "stroke": "#000000",
+    "stroke_width": 1,
+    "padding": 2
+   }
+  }
+ }
+}

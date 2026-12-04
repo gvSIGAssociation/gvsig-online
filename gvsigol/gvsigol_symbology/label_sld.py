@@ -10,6 +10,8 @@ Geometry, Label, Font, LabelPlacement, Halo, Fill, Graphic, Priority, VendorOpti
 Todos los valores que vienen del usuario entran como texto de un nodo lxml (se
 escapan); los nombres de campo ya vienen validados por label_options.normalize.
 '''
+import copy
+
 from lxml import etree
 
 from gvsigol_symbology.sld import TextSymbolizer, SLDNode
@@ -420,6 +422,23 @@ class _RuleHolder(object):
         self._node = etree.Element('{%s}Rule' % SLD, nsmap=SLDNode._nsmap)
 
 
+def _with_geometry_field(node, geom_field):
+    '''
+    Copia de `node` con la columna de geometría de la capa destino. El nombre de la
+    columna depende de cómo se cargó la tabla (geom, wkb_geometry…) y no es una opción
+    de la etiqueta, así que no debe impedir reconocerla al importar en otra capa.
+    '''
+    field_name = geom_field.get('field_name') if isinstance(geom_field, dict) else None
+    geometry = _child(node, SLD, 'Geometry')
+    fn = _child(geometry, OGC, 'Function') if geometry is not None else None
+    prop = _child(fn, OGC, 'PropertyName') if fn is not None else None
+    if not field_name or prop is None or (prop.text or '').strip() == field_name:
+        return node
+    node = copy.deepcopy(node)
+    _child(_child(_child(node, SLD, 'Geometry'), OGC, 'Function'), OGC, 'PropertyName').text = field_name
+    return node
+
+
 def options_from_sld(node, text_symbolizer, geom_field):
     '''
     Opciones normalizadas si `node` es exactamente el SLD de una etiqueta nueva para este
@@ -432,7 +451,7 @@ def options_from_sld(node, text_symbolizer, geom_field):
         holder = _RuleHolder()
         build_text_symbolizer(holder, text_symbolizer, geom_field, options)
         rebuilt = _children(holder._node, SLD, 'TextSymbolizer')
-        if len(rebuilt) == 1 and _canonical(rebuilt[0]) == _canonical(node):
+        if len(rebuilt) == 1 and _canonical(rebuilt[0]) == _canonical(_with_geometry_field(node, geom_field)):
             return options
     except (ValueError, TypeError, KeyError, AttributeError):
         pass

@@ -843,3 +843,84 @@ msgstr "Obri o marca una carpeta"
 
 msgid "Mark a folder, or open it and press Select"
 msgstr "Marca una carpeta, o obre-la i prem Selecciona"
+
+msgid "GeoPackage layer"
+msgstr "Capa del GeoPackage"
+
+msgid "Each export loads one layer from the GeoPackage into PostGIS."
+msgstr "Cada exportació carrega una capa del GeoPackage a PostGIS."
+
+msgid "Before exporting the GeoPackage check the name of the columns. Column names can not contain spaces or special characters. Select the layer to export if the file contains more than one."
+msgstr "Abans d'exportar el GeoPackage, revisa el nom de les columnes: no poden contenir espais ni caràcters especials. Si el fitxer té més d'una capa, tria la que vols exportar."
+
+msgid "Could not read layers inside the GeoPackage."
+msgstr "No s'han pogut llegir les capes del GeoPackage."
+
+msgid "Could not read the file. Review the format and try again."
+msgstr "No s'ha pogut llegir el fitxer. Revisa el format i torna-ho a provar."
+
+msgid "Export task failed"
+msgstr "L'exportació ha fallat"
+
+msgid "The export task was lost or the worker did not respond"
+msgstr "L'exportació s'ha perdut o el procés en segon pla no ha respost"
+
+msgid "Finalizing..."
+msgstr "Acabant..."
+
+msgid "Running"
+msgstr "En execució"
+
+msgid "Connecting to geographic server"
+msgstr "Connectant amb el servidor geogràfic"
+
+msgid "Validating export parameters"
+msgstr "Comprovant els paràmetres de l'exportació"
+
+msgid "Exporting data to PostGIS"
+msgstr "Exportant les dades a PostGIS"
+
+msgid "Finalizing export"
+msgstr "Acabant l'exportació"
+
+msgid "Publishing layer"
+msgstr "Publicant la capa"
+
+msgid "Done"
+msgstr "Acabat"
+
+msgid "Done with warnings"
+msgstr "Acabat amb avisos"
+
+# Rediseño de export_to_database (gol-pg)
+msgctxt "filemanager"
+msgid "Loads the file into a PostGIS table of the selected data store and, optionally, publishes it as a layer."
+msgstr "Carrega el fitxer en una taula PostGIS del magatzem de dades seleccionat i, si es vol, la publica com a capa."
+
+msgctxt "filemanager"
+msgid "Source file"
+msgstr "Fitxer d'origen"
+
+msgctxt "filemanager"
+msgid "Destination table"
+msgstr "Taula de destinació"
+
+msgctxt "filemanager"
+msgid "Structure and primary key"
+msgstr "Estructura i clau primària"
+
+msgctxt "filemanager"
+msgid "Publication"
+msgstr "Publicació"
+
+msgctxt "filemanager"
+msgid "Create makes a new table. Overwrite replaces the content of an existing table and Append adds the records to it."
+msgstr "«Crea» genera una taula nova. «Sobreescriure» reemplaça el contingut d'una taula existent i «Afegir» hi afegeix els registres."
+
+msgctxt "filemanager"
+msgid "If the file has no projection (.prj), choose its coordinate reference system."
+msgstr "Si el fitxer no té projecció (.prj), trieu-ne el sistema de referència de coordenades."
+
+msgctxt "filemanager"
+msgid "The export runs in the background: you will see its progress in the export history."
+msgstr "L'exportació s'executa en segon pla: en veureu el progrés a l'historial d'exportacions."

@@ -3753,6 +3753,21 @@ msgstr ""
 msgid "Error: workspace could not be created"
 msgstr "Error: L'espai de treball no pot ser creat"
 
+#: gvsigol_services/views.py
+#, python-brace-format
+msgid "The workspace '{value}' cannot be created because it already exists."
+msgstr "No és possible crear l'espai de treball '{value}' perquè ja existeix."
+
+#: gvsigol_services/views.py
+#, python-brace-format
+msgid "The workspace '{value}' cannot be created because that name already exists on the map server and is not in the list."
+msgstr "No és possible crear l'espai de treball '{value}' perquè este nom ja existeix al servidor de mapes i no figura en el llistat."
+
+#: gvsigol_services/views.py
+#, python-brace-format
+msgid "The workspace '{value}' could not be deleted from the map server, so it remains in the list."
+msgstr "No s'ha pogut eliminar l'espai de treball '{value}' al servidor de mapes, així que continua en el llistat."
+
 #: gvsigol_services/views.py:599 gvsigol_services/views.py:4300
 #, python-brace-format
 msgid ""
@@ -4721,7 +4736,6 @@ msgstr "Els permisos indiquen quins rols poden utilitzar el magatzem o administr
 msgid "The schema \"%(schema)s\" is also used by other datastores (%(datastores)s) and cannot be deleted. Uncheck the schema deletion option to remove only this datastore."
 msgstr "L'esquema «%(schema)s» també l'usen altres magatzems de dades (%(datastores)s) i no es pot eliminar. Desmarque l'opció d'eliminar l'esquema per a esborrar només este magatzem."
 
-
 #: gvsigol_services/templates/server_update.html
 msgid "Leave blank to keep the current password"
 msgstr "Deixe-la en blanc per a conservar la contrasenya actual"
@@ -4777,3 +4791,420 @@ msgstr "L'assistent d'IA no ha respost. Torna-ho a provar més tard."
 #: gvsigol_services/templates/layer_config.html
 msgid "Your session has expired or you do not have permission. Reload the page and try again."
 msgstr "La teua sessió ha caducat o no tens permís. Recarrega la pàgina i torna-ho a provar."
+
+#: gvsigol_services/download_clip_layers
+msgid "If empty, the layer title will be used."
+msgstr "Si està buit, s'usarà el títol de la capa."
+
+#: gvsigol_services/download_clip_layers
+msgid ""
+"Only polygonal layers (Polygon / MultiPolygon) can be used for clipping."
+msgstr ""
+"Només es poden fer servir capes poligonals (Polygon / MultiPolygon) per al "
+"retall."
+
+msgctxt "download"
+msgid "Clip"
+msgstr "Retall"
+
+msgid ""
+"Offer this layer in the Download application as a clip layer, so users can "
+"cut their downloads by one of its areas (state, municipality, basin...) with "
+"quick filters."
+msgstr ""
+"Oferix esta capa en l'aplicació de Descàrregues com a capa de retall, perquè "
+"els usuaris puguen retallar les seues descàrregues per una de les seues àrees"
+" (província, municipi, conca...) amb filtres ràpids."
+
+msgid "Allows downloads"
+msgstr "Permet descàrregues"
+
+msgid "Polygon / MultiPolygon geometry"
+msgstr "Geometria Polygon / MultiPolygon"
+
+msgid "Use as download clip layer"
+msgstr "Utilitzar com a capa de retall en descàrregues"
+
+msgid "Label"
+msgstr "Etiqueta"
+
+msgid "Order"
+msgstr "Orde"
+
+msgid "Quick filter fields"
+msgstr "Camps de filtre ràpid"
+
+msgid ""
+"Fields offered as quick filters in the Download app, in the order you pick "
+"them (e.g. state, then municipality name). Each one becomes a searchable list"
+" of values."
+msgstr ""
+"Camps que s'oferixen com a filtres ràpids en l'aplicació de Descàrregues, en "
+"l'orde en què els tries (p. ex. província i després nom del municipi). "
+"Cadascun es convertix en una llista de valors amb buscador."
+
+msgid "Choose one or more fields..."
+msgstr "Tria un o diversos camps..."
+
+msgid "Only Polygon / MultiPolygon layers can be used as download clip layers."
+msgstr ""
+"Només les capes Polygon / MultiPolygon es poden utilitzar com a capes de "
+"retall en descàrregues."
+
+msgid "Requirements"
+msgstr "Requisits"
+
+msgid "Available once all the requirements are met."
+msgstr "Disponible quan es complisquen tots els requisits."
+
+msgid ""
+"The saved settings are kept, but the Download application will not offer this"
+" layer until all the requirements are met."
+msgstr ""
+"Es conserva la configuració guardada, però l'aplicació de Descàrregues no "
+"oferirà esta capa fins que es complisquen tots els requisits."
+
+#: gvsigol_services/shp2postgis.py
+msgid "Loading the file failed and the original data of the table have been kept. Cause: {cause}"
+msgstr "La càrrega del fitxer ha fallat i s'han conservat les dades originals de la taula. Causa: {cause}"
+
+#: gvsigol_services/shp2postgis.py
+msgid "The table could not be copied before overwriting it, so nothing has been changed. Cause: {cause}"
+msgstr "No s'ha pogut copiar la taula abans de sobreescriure-la, així que no s'ha canviat res. Causa: {cause}"
+
+#: gvsigol_services/url_safety.py
+msgid "The response of the server is too large."
+msgstr "La resposta del servidor és massa gran."
+
+#: gvsigol_services/url_safety.py
+msgid "The server answered with a redirection without destination."
+msgstr "El servidor ha respost amb una redirecció sense destinació."
+
+#: gvsigol_services/url_safety.py
+msgid "The server of the URL could not be found."
+msgstr "No es troba el servidor de la URL."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL cannot include a user name or password."
+msgstr "La URL no pot incloure un usuari ni una contrasenya."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL is not valid."
+msgstr "La URL no és vàlida."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL must start with http:// or https:// and include a server name."
+msgstr "La URL ha de començar per http:// o https:// i incloure el nom d'un servidor."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL points to a local, internal or reserved address, which is not allowed."
+msgstr "La URL apunta a una adreça local, interna o reservada, i no està permés."
+
+#: gvsigol_services/url_safety.py
+msgid "Too many redirections."
+msgstr "Massa redireccions."
+
+# Catálogo de mapas base (gvsigol_services/basemap_catalog.py)
+msgctxt "basemap"
+msgid "Light"
+msgstr "Clars"
+
+msgctxt "basemap"
+msgid "Relief"
+msgstr "Relleu"
+
+msgctxt "basemap"
+msgid "Imagery"
+msgstr "Imatge"
+
+msgctxt "basemap"
+msgid "Topographic"
+msgstr "Topogràfics"
+
+msgctxt "basemap"
+msgid "Labels"
+msgstr "Etiquetes"
+
+msgctxt "basemap"
+msgid "World"
+msgstr "Món"
+
+msgctxt "basemap"
+msgid "IGN gray base map"
+msgstr "Mapa base gris de l'IGN"
+
+msgctxt "basemap"
+msgid "IGN simplified base map"
+msgstr "Mapa base simplificat de l'IGN"
+
+msgctxt "basemap"
+msgid "IGN base map"
+msgstr "Mapa base de l'IGN"
+
+msgctxt "basemap"
+msgid "IGN raster map (MTN)"
+msgstr "Mapa ràster de l'IGN (MTN)"
+
+msgctxt "basemap"
+msgid "IGN shaded relief"
+msgstr "Relleu ombrejat de l'IGN"
+
+msgctxt "basemap"
+msgid "PNOA orthophoto"
+msgstr "Ortofoto PNOA"
+
+msgctxt "basemap"
+msgid "IGN place names and roads"
+msgstr "Topònims i carreteres de l'IGN"
+
+msgctxt "basemap"
+msgid "Sentinel-2 cloudless 2016"
+msgstr "Sentinel-2 sense núvols 2016"
+
+msgctxt "basemap"
+msgid "Blue Marble relief and bathymetry"
+msgstr "Relleu i batimetria Blue Marble"
+
+msgctxt "basemap"
+msgid "Night lights 2012"
+msgstr "Llums nocturnes 2012"
+
+msgctxt "basemap"
+msgid "All"
+msgstr "Totes"
+
+msgctxt "basemap"
+msgid "Attribution"
+msgstr "Atribució"
+
+msgctxt "basemap"
+msgid "Base map catalogue"
+msgstr "Catàleg de mapes base"
+
+msgctxt "basemap"
+msgid "Base map from the catalogue"
+msgstr "Mapa base del catàleg"
+
+msgctxt "basemap"
+msgid "Filter by category"
+msgstr "Filtrar per categoria"
+
+msgctxt "basemap"
+msgid "Free services, already checked. Choosing one fills in the service fields below; you can still review them."
+msgstr "Serveis lliures ja comprovats. En triar-ne un s'emplenen els camps del servei de davall; pots revisar-los igualment."
+
+msgctxt "basemap"
+msgid "Hide"
+msgstr "Amagar"
+
+msgctxt "basemap"
+msgid "If you point the layer to another service or layer, it will be saved as a normal external layer."
+msgstr "Si apuntes la capa a un altre servei o capa, es guardarà com una capa externa normal."
+
+msgctxt "basemap"
+msgid "Labels only, transparent background: add it to a normal layer group above your thematic layers, not to the base layers group."
+msgstr "Només etiquetes, amb fons transparent: afig-la a un grup de capes normal per damunt de les teues capes temàtiques, no al grup de capes base."
+
+msgctxt "basemap"
+msgid "Labels on top"
+msgstr "Etiquetes damunt"
+
+msgctxt "basemap"
+msgid "Maximum zoom"
+msgstr "Zoom màxim"
+
+msgctxt "basemap"
+msgid "Remove choice"
+msgstr "Llevar l'elecció"
+
+msgctxt "basemap"
+msgid "Service fields filled in. Review the title and the layer group, then save."
+msgstr "Camps del servei emplenats. Revisa el títol i el grup de capes i guarda."
+
+msgctxt "basemap"
+msgid "Show"
+msgstr "Mostrar"
+
+msgctxt "basemap"
+msgid "The service did not respond as expected. Try again later or fill in the fields by hand."
+msgstr "El servei no ha respost com s'esperava. Torna-ho a provar més tard o emplena els camps a mà."
+
+msgctxt "basemap"
+msgid "Connecting to the service…"
+msgstr "Connectant amb el servei…"
+
+msgctxt "effects"
+msgid "Display effects"
+msgstr "Efectes de presentació"
+
+msgctxt "effects"
+msgid "Soften a base map so the thematic layers stand out. Applied in the 2D viewer; in 3D without night mode or blending; not printed."
+msgstr "Suavitza un mapa base perquè destaquen les capes temàtiques. S'aplica al visor 2D; en 3D sense mode nit ni mescla; no s'imprimeix."
+
+msgctxt "effects"
+msgid "Reset"
+msgstr "Restableix"
+
+msgctxt "effects"
+msgid "Grayscale"
+msgstr "Escala de grisos"
+
+msgctxt "effects"
+msgid "Brightness"
+msgstr "Brillantor"
+
+msgctxt "effects"
+msgid "Contrast"
+msgstr "Contrast"
+
+msgctxt "effects"
+msgid "Saturation"
+msgstr "Saturació"
+
+msgctxt "effects"
+msgid "Opacity"
+msgstr "Opacitat"
+
+msgctxt "effects"
+msgid "Blend mode"
+msgstr "Mode de mescla"
+
+msgctxt "effects"
+msgid "Normal"
+msgstr "Normal"
+
+msgctxt "effects"
+msgid "Multiply (relief over another map)"
+msgstr "Multiplica (relleu sobre un altre mapa)"
+
+msgctxt "effects"
+msgid "Screen"
+msgstr "Trama"
+
+msgctxt "effects"
+msgid "Overlay"
+msgstr "Superposa"
+
+msgctxt "effects"
+msgid "Soft light"
+msgstr "Llum suau"
+
+msgctxt "effects"
+msgid "Darken"
+msgstr "Enfosqueix"
+
+msgctxt "effects"
+msgid "Lighten"
+msgstr "Aclareix"
+
+msgctxt "effects"
+msgid "Night mode (inverts the colours: a dark map from a light one)"
+msgstr "Mode nit (invertix els colors: un mapa fosc a partir d'un de clar)"
+
+msgctxt "effects"
+msgid "Blend modes only change the result when the layer is above another one (for example, relief above a base map)."
+msgstr "Els modes de mescla només canvien el resultat quan la capa està damunt d'una altra (per exemple, relleu sobre un mapa base)."
+
+msgctxt "effects"
+msgid "Approximate preview"
+msgstr "Previsualització orientativa"
+
+msgctxt "basemap"
+msgid "Dark"
+msgstr "Fosques"
+
+msgctxt "basemap"
+msgid "Esri terms of use"
+msgstr "Condicions d'ús d'Esri"
+
+msgctxt "basemap"
+msgid "CARTO terms of use"
+msgstr "Condicions d'ús de CARTO"
+
+msgctxt "basemap"
+msgid "CARTO Positron (light)"
+msgstr "CARTO Positron (clar)"
+
+msgctxt "basemap"
+msgid "CARTO Positron without labels"
+msgstr "CARTO Positron sense etiquetes"
+
+msgctxt "basemap"
+msgid "CARTO Dark Matter (dark)"
+msgstr "CARTO Dark Matter (fosc)"
+
+msgctxt "basemap"
+msgid "CARTO Voyager"
+msgstr "CARTO Voyager"
+
+msgctxt "basemap"
+msgid "CARTO labels"
+msgstr "Etiquetes de CARTO"
+
+msgctxt "basemap"
+msgid "Esri World Imagery"
+msgstr "Imatge mundial d'Esri"
+
+msgctxt "basemap"
+msgid "Esri light gray canvas"
+msgstr "Llenç gris clar d'Esri"
+
+msgctxt "basemap"
+msgid "Esri dark gray canvas"
+msgstr "Llenç gris fosc d'Esri"
+
+msgctxt "basemap"
+msgid "Esri topographic"
+msgstr "Topogràfic d'Esri"
+
+msgctxt "basemap"
+msgid "Esri streets"
+msgstr "Carrerer d'Esri"
+
+msgctxt "basemap"
+msgid "Esri hillshade"
+msgstr "Relleu ombrejat d'Esri"
+
+msgctxt "basemap"
+msgid "This provider has its own terms of use (for example usage limits, licences for commercial use or mandatory attribution). Check them before using it."
+msgstr "Este proveïdor té les seues pròpies condicions d'ús (per exemple, límits d'ús, llicències per a ús comercial o atribució obligatòria). Reviseu-les abans d'usar-lo."
+
+msgctxt "basemap"
+msgid "Read the terms"
+msgstr "Llegiu les condicions"
+
+msgctxt "basemap"
+msgid "OpenStreetMap"
+msgstr "OpenStreetMap"
+
+# Formulario de enumeraciones (enumeration_add/update.html)
+msgctxt "services"
+msgid "Definition"
+msgstr "Definició"
+
+msgctxt "services"
+msgid "Unique internal identifier of the enumeration."
+msgstr "Identificador intern únic de l'enumeració."
+
+msgctxt "services"
+msgid "It cannot be changed once created."
+msgstr "No es pot canviar una vegada creada."
+
+msgctxt "services"
+msgid "The name users will see."
+msgstr "És el nom que veuran els usuaris."
+
+msgctxt "services"
+msgid "The field starts filled in with the first item."
+msgstr "El camp apareix ja omplit amb el primer element."
+
+msgctxt "services"
+msgid "There are no items yet. Type the first one below."
+msgstr "Encara no hi ha elements. Escriu el primer davall."
+
+msgctxt "services"
+msgid "New item, press Enter to add it"
+msgstr "Element nou; prem Intro per a afegir-lo"
+
+msgid "You must enter a name for the enumeration"
+msgstr "Ha d'introduir un nom per a l'enumeració"

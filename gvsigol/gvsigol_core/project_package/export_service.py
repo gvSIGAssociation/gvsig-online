@@ -50,6 +50,29 @@ from gvsigol_core.project_package.scrub import scrub_json_tree
 LOG = logging.getLogger('gvsigol')
 
 
+def _single_geometry_column(ds, schema, table):
+    """Name of the only registered geometry column of schema.table, else None."""
+    intro = None
+    try:
+        intro, _db_params = ds.get_db_connection()
+        intro.cursor.execute(
+            'SELECT f_geometry_column FROM geometry_columns '
+            'WHERE f_table_schema = %s AND f_table_name = %s',
+            [schema, table],
+        )
+        columns = [row[0] for row in intro.cursor.fetchall()]
+    except Exception as ex:
+        LOG.warning('Could not read geometry columns of %s.%s: %s', schema, table, ex)
+        return None
+    finally:
+        if intro:
+            try:
+                intro.close()
+            except Exception:
+                pass
+    return columns[0] if len(columns) == 1 else None
+
+
 def _schema_and_table(layer):
     table = layer.source_name if layer.source_name else layer.name
     schema = layer.datastore.get_schema_name() if layer.datastore else ''
@@ -373,6 +396,7 @@ def _project_scalar(project: Project, include_tools=True):
         'expiration_date': project.expiration_date.isoformat() if project.expiration_date else None,
         'custom_overview': project.custom_overview,
         'layer_overview': project.layer_overview,
+        'overview_options': project.overview_options,
         'viewer_default_crs': project.viewer_default_crs,
         'viewer_preferred_ui': project.viewer_preferred_ui,
     })
@@ -600,7 +624,8 @@ def build_project_zip(project: Project, export_options=None, progress_cb=None):
                                 schema=schema,
                             )
                             gpkg_layer = export_postgis_to_gpkg(
-                                schema, table, gpkg_abs, pg_conn=pg_conn
+                                schema, table, gpkg_abs, pg_conn=pg_conn,
+                                geometry_column=_single_geometry_column(ds, schema, table),
                             )
                             layer_entry['vector_gpkg'] = gpkg_rel
                             layer_entry['gpkg_layer_name'] = gpkg_layer
@@ -712,6 +737,7 @@ def build_project_zip(project: Project, export_options=None, progress_cb=None):
                 'project_layer_group': {
                     'multiselect': prj_lg.multiselect,
                     'baselayer_group': prj_lg.baselayer_group,
+                    'selectable': bool(prj_lg.selectable) and not prj_lg.baselayer_group,
                     'default_baselayer_export_id': default_baselayer_eid,
                 },
                 'layers': group_layers,

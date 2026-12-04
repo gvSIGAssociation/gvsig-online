@@ -411,6 +411,9 @@ msgstr "És igual a"
 msgid "Is null"
 msgstr "És nul"
 
+msgid "Is not null"
+msgstr "No és nul"
+
 #: gvsigol_symbology/static/js/lib/symbology/SymbologyUtils.js:73
 msgid "Contains"
 msgstr "Conté"
@@ -920,6 +923,11 @@ msgstr "Etiqueta"
 msgctxt "symbology"
 msgid "With a background, WMS maps (GeoServer) only split the text into several lines when the label is centered without rotation or placed to the right of the point; otherwise it is drawn on a single line."
 msgstr "Amb fons, els mapes WMS (GeoServer) només parteixen el text en diverses línies si l'etiqueta està centrada i sense rotació o a la dreta del punt; si no, es dibuixa en una sola línia."
+
+#: static/js/lib/symbology/LabelOptionsEditor.js
+msgctxt "symbology"
+msgid "With a background and rotation, WMS maps (GeoServer) draw the label without rotation. Vector tiles keep both the rotation and the background."
+msgstr "Amb fons i rotació, els mapes WMS (GeoServer) dibuixen l'etiqueta sense girar. Les tessel·les vectorials mantenen la rotació i el fons."
 
 #: static/js/lib/symbology/SymbologyForms.js
 msgctxt "symbology"
@@ -1472,3 +1480,23 @@ msgstr "Làmina d'aigua"
 msgctxt "symbology"
 msgid "X mark"
 msgstr "Aspa"
+
+#: gvsigol_symbology/static/js/lib/symbology/SymbolPresets.js
+msgctxt "symbology"
+msgid "Search presets"
+msgstr "Cerca símbols"
+
+#: gvsigol_symbology/static/js/lib/symbology/SymbolPresets.js
+msgctxt "symbology"
+msgid "Categories"
+msgstr "Categories"
+
+#: gvsigol_symbology/static/js/lib/symbology/SymbolPresets.js
+msgctxt "symbology"
+msgid "All"
+msgstr "Tots"
+
+#: gvsigol_symbology/static/js/lib/symbology/SymbolPresets.js
+msgctxt "symbology"
+msgid "No presets match the search."
+msgstr "Cap símbol coincideix amb la cerca."

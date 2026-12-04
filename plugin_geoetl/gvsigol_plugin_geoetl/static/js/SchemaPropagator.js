@@ -92,6 +92,22 @@ function schemaAsColumnList(schema) {
     return [];
 }
 
+/** Copia de una lista de columnas (o una por puerto) con solo nombres de texto: el backend los usa como identificadores SQL. */
+function columnNamesOnly(schema) {
+    var out = [];
+    for (var i = 0; i < schema.length; i++) {
+        var item = schema[i];
+        if (Array.isArray(item)) {
+            out.push(columnNamesOnly(item));
+        } else if (item && typeof item === 'object' && typeof item.name === 'string') {
+            out.push(item.name);
+        } else if (typeof item === 'string' && item.length) {
+            out.push(item);
+        }
+    }
+    return out;
+}
+
 function attrsExistInSchema(attrs, schema) {
     if (attrs === undefined || attrs === null || attrs === '') {
         return true;
@@ -318,6 +334,14 @@ function opaqueKeepOutputHandler(attrFields) {
 
 var SCHEMA_HANDLERS = {};
 
+// Qué guarda cada diálogo en parameters[0].schema: las columnas que llegan (por puerto si hay varios) o las de salida.
+var PARAM_SCHEMA_SOURCE = {
+    trans_Buffer: 'input',
+    trans_Intersection: 'input',
+    trans_Difference: 'output',
+    trans_ExposeAttr: 'output'
+};
+
 (function registerSchemaHandlers() {
     var inputs = [
         'input_Indenova', 'input_Segex', 'input_Csv', 'input_Json', 'input_PadronAlbacete',
@@ -440,10 +464,76 @@ var SCHEMA_HANDLERS = {};
             return schemaMod;
         },
         validateParams: function (inputSchemas, params) {
+            // Aceptar suave: se puede guardar a medias (como Procesa datos con IA)
             if (!params || !params.parameters || !params.parameters[0]) {
+                return true;
+            }
+            var p = params.parameters[0];
+            // Si hay attr guardado, debe existir en el esquema
+            if (p.attr && !attrsExistInSchema(p.attr, inputSchemas)) {
                 return false;
             }
-            return attrsExistInSchema(params.parameters[0].attr, inputSchemas);
+            return true;
+        }
+    };
+
+    SCHEMA_HANDLERS.trans_AIAction = {
+        computeOutputSchema: function (inputSchemas, params) {
+            var p = params && params.parameters && params.parameters[0] ? params.parameters[0] : {};
+            var outs = Math.max(1, parseInt(p.outputs_count, 10) || 1);
+            var fallback = [];
+            if (Array.isArray(inputSchemas) && Array.isArray(inputSchemas[0])) {
+                fallback = inputSchemas[0].slice();
+            } else {
+                fallback = schemaAsColumnList(inputSchemas);
+            }
+            function namesFromBlock(block) {
+                var names = [];
+                var items = block;
+                if (block && typeof block === 'object' && !Array.isArray(block) && block.columns) {
+                    items = block.columns;
+                }
+                if (!Array.isArray(items)) {
+                    return names;
+                }
+                for (var i = 0; i < items.length; i++) {
+                    var col = items[i];
+                    var name = (typeof col === 'string') ? col : (col && col.name);
+                    if (name) {
+                        names.push(name);
+                    }
+                }
+                return names;
+            }
+            var raw = (p.output_schemas != null) ? p.output_schemas : p.output_schema;
+            var perOut = [];
+            if (Array.isArray(raw) && raw.length && Array.isArray(raw[0])) {
+                for (var o = 0; o < raw.length; o++) {
+                    perOut.push(namesFromBlock(raw[o]));
+                }
+            } else {
+                var shared = namesFromBlock(raw || []);
+                for (var s = 0; s < outs; s++) {
+                    perOut.push(shared.slice());
+                }
+            }
+            while (perOut.length < outs) {
+                perOut.push([]);
+            }
+            perOut = perOut.slice(0, outs);
+            for (var j = 0; j < perOut.length; j++) {
+                if (!perOut[j].length) {
+                    perOut[j] = fallback.slice();
+                }
+            }
+            if (outs <= 1) {
+                return perOut[0] || fallback.slice();
+            }
+            return perOut;
+        },
+        validateParams: function (inputSchemas, params) {
+            // Se puede aceptar a medias (solo puertos / esquema parcial)
+            return !!(params && params.parameters && params.parameters[0]);
         }
     };
 
@@ -772,15 +862,21 @@ var SCHEMA_HANDLERS = {};
     };
 
     SCHEMA_HANDLERS.trans_TextToPoint = {
-        computeOutputSchema: function (inputSchemas) {
+        computeOutputSchema: function (inputSchemas, params) {
             var schemaMod = schemaAsColumnList(inputSchemas);
-            schemaMod.push('_xlon');
-            schemaMod.push('_ylat');
+            var p = params && params.parameters && params.parameters[0] ? params.parameters[0] : {};
+            if (p['txt-to-point'] === 'point-to-txt') {
+                schemaMod.push('_xlon');
+                schemaMod.push('_ylat');
+            }
             return schemaMod;
         },
         validateParams: function (inputSchemas, params) {
             if (!params || !params.parameters || !params.parameters[0]) {
                 return false;
+            }
+            if (params.parameters[0]['txt-to-point'] === 'point-to-txt') {
+                return true;
             }
             return validateAttrFields(params.parameters[0], inputSchemas, ['lon', 'lat']);
         }
@@ -1195,9 +1291,14 @@ function propagateSchemaFrom(startNodeId, canvasCtxt, options) {
         if (result.ok || params.schema === undefined || !isOpaque) {
             params.schema = result.outputSchema;
         }
-        // Exponer atributo ejecuta un SELECT de parameters[0].schema (lo rellena su diálogo al aceptar).
-        if (typeName === 'trans_ExposeAttr' && params.parameters && params.parameters[0] && Array.isArray(params.schema)) {
-            params.parameters[0].schema = params.schema.slice();
+        // Estos nodos leen parameters[0].schema al ejecutarse (lo rellena su diálogo al aceptar):
+        // un nodo creado por el asistente no pasa por el diálogo y fallaría con KeyError 'schema'.
+        var paramSchema = PARAM_SCHEMA_SOURCE[typeName];
+        if (paramSchema && params.parameters && params.parameters[0]) {
+            var value = paramSchema === 'input' ? inputSchemas : schemaAsColumnList(params.schema);
+            if (Array.isArray(value)) {
+                params.parameters[0].schema = columnNamesOnly(value);
+            }
         }
 
         passSchemaToEdgeConnected(nodeId, listLabel, params.schema, canvasCtxt);

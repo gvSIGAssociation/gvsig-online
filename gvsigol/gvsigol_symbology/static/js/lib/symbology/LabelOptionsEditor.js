@@ -469,6 +469,8 @@ LabelOptionsEditor.prototype.getPlacementTabUI = function() {
 		ui += '</div>';
 		ui += '</div>';
 		ui += '<p class="gol-lbl-hint">' + lblT('Degrees, clockwise. If a field is chosen, its value is used instead of the fixed angle.') + '</p>';
+		ui += '<p class="gol-lbl-hint lbl-adv-bg-rotation-hint" style="display:none"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> ' +
+			lblT('With a background and rotation, WMS maps (GeoServer) draw the label without rotation. Vector tiles keep both the rotation and the background.') + '</p>';
 		ui += '</div>';
 	}
 
@@ -514,6 +516,10 @@ LabelOptionsEditor.prototype.getBackgroundTabUI = function() {
 	// Limitación de GeoServer (ver label_sld.box_layout)
 	ui += '<p class="gol-lbl-hint"><i class="fa fa-info-circle" aria-hidden="true"></i> ' +
 		lblT('With a background, WMS maps (GeoServer) only split the text into several lines when the label is centered without rotation or placed to the right of the point; otherwise it is drawn on a single line.') + '</p>';
+	if (this.kind !== 'line') {
+		ui += '<p class="gol-lbl-hint lbl-adv-bg-rotation-hint" style="display:none"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> ' +
+			lblT('With a background and rotation, WMS maps (GeoServer) draw the label without rotation. Vector tiles keep both the rotation and the background.') + '</p>';
+	}
 	ui += '</div>';
 	ui += '</div>';
 	return ui;
@@ -548,6 +554,8 @@ LabelOptionsEditor.prototype.refreshDependent = function() {
 	$('#lbl-adv-max-angle').prop('disabled', !o.placement.line.follow);
 	$('#lbl-adv-repeat').prop('disabled', !o.placement.line.follow);
 	$('#lbl-adv-angle').prop('disabled', !!o.placement.rotation.field);
+	var rotated = this.kind !== 'line' && !!(o.placement.rotation.field || o.placement.rotation.angle);
+	$('.lbl-adv-bg-rotation-hint').toggle(rotated && o.background.type === 'box');
 };
 
 LabelOptionsEditor.prototype.registerEvents = function() {

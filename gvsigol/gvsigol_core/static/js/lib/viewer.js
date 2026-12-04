@@ -1142,6 +1142,22 @@ viewer.core = {
 		});
 		return source;
 	},
+	_confNeedsSingleImage: function(layerConf) {
+		if (!layerConf) {
+			return false;
+		}
+		if (layerConf.single_image) {
+			return true;
+		}
+		var styles = layerConf.styles || [];
+		for (var i = 0; i < styles.length; i++) {
+			var type = styles[i] && styles[i].type;
+			if (type === 'MC' || type === 'CP') {
+				return true;
+			}
+		}
+		return false;
+	},
 	_loadInternalLayer: function(layerConf, group, checkTileLoadError, layer_overview_id) {
 		var self = this;
 
@@ -1258,7 +1274,8 @@ viewer.core = {
 			};
 			xhr.send();
 		};
-		if (layerConf.single_image) {
+		if (self._confNeedsSingleImage(layerConf)) {
+			url = layerConf.wms_url || url;
 			var wmsSource = new ol.source.ImageWMS({
 				url: url,
 				params: {'LAYERS': layerConf.workspace + ':' + layerConf.name, 'FORMAT': format, 'VERSION': '1.1.1'},
@@ -1539,14 +1556,14 @@ viewer.core = {
 	},
 
 	_selectableGroupDrawsChildren: function(group) {
-		return !!(this.conf.selectable_groups && group && group.allows_getmap && group.visible);
+		return !!(group && group.selectable && group.allows_getmap && group.visible);
 	},
 
 	_loadLayerGroups: function() {
 		var self = this;
 		for (var i=0; i<this.conf.layerGroups.length; i++) {
 			var group = this.conf.layerGroups[i];
-			if (!group.basegroup && group.allows_getmap && !this.conf.selectable_groups) {
+			if (!group.basegroup && group.allows_getmap && !group.selectable) {
 				var url = null;
 				var params = null;
 				var sourceOptions = null;

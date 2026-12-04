@@ -219,6 +219,7 @@ class ProjectLayerImportView(APIView):
             'title': request.data.get('title'),
             'abstract': request.data.get('abstract', ''),
             'srs': request.data.get('srs'),
+            'source_srs': request.data.get('source_srs'),
             'native_srs': request.data.get('srs') or 'EPSG:4326',
             'encoding': request.data.get('encoding', 'autodetect'),
             'format': request.data.get('format', 'image/png'),

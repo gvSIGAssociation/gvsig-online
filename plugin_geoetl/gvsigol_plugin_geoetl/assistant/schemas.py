@@ -67,8 +67,61 @@ def _plus(*extra):
     return lambda inputs, params: _cols(inputs) + list(extra)
 
 
+def _point_to_text(params):
+    return params.get('txt-to-point') == 'point-to-txt'
+
+
 def _plus_param(key):
     return lambda inputs, params: _cols(inputs) + ([params[key]] if params.get(key) else [])
+
+
+def _names_from_schema_block(block):
+    names = []
+    items = block
+    if isinstance(block, dict) and 'columns' in block:
+        items = block.get('columns') or []
+    for item in items or []:
+        if isinstance(item, dict):
+            name = (item.get('name') or '').strip()
+        else:
+            name = str(item).strip()
+        if name:
+            names.append(name)
+    return names
+
+
+def _output_schema_only(inputs, params):
+    """Una lista de columnas por salida; si falta, el esquema de la primera entrada."""
+    try:
+        outs = int(params.get('outputs_count') or 1)
+    except (TypeError, ValueError):
+        outs = 1
+    outs = max(1, outs)
+    raw = params.get('output_schemas')
+    if raw in (None, ''):
+        raw = params.get('output_schema') or []
+
+    per_out = []
+    if isinstance(raw, list) and raw and isinstance(raw[0], list):
+        for block in raw:
+            per_out.append(_names_from_schema_block(block))
+    elif isinstance(raw, list) and raw and isinstance(raw[0], dict) and 'columns' in raw[0]:
+        for block in raw:
+            per_out.append(_names_from_schema_block(block))
+    else:
+        shared = _names_from_schema_block(raw)
+        per_out = [list(shared) for _ in range(outs)] if shared else []
+
+    fallback = _cols(inputs)
+    while len(per_out) < outs:
+        per_out.append([])
+    per_out = per_out[:outs]
+    for i, names in enumerate(per_out):
+        if not names:
+            per_out[i] = list(fallback)
+    if outs <= 1:
+        return per_out[0] if per_out else fallback
+    return per_out
 
 
 def _plus_list(key, fallback=None):
@@ -257,7 +310,12 @@ HANDLERS = {
     'trans_KeepAttr': (_keep_attr, _fields('attr')),
     'trans_RenameAttr': (_rename, _rename_check),
     'trans_ConcatAttr': (_plus_param('new-attr'), _fields('attr')),
-    'trans_AIText': (_plus_list('new-attrs', 'new-attr'), _fields('attr')),
+    # attr es opcional (se infiere de la instrucción); si viene, se valida contra el esquema
+    'trans_AIText': (
+        _plus_list('new-attrs', 'new-attr'),
+        lambda inputs, params: _fields('attr')(inputs, params) if params.get('attr') else [],
+    ),
+    'trans_AIAction': (_output_schema_only, _no_check),
     'trans_PadAttr': (_moved_to_end, _fields('attr')),
     'trans_FilterDupli': (_copies(2), _fields('attr')),
     'trans_Filter': (_same, _fields('attr')),
@@ -289,7 +347,10 @@ HANDLERS = {
     'output_Visualizer': (_sink, _no_check),
     'trans_Difference': (_first_port, _no_check),
     'trans_SpatialRel': (lambda inputs, params: _first_port(inputs, params) + ['_related'], _no_check),
-    'trans_TextToPoint': (_plus('_xlon', '_ylat'), _fields('lon', 'lat')),
+    'trans_TextToPoint': (
+        lambda inputs, params: _cols(inputs) + (['_xlon', '_ylat'] if _point_to_text(params) else []),
+        lambda inputs, params: [] if _point_to_text(params) else _fields('lon', 'lat')(inputs, params),
+    ),
     'trans_WktGeom': (_without('attr'), _fields('attr')),
     'trans_SplitAttr': (_split_attr, _fields('attr')),
     'trans_ExplodeList': (lambda inputs, params: _without('list', add='attr')(inputs, params), _fields('list')),
@@ -342,13 +403,43 @@ def _order(nodes, edges):
     return ordered                       # con un ciclo faltan nodos: el ciclo ya se avisa aparte
 
 
+# Nodos que crean una columna con ALTER TABLE ADD COLUMN: fallan al ejecutar si ya llega una con ese nombre
+NEW_COLUMN_PARAMS = {
+    'trans_CurrentDate': 'attr',
+    'trans_CreateAttr': 'attr',
+    'trans_CalcArea': 'attr',
+    'trans_ConcatAttr': 'new-attr',
+}
+
+
 def column_issues(nodes, edges, catalog):
     """[(alias, parámetro, columnas que faltan, puerto, columnas que llegan)] de los nodos que el editor pondría en rojo.
 
     Solo se revisan los nodos propuestos y los que reciben columnas de uno propuesto
     (lo que el editor vuelve a calcular al aplicar); los demás ya muestran su estado.
     """
-    outputs, changed, found = {}, set(), []
+    return _review_columns(nodes, edges, catalog)[0]
+
+
+def new_column_clashes(nodes, edges, catalog):
+    """[(alias, parámetro, columna)] de los nodos que crean una columna que ya les llega."""
+    return _review_columns(nodes, edges, catalog)[1]
+
+
+def redundant_exposes(nodes, edges, catalog):
+    """[(alias, columnas)] de los trans_ExposeAttr cuyas columnas ya llegan expuestas desde aguas arriba."""
+    return _review_columns(nodes, edges, catalog)[2]
+
+
+def _exposed_names(params):
+    names = params.get('attrs') or params.get('attr') or ''
+    if isinstance(names, list):
+        names = ' '.join(str(n) for n in names if n)
+    return str(names).replace(',', ' ').split()
+
+
+def _review_columns(nodes, edges, catalog):
+    outputs, changed, found, clashes, redundant = {}, set(), [], [], []
     for alias in _order(nodes, edges):
         node = nodes[alias]
         type_name = node.get('type')
@@ -391,7 +482,15 @@ def column_issues(nodes, edges, catalog):
         for param, missing, port in check(inputs, params):
             if missing:
                 found.append((alias, param, missing, port, _port(inputs, port) if port else _cols(inputs)))
-    return found
+        new_param = NEW_COLUMN_PARAMS.get(type_name)
+        new_column = params.get(new_param) if new_param else None
+        if isinstance(new_column, str) and new_column and new_column in _cols(inputs):
+            clashes.append((alias, new_param, new_column))
+        if type_name == 'trans_ExposeAttr':
+            exposed = _exposed_names(params)
+            if exposed and all(name in _cols(inputs) for name in exposed):
+                redundant.append((alias, exposed))
+    return found, clashes, redundant
 
 
 def listed(columns):

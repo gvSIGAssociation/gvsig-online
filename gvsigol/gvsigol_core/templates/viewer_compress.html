@@ -112,7 +112,7 @@
 			<div class="navbar-custom-menu">
 				<ul id="gvsigol-navbar-menus" class="nav navbar-nav">
 					<li id="gvsigol-navbar-tools-dropdown" class="dropdown">
-		            	<a href="{{url_doc}}" target="_blank" id="help" class="dropdown-toggle custom-help-a"><i style="font-size: 18px;" class="fa fa-question-circle"></i></a>		               
+		            	<a href="{% url 'documentation' %}" target="_blank" id="help" class="dropdown-toggle custom-help-a"><i style="font-size: 18px;" class="fa fa-question-circle"></i></a>		               
 		           	</li>
 					<li id="gvsigol-navbar-tools-dropdown" class="dropdown">
 		            	<a class="dropdown-toggle" data-toggle="dropdown" href="#">
@@ -137,7 +137,7 @@
 						</a>
 						<ul class="dropdown-menu">
 							<li class="user-header">
-								<img src="{% static "img/users_dashboard.png" %}" class="img-circle" alt="User Image">
+								{% include "includes/gol_user_avatar.html" with uid="menu" size=60 cls="img-circle" %}
 								<p>
 									{{user.username}}<small>{{user.email}}</small>
 								</p>

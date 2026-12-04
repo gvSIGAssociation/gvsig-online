@@ -1,0 +1,68 @@
+{
+ "editable": true,
+ "has_custom_legend": false,
+ "id": "ID",
+ "is_default": false,
+ "maxscale": null,
+ "minscale": 1000,
+ "name": "zz_editor_uv",
+ "property_name": "tipo",
+ "rules": [
+  {
+   "abstract": "",
+   "filter": {
+    "property_name": "tipo",
+    "type": "is_equal_to",
+    "value": "a"
+   },
+   "id": "ID",
+   "maxscale": -1.0,
+   "minscale": -1.0,
+   "name": "uv_a",
+   "order": 0,
+   "symbolizers": [
+    {
+     "fill": "#ff0000",
+     "fill_opacity": 0.5,
+     "options": null,
+     "order": 0,
+     "stroke": "#000000",
+     "stroke_dash_array": "none",
+     "stroke_opacity": 1.0,
+     "stroke_width": 2,
+     "type": "PolygonSymbolizer"
+    }
+   ],
+   "title": "uv_a"
+  },
+  {
+   "abstract": "",
+   "filter": {
+    "property_name": "tipo",
+    "type": "is_equal_to",
+    "value": "b"
+   },
+   "id": "ID",
+   "maxscale": -1.0,
+   "minscale": -1.0,
+   "name": "uv_b",
+   "order": 1,
+   "symbolizers": [
+    {
+     "fill": "#00ff00",
+     "fill_opacity": 0.5,
+     "options": null,
+     "order": 0,
+     "stroke": "#000000",
+     "stroke_dash_array": "none",
+     "stroke_opacity": 1.0,
+     "stroke_width": 2,
+     "type": "PolygonSymbolizer"
+    }
+   ],
+   "title": "uv_b"
+  }
+ ],
+ "title": "zz_editor_uv title",
+ "type": "UV"
+}

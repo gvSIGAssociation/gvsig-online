@@ -90,6 +90,7 @@ def _import_layer_style(server, lyr, style_name, is_def, sld_text, style_type, t
         return False
     return True
 from gvsigol_core.project_package.gdal_io import (
+    gpkg_layer_summary,
     import_gpkg_to_postgis,
     is_gdal_available,
     list_gpkg_layers,
@@ -182,7 +183,7 @@ def _truncate_postgis_table(target_datastore, schema, table_name):
     """TRUNCATE schema.table_name. Raises on failure."""
     intro = None
     try:
-        intro, _ = target_datastore.get_db_connection()
+        intro, _db_params = target_datastore.get_db_connection()
         # Identifiers already sanitized by callers for model layers.
         intro.cursor.execute(
             'TRUNCATE TABLE "%s"."%s" RESTART IDENTITY CASCADE'
@@ -985,6 +986,15 @@ def _delete_unused_empty_layer_group(layer_group_obj):
     return True
 
 
+def _imported_group_selectable(plg_cfg, project_selectable_groups, baselayer_group):
+    """Paquetes antiguos solo traen el flag del proyecto: se aplica a cada grupo que no es base."""
+    if baselayer_group:
+        return False
+    if isinstance(plg_cfg, dict) and 'selectable' in plg_cfg:
+        return bool(plg_cfg.get('selectable'))
+    return bool(project_selectable_groups)
+
+
 def _finalize_definition_foreign_layer_groups(
     project,
     plg_obj,
@@ -1066,6 +1076,7 @@ def _finalize_definition_foreign_layer_groups(
             layer_group=shared_lg,
             multiselect=plg_cfg.get('multiselect', True),
             baselayer_group=False,
+            selectable=_imported_group_selectable(plg_cfg, project.selectable_groups, False),
             default_baselayer=None,
         )
         if idx == 0:
@@ -1797,7 +1808,7 @@ def _import_vector_layer(
     table_exists = False
     intro_check = None
     try:
-        intro_check, _ = target_datastore.get_db_connection()
+        intro_check, _db_params = target_datastore.get_db_connection()
         table_exists = _postgis_table_taken(intro_check, schema, table_base)
     except Exception:
         table_exists = False
@@ -1895,9 +1906,20 @@ def _import_vector_layer(
     pg_conn = pg_connection_from_datastore(target_datastore, schema=schema)
     gpkg_layer = _gpkg_source_layer_name(gpkg_path, layer_entry)
     append_mode = bool(exact_table_name and table_exists and truncate_before_load)
+    geometry_name, srs_defined = gpkg_layer_summary(gpkg_path, gpkg_layer)
+    assign_srs = None
+    if geometry_name and not srs_defined:
+        assign_srs = ld.get('native_srs') or 'EPSG:4326'
+        report.append({
+            'warning': _(
+                'Layer "%(layer)s" was packaged without a coordinate system; '
+                'assigning %(srs)s.'
+            ) % {'layer': layer_label, 'srs': assign_srs},
+        })
     try:
         import_gpkg_to_postgis(
             gpkg_path, gpkg_layer, pg_conn, table_name, schema, append=append_mode,
+            geometry_name=geometry_name, assign_srs=assign_srs,
         )
     except Exception as gpkg_ex:
         LOG.warning(
@@ -3548,6 +3570,11 @@ def commit_job(job: ProjectPackageImportJob, username, progress_cb=None):
             expiration_date=exp_dt,
             custom_overview=False,
             layer_overview=None,
+            # Sin referencias a capas: se copia tal cual (normalizado); paquetes antiguos = None
+            overview_options=(
+                json.dumps(Project.normalize_overview_options(pdata.get('overview_options')))
+                if pdata.get('overview_options') else None
+            ),
             viewer_default_crs=pdata.get('viewer_default_crs') or 'EPSG:3857',
             viewer_preferred_ui=pdata.get('viewer_preferred_ui') or '',
         )
@@ -3727,11 +3754,15 @@ def commit_job(job: ProjectPackageImportJob, username, progress_cb=None):
                 report.append({'layer_group_created': lg.name})
             if basemap_sig is not None and not basemap_canonical_hit:
                 canonical_baselayer_lg_by_sig[basemap_sig] = lg
+            plg_baselayer = plg_cfg.get('baselayer_group', False)
             plg_obj = ProjectLayerGroup.objects.create(
                 project=project,
                 layer_group=lg,
                 multiselect=plg_cfg.get('multiselect', True),
-                baselayer_group=plg_cfg.get('baselayer_group', False),
+                baselayer_group=plg_baselayer,
+                selectable=_imported_group_selectable(
+                    plg_cfg, project.selectable_groups, plg_baselayer
+                ),
                 default_baselayer=None,
             )
             default_eid = _resolve_default_baselayer_export_id(
@@ -4062,6 +4093,11 @@ def commit_job(job: ProjectPackageImportJob, username, progress_cb=None):
                 plg_fresh = ProjectLayerGroup.objects.filter(pk=plg_obj.pk).first()
                 if plg_fresh:
                     pending_default_baselayers.append((plg_fresh, default_eid))
+
+        project.selectable_groups = ProjectLayerGroup.objects.filter(
+            project=project, selectable=True,
+        ).exists()
+        project.save(update_fields=['selectable_groups'])
 
         for plg_obj, default_eid in pending_default_baselayers:
             new_layer_id = id_map.get(default_eid)

@@ -1,4 +1,6 @@
 {% extends "base.html" %}
+{# No es de administración: sin el aviso del móvil #}
+{% block gol_mobile_notice %}{% endblock %}
 {% load static %}
 {% load i18n %}
 
@@ -70,6 +72,9 @@
 .illegal-card__btn:hover { background: var(--pf-accent-dk); }
 </style>
 {% endblock %}
+
+{# Sin ruta de navegación: página fuera de la administración #}
+{% block breadcrumbs %}{% endblock %}
 
 {% block content %}
 <div class="illegal-wrap">

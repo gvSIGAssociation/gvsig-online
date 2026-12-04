@@ -1518,3 +1518,137 @@ msgstr "Auf dem Server ist ein unerwarteter Fehler aufgetreten. Bitte versuchen 
 msgctxt "errors"
 msgid "Try again"
 msgstr "Erneut versuchen"
+
+#: templates/base.html
+msgid "Language"
+msgstr "Sprache"
+
+#: templates/base.html
+msgid "My profile"
+msgstr "Mein Profil"
+
+#: templates/base.html
+msgid "Help"
+msgstr "Hilfe"
+
+#: templates/_gol_mobile_notice.html
+msgid "This page is designed for larger screens"
+msgstr "Diese Seite ist für größere Bildschirme gedacht"
+
+#: templates/_gol_mobile_notice.html
+msgid "Administration needs more room than a phone screen offers. Open it on a computer or a tablet."
+msgstr "Die Verwaltung braucht mehr Platz, als ein Handy bietet. Öffnen Sie sie auf einem Computer oder Tablet."
+
+#: templates/_gol_mobile_notice.html
+msgid "Back to my projects"
+msgstr "Zurück zu meinen Projekten"
+
+#: templates/_gol_mobile_notice.html
+msgid "Open anyway"
+msgstr "Trotzdem öffnen"
+
+msgid "Back to home"
+msgstr "Zurück zur Startseite"
+
+#: gvsigol_core/templates/home.html
+msgid "Hello"
+msgstr "Hallo"
+
+#: gvsigol_core/templates/home.html
+msgid "Good morning"
+msgstr "Guten Morgen"
+
+#: gvsigol_core/templates/home.html
+msgid "Good afternoon"
+msgstr "Guten Tag"
+
+#: gvsigol_core/templates/home.html
+msgid "Good evening"
+msgstr "Guten Abend"
+
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Type"
+msgstr "Typ"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Open viewer"
+msgstr "Viewer öffnen"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Sort"
+msgstr "Sortieren"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Order applies to"
+msgstr "Reihenfolge gilt für"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Drag the items to reorder them and save the order."
+msgstr "Ziehen Sie die Elemente, um sie neu anzuordnen, und speichern Sie die Reihenfolge."
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Save to apply the alphabetical order."
+msgstr "Speichern, um die alphabetische Reihenfolge anzuwenden."
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "To move an item to another page, drag it and drop it on the bar that appears at the bottom."
+msgstr "Um ein Element auf eine andere Seite zu verschieben, ziehe es auf die Leiste, die unten erscheint."
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Move to"
+msgstr "Verschieben nach"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Page"
+msgstr "Seite"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "You are here"
+msgstr "Du bist hier"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "At the very start"
+msgstr "Ganz an den Anfang"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "At the very end"
+msgstr "Ganz ans Ende"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "items"
+msgstr "Elemente"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "More pages"
+msgstr "Weitere Seiten"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Edit"
+msgstr "Bearbeiten"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "There are no hidden items."
+msgstr "Es gibt keine ausgeblendeten Elemente."
+
+#: gvsigol_core/templates/home.html
+#, python-format
+msgctxt "home"
+msgid "Projects and applications whose name starts with «%(prefix)s» are kept out of the list and only appear here."
+msgstr "Projekte und Anwendungen, deren Name mit «%(prefix)s» beginnt, erscheinen nicht in der Liste, sondern nur hier."

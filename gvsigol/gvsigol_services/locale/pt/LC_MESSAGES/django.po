@@ -4602,3 +4602,185 @@ msgstr "As camadas publicadas a partir deste armazém dependem dele: as alteraç
 msgctxt "services"
 msgid "Permissions define which roles can use the datastore or manage it."
 msgstr "As permissões indicam que funções podem utilizar o armazém ou geri-lo."
+
+#: gvsigol_services/download_clip_layers
+msgid "If empty, the layer title will be used."
+msgstr "Se estiver vazio, será usado o título da camada."
+
+#: gvsigol_services/download_clip_layers
+msgid ""
+"Only polygonal layers (Polygon / MultiPolygon) can be used for clipping."
+msgstr ""
+"Apenas camadas poligonais (Polygon / MultiPolygon) podem ser usadas para "
+"recorte."
+
+msgctxt "download"
+msgid "Clip"
+msgstr "Recorte"
+
+msgid ""
+"Offer this layer in the Download application as a clip layer, so users can "
+"cut their downloads by one of its areas (state, municipality, basin...) with "
+"quick filters."
+msgstr ""
+"Oferece esta camada na aplicação de Descargas como camada de recorte, para "
+"que os utilizadores possam recortar os seus downloads por uma das suas áreas "
+"(distrito, município, bacia...) com filtros rápidos."
+
+msgid "Allows downloads"
+msgstr "Permite downloads"
+
+msgid "Polygon / MultiPolygon geometry"
+msgstr "Geometria Polygon / MultiPolygon"
+
+msgid "Use as download clip layer"
+msgstr "Usar como camada de recorte nos downloads"
+
+msgid "Label"
+msgstr "Etiqueta"
+
+msgid "Order"
+msgstr "Ordem"
+
+msgid "Quick filter fields"
+msgstr "Campos de filtro rápido"
+
+msgid ""
+"Fields offered as quick filters in the Download app, in the order you pick "
+"them (e.g. state, then municipality name). Each one becomes a searchable list"
+" of values."
+msgstr ""
+"Campos oferecidos como filtros rápidos na aplicação de Descargas, pela ordem "
+"em que os escolher (p. ex. distrito e depois nome do município). Cada um "
+"torna-se uma lista de valores pesquisável."
+
+msgid "Choose one or more fields..."
+msgstr "Escolha um ou mais campos..."
+
+msgid "Only Polygon / MultiPolygon layers can be used as download clip layers."
+msgstr ""
+"Só as camadas Polygon / MultiPolygon podem ser usadas como camadas de recorte"
+" nos downloads."
+
+msgid "Requirements"
+msgstr "Requisitos"
+
+msgid "Available once all the requirements are met."
+msgstr "Disponível quando todos os requisitos forem cumpridos."
+
+msgid ""
+"The saved settings are kept, but the Download application will not offer this"
+" layer until all the requirements are met."
+msgstr ""
+"A configuração guardada é mantida, mas a aplicação de Descargas não oferecerá"
+" esta camada até que todos os requisitos sejam cumpridos."
+
+msgid "Field units"
+msgstr "Unidades dos campos"
+
+msgid ""
+"Unit of the numeric fields. The attribute calculator uses it to convert "
+"values and to propose the unit of the result. When the unit is stored in "
+"another field of the table, select that field: it is only used if every "
+"record holds the same unit."
+msgstr ""
+"Unidade dos campos numéricos. A calculadora de atributos utiliza-a para "
+"converter valores e propor a unidade do resultado. Se a unidade estiver "
+"guardada noutro campo da tabela, selecione esse campo: só é usado se todos "
+"os registos tiverem a mesma unidade."
+
+msgid "Unit"
+msgstr "Unidade"
+
+msgid "Unit taken from field"
+msgstr "Unidade obtida do campo"
+
+msgid "The layer has no numeric fields"
+msgstr "A camada não tem campos numéricos"
+
+msgid "Selected fields"
+msgstr "Campos selecionados"
+
+msgid "or"
+msgstr "ou"
+
+msgid "Apply to selected"
+msgstr "Aplicar aos selecionados"
+
+msgid "Remove unit"
+msgstr "Remover unidade"
+
+msgid "The field \"{0}\" is locked: it is not editable in the layer configuration"
+msgstr "O campo \"{0}\" está bloqueado: não é editável na configuração da camada"
+
+#: gvsigol_services/shp2postgis.py
+msgid "Loading the file failed and the original data of the table have been kept. Cause: {cause}"
+msgstr "O carregamento do ficheiro falhou e os dados originais da tabela foram mantidos. Causa: {cause}"
+
+#: gvsigol_services/shp2postgis.py
+msgid "The table could not be copied before overwriting it, so nothing has been changed. Cause: {cause}"
+msgstr "Não foi possível copiar a tabela antes de a substituir, pelo que nada foi alterado. Causa: {cause}"
+
+#: gvsigol_services/url_safety.py
+msgid "The response of the server is too large."
+msgstr "A resposta do servidor é demasiado grande."
+
+#: gvsigol_services/url_safety.py
+msgid "The server answered with a redirection without destination."
+msgstr "O servidor respondeu com um redirecionamento sem destino."
+
+#: gvsigol_services/url_safety.py
+msgid "The server of the URL could not be found."
+msgstr "Não foi possível encontrar o servidor do URL."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL cannot include a user name or password."
+msgstr "O URL não pode incluir um nome de utilizador nem uma palavra-passe."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL is not valid."
+msgstr "O URL não é válido."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL must start with http:// or https:// and include a server name."
+msgstr "O URL deve começar por http:// ou https:// e incluir o nome de um servidor."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL points to a local, internal or reserved address, which is not allowed."
+msgstr "O URL aponta para um endereço local, interno ou reservado, o que não é permitido."
+
+#: gvsigol_services/url_safety.py
+msgid "Too many redirections."
+msgstr "Demasiados redirecionamentos."
+
+# Formulario de enumeraciones (enumeration_add/update.html)
+msgctxt "services"
+msgid "Definition"
+msgstr "Definição"
+
+msgctxt "services"
+msgid "Unique internal identifier of the enumeration."
+msgstr "Identificador interno único da enumeração."
+
+msgctxt "services"
+msgid "It cannot be changed once created."
+msgstr "Não pode ser alterada depois de criada."
+
+msgctxt "services"
+msgid "The name users will see."
+msgstr "É o nome que os utilizadores verão."
+
+msgctxt "services"
+msgid "The field starts filled in with the first item."
+msgstr "O campo aparece já preenchido com o primeiro item."
+
+msgctxt "services"
+msgid "There are no items yet. Type the first one below."
+msgstr "Ainda não há itens. Escreva o primeiro abaixo."
+
+msgctxt "services"
+msgid "New item, press Enter to add it"
+msgstr "Novo item; prima Enter para o adicionar"
+
+msgid "You must enter a name for the enumeration"
+msgstr "Tem de indicar um nome para a enumeração"

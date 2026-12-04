@@ -79,6 +79,7 @@
 				<div class="row gol-sym-rules-toolbar">
 					<div class="col-md-12 form-group">
 						<button id="add-expression" class="btn-pf-secondary refresh-preview"><i class="fa fa-plus"></i> {% trans "Add new rule" %}</button>
+						<button id="add-other-values" type="button" class="btn-pf-secondary" title="{% trans "Draws the features that do not match any other rule" %}"><i class="fa fa-plus"></i> {% trans "Other values" %}</button>
 						<span class="text-muted">{% trans "Creates a new rule based on an expression" %}</span>
 					</div>
 				</div>
@@ -291,6 +292,11 @@ $(document).ready(function() {
 		expressions.updatePreview(layerId);
 	});
 	
+	$("#add-other-values").on('click', function(e) {
+		e.preventDefault();
+		expressions.addOtherValues();
+	});
+
 	$("#add-expression").on('click', function(e) {
 		expressions.addNewRule();
 		$(".delete-rule").on('click', function(e){

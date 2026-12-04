@@ -217,3 +217,51 @@ msgstr "Erro ao excluir recurso"
 
 #~ msgid "You must fill in all fields"
 #~ msgstr "Você deve preencher todos os campos"
+
+msgid "GeoPackage layer"
+msgstr "Camada do GeoPackage"
+
+msgid "Each export loads one layer from the GeoPackage into PostGIS."
+msgstr "Cada exportação carrega uma camada do GeoPackage no PostGIS."
+
+msgid "Before exporting the GeoPackage check the name of the columns. Column names can not contain spaces or special characters. Select the layer to export if the file contains more than one."
+msgstr "Antes de exportar o GeoPackage, revise o nome das colunas: não podem conter espaços nem caracteres especiais. Se o arquivo tiver mais de uma camada, escolha a que deseja exportar."
+
+msgid "Could not read layers inside the GeoPackage."
+msgstr "Não foi possível ler as camadas do GeoPackage."
+
+msgid "Could not read the file. Review the format and try again."
+msgstr "Não foi possível ler o arquivo. Revise o formato e tente novamente."
+
+msgid "Export task failed"
+msgstr "A exportação falhou"
+
+msgid "The export task was lost or the worker did not respond"
+msgstr "A exportação se perdeu ou o processo em segundo plano não respondeu"
+
+msgid "Finalizing..."
+msgstr "Finalizando..."
+
+msgid "Running"
+msgstr "Em execução"
+
+msgid "Connecting to geographic server"
+msgstr "Conectando ao servidor geográfico"
+
+msgid "Validating export parameters"
+msgstr "Verificando os parâmetros da exportação"
+
+msgid "Exporting data to PostGIS"
+msgstr "Exportando os dados para o PostGIS"
+
+msgid "Finalizing export"
+msgstr "Finalizando a exportação"
+
+msgid "Publishing layer"
+msgstr "Publicando a camada"
+
+msgid "Done"
+msgstr "Concluído"
+
+msgid "Done with warnings"
+msgstr "Concluído com avisos"

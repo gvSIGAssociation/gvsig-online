@@ -1673,3 +1673,99 @@ msgid "This library has %(counter)s symbol with advanced symbology. Earlier vers
 msgid_plural "This library has %(counter)s symbols with advanced symbology. Earlier versions of gvSIG Online cannot import them correctly: to use the library there, export it for earlier versions."
 msgstr[0] "Liburutegi honek sinbologia aurreratuko %(counter)s ikur du. gvSIG Onlineren aurreko bertsioek ezin dute behar bezala inportatu: liburutegia haietan erabiltzeko, esportatu aurreko bertsioetarako."
 msgstr[1] "Liburutegi honek sinbologia aurreratuko %(counter)s ikur ditu. gvSIG Onlineren aurreko bertsioek ezin dituzte behar bezala inportatu: liburutegia haietan erabiltzeko, esportatu aurreko bertsioetarako."
+
+#: gvsigol_symbology/editor_service.py
+msgid "GeoServer could not set the default style"
+msgstr "GeoServer-ek ezin izan du estilo lehenetsia ezarri"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid color table entry"
+msgstr "Kolore-taulako sarrera baliogabea"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid data"
+msgstr "Datu baliogabeak"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid filter"
+msgstr "Iragazki baliogabea"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid rule"
+msgstr "Arau baliogabea"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid scale"
+msgstr "Eskala baliogabea"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid style name"
+msgstr "Estilo-izen baliogabea"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Invalid symbolizer"
+msgstr "Ikur baliogabea"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Missing fingerprint"
+msgstr "Estiloaren hatz-marka falta da: kargatu berriro"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Missing field"
+msgstr "Eremua falta da"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Not a raster layer"
+msgstr "Geruza ez da raster bat"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Not a vector layer"
+msgstr "Geruza ez da bektoriala"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Not allowed"
+msgstr "Ez dago baimenduta"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Not found"
+msgstr "Ez da aurkitu"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Select the legend image"
+msgstr "Aukeratu legendaren irudia"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Style type not allowed for this layer"
+msgstr "Estilo mota hau ezin da geruza honetan erabili"
+
+#: gvsigol_symbology/editor_service.py
+msgid "The SLD is empty"
+msgstr "SLDa hutsik dago"
+
+#: gvsigol_symbology/editor_service.py
+msgid "The color table needs at least one entry"
+msgstr "Kolore-taulak sarrera bat behar du gutxienez"
+
+#: gvsigol_symbology/editor_service.py
+msgid "The file is too large"
+msgstr "Fitxategia handiegia da"
+
+#: gvsigol_symbology/editor_service.py
+msgid "The style has been changed by someone else. Reload it before saving."
+msgstr "Beste norbaitek aldatu du estiloa. Kargatu berriro gorde aurretik."
+
+#: gvsigol_symbology/editor_service.py
+msgid "The style needs at least one rule"
+msgstr "Estiloak arau bat behar du gutxienez"
+
+#: gvsigol_symbology/editor_service.py
+msgid "The style type cannot be changed"
+msgstr "Ezin da estilo baten mota aldatu"
+
+#: gvsigol_symbology/editor_service.py
+msgid "This style type cannot be edited"
+msgstr "Estilo mota hau ezin da editatu"
+
+#: gvsigol_symbology/editor_service.py
+msgid "Unknown style type"
+msgstr "Estilo mota ezezaguna"

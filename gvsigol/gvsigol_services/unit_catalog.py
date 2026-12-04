@@ -110,6 +110,52 @@ def get_unit(code):
     }
 
 
+def find_unit_code(text):
+    """Catalogue code for a code, label or alias (case-insensitive), else None."""
+    if text is None:
+        return None
+    raw = str(text).strip()
+    if not raw:
+        return None
+    try:
+        return get_unit(raw)['code']
+    except Exception:
+        pass
+    lowered = raw.lower()
+    for code, meta in UNIT_CATALOG.items():
+        if lowered in (code.lower(), meta['label'].lower()):
+            return code
+    return None
+
+
+def suggest_result_unit(dimension, input_units=()):
+    """
+    Unit to propose for a formula result of ``dimension``, preferring the ones
+    the user already works with: an input unit of that dimension (ha + ha -> ha),
+    then one built from an input (km * km -> km2, sqrt(km2) -> km,
+    hab / km2 -> hab/km2), and
+    finally the catalogue base unit.
+    """
+    if not dimension:
+        return None
+    inputs = [code for code in (find_unit_code(u) for u in input_units) if code]
+    candidates = [code for code, meta in UNIT_CATALOG.items() if meta['dimension'] == dimension]
+    if not candidates:
+        return None
+    for code in candidates:
+        if code in inputs:
+            return code
+    for code in candidates:
+        if code.rstrip('23') in inputs \
+                or any(inp.rstrip('23') == code for inp in inputs) \
+                or any(part in inputs for part in code.split('/')[1:]):
+            return code
+    for code in candidates:
+        if UNIT_CATALOG[code]['factor'] == 1.0:
+            return code
+    return candidates[0]
+
+
 def resolve_unit_meta(unit_meta):
     """
     Accept a catalogue code, a legacy free-text unit, or

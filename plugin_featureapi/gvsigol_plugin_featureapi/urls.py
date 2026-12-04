@@ -27,6 +27,7 @@ from rest_framework import routers
 
 from gvsigol_plugin_featureapi import api_layer
 from gvsigol_plugin_featureapi import api_feature
+from gvsigol_plugin_featureapi import api_stats
 from gvsigol_plugin_featureapi import api_topology
 from gvsigol import settings
 import gvsigol_plugin_featureapi.settings as settings_local
@@ -48,6 +49,7 @@ urlpatterns = [
     path('api/v1/layers/<int:lyr_id>/refresh/', api_layer.layer_refresh, name='refresh_layer'),
     path('api/v1/layers/<int:lyr_id>/cache/task/<str:task_id>/', api_feature.CacheTaskPollView.as_view(), name='cache_task_poll'),
     path('api/v1/layers/<int:lyr_id>/features/', api_feature.FeaturesView.as_view(), name='get_feature_list,create_feature,update_feature'),
+    path('api/v1/layers/<int:lyr_id>/features/stats/', api_stats.FeatureStatsView.as_view(), name='get_feature_stats'),
     path('api/v1/layers/<int:lyr_id>/featurelist/', api_feature.FeaturesExtentView.as_view(), name='get_feature_list_by_extent'),
     path('api/v1/layers/<int:lyr_id>/<int:feat_id>/', api_feature.FeaturesDeleteView.as_view(), name='get_feature,delete_feature'),
     path('api/v1/layers/<int:lyr_id>/<int:feat_id>/versions/', api_feature.FeatureVersionsView.as_view(), name='get_feature_versions'),

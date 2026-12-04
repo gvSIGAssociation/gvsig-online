@@ -60,9 +60,9 @@ def _ctx(extra=None):
     ctx['etl_assistant_next_steps'] = bool(getattr(settings_geoetl, 'ETL_ASSISTANT_NEXT_STEPS', False))
     # Lectura automática de las columnas de las entradas
     ctx['etl_assistant_columns'] = bool(getattr(settings_geoetl, 'ETL_ASSISTANT_COLUMNS', False))
-    # Nodo Texto con IA: flag + GeoCopilot instalado
-    from .etl_ai import feature_enabled as etl_ai_text_feature_enabled
-    ctx['etl_ai_text_enabled'] = etl_ai_text_feature_enabled()
+    # Nodos IA del canvas (texto + procesar datos): flag + GeoCopilot
+    from .etl_ai import feature_enabled as etl_ai_nodes_feature_enabled
+    ctx['etl_ai_nodes_enabled'] = etl_ai_nodes_feature_enabled()
     if extra:
         ctx.update(extra)
     return ctx
@@ -294,14 +294,14 @@ def etl_canvas(request):
 
     try:
 
-        from django.utils.encoding import force_str
         from gvsigol_plugin_geocoding.models import Provider
         from gvsigol_plugin_geocoding.settings import GEOCODING_SUPPORTED_TYPES
 
         # Los nombres de GEOCODING_SUPPORTED_TYPES son gettext_lazy.
         # json.dumps no los serializa y, si falla, el desplegable se queda solo con el ICV fijo.
+        # str() vale en Django 2.2 (imagen debian11) y en Django 4. force_str no existe en 2.2.
         type_names = {
-            engine_type: force_str(label)
+            engine_type: str(label)
             for engine_type, label in GEOCODING_SUPPORTED_TYPES
         }
         providers_list = [
@@ -465,10 +465,29 @@ def get_list(request, concat = False, datetime_string = False):
                 interval = IntervalSchedule.objects.get(id= interid)
                 workspace['every'] = interval.every
                 workspace['period'] = interval.period
+        workspace['periodicity'] = _periodicity_label(workspace)
 
         workspaces.append(workspace)
 
     return workspaces
+
+
+_DAY_LABELS = {'all': 'All days', 'monday': 'Monday', 'tuesday': 'Tuesday', 'wednesday': 'Wednesday',
+               'thursday': 'Thursday', 'friday': 'Friday', 'saturday': 'Saturday', 'sunday': 'Sunday'}
+_PERIOD_LABELS = {'minutes': 'minutes', 'hours': 'hours', 'days': 'days'}
+
+
+def _periodicity_label(workspace):
+    """Periodicidad legible y traducida para la lista: «Todos los días 03:00», «Cada 2 horas».
+    Los textos son los mismos del diálogo de programación (ya traducidos)."""
+    if workspace.get('every'):
+        period = workspace.get('period') or ''
+        return '%s %s %s' % (_('Every'), workspace['every'], _(_PERIOD_LABELS[period]) if period in _PERIOD_LABELS else period)
+    day = workspace.get('day_of_week')
+    if day:
+        label = _(_DAY_LABELS[day]) if day in _DAY_LABELS else day
+        return '%s %s:%s' % (label, str(workspace.get('hour', '00')).zfill(2), str(workspace.get('minute', '00')).zfill(2))
+    return ''
 
 
 @login_required()
@@ -545,6 +564,18 @@ def etl_concat_workspaces(request):
     """Compatibilidad: la lista concatenada vive ahora en etl_workspace_list (pestaña concat)."""
     return redirect(reverse('etl_workspace_list') + '?tab=concat')
 
+def _initial_last_run_at():
+    """
+    Última ejecución con la que nace una tarea periódica: el momento en que se programa.
+
+    Si se deja vacía, django-celery-beat toma «ahora» cada vez que reconstruye sus entradas (cada vez
+    que cambia cualquier tarea periódica) y no lo guarda. Cuando otra tarea cambia la programación más
+    a menudo que el intervalo (p. ej. cada minuto), un proceso «cada 5 minutos» no vence nunca.
+    Guardándola, la primera ejecución llega a los N minutos de programarlo.
+    """
+    return timezone.now()
+
+
 @transaction.atomic
 def save_periodic_workspace(request, workspace):
 
@@ -596,6 +627,7 @@ def save_periodic_workspace(request, workspace):
             name=my_task_name,
             kwargs=json.dumps({'jsonCanvas': jsonCanvas, 'id_ws': workspace.id, 'username': request.POST['username'], 'parameters': params, 'concat': concat}),
             task='gvsigol_plugin_geoetl.tasks.run_canvas_background',
+            last_run_at=_initial_last_run_at(),
         )
     else:
 
@@ -623,6 +655,7 @@ def save_periodic_workspace(request, workspace):
             name=my_task_name,
             kwargs=json.dumps({'jsonCanvas': jsonCanvas, 'id_ws': workspace.id, 'username': request.POST['username'], 'parameters': params, 'concat': concat}),
             task='gvsigol_plugin_geoetl.tasks.run_canvas_background',
+            last_run_at=_initial_last_run_at(),
         )
 
     # Crear o actualizar el status del workspace (evitar duplicados).
@@ -1094,6 +1127,246 @@ def etl_stop_canvas(request):
     return JsonResponse({'stopped': stopped, 'status': sm.status})
 
 
+def _ai_action_normalize_input_schemas(payload, etl_ai_action, inputs_count=None, require_columns=False):
+    """
+    Normaliza input_schemas. Si no hay bloques, crea stubs vacíos (inputs_count).
+    require_columns=True exige al menos una columna con nombre (p. ej. dry-run de esquema).
+    """
+    input_schemas = payload.get('input_schemas') or []
+    if not isinstance(input_schemas, list):
+        input_schemas = []
+    try:
+        target = int(inputs_count) if inputs_count is not None else len(input_schemas) or 1
+    except (TypeError, ValueError):
+        target = len(input_schemas) or 1
+    target = max(1, min(etl_ai_action.MAX_INPUTS, target))
+
+    normalized_inputs = []
+    for block in input_schemas:
+        if isinstance(block, dict) and 'columns' in block:
+            normalized_inputs.append(block.get('columns') or [])
+        elif isinstance(block, list):
+            normalized_inputs.append(block)
+        else:
+            raise ValueError(_('Each input schema must be a column list.'))
+    while len(normalized_inputs) < target:
+        normalized_inputs.append([])
+    normalized_inputs = normalized_inputs[:target]
+    if len(normalized_inputs) > etl_ai_action.MAX_INPUTS:
+        raise ValueError(_('At most %s inputs.') % etl_ai_action.MAX_INPUTS)
+    if require_columns and not etl_ai_action.input_schemas_have_columns(normalized_inputs):
+        raise ValueError(_('Connect at least one input and declare its columns.'))
+    return normalized_inputs
+
+
+@login_required()
+@staff_required
+def etl_ai_action_generate(request):
+    """Compila instrucción NL + contrato E/S a un SELECT/WITH revisable."""
+    if request.method != 'POST':
+        return HttpResponseNotAllowed(['POST'])
+    from . import etl_ai_action
+    if not etl_ai_action.feature_enabled():
+        return JsonResponse({'error': _('AI nodes are disabled in this installation.')}, status=403)
+    try:
+        payload = json.loads(request.body.decode('utf-8') or '{}')
+    except (TypeError, ValueError, UnicodeDecodeError):
+        return JsonResponse({'error': _('Invalid JSON')}, status=400)
+    try:
+        instruction = (payload.get('instruction') or '').strip()
+        if not instruction:
+            raise ValueError(_('Indicate the natural-language instruction.'))
+        try:
+            declared_inputs = int(payload.get('inputs_count') or 1)
+        except (TypeError, ValueError):
+            declared_inputs = 1
+        try:
+            declared_outputs = int(payload.get('outputs_count') or 1)
+        except (TypeError, ValueError):
+            declared_outputs = 1
+        from_in = etl_ai_action.parse_inputs_from_instruction(instruction)
+        inputs_count = from_in or max(1, min(etl_ai_action.MAX_INPUTS, declared_inputs))
+        from_out = etl_ai_action.parse_outputs_from_instruction(instruction)
+        # from_out==1 suele ser un join simple: no bajar un outputs_count ya declarado > 1
+        if from_out >= 2:
+            outputs_count = from_out
+        elif from_out == 1 and declared_outputs <= 1:
+            outputs_count = 1
+        else:
+            outputs_count = etl_ai_action.infer_outputs_count(instruction, declared_outputs)
+        # Pistas opcionales; sin columnas de entrada el esquema puede quedar vacío
+        raw_schemas = payload.get('output_schemas')
+        if raw_schemas in (None, ''):
+            raw_schemas = payload.get('output_schema')
+        output_schemas = etl_ai_action.parse_output_schemas(
+            raw_schemas, outputs_count, allow_empty=True
+        )
+        normalized_inputs = _ai_action_normalize_input_schemas(
+            payload, etl_ai_action, inputs_count=inputs_count, require_columns=False
+        )
+        sql_result, schema_result = etl_ai_action.generate_sql(
+            instruction, normalized_inputs,
+            output_schema=output_schemas[0] if output_schemas else [],
+            outputs_count=outputs_count,
+            output_schemas=output_schemas,
+        )
+        if outputs_count > 1:
+            sqls = sql_result if isinstance(sql_result, list) else [sql_result]
+            schemas = schema_result if (
+                isinstance(schema_result, list)
+                and schema_result
+                and isinstance(schema_result[0], list)
+            ) else [schema_result]
+            return JsonResponse({
+                'sql': sqls[0] if sqls else '',
+                'sqls': sqls,
+                'inputs_count': len(normalized_inputs),
+                'outputs_count': outputs_count,
+                'output_schema': schemas[0] if schemas else [],
+                'output_schemas': schemas,
+            })
+        return JsonResponse({
+            'sql': sql_result,
+            'sqls': [sql_result],
+            'inputs_count': len(normalized_inputs),
+            'outputs_count': 1,
+            'output_schema': schema_result or [],
+            'output_schemas': [schema_result or []],
+        })
+    except ValueError as exc:
+        return JsonResponse({'error': str(exc)}, status=400)
+    except Exception:
+        logger.exception('etl_ai_action_generate failed')
+        return JsonResponse({'error': _('Could not generate the SQL.')}, status=500)
+
+
+@login_required()
+@staff_required
+def etl_ai_action_suggest_schema(request):
+    """Infiere columnas de salida a partir del SQL (dry-run contra esquemas de entrada)."""
+    if request.method != 'POST':
+        return HttpResponseNotAllowed(['POST'])
+    from . import etl_ai_action
+    if not etl_ai_action.feature_enabled():
+        return JsonResponse({'error': _('AI nodes are disabled in this installation.')}, status=403)
+    try:
+        payload = json.loads(request.body.decode('utf-8') or '{}')
+    except (TypeError, ValueError, UnicodeDecodeError):
+        return JsonResponse({'error': _('Invalid JSON')}, status=400)
+    try:
+        sql_text = (payload.get('sql') or '').strip()
+        if not sql_text:
+            raise ValueError(_('Paste or generate the SQL first.'))
+        normalized_inputs = _ai_action_normalize_input_schemas(
+            payload, etl_ai_action, require_columns=True
+        )
+        columns = etl_ai_action.suggest_schema_from_sql(sql_text, normalized_inputs)
+        return JsonResponse({'output_schema': columns})
+    except ValueError as exc:
+        return JsonResponse({'error': str(exc)}, status=400)
+    except Exception:
+        logger.exception('etl_ai_action_suggest_schema failed')
+        return JsonResponse({'error': _('Could not suggest the output schema.')}, status=500)
+
+
+@login_required()
+@staff_required
+def etl_ai_action_suggest_from_instruction(request):
+    """Sugiere entradas/salidas (y esquemas si hay columnas) a partir de la instrucción."""
+    if request.method != 'POST':
+        return HttpResponseNotAllowed(['POST'])
+    from . import etl_ai_action
+    if not etl_ai_action.feature_enabled():
+        return JsonResponse({'error': _('AI nodes are disabled in this installation.')}, status=403)
+    try:
+        payload = json.loads(request.body.decode('utf-8') or '{}')
+    except (TypeError, ValueError, UnicodeDecodeError):
+        return JsonResponse({'error': _('Invalid JSON')}, status=400)
+    try:
+        instruction = (payload.get('instruction') or '').strip()
+        if not instruction:
+            raise ValueError(_('Indicate the natural-language instruction.'))
+        want_schemas = bool(payload.get('suggest_schemas', True))
+        try:
+            declared_in = int(payload.get('inputs_count') or 1)
+        except (TypeError, ValueError):
+            declared_in = 1
+        try:
+            declared_out = int(payload.get('outputs_count') or 1)
+        except (TypeError, ValueError):
+            declared_out = 1
+        declared_in = max(1, min(etl_ai_action.MAX_INPUTS, declared_in))
+        declared_out = max(1, min(etl_ai_action.MAX_OUTPUTS, declared_out))
+
+        from_in = etl_ai_action.parse_inputs_from_instruction(instruction)
+        from_out = etl_ai_action.parse_outputs_from_instruction(instruction)
+        inputs_count = from_in or declared_in
+        outputs_count = from_out or declared_out
+
+        result = {
+            'inputs_count': inputs_count,
+            'outputs_count': outputs_count,
+            'schemas_suggested': False,
+        }
+
+        if not want_schemas:
+            return JsonResponse(result)
+
+        # Esquemas solo si ya hay columnas de entrada; sin ellas igual devolvemos puertos
+        normalized_inputs = _ai_action_normalize_input_schemas(
+            payload, etl_ai_action, inputs_count=inputs_count, require_columns=False
+        )
+        if not etl_ai_action.input_schemas_have_columns(normalized_inputs):
+            return JsonResponse(result)
+
+        try:
+            outputs_count, schemas = etl_ai_action.suggest_schemas_from_instruction(
+                instruction,
+                normalized_inputs,
+                outputs_count=outputs_count,
+            )
+            result['outputs_count'] = outputs_count
+            result['output_schemas'] = schemas
+            result['output_schema'] = schemas[0] if schemas else []
+            result['schemas_suggested'] = True
+        except ValueError:
+            # Puertos ya sugeridos; esquemas opcionales
+            pass
+        return JsonResponse(result)
+    except ValueError as exc:
+        return JsonResponse({'error': str(exc)}, status=400)
+    except Exception:
+        logger.exception('etl_ai_action_suggest_from_instruction failed')
+        return JsonResponse({'error': _('Could not suggest from the instruction.')}, status=500)
+
+
+@login_required()
+@staff_required
+def etl_ai_text_suggest(request):
+    """Sugiere attr, mode y new-attrs a partir de la instrucción y el esquema de entrada."""
+    if request.method != 'POST':
+        return HttpResponseNotAllowed(['POST'])
+    from . import etl_ai
+    if not etl_ai.feature_enabled():
+        return JsonResponse({'error': _('AI nodes are disabled in this installation.')}, status=403)
+    try:
+        payload = json.loads(request.body.decode('utf-8') or '{}')
+    except (TypeError, ValueError, UnicodeDecodeError):
+        return JsonResponse({'error': _('Invalid JSON')}, status=400)
+    try:
+        instruction = (payload.get('instruction') or '').strip()
+        columns = payload.get('input_schema') or payload.get('columns') or []
+        suggested = etl_ai.suggest_config(
+            instruction, columns, explicit_new=payload.get('new-attrs')
+        )
+        return JsonResponse(suggested)
+    except ValueError as exc:
+        return JsonResponse({'error': str(exc)}, status=400)
+    except Exception:
+        logger.exception('etl_ai_text_suggest failed')
+        return JsonResponse({'error': _('Could not suggest the attributes.')}, status=500)
+
+
 @login_required()
 @staff_required
 def etl_read_canvas(request):
@@ -1114,12 +1387,14 @@ def etl_read_canvas(request):
                     params = None
 
                 concat = ws.concat
+                auth_username = ws.username
 
             else:
                 # Ejecución desde el editor: usa el JSON del canvas actual.
                 # Si el workspace ya está guardado, el estado va ligado a ese id_ws
                 # para no mezclar ejecuciones entre pestañas/workspaces del mismo usuario.
                 jsonCanvas = json.loads(request.POST['jsonCanvas'])
+                auth_username = request.user.username
                 id_ws_raw = (request.POST.get('id_ws') or '').strip()
                 id_ws = None
                 params = None
@@ -1156,6 +1431,7 @@ def etl_read_canvas(request):
                     'jsonCanvas': jsonCanvas,
                     'id_ws': id_ws,
                     'username': request.user.username,
+                    'auth_username': auth_username,
                     'parameters': params,
                     'concat': concat,
                 })
@@ -1553,15 +1829,22 @@ def etl_workspace_is_running(request):
                 response['run'] = 'true'
                 break
 
-        if response['run'] == 'false':
-            etl_clean_tmp_tables(request)
+        if response['run'] == 'false' and request.user.is_superuser:
+            _drop_etl_temp_schemas()
 
     return HttpResponse(json.dumps(response, indent=4), content_type='folder/json')
 
 @login_required()
-@staff_required
+@superuser_required
 def etl_clean_tmp_tables(request):
+    # Borra las tablas temporales de todos los usuarios: solo superusuario y por POST (CSRF).
+    if request.method != 'POST':
+        return HttpResponseNotAllowed(['POST'])
+    _drop_etl_temp_schemas()
+    return JsonResponse({'ok': True})
 
+
+def _drop_etl_temp_schemas():
     connection_params = GEOETL_DB
 
     user = connection_params.get('user')
@@ -1608,9 +1891,6 @@ def etl_clean_tmp_tables(request):
     # Clear visualizer_session_id from all ETLstatus entries so the
     # "Open Visualizer" button no longer appears in the workspace list
     ETLstatus.objects.all().update(visualizer_session_id=None)
-
-    response = {}
-    return render(request, 'dashboard_geoetl_workspaces_list.html', _ctx(response))
 
 
 @login_required()
@@ -2064,6 +2344,8 @@ def update_clean_temp_tables_task(ttl_hours):
     task, created = PeriodicTask.objects.get_or_create(name=my_task_name)
     task.interval = interval
     task.task = 'gvsigol_plugin_geoetl.tasks.clean_old_temp_tables'
+    if task.last_run_at is None:
+        task.last_run_at = _initial_last_run_at()
     task.save()
     
 
@@ -2211,7 +2493,8 @@ def etl_visualizer_config(request, session_id):
     supported_crs = core_utils.get_supported_crs_array()
 
     from django.conf import settings as _dj_settings
-    logo_url = _dj_settings.STATIC_URL + 'img/no_project.png'
+    # Absolute URL so the SPA (:9000) can load static from the Django host.
+    logo_url = request.build_absolute_uri(_dj_settings.STATIC_URL + 'img/no_project.png')
 
     return JsonResponse({
         'session_id': str(session.session_id),
@@ -2219,6 +2502,7 @@ def etl_visualizer_config(request, session_id):
         'combined_extent': combined_extent,
         'supported_crs': supported_crs,
         'logo_url': logo_url,
+        'title': None,  # frontend i18n (Visualizador ETL)
     })
 
 

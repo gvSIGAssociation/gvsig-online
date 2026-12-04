@@ -226,14 +226,14 @@ $(document).ready(function() {
 		    zoom: '2'
 		})
 	});
-	var wmsSource = new ol.source.TileWMS({
+	var wmsSource = new ol.source.ImageWMS({
 		url: layerUrl,
 		visible: true,
 {% block clustered_points_v11 %}		params: {'LAYERS': layerName, 'FORMAT': 'image/png', 'VERSION': '1.1.1'},
 {% endblock %}		serverType: 'geoserver',
-		tileLoadFunction: imagePostFunction
+		imageLoadFunction: imagePostFunction
 	});
-	wmsLayer = new ol.layer.Tile({
+	wmsLayer = new ol.layer.Image({
 		id: 'preview-layer',
 		source: wmsSource,
 		visible: true

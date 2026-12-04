@@ -4272,3 +4272,86 @@ msgstr "Aus diesem Datenspeicher veröffentlichte Ebenen hängen von ihm ab: Än
 msgctxt "services"
 msgid "Permissions define which roles can use the datastore or manage it."
 msgstr "Berechtigungen legen fest, welche Rollen den Datenspeicher verwenden oder verwalten können."
+
+#: gvsigol_services/download_clip_layers
+msgid "If empty, the layer title will be used."
+msgstr "Wenn leer, wird der Layer-Titel verwendet."
+
+#: gvsigol_services/download_clip_layers
+msgid ""
+"Only polygonal layers (Polygon / MultiPolygon) can be used for clipping."
+msgstr ""
+"Nur Polygon-Layer (Polygon / MultiPolygon) können zum Clippen verwendet "
+"werden."
+
+#: gvsigol_services/shp2postgis.py
+msgid "Loading the file failed and the original data of the table have been kept. Cause: {cause}"
+msgstr "Das Laden der Datei ist fehlgeschlagen; die ursprünglichen Daten der Tabelle wurden beibehalten. Ursache: {cause}"
+
+#: gvsigol_services/shp2postgis.py
+msgid "The table could not be copied before overwriting it, so nothing has been changed. Cause: {cause}"
+msgstr "Die Tabelle konnte vor dem Überschreiben nicht kopiert werden, daher wurde nichts geändert. Ursache: {cause}"
+
+#: gvsigol_services/url_safety.py
+msgid "The response of the server is too large."
+msgstr "Die Antwort des Servers ist zu groß."
+
+#: gvsigol_services/url_safety.py
+msgid "The server answered with a redirection without destination."
+msgstr "Der Server hat mit einer Weiterleitung ohne Ziel geantwortet."
+
+#: gvsigol_services/url_safety.py
+msgid "The server of the URL could not be found."
+msgstr "Der Server der URL wurde nicht gefunden."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL cannot include a user name or password."
+msgstr "Die URL darf keinen Benutzernamen und kein Passwort enthalten."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL is not valid."
+msgstr "Die URL ist ungültig."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL must start with http:// or https:// and include a server name."
+msgstr "Die URL muss mit http:// oder https:// beginnen und einen Servernamen enthalten."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL points to a local, internal or reserved address, which is not allowed."
+msgstr "Die URL verweist auf eine lokale, interne oder reservierte Adresse, was nicht zulässig ist."
+
+#: gvsigol_services/url_safety.py
+msgid "Too many redirections."
+msgstr "Zu viele Weiterleitungen."
+
+# Formulario de enumeraciones (enumeration_add/update.html)
+msgctxt "services"
+msgid "Definition"
+msgstr "Definition"
+
+msgctxt "services"
+msgid "Unique internal identifier of the enumeration."
+msgstr "Eindeutige interne Kennung der Aufzählung."
+
+msgctxt "services"
+msgid "It cannot be changed once created."
+msgstr "Kann nach dem Anlegen nicht mehr geändert werden."
+
+msgctxt "services"
+msgid "The name users will see."
+msgstr "Der Name, den die Benutzer sehen."
+
+msgctxt "services"
+msgid "The field starts filled in with the first item."
+msgstr "Das Feld ist bereits mit dem ersten Eintrag ausgefüllt."
+
+msgctxt "services"
+msgid "There are no items yet. Type the first one below."
+msgstr "Noch keine Einträge. Gib unten den ersten ein."
+
+msgctxt "services"
+msgid "New item, press Enter to add it"
+msgstr "Neuer Eintrag, mit Enter hinzufügen"
+
+msgid "You must enter a name for the enumeration"
+msgstr "Sie müssen einen Namen für die Aufzählung angeben"

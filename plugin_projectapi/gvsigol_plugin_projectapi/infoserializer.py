@@ -57,6 +57,7 @@ class LayerSerializer(serializers.ModelSerializer):
     workspace = serializers.SerializerMethodField('get_layer_workspace_')
     writable = serializers.SerializerMethodField('is_writable')
     can_use_calculated_fields = serializers.SerializerMethodField('can_use_calculated_fields_')
+    can_edit_style = serializers.SerializerMethodField('can_edit_style_')
     is_view = serializers.SerializerMethodField('get_is_view')
     public = serializers.SerializerMethodField('is_public')
     service_version = serializers.SerializerMethodField('get_external_service_version')
@@ -315,6 +316,25 @@ class LayerSerializer(serializers.ModelSerializer):
         except Exception:
             return False
 
+    def can_edit_style_(self, obj):
+        """
+        Indica si el usuario puede editar la simbología de la capa desde el visor: los mismos
+        permisos que gvsigol_symbology (staff y gestor de la capa). Los roles se piden una sola
+        vez por petición. Con un core sin editor del visor devuelve False.
+        """
+        try:
+            request = self.context.get('request')
+            if not request:
+                return False
+            try:
+                from gvsigol_symbology import editor_service
+            except ImportError:
+                return False
+            return editor_service.can_edit_style_cached(request, obj)
+        except Exception:
+            logger.exception('Error calculando can_edit_style de la capa %s', getattr(obj, 'id', None))
+            return False
+
     def get_is_view(self, obj):
         """
         Determina si la capa proviene de una vista o vista materializada de PostgreSQL
@@ -482,6 +502,7 @@ class LayerSerializer(serializers.ModelSerializer):
                         'name': stl.name,
                         'title': stl.title,
                         'is_default': stl.is_default,
+                        'type': stl.type,
                         'has_custom_legend': stl.has_custom_legend,
                         # data URI for in-browser display (avoids auth/CORS on <img>)
                         'custom_legend_url': self._custom_legend_payload(stl.custom_legend_url),
@@ -619,6 +640,14 @@ class LayerSerializer(serializers.ModelSerializer):
                     external_params = handler.serialize_params(obj, external_params, self.context)
                 except Exception:
                     logger.exception('serialize_params failed for external layer id=%s type=%s', obj.id, obj.type)
+            # Capas del catálogo de mapas base: nombre, atribución y miniatura para el visor.
+            # Con un core sin el catálogo (gvsigol_services.basemap_catalog) no cambia nada.
+            try:
+                from gvsigol_services.basemap_catalog import enrich_external_params
+            except ImportError:
+                enrich_external_params = None
+            if enrich_external_params is not None:
+                external_params = enrich_external_params(external_params)
         return external_params
     
     def get_featureapi_endpoint_(self, obj):
@@ -630,7 +659,7 @@ class LayerSerializer(serializers.ModelSerializer):
         
     class Meta:
         model = Layer
-        fields = ['id', 'name', 'title', 'abstract', 'type', 'visible', 'queryable', 'cached', 'single_image', 'real_time', 'vector_tile', 'created_by', 'thumbnail', 'layer_group_id', 'icon', 'last_change', 'latlong_extent', 'native_extent', 'external_layers', 'external_url', 'external_tilematrixset', 'workspace', 'image_type', 'writable', 'is_view', 'has_geometry', 'public', 'external', 'service_version', 'description', 'wms_url', 'wfs_url', 'cache_url', 'tms_url', 'legend_url', 'styles', 'baselayer', 'default_baselayer', 'order', 'external_params', 'featureapi_endpoint', 'time_enabled', 'allow_download', 'allow_calculated_fields', 'can_use_calculated_fields', 'detailed_info_button_title' ,'detailed_info_enabled' ,'detailed_info_html', 'metadata', 'metadata_url']
+        fields = ['id', 'name', 'title', 'abstract', 'type', 'visible', 'queryable', 'cached', 'single_image', 'real_time', 'update_interval', 'vector_tile', 'created_by', 'thumbnail', 'layer_group_id', 'icon', 'last_change', 'latlong_extent', 'native_extent', 'native_srs', 'external_layers', 'external_url', 'external_tilematrixset', 'workspace', 'image_type', 'writable', 'is_view', 'has_geometry', 'public', 'external', 'service_version', 'description', 'wms_url', 'wfs_url', 'cache_url', 'tms_url', 'legend_url', 'styles', 'baselayer', 'default_baselayer', 'order', 'external_params', 'featureapi_endpoint', 'time_enabled', 'allow_download', 'allow_calculated_fields', 'can_use_calculated_fields', 'can_edit_style', 'detailed_info_button_title' ,'detailed_info_enabled' ,'detailed_info_html', 'metadata', 'metadata_url']
 
 
 def _compute_allows_getmap(layers_qs):
@@ -649,6 +678,18 @@ def _compute_allows_getmap(layers_qs):
     return allows_getmap
 
 
+def _selectable_by_project(project_id):
+    if not project_id:
+        return {}
+    rows = ProjectLayerGroup.objects.filter(project_id=project_id).values_list(
+        'layer_group_id', 'selectable', 'baselayer_group'
+    )
+    return {
+        layer_group_id: bool(selectable) and not baselayer
+        for layer_group_id, selectable, baselayer in rows
+    }
+
+
 def _get_group_server_endpoints(group):
     try:
         server = Server.objects.get(id=group.server_id)
@@ -665,6 +706,7 @@ class LayerGroupSerializer(serializers.ModelSerializer):
     layers = serializers.SerializerMethodField('get_layers_')
     order = serializers.SerializerMethodField('get_order_')
     allows_getmap = serializers.SerializerMethodField('get_allows_getmap_')
+    selectable = serializers.SerializerMethodField('get_selectable_')
     wms_url = serializers.SerializerMethodField('get_wms_url_')
     wfs_url = serializers.SerializerMethodField('get_wfs_url_')
     cache_url = serializers.SerializerMethodField('get_cache_url_')
@@ -693,6 +735,9 @@ class LayerGroupSerializer(serializers.ModelSerializer):
     def get_allows_getmap_(self, obj):
         return _compute_allows_getmap(self._get_readable_layers_queryset(obj))
 
+    def get_selectable_(self, obj):
+        return bool(self.context.get('selectable_by_group', {}).get(obj.id))
+
     def get_wms_url_(self, obj):
         return _get_group_server_endpoints(obj).get('wms_url')
 
@@ -704,12 +749,13 @@ class LayerGroupSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = LayerGroup
-        fields = ['id', 'name', 'title', 'cached', 'created_by', 'visible', 'server_id', 'layers', 'order', 'allows_getmap', 'wms_url', 'wfs_url', 'cache_url']
+        fields = ['id', 'name', 'title', 'cached', 'created_by', 'visible', 'server_id', 'layers', 'order', 'allows_getmap', 'selectable', 'wms_url', 'wfs_url', 'cache_url']
 
 class PublicLayerGroupSerializer(serializers.ModelSerializer):
     layers = serializers.SerializerMethodField('get_layers_')
     order = serializers.SerializerMethodField('get_order_')
     allows_getmap = serializers.SerializerMethodField('get_allows_getmap_')
+    selectable = serializers.SerializerMethodField('get_selectable_')
     wms_url = serializers.SerializerMethodField('get_wms_url_')
     wfs_url = serializers.SerializerMethodField('get_wfs_url_')
     cache_url = serializers.SerializerMethodField('get_cache_url_')
@@ -732,6 +778,9 @@ class PublicLayerGroupSerializer(serializers.ModelSerializer):
     def get_allows_getmap_(self, obj):
         return _compute_allows_getmap(self._get_readable_layers_queryset(obj))
 
+    def get_selectable_(self, obj):
+        return bool(self.context.get('selectable_by_group', {}).get(obj.id))
+
     def get_wms_url_(self, obj):
         return _get_group_server_endpoints(obj).get('wms_url')
 
@@ -743,7 +792,7 @@ class PublicLayerGroupSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = LayerGroup
-        fields = ['id', 'name', 'title', 'cached', 'created_by', 'visible', 'server_id', 'layers', 'order', 'allows_getmap', 'wms_url', 'wfs_url', 'cache_url']
+        fields = ['id', 'name', 'title', 'cached', 'created_by', 'visible', 'server_id', 'layers', 'order', 'allows_getmap', 'selectable', 'wms_url', 'wfs_url', 'cache_url']
 
 
 class InfoSerializer(serializers.ModelSerializer):
@@ -764,11 +813,12 @@ class InfoSerializer(serializers.ModelSerializer):
         lang = self.context['lang']
         user_profile = self.context.get('user_profile')
         resultset = util.get_layergroups_by_user_and_project(request, obj.id, user_profile=user_profile)
+        selectable_by_group = _selectable_by_project(obj.id)
         layer_groups = []
         for layer_group in resultset:
             layers = util.get_layerread_by_user_and_group(request, layer_group.id, user_profile=user_profile).order_by("-order", "-id")
             if layers.exists():
-                context={'request': request, 'user': username, 'lang': lang, 'projectid': obj.id, 'user_profile': user_profile}
+                context={'request': request, 'user': username, 'lang': lang, 'projectid': obj.id, 'user_profile': user_profile, 'selectable_by_group': selectable_by_group}
                 serializer = LayerGroupSerializer(layer_group, context=context)
                 layer_groups.append(serializer.data)
         
@@ -842,12 +892,13 @@ class PublicInfoSerializer(serializers.ModelSerializer):
 
     def get_project_layer_groups(self, obj):
         lang = self.context['lang']
-        resultset = util.get_layergroups_by_project(obj.id)        
+        resultset = util.get_layergroups_by_project(obj.id)
+        selectable_by_group = _selectable_by_project(obj.id)
         layer_groups = []
         for layer_group in resultset:
             layers = util.get_layerread_by_group(layer_group.id).order_by("-order", "-id")
             if layers.exists():
-                serializer = PublicLayerGroupSerializer(layer_group, context={'lang': lang, 'projectid': obj.id})
+                serializer = PublicLayerGroupSerializer(layer_group, context={'lang': lang, 'projectid': obj.id, 'selectable_by_group': selectable_by_group})
                 layer_groups.append(serializer.data)
 
         ordered_layer_groups = sorted(layer_groups, key=itemgetter('order'), reverse=True)

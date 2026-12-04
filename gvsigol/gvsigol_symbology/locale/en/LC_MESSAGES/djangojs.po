@@ -412,6 +412,9 @@ msgstr ""
 msgid "Is null"
 msgstr ""
 
+msgid "Is not null"
+msgstr ""
+
 #: gvsigol_symbology/static/js/lib/symbology/SymbologyUtils.js:73
 msgid "Contains"
 msgstr ""
@@ -508,6 +511,12 @@ msgstr ""
 #: gvsigol_symbology/static/js/lib/symbology/UniqueValues.js:163
 msgid "null_value"
 msgstr ""
+
+msgid "Other values"
+msgstr "Other values"
+
+msgid "There is already a rule for the other values"
+msgstr "There is already a rule for the other values"
 
 #: gvsigol_symbology/templates/unique_values_update.html
 msgid "You must select a field first"
@@ -906,6 +915,11 @@ msgstr "Label"
 msgctxt "symbology"
 msgid "With a background, WMS maps (GeoServer) only split the text into several lines when the label is centered without rotation or placed to the right of the point; otherwise it is drawn on a single line."
 msgstr "With a background, WMS maps (GeoServer) only split the text into several lines when the label is centered without rotation or placed to the right of the point; otherwise it is drawn on a single line."
+
+#: static/js/lib/symbology/LabelOptionsEditor.js
+msgctxt "symbology"
+msgid "With a background and rotation, WMS maps (GeoServer) draw the label without rotation. Vector tiles keep both the rotation and the background."
+msgstr "With a background and rotation, WMS maps (GeoServer) draw the label without rotation. Vector tiles keep both the rotation and the background."
 
 #: static/js/lib/symbology/SymbologyForms.js
 msgctxt "symbology"

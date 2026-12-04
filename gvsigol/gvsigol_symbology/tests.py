@@ -173,6 +173,54 @@ class BuildSldCharacterizationTest(GoldenMixin, TestCase):
         _poly(_rule(style, 'ex_or', f_or, order=1))
         self.assertGolden('ex_complex.sld', self.build(style))
 
+    def test_expressions_is_not_null(self):
+        from lxml import etree
+        style = _style('ex_nn', 'EX')
+        _poly(_rule(style, 'solo', [{'type': 'expression', 'field': 'campo',
+                                     'operation': 'is_not_null'}], order=0, title='solo'))
+        _poly(_rule(style, 'con_valor', [
+            {'type': 'expression', 'field': 'campo', 'operation': 'is_not_null'},
+            {'type': 'and'},
+            {'type': 'expression', 'field': 'otro', 'operation': 'is_equal_to', 'value': 'a'},
+        ], order=1, title='con_valor'))
+        _poly(_rule(style, 'nulo', {'operation': 'is_null', 'field': 'campo'}, order=2, title='nulo'))
+        root = etree.fromstring(self.build(style))
+        ns = {'ogc': 'http://www.opengis.net/ogc', 'sld': 'http://www.opengis.net/sld'}
+
+        def rule(title):
+            found = root.xpath('//sld:Rule[sld:Title="%s"]' % title, namespaces=ns)
+            self.assertEqual(len(found), 1)
+            return found[0]
+
+        solo = rule('solo')
+        names = solo.xpath('./ogc:Filter/ogc:Not/ogc:PropertyIsNull/ogc:PropertyName', namespaces=ns)
+        self.assertEqual([n.text for n in names], ['campo'])
+        self.assertEqual(solo.xpath('.//ogc:Literal', namespaces=ns), [])
+
+        combinado = rule('con_valor')
+        self.assertEqual(
+            [n.text for n in combinado.xpath(
+                './ogc:Filter/ogc:And/ogc:Not/ogc:PropertyIsNull/ogc:PropertyName', namespaces=ns)],
+            ['campo'])
+        self.assertEqual(
+            [n.text for n in combinado.xpath(
+                './ogc:Filter/ogc:And/ogc:PropertyIsEqualTo/ogc:Literal', namespaces=ns)],
+            ['a'])
+
+        nulo = rule('nulo')
+        self.assertEqual(nulo.xpath('./ogc:Filter/ogc:Not', namespaces=ns), [])
+        self.assertEqual(
+            [n.text for n in nulo.xpath('./ogc:Filter/ogc:PropertyIsNull/ogc:PropertyName', namespaces=ns)],
+            ['campo'])
+
+        class _FilterWrap(object):
+            def __init__(self, node):
+                self._node = node
+        solo_filter = solo.xpath('./ogc:Filter', namespaces=ns)[0]
+        self.assertEqual(
+            utils.sld_filter_to_json(_FilterWrap(solo_filter)),
+            {'operation': 'is_not_null', 'field': 'campo'})
+
     def test_clustered_points(self):
         style = _style('cp', 'CP')
         _mark(_rule(style, 'cp_single', [{'type': 'expression', 'field': 'count',
@@ -920,6 +968,47 @@ class LabelSldCharacterizationTest(GoldenMixin, TestCase):
         style = _style('lbl_onlytext', 'US')
         _label(_rule(style, 'regla_etiqueta'), order=0)
         self.assertGolden('label_only_text_rule.sld', self.build(style, self.GEOMS['point']))
+
+    def test_expression_rules_keep_their_own_label(self):
+        style = _style('ex_per_rule', 'EX')
+        nucleos = _rule(style, 'rule_0', [{'type': 'expression', 'field': 'tipo', 'operation': 'is_equal_to', 'value': 'nucleo'}],
+                        order=0, title='Nucleos')
+        _poly(nucleos, order=1)
+        _label(nucleos, label='nombre', order=0)
+        caminos = _rule(style, 'rule_1', [{'type': 'expression', 'field': 'tipo', 'operation': 'is_equal_to', 'value': 'camino'}],
+                        order=1, title='Caminos')
+        _poly(caminos, order=1, fill='#00ff00')
+        _label(caminos, label='codigo', order=0)
+        sld = self.build(style, self.GEOMS['polygon']).decode('utf-8')
+        rules = sld.split('<sld:Rule>')
+        self.assertEqual(len(rules), 3)
+        self.assertIn('>nucleo<', rules[1])
+        self.assertIn('>nombre<', rules[1])
+        self.assertNotIn('>codigo<', rules[1])
+        self.assertIn('>camino<', rules[2])
+        self.assertIn('>codigo<', rules[2])
+        self.assertNotIn('>nombre<', rules[2])
+        self.assertNotIn('mapOnly', sld)
+        # Orden 0 se emite el último: la etiqueta queda encima del relleno.
+        self.assertLess(rules[1].find('PolygonSymbolizer'), rules[1].find('TextSymbolizer'))
+        self.assertLess(rules[2].find('PolygonSymbolizer'), rules[2].find('TextSymbolizer'))
+
+    def test_other_values_rule_is_else_filter(self):
+        style = _style('uv_else', 'UV')
+        classified = _rule(style, 'rule_0', {'operation': 'is_equal_to', 'field': 'tipo', 'value': 'A'},
+                           order=0, title='A')
+        _poly(classified)
+        rest = _rule(style, 'rule_else', {'operation': 'else'}, order=1, title='Resto')
+        _poly(rest, fill='#bbbbbb')
+        _label(_rule(style, 'rule_2_text', order=2, title='Etiqueta'))
+        sld = self.build(style, self.GEOMS['polygon']).decode('utf-8')
+        parts = sld.split('<sld:FeatureTypeStyle')
+        self.assertEqual(len(parts), 3)
+        self.assertIn('ElseFilter', parts[1])
+        self.assertIn('>A<', parts[1])
+        self.assertNotIn('nombre', parts[1])
+        self.assertNotIn('ElseFilter', parts[2])
+        self.assertIn('nombre', parts[2])
 
     def test_label_without_postgis_geometry_fails_today(self):
         # Comportamiento ACTUAL (bug existente): si la capa no es v_PostGIS, get_geometry_field
@@ -2059,7 +2148,8 @@ class NewGeometrySymbolizersImportTest(TestCase):
         # el primero del SLD se pinta debajo: order más alto (como al crearlo en el editor)
         self.assertEqual([r['order'] for r in rows], [1, 0])
         rebuilt = self._rebuild(style, POLYGON_GEOM).replace(b'imp_new_mixed', b'newsym_mixed').replace(
-            b'<sld:Title>newsym_r</sld:Title>', b'<sld:Title>mixed_r</sld:Title>')
+            b'<sld:Title>newsym_r</sld:Title>', b'<sld:Title>mixed_r</sld:Title>').replace(
+            b'<sld:Name>newsym_r</sld:Name>', b'<sld:Name>mixed_r</sld:Name>')
         self.assertEqual(rebuilt.decode('utf-8'), original.decode('utf-8'))
 
 
@@ -2381,39 +2471,106 @@ class LibraryExportTemplatesTest(TemplatesRenderWithRealContextTest):
 
 class SymbolPresetsTest(TestCase):
     '''
-    Fase 6: los símbolos predefinidos (SymbolPresets.js; salida del editor capturada con
-    scratchpad/editortest/presets_dump.js en test_golden/symbol_presets_output.json) se guardan, se
-    publican y se previsualizan, y sus opciones ya vienen en el esquema completo.
+    Símbolos predefinidos (symbol_presets.py, catálogo único de los dos editores): cada uno se
+    guarda como lo enviaría el editor, se publica en un SLD válido y se previsualiza; sus opciones ya
+    vienen normalizadas. Los 33 primeros deben seguir dando lo mismo que el catálogo antiguo de
+    SymbolPresets.js (test_golden/symbol_presets_output.json, salida capturada del editor).
     '''
+    GEOMS = {'PointSymbolizer': POINT_GEOM, 'LineSymbolizer': LINE_GEOM, 'PolygonSymbolizer': POLYGON_GEOM}
+
+    def _editor_json(self, sym):
+        '''Simbolizador del catálogo como lo manda el editor (opciones en texto).'''
+        data = dict(sym)
+        data['options'] = json.dumps(sym['options']) if sym['options'] else None
+        return data
+
+    def test_catalog_shape(self):
+        from gvsigol_symbology import symbol_presets as sp
+        cat = sp.catalog()
+        self.assertEqual(sorted(cat), sorted(sp.FEATURE_TYPES))
+        for ftype, entry in cat.items():
+            with self.subTest(ftype):
+                ids = [p['id'] for p in entry['presets']]
+                self.assertEqual(len(ids), len(set(ids)))
+                cats = [c['id'] for c in entry['categories']]
+                self.assertEqual(len(cats), len(set(cats)))
+                for preset in entry['presets']:
+                    self.assertIn(preset['category'], cats)
+                    self.assertTrue(preset['symbolizers'])
+                    orders = [s['order'] for s in preset['symbolizers']]
+                    self.assertEqual(orders, list(range(len(orders))))
+                    for sym in preset['symbolizers']:
+                        self.assertEqual(sym['type'], sp.SYMBOLIZER_TYPE[ftype])
+        self.assertEqual(sp.catalog('LineSymbolizer').keys(), {'LineSymbolizer'})
+        self.assertEqual(sp.catalog('TextSymbolizer'), {})
+
+    def test_legacy_presets_unchanged(self):
+        from gvsigol_symbology import symbol_presets as sp
+        with open(os.path.join(GOLDEN_DIR, 'symbol_presets_output.json'), encoding='utf-8') as f:
+            golden = json.load(f)
+        self.assertEqual(len(golden), 33)
+        cat = sp.catalog()
+        keys = ('well_known_name', 'fill', 'fill_opacity', 'stroke', 'stroke_width', 'stroke_opacity',
+                'stroke_dash_array', 'rotation', 'size', 'opacity', 'order', 'options')
+        for key, old in golden.items():
+            with self.subTest(key):
+                ftype, pid = key.split(':')
+                preset = next(p for p in cat[ftype]['presets'] if p['id'] == pid)
+                olds = sorted([s['json'] for s in old['symbolizers']], key=lambda s: s['order'])
+                self.assertEqual(len(olds), len(preset['symbolizers']))
+                for a, b in zip(olds, preset['symbolizers']):
+                    for k in keys:
+                        if k not in a:
+                            continue
+                        va = json.loads(a[k]) if k == 'options' and isinstance(a[k], str) else a[k]
+                        self.assertEqual(va, b.get(k), k)
 
     def test_presets(self):
         from lxml import etree
-        from gvsigol_symbology import symbol_options as so, symbol_preview
+        from gvsigol_symbology import symbol_options as so, symbol_preview, symbol_presets as sp
         from gvsigol_symbology.symbolizer_factory import create_symbolizer_from_json
-        with open(os.path.join(GOLDEN_DIR, 'symbol_presets_output.json'), encoding='utf-8') as f:
-            presets = json.load(f)
-        self.assertEqual(len(presets), 33)
-        geoms = {'PointSymbolizer': POINT_GEOM, 'LineSymbolizer': LINE_GEOM, 'PolygonSymbolizer': POLYGON_GEOM}
-        for key, preset in presets.items():
-            with self.subTest(key):
-                geom_type = key.split(':')[0]
-                style = _style('preset_' + key.split(':')[1], 'US')
-                rule = _rule(style, 'preset_r')
-                for sym in preset['symbolizers']:
-                    created = create_symbolizer_from_json(rule, {'type': sym['type'], 'order': str(sym['json']['order']),
-                                                                 'json': json.dumps(sym['json'])})
-                    created = type(created).objects.get(pk=created.pk)
-                    sent = sym['json'].get('options')
-                    if sent is None:
-                        self.assertIsNone(created.options)
-                    else:
-                        self.assertEqual(so.normalize(so.kind_of(created), sent), sent)
-                        if so.kind_of(created) == 'mark':
-                            self.assertEqual(created.well_known_name, so.legacy_shape(sent['shape']))
-                with mock.patch.object(utils, 'get_geometry_field', return_value=geoms[geom_type]):
-                    sld = sld_builder.build_sld(_layer(), style)
-                etree.fromstring(sld)
-                self.assertEqual(b'gvsigol-symbol' in sld, preset['advanced'])
-                instances = symbol_preview.parse_symbolizers(json.dumps(
-                    [{'type': s['type'], 'json': json.dumps(s['json'])} for s in preset['symbolizers']]))
-                self.assertEqual(len(instances), len(preset['symbolizers']))
+        for ftype, entry in sp.catalog().items():
+            for preset in entry['presets']:
+                with self.subTest('%s:%s' % (ftype, preset['id'])):
+                    style = _style('preset_' + preset['id'], 'US')
+                    rule = _rule(style, 'preset_r')
+                    advanced = False
+                    for sym in preset['symbolizers']:
+                        sent = sym['options']
+                        advanced = advanced or sent is not None
+                        if sent is not None:
+                            self.assertEqual(so.normalize(so.kind_of(sym['type']), sent), sent)
+                        created = create_symbolizer_from_json(rule, {'type': sym['type'], 'order': str(sym['order']),
+                                                                     'json': json.dumps(self._editor_json(sym))})
+                        created = type(created).objects.get(pk=created.pk)
+                        if sent is None:
+                            self.assertIsNone(created.options)
+                        else:
+                            self.assertEqual(so.of(created), sent)
+                            if so.kind_of(created) == 'mark':
+                                self.assertEqual(created.well_known_name, so.legacy_shape(sent['shape']))
+                    with mock.patch.object(utils, 'get_geometry_field', return_value=self.GEOMS[ftype]):
+                        sld = sld_builder.build_sld(_layer(), style)
+                    etree.fromstring(sld)
+                    self.assertEqual(b'gvsigol-symbol' in sld, advanced)
+                    instances = symbol_preview.parse_symbolizers(json.dumps(
+                        [{'type': s['type'], 'json': json.dumps(self._editor_json(s))} for s in preset['symbolizers']]))
+                    self.assertEqual(len(instances), len(preset['symbolizers']))
+
+    def test_translations(self):
+        '''Todos los nombres y categorías tienen traducción en es, va, ca, pt y pt-br.'''
+        from django.utils.translation import trans_real
+        from gvsigol_symbology import symbol_presets as sp
+        for lang in ('es', 'ca-es-valencia', 'ca', 'pt', 'pt-br'):
+            entries = trans_real.translation(lang)._catalog
+            # Las entradas con contexto se guardan como «contexto\x04msgid»
+            missing = [msgid for ctx, msgid in sp.msgids() if '%s\x04%s' % (ctx, msgid) not in entries]
+            with self.subTest(lang):
+                self.assertEqual(missing, [])
+
+    def test_template_tag(self):
+        from django.template import Context, Template
+        html = Template('{% load symbology_presets %}{% symbol_presets_json %}').render(Context({}))
+        self.assertIn('<script id="gol-symbol-presets" type="application/json">', html)
+        data = json.loads(html.split('>', 1)[1].rsplit('</script>', 1)[0])
+        self.assertIn('main_road', [p['id'] for p in data['LineSymbolizer']['presets']])

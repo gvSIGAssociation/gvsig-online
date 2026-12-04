@@ -1,0 +1,19 @@
+{
+ "featureType": "PolygonSymbolizer",
+ "fonts": {
+  "Arial": "Arial",
+  "DejaVu Sans": "DejaVu Sans",
+  "Verdana": "Verdana"
+ },
+ "gs_proxy": true,
+ "json_alphanumeric_fields": "[{\"name\": \"nombre\", \"binding\": \"java.lang.String\"}, {\"name\": \"poblacion\", \"binding\": \"java.lang.Integer\"}, {\"name\": \"superficie\", \"binding\": \"java.lang.Double\"}]",
+ "layer_id": "ID",
+ "layer_name": "WS:LAYER",
+ "layer_url": "<env>",
+ "layer_wfs_url": "<env>",
+ "libraries": "<QuerySet Library>",
+ "preview_url": "<env>preview_polygon",
+ "style_name": "WS_LAYER_7",
+ "supported_crs": "<env>",
+ "username": "u"
+}

@@ -1,0 +1,108 @@
+{
+ "LineSymbolizer": {
+  "add": {
+   "rows": [
+    {
+     "options": null,
+     "order": 0,
+     "stroke": "#3366cc",
+     "stroke_dash_array": "15 10 5 10",
+     "stroke_opacity": 0.6,
+     "stroke_width": 3,
+     "type": "LineSymbolizer"
+    }
+   ],
+   "sld": "<sld:StyledLayerDescriptor xmlns:sld=\"http://www.opengis.net/sld\" xmlns:ogc=\"http://www.opengis.net/ogc\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" version=\"1.0.0\">\n  <sld:NamedLayer>\n    <sld:Name>lib_linesymbolizer_lib_simbolo</sld:Name>\n    <sld:UserStyle>\n      <sld:Name>lib_linesymbolizer_lib_simbolo</sld:Name>\n      <sld:Title>lib_linesymbolizer_lib_simbolo</sld:Title>\n      <sld:FeatureTypeStyle>\n        <sld:Rule>\n          <sld:Name>lib_linesymbolizer_lib_simbolo</sld:Name>\n          <sld:Title>S&#237;mbolo de prueba</sld:Title>\n          <sld:LineSymbolizer>\n            <sld:Stroke>\n              <sld:CssParameter name=\"stroke\">#3366cc</sld:CssParameter>\n              <sld:CssParameter name=\"stroke-width\">3</sld:CssParameter>\n              <sld:CssParameter name=\"stroke-opacity\">0.6</sld:CssParameter>\n              <sld:CssParameter name=\"stroke-dasharray\">15 10 5 10</sld:CssParameter>\n            </sld:Stroke>\n          </sld:LineSymbolizer>\n        </sld:Rule>\n      </sld:FeatureTypeStyle>\n    </sld:UserStyle>\n  </sld:NamedLayer>\n</sld:StyledLayerDescriptor>\n"
+  },
+  "update": {
+   "rows": [
+    {
+     "options": null,
+     "order": 0,
+     "stroke": "#123456",
+     "stroke_dash_array": "15 10 5 10",
+     "stroke_opacity": 0.6,
+     "stroke_width": 4,
+     "type": "LineSymbolizer"
+    }
+   ],
+   "sld": "<sld:StyledLayerDescriptor xmlns:sld=\"http://www.opengis.net/sld\" xmlns:ogc=\"http://www.opengis.net/ogc\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" version=\"1.0.0\">\n  <sld:NamedLayer>\n    <sld:Name>lib_linesymbolizer_lib_simbolo</sld:Name>\n    <sld:UserStyle>\n      <sld:Name>lib_linesymbolizer_lib_simbolo</sld:Name>\n      <sld:Title>lib_linesymbolizer_lib_simbolo</sld:Title>\n      <sld:FeatureTypeStyle>\n        <sld:Rule>\n          <sld:Name>lib_linesymbolizer_lib_simbolo</sld:Name>\n          <sld:Title>S&#237;mbolo de prueba</sld:Title>\n          <sld:LineSymbolizer>\n            <sld:Stroke>\n              <sld:CssParameter name=\"stroke\">#123456</sld:CssParameter>\n              <sld:CssParameter name=\"stroke-width\">4</sld:CssParameter>\n              <sld:CssParameter name=\"stroke-opacity\">0.6</sld:CssParameter>\n              <sld:CssParameter name=\"stroke-dasharray\">15 10 5 10</sld:CssParameter>\n            </sld:Stroke>\n          </sld:LineSymbolizer>\n        </sld:Rule>\n      </sld:FeatureTypeStyle>\n    </sld:UserStyle>\n  </sld:NamedLayer>\n</sld:StyledLayerDescriptor>\n"
+  }
+ },
+ "MarkSymbolizer": {
+  "add": {
+   "rows": [
+    {
+     "fill": "#ff8800",
+     "fill_opacity": 0.5,
+     "opacity": 1,
+     "options": null,
+     "order": 0,
+     "rotation": 30,
+     "size": 12,
+     "stroke": "#000000",
+     "stroke_dash_array": "5 10",
+     "stroke_opacity": 0.8,
+     "stroke_width": 2,
+     "type": "MarkSymbolizer",
+     "well_known_name": "star"
+    }
+   ],
+   "sld": "<sld:StyledLayerDescriptor xmlns:sld=\"http://www.opengis.net/sld\" xmlns:ogc=\"http://www.opengis.net/ogc\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" version=\"1.0.0\">\n  <sld:NamedLayer>\n    <sld:Name>lib_marksymbolizer_lib_simbolo</sld:Name>\n    <sld:UserStyle>\n      <sld:Name>lib_marksymbolizer_lib_simbolo</sld:Name>\n      <sld:Title>lib_marksymbolizer_lib_simbolo</sld:Title>\n      <sld:FeatureTypeStyle>\n        <sld:Rule>\n          <sld:Name>lib_marksymbolizer_lib_simbolo</sld:Name>\n          <sld:Title>S&#237;mbolo de prueba</sld:Title>\n          <sld:PointSymbolizer>\n            <sld:Graphic>\n              <sld:Mark>\n                <sld:WellKnownName>star</sld:WellKnownName>\n                <sld:Fill>\n                  <sld:CssParameter name=\"fill\">#ff8800</sld:CssParameter>\n                  <sld:CssParameter name=\"fill-opacity\">0.5</sld:CssParameter>\n                </sld:Fill>\n                <sld:Stroke>\n                  <sld:CssParameter name=\"stroke\">#000000</sld:CssParameter>\n                  <sld:CssParameter name=\"stroke-width\">2</sld:CssParameter>\n                  <sld:CssParameter name=\"stroke-opacity\">0.8</sld:CssParameter>\n                  <sld:CssParameter name=\"stroke-dasharray\">5 10</sld:CssParameter>\n                </sld:Stroke>\n              </sld:Mark>\n              <sld:Opacity>1</sld:Opacity>\n              <sld:Size>12</sld:Size>\n              <sld:Rotation>30</sld:Rotation>\n            </sld:Graphic>\n          </sld:PointSymbolizer>\n        </sld:Rule>\n      </sld:FeatureTypeStyle>\n    </sld:UserStyle>\n  </sld:NamedLayer>\n</sld:StyledLayerDescriptor>\n"
+  },
+  "update": {
+   "rows": [
+    {
+     "fill": "#ff8800",
+     "fill_opacity": 0.5,
+     "opacity": 1,
+     "options": null,
+     "order": 0,
+     "rotation": 30,
+     "size": 12,
+     "stroke": "#123456",
+     "stroke_dash_array": "5 10",
+     "stroke_opacity": 0.8,
+     "stroke_width": 4,
+     "type": "MarkSymbolizer",
+     "well_known_name": "star"
+    }
+   ],
+   "sld": "<sld:StyledLayerDescriptor xmlns:sld=\"http://www.opengis.net/sld\" xmlns:ogc=\"http://www.opengis.net/ogc\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" version=\"1.0.0\">\n  <sld:NamedLayer>\n    <sld:Name>lib_marksymbolizer_lib_simbolo</sld:Name>\n    <sld:UserStyle>\n      <sld:Name>lib_marksymbolizer_lib_simbolo</sld:Name>\n      <sld:Title>lib_marksymbolizer_lib_simbolo</sld:Title>\n      <sld:FeatureTypeStyle>\n        <sld:Rule>\n          <sld:Name>lib_marksymbolizer_lib_simbolo</sld:Name>\n          <sld:Title>S&#237;mbolo de prueba</sld:Title>\n          <sld:PointSymbolizer>\n            <sld:Graphic>\n              <sld:Mark>\n                <sld:WellKnownName>star</sld:WellKnownName>\n                <sld:Fill>\n                  <sld:CssParameter name=\"fill\">#ff8800</sld:CssParameter>\n                  <sld:CssParameter name=\"fill-opacity\">0.5</sld:CssParameter>\n                </sld:Fill>\n                <sld:Stroke>\n                  <sld:CssParameter name=\"stroke\">#123456</sld:CssParameter>\n                  <sld:CssParameter name=\"stroke-width\">4</sld:CssParameter>\n                  <sld:CssParameter name=\"stroke-opacity\">0.8</sld:CssParameter>\n                  <sld:CssParameter name=\"stroke-dasharray\">5 10</sld:CssParameter>\n                </sld:Stroke>\n              </sld:Mark>\n              <sld:Opacity>1</sld:Opacity>\n              <sld:Size>12</sld:Size>\n              <sld:Rotation>30</sld:Rotation>\n            </sld:Graphic>\n          </sld:PointSymbolizer>\n        </sld:Rule>\n      </sld:FeatureTypeStyle>\n    </sld:UserStyle>\n  </sld:NamedLayer>\n</sld:StyledLayerDescriptor>\n"
+  }
+ },
+ "PolygonSymbolizer": {
+  "add": {
+   "rows": [
+    {
+     "fill": "#88aa00",
+     "fill_opacity": 0.4,
+     "options": null,
+     "order": 0,
+     "stroke": "#222222",
+     "stroke_dash_array": "none",
+     "stroke_opacity": 1.0,
+     "stroke_width": 1,
+     "type": "PolygonSymbolizer"
+    }
+   ],
+   "sld": "<sld:StyledLayerDescriptor xmlns:sld=\"http://www.opengis.net/sld\" xmlns:ogc=\"http://www.opengis.net/ogc\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" version=\"1.0.0\">\n  <sld:NamedLayer>\n    <sld:Name>lib_polygonsymbolizer_lib_simbolo</sld:Name>\n    <sld:UserStyle>\n      <sld:Name>lib_polygonsymbolizer_lib_simbolo</sld:Name>\n      <sld:Title>lib_polygonsymbolizer_lib_simbolo</sld:Title>\n      <sld:FeatureTypeStyle>\n        <sld:Rule>\n          <sld:Name>lib_polygonsymbolizer_lib_simbolo</sld:Name>\n          <sld:Title>S&#237;mbolo de prueba</sld:Title>\n          <sld:PolygonSymbolizer>\n            <sld:Fill>\n              <sld:CssParameter name=\"fill\">#88aa00</sld:CssParameter>\n              <sld:CssParameter name=\"fill-opacity\">0.4</sld:CssParameter>\n            </sld:Fill>\n            <sld:Stroke>\n              <sld:CssParameter name=\"stroke\">#222222</sld:CssParameter>\n              <sld:CssParameter name=\"stroke-width\">1</sld:CssParameter>\n              <sld:CssParameter name=\"stroke-opacity\">1.0</sld:CssParameter>\n            </sld:Stroke>\n          </sld:PolygonSymbolizer>\n        </sld:Rule>\n      </sld:FeatureTypeStyle>\n    </sld:UserStyle>\n  </sld:NamedLayer>\n</sld:StyledLayerDescriptor>\n"
+  },
+  "update": {
+   "rows": [
+    {
+     "fill": "#88aa00",
+     "fill_opacity": 0.4,
+     "options": null,
+     "order": 0,
+     "stroke": "#123456",
+     "stroke_dash_array": "none",
+     "stroke_opacity": 1.0,
+     "stroke_width": 4,
+     "type": "PolygonSymbolizer"
+    }
+   ],
+   "sld": "<sld:StyledLayerDescriptor xmlns:sld=\"http://www.opengis.net/sld\" xmlns:ogc=\"http://www.opengis.net/ogc\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" version=\"1.0.0\">\n  <sld:NamedLayer>\n    <sld:Name>lib_polygonsymbolizer_lib_simbolo</sld:Name>\n    <sld:UserStyle>\n      <sld:Name>lib_polygonsymbolizer_lib_simbolo</sld:Name>\n      <sld:Title>lib_polygonsymbolizer_lib_simbolo</sld:Title>\n      <sld:FeatureTypeStyle>\n        <sld:Rule>\n          <sld:Name>lib_polygonsymbolizer_lib_simbolo</sld:Name>\n          <sld:Title>S&#237;mbolo de prueba</sld:Title>\n          <sld:PolygonSymbolizer>\n            <sld:Fill>\n              <sld:CssParameter name=\"fill\">#88aa00</sld:CssParameter>\n              <sld:CssParameter name=\"fill-opacity\">0.4</sld:CssParameter>\n            </sld:Fill>\n            <sld:Stroke>\n              <sld:CssParameter name=\"stroke\">#123456</sld:CssParameter>\n              <sld:CssParameter name=\"stroke-width\">4</sld:CssParameter>\n              <sld:CssParameter name=\"stroke-opacity\">1.0</sld:CssParameter>\n            </sld:Stroke>\n          </sld:PolygonSymbolizer>\n        </sld:Rule>\n      </sld:FeatureTypeStyle>\n    </sld:UserStyle>\n  </sld:NamedLayer>\n</sld:StyledLayerDescriptor>\n"
+  }
+ }
+}

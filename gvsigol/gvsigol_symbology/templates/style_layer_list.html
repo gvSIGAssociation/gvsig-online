@@ -51,11 +51,7 @@
 								<td>
 									<select class="form-control gol-sym-style-select" id="select-{{ layerStyle.layer.id }}" aria-label="{% trans "Styles" %}">
 									{% for style in layerStyle.styles %}
-										{% if style.is_default %}
-										<option value="{{ style.id }}" selected>{{ style.name }} {% trans "(default)" %}</option>
-										{% else %}
-										<option value="{{ style.id }}">{{ style.name }}</option>
-										{% endif %}
+										<option value="{{ style.id }}"{% if style.is_default %} selected{% endif %}>{{ style.title|default:style.name }}{% if style.is_default %} {% trans "(default)" %}{% endif %}</option>
 									{% endfor %}
 									</select>
 								</td>
