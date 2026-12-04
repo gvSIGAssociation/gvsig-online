@@ -2160,14 +2160,37 @@ class FavoriteFilter(models.Model):
         """
         Devuelve un resumen legible del filtro
         """
-        if self.filter_data:
-            filter_queries = self.filter_data.get('filterQueries', [])
-            operator = self.filter_data.get('filterOperator', 'AND')
-            
-            if filter_queries:
-                query_count = len(filter_queries)
-                return f"{query_count} query{'s' if query_count > 1 else ''} with {operator} operator"
-        
+        if not isinstance(self.filter_data, dict):
+            return "No filter data"
+
+        def queries_summary(filter_queries, operator):
+            query_count = len(filter_queries)
+            return f"{query_count} query{'s' if query_count > 1 else ''} with {operator} operator"
+
+        # v2 (visor): each filter kind is an optional piece; several pieces are a combination
+        try:
+            version = int(self.filter_data.get('version') or 1)
+        except (TypeError, ValueError):
+            version = 1
+        if version >= 2:
+            summary = []
+            attribute = self.filter_data.get('attribute') or {}
+            if attribute.get('filterQueries'):
+                summary.append('attributes: ' + queries_summary(
+                    attribute['filterQueries'], attribute.get('filterOperator', 'AND')))
+            selection = self.filter_data.get('selection') or {}
+            if selection.get('pks'):
+                summary.append(f"selection: {len(selection['pks'])} features")
+            spatial = self.filter_data.get('spatial') or {}
+            if spatial.get('secondaryLayerId'):
+                layer = spatial.get('secondaryLayerTitle') or spatial['secondaryLayerId']
+                summary.append(f"between layers: {spatial.get('predicate', 'INTERSECTS')} {layer}")
+            return '; '.join(summary) if summary else "No filter data"
+
+        filter_queries = self.filter_data.get('filterQueries', [])
+        if filter_queries:
+            return queries_summary(filter_queries, self.filter_data.get('filterOperator', 'AND'))
+
         return "No filter data"
 
     def is_accessible_by_user(self, user):
