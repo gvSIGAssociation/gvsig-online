@@ -1,0 +1,206 @@
+/* =================================================================
+   gvSIG Online — Catálogo de mapas base del formulario de capa externa
+   (gvsigol_services/templates/basemap_catalog_picker.html, js/golBasemapCatalog.js)
+
+   Solo aspecto. Colores del tema (--gol-*), así sigue el skin del despliegue.
+   ================================================================= */
+
+.gol-bm {
+	margin: 0 0 20px;
+	padding: 16px 18px 18px;
+	border: 1px solid var(--gol-border);
+	border-radius: var(--gol-radius, 10px);
+	background: var(--gol-accent-lt, rgba(74, 127, 165, 0.06));
+}
+.gol-bm__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 4px 12px;
+	margin-bottom: 12px;
+}
+.gol-bm__title {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--gol-text);
+}
+.gol-bm__title .fa { color: var(--gol-accent); }
+.gol-bm__lead {
+	flex: 1 1 260px;
+	margin: 0;
+	font-size: 12.5px;
+	color: var(--gol-muted);
+}
+.gol-bm__toggle {
+	margin-left: auto;
+	padding: 4px 10px;
+	border: 1px solid var(--gol-border);
+	border-radius: 6px;
+	background: var(--gol-white);
+	color: var(--gol-muted);
+	font-size: 12px;
+	font-weight: 600;
+	cursor: pointer;
+}
+.gol-bm__toggle:hover { color: var(--gol-accent); border-color: var(--gol-accent); }
+.gol-bm__body[hidden] { display: none; }
+
+/* ---- Filtros por categoría ---- */
+.gol-bm__filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-bottom: 12px;
+}
+.gol-bm__chip {
+	min-height: 30px;
+	padding: 0 12px;
+	border: 1px solid var(--gol-border);
+	border-radius: 15px;
+	background: var(--gol-white);
+	color: var(--gol-text);
+	font-size: 12.5px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background var(--gol-transition), border-color var(--gol-transition), color var(--gol-transition);
+}
+.gol-bm__chip:hover { border-color: var(--gol-accent); }
+.gol-bm__chip[aria-pressed="true"] {
+	background: var(--gol-accent);
+	border-color: var(--gol-accent);
+	color: #ffffff;
+}
+
+/* ---- Rejilla de bases ---- */
+.gol-bm__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+	gap: 10px;
+}
+.gol-bm__card {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	padding: 0;
+	overflow: hidden;
+	border: 1px solid var(--gol-border);
+	border-radius: 8px;
+	background: var(--gol-white);
+	color: var(--gol-text);
+	text-align: left;
+	cursor: pointer;
+	transition: border-color var(--gol-transition), box-shadow var(--gol-transition);
+}
+.gol-bm__card:hover { border-color: var(--gol-accent); }
+.gol-bm__card:focus-visible { outline: 2px solid var(--gol-accent); outline-offset: 2px; }
+.gol-bm__card[aria-pressed="true"] {
+	border-color: var(--gol-accent);
+	box-shadow: 0 0 0 2px var(--gol-accent);
+}
+.gol-bm__thumb {
+	display: block;
+	width: 100%;
+	height: 84px;
+	object-fit: cover;
+	background: var(--gol-bg);
+}
+.gol-bm__meta {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 8px 10px 10px;
+}
+.gol-bm__name { font-size: 13px; font-weight: 700; line-height: 1.25; }
+.gol-bm__provider { font-size: 11.5px; color: var(--gol-muted); }
+.gol-bm__badge {
+	align-self: flex-start;
+	margin-top: 4px;
+	padding: 1px 7px;
+	border-radius: 9px;
+	background: var(--gol-bg);
+	color: var(--gol-muted);
+	font-size: 11px;
+	font-weight: 600;
+}
+.gol-bm__badge--overlay { background: var(--gol-accent-lt, rgba(74, 127, 165, 0.1)); color: var(--gol-accent); }
+
+/* ---- Base elegida ---- */
+.gol-bm__selected {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 12px 16px;
+	margin-top: 14px;
+	padding: 12px 14px;
+	border: 1px solid var(--gol-accent);
+	border-radius: 8px;
+	background: var(--gol-white);
+}
+.gol-bm__selected[hidden] { display: none; }
+.gol-bm__selected-thumb {
+	flex: 0 0 76px;
+	width: 76px;
+	height: 76px;
+	border-radius: 6px;
+	object-fit: cover;
+}
+.gol-bm__selected-body { flex: 1 1 260px; min-width: 0; font-size: 12.5px; color: var(--gol-text); }
+.gol-bm__selected-body p { margin: 0 0 4px; }
+.gol-bm__selected-name { font-size: 14px; font-weight: 700; }
+.gol-bm__selected-muted { color: var(--gol-muted); }
+.gol-bm__note {
+	margin-top: 6px !important;
+	padding: 7px 10px;
+	border-radius: 6px;
+	background: var(--gol-accent-lt, rgba(74, 127, 165, 0.08));
+	color: var(--gol-text);
+}
+.gol-bm__note[hidden] { display: none; }
+/* Proveedor con condiciones de uso propias (Esri, CARTO) */
+.gol-bm__terms {
+	margin-top: 6px !important;
+	padding: 7px 10px;
+	border-radius: 6px;
+	border-left: 3px solid #c58b1b;
+	background: rgba(197, 139, 27, 0.08);
+	color: var(--gol-text);
+}
+.gol-bm__terms a { font-weight: 600; color: var(--gol-accent); }
+.gol-bm__status { color: var(--gol-muted); }
+.gol-bm__status.is-error { color: #a93226; }
+.gol-bm__clear {
+	padding: 5px 12px;
+	border: 1px solid var(--gol-border);
+	border-radius: 6px;
+	background: var(--gol-white);
+	color: var(--gol-muted);
+	font-size: 12px;
+	font-weight: 600;
+	cursor: pointer;
+}
+.gol-bm__clear:hover { color: #a93226; border-color: #e8bebe; }
+
+/* Aviso de solo lectura en la edición de una capa del catálogo */
+.gol-bm-info {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0 0 18px;
+	padding: 10px 12px;
+	border: 1px solid var(--gol-border);
+	border-radius: 8px;
+	background: var(--gol-accent-lt, rgba(74, 127, 165, 0.06));
+	font-size: 12.5px;
+	color: var(--gol-text);
+}
+.gol-bm-info img { flex: 0 0 52px; width: 52px; height: 52px; border-radius: 6px; object-fit: cover; }
+.gol-bm-info p { margin: 0 0 2px; }
+
+@media (max-width: 767px) {
+	.gol-bm { padding: 14px 12px; }
+	.gol-bm__grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+}

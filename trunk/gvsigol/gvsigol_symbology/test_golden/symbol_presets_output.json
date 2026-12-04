@@ -1,0 +1,1170 @@
+{
+ "PointSymbolizer:poi": {
+  "name": "Point of interest",
+  "symbolizers": [
+   {
+    "type": "MarkSymbolizer",
+    "json": {
+     "id": "marksymbolizeru1",
+     "type": "MarkSymbolizer",
+     "well_known_name": "circle",
+     "fill": "#ffffff",
+     "fill_opacity": 1,
+     "stroke": "#2c3e50",
+     "stroke_width": 1.5,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "rotation": 0,
+     "options": null,
+     "order": 1,
+     "size": 14,
+     "opacity": 1
+    }
+   },
+   {
+    "type": "MarkSymbolizer",
+    "json": {
+     "id": "marksymbolizeru2",
+     "type": "MarkSymbolizer",
+     "well_known_name": "circle",
+     "fill": "#e74c3c",
+     "fill_opacity": 1,
+     "stroke": "#000000",
+     "stroke_width": 0,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "rotation": 0,
+     "options": null,
+     "order": 0,
+     "size": 6,
+     "opacity": 1
+    }
+   }
+  ],
+  "advanced": false
+ },
+ "PointSymbolizer:target": {
+  "name": "Target",
+  "symbolizers": [
+   {
+    "type": "MarkSymbolizer",
+    "json": {
+     "id": "marksymbolizeru3",
+     "type": "MarkSymbolizer",
+     "well_known_name": "circle",
+     "fill": "#ffffff",
+     "fill_opacity": 0,
+     "stroke": "#c0392b",
+     "stroke_width": 2,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "rotation": 0,
+     "options": null,
+     "order": 1,
+     "size": 16,
+     "opacity": 1
+    }
+   },
+   {
+    "type": "MarkSymbolizer",
+    "json": {
+     "id": "marksymbolizeru4",
+     "type": "MarkSymbolizer",
+     "well_known_name": "circle",
+     "fill": "#c0392b",
+     "fill_opacity": 1,
+     "stroke": "#000000",
+     "stroke_width": 0,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "rotation": 0,
+     "options": null,
+     "order": 0,
+     "size": 4,
+     "opacity": 1
+    }
+   }
+  ],
+  "advanced": false
+ },
+ "PointSymbolizer:geodesic": {
+  "name": "Survey point",
+  "symbolizers": [
+   {
+    "type": "MarkSymbolizer",
+    "json": {
+     "id": "marksymbolizeru5",
+     "type": "MarkSymbolizer",
+     "well_known_name": "triangle",
+     "fill": "#ffffff",
+     "fill_opacity": 1,
+     "stroke": "#000000",
+     "stroke_width": 1.5,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "rotation": 0,
+     "options": null,
+     "order": 1,
+     "size": 16,
+     "opacity": 1
+    }
+   },
+   {
+    "type": "MarkSymbolizer",
+    "json": {
+     "id": "marksymbolizeru6",
+     "type": "MarkSymbolizer",
+     "well_known_name": "circle",
+     "fill": "#000000",
+     "fill_opacity": 1,
+     "stroke": "#000000",
+     "stroke_width": 0,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "rotation": 0,
+     "options": null,
+     "order": 0,
+     "size": 4,
+     "opacity": 1
+    }
+   }
+  ],
+  "advanced": false
+ },
+ "PointSymbolizer:star": {
+  "name": "Highlighted star",
+  "symbolizers": [
+   {
+    "type": "MarkSymbolizer",
+    "json": {
+     "id": "marksymbolizeru7",
+     "type": "MarkSymbolizer",
+     "well_known_name": "star",
+     "fill": "#f1c40f",
+     "fill_opacity": 1,
+     "stroke": "#7d6608",
+     "stroke_width": 1,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "rotation": 0,
+     "options": null,
+     "order": 0,
+     "size": 18,
+     "opacity": 1
+    }
+   }
+  ],
+  "advanced": false
+ },
+ "PointSymbolizer:diamond": {
+  "name": "Diamond",
+  "symbolizers": [
+   {
+    "type": "MarkSymbolizer",
+    "json": {
+     "id": "marksymbolizeru8",
+     "type": "MarkSymbolizer",
+     "well_known_name": "square",
+     "fill": "#f39c12",
+     "fill_opacity": 1,
+     "stroke": "#7e5109",
+     "stroke_width": 1,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "rotation": 0,
+     "options": {
+      "v": 1,
+      "shape": "qgis://diamond",
+      "fill": true,
+      "displacement": {
+       "x": 0,
+       "y": 0
+      },
+      "rotation_field": null
+     },
+     "order": 0,
+     "size": 14,
+     "opacity": 1
+    }
+   }
+  ],
+  "advanced": true
+ },
+ "PointSymbolizer:hexagon": {
+  "name": "Hexagon",
+  "symbolizers": [
+   {
+    "type": "MarkSymbolizer",
+    "json": {
+     "id": "marksymbolizeru9",
+     "type": "MarkSymbolizer",
+     "well_known_name": "circle",
+     "fill": "#16a085",
+     "fill_opacity": 1,
+     "stroke": "#0b5345",
+     "stroke_width": 1,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "rotation": 0,
+     "options": {
+      "v": 1,
+      "shape": "qgis://hexagon",
+      "fill": true,
+      "displacement": {
+       "x": 0,
+       "y": 0
+      },
+      "rotation_field": null
+     },
+     "order": 0,
+     "size": 14,
+     "opacity": 1
+    }
+   }
+  ],
+  "advanced": true
+ },
+ "PointSymbolizer:north": {
+  "name": "North arrow",
+  "symbolizers": [
+   {
+    "type": "MarkSymbolizer",
+    "json": {
+     "id": "marksymbolizeru10",
+     "type": "MarkSymbolizer",
+     "well_known_name": "triangle",
+     "fill": "#2c3e50",
+     "fill_opacity": 1,
+     "stroke": "#2c3e50",
+     "stroke_width": 1,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "rotation": 0,
+     "options": {
+      "v": 1,
+      "shape": "extshape://narrow",
+      "fill": true,
+      "displacement": {
+       "x": 0,
+       "y": 0
+      },
+      "rotation_field": null
+     },
+     "order": 0,
+     "size": 20,
+     "opacity": 1
+    }
+   }
+  ],
+  "advanced": true
+ },
+ "PointSymbolizer:cross": {
+  "name": "X mark",
+  "symbolizers": [
+   {
+    "type": "MarkSymbolizer",
+    "json": {
+     "id": "marksymbolizeru11",
+     "type": "MarkSymbolizer",
+     "well_known_name": "x",
+     "fill": "#c0392b",
+     "fill_opacity": 1,
+     "stroke": "#ffffff",
+     "stroke_width": 1,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "rotation": 0,
+     "options": null,
+     "order": 0,
+     "size": 12,
+     "opacity": 1
+    }
+   }
+  ],
+  "advanced": false
+ },
+ "LineSymbolizer:main_road": {
+  "name": "Main road",
+  "symbolizers": [
+   {
+    "type": "LineSymbolizer",
+    "json": {
+     "id": "linesymbolizeru12",
+     "type": "LineSymbolizer",
+     "stroke": "#8a5a00",
+     "stroke_width": 7,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "options": {
+      "v": 1,
+      "line": true,
+      "stroke": {
+       "linecap": "round",
+       "linejoin": "round",
+       "dash_offset": 0,
+       "offset": 0
+      },
+      "marks": null,
+      "start": null,
+      "end": null
+     },
+     "order": 1
+    }
+   },
+   {
+    "type": "LineSymbolizer",
+    "json": {
+     "id": "linesymbolizeru13",
+     "type": "LineSymbolizer",
+     "stroke": "#f6c342",
+     "stroke_width": 5,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "options": {
+      "v": 1,
+      "line": true,
+      "stroke": {
+       "linecap": "round",
+       "linejoin": "round",
+       "dash_offset": 0,
+       "offset": 0
+      },
+      "marks": null,
+      "start": null,
+      "end": null
+     },
+     "order": 0
+    }
+   }
+  ],
+  "advanced": true
+ },
+ "LineSymbolizer:secondary_road": {
+  "name": "Secondary road",
+  "symbolizers": [
+   {
+    "type": "LineSymbolizer",
+    "json": {
+     "id": "linesymbolizeru14",
+     "type": "LineSymbolizer",
+     "stroke": "#6b6b6b",
+     "stroke_width": 5,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "options": {
+      "v": 1,
+      "line": true,
+      "stroke": {
+       "linecap": "round",
+       "linejoin": "round",
+       "dash_offset": 0,
+       "offset": 0
+      },
+      "marks": null,
+      "start": null,
+      "end": null
+     },
+     "order": 1
+    }
+   },
+   {
+    "type": "LineSymbolizer",
+    "json": {
+     "id": "linesymbolizeru15",
+     "type": "LineSymbolizer",
+     "stroke": "#ffffff",
+     "stroke_width": 3,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "options": {
+      "v": 1,
+      "line": true,
+      "stroke": {
+       "linecap": "round",
+       "linejoin": "round",
+       "dash_offset": 0,
+       "offset": 0
+      },
+      "marks": null,
+      "start": null,
+      "end": null
+     },
+     "order": 0
+    }
+   }
+  ],
+  "advanced": true
+ },
+ "LineSymbolizer:track": {
+  "name": "Track",
+  "symbolizers": [
+   {
+    "type": "LineSymbolizer",
+    "json": {
+     "id": "linesymbolizeru16",
+     "type": "LineSymbolizer",
+     "stroke": "#8b5a2b",
+     "stroke_width": 1.5,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "6 3",
+     "options": null,
+     "order": 0
+    }
+   }
+  ],
+  "advanced": false
+ },
+ "LineSymbolizer:path": {
+  "name": "Footpath",
+  "symbolizers": [
+   {
+    "type": "LineSymbolizer",
+    "json": {
+     "id": "linesymbolizeru17",
+     "type": "LineSymbolizer",
+     "stroke": "#8b5a2b",
+     "stroke_width": 1,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "2 3",
+     "options": {
+      "v": 1,
+      "line": true,
+      "stroke": {
+       "linecap": "round",
+       "linejoin": "round",
+       "dash_offset": 0,
+       "offset": 0
+      },
+      "marks": null,
+      "start": null,
+      "end": null
+     },
+     "order": 0
+    }
+   }
+  ],
+  "advanced": true
+ },
+ "LineSymbolizer:railway": {
+  "name": "Railway",
+  "symbolizers": [
+   {
+    "type": "LineSymbolizer",
+    "json": {
+     "id": "linesymbolizeru18",
+     "type": "LineSymbolizer",
+     "stroke": "#333333",
+     "stroke_width": 1.5,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "options": {
+      "v": 1,
+      "line": true,
+      "stroke": {
+       "linecap": "butt",
+       "linejoin": "miter",
+       "dash_offset": 0,
+       "offset": 0
+      },
+      "marks": {
+       "shape": "shape://vertline",
+       "size": 8,
+       "fill": null,
+       "stroke": "#333333",
+       "stroke_width": 1.5,
+       "spacing": 7,
+       "start": 0
+      },
+      "start": null,
+      "end": null
+     },
+     "order": 0
+    }
+   }
+  ],
+  "advanced": true
+ },
+ "LineSymbolizer:railway_classic": {
+  "name": "Railway (classic)",
+  "symbolizers": [
+   {
+    "type": "LineSymbolizer",
+    "json": {
+     "id": "linesymbolizeru19",
+     "type": "LineSymbolizer",
+     "stroke": "#333333",
+     "stroke_width": 4,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "options": null,
+     "order": 1
+    }
+   },
+   {
+    "type": "LineSymbolizer",
+    "json": {
+     "id": "linesymbolizeru20",
+     "type": "LineSymbolizer",
+     "stroke": "#ffffff",
+     "stroke_width": 2,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "10 10",
+     "options": null,
+     "order": 0
+    }
+   }
+  ],
+  "advanced": false
+ },
+ "LineSymbolizer:river": {
+  "name": "River",
+  "symbolizers": [
+   {
+    "type": "LineSymbolizer",
+    "json": {
+     "id": "linesymbolizeru21",
+     "type": "LineSymbolizer",
+     "stroke": "#3a7dc9",
+     "stroke_width": 2.5,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "options": {
+      "v": 1,
+      "line": true,
+      "stroke": {
+       "linecap": "round",
+       "linejoin": "round",
+       "dash_offset": 0,
+       "offset": 0
+      },
+      "marks": null,
+      "start": null,
+      "end": null
+     },
+     "order": 0
+    }
+   }
+  ],
+  "advanced": true
+ },
+ "LineSymbolizer:river_flow": {
+  "name": "River with flow direction",
+  "symbolizers": [
+   {
+    "type": "LineSymbolizer",
+    "json": {
+     "id": "linesymbolizeru22",
+     "type": "LineSymbolizer",
+     "stroke": "#3a7dc9",
+     "stroke_width": 2,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "options": {
+      "v": 1,
+      "line": true,
+      "stroke": {
+       "linecap": "round",
+       "linejoin": "round",
+       "dash_offset": 0,
+       "offset": 0
+      },
+      "marks": {
+       "shape": "shape://carrow",
+       "size": 11,
+       "fill": "#1f5f9e",
+       "stroke": "#1f5f9e",
+       "stroke_width": 1,
+       "spacing": 50,
+       "start": 25
+      },
+      "start": null,
+      "end": null
+     },
+     "order": 0
+    }
+   }
+  ],
+  "advanced": true
+ },
+ "LineSymbolizer:canal": {
+  "name": "Canal",
+  "symbolizers": [
+   {
+    "type": "LineSymbolizer",
+    "json": {
+     "id": "linesymbolizeru23",
+     "type": "LineSymbolizer",
+     "stroke": "#3a7dc9",
+     "stroke_width": 4,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "options": null,
+     "order": 1
+    }
+   },
+   {
+    "type": "LineSymbolizer",
+    "json": {
+     "id": "linesymbolizeru24",
+     "type": "LineSymbolizer",
+     "stroke": "#bcd9f5",
+     "stroke_width": 2,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "options": null,
+     "order": 0
+    }
+   }
+  ],
+  "advanced": false
+ },
+ "LineSymbolizer:admin_boundary": {
+  "name": "Administrative boundary",
+  "symbolizers": [
+   {
+    "type": "LineSymbolizer",
+    "json": {
+     "id": "linesymbolizeru25",
+     "type": "LineSymbolizer",
+     "stroke": "#8e44ad",
+     "stroke_width": 8,
+     "stroke_opacity": 0.25,
+     "stroke_dash_array": "none",
+     "options": {
+      "v": 1,
+      "line": true,
+      "stroke": {
+       "linecap": "round",
+       "linejoin": "round",
+       "dash_offset": 0,
+       "offset": 0
+      },
+      "marks": null,
+      "start": null,
+      "end": null
+     },
+     "order": 1
+    }
+   },
+   {
+    "type": "LineSymbolizer",
+    "json": {
+     "id": "linesymbolizeru26",
+     "type": "LineSymbolizer",
+     "stroke": "#8e44ad",
+     "stroke_width": 1.5,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "10 4 2 4",
+     "options": null,
+     "order": 0
+    }
+   }
+  ],
+  "advanced": true
+ },
+ "LineSymbolizer:municipal_boundary": {
+  "name": "Municipal boundary",
+  "symbolizers": [
+   {
+    "type": "LineSymbolizer",
+    "json": {
+     "id": "linesymbolizeru27",
+     "type": "LineSymbolizer",
+     "stroke": "#555555",
+     "stroke_width": 1.2,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "6 3 1 3",
+     "options": null,
+     "order": 0
+    }
+   }
+  ],
+  "advanced": false
+ },
+ "LineSymbolizer:power_line": {
+  "name": "Power line",
+  "symbolizers": [
+   {
+    "type": "LineSymbolizer",
+    "json": {
+     "id": "linesymbolizeru28",
+     "type": "LineSymbolizer",
+     "stroke": "#555555",
+     "stroke_width": 1,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "options": {
+      "v": 1,
+      "line": true,
+      "stroke": {
+       "linecap": "butt",
+       "linejoin": "miter",
+       "dash_offset": 0,
+       "offset": 0
+      },
+      "marks": {
+       "shape": "circle",
+       "size": 4,
+       "fill": "#555555",
+       "stroke": "#555555",
+       "stroke_width": 0,
+       "spacing": 36,
+       "start": 18
+      },
+      "start": null,
+      "end": null
+     },
+     "order": 0
+    }
+   }
+  ],
+  "advanced": true
+ },
+ "LineSymbolizer:fence": {
+  "name": "Fence",
+  "symbolizers": [
+   {
+    "type": "LineSymbolizer",
+    "json": {
+     "id": "linesymbolizeru29",
+     "type": "LineSymbolizer",
+     "stroke": "#6d4c41",
+     "stroke_width": 1,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "options": {
+      "v": 1,
+      "line": true,
+      "stroke": {
+       "linecap": "butt",
+       "linejoin": "miter",
+       "dash_offset": 0,
+       "offset": 0
+      },
+      "marks": {
+       "shape": "x",
+       "size": 6,
+       "fill": "#6d4c41",
+       "stroke": "#6d4c41",
+       "stroke_width": 0,
+       "spacing": 12,
+       "start": 6
+      },
+      "start": null,
+      "end": null
+     },
+     "order": 0
+    }
+   }
+  ],
+  "advanced": true
+ },
+ "LineSymbolizer:flow_arrow": {
+  "name": "Line with end arrow",
+  "symbolizers": [
+   {
+    "type": "LineSymbolizer",
+    "json": {
+     "id": "linesymbolizeru30",
+     "type": "LineSymbolizer",
+     "stroke": "#2c3e50",
+     "stroke_width": 2,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "options": {
+      "v": 1,
+      "line": true,
+      "stroke": {
+       "linecap": "round",
+       "linejoin": "round",
+       "dash_offset": 0,
+       "offset": 0
+      },
+      "marks": null,
+      "start": null,
+      "end": {
+       "shape": "shape://carrow",
+       "size": 12,
+       "fill": "#2c3e50",
+       "stroke": "#2c3e50",
+       "stroke_width": 1
+      }
+     },
+     "order": 0
+    }
+   }
+  ],
+  "advanced": true
+ },
+ "LineSymbolizer:double_line": {
+  "name": "Double line",
+  "symbolizers": [
+   {
+    "type": "LineSymbolizer",
+    "json": {
+     "id": "linesymbolizeru31",
+     "type": "LineSymbolizer",
+     "stroke": "#444444",
+     "stroke_width": 1,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "options": {
+      "v": 1,
+      "line": true,
+      "stroke": {
+       "linecap": "butt",
+       "linejoin": "round",
+       "dash_offset": 0,
+       "offset": 3
+      },
+      "marks": null,
+      "start": null,
+      "end": null
+     },
+     "order": 1
+    }
+   },
+   {
+    "type": "LineSymbolizer",
+    "json": {
+     "id": "linesymbolizeru32",
+     "type": "LineSymbolizer",
+     "stroke": "#444444",
+     "stroke_width": 1,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "options": {
+      "v": 1,
+      "line": true,
+      "stroke": {
+       "linecap": "butt",
+       "linejoin": "round",
+       "dash_offset": 0,
+       "offset": -3
+      },
+      "marks": null,
+      "start": null,
+      "end": null
+     },
+     "order": 0
+    }
+   }
+  ],
+  "advanced": true
+ },
+ "PolygonSymbolizer:building": {
+  "name": "Building",
+  "symbolizers": [
+   {
+    "type": "PolygonSymbolizer",
+    "json": {
+     "id": "polygonsymbolizeru33",
+     "type": "PolygonSymbolizer",
+     "fill": "#d9d0c9",
+     "fill_opacity": 1,
+     "stroke": "#a89f97",
+     "stroke_width": 1,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "options": null,
+     "order": 0
+    }
+   }
+  ],
+  "advanced": false
+ },
+ "PolygonSymbolizer:water": {
+  "name": "Water body",
+  "symbolizers": [
+   {
+    "type": "PolygonSymbolizer",
+    "json": {
+     "id": "polygonsymbolizeru34",
+     "type": "PolygonSymbolizer",
+     "fill": "#a6cee3",
+     "fill_opacity": 1,
+     "stroke": "#1f78b4",
+     "stroke_width": 1,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "options": null,
+     "order": 0
+    }
+   }
+  ],
+  "advanced": false
+ },
+ "PolygonSymbolizer:green_area": {
+  "name": "Green area",
+  "symbolizers": [
+   {
+    "type": "PolygonSymbolizer",
+    "json": {
+     "id": "polygonsymbolizeru35",
+     "type": "PolygonSymbolizer",
+     "fill": "#c7e9c0",
+     "fill_opacity": 1,
+     "stroke": "#41ab5d",
+     "stroke_width": 1,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "options": null,
+     "order": 0
+    }
+   }
+  ],
+  "advanced": false
+ },
+ "PolygonSymbolizer:flood_zone": {
+  "name": "Flood zone",
+  "symbolizers": [
+   {
+    "type": "PolygonSymbolizer",
+    "json": {
+     "id": "polygonsymbolizeru36",
+     "type": "PolygonSymbolizer",
+     "fill": "#dceefb",
+     "fill_opacity": 0.6,
+     "stroke": "#2a7ab9",
+     "stroke_width": 1,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "options": {
+      "v": 1,
+      "fill": {
+       "type": "hatch",
+       "hatch": {
+        "pattern": "backslash",
+        "color": "#2a7ab9",
+        "width": 1,
+        "spacing": 8,
+        "background": true
+       }
+      },
+      "stroke": {
+       "linecap": "butt",
+       "linejoin": "miter",
+       "dash_offset": 0
+      }
+     },
+     "order": 0
+    }
+   }
+  ],
+  "advanced": true
+ },
+ "PolygonSymbolizer:protected_area": {
+  "name": "Protected area",
+  "symbolizers": [
+   {
+    "type": "PolygonSymbolizer",
+    "json": {
+     "id": "polygonsymbolizeru37",
+     "type": "PolygonSymbolizer",
+     "fill": "#ffffff",
+     "fill_opacity": 1,
+     "stroke": "#2e7d32",
+     "stroke_width": 2,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "8 4",
+     "options": {
+      "v": 1,
+      "fill": {
+       "type": "hatch",
+       "hatch": {
+        "pattern": "slash",
+        "color": "#2e7d32",
+        "width": 1,
+        "spacing": 10,
+        "background": false
+       }
+      },
+      "stroke": {
+       "linecap": "butt",
+       "linejoin": "miter",
+       "dash_offset": 0
+      }
+     },
+     "order": 0
+    }
+   }
+  ],
+  "advanced": true
+ },
+ "PolygonSymbolizer:restricted_area": {
+  "name": "Restricted area",
+  "symbolizers": [
+   {
+    "type": "PolygonSymbolizer",
+    "json": {
+     "id": "polygonsymbolizeru38",
+     "type": "PolygonSymbolizer",
+     "fill": "#ffffff",
+     "fill_opacity": 1,
+     "stroke": "#c62828",
+     "stroke_width": 1.5,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "options": {
+      "v": 1,
+      "fill": {
+       "type": "hatch",
+       "hatch": {
+        "pattern": "times",
+        "color": "#c62828",
+        "width": 1,
+        "spacing": 12,
+        "background": false
+       }
+      },
+      "stroke": {
+       "linecap": "butt",
+       "linejoin": "miter",
+       "dash_offset": 0
+      }
+     },
+     "order": 0
+    }
+   }
+  ],
+  "advanced": true
+ },
+ "PolygonSymbolizer:vegetation": {
+  "name": "Vegetation",
+  "symbolizers": [
+   {
+    "type": "PolygonSymbolizer",
+    "json": {
+     "id": "polygonsymbolizeru39",
+     "type": "PolygonSymbolizer",
+     "fill": "#e5f5e0",
+     "fill_opacity": 1,
+     "stroke": "#2e7d32",
+     "stroke_width": 0.5,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "options": {
+      "v": 1,
+      "fill": {
+       "type": "hatch",
+       "hatch": {
+        "pattern": "dots",
+        "color": "#2e7d32",
+        "width": 1,
+        "spacing": 10,
+        "background": true
+       }
+      },
+      "stroke": {
+       "linecap": "butt",
+       "linejoin": "miter",
+       "dash_offset": 0
+      }
+     },
+     "order": 0
+    }
+   }
+  ],
+  "advanced": true
+ },
+ "PolygonSymbolizer:crops": {
+  "name": "Crops",
+  "symbolizers": [
+   {
+    "type": "PolygonSymbolizer",
+    "json": {
+     "id": "polygonsymbolizeru40",
+     "type": "PolygonSymbolizer",
+     "fill": "#f5ecd7",
+     "fill_opacity": 1,
+     "stroke": "#9c7a3c",
+     "stroke_width": 1,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "options": {
+      "v": 1,
+      "fill": {
+       "type": "hatch",
+       "hatch": {
+        "pattern": "horline",
+        "color": "#9c7a3c",
+        "width": 1,
+        "spacing": 8,
+        "background": true
+       }
+      },
+      "stroke": {
+       "linecap": "butt",
+       "linejoin": "miter",
+       "dash_offset": 0
+      }
+     },
+     "order": 0
+    }
+   }
+  ],
+  "advanced": true
+ },
+ "PolygonSymbolizer:parcel": {
+  "name": "Parcel outline",
+  "symbolizers": [
+   {
+    "type": "PolygonSymbolizer",
+    "json": {
+     "id": "polygonsymbolizeru41",
+     "type": "PolygonSymbolizer",
+     "fill": "#ffffff",
+     "fill_opacity": 1,
+     "stroke": "#b03a2e",
+     "stroke_width": 1,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "none",
+     "options": {
+      "v": 1,
+      "fill": {
+       "type": "none"
+      },
+      "stroke": {
+       "linecap": "butt",
+       "linejoin": "miter",
+       "dash_offset": 0
+      }
+     },
+     "order": 0
+    }
+   }
+  ],
+  "advanced": true
+ },
+ "PolygonSymbolizer:dashed_area": {
+  "name": "Dashed outline",
+  "symbolizers": [
+   {
+    "type": "PolygonSymbolizer",
+    "json": {
+     "id": "polygonsymbolizeru42",
+     "type": "PolygonSymbolizer",
+     "fill": "#ffffff",
+     "fill_opacity": 1,
+     "stroke": "#34495e",
+     "stroke_width": 2,
+     "stroke_opacity": 1,
+     "stroke_dash_array": "10 5",
+     "options": {
+      "v": 1,
+      "fill": {
+       "type": "none"
+      },
+      "stroke": {
+       "linecap": "butt",
+       "linejoin": "round",
+       "dash_offset": 0
+      }
+     },
+     "order": 0
+    }
+   }
+  ],
+  "advanced": true
+ }
+}

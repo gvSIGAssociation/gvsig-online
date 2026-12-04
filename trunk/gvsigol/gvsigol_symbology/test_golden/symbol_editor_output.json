@@ -1,0 +1,164 @@
+{
+ "legacy_line": {
+  "type": "LineSymbolizer",
+  "json": {
+   "id": "linesymbolizeru1",
+   "type": "LineSymbolizer",
+   "stroke": "#ff0000",
+   "stroke_width": 2,
+   "stroke_opacity": 1,
+   "stroke_dash_array": "5 10",
+   "options": null,
+   "order": 0
+  }
+ },
+ "line_rail": {
+  "type": "LineSymbolizer",
+  "json": {
+   "id": "linesymbolizeru3",
+   "type": "LineSymbolizer",
+   "stroke": "#000000",
+   "stroke_width": 2.5,
+   "stroke_opacity": 1,
+   "stroke_dash_array": "none",
+   "options": {
+    "v": 1,
+    "line": true,
+    "stroke": {
+     "linecap": "round",
+     "linejoin": "miter",
+     "dash_offset": 0,
+     "offset": 0
+    },
+    "marks": {
+     "shape": "shape://vertline",
+     "size": 12,
+     "fill": null,
+     "stroke": "#000000",
+     "stroke_width": 2,
+     "spacing": 10,
+     "start": 0
+    },
+    "start": null,
+    "end": {
+     "shape": "shape://carrow",
+     "size": 12,
+     "fill": "#336699",
+     "stroke": "#336699",
+     "stroke_width": 1
+    }
+   },
+   "order": 0
+  }
+ },
+ "line_offset": {
+  "type": "LineSymbolizer",
+  "json": {
+   "id": "linesymbolizeru4",
+   "type": "LineSymbolizer",
+   "stroke": "#000000",
+   "stroke_width": 1,
+   "stroke_opacity": 1,
+   "stroke_dash_array": "10 4 2 4",
+   "options": {
+    "v": 1,
+    "line": true,
+    "stroke": {
+     "linecap": "butt",
+     "linejoin": "miter",
+     "dash_offset": 3,
+     "offset": -6
+    },
+    "marks": null,
+    "start": null,
+    "end": null
+   },
+   "order": 0
+  }
+ },
+ "mark_hexagon": {
+  "type": "MarkSymbolizer",
+  "json": {
+   "id": "marksymbolizeru5",
+   "type": "MarkSymbolizer",
+   "well_known_name": "circle",
+   "fill": "#000000",
+   "fill_opacity": 0.5,
+   "stroke": "#000000",
+   "stroke_width": 1,
+   "stroke_opacity": 1,
+   "stroke_dash_array": "none",
+   "rotation": 0,
+   "options": {
+    "v": 1,
+    "shape": "qgis://hexagon",
+    "fill": false,
+    "displacement": {
+     "x": 4,
+     "y": 0
+    },
+    "rotation_field": "angulo"
+   },
+   "order": 0,
+   "size": 14.5,
+   "opacity": 1
+  }
+ },
+ "polygon_hatch": {
+  "type": "PolygonSymbolizer",
+  "json": {
+   "id": "polygonsymbolizeru6",
+   "type": "PolygonSymbolizer",
+   "fill": "#000000",
+   "fill_opacity": 0.5,
+   "stroke": "#000000",
+   "stroke_width": 1,
+   "stroke_opacity": 1,
+   "stroke_dash_array": "none",
+   "options": {
+    "v": 1,
+    "fill": {
+     "type": "hatch",
+     "hatch": {
+      "pattern": "times",
+      "color": "#cc3333",
+      "width": 1,
+      "spacing": 14,
+      "background": false
+     }
+    },
+    "stroke": {
+     "linecap": "butt",
+     "linejoin": "round",
+     "dash_offset": 0
+    }
+   },
+   "order": 0
+  }
+ },
+ "polygon_none": {
+  "type": "PolygonSymbolizer",
+  "json": {
+   "id": "polygonsymbolizeru7",
+   "type": "PolygonSymbolizer",
+   "fill": "#000000",
+   "fill_opacity": 0.5,
+   "stroke": "#000000",
+   "stroke_width": 1,
+   "stroke_opacity": 1,
+   "stroke_dash_array": "none",
+   "options": {
+    "v": 1,
+    "fill": {
+     "type": "none"
+    },
+    "stroke": {
+     "linecap": "butt",
+     "linejoin": "miter",
+     "dash_offset": 0
+    }
+   },
+   "order": 0
+  }
+ }
+}

@@ -1,0 +1,2139 @@
+/* =================================================================
+   gvSIG Online — Página de inicio
+   Perfil compacto, barra de herramientas en dos niveles y tarjetas
+   de proyecto con borde lateral de color.
+
+   Requiere gol-tokens.css, que define los tokens --h-*.
+   ================================================================= */
+
+/* Acento = el de contenido del tema, el mismo que usan los
+   formularios y los listados. Antes salia de --hdr-bg, el color de la
+   cabecera, lo que obligaba a parchear cada tema de cabecera clara
+   para que los botones no quedaran blancos sobre blanco. */
+.home-page {
+	padding: 20px 0;
+	--h-accent:    var(--gol-accent, #4a7fa5);
+	--h-accent-dk: var(--gol-accent-dk, #2d5f80);
+
+	/* El acento de un tema puede ser desde #004466 hasta #f39c12, asi
+	   que su claridad no sirve de nada como garantia. De ahi que cada
+	   uso tenga su variable: el relleno solido lleva texto blanco
+	   encima y parte del tono oscuro, mientras que los tintes y los
+	   bordes parten del medio. El texto sobre fondo claro nunca usa
+	   el acento, va en --h-text. */
+	--h-fill:       var(--h-accent-dk);
+	--h-fill-hover: color-mix(in srgb, var(--h-accent-dk) 82%, #000000);
+	/* Botón «Abrir» al pasar por la tarjeta: tinte suave del acento */
+	--h-btn-soft:    color-mix(in srgb, var(--h-accent) 16%, var(--h-white));
+	--h-btn-soft-bd: color-mix(in srgb, var(--h-accent) 40%, var(--h-white));
+}
+
+/* ============================================================
+   PROFILE BAR – compacta
+   ============================================================ */
+/* Superficie clara con un tinte apenas perceptible del acento, para
+   que hable el mismo lenguaje que las tarjetas del resto de la
+   pagina en lugar de ser la unica franja de color saturado.
+
+   El par de declaraciones de background y de border es un respaldo
+   real: la linea del color-mix() no lleva var(), asi que un navegador
+   que no entienda la funcion la descarta al parsear y se queda con la
+   anterior. */
+.profile-bar {
+	background: var(--h-white);
+	background: color-mix(in srgb, var(--h-accent) 5%, var(--h-white));
+	border: 1px solid var(--h-border);
+	border: 1px solid color-mix(in srgb, var(--h-accent) 18%, var(--h-border));
+	border-bottom: none;
+	border-radius: var(--h-radius) var(--h-radius) 0 0;
+	box-shadow: var(--h-shadow);
+	padding: 14px 20px;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	margin-bottom: 0;
+}
+/* Sin panel de detalles debajo, la barra se cierra por los cuatro
+   lados. */
+.profile-bar--no-details {
+	border-bottom: 1px solid var(--h-border);
+	border-bottom: 1px solid color-mix(in srgb, var(--h-accent) 18%, var(--h-border));
+	border-radius: var(--h-radius);
+	margin-bottom: 24px;
+}
+
+/* El anillo blanco separa el avatar del fondo tintado y el hilo gris
+   exterior le da el borde que antes hacia el blanco translucido. */
+.profile-bar__avatar {
+	width: 60px;
+	height: 60px;
+	border-radius: 50%;
+	border: 2px solid var(--h-white);
+	box-shadow: 0 0 0 1px var(--h-border);
+	flex-shrink: 0;
+	display: block;
+}
+
+.profile-bar__identity { flex: 1; }
+.profile-bar__name {
+	font-size: 15px;
+	font-weight: 700;
+	color: var(--h-text);
+	margin: 0 0 3px;
+	line-height: 1.2;
+}
+.profile-bar__role-badge {
+	display: inline-block;
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.6px;
+	text-transform: uppercase;
+	padding: 2px 9px;
+	border-radius: 20px;
+}
+/* El color del tema va en el fondo y el borde, nunca en el texto: con
+   acentos claros o calidos (talavera, yellow, villarrobledo) el tono
+   oscuro del acento no llega al 4,5:1 que piden estos 10px. */
+.profile-bar__role-badge--admin,
+.profile-bar__role-badge--staff,
+.profile-bar__role-badge--user {
+	background: var(--h-bg);
+	background: color-mix(in srgb, var(--h-accent) 14%, var(--h-white));
+	border: 1px solid var(--h-border);
+	border: 1px solid color-mix(in srgb, var(--h-accent) 25%, transparent);
+	color: var(--h-text);
+}
+
+/* Boton discreto: en reposo pasa desapercibido y al pasar el raton se
+   tine el fondo y el borde. El texto se mantiene oscuro por lo mismo
+   que el badge. */
+.profile-bar__details-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	background: var(--h-white);
+	border: 1px solid var(--h-border);
+	border-radius: 6px;
+	padding: 6px 14px;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--h-text);
+	cursor: pointer;
+	transition: background var(--h-transition), border-color var(--h-transition);
+	flex-shrink: 0;
+}
+.profile-bar__details-btn:hover {
+	background: color-mix(in srgb, var(--h-accent) 8%, var(--h-white));
+	border-color: color-mix(in srgb, var(--h-accent) 35%, var(--h-border));
+}
+.profile-bar__details-btn i {
+	font-size: 10px;
+	transition: transform var(--h-transition);
+}
+.profile-bar__details-btn.active i { transform: rotate(180deg); }
+
+/* ============================================================
+   PANEL DE DETALLES (desplegable)
+   ============================================================ */
+/* Mismo borde tintado que la barra, que va pegada encima, para que
+   los laterales no cambien de color a media altura. El panel se queda
+   blanco: el 5 % de tinte de la barra ya separa las dos zonas sin
+   necesidad de una linea dura. */
+.profile-details-panel {
+	overflow: hidden;
+	max-height: 0;
+	transition: max-height 0.4s ease;
+	background: var(--h-white);
+	border: 1px solid var(--h-border);
+	border: 1px solid color-mix(in srgb, var(--h-accent) 18%, var(--h-border));
+	border-top: none;
+	border-radius: 0 0 var(--h-radius) var(--h-radius);
+	margin-bottom: 24px;
+}
+.profile-details-panel.details-visible { max-height: 500px; }
+.profile-details-inner {
+	padding: 16px 20px;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+.profile-bar__pills {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex-wrap: wrap;
+	flex: 1;
+}
+.profile-bar__pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	background: var(--h-bg);
+	border: 1px solid var(--h-border);
+	border-radius: 20px;
+	padding: 5px 14px;
+	font-size: 12px;
+	color: var(--h-text);
+	white-space: nowrap;
+}
+.profile-bar__pill i {
+	color: var(--h-muted);
+	font-size: 11px;
+	width: 12px;
+	text-align: center;
+}
+.profile-bar__pill span { max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
+
+.profile-bar__pass-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	background: var(--h-fill);
+	border: none;
+	border-radius: 6px;
+	padding: 6px 14px;
+	font-size: 12px;
+	font-weight: 600;
+	color: #ffffff !important;
+	cursor: pointer;
+	transition: background var(--h-transition);
+	flex-shrink: 0;
+	text-decoration: none !important;
+}
+.profile-bar__pass-btn:hover {
+	background: var(--h-fill-hover);
+	color: #ffffff !important;
+}
+.profile-bar__pass-btn i { font-size: 12px; }
+
+.profile-bar__pass-form {
+	width: 100%;
+	overflow: hidden;
+	max-height: 0;
+	transition: max-height 0.35s ease;
+	border-top: 1px solid var(--h-border);
+	margin-top: 12px;
+}
+.profile-bar__pass-form.pass-visible { max-height: 320px; }
+.profile-bar__pass-form-inner { padding: 14px 0 0; max-width: 480px; }
+.profile-bar__pass-form-inner .form-group label {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--h-muted);
+	text-transform: uppercase;
+	letter-spacing: 0.4px;
+	margin-bottom: 5px;
+}
+.profile-bar__pass-form-inner .form-control {
+	border-radius: 6px;
+	border-color: var(--h-border);
+	font-size: 13px;
+	height: 36px;
+}
+.profile-bar__pass-form-inner .form-control:focus {
+	border-color: var(--h-accent);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--h-accent) 22%, transparent);
+	outline: none;
+}
+#form-error { display: none; }
+#form-error.pass-error-visible { display: block; }
+.btn-pass-submit {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	background: var(--h-fill);
+	border: none;
+	color: #fff;
+	font-size: 13px;
+	font-weight: 600;
+	padding: 8px 20px;
+	border-radius: 6px;
+	cursor: pointer;
+	transition: background var(--h-transition);
+	margin-top: 10px;
+}
+.btn-pass-submit:hover { background: var(--h-fill-hover); }
+
+/* ============================================================
+   AVATAR DIBUJADO Y SALUDO
+   ============================================================ */
+/* Sustituye a la imagen users_dashboard.png: un circulo con el acento
+   del tema (de mas claro a mas oscuro), la silueta en blanco y una
+   insignia con escudo para administradores (con marca) y gestores.
+   Conserva el tamano, el anillo blanco y el hilo de .profile-bar__avatar.
+   El primer background es el respaldo sin color-mix(). */
+.profile-bar__avatar {
+	position: relative;
+	background: var(--h-fill);
+	background: linear-gradient(135deg, color-mix(in srgb, var(--h-accent) 72%, var(--h-white)), var(--h-accent-dk));
+}
+.profile-bar__avatar-figure {
+	display: block;
+	width: 100%;
+	height: 100%;
+	clip-path: circle(50%);
+}
+.profile-bar__avatar-body { fill: var(--h-white); fill-opacity: 0.95; }
+.profile-bar__avatar-shine { fill: var(--h-white); fill-opacity: 0.14; }
+.profile-bar__avatar-badge {
+	position: absolute;
+	right: -4px;
+	bottom: -3px;
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	background: var(--h-white);
+	box-shadow: 0 0 0 1px var(--h-border);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+.profile-bar__avatar-badge svg { width: 13px; height: 13px; display: block; }
+.profile-bar__avatar-shield { fill: var(--h-accent-dk); }
+.profile-bar__avatar-check {
+	fill: none;
+	stroke: var(--h-white);
+	stroke-width: 1.6;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+/* En escritorio el perfil deja de ser una caja: queda el saludo con el
+   avatar sobre el fondo de la pagina. El panel de Detalles pasa a ser
+   una tarjeta propia, con borde solo mientras esta abierto. El movil
+   (< 768 px) conserva su ficha tal cual. */
+@media (min-width: 768px) {
+	.profile-bar,
+	.profile-bar--no-details {
+		background: transparent;
+		border: 0;
+		border-radius: 0;
+		box-shadow: none;
+		padding: 0 2px 14px;
+	}
+	.profile-bar--no-details { margin-bottom: 10px; }
+	.profile-bar__avatar { width: 56px; height: 56px; }
+	.profile-bar__name {
+		font-size: 22px;
+		font-weight: 600;
+		line-height: 1.2;
+		margin: 0 0 5px;
+	}
+	.profile-details-panel {
+		border-top: 1px solid var(--h-border);
+		border-top: 1px solid color-mix(in srgb, var(--h-accent) 18%, var(--h-border));
+		border-radius: var(--h-radius);
+		margin-bottom: 20px;
+	}
+	/* Cerrado mide 0 px mas los 2 px de borde: el fondo blanco se pintaria
+	   bajo los bordes transparentes y dejaria una franja. */
+	.profile-details-panel:not(.details-visible) {
+		border-color: transparent;
+		background-clip: padding-box;
+	}
+	/* «Detalles» pasa al menú de usuario («Mi perfil»): sin botón junto al
+	   saludo y con una × para cerrar el panel */
+	.profile-bar__details-btn { display: none; }
+	.profile-details-panel { position: relative; }
+	.profile-details-inner { padding-right: 52px; }
+	.profile-details-panel__close {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		position: absolute;
+		top: 10px;
+		right: 10px;
+		width: 30px;
+		height: 30px;
+		border: 0;
+		border-radius: 8px;
+		background: transparent;
+		color: var(--h-muted);
+		font-size: 14px;
+		cursor: pointer;
+		transition: background var(--h-transition), color var(--h-transition);
+	}
+	.profile-details-panel__close:hover,
+	.profile-details-panel__close:focus-visible {
+		background: color-mix(in srgb, var(--h-accent) 10%, var(--h-white));
+		color: var(--h-accent-dk);
+	}
+}
+/* En el movil se sigue usando el botón Detalles */
+@media (max-width: 767px) {
+	.profile-details-panel__close { display: none; }
+}
+
+/* ============================================================
+   PANEL DE PROYECTOS – fondo transparente
+   ============================================================ */
+.projects-panel {
+	background: transparent;
+	border-radius: 0;
+	box-shadow: none;
+	border: none;
+	overflow: visible;
+	margin-bottom: 24px;
+}
+.projects-panel:last-child { margin-bottom: 0; }
+
+.projects-panel__header {
+	background: var(--h-white);
+	border-radius: var(--h-radius);
+	box-shadow: var(--h-shadow);
+	border: 1px solid var(--h-border);
+	margin-bottom: 20px;
+	padding: 0;
+}
+
+.projects-panel__header-main {
+	display: flex;
+	align-items: center;
+	padding: 14px 20px;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+.projects-panel__header-secondary {
+	display: flex;
+	align-items: center;
+	padding: 0 20px 12px;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+.projects-panel__title {
+	font-size: 16px;
+	font-weight: 700;
+	color: var(--h-text);
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	flex: 1;
+}
+.projects-panel__title i { color: var(--h-accent); font-size: 16px; }
+
+.projects-panel__body { padding: 0; width: 100%; box-sizing: border-box; }
+
+/* Buscador */
+.elegant-search { position: relative; width: 220px; }
+.elegant-search .form-control {
+	height: 34px;
+	border-radius: 20px;
+	border: 1px solid var(--h-border);
+	background: var(--h-bg);
+	font-size: 12px;
+	color: var(--h-text);
+	padding: 0 30px 0 14px;
+	transition: border-color var(--h-transition), box-shadow var(--h-transition), background var(--h-transition);
+	box-shadow: none;
+}
+.elegant-search .form-control::placeholder { color: var(--h-muted); }
+.elegant-search .form-control:focus {
+	border-color: var(--h-accent);
+	background: var(--h-white);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--h-accent) 18%, transparent);
+	outline: none;
+	color: var(--h-text);
+}
+.elegant-search .search-icon {
+	position: absolute;
+	right: 10px;
+	top: 50%;
+	transform: translateY(-50%);
+	color: var(--h-muted);
+	font-size: 11px;
+	pointer-events: none;
+}
+
+#button-add-project {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	background: var(--h-fill);
+	color: #fff;
+	border: none;
+	border-radius: 6px;
+	font-size: 12px;
+	font-weight: 600;
+	padding: 7px 14px;
+	height: 34px;
+	cursor: pointer;
+	transition: background var(--h-transition);
+	white-space: nowrap;
+}
+#button-add-project:hover { background: var(--h-fill-hover); }
+
+/* ============================================================
+   GRID DE CARDS – 4 columnas
+   ============================================================ */
+.projects-grid {
+	display: flex;
+	flex-wrap: wrap;
+	margin: 0 -10px;
+	list-style: none;
+	padding: 0;
+	width: 100%;
+	box-sizing: border-box;
+}
+.projects-grid > li {
+	padding: 0 10px;
+	margin-bottom: 20px;
+	width: 25%;
+	box-sizing: border-box;
+}
+@media (max-width: 1199px) { .projects-grid > li { width: 33.3333%; } }
+@media (max-width: 991px)  { .projects-grid > li { width: 50%; } }
+@media (max-width: 767px)  { .projects-grid > li { width: 100%; } }
+
+.project-card {
+	background: var(--h-white);
+	border: 1px solid var(--h-border);
+	border-radius: var(--h-radius);
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	position: relative;
+	transition: box-shadow var(--h-transition), border-color var(--h-transition), transform var(--h-transition);
+}
+.project-card:hover {
+	box-shadow: var(--h-shadow-hv);
+	border-color: color-mix(in srgb, var(--h-accent) 18%, var(--h-border));
+	transform: translateY(-3px);
+}
+
+.project-card__thumb {
+	width: 100%;
+	height: 90px;
+	object-fit: contain;
+	object-position: center;
+	background: var(--h-bg);
+	display: block;
+	border-bottom: 1px solid var(--h-border);
+	padding: 20px;
+	box-sizing: border-box;
+}
+
+.project-card__body {
+	padding: 14px 16px;
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+.project-card__name {
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--h-text);
+	margin: 0;
+	word-break: break-word;
+}
+.project-card__type-tag {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.3px;
+	text-transform: uppercase;
+	padding: 2px 8px;
+	border-radius: 4px;
+	line-height: 1.4;
+	width: fit-content;
+}
+.project-card__type-tag--private { background: #e8eef4; color: var(--h-text); }
+.project-card__type-tag--public  { background: #e4f3eb; color: #1e7a4d; }
+.project-card__type-tag--app     { background: #e6eef7; color: var(--h-blue); }
+.project-card__type-tag--panel   { background: #eee8f7; color: #65428a; }
+
+.project-card__desc {
+	font-size: 12px;
+	color: var(--h-muted);
+	overflow: hidden;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	line-height: 1.5;
+	flex: 1;
+}
+
+.project-card__footer { padding: 0 16px 14px; }
+.project-card__btn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	width: 100%;
+	background: var(--h-bg);
+	border: 1px solid var(--h-border);
+	border-radius: 6px;
+	color: var(--h-text) !important;
+	font-size: 12px;
+	font-weight: 600;
+	padding: 7px 0;
+	text-decoration: none !important;
+	transition: background var(--h-transition), border-color var(--h-transition), color var(--h-transition);
+	letter-spacing: 0.2px;
+}
+.project-card:hover .project-card__btn {
+	background: var(--h-fill);
+	border-color: var(--h-fill);
+	color: #fff !important;
+}
+
+/* ============================================================
+   TARJETA SERENA (vista Tarjetas, >= 768 px)
+   ============================================================ */
+/* Mismo DOM que antes; solo la cuadricula (no .projects-grid--list),
+   y vale tambien para la rejilla de ocultos. La tarjeta pasa a ser una
+   rejilla: logo pequeno a la izquierda, nombre y descripcion a su lado
+   y, al pie, el tipo y el enlace. El cuerpo usa display: contents para
+   que sus hijos (tipo, nombre, descripcion) se coloquen en la rejilla
+   de la tarjeta sin tocar el marcado.
+   Toda la tarjeta abre el elemento: el ::after del enlace la cubre,
+   como ya hace la lista del movil. En modo orden se desactiva para no
+   abrir un proyecto por accidente, y el asa queda por encima (z-index 2). */
+@media (min-width: 768px) {
+	.projects-grid:not(.projects-grid--list) { margin: 0 -7px; }
+	.projects-grid:not(.projects-grid--list) > li { padding: 0 7px; margin-bottom: 14px; }
+
+	.projects-grid:not(.projects-grid--list) .project-card {
+		display: grid;
+		grid-template-columns: 48px minmax(0, 1fr) auto;
+		grid-template-rows: auto 1fr auto;
+		grid-template-areas:
+			"thumb name name"
+			"thumb desc desc"
+			"tag   tag  btn";
+		column-gap: 12px;
+		padding: 14px 14px 10px;
+		border-radius: 10px;
+	}
+	.projects-grid:not(.projects-grid--list) .project-card:hover {
+		transform: none;
+		box-shadow: 0 2px 10px rgba(30, 60, 90, 0.08);
+	}
+
+	.projects-grid:not(.projects-grid--list) .project-card__thumb {
+		grid-area: thumb;
+		width: 48px;
+		height: 48px;
+		padding: 5px;
+		border: 1px solid var(--h-border);
+		border-radius: 10px;
+		background: var(--h-white);
+	}
+	.projects-grid:not(.projects-grid--list) .project-card__body { display: contents; }
+	.projects-grid:not(.projects-grid--list) .project-card__name {
+		grid-area: name;
+		font-size: 15px;
+		font-weight: 600;
+		line-height: 1.3;
+		align-self: center;
+	}
+	/* Descripcion en una sola linea con puntos suspensivos */
+	.projects-grid:not(.projects-grid--list) .project-card__desc {
+		grid-area: desc;
+		display: block;
+		min-width: 0;
+		padding-right: 20px; /* que los puntos no queden pegados al borde */
+		font-size: 13px;
+		margin-top: 3px;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	/* Pie suave (opcion 1B): sin hilo; el tipo en pastilla a la
+	   izquierda y la accion como pastilla de texto a la derecha, que se
+	   rellena con el acento al pasar el raton. El texto nunca va en el
+	   color del acento (con acentos claros no llega al contraste). */
+	.projects-grid:not(.projects-grid--list) .project-card__type-tag,
+	.projects-grid:not(.projects-grid--list) .project-card__footer {
+		margin-top: 12px;
+		align-self: end;
+	}
+	.projects-grid:not(.projects-grid--list) .project-card__type-tag {
+		grid-area: tag;
+		justify-self: start;
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
+		width: auto;
+		padding: 3px 10px;
+		border-radius: 20px;
+		font-size: 12px;
+		font-weight: 500;
+		line-height: 1.4;
+		letter-spacing: 0;
+		text-transform: none;
+	}
+	.projects-grid:not(.projects-grid--list) .project-card__type-tag .fa { font-size: 11px; }
+	.projects-grid:not(.projects-grid--list) .project-card__type-tag--private { background: var(--h-bg); color: var(--h-muted); }
+	.projects-grid:not(.projects-grid--list) .project-card__type-tag--public  { background: #e3f3ea; color: #1e7a4d; }
+	.projects-grid:not(.projects-grid--list) .project-card__type-tag--app     { background: #e8eef7; color: #2c5a8c; }
+	.projects-grid:not(.projects-grid--list) .project-card__type-tag--panel   { background: #efe9f7; color: #5d3f86; }
+
+	/* El pie heredaba padding: 0 16px 14px: se anula */
+	.projects-grid:not(.projects-grid--list) .project-card__footer {
+		grid-area: btn;
+		padding: 0;
+		display: flex;
+		align-items: center;
+	}
+	/* Boton pequeno con borde; al pasar por la tarjeta se rellena con el
+	   acento. El icono va atenuado en reposo. */
+	.projects-grid:not(.projects-grid--list) .project-card__btn {
+		display: inline-flex;
+		width: auto;
+		gap: 6px;
+		padding: 5px 12px;
+		background: var(--h-white);
+		border: 1px solid var(--h-border);
+		border-radius: 8px;
+		box-shadow: 0 1px 1px rgba(30, 60, 90, 0.04);
+		font-size: 12.5px;
+		font-weight: 600;
+		letter-spacing: 0;
+		white-space: nowrap;
+		color: var(--h-text) !important;
+	}
+	.projects-grid:not(.projects-grid--list) .project-card__btn .fa { font-size: 12px; color: var(--h-muted); transition: color var(--h-transition); }
+	.projects-grid:not(.projects-grid--list) .project-card:hover .project-card__btn,
+	.projects-grid:not(.projects-grid--list) .project-card__btn:focus-visible {
+		background: var(--h-btn-soft);
+		border-color: var(--h-btn-soft-bd);
+		color: var(--h-text) !important;
+	}
+	.projects-grid:not(.projects-grid--list) .project-card:hover .project-card__btn .fa,
+	.projects-grid:not(.projects-grid--list) .project-card__btn:focus-visible .fa { color: var(--h-accent-dk); }
+	.projects-grid:not(.projects-grid--list) .project-card__btn::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+	}
+	/* Foco de teclado en el enlace = contorno en toda la tarjeta */
+	.projects-grid:not(.projects-grid--list) .project-card:has(.project-card__btn:focus-visible) {
+		outline: 2px solid var(--h-accent);
+		outline-offset: 2px;
+	}
+
+	/* Modo orden (opcion 2A): la tarjeta no navega y el asa de puntos
+	   ocupa una columna a la izquierda del logo, a toda la altura */
+	.projects-grid.sortable-mode:not(.projects-grid--list) .project-card__btn::after { display: none; }
+	.projects-grid.sortable-mode:not(.projects-grid--list) .project-card {
+		grid-template-columns: 14px 48px minmax(0, 1fr) auto;
+		grid-template-areas:
+			"grip thumb name name"
+			"grip thumb desc desc"
+			"grip tag   tag  btn";
+		padding-left: 8px;
+	}
+	.projects-grid.sortable-mode:not(.projects-grid--list) .drag-handle {
+		grid-area: grip;
+		position: static;
+		align-self: center;
+		justify-self: center;
+		height: 100%;
+		max-height: 48px;
+	}
+}
+
+/* ============================================================
+   TOOLTIP DE LA DESCRIPCION
+   ============================================================ */
+/* Lo crea y coloca el JS de home.html (position: fixed) cuando el
+   puntero pasa por una descripcion recortada. Tinta oscura del tema,
+   texto blanco y una flecha que apunta al texto (--tip-arrow). */
+.home-desc-tip {
+	position: fixed;
+	left: 0;
+	top: 0;
+	z-index: 1060;
+	max-width: 420px;
+	padding: 8px 12px;
+	background: #26323f;
+	color: #fff;
+	font-size: 13px;
+	line-height: 1.45;
+	border-radius: 8px;
+	box-shadow: 0 8px 24px rgba(20, 30, 40, 0.22);
+	pointer-events: none;
+	opacity: 0;
+	visibility: hidden;
+	transform: translateY(-3px);
+	transition: opacity 0.14s ease, transform 0.14s ease, visibility 0s linear 0.14s;
+}
+.home-desc-tip.is-above { transform: translateY(3px); }
+.home-desc-tip.is-visible {
+	opacity: 1;
+	visibility: visible;
+	transform: none;
+	transition: opacity 0.14s ease, transform 0.14s ease;
+}
+.home-desc-tip::before {
+	content: "";
+	position: absolute;
+	top: -4px;
+	left: var(--tip-arrow, 16px);
+	width: 9px;
+	height: 9px;
+	background: inherit;
+	transform: rotate(45deg);
+	border-radius: 2px;
+}
+.home-desc-tip.is-above::before { top: auto; bottom: -4px; }
+@media (prefers-reduced-motion: reduce) {
+	.home-desc-tip,
+	.home-desc-tip.is-visible { transition: none; }
+}
+
+/* Estado vacío */
+.projects-empty {
+	text-align: center;
+	padding: 48px 16px;
+	color: var(--h-muted);
+	font-size: 13px;
+}
+.projects-empty i { font-size: 32px; display: block; margin-bottom: 10px; opacity: 0.4; }
+
+/* ============================================================
+   PAGINACIÓN
+   ============================================================ */
+.list-pagination {
+	display: flex;
+	justify-content: center;
+	padding: 16px 0 4px;
+}
+.list-pagination .pagination { margin: 0; }
+
+/* Bootstrap trae #337ab7 cableado en .pagination, que no sigue al
+   tema. El marcado lo genera List.js con una plantilla fija, siempre
+   <li><a class="page">, y pone active y disabled en el li. */
+.list-pagination .pagination > li > a {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 30px;
+	height: 30px;
+	padding: 0 8px;
+	margin: 0 2px;
+	border: 1px solid var(--h-border);
+	border-radius: 6px;
+	background: var(--h-white);
+	color: var(--h-text);
+	font-size: 12px;
+	font-weight: 600;
+	transition: background var(--h-transition), border-color var(--h-transition);
+}
+.list-pagination .pagination > li > a:hover,
+.list-pagination .pagination > li > a:focus {
+	background: color-mix(in srgb, var(--h-accent) 10%, var(--h-white));
+	border-color: var(--h-accent);
+	color: var(--h-text);
+}
+.list-pagination .pagination > li.active > a,
+.list-pagination .pagination > li.active > a:hover,
+.list-pagination .pagination > li.active > a:focus {
+	background: var(--h-fill);
+	border-color: var(--h-fill);
+	color: #fff;
+}
+.list-pagination .pagination > li.disabled > a,
+.list-pagination .pagination > li.disabled > a:hover {
+	background: var(--h-bg);
+	border-color: var(--h-border);
+	color: var(--h-muted);
+	cursor: default;
+}
+
+/* Paginación propia del orden manual y de la vista previa alfabética
+   (home.html, renderDomPager): mismo aspecto que la de List.js */
+.home-pager[hidden] { display: none !important; }
+.home-pager {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	padding: 16px 0 4px;
+}
+.home-pager .pagination { margin: 0; }
+
+/* Bootstrap trae #337ab7 cableado en .pagination, que no sigue al
+   tema. El marcado lo genera List.js con una plantilla fija, siempre
+   <li><a class="page">, y pone active y disabled en el li. */
+.home-pager .pagination > li > a {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 30px;
+	height: 30px;
+	padding: 0 8px;
+	margin: 0 2px;
+	border: 1px solid var(--h-border);
+	border-radius: 6px;
+	background: var(--h-white);
+	color: var(--h-text);
+	font-size: 12px;
+	font-weight: 600;
+	transition: background var(--h-transition), border-color var(--h-transition);
+}
+.home-pager .pagination > li > a:hover,
+.home-pager .pagination > li > a:focus {
+	background: color-mix(in srgb, var(--h-accent) 10%, var(--h-white));
+	border-color: var(--h-accent);
+	color: var(--h-text);
+}
+.home-pager .pagination > li.active > a,
+.home-pager .pagination > li.active > a:hover,
+.home-pager .pagination > li.active > a:focus {
+	background: var(--h-fill);
+	border-color: var(--h-fill);
+	color: #fff;
+}
+.home-pager .pagination > li.disabled > a,
+.home-pager .pagination > li.disabled > a:hover {
+	background: var(--h-bg);
+	border-color: var(--h-border);
+	color: var(--h-muted);
+	cursor: default;
+}
+.home-pager__hint { display: none; margin: 0; font-size: 12px; color: var(--h-muted); }
+/* El aviso solo cuando se puede llevar a otra página (orden manual sin filtros, escritorio) */
+.home-pager--drop .home-pager__hint { display: block; }
+@media (max-width: 767px) {
+	.home-pager--drop .home-pager__hint { display: none; }
+}
+
+/* ---- Al arrastrar en orden manual ----
+   Pastilla con el nombre junto al cursor (helper de Sortable, va en <body>)
+   y barra de páginas fija al pie. Fuera de .home-page: se usan los tokens
+   del tema directamente. */
+.home-drag-pill {
+	display: inline-flex !important;
+	z-index: 1060 !important;
+	align-items: center;
+	gap: 8px;
+	max-width: 280px;
+	padding: 5px 14px 5px 5px;
+	border-radius: 999px;
+	background: var(--gol-accent-dk, #2d5f80);
+	color: #fff;
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+	box-shadow: 0 8px 22px rgba(20, 40, 60, 0.28);
+	pointer-events: none;
+}
+.home-drag-pill img {
+	width: 24px;
+	height: 24px;
+	flex: none;
+	border-radius: 50%;
+	background: #fff;
+	object-fit: contain;
+	padding: 2px;
+}
+.home-drag-pill span { overflow: hidden; text-overflow: ellipsis; }
+body.home-dragging,
+body.home-dragging * { cursor: grabbing !important; }
+
+.home-dock[hidden] { display: none !important; }
+.home-dock {
+	/* En el sitio de la paginación (oculta mientras se arrastra); si la
+	   lista es más alta que la pantalla, se queda pegada abajo */
+	position: sticky;
+	bottom: 20px;
+	z-index: 1040;
+	display: flex;
+	align-items: stretch;
+	gap: 8px;
+	width: max-content;
+	max-width: 100%;
+	margin: 16px auto 4px;
+	padding: 10px;
+	background: rgba(255, 255, 255, 0.97);
+	border: 1px solid #cfdae4;
+	border-radius: 14px;
+	box-shadow: 0 12px 34px rgba(20, 40, 60, 0.2);
+	animation: home-dock-in 0.18s ease-out;
+}
+@keyframes home-dock-in {
+	from { opacity: 0; transform: translateY(8px); }
+	to { opacity: 1; transform: none; }
+}
+body.home-dragging #home-pager { display: none !important; }
+.home-dock__label {
+	align-self: center;
+	padding: 0 6px 0 4px;
+	font-size: 12.5px;
+	color: var(--gol-muted, #6b7a8c);
+	white-space: nowrap;
+}
+.home-dock__tiles { display: flex; gap: 8px; min-width: 0; }
+.home-dock__tile {
+	flex: 1 1 0;
+	min-width: 96px;
+	max-width: 160px;
+	padding: 8px 10px;
+	border: 1.5px dashed #b6c7d6;
+	border-radius: 10px;
+	background: #f5f7f9;
+	color: #22303d;
+	text-align: left;
+	transition: transform 0.12s, background 0.12s, border-color 0.12s;
+}
+.home-dock__tile b { display: block; font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+.home-dock__sub { display: block; font-size: 11.5px; color: var(--gol-muted, #6b7a8c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-dock__mini { display: flex; gap: 2px; margin-top: 6px; }
+.home-dock__mini i { flex: 1; height: 5px; border-radius: 2px; background: #d3dde6; }
+.home-dock--compact .home-dock__mini { display: none; }
+.home-dock--compact .home-dock__tile { min-width: 84px; padding: 7px 9px; }
+.home-dock__tile--here {
+	opacity: 0.55;
+	border-style: solid;
+	border-color: #e1e6ec;
+	background: #fff;
+}
+.home-dock__tile.is-target {
+	border-style: solid;
+	border-color: var(--gol-accent-dk, #2d5f80);
+	background: var(--gol-accent-dk, #2d5f80);
+	color: #fff;
+	transform: translateY(-3px);
+}
+.home-dock__tile.is-target .home-dock__sub { color: rgba(255, 255, 255, 0.8); }
+.home-dock__tile.is-target .home-dock__mini i { background: rgba(255, 255, 255, 0.4); }
+/* «…»: dejar el elemento encima un momento desplaza la ventana de páginas */
+.home-dock__more {
+	position: relative;
+	flex: none;
+	width: 44px;
+	display: grid;
+	place-items: center;
+	border-radius: 10px;
+	color: var(--gol-muted, #6b7a8c);
+	font-size: 18px;
+	font-weight: 600;
+}
+.home-dock__ring {
+	position: absolute;
+	inset: 6px;
+	border-radius: 50%;
+	border: 2px solid transparent;
+}
+.home-dock__more.is-waiting { background: #f5f7f9; color: var(--gol-accent-dk, #2d5f80); }
+.home-dock__more.is-waiting .home-dock__ring {
+	border-color: var(--gol-accent-dk, #2d5f80);
+	border-right-color: transparent;
+	animation: home-dock-spin 0.6s linear;
+}
+@keyframes home-dock-spin { to { transform: rotate(360deg); } }
+
+/* Lápiz de edición junto a «Abrir» (solo si el usuario puede editarlo).
+   Va por encima del enlace que cubre la tarjeta (::after, z-index 1). En
+   el móvil no se administra: se oculta. */
+.project-card__edit { display: none; }
+@media (min-width: 768px) {
+	#all-items-panel .project-card__footer,
+	.projects-panel--hidden .project-card__footer { gap: 6px; }
+	.project-card__edit {
+		position: relative;
+		z-index: 2;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: 30px;
+		height: 30px;
+		border: 1px solid var(--h-border);
+		border-radius: 8px;
+		background: var(--h-white);
+		box-shadow: 0 1px 1px rgba(30, 60, 90, 0.04);
+		color: var(--h-muted) !important;
+		font-size: 13px;
+		text-decoration: none !important;
+		transition: background var(--h-transition), border-color var(--h-transition), color var(--h-transition);
+	}
+	.project-card__edit:hover,
+	.project-card__edit:focus-visible {
+		background: color-mix(in srgb, var(--h-accent) 10%, var(--h-white));
+		border-color: var(--h-accent);
+		color: var(--h-accent-dk) !important;
+	}
+	.project-card__edit:focus-visible { outline: 2px solid var(--h-accent); outline-offset: 2px; }
+
+	/* Pie de tarjetas estrechas (portátil, 3-4 columnas): la pastilla de
+	   tipo nunca parte su texto, y la de los cuadros de mando («Cuadro de
+	   mando · Público», la más larga) baja a su propia fila con lápiz y
+	   botón debajo, alineados a la derecha, cuando la tarjeta no llega al
+	   ancho de las dos piezas juntas. */
+	.projects-grid:not(.projects-grid--list) .project-card__type-tag { white-space: nowrap; }
+	.projects-grid:not(.projects-grid--list) > li { container-type: inline-size; }
+}
+@container (max-width: 479px) {
+	.projects-grid:not(.projects-grid--list) .project-card:has(.project-card__type-tag--panel) {
+		grid-template-rows: auto 1fr auto auto;
+		grid-template-areas:
+			"thumb name name"
+			"thumb desc desc"
+			"tag   tag  tag"
+			"btn   btn  btn";
+	}
+	/* En modo orden hay una columna más a la izquierda para el asa */
+	.projects-grid.sortable-mode:not(.projects-grid--list) .project-card:has(.project-card__type-tag--panel) {
+		grid-template-areas:
+			"grip thumb name name"
+			"grip thumb desc desc"
+			"grip tag   tag  tag"
+			"grip btn   btn  btn";
+	}
+	.projects-grid:not(.projects-grid--list) .project-card:has(.project-card__type-tag--panel) .project-card__footer {
+		justify-self: end;
+		margin-top: 8px;
+	}
+}
+
+/* Elemento recién llevado a otra página */
+#all-items-panel ul.items-list > li.home-moved .project-card {
+	box-shadow: 0 0 0 2px var(--h-accent), 0 6px 18px rgba(20, 30, 40, 0.12);
+	transition: box-shadow 0.3s;
+}
+
+
+/* ============================================================
+   BARRA DE FILTROS
+   ============================================================ */
+.filter-bar {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	flex-wrap: wrap;
+}
+.filter-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	background: var(--h-bg);
+	border: 1px solid var(--h-border);
+	border-radius: 20px;
+	padding: 4px 11px;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--h-muted);
+	cursor: pointer;
+	transition: background var(--h-transition), border-color var(--h-transition), color var(--h-transition);
+	white-space: nowrap;
+}
+.filter-btn:hover {
+	border-color: var(--h-accent);
+	color: var(--h-text);
+	background: color-mix(in srgb, var(--h-accent) 7%, var(--h-white));
+}
+.filter-btn.active {
+	background: var(--h-fill);
+	border-color: var(--h-fill);
+	color: #fff;
+}
+.filter-count {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background: rgba(0,0,0,0.10);
+	border-radius: 10px;
+	font-size: 10px;
+	font-weight: 700;
+	min-width: 18px;
+	padding: 1px 5px;
+	line-height: 1.4;
+}
+.filter-btn.active .filter-count { background: rgba(255,255,255,0.28); }
+
+/* Estado vacío filtrado */
+.filter-empty {
+	display: none;
+	text-align: center;
+	padding: 40px 16px;
+	color: var(--h-muted);
+	font-size: 13px;
+}
+.filter-empty i { font-size: 32px; display: block; margin-bottom: 10px; opacity: 0.4; }
+
+/* ============================================================
+   CONTROLES DE ORDEN
+   ============================================================ */
+.sort-toggle-bar {
+	display: flex;
+	align-items: center;
+	gap: 3px;
+	background: var(--h-bg);
+	border: 1px solid var(--h-border);
+	border-radius: 20px;
+	padding: 2px;
+}
+.sort-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	background: transparent;
+	border: none;
+	border-radius: 18px;
+	padding: 4px 10px;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--h-muted);
+	cursor: pointer;
+	transition: background var(--h-transition), color var(--h-transition);
+	white-space: nowrap;
+}
+.sort-btn.active { background: var(--h-fill); color: #fff; }
+.sort-btn:not(.active):hover { color: var(--h-text); background: color-mix(in srgb, var(--h-accent) 10%, transparent); }
+
+#btn-save-order {
+	display: none;
+	align-items: center;
+	gap: 5px;
+	background: #27ae60;
+	border: none;
+	border-radius: 6px;
+	padding: 5px 12px;
+	font-size: 12px;
+	font-weight: 600;
+	color: #fff;
+	cursor: pointer;
+	height: 32px;
+	transition: background var(--h-transition);
+	white-space: nowrap;
+}
+#btn-save-order:hover:not(.save-order--blocked) { background: #219a52; }
+#btn-save-order.visible { display: inline-flex; }
+#btn-save-order.save-order--blocked {
+	opacity: 0.55;
+	cursor: not-allowed;
+	background: #95a5a6;
+}
+
+#scope-order-select {
+	display: inline-block;
+	width: auto;
+	max-width: none;
+	flex: 0 0 auto;
+	vertical-align: middle;
+	min-width: 100px;
+	height: 32px;
+	padding: 5px 12px;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--h-muted);
+	background: var(--h-bg);
+	border: 1px solid var(--h-border);
+	border-radius: 6px;
+	transition: background var(--h-transition), border-color var(--h-transition), color var(--h-transition);
+}
+#scope-order-select:hover,
+#scope-order-select:focus { outline: none; border-color: var(--h-border); }
+
+/* Drag handle */
+.drag-handle {
+	display: none;
+	position: absolute;
+	top: 6px;
+	right: 8px;
+	color: rgba(255,255,255,0.9);
+	background: rgba(0,0,0,0.38);
+	border-radius: 4px;
+	padding: 3px 6px;
+	font-size: 11px;
+	z-index: 2;
+	cursor: grab;
+	line-height: 1;
+	align-items: center;
+}
+.sortable-mode .drag-handle { display: flex; }
+.sortable-mode .project-card:hover { transform: none; }
+.sortable-mode.sortable-mode--filtered .drag-handle {
+	cursor: not-allowed;
+	opacity: 0.45;
+}
+
+/* Asa de puntos (opcion 2A, >= 768 px): seis puntos sin fondo en
+   lugar de la pastilla gris con fa-bars; el icono se oculta y los puntos
+   se dibujan con un degradado. Cada vista la coloca a su manera (ver
+   sus bloques). El elemento que se arrastra se eleva con una sombra. */
+@media (min-width: 768px) {
+	.drag-handle {
+		width: 20px;
+		height: 32px;
+		padding: 0;
+		justify-content: center;
+		background: transparent;
+		color: var(--h-muted);
+		border-radius: 6px;
+		transition: background var(--h-transition), color var(--h-transition);
+	}
+	.drag-handle .fa { display: none; }
+	.drag-handle::before {
+		content: "";
+		width: 10px;
+		height: 16px;
+		background: radial-gradient(circle, currentColor 1.4px, transparent 1.7px) 0 0 / 5px 5.5px;
+		opacity: 0.8;
+	}
+	.sortable-mode:not(.sortable-mode--filtered) .drag-handle:hover {
+		background: var(--h-bg);
+		background: color-mix(in srgb, var(--h-accent) 12%, transparent);
+		color: var(--h-text);
+	}
+	.ui-sortable-helper .project-card {
+		background: var(--h-white);
+		border-color: color-mix(in srgb, var(--h-accent) 30%, var(--h-border));
+		box-shadow: 0 12px 28px rgba(30, 60, 90, 0.18);
+	}
+}
+
+.ui-sortable-placeholder {
+	visibility: visible !important;
+	background: color-mix(in srgb, var(--h-accent) 6%, var(--h-white));
+	border: 2px dashed color-mix(in srgb, var(--h-accent) 26%, var(--h-border));
+	border-radius: var(--h-radius);
+}
+
+/* ============================================================
+   BOTÓN TOGGLE ÍTEMS OCULTOS
+   ============================================================ */
+#btn-toggle-hidden {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	background: var(--h-bg);
+	border: 1px solid var(--h-border);
+	border-radius: 6px;
+	padding: 5px 12px;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--h-muted);
+	cursor: pointer;
+	height: 32px;
+	transition: background var(--h-transition), border-color var(--h-transition), color var(--h-transition);
+	white-space: nowrap;
+}
+#btn-toggle-hidden:hover {
+	border-color: #e8a020;
+	color: #b8760f;
+	background: #fef9f0;
+}
+#btn-toggle-hidden.active {
+	background: #fff3cd;
+	border-color: #e8a020;
+	color: #b8760f;
+}
+.project-card--hidden-item {
+	opacity: 0.75;
+	border-style: dashed;
+}
+
+/* Ocultos: contador en pastilla y estado vacío */
+.hidden-items-count {
+	display: inline-block;
+	min-width: 20px;
+	margin-left: 6px;
+	padding: 1px 7px;
+	border-radius: 20px;
+	background: var(--h-bg);
+	color: var(--h-muted);
+	font-size: 11.5px;
+	font-weight: 600;
+	line-height: 1.5;
+	text-align: center;
+	vertical-align: 2px;
+}
+.hidden-items-count:empty { display: none; }
+.hidden-items-empty[hidden] { display: none; }
+.hidden-items-empty {
+	padding: 18px 16px 10px;
+	text-align: center;
+	color: var(--h-muted);
+}
+.hidden-items-empty > .fa { font-size: 22px; opacity: 0.6; }
+.hidden-items-empty__title { margin: 8px 0 2px; font-size: 14px; font-weight: 600; color: var(--h-text); }
+.hidden-items-empty__text { margin: 0 auto; max-width: 60ch; font-size: 13px; }
+
+/* En escritorio la sección de ocultos deja de ser una caja: un título de
+   sección con hilo superior y las mismas tarjetas que arriba */
+@media (min-width: 768px) {
+	.home-page > .projects-panel--hidden {
+		margin-top: 14px;
+		background: transparent;
+		border: 0;
+		border-top: 1px solid var(--h-border);
+		border-radius: 0;
+		box-shadow: none;
+		overflow: visible;
+	}
+	.home-page > .projects-panel--hidden .projects-panel__header {
+		background: transparent;
+		border: 0;
+	}
+	.home-page > .projects-panel--hidden .projects-panel__header-main { padding: 18px 2px 12px; }
+	.home-page > .projects-panel--hidden .projects-panel__title {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin: 0;
+		font-size: 15px;
+		font-weight: 600;
+		color: var(--h-text);
+	}
+	.home-page > .projects-panel--hidden .projects-panel__title > .fa { color: var(--h-muted); }
+	.home-page > .projects-panel--hidden .hidden-items-count { margin-left: 0; }
+	.home-page > .projects-panel--hidden .projects-panel__body { padding: 0; }
+	.home-page > .projects-panel--hidden .hidden-items-empty {
+		background: var(--h-white);
+		border: 1px dashed var(--h-border);
+		border-radius: var(--h-radius);
+	}
+}
+
+/* ============================================================
+   BARRA DE HERRAMIENTAS SERENA (>= 768 px)
+   ============================================================ */
+/* Solo el panel principal (#all-items-panel): el de ocultos y el de
+   "sin proyectos" comparten clases y se quedan como estaban. Mismo DOM
+   y mismas clases de estado (.active, .visible, .save-order--blocked)
+   que usan el JS y los E2E; solo cambia el aspecto:
+   - la cabecera deja de ser una caja y la segunda fila termina en un
+     hilo sobre el que se apoyan los filtros, que pasan a pestanas;
+   - los activos van con un tinte del acento en vez de relleno solido,
+     salvo Guardar orden, que es la accion y lleva el acento (antes
+     verde fijo);
+   - todos los controles comparten altura (32 px) y radio (8 px). */
+@media (min-width: 768px) {
+	#all-items-panel .projects-panel__header {
+		background: transparent;
+		border: 0;
+		border-radius: 0;
+		box-shadow: none;
+		margin-bottom: 18px;
+	}
+	#all-items-panel .projects-panel__header-main { padding: 0 2px 12px; }
+	#all-items-panel .projects-panel__header-secondary {
+		padding: 0;
+		gap: 6px 8px;
+		align-items: center;
+		border-bottom: 1px solid var(--h-border);
+	}
+	#all-items-panel .elegant-search { width: 280px; }
+	#all-items-panel .elegant-search .form-control {
+		height: 34px;
+		border-radius: 8px;
+		background: var(--h-white);
+		font-size: 13px;
+	}
+	#all-items-panel #button-add-project { border-radius: 8px; font-size: 13px; }
+
+	/* Filtros como pestanas apoyadas en el hilo */
+	#all-items-panel .filter-bar {
+		gap: 2px;
+		margin-right: auto;
+		align-self: flex-end;
+	}
+	#all-items-panel .filter-btn {
+		background: transparent;
+		border: 0;
+		border-bottom: 2px solid transparent;
+		border-radius: 0;
+		margin-bottom: -1px;
+		padding: 9px 11px 8px;
+		font-size: 13px;
+		font-weight: 500;
+		color: var(--h-muted);
+	}
+	#all-items-panel .filter-btn .fa { font-size: 12px; opacity: 0.75; }
+	#all-items-panel .filter-btn:hover {
+		background: transparent;
+		color: var(--h-text);
+		border-bottom-color: var(--h-border);
+	}
+	#all-items-panel .filter-btn.active {
+		background: transparent;
+		color: var(--h-text);
+		font-weight: 600;
+		border-bottom-color: var(--h-accent-dk);
+	}
+	#all-items-panel .filter-count {
+		background: var(--h-bg);
+		background: color-mix(in srgb, var(--h-accent) 8%, var(--h-white));
+		color: var(--h-muted);
+		font-weight: 600;
+	}
+	#all-items-panel .filter-btn.active .filter-count {
+		background: color-mix(in srgb, var(--h-accent) 16%, var(--h-white));
+		color: var(--h-text);
+	}
+
+	/* Controles de la derecha: misma altura y radio */
+	#all-items-panel .sort-toggle-bar,
+	#all-items-panel .view-toggle-bar {
+		background: var(--h-white);
+		border-radius: 8px;
+		padding: 2px;
+		margin-bottom: 6px;
+	}
+	#all-items-panel .sort-btn,
+	#all-items-panel .view-btn { border-radius: 6px; height: 26px; }
+	/* Los controles van juntos a la derecha: el hueco lo absorben los filtros */
+	#all-items-panel .view-toggle-bar { margin-left: 0; }
+	#all-items-panel .sort-btn { padding: 0 10px; }
+	#all-items-panel .sort-btn.active,
+	#all-items-panel .view-btn.active {
+		background: var(--h-bg);
+		background: color-mix(in srgb, var(--h-accent) 16%, var(--h-white));
+		color: var(--h-text);
+	}
+	#all-items-panel #btn-save-order {
+		background: var(--h-fill);
+		border-radius: 8px;
+		margin-bottom: 6px;
+	}
+	#all-items-panel #btn-save-order:hover:not(.save-order--blocked) { background: var(--h-fill-hover); }
+	#all-items-panel #btn-save-order.save-order--blocked { background: #95a5a6; }
+	#all-items-panel #scope-order-select {
+		background: var(--h-white);
+		border-radius: 8px;
+		color: var(--h-text);
+		font-weight: 500;
+		margin-bottom: 6px;
+	}
+	#all-items-panel #btn-toggle-hidden {
+		background: transparent;
+		border-color: transparent;
+		border-radius: 8px;
+		font-weight: 500;
+		margin-bottom: 6px;
+	}
+	#all-items-panel #btn-toggle-hidden:hover {
+		background: var(--h-bg);
+		border-color: var(--h-border);
+		color: var(--h-text);
+	}
+	#all-items-panel #btn-toggle-hidden.active {
+		background: #fff3cd;
+		border-color: #e8a020;
+		color: #b8760f;
+	}
+}
+
+/* ============================================================
+   CABECERA FIEL A LA MAQUETA (>= 768 px)
+   ============================================================ */
+/* 1) Buscador y Anadir en la linea del saludo, sin la fila del titulo.
+      No se mueve nada en el DOM (List.js busca .search-all dentro de
+      #all-items-panel): el panel y su cabecera pasan a display:
+      contents y sus filas se colocan en la rejilla de .home-page.
+   2) Menu "Ordenar": los botones de siempre (#btn-sort-alpha,
+      #btn-sort-manual) y el selector de ambito van en un desplegable.
+   3) Franja de modo orden con Guardar orden: solo se decora y muestra
+      su texto cuando el boton esta disponible (.visible); sin :has()
+      queda solo el boton, como antes.
+   4) Controles sin caja: botones discretos sin fondo ni borde. */
+@media (min-width: 768px) {
+	.home-page {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		column-gap: 24px;
+		align-items: start;
+	}
+	.home-page > * { grid-column: 1 / -1; }
+	.home-page > .profile-bar { grid-column: 1; grid-row: 1; align-self: center; }
+	.home-page > #all-items-panel,
+	#all-items-panel > .projects-panel__header { display: contents; }
+	#all-items-panel .projects-panel__header-main {
+		grid-column: 2;
+		grid-row: 1;
+		align-self: center;
+		flex-wrap: nowrap;
+		padding: 0 2px 14px;
+	}
+	#all-items-panel .projects-panel__title { display: none; }
+	.home-page > .profile-details-panel { grid-row: 2; }
+	/* Las filas del panel son hijas de #all-items-panel (display:contents),
+	   no de .home-page: hay que estirarlas a las dos columnas a mano */
+	#all-items-panel .projects-panel__header-secondary,
+	#all-items-panel .order-strip,
+	#all-items-panel .projects-panel__body { grid-column: 1 / -1; }
+	#all-items-panel .projects-panel__header-secondary { grid-row: 3; margin-bottom: 18px; }
+	#all-items-panel .order-strip { grid-row: 4; }
+	#all-items-panel .projects-panel__body { grid-row: 5; }
+	.home-page > .projects-panel--hidden { grid-row: 6; }
+
+	/* Menu Ordenar */
+	#all-items-panel .sort-menu { position: relative; margin-bottom: 6px; }
+	.sort-menu__toggle {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		height: 32px;
+		padding: 0 10px;
+		border: 1px solid transparent;
+		border-radius: 8px;
+		background: transparent;
+		color: var(--h-muted);
+		font-size: 13px;
+		font-weight: 500;
+		white-space: nowrap;
+		cursor: pointer;
+		transition: background var(--h-transition), color var(--h-transition);
+	}
+	.sort-menu__toggle:hover,
+	.sort-menu.open .sort-menu__toggle {
+		background: var(--h-bg);
+		background: color-mix(in srgb, var(--h-accent) 9%, transparent);
+		color: var(--h-text);
+	}
+	.sort-menu__current { color: var(--h-text); font-weight: 600; }
+	.sort-menu__caret { font-size: 11px; }
+	.sort-menu__panel {
+		display: none;
+		position: absolute;
+		right: 0;
+		top: calc(100% + 6px);
+		z-index: 20;
+		min-width: 240px;
+		padding: 6px;
+		background: var(--h-white);
+		border: 1px solid var(--h-border);
+		border-radius: 10px;
+		box-shadow: 0 8px 24px rgba(20, 30, 40, 0.14);
+	}
+	.sort-menu.open .sort-menu__panel { display: block; }
+	#all-items-panel .sort-menu .sort-toggle-bar {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 2px;
+		margin: 0;
+		padding: 0;
+		background: transparent;
+		border: 0;
+		border-radius: 0;
+	}
+	#all-items-panel .sort-menu .sort-btn {
+		justify-content: flex-start;
+		height: 36px;
+		padding: 0 10px;
+		border-radius: 6px;
+		background: transparent;
+		color: var(--h-text);
+		font-size: 13.5px;
+		font-weight: 500;
+	}
+	#all-items-panel .sort-menu .sort-btn .fa { width: 16px; color: var(--h-muted); }
+	#all-items-panel .sort-menu .sort-btn:hover { background: var(--h-bg); }
+	#all-items-panel .sort-menu .sort-btn.active {
+		background: var(--h-bg);
+		background: color-mix(in srgb, var(--h-accent) 13%, var(--h-white));
+		font-weight: 600;
+	}
+	.sort-menu__scope {
+		margin: 6px -6px 0;
+		padding: 8px 10px 4px;
+		border-top: 1px solid var(--h-border);
+	}
+	.sort-menu__scope label {
+		display: block;
+		margin: 0 0 4px;
+		font-size: 12px;
+		font-weight: 500;
+		color: var(--h-muted);
+	}
+	#all-items-panel .sort-menu #scope-order-select { width: 100%; height: 34px; margin: 0; }
+
+	/* Controles sin caja */
+	#all-items-panel .view-toggle-bar {
+		background: transparent;
+		border: 0;
+		padding: 0;
+		gap: 2px;
+	}
+	#all-items-panel .view-btn { width: 32px; height: 32px; border-radius: 8px; }
+	#all-items-panel .view-btn:not(.active):hover { background: var(--h-bg); }
+
+	/* Guardar orden junto al menu Ordenar */
+	#all-items-panel .projects-panel__header-secondary #btn-save-order {
+		height: 32px;
+		margin: 0 0 6px;
+		padding: 0 12px;
+		font-size: 12.5px;
+	}
+
+	/* Aviso del modo orden: una linea discreta, sin caja, solo mientras
+	   Guardar orden esta disponible */
+	#all-items-panel .order-strip { display: none; }
+	#all-items-panel:has(#btn-save-order.visible) .order-strip {
+		display: block;
+		margin: -10px 0 14px;
+		padding: 0 2px;
+		font-size: 12.5px;
+		color: var(--h-muted);
+	}
+	.order-strip__text { display: none; }
+	.order-strip__text::before {
+		content: "\f05a";
+		font-family: FontAwesome;
+		margin-right: 6px;
+		color: var(--h-accent);
+	}
+	#all-items-panel:has(.items-list.sortable-mode) .order-strip__text--manual,
+	#all-items-panel:not(:has(.items-list.sortable-mode)) .order-strip__text--alpha {
+		display: inline;
+	}
+}
+@media (max-width: 767px) {
+	/* En el movil no se ordena: fuera el menu y la franja */
+	.sort-menu,
+	.order-strip { display: none !important; }
+}
+
+/* Hidden items panel needs its own card look */
+.projects-panel--hidden {
+	background: var(--h-white);
+	border: 1px solid var(--h-border);
+	border-radius: var(--h-radius);
+	box-shadow: var(--h-shadow);
+	overflow: hidden;
+}
+.projects-panel--hidden .projects-panel__header {
+	box-shadow: none;
+	border: none;
+	border-radius: 0;
+	border-bottom: 1px solid var(--h-border);
+	margin-bottom: 0;
+}
+.projects-panel--hidden .projects-panel__header-main {
+	padding: 12px 20px;
+}
+.projects-panel--hidden .projects-panel__body {
+	padding: 20px;
+}
+
+/* ============================================================
+   TOGGLE VISTA CARDS / LISTA
+   ============================================================ */
+.view-toggle-bar {
+	/* Antes en un style en linea de home.html */
+	margin-left: auto;
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	background: var(--h-bg);
+	border: 1px solid var(--h-border);
+	border-radius: 6px;
+	padding: 2px;
+}
+.view-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 30px;
+	height: 28px;
+	background: transparent;
+	border: none;
+	border-radius: 4px;
+	color: var(--h-muted);
+	cursor: pointer;
+	font-size: 13px;
+	transition: background var(--h-transition), color var(--h-transition);
+}
+.view-btn.active { background: var(--h-fill); color: #fff; }
+.view-btn:not(.active):hover { color: var(--h-text); background: color-mix(in srgb, var(--h-accent) 10%, transparent); }
+
+/* ---- Modo lista ---- */
+.projects-grid--list { margin: 0; }
+.projects-grid--list > li {
+	width: 100% !important;
+	padding: 0;
+	margin-bottom: 8px;
+}
+.projects-grid--list .project-card {
+	flex-direction: row;
+	align-items: center;
+	border-radius: 8px;
+	gap: 0;
+}
+.projects-grid--list .project-card:hover { transform: none; }
+
+.projects-grid--list .project-card__thumb {
+	width: 52px;
+	height: 52px;
+	min-width: 52px;
+	border-radius: 6px;
+	border-bottom: none;
+	padding: 6px;
+	margin: 10px 0 10px 12px;
+}
+
+.projects-grid--list .project-card__body {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	grid-template-rows: auto auto;
+	gap: 2px 14px;
+	align-items: center;
+	padding: 10px 14px;
+	flex: 1;
+	min-width: 0;
+}
+
+.projects-grid--list .project-card__name {
+	grid-column: 1;
+	grid-row: 1;
+	min-width: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	text-align: left;
+}
+
+.projects-grid--list .project-card__desc {
+	grid-column: 1;
+	grid-row: 2;
+	min-width: 0;
+	-webkit-line-clamp: 1;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	display: block;
+	text-align: left;
+}
+
+.projects-grid--list .project-card__type-tag {
+	grid-column: 2;
+	grid-row: 1 / 3;
+	align-self: center;
+	flex-shrink: 0;
+}
+
+.projects-grid--list .project-card__footer {
+	padding: 10px 12px 10px 0;
+	flex-shrink: 0;
+}
+.projects-grid--list .project-card__btn {
+	width: auto;
+	padding: 6px 14px;
+	white-space: nowrap;
+}
+
+.projects-grid--list .drag-handle {
+	position: static;
+	margin: 0 0 0 10px;
+	background: var(--h-bg);
+	color: var(--h-muted);
+	border-radius: 4px;
+	padding: 4px 6px;
+}
+
+@media (max-width: 767px) {
+	.projects-grid--list .project-card { flex-wrap: wrap; }
+	.projects-grid--list .project-card__body { flex-wrap: wrap; }
+	.projects-grid--list .project-card__desc { display: none; }
+}
+
+/* Cabecera de columnas de la lista: oculta salvo en la lista de
+   escritorio con filas (ver abajo); nunca en el movil */
+.items-list-head { display: none; }
+
+/* ============================================================
+   LISTA: TABLA UNIDA (opcion 4A, >= 768 px)
+   ============================================================ */
+/* Mismo DOM; ajusta la lista de escritorio de arriba (el movil tiene su
+   propio bloque < 768 px y no se toca). Un solo panel blanco (el <ul>)
+   con filas separadas por un hilo:
+   - el hilo lo pone cada fila sobre si (li + li), asi no hay doble linea
+     abajo; las filas son transparentes y el panel no recorta
+     (overflow visible), para que la fila que se arrastra no se corte;
+   - sin filas visibles el panel no dibuja su contorno.
+   Columnas: [asa] logo | nombre completo y descripcion en una linea | tipo | boton.
+   La cabecera de columnas (.items-list-head) solo se ve con la lista.
+   Toda la fila abre el elemento (::after del enlace), salvo en modo
+   orden. */
+@media (min-width: 768px) {
+	.projects-grid--list {
+		background: var(--h-white);
+		border-radius: 10px;
+		box-shadow: 0 0 0 1px var(--h-border);
+	}
+	.projects-grid--list:not(:has(> li:not([style*="display: none"]))) { box-shadow: none; background: transparent; }
+	.projects-grid--list > li { margin-bottom: 0; }
+	.projects-grid--list > li + li .project-card { border-top: 1px solid var(--h-border); }
+	.projects-grid--list .project-card {
+		border: 0;
+		border-radius: 0;
+		background: transparent;
+		min-height: 60px;
+	}
+	.projects-grid--list > li:first-child .project-card { border-radius: 10px 10px 0 0; }
+	.projects-grid--list > li:last-child .project-card { border-radius: 0 0 10px 10px; }
+	.projects-grid--list > li:only-child .project-card { border-radius: 10px; }
+	.projects-grid--list .project-card:hover {
+		background: color-mix(in srgb, var(--h-accent) 4%, var(--h-white));
+		box-shadow: none;
+		border-color: var(--h-border);
+	}
+	.projects-grid--list .project-card__thumb {
+		width: 40px;
+		height: 40px;
+		min-width: 40px;
+		padding: 4px;
+		margin: 10px 0 10px 14px;
+		align-self: flex-start;
+		border: 1px solid var(--h-border);
+		border-radius: 9px;
+		background: var(--h-white);
+	}
+	.projects-grid--list .project-card__body {
+		grid-template-columns: minmax(0, 1fr) 180px;
+		gap: 2px 16px;
+		padding: 10px 12px 10px 14px;
+	}
+	/* Titulo completo; la descripcion, en una linea con puntos suspensivos */
+	.projects-grid--list .project-card__name {
+		font-size: 14px;
+		font-weight: 600;
+		line-height: 1.35;
+		white-space: normal;
+		overflow: visible;
+		text-overflow: clip;
+	}
+	.projects-grid--list .project-card__desc {
+		display: block;
+		min-width: 0;
+		font-size: 13px;
+		line-height: 1.45;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.projects-grid--list .project-card__type-tag {
+		justify-self: start;
+		width: auto;
+		background: transparent;
+		padding: 0;
+		font-size: 12.5px;
+		font-weight: 500;
+		letter-spacing: 0;
+		text-transform: none;
+		color: var(--h-muted);
+	}
+	.projects-grid--list .project-card__type-tag .fa { font-size: 11px; }
+	.projects-grid--list .project-card__type-tag--public { color: #1e7a4d; }
+
+	/* Accion: el mismo boton que en las tarjetas, en su columna */
+	.projects-grid--list .project-card__footer {
+		flex: 0 0 200px;
+		display: flex;
+		justify-content: flex-end;
+		padding: 0 14px 0 0;
+	}
+	.projects-grid--list .project-card__btn,
+	.projects-grid--list .project-card:hover .project-card__btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		width: auto;
+		padding: 5px 12px;
+		background: var(--h-white);
+		border: 1px solid var(--h-border);
+		border-radius: 8px;
+		box-shadow: 0 1px 1px rgba(30, 60, 90, 0.04);
+		font-size: 12.5px;
+		font-weight: 600;
+		letter-spacing: 0;
+		white-space: nowrap;
+		color: var(--h-text) !important;
+	}
+	.projects-grid--list .project-card__btn .fa { font-size: 12px; color: var(--h-muted); }
+	.projects-grid--list .project-card:hover .project-card__btn,
+	.projects-grid--list .project-card__btn:focus-visible {
+		background: var(--h-btn-soft);
+		border-color: var(--h-btn-soft-bd);
+		color: var(--h-text) !important;
+	}
+	.projects-grid--list .project-card:hover .project-card__btn .fa,
+	.projects-grid--list .project-card__btn:focus-visible .fa { color: var(--h-accent-dk); }
+	.projects-grid--list .project-card__btn::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+	}
+	.projects-grid--list .project-card:has(.project-card__btn:focus-visible) {
+		outline: 2px solid var(--h-accent);
+		outline-offset: -2px;
+	}
+	.projects-grid--list.sortable-mode .project-card__btn::after { display: none; }
+	/* En modo orden el boton sigue a la vista (y abre), solo no la fila entera */
+	.projects-grid--list.sortable-mode .project-card__btn { position: relative; z-index: 2; }
+
+	/* Asa de puntos a la izquierda (opcion 2A) */
+	.projects-grid--list .drag-handle {
+		margin: 0 -6px 0 8px;
+		padding: 0;
+		background: transparent;
+		color: var(--h-muted);
+	}
+
+	/* Cabecera de columnas: solo con la lista y con filas */
+	#all-items-panel .projects-panel__body:has(> .projects-grid--list:has(> li:not([style*="display: none"]))) .items-list-head {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 180px 200px;
+		gap: 16px;
+		padding: 0 0 6px 70px;
+		font-size: 12px;
+		font-weight: 500;
+		color: var(--h-muted);
+	}
+	#all-items-panel .projects-panel__body:has(> .projects-grid--list.sortable-mode) .items-list-head { padding-left: 92px; }
+}
+@media (min-width: 768px) and (max-width: 991px) {
+	/* Estrecho: el tipo cede sitio al nombre */
+	.projects-grid--list .project-card__body { grid-template-columns: minmax(0, 1fr) 140px; }
+	#all-items-panel .projects-panel__body .items-list-head { grid-template-columns: minmax(0, 1fr) 140px 200px; }
+}
+
+/* ============================================================
+   MOVIL (< 768 px) — solo para entrar en los proyectos
+   En el movil el inicio no se administra: quedan el buscador, los
+   filtros en una fila desplazable y una lista compacta en la que
+   toda la fila abre el proyecto. Se ocultan la ficha de perfil (se
+   llega desde "Mi perfil" del menu de usuario, #perfil), Anadir, el
+   orden, Guardar orden, el orden global, Ocultos y el cambio de vista.
+   El JS de home.html fuerza aqui la vista de lista sin guardarla.
+   ============================================================ */
+@media (max-width: 767px) {
+	.home-page:not(.home-page--profile) .profile-bar,
+	.home-page:not(.home-page--profile) .profile-details-panel {
+		display: none;
+	}
+
+	#button-add-project,
+	.sort-toggle-bar,
+	#btn-save-order,
+	#btn-save-order.visible,
+	#scope-order-select,
+	#btn-toggle-hidden,
+	.view-toggle-bar,
+	#hidden-items-section,
+	.projects-panel__header .projects-panel__title {
+		display: none !important;
+	}
+
+	/* Cabecera del panel: buscador a todo el ancho y filtros debajo */
+	.projects-panel__header {
+		background: transparent;
+		border: 0;
+		box-shadow: none;
+		margin-bottom: 12px;
+	}
+	.projects-panel__header-main {
+		padding: 0;
+	}
+	.elegant-search {
+		width: 100%;
+	}
+	.elegant-search .form-control {
+		height: 42px;
+		font-size: 16px; /* 16 px o mas: iOS no hace zoom al enfocar */
+		border-radius: 21px;
+	}
+	.projects-panel__header-secondary {
+		padding: 10px 0 0;
+	}
+	.filter-bar {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		gap: 6px;
+		width: 100%;
+		padding-bottom: 2px;
+		scrollbar-width: none;
+		-webkit-overflow-scrolling: touch;
+	}
+	.filter-bar::-webkit-scrollbar { display: none; }
+	.filter-btn {
+		flex: none;
+		padding: 7px 13px;
+		font-size: 13px;
+	}
+
+	/* Lista compacta: la fila entera abre el proyecto */
+	.projects-grid--list > li { margin-bottom: 8px; }
+	.projects-grid--list .project-card,
+	.projects-grid--list .project-card__body {
+		flex-wrap: nowrap;
+	}
+	.projects-grid--list .project-card__thumb {
+		width: 48px;
+		height: 48px;
+		min-width: 48px;
+		margin: 10px 0 10px 10px;
+	}
+	.projects-grid--list .project-card__body {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 4px;
+		padding: 10px 12px;
+	}
+	.projects-grid--list .project-card__name {
+		order: 1;
+		max-width: 100%;
+		font-size: 15px;
+	}
+	/* Tipo como dato bajo el nombre, alineado a la izquierda y sin pastilla
+	   (la vista de lista de escritorio lo centra en su propia columna) */
+	.projects-grid--list .project-card__type-tag {
+		order: 2;
+		align-self: flex-start;
+		padding: 0;
+		background: none;
+		font-size: 10.5px;
+		letter-spacing: 0.5px;
+		opacity: 0.85;
+	}
+	.projects-grid--list .project-card__footer {
+		padding: 0 14px 0 0;
+	}
+	.projects-grid--list .project-card__btn,
+	.projects-grid--list .project-card:hover .project-card__btn {
+		position: static;
+		width: auto;
+		padding: 0;
+		background: none;
+		border: 0;
+		font-size: 0;
+		color: var(--h-accent) !important;
+	}
+	.projects-grid--list .project-card__btn .fa {
+		display: none;
+	}
+	.projects-grid--list .project-card__btn::before {
+		content: "\f054"; /* fa-chevron-right */
+		font: normal normal normal 14px/1 FontAwesome;
+	}
+	.projects-grid--list .project-card__btn::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+	}
+	.projects-grid--list .project-card:active {
+		background: color-mix(in srgb, var(--h-accent) 7%, var(--h-white));
+	}
+
+	/* Sin arrastrar en el movil aunque el orden sea manual */
+	.sortable-mode .drag-handle,
+	.projects-grid--list .drag-handle {
+		display: none !important;
+	}
+}

@@ -1,0 +1,40 @@
+{
+ "editable": true,
+ "has_custom_legend": false,
+ "id": "ID",
+ "is_default": false,
+ "maxscale": null,
+ "minscale": null,
+ "name": "zz_editor_ex",
+ "rules": [
+  {
+   "abstract": "",
+   "filter": {
+    "field": "superficie",
+    "type": "is_greater_than",
+    "value": 5
+   },
+   "id": "ID",
+   "maxscale": -1.0,
+   "minscale": -1.0,
+   "name": "ex_0",
+   "order": 0,
+   "symbolizers": [
+    {
+     "fill": "#ff0000",
+     "fill_opacity": 0.5,
+     "options": null,
+     "order": 0,
+     "stroke": "#000000",
+     "stroke_dash_array": "none",
+     "stroke_opacity": 1.0,
+     "stroke_width": 2,
+     "type": "PolygonSymbolizer"
+    }
+   ],
+   "title": "ex_0"
+  }
+ ],
+ "title": "zz_editor_ex title",
+ "type": "EX"
+}

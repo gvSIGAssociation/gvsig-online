@@ -1,0 +1,51 @@
+<sld:StyledLayerDescriptor xmlns:sld="http://www.opengis.net/sld" xmlns:ogc="http://www.opengis.net/ogc" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.0.0">
+  <sld:NamedLayer>
+    <sld:Name>test_layer</sld:Name>
+    <sld:UserStyle>
+      <sld:Name>lbl_onlytext</sld:Name>
+      <sld:Title>lbl_onlytext title</sld:Title>
+      <sld:FeatureTypeStyle>
+        <sld:Rule>
+          <sld:Name>regla_etiqueta</sld:Name>
+          <sld:Title>regla_etiqueta</sld:Title>
+          <sld:TextSymbolizer>
+            <sld:Label>
+              <ogc:PropertyName>nombre</ogc:PropertyName>
+            </sld:Label>
+            <sld:Font>
+              <sld:CssParameter name="font-family">Arial</sld:CssParameter>
+              <sld:CssParameter name="font-size">12</sld:CssParameter>
+              <sld:CssParameter name="font-style">normal</sld:CssParameter>
+              <sld:CssParameter name="font-weight">normal</sld:CssParameter>
+            </sld:Font>
+            <sld:LabelPlacement>
+              <sld:PointPlacement>
+                <sld:AnchorPoint>
+                  <sld:AnchorPointY>-1.5</sld:AnchorPointY>
+                  <sld:AnchorPointX>0.5</sld:AnchorPointX>
+                </sld:AnchorPoint>
+              </sld:PointPlacement>
+            </sld:LabelPlacement>
+            <sld:Halo>
+              <sld:Radius>1</sld:Radius>
+              <sld:Fill>
+                <sld:CssParameter name="fill">#ffffff</sld:CssParameter>
+                <sld:CssParameter name="fill-opacity">1.0</sld:CssParameter>
+              </sld:Fill>
+            </sld:Halo>
+            <sld:Fill>
+              <sld:CssParameter name="fill">#000000</sld:CssParameter>
+              <sld:CssParameter name="fill-opacity">1.0</sld:CssParameter>
+            </sld:Fill>
+            <sld:VendorOption name="conflictResolution">true</sld:VendorOption>
+            <sld:VendorOption name="autoWrap">120</sld:VendorOption>
+            <sld:VendorOption name="spaceAround">0</sld:VendorOption>
+            <sld:VendorOption name="polygonAlign">mbr</sld:VendorOption>
+            <sld:VendorOption name="partials">false</sld:VendorOption>
+          </sld:TextSymbolizer>
+          <sld:VendorOption name="inclusion">mapOnly</sld:VendorOption>
+        </sld:Rule>
+      </sld:FeatureTypeStyle>
+    </sld:UserStyle>
+  </sld:NamedLayer>
+</sld:StyledLayerDescriptor>

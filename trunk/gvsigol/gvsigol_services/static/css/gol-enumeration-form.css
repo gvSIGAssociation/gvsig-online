@@ -1,0 +1,240 @@
+/* =================================================================
+   gvSIG Online — Formulario de enumeraciones
+   (templates/enumeration_add.html y enumeration_update.html).
+   Dos columnas: definición | elementos. Solo aspecto, colores --gol-*.
+   ================================================================= */
+.gol-enum {
+	display: grid;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+.gol-enum__def { padding: 22px 28px 8px; }
+.gol-enum__items {
+	padding: 22px 28px;
+	border-left: 1px solid var(--gol-border);
+	background: var(--gol-bg);
+}
+.gol-enum__title {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 16px;
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--gol-text);
+}
+.gol-enum__count {
+	margin-left: auto;
+	min-width: 24px;
+	padding: 1px 8px;
+	border-radius: 10px;
+	background: var(--gol-accent-lt);
+	color: var(--gol-accent);
+	font-size: 11px;
+	font-weight: 600;
+	text-align: center;
+}
+/* Los campos ocupan toda su columna: sin el tope general de 720 px de gol-form-with-aside.css */
+.gol-pg-card .gol-enum__def .form-control { max-width: none; }
+
+/* ---- Tipo de orden: dos botones (radios con name=order_type) ---- */
+.gol-enum-seg {
+	display: inline-flex;
+	gap: 2px;
+	padding: 2px;
+	border: 1px solid var(--gol-pg-input-border, var(--gol-border));
+	border-radius: 8px;
+	background: var(--gol-bg);
+}
+/* Cada opción es una pastilla con sus propias esquinas: el contenedor ya no
+   recorta nada, así el borde de la opción elegida se ve completo */
+.gol-pg-card .gol-enum-seg > label {
+	position: relative;
+	display: block;
+	margin: 0;
+	padding: 5px 16px;
+	border-radius: 6px;
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--gol-muted);
+	cursor: pointer;
+	transition: background var(--gol-transition), color var(--gol-transition);
+}
+.gol-pg-card .gol-enum-seg > label:hover { color: var(--gol-text); }
+.gol-enum-seg input {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+.gol-pg-card .gol-enum-seg > label:has(input:checked) {
+	background: var(--gol-white);
+	color: var(--gol-accent);
+	font-weight: 600;
+	box-shadow: inset 0 0 0 1px var(--gol-accent);
+}
+.gol-pg-card .gol-enum-seg > label:has(input:focus-visible) {
+	box-shadow: inset 0 0 0 2px var(--gol-accent);
+}
+/* La ayuda del orden cambia según la opción elegida (clase en .gol-enum) */
+.gol-enum .gol-enum-hint-alpha,
+.gol-enum.is-alpha .gol-enum-hint-manual { display: none; }
+.gol-enum.is-alpha .gol-enum-hint-alpha { display: block; }
+
+/* ---- Mostrar primer valor: interruptor (la casilla de siempre) ---- */
+.gol-pg-card label.gol-enum-switch {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	margin: 4px 0 16px;
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--gol-text);
+	cursor: pointer;
+}
+.gol-enum-switch input {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+.gol-enum-switch__track {
+	position: relative;
+	flex: none;
+	width: 34px;
+	height: 20px;
+	margin-top: 1px;
+	border-radius: 10px;
+	background: var(--gol-pg-input-border, var(--gol-border));
+	transition: background var(--gol-transition);
+}
+.gol-enum-switch__track::after {
+	content: '';
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+	transition: transform var(--gol-transition);
+}
+.gol-enum-switch input:checked + .gol-enum-switch__track { background: var(--gol-accent); }
+.gol-enum-switch input:checked + .gol-enum-switch__track::after { transform: translateX(14px); }
+.gol-enum-switch input:focus-visible + .gol-enum-switch__track { box-shadow: 0 0 0 3px var(--gol-accent-lt), 0 0 0 1px var(--gol-accent); }
+.gol-enum-switch__text small {
+	display: block;
+	margin-top: 2px;
+	font-size: 12px;
+	font-weight: 400;
+	color: var(--gol-muted);
+}
+
+/* ---- Lista de elementos ---- */
+.gol-enum-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	counter-reset: gol-enum-item;
+}
+.gol-enum-item {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 6px;
+	padding: 4px 4px 4px 6px;
+	border: 1px solid var(--gol-border);
+	border-radius: 8px;
+	background: var(--gol-white);
+	counter-increment: gol-enum-item;
+	transition: border-color var(--gol-transition), box-shadow var(--gol-transition);
+}
+.gol-enum-item:focus-within {
+	border-color: var(--gol-accent);
+	box-shadow: 0 0 0 1px var(--gol-accent);
+}
+.gol-enum-item__handle {
+	flex: none;
+	padding: 0 4px;
+	color: var(--gol-muted);
+	cursor: grab;
+	letter-spacing: -2px;
+}
+.gol-enum.is-alpha .gol-enum-item__handle { display: none; }
+.gol-enum-item__num {
+	flex: none;
+	min-width: 18px;
+	font-size: 11px;
+	color: var(--gol-muted);
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+.gol-enum-item__num::before { content: counter(gol-enum-item); }
+/* El campo va sin marco: el marco lo pone la fila */
+.gol-pg-card .gol-enum-item .form-control,
+.gol-pg-card .gol-enum-item .form-control:hover,
+.gol-pg-card .gol-enum-item .form-control:focus {
+	flex: 1;
+	max-width: none;
+	height: 30px;
+	padding: 4px 6px;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+}
+.gol-pg-card .gol-enum-item .form-control:invalid { color: #c0392b; }
+.gol-enum-item .btn-delete-item {
+	border-color: transparent;
+	color: var(--gol-muted);
+}
+.gol-enum-item .btn-delete-item:hover,
+.gol-enum-item .btn-delete-item:focus-visible {
+	border-color: #e8bebe;
+	color: #c0392b;
+}
+/* Hueco mientras se arrastra (jQuery UI sortable) */
+.gol-enum-item--placeholder {
+	height: 40px;
+	margin-bottom: 6px;
+	border: 1px dashed var(--gol-accent);
+	border-radius: 8px;
+	background: var(--gol-accent-lt);
+}
+.gol-enum-item.ui-sortable-helper { box-shadow: var(--gol-shadow-hv, var(--gol-shadow)); }
+
+.gol-enum-empty {
+	margin: 0;
+	padding: 18px;
+	border: 1px dashed var(--gol-pg-input-border, var(--gol-border));
+	border-radius: 8px;
+	text-align: center;
+	font-size: 13px;
+	color: var(--gol-muted);
+}
+.gol-enum-empty[hidden] { display: none; }
+
+/* ---- Añadir elemento ---- */
+.gol-enum-add {
+	display: flex;
+	gap: 8px;
+	margin-top: 10px;
+}
+.gol-pg-card .gol-enum-add .form-control { flex: 1; max-width: none; }
+.gol-enum-add .btn-pf-add-item {
+	flex: none;
+	height: 34px;
+	background: var(--gol-white);
+}
+.gol-pg-hint.gol-enum-add-error { color: #c0392b; font-weight: 600; }
+
+@media (max-width: 767px) {
+	.gol-enum { grid-template-columns: minmax(0, 1fr); }
+	.gol-enum__def { padding: 18px 16px 4px; }
+	.gol-enum__items {
+		padding: 18px 16px;
+		border-left: 0;
+		border-top: 1px solid var(--gol-border);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.gol-enum-switch__track,
+	.gol-enum-switch__track::after { transition: none; }
+}

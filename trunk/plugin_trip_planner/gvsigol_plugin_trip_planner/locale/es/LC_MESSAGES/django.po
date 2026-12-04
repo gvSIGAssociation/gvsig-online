@@ -1,0 +1,462 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2023-10-31 08:53+0000\n"
+"PO-Revision-Date: 2023-10-25 10:12+0200\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 3.0.1\n"
+
+#: forms_services.py:35 forms_services.py:47 forms_services.py:66
+#: templates/app_mobile_config_update.html:51
+#: templates/gtfs_provider_add.html:43 templates/gtfs_provider_list.html:22
+#: templates/gtfs_provider_update.html:50
+msgid "Name"
+msgstr "Nombre"
+
+#: forms_services.py:36 forms_services.py:48 forms_services.py:67
+#: templates/app_mobile_config_update.html:58
+#: templates/gtfs_provider_add.html:50 templates/gtfs_provider_list.html:23
+#: templates/gtfs_provider_update.html:57
+msgid "Description"
+msgstr "Descripción"
+
+#: forms_services.py:37 forms_services.py:49
+#: templates/gtfs_provider_add.html:58 templates/gtfs_provider_list.html:24
+#: templates/gtfs_provider_update.html:65
+msgid "Url"
+msgstr "URL"
+
+#: forms_services.py:38 forms_services.py:50
+#: templates/gtfs_provider_list.html:25 templates/gtfs_provider_update.html:72
+msgid "Active"
+msgstr "Activo"
+
+#: forms_services.py:56
+msgid "Hour"
+msgstr "Hora"
+
+#: forms_services.py:57
+msgid "Minutes"
+msgstr "Minutos"
+
+#: forms_services.py:68
+msgid "Config"
+msgstr "Config"
+
+#: templates/app_mobile_config_update.html:14
+msgid "Update APP Mobile Config"
+msgstr "Actualizar config APP móvil"
+
+#: templates/app_mobile_config_update.html:16
+#: templates/gtfs_provider_add.html:14 templates/gtfs_provider_update.html:16
+msgid "Save"
+msgstr "Guardar"
+
+#: templates/app_mobile_config_update.html:25
+msgid "Mobile configuration saved successfully"
+msgstr "Configuración guardada con éxito"
+
+#: templates/app_mobile_config_update.html:67
+msgid "Contact URL"
+msgstr "URL de formulario de contacto"
+
+#: templates/app_mobile_config_update.html:74
+msgid "Geocoder URL"
+msgstr "URL de búsqeuda de direcciones"
+
+#: templates/app_mobile_config_update.html:81
+msgid "Base_layers"
+msgstr "Capas base"
+
+#: templates/app_mobile_config_update.html:83
+msgid "Add"
+msgstr "Añadir"
+
+#: templates/dashboard_trip_planner_menu.html:10
+#: templates/dashboard_trip_planner_menu.html:23
+msgid "Trip Planner"
+msgstr "Planificador de rutas"
+
+#: templates/dashboard_trip_planner_menu.html:15
+#: templates/dashboard_trip_planner_menu.html:24
+msgid "Config APP Mobile"
+msgstr "Configurar APP móvil"
+
+#: templates/dashboard_trip_planner_menu.html:21
+msgid "Plugins"
+msgstr "Plugins"
+
+#: templates/gtfs_provider_add.html:12
+msgid "Add provider"
+msgstr "Añadir proveedor"
+
+#: templates/gtfs_provider_add.html:65
+msgid "isActive"
+msgstr "¿Está activo?"
+
+#: templates/gtfs_provider_list.html:11
+msgid "GTFS Providers list"
+msgstr "Lista de proveedores GTFS"
+
+#: templates/gtfs_provider_list.html:13
+msgid "Add GTFS provider"
+msgstr "Añadir proveedor GTFS"
+
+#: templates/gtfs_provider_list.html:21
+msgid "Id"
+msgstr ""
+
+#: templates/gtfs_provider_list.html:58
+msgid "Run periodically?"
+msgstr "¿Ejecutar periódicamente?"
+
+#: templates/gtfs_provider_list.html:64
+msgid "All days"
+msgstr "Todos los días"
+
+#: templates/gtfs_provider_list.html:65
+msgid "Monday"
+msgstr "Lunes"
+
+#: templates/gtfs_provider_list.html:66
+msgid "Tuesday"
+msgstr "Martes"
+
+#: templates/gtfs_provider_list.html:67
+msgid "Wednesday"
+msgstr "Miércoles"
+
+#: templates/gtfs_provider_list.html:68
+msgid "Thursday"
+msgstr "Jueves"
+
+#: templates/gtfs_provider_list.html:69
+msgid "Friday"
+msgstr "Viernes"
+
+#: templates/gtfs_provider_list.html:70
+msgid "Saturday"
+msgstr "Sábado"
+
+#: templates/gtfs_provider_list.html:71
+msgid "Sunday"
+msgstr "Domingo"
+
+#: templates/gtfs_provider_list.html:72
+msgid "Every"
+msgstr "Cada"
+
+#: templates/gtfs_provider_list.html:89
+msgid "Download and Rebuild Graph at:"
+msgstr "Descargar y reconstruir grafo en:"
+
+#: templates/gtfs_provider_list.html:93
+msgid "Select number of..."
+msgstr "Seleccionar número de..."
+
+#: templates/gtfs_provider_list.html:98
+msgid "... time measure"
+msgstr "... mesura del temps"
+
+#: templates/gtfs_provider_list.html:99
+#, fuzzy
+#| msgid "Minutes"
+msgid "minutes"
+msgstr "Minutos"
+
+#: templates/gtfs_provider_list.html:100
+msgid "hours"
+msgstr "Horas"
+
+#: templates/gtfs_provider_list.html:101
+msgid "days"
+msgstr "Días"
+
+#: templates/gtfs_provider_list.html:108
+msgid "Set up cronjob"
+msgstr "Configurar ejecución programada"
+
+#: templates/gtfs_provider_list.html:111
+msgid "Update Now"
+msgstr "Actualizar ahora"
+
+#: templates/gtfs_provider_list.html:128 templates/gtfs_provider_list.html:176
+msgid "Delete provider"
+msgstr "Eliminar proveedor"
+
+#: templates/gtfs_provider_list.html:131
+msgid "The provider will be removed, Do you want continue?"
+msgstr "Se eliminará el proveedor, ¿quieres continuar?"
+
+#: templates/gtfs_provider_list.html:134
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: templates/gtfs_provider_list.html:135
+msgid "Accept"
+msgstr "Aceptar"
+
+#: templates/gtfs_provider_list.html:152
+msgid "Processing request..."
+msgstr "Procesando petición..."
+
+#: templates/gtfs_provider_list.html:153
+#, python-format
+msgid "Search%(sep)s"
+msgstr ""
+
+#: templates/gtfs_provider_list.html:154
+#, python-format
+msgid "Showing %(numrecords)s records"
+msgstr ""
+
+#: templates/gtfs_provider_list.html:155
+#, python-format
+msgid "Showing from %(start)s to %(end)s of %(numrecords)s records"
+msgstr ""
+
+#: templates/gtfs_provider_list.html:156
+msgid "Showing from 0 to 0 of 0 records"
+msgstr ""
+
+#: templates/gtfs_provider_list.html:157
+#, python-format
+msgid "Filtering %(max)s records"
+msgstr ""
+
+#: templates/gtfs_provider_list.html:159
+msgid "Loading..."
+msgstr ""
+
+#: templates/gtfs_provider_list.html:160 templates/gtfs_provider_list.html:161
+msgid "No records available"
+msgstr ""
+
+#: templates/gtfs_provider_list.html:163
+msgid "First"
+msgstr ""
+
+#: templates/gtfs_provider_list.html:164
+msgid "Previous"
+msgstr ""
+
+#: templates/gtfs_provider_list.html:165
+msgid "Next"
+msgstr ""
+
+#: templates/gtfs_provider_list.html:166
+msgid "Last"
+msgstr ""
+
+#: templates/gtfs_provider_list.html:169
+#, python-format
+msgid "%(sep)sSort ascending"
+msgstr ""
+
+#: templates/gtfs_provider_list.html:170
+#, python-format
+msgid "%(sep)sSort descending"
+msgstr ""
+
+#: templates/gtfs_provider_list.html:180 templates/gtfs_provider_update.html:14
+msgid "Update GTFS provider"
+msgstr "Actualizar proveedor GTFS"
+
+#: templates/gtfs_provider_update.html:42
+msgid "ID Field"
+msgstr "Campo ID"
+
+#: views.py:155
+msgid "Error: provider could not be published"
+msgstr "Error: el proveedor no se pudo publicar"
+
+#: views.py:174
+msgid "GTFS Provider not found"
+msgstr "Proveedor GTFS no encontrado"
+
+# --- trip planner UI (gol-pg / pl-panel) ---
+msgid "A public transport operator whose GTFS feed is used to build the trip planner graph."
+msgstr "Un operador de transporte público cuyo feed GTFS se usa para construir el grafo del planificador de rutas."
+
+msgid "Changes are applied to the trip planner the next time the graph is updated."
+msgstr "Los cambios se aplican al planificador la próxima vez que se actualice el grafo."
+
+msgid "Changes reach the app the next time it starts."
+msgstr "Los cambios llegan a la app la próxima vez que se inicie."
+
+msgid "Direct link to the GTFS .zip file published by the transport operator."
+msgstr "Enlace directo al fichero .zip GTFS publicado por el operador de transporte."
+
+msgid "Downloads the active GTFS feeds that have changed and, if any did, rebuilds the OpenTripPlanner graph."
+msgstr "Descarga los feeds GTFS activos que hayan cambiado y, si alguno lo ha hecho, reconstruye el grafo de OpenTripPlanner."
+
+msgid "Error"
+msgstr "Error"
+
+msgid "Graph update"
+msgstr "Actualización del grafo"
+
+msgid "If unchecked, the graph is only updated with the Update Now button."
+msgstr "Si se desmarca, el grafo solo se actualiza con el botón Actualizar ahora."
+
+msgid "Invalid JSON configuration"
+msgstr "Configuración JSON no válida"
+
+msgid "Invalid day of week"
+msgstr "Día de la semana no válido"
+
+msgid "Invalid interval"
+msgstr "Intervalo no válido"
+
+msgid "Invalid time"
+msgstr "Hora no válida"
+
+msgid "No base layers yet. Add one with the Add button."
+msgstr "Todavía no hay capas base. Añade una con el botón Añadir."
+
+msgid "Not run yet"
+msgstr "Sin ejecutar"
+
+msgid "Only active providers are downloaded and included in the graph."
+msgstr "Solo se descargan e incluyen en el grafo los proveedores activos."
+
+msgid "Running"
+msgstr "En ejecución"
+
+msgid "Save schedule"
+msgstr "Guardar programación"
+
+msgid "Schedule"
+msgstr "Programación"
+
+msgid "Settings that the trip planner mobile app downloads when it starts."
+msgstr "Ajustes que descarga la app móvil del planificador de rutas al iniciarse."
+
+msgid "The app reads this configuration from a public address:"
+msgstr "La app lee esta configuración desde una dirección pública:"
+
+msgid "The base layer marked as default is the one shown when the app opens."
+msgstr "La capa base marcada por defecto es la que se muestra al abrir la app."
+
+msgid "The feed is downloaded again only when the server reports a newer version."
+msgstr "El feed solo se vuelve a descargar cuando el servidor indica que hay una versión más reciente."
+
+msgid "Unit"
+msgstr "Unidad"
+
+msgid "Updated"
+msgstr "Actualizado"
+
+msgid "You can force an update from the providers list with Update Now."
+msgstr "Puedes forzar una actualización desde la lista de proveedores con Actualizar ahora."
+
+msgid "optional"
+msgstr "opcional"
+
+msgid "Update Now always rebuilds the graph."
+msgstr "Actualizar ahora siempre reconstruye el grafo."
+
+msgid "Show details"
+msgstr "Ver detalles"
+
+msgid "Rebuild script"
+msgstr "Script de reconstrucción"
+
+msgid "Defined by the GTFS_SCRIPT environment variable. GTFS files are downloaded to %(dir)s (available to the script as $GTFS_DIR)."
+msgstr "Definido en la variable de entorno GTFS_SCRIPT. Los ficheros GTFS se descargan en %(dir)s (disponible para el script como $GTFS_DIR)."
+
+msgid "Downloading GTFS feeds and rebuilding the graph..."
+msgstr "Descargando los feeds GTFS y reconstruyendo el grafo..."
+
+msgid "Graph rebuilt"
+msgstr "Grafo reconstruido"
+
+msgid "The rebuild script finished successfully."
+msgstr "El script de reconstrucción ha terminado correctamente."
+
+msgid "No changes"
+msgstr "Sin cambios"
+
+msgid "No GTFS feed has changed, so the graph was not rebuilt."
+msgstr "Ningún feed GTFS ha cambiado, así que no se ha reconstruido el grafo."
+
+msgid "No providers"
+msgstr "Sin proveedores"
+
+msgid "There are no active GTFS providers. Add one above to build the graph; the rebuild script was not run."
+msgstr "No hay proveedores GTFS activos. Añade uno arriba para construir el grafo; el script de reconstrucción no se ha ejecutado."
+
+msgid "The last update failed. Check the details."
+msgstr "La última actualización ha fallado. Revisa los detalles."
+
+msgid "Last run"
+msgstr "Última ejecución"
+
+msgid "Source"
+msgstr "Origen"
+
+msgid "GTFS file"
+msgstr "Fichero GTFS"
+
+msgid "GTFS source"
+msgstr "Origen del GTFS"
+
+msgid "Download from a URL"
+msgstr "Descargar desde una URL"
+
+msgid "The feed is downloaded again whenever the operator publishes a new version."
+msgstr "El feed se vuelve a descargar cada vez que el operador publica una nueva versión."
+
+msgid "Upload a file"
+msgstr "Subir un fichero"
+
+msgid "A GTFS .zip uploaded by hand. It only changes when you upload a new one."
+msgstr "Un .zip GTFS subido a mano. Solo cambia cuando subes uno nuevo."
+
+msgid "Current file uploaded"
+msgstr "Fichero actual subido el"
+
+msgid "Choose another one only to replace it."
+msgstr "Elige otro solo si quieres sustituirlo."
+
+msgid "A .zip with at least agency.txt, stops.txt, routes.txt, trips.txt, stop_times.txt and calendar.txt or calendar_dates.txt."
+msgstr "Un .zip con al menos agency.txt, stops.txt, routes.txt, trips.txt, stop_times.txt y calendar.txt o calendar_dates.txt."
+
+msgid "Uploaded file"
+msgstr "Fichero subido"
+
+msgid "Downloads the new versions of the active GTFS feeds and rebuilds the OpenTripPlanner graph if the active GTFS changed (new versions, uploads, or providers activated, deactivated or removed)."
+msgstr "Descarga las nuevas versiones de los feeds GTFS activos y reconstruye el grafo de OpenTripPlanner si los GTFS activos han cambiado (nuevas versiones, subidas o proveedores activados, desactivados o eliminados)."
+
+msgid "The GTFS file must be a .zip file."
+msgstr "El fichero GTFS debe ser un .zip."
+
+msgid "The URL is required for a downloaded feed."
+msgstr "La URL es obligatoria para un feed descargado."
+
+msgid "Upload a GTFS .zip file."
+msgstr "Sube un fichero .zip GTFS."
+
+msgid "The file is not a valid zip file."
+msgstr "El fichero no es un zip válido."
+
+msgid "The zip file is corrupted (%(name)s)."
+msgstr "El fichero zip está dañado (%(name)s)."
+
+msgid "This is not a GTFS feed. Missing files: %(files)s"
+msgstr "No es un feed GTFS. Faltan los ficheros: %(files)s"
+
+msgid "The GTFS file could not be saved on the server: %(error)s"
+msgstr "No se ha podido guardar el fichero GTFS en el servidor: %(error)s"

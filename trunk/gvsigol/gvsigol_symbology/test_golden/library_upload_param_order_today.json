@@ -1,0 +1,16 @@
+{
+ "error": null,
+ "rules": {
+  "linea": [
+   {
+    "options": null,
+    "order": 0,
+    "stroke": "#333333",
+    "stroke_dash_array": "butt",
+    "stroke_opacity": 1.0,
+    "stroke_width": 3,
+    "type": "LineSymbolizer"
+   }
+  ]
+ }
+}

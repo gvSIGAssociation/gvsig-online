@@ -1,0 +1,44 @@
+{
+ "featureType": "PolygonSymbolizer",
+ "fields": [
+  {
+   "binding": "java.lang.String",
+   "name": "nombre"
+  },
+  {
+   "binding": "java.lang.Integer",
+   "name": "poblacion"
+  },
+  {
+   "binding": "java.lang.Double",
+   "name": "superficie"
+  }
+ ],
+ "fonts": {
+  "Arial": "Arial",
+  "DejaVu Sans": "DejaVu Sans",
+  "Verdana": "Verdana"
+ },
+ "gs_proxy": true,
+ "json_alphanumeric_fields": "[{\"name\": \"nombre\", \"binding\": \"java.lang.String\"}, {\"name\": \"poblacion\", \"binding\": \"java.lang.Integer\"}, {\"name\": \"superficie\", \"binding\": \"java.lang.Double\"}]",
+ "json_numeric_fields": "[{\"name\": \"poblacion\", \"binding\": \"java.lang.Integer\"}, {\"name\": \"superficie\", \"binding\": \"java.lang.Double\"}]",
+ "layer_id": "ID",
+ "layer_name": "WS:LAYER",
+ "layer_url": "<env>",
+ "layer_wfs_url": "<env>",
+ "libraries": "<QuerySet Library>",
+ "numeric_fields": [
+  {
+   "binding": "java.lang.Integer",
+   "name": "poblacion"
+  },
+  {
+   "binding": "java.lang.Double",
+   "name": "superficie"
+  }
+ ],
+ "preview_url": "<env>preview_polygon",
+ "style_name": "WS_LAYER_7",
+ "supported_crs": "<env>",
+ "username": "u"
+}

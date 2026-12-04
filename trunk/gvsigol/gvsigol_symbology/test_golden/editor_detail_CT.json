@@ -1,0 +1,42 @@
+{
+ "custom_legend_url": null,
+ "editable": true,
+ "has_custom_legend": false,
+ "id": "ID",
+ "is_default": false,
+ "maxscale": null,
+ "minscale": null,
+ "name": "zz_editor_ct",
+ "rule": {
+  "abstract": "",
+  "color_map": {
+   "extended": false,
+   "type": "ramp"
+  },
+  "entries": [
+   {
+    "color": "#000000",
+    "label": "min",
+    "opacity": 0.5,
+    "order": 0,
+    "quantity": 0.0
+   },
+   {
+    "color": "#ffffff",
+    "label": "max",
+    "opacity": 1.0,
+    "order": 1,
+    "quantity": 100.0
+   }
+  ],
+  "filter": "",
+  "id": "ID",
+  "maxscale": -1.0,
+  "minscale": -1.0,
+  "name": "ct_rule",
+  "order": 0,
+  "title": "ct_rule"
+ },
+ "title": "zz_editor_ct title",
+ "type": "CT"
+}

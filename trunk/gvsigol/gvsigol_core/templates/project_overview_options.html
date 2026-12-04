@@ -1,0 +1,63 @@
+{% load i18n %}
+{% comment %}
+Bloque «Mapa guía» del formulario de proyecto (alta y edición).
+Variable opcional `ov`: opciones normalizadas (Project.get_overview_options); sin ella
+se muestran los valores por defecto. El campo oculto overview_options_form indica a la
+vista que el bloque viene en el formulario (sin él no se tocan las opciones guardadas).
+{% endcomment %}
+<details class="gol-pg-section" data-gol-section="overview" data-gol-section-persist data-gol-meta-fields="#overview_enabled, #overview_source">
+	<summary><span class="gol-pg-section__title"><i class="fa fa-map-o" aria-hidden="true"></i> {% trans "Overview map" context "overview" %}</span><span class="gol-pg-section__meta" aria-hidden="true"></span></summary>
+	<div class="gol-pg-section__body">
+		<input type="hidden" name="overview_options_form" value="1"/>
+		<div class="row">
+			<div class="col-md-12 form-group">
+				<label class="pf-switch">
+					<input type="checkbox" name="overview_enabled" id="overview_enabled"{% if not ov or ov.enabled %} checked{% endif %}/>
+					{% trans "Show the overview map in the viewer" context "overview" %}
+				</label>
+			</div>
+		</div>
+		<div class="row" id="overview_options_fields">
+			<div class="col-md-4 form-group">
+				<label for="overview_source">{% trans "Map shown" context "overview" %}</label>
+				<select class="form-control" id="overview_source" name="overview_source">
+					<option value="layer"{% if not ov or ov.source == 'layer' %} selected{% endif %}>{% trans "Base layer marked as Overview" context "overview" %}</option>
+					<option value="active_base"{% if ov.source == 'active_base' %} selected{% endif %}>{% trans "Follow the active base layer" context "overview" %}</option>
+					<option value="osm"{% if ov.source == 'osm' %} selected{% endif %}>OpenStreetMap</option>
+				</select>
+			</div>
+			<div class="col-md-4 form-group">
+				<label for="overview_initial">{% trans "When the viewer opens" context "overview" %}</label>
+				<select class="form-control" id="overview_initial" name="overview_initial">
+					<option value="open"{% if not ov or ov.initial == 'open' %} selected{% endif %}>{% trans "Expanded" context "overview" %}</option>
+					<option value="closed"{% if ov.initial == 'closed' %} selected{% endif %}>{% trans "Collapsed" context "overview" %}</option>
+				</select>
+			</div>
+			<div class="col-md-4 form-group">
+				<label for="overview_size">{% trans "Initial size" context "overview" %}</label>
+				<select class="form-control" id="overview_size" name="overview_size">
+					<option value="s"{% if ov.size == 's' %} selected{% endif %}>{% trans "Small" context "overview" %}</option>
+					<option value="m"{% if not ov or ov.size == 'm' %} selected{% endif %}>{% trans "Medium" context "overview" %}</option>
+					<option value="l"{% if ov.size == 'l' %} selected{% endif %}>{% trans "Large" context "overview" %}</option>
+				</select>
+			</div>
+			<div class="col-md-12">
+				<p class="help-block text-muted small" style="margin-top:0;">{% trans "If no base layer is marked as Overview, OpenStreetMap is shown. Each user can then expand, collapse or resize the overview map, and the viewer remembers it in their browser." context "overview" %}</p>
+			</div>
+		</div>
+		<script>
+			(function () {
+				// Sin mapa guía el resto de opciones no aplica: se atenúan, pero no se
+				// deshabilitan para que se sigan enviando y no se pierdan al guardar
+				var toggle = document.getElementById('overview_enabled');
+				var fields = document.getElementById('overview_options_fields');
+				if (!toggle || !fields) return;
+				var sync = function () {
+					fields.style.opacity = toggle.checked ? '' : '0.5';
+				};
+				toggle.addEventListener('change', sync);
+				sync();
+			})();
+		</script>
+	</div>
+</details>

@@ -1,0 +1,38 @@
+/* =================================================================
+   gvSIG Online — Formulario de capa externa (external_layer_add/update)
+
+   Pestaña General a dos columnas en pantallas anchas: las filas siguen en el mismo orden y
+   el script del formulario las muestra u oculta según el tipo igual que antes (display en
+   cada fila); una fila oculta no ocupa hueco. Solo aspecto.
+   ================================================================= */
+@media (min-width: 992px) {
+	.gol-ext-general {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: 24px;
+		align-items: start;
+	}
+	/* Los ::before/::after de limpieza de flotantes serían celdas vacías de la rejilla */
+	.gol-ext-general::before,
+	.gol-ext-general::after {
+		display: none;
+	}
+	.gol-ext-general > .row {
+		margin-left: 0;
+		margin-right: 0;
+	}
+	.gol-ext-general > .row > .col-md-12 {
+		padding-left: 0;
+		padding-right: 0;
+	}
+	/* A todo el ancho: catálogo de mapas base, su aviso en la edición y la fila de «Conectar» */
+	.gol-ext-general > .gol-bm,
+	.gol-ext-general > .gol-bm-info,
+	.gol-ext-general > .row:has(#connect-button) {
+		grid-column: 1 / -1;
+	}
+	/* «Conectar» justo debajo de la URL, sin el hueco de una fila entera */
+	.gol-ext-general > .row:has(#connect-button) > [class*="col-md-"] {
+		margin-top: -6px;
+	}
+}
