@@ -141,10 +141,13 @@ def list_gpkg_layers(gpkg_path):
     return layers
 
 
-def export_postgis_to_gpkg(schema, table, dest_gpkg, pg_conn=None):
+def export_postgis_to_gpkg(schema, table, dest_gpkg, pg_conn=None, geometry_column=None):
     """
     Export a PostGIS table to GeoPackage. Returns the layer name stored in the GPKG.
     pg_conn: gdaltools.PgConnectionString (or None for default CartoDB).
+    geometry_column: registered geometry column to read. The PostgreSQL driver
+    otherwise treats any column named "wkb_geometry" as the geometry, even a text
+    one (CSV uploads keep the WKT column under that name), and drops the real one.
 
     We reference the table directly (not via a SQL query) so that the PostgreSQL
     OGR driver reads the geometry type from PostGIS metadata (geometry_columns).
@@ -156,6 +159,8 @@ def export_postgis_to_gpkg(schema, table, dest_gpkg, pg_conn=None):
     for ident in (schema, table):
         if not ident or not all(c.isalnum() or c in '_-' for c in ident):
             raise ValueError('Invalid schema or table name for export')
+    if geometry_column and not _SQL_IDENTIFIER.match(geometry_column):
+        raise ValueError('Invalid geometry column name for export')
     if pg_conn is None:
         pg_conn = pg_connection_from_cartodb(schema=schema)
 
@@ -166,7 +171,8 @@ def export_postgis_to_gpkg(schema, table, dest_gpkg, pg_conn=None):
     ogr = gdaltools.ogr2ogr()
     # Use table_name directly so the PostgreSQL driver reads geometry type from
     # geometry_columns metadata — crucial for empty tables.
-    ogr.set_input(pg_conn, table_name=table)
+    source = '%s(%s)' % (table, geometry_column) if geometry_column else table
+    ogr.set_input(pg_conn, table_name=source)
     # pygdaltools defaults unknown extensions to ESRI Shapefile (10-char field names,
     # directory output). Must force GPKG explicitly.
     ogr.set_output(dest_gpkg, file_type='GPKG', table_name=gpkg_layer)
