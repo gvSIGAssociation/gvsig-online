@@ -6,6 +6,7 @@ import zipfile
 
 from gvsigol_core.project_package.constants import (
     MANIFEST_PATH,
+    PACKAGE_FEATURES,
     PROJECT_JSON,
     PACKAGE_FORMAT_VERSION,
     PACKAGE_FORMAT_VERSION_MAX,
@@ -117,4 +118,17 @@ def build_base_manifest(project_name, export_options, inventory, capabilities_re
         },
         'inventory': inventory,
         'capabilities_required': capabilities_required or {},
+        'features': list(PACKAGE_FEATURES),
     }
+
+
+def package_features(manifest):
+    """Contenido que declara el paquete (vacío en los paquetes 1.0)."""
+    features = (manifest or {}).get('features')
+    return {str(f) for f in features} if isinstance(features, list) else set()
+
+
+def missing_features(manifest):
+    """Contenido que escribe este servidor y que el paquete no trae (paquete de una versión anterior)."""
+    have = package_features(manifest)
+    return [f for f in PACKAGE_FEATURES if f not in have]

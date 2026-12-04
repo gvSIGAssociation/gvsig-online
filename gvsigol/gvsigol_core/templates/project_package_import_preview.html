@@ -3,7 +3,7 @@
 <div class="pp-preview">
 	<div class="pp-head">
 		<div>
-			<div class="pp-eyebrow">{% trans "New project" %}</div>
+			<div class="pp-eyebrow">{% trans "New project" %}{% if preview.package.version %} · {% blocktrans with version=preview.package.version %}package format {{ version }}{% endblocktrans %}{% endif %}</div>
 			<div class="pp-title">{{ preview.project.title }}</div>
 			<div class="pp-sub">
 				<code>{{ preview.project.name }}</code>

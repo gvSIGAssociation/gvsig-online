@@ -3833,3 +3833,30 @@ msgstr "Importación"
 msgctxt "package report"
 msgid "Review"
 msgstr "Revisión"
+
+msgid "This package carries passwords in plain text (%(layers)s). If the ZIP was shared, change those passwords on the source server."
+msgstr "Este paquete lleva contraseñas en claro (%(layers)s). Si el ZIP se ha compartido, cambia esas contraseñas en el servidor de origen."
+
+msgid "complete symbol libraries"
+msgstr "bibliotecas de símbolos completas"
+
+msgid "style scales"
+msgstr "escalas de los estilos"
+
+msgid "the original feature ids and table indexes"
+msgstr "los identificadores originales de los elementos ni los índices de las tablas"
+
+msgid "topology, download clipping, calculated fields or triggers"
+msgstr "topología, recorte de descargas, campos calculados ni disparadores"
+
+msgid "shared filters or attributions"
+msgstr "filtros compartidos ni atribuciones"
+
+msgid "plugin data (3D viewer, GeoAgents, GeoInsights…)"
+msgstr "datos de plugins (visor 3D, GeoAgents, GeoInsights…)"
+
+msgid "The package was created with an earlier version (format %(version)s); it does not carry: %(what)s. Export it again from an updated server to bring them."
+msgstr "El paquete se creó con una versión anterior (formato %(version)s) y no trae: %(what)s. Vuelve a exportarlo desde un servidor actualizado para incluirlos."
+
+msgid "package format %(version)s"
+msgstr "paquete con formato %(version)s"

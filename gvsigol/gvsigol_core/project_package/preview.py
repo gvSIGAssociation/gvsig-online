@@ -315,10 +315,33 @@ def _extras_notes(snapshot):
     return notes
 
 
+def _old_package_note(manifest):
+    """Aviso para paquetes de una versión anterior: qué contenido no traen."""
+    from gvsigol_core.project_package.manifest import missing_features
+
+    labels = {
+        'library_zip': _('complete symbol libraries'),
+        'style_scales': _('style scales'),
+        'preserved_fids': _('the original feature ids and table indexes'),
+        'layer_extras': _('topology, download clipping, calculated fields or triggers'),
+        'project_extras': _('shared filters or attributions'),
+        'plugin_data': _('plugin data (3D viewer, GeoAgents, GeoInsights…)'),
+    }
+    missing = [labels[f] for f in missing_features(manifest) if f in labels]
+    if not missing:
+        return ''
+    return _('The package was created with an earlier version (format %(version)s); it does not carry: '
+             '%(what)s. Export it again from an updated server to bring them.') % {
+        'version': (manifest or {}).get('package_format_version') or '1.0.0',
+        'what': '; '.join(missing),
+    }
+
+
 def build_import_preview(job, wiz, user):
     """Resumen de lo que hará la importación con las opciones del asistente."""
     from gvsigol_core.project_package import hooks as plugin_hooks
     from gvsigol_core.project_package import import_service as svc
+    from gvsigol_core.project_package.scrub import plaintext_secret_layers
 
     snapshot = load_snapshot(job)
     snapshot = copy.deepcopy(snapshot)
@@ -341,6 +364,14 @@ def build_import_preview(job, wiz, user):
             counts[ly['action']] += 1
 
     attention = []
+    secrets = plaintext_secret_layers(snapshot)
+    if secrets:
+        attention.append(_('This package carries passwords in plain text (%(layers)s). If the ZIP was shared, '
+                           'change those passwords on the source server.') % {
+            'layers': ', '.join(secrets[:10]) + ('…' if len(secrets) > 10 else '')})
+    old = _old_package_note(job.manifest_json)
+    if old:
+        attention.append(old)
     cred = _credential_layers(snapshot)
     if cred:
         attention.append(_('The package does not carry passwords: enter them again on this server for: '
@@ -371,6 +402,10 @@ def build_import_preview(job, wiz, user):
         'favorite_filters': len((snapshot.get('project_extras') or {}).get('favorite_filters') or []),
     }
     return {
+        'package': {
+            'version': (job.manifest_json or {}).get('package_format_version') or '',
+            'source': (job.manifest_json or {}).get('source_base_url') or '',
+        },
         'project': {
             'name': final_name,
             'renamed': final_name != base_name,
