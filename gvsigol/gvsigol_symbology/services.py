@@ -634,6 +634,9 @@ def sld_import(name, is_default, layer_id, file, mapservice, style_type=None, ti
         style_title = (title or '').strip() if title else ''
         if not style_title:
             style_title = _sld_user_style_title(raw_sld_text) or name
+        if is_default:
+            # Un solo predeterminado por capa: el importado sustituye al anterior
+            utils.set_not_default_styles(layer)
         style = Style(
             name=name,
             title=style_title,
@@ -681,6 +684,11 @@ def sld_import(name, is_default, layer_id, file, mapservice, style_type=None, ti
         return False
 
     style_title = us.Title if us.Title else name
+
+    if is_default:
+        # Un solo predeterminado por capa (antes quedaban dos y el visor seguía con el anterior).
+        # Después de leer el SLD: si no es válido, la capa conserva su predeterminado.
+        utils.set_not_default_styles(layer)
 
     style = Style(
         name=name,
