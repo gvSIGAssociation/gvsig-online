@@ -12,6 +12,10 @@ urlpatterns = [
     
     path('unique_symbol_add/<int:layer_id>/', symbology_views.unique_symbol_add, name='unique_symbol_add'),
     path('unique_symbol_update/<int:layer_id>/<int:style_id>/', symbology_views.unique_symbol_update, name='unique_symbol_update'),
+    path('area_aggregation_add/<int:layer_id>/', symbology_views.area_aggregation_add, name='area_aggregation_add'),
+    path('area_aggregation_update/<int:layer_id>/<int:style_id>/', symbology_views.area_aggregation_update, name='area_aggregation_update'),
+    path('multiscale_add/<int:layer_id>/', symbology_views.multiscale_add, name='multiscale_add'),
+    path('multiscale_update/<int:layer_id>/<int:style_id>/', symbology_views.multiscale_update, name='multiscale_update'),
 
     path('map_heat_add/<int:layer_id>/', symbology_views.map_heat_add, name='map_heat_add'),
     path('map_heat_update/<int:layer_id>/<int:style_id>/', symbology_views.map_heat_update, name='map_heat_update'),
@@ -85,6 +89,7 @@ urlpatterns = [
     path('api/v1/layers/<int:layer_id>/editor-conf/', editor_api.EditorConfView.as_view(), name='symbology_api_editor_conf'),
     path('api/v1/layers/<int:layer_id>/unique-values/', editor_api.UniqueValuesView.as_view(), name='symbology_api_unique_values'),
     path('api/v1/layers/<int:layer_id>/minmax/', editor_api.MinMaxView.as_view(), name='symbology_api_minmax'),
+    path('api/v1/layers/<int:layer_id>/aggregation-zones/', editor_api.AggregationZonesView.as_view(), name='symbology_api_aggregation_zones'),
     path('api/v1/presets/', editor_api.PresetsView.as_view(), name='symbology_api_presets'),
     path('api/v1/libraries/', editor_api.LibrariesView.as_view(), name='symbology_api_libraries'),
     path('api/v1/libraries/<int:library_id>/symbols/', editor_api.LibrarySymbolsView.as_view(), name='symbology_api_library_symbols'),

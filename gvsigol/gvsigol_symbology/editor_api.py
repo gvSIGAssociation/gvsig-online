@@ -133,6 +133,14 @@ class MinMaxView(EditorAPIView):
         return Response({'ok': True, 'range': svc.minmax_values(layer, request.query_params.get('field'))})
 
 
+class AggregationZonesView(EditorAPIView):
+    '''GET: capas de polígonos que pueden servir de zonas de una agrupación por áreas (AG).'''
+
+    def get(self, request, layer_id):
+        layer = svc.get_editable_layer(request, layer_id)
+        return Response({'ok': True, 'zones': svc.aggregation_zones(request, layer)})
+
+
 class _LibraryView(EditorAPIView):
     def initial(self, request, *args, **kwargs):
         super().initial(request, *args, **kwargs)

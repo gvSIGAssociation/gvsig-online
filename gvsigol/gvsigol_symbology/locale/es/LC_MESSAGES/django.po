@@ -2854,3 +2854,392 @@ msgstr "Contorno con halo"
 msgctxt "symbol preset"
 msgid "Buffer area"
 msgstr "Área de influencia"
+
+# Agrupación por áreas (AG)
+msgid "Area aggregation"
+msgstr "Agrupación por áreas"
+
+msgctxt "symbology"
+msgid "Groups the points by geographic areas (regions, municipalities...) of another layer and colors each area according to the number of points or the sum of a field. Each level is shown in its own scale range; closer, the points."
+msgstr "Agrupa los puntos por áreas geográficas (regiones, municipios...) de otra capa y colorea cada área según el número de puntos o la suma de un campo. Cada nivel se ve en su rango de escalas; más cerca, los puntos."
+
+msgctxt "symbology"
+msgid "Localities per region at small scales and per municipality at medium scales."
+msgstr "Localidades por región a escalas pequeñas y por municipio a escalas medias."
+
+msgid "The symbol above is used for the points, at closer scales than every aggregation level."
+msgstr "El símbolo de arriba se usa para los puntos, a escalas más cercanas que cualquier nivel de agrupación."
+
+msgid "Aggregation levels"
+msgstr "Niveles de agrupación"
+
+msgid "Each level draws the zones of a polygon layer with the aggregated value of the points, within its scale range. At closer scales the points are shown with the symbol below."
+msgstr "Cada nivel pinta las zonas de una capa de polígonos con el valor agregado de los puntos, dentro de su rango de escalas. A escalas más cercanas se ven los puntos con el símbolo de abajo."
+
+msgid "Add level"
+msgstr "Añadir nivel"
+
+msgid "Level"
+msgstr "Nivel"
+
+msgid "Zone layer"
+msgstr "Capa de zonas"
+
+msgid "Zone key field"
+msgstr "Campo clave de la zona"
+
+msgid "Join with the points"
+msgstr "Unión con los puntos"
+
+msgid "By field (recommended)"
+msgstr "Por campo (recomendado)"
+
+msgid "Spatial: points that intersect the zone"
+msgstr "Espacial: puntos que intersectan la zona"
+
+msgid "Spatial: points within the zone"
+msgstr "Espacial: puntos dentro de la zona"
+
+msgid "The spatial join is calculated on the fly: it is slower with many points."
+msgstr "La unión espacial se calcula al vuelo: es más lenta con muchos puntos."
+
+msgid "Point field"
+msgstr "Campo de los puntos"
+
+msgid "Label field"
+msgstr "Campo de etiqueta"
+
+msgid "-- None --"
+msgstr "-- Ninguno --"
+
+msgid "-- Select --"
+msgstr "-- Seleccionar --"
+
+msgid "Move up"
+msgstr "Subir"
+
+msgid "Move down"
+msgstr "Bajar"
+
+msgid "Remove"
+msgstr "Quitar"
+
+msgid "Operation"
+msgstr "Operación"
+
+msgid "Count of points"
+msgstr "Número de puntos"
+
+msgid "Sum"
+msgstr "Suma"
+
+msgid "Average"
+msgstr "Media"
+
+msgid "Minimum"
+msgstr "Mínimo"
+
+msgid "Maximum"
+msgstr "Máximo"
+
+msgid "Classification"
+msgstr "Clasificación"
+
+msgid "Method"
+msgstr "Método"
+
+msgid "Quantiles"
+msgstr "Cuantiles"
+
+msgid "Equal intervals"
+msgstr "Intervalos iguales"
+
+msgid "Natural breaks (Jenks)"
+msgstr "Cortes naturales (Jenks)"
+
+msgid "Number of classes"
+msgstr "Número de clases"
+
+msgid "Class colors"
+msgstr "Colores de las clases"
+
+msgid "Recalculate the classes with the active filter"
+msgstr "Recalcular las clases con el filtro activo"
+
+msgid "By default the classes are calculated with all the data, so that filtered maps can be compared."
+msgstr "Por defecto las clases se calculan con todos los datos, para poder comparar mapas filtrados."
+
+msgid "No data color"
+msgstr "Color sin datos"
+
+msgid "Fill opacity"
+msgstr "Opacidad del relleno"
+
+msgid "Border color"
+msgstr "Color del borde"
+
+msgid "Border width"
+msgstr "Grosor del borde"
+
+msgid "Show labels with the name and the value"
+msgstr "Mostrar etiquetas con el nombre y el valor"
+
+msgid "Level at the current scale"
+msgstr "Nivel a la escala actual"
+
+msgid "No level at this scale: the points are shown"
+msgstr "Ningún nivel a esta escala: se ven los puntos"
+
+msgid "The preview could not be loaded"
+msgstr "No se ha podido cargar la vista previa"
+
+msgid "There are no polygon layers in the same database that you can read."
+msgstr "No hay capas de polígonos en la misma base de datos que puedas leer."
+
+msgid "Add at least one aggregation level"
+msgstr "Añade al menos un nivel de agrupación"
+
+#, python-format
+msgid "Level %s: choose the zone layer and its key field"
+msgstr "Nivel %s: elige la capa de zonas y su campo clave"
+
+#, python-format
+msgid "Level %s: choose the point field for the join"
+msgstr "Nivel %s: elige el campo de los puntos para la unión"
+
+#, python-format
+msgid "Level %s: the minimum scale must be smaller than the maximum"
+msgstr "Nivel %s: la escala mínima debe ser menor que la máxima"
+
+msgid "Choose the numeric field of the value"
+msgstr "Elige el campo numérico del valor"
+
+msgid "No data"
+msgstr "Sin datos"
+
+#, python-format
+msgid "Level %d: choose the zone layer"
+msgstr "Nivel %d: elige la capa de zonas"
+
+#, python-format
+msgid "Level %d: the minimum scale must be smaller than the maximum"
+msgstr "Nivel %d: la escala mínima debe ser menor que la máxima"
+
+#, python-format
+msgid "Level %d: the zone layer does not exist"
+msgstr "Nivel %d: la capa de zonas no existe"
+
+#, python-format
+msgid "Level %d: the zone layer must be a PostGIS layer"
+msgstr "Nivel %d: la capa de zonas debe ser una capa PostGIS"
+
+#, python-format
+msgid "Level %d: you cannot read the zone layer"
+msgstr "Nivel %d: no tienes permiso para leer la capa de zonas"
+
+#, python-format
+msgid "Level %d: the zone layer must be in the same database as the points"
+msgstr "Nivel %d: la capa de zonas debe estar en la misma base de datos que los puntos"
+
+#, python-format
+msgid "Level %d: the zone layer must be a polygon layer"
+msgstr "Nivel %d: la capa de zonas debe ser de polígonos"
+
+#, python-format
+msgid "Level %d: the zone layer has no field %s"
+msgstr "Nivel %d: la capa de zonas no tiene el campo %s"
+
+#, python-format
+msgid "Level %d: the layer has no field %s"
+msgstr "Nivel %d: la capa no tiene el campo %s"
+
+msgid "Area aggregation is only available for point layers"
+msgstr "La agrupación por áreas solo está disponible para capas de puntos"
+
+#, python-format
+msgid "The field %s is not numeric"
+msgstr "El campo %s no es numérico"
+
+#, python-format
+msgid "The layer has no field %s"
+msgstr "La capa no tiene el campo %s"
+
+msgid "There must be one color per class"
+msgstr "Debe haber un color por clase"
+
+msgid "Too many aggregation levels"
+msgstr "Demasiados niveles de agrupación"
+
+msgid "Point clustering"
+msgstr "Agrupación de puntos"
+
+msgid "Group nearby points before showing them one by one"
+msgstr "Agrupar los puntos cercanos antes de mostrarlos uno a uno"
+
+msgid "Between the closest level and this scale the points are grouped in circles with the number of points; closer, the points are shown one by one."
+msgstr "Entre el nivel más cercano y esta escala los puntos se agrupan en círculos con el número de puntos; más cerca, los puntos se muestran uno a uno."
+
+msgid "Show the clusters down to scale"
+msgstr "Mostrar los grupos hasta la escala"
+
+msgid "Grouping distance (pixels)"
+msgstr "Distancia de agrupación (píxeles)"
+
+msgid "Circle size"
+msgstr "Tamaño del círculo"
+
+msgid "Circle color"
+msgstr "Color del círculo"
+
+msgid "Number color"
+msgstr "Color del número"
+
+msgid "Point clustering: set a scale smaller than the minimum scale of every level"
+msgstr "Agrupación de puntos: indique una escala menor que la escala mínima de todos los niveles"
+
+msgid "Point clustering: set the scale down to which the clusters are shown"
+msgstr "Agrupación de puntos: indique la escala hasta la que se muestran los grupos"
+
+msgid "Point clustering: every level needs a minimum scale, so that there is room for the clusters"
+msgstr "Agrupación de puntos: todos los niveles necesitan una escala mínima, para que quede sitio para los grupos"
+
+#, python-format
+msgid "Point clustering: its scale must be smaller than the minimum scale of the levels (1:%s)"
+msgstr "Agrupación de puntos: su escala debe ser menor que la escala mínima de los niveles (1:%s)"
+
+msgid "Level type"
+msgstr "Tipo de nivel"
+
+msgid "Zones (polygons of another layer)"
+msgstr "Zonas (polígonos de otra capa)"
+
+msgid "Point clustering (nearby points)"
+msgstr "Agrupación de puntos cercanos"
+
+msgid "The nearby points are grouped in circles with the number of points, coloured with the classification. Closer than the minimum scale the points are shown one by one."
+msgstr "Los puntos cercanos se agrupan en círculos con el número de puntos, coloreados con la clasificación. Más cerca de la escala mínima los puntos se muestran uno a uno."
+
+#, python-format
+msgid "Level %s: point clustering needs a minimum scale"
+msgstr "Nivel %s: la agrupación de puntos necesita una escala mínima"
+
+msgid "Point clustering at this scale: GeoServer draws it, use Update preview to see it"
+msgstr "Agrupación de puntos a esta escala: la dibuja GeoServer, use Actualizar vista previa para verla"
+
+#, python-format
+msgid "Level %d: point clustering needs a minimum scale (closer, the points are shown one by one)"
+msgstr "Nivel %d: la agrupación de puntos necesita una escala mínima (más cerca, los puntos se muestran uno a uno)"
+
+msgid "There can only be one point clustering level"
+msgstr "Solo puede haber un nivel de agrupación de puntos"
+
+#, python-format
+msgid "Level %(a)d: its scales overlap with the point clustering level %(b)d"
+msgstr "Nivel %(a)d: sus escalas se solapan con el nivel de agrupación de puntos %(b)d"
+
+msgctxt "symbology"
+msgid "Creates the style from an SLD file, for example one downloaded with «Download SLD» from the list of styles. The styles of gvSIG Online (area aggregation included) are recreated with their configuration."
+msgstr "Crea el estilo a partir de un fichero SLD, por ejemplo uno descargado con «Descargar SLD» desde la lista de estilos. Los estilos de gvSIG Online (incluida la agrupación por áreas) se recrean con su configuración."
+
+msgctxt "symbology"
+msgid "Copy a style from another layer or another installation."
+msgstr "Copiar un estilo de otra capa o de otra instalación."
+
+msgctxt "symbology"
+msgid "Letters without accents, numbers, «_», «.» and «-», without spaces. It must not be used by another style."
+msgstr "Letras sin acentos, números, «_», «.» y «-», sin espacios. No puede usarlo otro estilo."
+
+msgctxt "symbology"
+msgid "If you leave it empty, the title of the SLD is used."
+msgstr "Si lo deja vacío, se usa el título del SLD."
+
+msgid "Invalid level"
+msgstr "Nivel no válido"
+
+#, python-format
+msgid "Level %d: choose the field with the value"
+msgstr "Nivel %d: elija el campo con el valor"
+
+#, python-format
+msgid "Level %d: choose the layer"
+msgstr "Nivel %d: elija la capa"
+
+msgid "Invalid configuration"
+msgstr "Configuración no válida"
+
+msgid "Add at least one level"
+msgstr "Añada al menos un nivel"
+
+msgid "Too many levels"
+msgstr "Demasiados niveles"
+
+msgid "There must be exactly one level with the layer of the style"
+msgstr "Tiene que haber exactamente un nivel con la capa del estilo"
+
+#, python-format
+msgid "Level %(a)d: its scales overlap with the level of the layer of the style (%(b)d)"
+msgstr "Nivel %(a)d: sus escalas se solapan con el nivel de la capa del estilo (%(b)d)"
+
+msgid "The layer must be a PostGIS layer"
+msgstr "La capa tiene que ser una capa PostGIS"
+
+msgid "The layer must be a polygon layer"
+msgstr "La capa tiene que ser de polígonos"
+
+#, python-format
+msgid "Level %d: the field %s is not numeric"
+msgstr "Nivel %d: el campo %s no es numérico"
+
+#, python-format
+msgid "Level %d: the layer does not exist"
+msgstr "Nivel %d: la capa no existe"
+
+#, python-format
+msgid "Level %d: you cannot read the layer"
+msgstr "Nivel %d: no puede leer la capa"
+
+msgid "Multiscale choropleth"
+msgstr "Coropletas multiescala"
+
+msgid "Layer"
+msgstr "Capa"
+
+msgid "Levels"
+msgstr "Niveles"
+
+msgid "Each level draws a polygon layer coloured with one of its fields, within its scale range: for example regions far away and municipalities closer. The classes are calculated for each level, with the same colours."
+msgstr "Cada nivel pinta una capa de polígonos coloreada con uno de sus campos, en su rango de escalas: por ejemplo, regiones de lejos y municipios más cerca. Las clases se calculan para cada nivel, con los mismos colores."
+
+msgid "This layer"
+msgstr "Esta capa"
+
+msgid "Field with the value"
+msgstr "Campo con el valor"
+
+msgid "Appearance"
+msgstr "Apariencia"
+
+msgid "No level at this scale"
+msgstr "Ningún nivel a esta escala"
+
+msgid "The layer of the style is drawn by GeoServer at this scale: use Update preview to see the changes"
+msgstr "A esta escala la capa del estilo la dibuja GeoServer: use Actualizar vista previa para ver los cambios"
+
+msgid "This style is only available for polygon layers."
+msgstr "Este estilo solo está disponible para capas de polígonos."
+
+#, python-format
+msgid "Level %s: choose the layer"
+msgstr "Nivel %s: elija la capa"
+
+#, python-format
+msgid "Level %s: choose the field with the value"
+msgstr "Nivel %s: elija el campo con el valor"
+
+msgctxt "symbology"
+msgid "Colors the polygons with a field and changes the administrative level with the scale: far away the polygons of another layer (regions...) with their own field, closer the ones of this layer. Each level has its own classes."
+msgstr "Colorea los polígonos con un campo y cambia de nivel administrativo con la escala: de lejos, los polígonos de otra capa (regiones...) con su propio campo; más cerca, los de esta capa. Cada nivel tiene sus propias clases."
+
+msgctxt "symbology"
+msgid "Population by region at small scales and by municipality at larger scales."
+msgstr "Población por región a escalas pequeñas y por municipio a escalas mayores."

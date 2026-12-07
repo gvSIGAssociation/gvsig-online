@@ -626,6 +626,16 @@ def sld_import(name, is_default, layer_id, file, mapservice, style_type=None, ti
     # keep pointing at the source server (CORS / broken icons on Vector Tiles).
     raw_sld_text = utils.localize_media_urls_in_sld(raw_sld_text)
 
+    # SLD descargado de un estilo «Agrupación por áreas» (AG): lleva su configuración; se importan
+    # las reglas de los puntos (sin la agrupación de puntos, que se regenera) y se recrea el estilo.
+    area_aggregation_config = None
+    if style_type in (None, 'AG'):
+        from . import area_aggregation
+        area_aggregation_config = area_aggregation.config_from_sld(raw_sld_text)
+        if area_aggregation_config is not None:
+            raw_sld_text = area_aggregation.strip_transformations(raw_sld_text)
+            style_type = None
+
     # SLD_STORED_TYPES (MC heatmap, CS custom): the SLD is kept verbatim in
     # style.sld and sent directly to GeoServer — do NOT try to parse rules
     # because these styles use rendering transformations (ras:Heatmap etc.)
@@ -683,7 +693,7 @@ def sld_import(name, is_default, layer_id, file, mapservice, style_type=None, ti
         utils.__delete_temporaries(filepath)
         return False
 
-    style_title = us.Title if us.Title else name
+    style_title = (title or '').strip() or (us.Title if us.Title else name)
 
     if is_default:
         # Un solo predeterminado por capa (antes quedaban dos y el visor seguía con el anterior).
@@ -752,6 +762,13 @@ def sld_import(name, is_default, layer_id, file, mapservice, style_type=None, ti
     if mapservice.createStyle(style.name, sld_body, raw=(style_type in SLD_BUILD_FULL_TYPES)):
         mapservice.setLayerStyle(layer, style.name, style.is_default)
         utils.__delete_temporaries(filepath)
+        if area_aggregation_config is not None:
+            if area_aggregation_config.get('kind') == 'multiscale':
+                from . import services_multiscale
+                services_multiscale.import_config(style, layer, mapservice, area_aggregation_config)
+            else:
+                from . import services_area_aggregation
+                services_area_aggregation.import_config(style, layer, mapservice, area_aggregation_config)
         return True
         
     else:

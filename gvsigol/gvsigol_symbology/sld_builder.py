@@ -60,7 +60,17 @@ def build_sld(layer, style, single_symbol = False):
     field_geom = None
     groups = [rules]
     style_nodes = [feature_type_style]
-    if any(_is_else_filter(r.filter) for r in rules):
+    group_types = None
+    cluster_prefix = 'agcluster_'
+    if style.type == 'AG' and any((r.name or '').startswith(cluster_prefix) for r in rules):
+        # Agrupación por áreas con agrupación de puntos: las reglas agcluster_ van en el primer
+        # FeatureTypeStyle (el que recibe la transformación gs:PointStacker) y se dibujan como
+        # las de «Puntos agrupados»; los puntos sueltos, en otro.
+        groups = [[r for r in rules if (r.name or '').startswith(cluster_prefix)],
+                  [r for r in rules if not (r.name or '').startswith(cluster_prefix)]]
+        group_types = ['CP', 'AG']
+        style_nodes.append(_extra_feature_type_style(user_style))
+    elif any(_is_else_filter(r.filter) for r in rules):
         groups = [
             [r for r in rules if not (r.name or '').endswith('_text')],
             [r for r in rules if (r.name or '').endswith('_text')],
@@ -68,15 +78,24 @@ def build_sld(layer, style, single_symbol = False):
         groups = [group for group in groups if group]
         while len(style_nodes) < len(groups):
             style_nodes.append(_extra_feature_type_style(user_style))
-    for feature_style, group in zip(style_nodes, groups):
+    for index, (feature_style, group) in enumerate(zip(style_nodes, groups)):
+        group_type = group_types[index] if group_types else style.type
         for r in group:
             symbolizers = ModelSymbolizer.objects.filter(rule=r).order_by('-order')
             if field_geom is None:
                 field_geom = utils.get_geometry_field(layer)
-            create_rule(r, symbolizers, feature_style, field_geom, style.type)
+            create_rule(r, symbolizers, feature_style, field_geom, group_type)
     
     sld_body = style_layer_descriptor.as_sld(True)
-    if style.type == 'CP' and not single_symbol:
+    stacker = (style.type == 'CP' and not single_symbol) or (group_types is not None)
+    cell_size = 30
+    if group_types is not None:
+        try:
+            levels = json.loads(style.options or '{}').get('levels') or []
+            cell_size = int(next((l.get('cell_size') for l in levels if l.get('type') == 'cluster'), None) or 30)
+        except (TypeError, ValueError):
+            cell_size = 30
+    if stacker:
         transform = b"""<sld:FeatureTypeStyle>
                         <sld:Transformation>
                             <ogc:Function name="gs:PointStacker">
@@ -85,7 +104,7 @@ def build_sld(layer, style, single_symbol = False):
                                 </ogc:Function>
                                 <ogc:Function name="parameter">
                                     <ogc:Literal>cellSize</ogc:Literal>
-                                    <ogc:Literal>30</ogc:Literal>
+                                    <ogc:Literal>__CELL_SIZE__</ogc:Literal>
                                 </ogc:Function>
                                 <ogc:Function name="parameter">
                                     <ogc:Literal>outputBBOX</ogc:Literal>
@@ -111,6 +130,7 @@ def build_sld(layer, style, single_symbol = False):
                                 </ogc:Function>
                             </ogc:Function>
                        </sld:Transformation>"""
+        transform = transform.replace(b'__CELL_SIZE__', str(cell_size).encode('ascii'))
         sld_body = sld_body.replace(b'<sld:FeatureTypeStyle>', transform, 1)
 
     return sld_body

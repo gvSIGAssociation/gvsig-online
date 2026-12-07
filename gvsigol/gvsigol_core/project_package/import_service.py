@@ -74,6 +74,14 @@ def _import_layer_style(server, lyr, style_name, is_def, sld_text, style_type, t
     A False return or exception used to be silent: the layer kept GeoServer's
     default grey symbol while the package report still looked successful.
     """
+    if style_type == 'AG':
+        # Agrupación por áreas: su configuración apunta a capas de zonas por id, que no
+        # existen en la instalación de destino. Se importa la parte de los puntos (símbolo único).
+        style_type = 'US'
+    elif style_type == 'MS':
+        # Coropletas multiescala: los otros niveles apuntan a capas por id. Se importan las clases
+        # de la propia capa (reglas con filtro, como un estilo de expresiones).
+        style_type = 'EX'
     try:
         ok = sld_import(
             style_name, is_def, lyr.id, StringIO(sld_text), server,

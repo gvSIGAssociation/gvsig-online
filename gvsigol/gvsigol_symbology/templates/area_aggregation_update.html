@@ -1,0 +1,31 @@
+{# Edición de una agrupación por áreas: como unique_symbol_update.html sobre area_aggregation_add.html. #}
+{% extends "area_aggregation_add.html" %}
+{% load i18n %}
+{% block unique_symbol_v1 %}				<h3 class="pl-panel__title"><i class="fa fa-th-large"></i>{% trans "Update style" %}: {% trans "Area aggregation" %}</h3>
+{% endblock %}
+{% block unique_symbol_v2 %}						<div id="form-error" class="pf-error-msg"></div>
+{% endblock %}
+{% block unique_symbol_v3 %}								<input disabled placeholder="{% trans 'Style name' %}" name="style-name" id="style-name" type="text" value="{{style.name}}" class="form-control">
+{% endblock %}
+{% block unique_symbol_v4 %}								<input placeholder="{% trans 'Style title' %}" name="style-title" id="style-title" type="text" value="{{style.title|default:''}}" class="form-control">
+{% endblock %}
+{% block unique_symbol_v7 %}								<label>
+									{% if style.is_default %}
+									<input type="checkbox" name="style-is-default" id="style-is-default" checked disabled/>{% trans "Set as default style" %}
+									{% else %}
+									<input type="checkbox" name="style-is-default" id="style-is-default"/>{% trans "Set as default style" %}
+									{% endif %}
+								</label>
+{% endblock %}
+{% block unique_symbol_v9 %}	var rule_opts = {{ rules|safe }};
+{% endblock %}
+{% block unique_symbol_v10 %}	var wmsSource = new ol.source.ImageWMS({
+{% endblock %}
+{% block unique_symbol_v11 %}		params: {'LAYERS': layerName, 'FORMAT': 'image/png', 'VERSION': '1.1.1', 'STYLES': '{{style.name}}'},
+{% endblock %}
+{% block unique_symbol_v12 %}		imageLoadFunction: imagePostFunction
+{% endblock %}
+{% block unique_symbol_v13 %}	wmsLayer = new ol.layer.Image({
+{% endblock %}
+{% block unique_symbol_v14 %}	var uniqueSymbol = new UniqueSymbol(featureType, layerName, utils, rule_opts);
+{% endblock %}

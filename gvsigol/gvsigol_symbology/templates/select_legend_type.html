@@ -72,14 +72,6 @@
 							<span class="gol-sym-type-card__example"><span class="gol-sym-type-card__example-label">{% trans "Example" context "symbology" %}:</span> {% trans "Incidents, accidents, sightings." context "symbology" %}</span>
 						</span>
 					</a>
-					<a class="gol-sym-type-card" href="/gvsigonline/symbology/custom_add/{{layer.id}}/">
-						<span class="gol-sym-type-card__icon"><i class="fa fa-pencil-square-o"></i></span>
-						<span class="gol-sym-type-card__body">
-							<span class="gol-sym-type-card__title">{% trans "Custom" %}</span>
-							<span class="gol-sym-type-card__desc">{% trans "Write or paste the SLD of the style directly in an editor. For advanced users who need options that the other legends do not offer." context "symbology" %}</span>
-							<span class="gol-sym-type-card__example"><span class="gol-sym-type-card__example-label">{% trans "Example" context "symbology" %}:</span> {% trans "Styles prepared in gvSIG Desktop or GeoServer." context "symbology" %}</span>
-						</span>
-					</a>
 				{% else %}
 					<a class="gol-sym-type-card" href="/gvsigonline/symbology/color_table_add/{{layer.id}}/">
 						<span class="gol-sym-type-card__icon"><i class="fa fa-picture-o"></i></span>
@@ -87,14 +79,6 @@
 							<span class="gol-sym-type-card__title">{% trans "Color table" %}</span>
 							<span class="gol-sym-type-card__desc">{% trans "Assigns colors to the values of the raster, either by exact value or as a continuous ramp between values." context "symbology" %}</span>
 							<span class="gol-sym-type-card__example"><span class="gol-sym-type-card__example-label">{% trans "Example" context "symbology" %}:</span> {% trans "Elevation models, land cover classes." context "symbology" %}</span>
-						</span>
-					</a>
-					<a class="gol-sym-type-card" href="/gvsigonline/symbology/custom_add/{{layer.id}}/">
-						<span class="gol-sym-type-card__icon"><i class="fa fa-pencil-square-o"></i></span>
-						<span class="gol-sym-type-card__body">
-							<span class="gol-sym-type-card__title">{% trans "Custom" %}</span>
-							<span class="gol-sym-type-card__desc">{% trans "Write or paste the SLD of the style directly in an editor. For advanced users who need options that the other legends do not offer." context "symbology" %}</span>
-							<span class="gol-sym-type-card__example"><span class="gol-sym-type-card__example-label">{% trans "Example" context "symbology" %}:</span> {% trans "Styles prepared in gvSIG Desktop or GeoServer." context "symbology" %}</span>
 						</span>
 					</a>
 				{% endif %}
@@ -107,7 +91,41 @@
 							<span class="gol-sym-type-card__example"><span class="gol-sym-type-card__example-label">{% trans "Example" context "symbology" %}:</span> {% trans "Thousands of points of interest in a city." context "symbology" %}</span>
 						</span>
 					</a>
+					<a class="gol-sym-type-card" href="/gvsigonline/symbology/area_aggregation_add/{{layer.id}}/">
+						<span class="gol-sym-type-card__icon"><i class="fa fa-th-large" aria-hidden="true"></i></span>
+						<span class="gol-sym-type-card__body">
+							<span class="gol-sym-type-card__title">{% trans "Area aggregation" %}</span>
+							<span class="gol-sym-type-card__desc">{% trans "Groups the points by geographic areas (regions, municipalities...) of another layer and colors each area according to the number of points or the sum of a field. Each level is shown in its own scale range; closer, the points." context "symbology" %}</span>
+							<span class="gol-sym-type-card__example"><span class="gol-sym-type-card__example-label">{% trans "Example" context "symbology" %}:</span> {% trans "Localities per region at small scales and per municipality at medium scales." context "symbology" %}</span>
+						</span>
+					</a>
 				{% endif %}
+				{% if is_vectorial and is_polygons %}
+					<a class="gol-sym-type-card" href="/gvsigonline/symbology/multiscale_add/{{layer.id}}/">
+						<span class="gol-sym-type-card__icon"><i class="fa fa-clone" aria-hidden="true"></i></span>
+						<span class="gol-sym-type-card__body">
+							<span class="gol-sym-type-card__title">{% trans "Multiscale choropleth" %}</span>
+							<span class="gol-sym-type-card__desc">{% trans "Colors the polygons with a field and changes the administrative level with the scale: far away the polygons of another layer (regions...) with their own field, closer the ones of this layer. Each level has its own classes." context "symbology" %}</span>
+							<span class="gol-sym-type-card__example"><span class="gol-sym-type-card__example-label">{% trans "Example" context "symbology" %}:</span> {% trans "Population by region at small scales and by municipality at larger scales." context "symbology" %}</span>
+						</span>
+					</a>
+				{% endif %}
+					<a class="gol-sym-type-card" href="/gvsigonline/symbology/custom_add/{{layer.id}}/">
+						<span class="gol-sym-type-card__icon"><i class="fa fa-pencil-square-o"></i></span>
+						<span class="gol-sym-type-card__body">
+							<span class="gol-sym-type-card__title">{% trans "Custom" %}</span>
+							<span class="gol-sym-type-card__desc">{% trans "Write or paste the SLD of the style directly in an editor. For advanced users who need options that the other legends do not offer." context "symbology" %}</span>
+							<span class="gol-sym-type-card__example"><span class="gol-sym-type-card__example-label">{% trans "Example" context "symbology" %}:</span> {% trans "Styles prepared in gvSIG Desktop or GeoServer." context "symbology" %}</span>
+						</span>
+					</a>
+					<a class="gol-sym-type-card" href="/gvsigonline/symbology/sld_import/{{layer.id}}/">
+						<span class="gol-sym-type-card__icon"><i class="fa fa-upload" aria-hidden="true"></i></span>
+						<span class="gol-sym-type-card__body">
+							<span class="gol-sym-type-card__title">{% trans "Import SLD" %}</span>
+							<span class="gol-sym-type-card__desc">{% trans "Creates the style from an SLD file, for example one downloaded with «Download SLD» from the list of styles. The styles of gvSIG Online (area aggregation included) are recreated with their configuration." context "symbology" %}</span>
+							<span class="gol-sym-type-card__example"><span class="gol-sym-type-card__example-label">{% trans "Example" context "symbology" %}:</span> {% trans "Copy a style from another layer or another installation." context "symbology" %}</span>
+						</span>
+					</a>
 				</div>
 			</div>
 		</div>

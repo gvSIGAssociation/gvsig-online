@@ -28,8 +28,13 @@
 				{% endif %}
 				<div class="form-group">
 					<label for="sld-name">{% trans "Name" %}</label>
-					<input readonly name="sld-name" id="sld-name" value="{{style_name}}" type="text" class="form-control">
-					<p class="gol-sym-field-hint">{% trans "The name is assigned automatically from the layer." context "symbology" %}</p>
+					<input name="sld-name" id="sld-name" value="{{style_name}}" type="text" class="form-control" required maxlength="95" pattern="[A-Za-z0-9_][A-Za-z0-9_.\-]*">
+					<p class="gol-sym-field-hint">{% trans "Letters without accents, numbers, «_», «.» and «-», without spaces. It must not be used by another style." context "symbology" %}</p>
+				</div>
+				<div class="form-group">
+					<label for="sld-title">{% trans "Title" %}</label>
+					<input name="sld-title" id="sld-title" value="{{style_title|default:''}}" type="text" class="form-control" maxlength="150">
+					<p class="gol-sym-field-hint">{% trans "If you leave it empty, the title of the SLD is used." context "symbology" %}</p>
 				</div>
 				<div class="form-group">
 					<label for="library-file">{% trans "Select SLD" %} <span class="gol-sym-required" aria-hidden="true">*</span></label>
@@ -63,7 +68,7 @@
 <script>
 	$('#menu-manage-symbology').addClass("active");
 	$('#submenu-styles').addClass("active");
-	$('.save-button').click( function() {
+	$('form').on('submit', function() {
 		$("body").overlay();
 	});
 </script>

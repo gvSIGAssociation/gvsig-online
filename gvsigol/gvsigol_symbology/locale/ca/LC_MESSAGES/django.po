@@ -2847,3 +2847,392 @@ msgstr "Contorn amb halo"
 msgctxt "symbol preset"
 msgid "Buffer area"
 msgstr "Àrea d'influència"
+
+# Agrupación por áreas (AG)
+msgid "Area aggregation"
+msgstr "Agrupació per àrees"
+
+msgctxt "symbology"
+msgid "Groups the points by geographic areas (regions, municipalities...) of another layer and colors each area according to the number of points or the sum of a field. Each level is shown in its own scale range; closer, the points."
+msgstr "Agrupa els punts per àrees geogràfiques (regions, municipis...) d'una altra capa i acoloreix cada àrea segons el nombre de punts o la suma d'un camp. Cada nivell es veu en el seu rang d'escales; més a prop, els punts."
+
+msgctxt "symbology"
+msgid "Localities per region at small scales and per municipality at medium scales."
+msgstr "Localitats per regió a escales petites i per municipi a escales mitjanes."
+
+msgid "The symbol above is used for the points, at closer scales than every aggregation level."
+msgstr "El símbol de dalt s'utilitza per als punts, a escales més properes que qualsevol nivell d'agrupació."
+
+msgid "Aggregation levels"
+msgstr "Nivells d'agrupació"
+
+msgid "Each level draws the zones of a polygon layer with the aggregated value of the points, within its scale range. At closer scales the points are shown with the symbol below."
+msgstr "Cada nivell pinta les zones d'una capa de polígons amb el valor agregat dels punts, dins del seu rang d'escales. A escales més properes es veuen els punts amb el símbol de baix."
+
+msgid "Add level"
+msgstr "Afegir nivell"
+
+msgid "Level"
+msgstr "Nivell"
+
+msgid "Zone layer"
+msgstr "Capa de zones"
+
+msgid "Zone key field"
+msgstr "Camp clau de la zona"
+
+msgid "Join with the points"
+msgstr "Unió amb els punts"
+
+msgid "By field (recommended)"
+msgstr "Per camp (recomanat)"
+
+msgid "Spatial: points that intersect the zone"
+msgstr "Espacial: punts que intersecten la zona"
+
+msgid "Spatial: points within the zone"
+msgstr "Espacial: punts dins de la zona"
+
+msgid "The spatial join is calculated on the fly: it is slower with many points."
+msgstr "La unió espacial es calcula al vol: és més lenta amb molts punts."
+
+msgid "Point field"
+msgstr "Camp dels punts"
+
+msgid "Label field"
+msgstr "Camp d'etiqueta"
+
+msgid "-- None --"
+msgstr "-- Cap --"
+
+msgid "-- Select --"
+msgstr "-- Seleccionar --"
+
+msgid "Move up"
+msgstr "Pujar"
+
+msgid "Move down"
+msgstr "Baixar"
+
+msgid "Remove"
+msgstr "Llevar"
+
+msgid "Operation"
+msgstr "Operació"
+
+msgid "Count of points"
+msgstr "Nombre de punts"
+
+msgid "Sum"
+msgstr "Suma"
+
+msgid "Average"
+msgstr "Mitjana"
+
+msgid "Minimum"
+msgstr "Mínim"
+
+msgid "Maximum"
+msgstr "Màxim"
+
+msgid "Classification"
+msgstr "Classificació"
+
+msgid "Method"
+msgstr "Mètode"
+
+msgid "Quantiles"
+msgstr "Quantils"
+
+msgid "Equal intervals"
+msgstr "Intervals iguals"
+
+msgid "Natural breaks (Jenks)"
+msgstr "Talls naturals (Jenks)"
+
+msgid "Number of classes"
+msgstr "Nombre de classes"
+
+msgid "Class colors"
+msgstr "Colors de les classes"
+
+msgid "Recalculate the classes with the active filter"
+msgstr "Recalcular les classes amb el filtre actiu"
+
+msgid "By default the classes are calculated with all the data, so that filtered maps can be compared."
+msgstr "Per defecte les classes es calculen amb totes les dades, per a poder comparar mapes filtrats."
+
+msgid "No data color"
+msgstr "Color sense dades"
+
+msgid "Fill opacity"
+msgstr "Opacitat del farciment"
+
+msgid "Border color"
+msgstr "Color de la vora"
+
+msgid "Border width"
+msgstr "Gruix de la vora"
+
+msgid "Show labels with the name and the value"
+msgstr "Mostrar etiquetes amb el nom i el valor"
+
+msgid "Level at the current scale"
+msgstr "Nivell a l'escala actual"
+
+msgid "No level at this scale: the points are shown"
+msgstr "Cap nivell a aquesta escala: es veuen els punts"
+
+msgid "The preview could not be loaded"
+msgstr "No s'ha pogut carregar la previsualització"
+
+msgid "There are no polygon layers in the same database that you can read."
+msgstr "No hi ha capes de polígons en la mateixa base de dades que pugues llegir."
+
+msgid "Add at least one aggregation level"
+msgstr "Afig almenys un nivell d'agrupació"
+
+#, python-format
+msgid "Level %s: choose the zone layer and its key field"
+msgstr "Nivell %s: tria la capa de zones i el seu camp clau"
+
+#, python-format
+msgid "Level %s: choose the point field for the join"
+msgstr "Nivell %s: tria el camp dels punts per a la unió"
+
+#, python-format
+msgid "Level %s: the minimum scale must be smaller than the maximum"
+msgstr "Nivell %s: l'escala mínima ha de ser menor que la màxima"
+
+msgid "Choose the numeric field of the value"
+msgstr "Tria el camp numèric del valor"
+
+msgid "No data"
+msgstr "Sense dades"
+
+#, python-format
+msgid "Level %d: choose the zone layer"
+msgstr "Nivell %d: tria la capa de zones"
+
+#, python-format
+msgid "Level %d: the minimum scale must be smaller than the maximum"
+msgstr "Nivell %d: l'escala mínima ha de ser menor que la màxima"
+
+#, python-format
+msgid "Level %d: the zone layer does not exist"
+msgstr "Nivell %d: la capa de zones no existeix"
+
+#, python-format
+msgid "Level %d: the zone layer must be a PostGIS layer"
+msgstr "Nivell %d: la capa de zones ha de ser una capa PostGIS"
+
+#, python-format
+msgid "Level %d: you cannot read the zone layer"
+msgstr "Nivell %d: no tens permís per a llegir la capa de zones"
+
+#, python-format
+msgid "Level %d: the zone layer must be in the same database as the points"
+msgstr "Nivell %d: la capa de zones ha d'estar en la mateixa base de dades que els punts"
+
+#, python-format
+msgid "Level %d: the zone layer must be a polygon layer"
+msgstr "Nivell %d: la capa de zones ha de ser de polígons"
+
+#, python-format
+msgid "Level %d: the zone layer has no field %s"
+msgstr "Nivell %d: la capa de zones no té el camp %s"
+
+#, python-format
+msgid "Level %d: the layer has no field %s"
+msgstr "Nivell %d: la capa no té el camp %s"
+
+msgid "Area aggregation is only available for point layers"
+msgstr "L'agrupació per àrees només està disponible per a capes de punts"
+
+#, python-format
+msgid "The field %s is not numeric"
+msgstr "El camp %s no és numèric"
+
+#, python-format
+msgid "The layer has no field %s"
+msgstr "La capa no té el camp %s"
+
+msgid "There must be one color per class"
+msgstr "Hi ha d'haver un color per classe"
+
+msgid "Too many aggregation levels"
+msgstr "Massa nivells d'agrupació"
+
+msgid "Point clustering"
+msgstr "Agrupació de punts"
+
+msgid "Group nearby points before showing them one by one"
+msgstr "Agrupar els punts propers abans de mostrar-los un a un"
+
+msgid "Between the closest level and this scale the points are grouped in circles with the number of points; closer, the points are shown one by one."
+msgstr "Entre el nivell més proper i aquesta escala els punts s'agrupen en cercles amb el nombre de punts; més a prop, els punts es mostren un a un."
+
+msgid "Show the clusters down to scale"
+msgstr "Mostrar els grups fins a l'escala"
+
+msgid "Grouping distance (pixels)"
+msgstr "Distància d'agrupació (píxels)"
+
+msgid "Circle size"
+msgstr "Mida del cercle"
+
+msgid "Circle color"
+msgstr "Color del cercle"
+
+msgid "Number color"
+msgstr "Color del número"
+
+msgid "Point clustering: set a scale smaller than the minimum scale of every level"
+msgstr "Agrupació de punts: indiqueu una escala menor que l'escala mínima de tots els nivells"
+
+msgid "Point clustering: set the scale down to which the clusters are shown"
+msgstr "Agrupació de punts: indiqueu l'escala fins a la qual es mostren els grups"
+
+msgid "Point clustering: every level needs a minimum scale, so that there is room for the clusters"
+msgstr "Agrupació de punts: tots els nivells necessiten una escala mínima, perquè hi haja lloc per als grups"
+
+#, python-format
+msgid "Point clustering: its scale must be smaller than the minimum scale of the levels (1:%s)"
+msgstr "Agrupació de punts: la seua escala ha de ser menor que l'escala mínima dels nivells (1:%s)"
+
+msgid "Level type"
+msgstr "Tipus de nivell"
+
+msgid "Zones (polygons of another layer)"
+msgstr "Zones (polígons d'una altra capa)"
+
+msgid "Point clustering (nearby points)"
+msgstr "Agrupació de punts propers"
+
+msgid "The nearby points are grouped in circles with the number of points, coloured with the classification. Closer than the minimum scale the points are shown one by one."
+msgstr "Els punts propers s'agrupen en cercles amb el nombre de punts, acolorits amb la classificació. Més a prop de l'escala mínima els punts es mostren un a un."
+
+#, python-format
+msgid "Level %s: point clustering needs a minimum scale"
+msgstr "Nivell %s: l'agrupació de punts necessita una escala mínima"
+
+msgid "Point clustering at this scale: GeoServer draws it, use Update preview to see it"
+msgstr "Agrupació de punts a aquesta escala: la dibuixa GeoServer, useu Actualitzar la previsualització per a veure-la"
+
+#, python-format
+msgid "Level %d: point clustering needs a minimum scale (closer, the points are shown one by one)"
+msgstr "Nivell %d: l'agrupació de punts necessita una escala mínima (més a prop, els punts es mostren un a un)"
+
+msgid "There can only be one point clustering level"
+msgstr "Només hi pot haver un nivell d'agrupació de punts"
+
+#, python-format
+msgid "Level %(a)d: its scales overlap with the point clustering level %(b)d"
+msgstr "Nivell %(a)d: les seues escales se solapen amb el nivell d'agrupació de punts %(b)d"
+
+msgctxt "symbology"
+msgid "Creates the style from an SLD file, for example one downloaded with «Download SLD» from the list of styles. The styles of gvSIG Online (area aggregation included) are recreated with their configuration."
+msgstr "Crea l'estil a partir d'un fitxer SLD, per exemple un descarregat amb «Descarregar SLD» des de la llista d'estils. Els estils de gvSIG Online (inclosa l'agrupació per àrees) es recreen amb la seua configuració."
+
+msgctxt "symbology"
+msgid "Copy a style from another layer or another installation."
+msgstr "Copiar un estil d'una altra capa o d'una altra instal·lació."
+
+msgctxt "symbology"
+msgid "Letters without accents, numbers, «_», «.» and «-», without spaces. It must not be used by another style."
+msgstr "Lletres sense accents, números, «_», «.» i «-», sense espais. No el pot usar un altre estil."
+
+msgctxt "symbology"
+msgid "If you leave it empty, the title of the SLD is used."
+msgstr "Si el deixeu buit, s'usa el títol de l'SLD."
+
+msgid "Invalid level"
+msgstr "Nivell no vàlid"
+
+#, python-format
+msgid "Level %d: choose the field with the value"
+msgstr "Nivell %d: trieu el camp amb el valor"
+
+#, python-format
+msgid "Level %d: choose the layer"
+msgstr "Nivell %d: trieu la capa"
+
+msgid "Invalid configuration"
+msgstr "Configuració no vàlida"
+
+msgid "Add at least one level"
+msgstr "Afegiu almenys un nivell"
+
+msgid "Too many levels"
+msgstr "Massa nivells"
+
+msgid "There must be exactly one level with the layer of the style"
+msgstr "Hi ha d'haver exactament un nivell amb la capa de l'estil"
+
+#, python-format
+msgid "Level %(a)d: its scales overlap with the level of the layer of the style (%(b)d)"
+msgstr "Nivell %(a)d: les seues escales se solapen amb el nivell de la capa de l'estil (%(b)d)"
+
+msgid "The layer must be a PostGIS layer"
+msgstr "La capa ha de ser una capa PostGIS"
+
+msgid "The layer must be a polygon layer"
+msgstr "La capa ha de ser de polígons"
+
+#, python-format
+msgid "Level %d: the field %s is not numeric"
+msgstr "Nivell %d: el camp %s no és numèric"
+
+#, python-format
+msgid "Level %d: the layer does not exist"
+msgstr "Nivell %d: la capa no existeix"
+
+#, python-format
+msgid "Level %d: you cannot read the layer"
+msgstr "Nivell %d: no podeu llegir la capa"
+
+msgid "Multiscale choropleth"
+msgstr "Coropletes multiescala"
+
+msgid "Layer"
+msgstr "Capa"
+
+msgid "Levels"
+msgstr "Nivells"
+
+msgid "Each level draws a polygon layer coloured with one of its fields, within its scale range: for example regions far away and municipalities closer. The classes are calculated for each level, with the same colours."
+msgstr "Cada nivell pinta una capa de polígons acolorida amb un dels seus camps, en el seu rang d'escales: per exemple, regions de lluny i municipis més a prop. Les classes es calculen per a cada nivell, amb els mateixos colors."
+
+msgid "This layer"
+msgstr "Aquesta capa"
+
+msgid "Field with the value"
+msgstr "Camp amb el valor"
+
+msgid "Appearance"
+msgstr "Aparença"
+
+msgid "No level at this scale"
+msgstr "Cap nivell a aquesta escala"
+
+msgid "The layer of the style is drawn by GeoServer at this scale: use Update preview to see the changes"
+msgstr "A aquesta escala la capa de l'estil la dibuixa GeoServer: useu Actualitzar la previsualització per a veure els canvis"
+
+msgid "This style is only available for polygon layers."
+msgstr "Aquest estil només està disponible per a capes de polígons."
+
+#, python-format
+msgid "Level %s: choose the layer"
+msgstr "Nivell %s: trieu la capa"
+
+#, python-format
+msgid "Level %s: choose the field with the value"
+msgstr "Nivell %s: trieu el camp amb el valor"
+
+msgctxt "symbology"
+msgid "Colors the polygons with a field and changes the administrative level with the scale: far away the polygons of another layer (regions...) with their own field, closer the ones of this layer. Each level has its own classes."
+msgstr "Acoloreix els polígons amb un camp i canvia de nivell administratiu amb l'escala: de lluny, els polígons d'una altra capa (regions...) amb el seu propi camp; més a prop, els d'aquesta capa. Cada nivell té les seues pròpies classes."
+
+msgctxt "symbology"
+msgid "Population by region at small scales and by municipality at larger scales."
+msgstr "Població per regió a escales xicotetes i per municipi a escales majors."

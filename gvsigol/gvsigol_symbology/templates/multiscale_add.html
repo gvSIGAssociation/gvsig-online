@@ -1,0 +1,543 @@
+{% extends "base_symbology.html" %}
+{% load static %}
+{% load i18n %}
+{# Coropletas multiescala (MS): el mismo fenómeno, guardado en un campo de cada capa, con un nivel administrativo por rango de escalas. Alta y edición (con `style`). #}
+
+{% block content %}
+<div class="row">
+	<div class="col-md-12">
+		<div class="pl-panel gol-sym-editor">
+			<div class="pl-panel__header">
+				<div class="gol-sym-heading">
+					<a href="{% url 'style_layer_list' %}" class="gol-sym-back-btn" title="{% trans "Back to styles list" %}" aria-label="{% trans "Back to styles list" %}"><i class="fa fa-arrow-left" aria-hidden="true"></i></a>
+					<div class="gol-sym-heading__text">
+						<h3 class="pl-panel__title"><i class="fa fa-clone"></i>{% if style %}{% trans "Update style" %}{% else %}{% trans "Add new style" %}{% endif %}: {% trans "Multiscale choropleth" %}</h3>
+						<span class="gol-sym-subtitle">{% trans "Layer" %}: {{ layer_name }}</span>
+					</div>
+				</div>
+				<div class="pl-panel__actions">
+					<button id="refresh-preview" class="btn-pf-secondary refresh-preview"><i class="fa fa-refresh"></i> {% trans "Update preview" %}</button>
+					<button id="save-legend" class="btn-pf-save save-legend"><i class="fa fa-floppy-o"></i> {% trans "Save" %}</button>
+				</div>
+			</div>
+			<div class="pl-panel__body with-padding">
+				<div class="row">
+					<div id="form-error" class="pf-error-msg force-show"></div>
+				</div>
+				<h4 class="gol-sym-section-title">{% trans "Style properties" %}</h4>
+				<div class="row">
+					<div class="col-md-6 form-group">
+						<label>{% trans "Name" %}</label>
+						<input disabled placeholder="{% trans 'Style name' %}" name="style-name" id="style-name" value="{% if style %}{{ style.name }}{% else %}{{ style_name }}{% endif %}" type="text" class="form-control">
+					</div>
+					<div class="col-md-6 form-group">
+						<label>{% trans "Title" %}</label>
+						<input placeholder="{% trans 'Style title' %}" name="style-title" id="style-title" value="{% if style %}{{ style.title|default:'' }}{% else %}{{ style_name }}{% endif %}" type="text" class="form-control">
+					</div>
+				</div>
+				<div class="row">
+					<div class="checkbox col-md-12 gol-sym-default">
+						<label>
+							<input {% if not style or style.is_default %}checked{% endif %} type="checkbox" name="style-is-default" id="style-is-default"/>{% trans "Set as default style" %}
+						</label>
+					</div>
+				</div>
+				<h4 class="gol-sym-section-title">{% trans "Map preview" %}</h4>
+				<div class="row">
+					<div class="col-md-12">
+						<div id="map" class="preview-map"></div>
+						<div id="ms-legend" class="ag-preview-legend"></div>
+					</div>
+				</div>
+				<div id="ms-panel"></div>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block extra-scripts %}
+<script>
+	$('#menu-manage-symbology').addClass("active");
+	$('#submenu-styles').addClass("active");
+</script>
+<script>
+/**
+ * Editor de las «Coropletas multiescala» (estilo MS, ver gvsigol_symbology/multiscale.py).
+ *
+ * Niveles: la propia capa (la pinta GeoServer con el estilo temporal <nombre>__tmp) y otras capas
+ * de polígonos (las pinta el visor; aquí, con la API multiscale/ de la feature API), cada una con
+ * su campo y su rango de escalas. Clases por nivel con los mismos colores.
+ */
+var MultiscaleEditor = (function() {
+
+	var T = {
+		levels: "{% trans 'Levels' %}",
+		levelsHelp: "{% trans 'Each level draws a polygon layer coloured with one of its fields, within its scale range: for example regions far away and municipalities closer. The classes are calculated for each level, with the same colours.' %}",
+		addLevel: "{% trans 'Add level' %}",
+		level: "{% trans 'Level' %}",
+		title: "{% trans 'Title' %}",
+		source: "{% trans 'Layer' %}",
+		ownLayer: "{% trans 'This layer' %}",
+		valueField: "{% trans 'Field with the value' %}",
+		labelField: "{% trans 'Label field' %}",
+		none: "{% trans '-- None --' %}",
+		select: "{% trans '-- Select --' %}",
+		minScale: "{% trans 'Min. scale' %}",
+		maxScale: "{% trans 'Max. scale' %}",
+		noLimit: "{% trans 'No limit' %}",
+		up: "{% trans 'Move up' %}",
+		down: "{% trans 'Move down' %}",
+		remove: "{% trans 'Remove' %}",
+		appearance: "{% trans 'Appearance' %}",
+		opacity: "{% trans 'Fill opacity' %}",
+		stroke: "{% trans 'Border color' %}",
+		strokeWidth: "{% trans 'Border width' %}",
+		labels: "{% trans 'Show labels with the name and the value' %}",
+		classification: "{% trans 'Classification' %}",
+		method: "{% trans 'Method' %}",
+		quantile: "{% trans 'Quantiles' %}",
+		equal: "{% trans 'Equal intervals' %}",
+		jenks: "{% trans 'Natural breaks (Jenks)' %}",
+		classes: "{% trans 'Number of classes' %}",
+		palette: "{% trans 'Color ramp' %}",
+		colors: "{% trans 'Class colors' %}",
+		noData: "{% trans 'No data color' %}",
+		noDataLegend: "{% trans 'No data' %}",
+		previewLevel: "{% trans 'Level at the current scale' %}",
+		previewNone: "{% trans 'No level at this scale' %}",
+		previewOwn: "{% trans 'The layer of the style is drawn by GeoServer at this scale: use Update preview to see the changes' %}",
+		previewError: "{% trans 'The preview could not be loaded' %}",
+		notPolygons: "{% trans 'This style is only available for polygon layers.' %}",
+		errNoLevels: "{% trans 'Add at least one level' %}",
+		errOwn: "{% trans 'There must be exactly one level with the layer of the style' %}",
+		errLayer: "{% trans 'Level %s: choose the layer' %}",
+		errValue: "{% trans 'Level %s: choose the field with the value' %}",
+		errScale: "{% trans 'Level %s: the minimum scale must be smaller than the maximum' %}"
+	};
+
+	var PALETTES = {
+		'YlGnBu': ['#ffffcc', '#a1dab4', '#41b6c4', '#2c7fb8', '#253494'],
+		'YlOrRd': ['#ffffb2', '#fecc5c', '#fd8d3c', '#f03b20', '#bd0026'],
+		'Blues': ['#eff3ff', '#bdd7e7', '#6baed6', '#3182bd', '#08519c'],
+		'Greens': ['#edf8e9', '#bae4b3', '#74c476', '#31a354', '#006d2c'],
+		'Reds': ['#fee5d9', '#fcae91', '#fb6a4a', '#de2d26', '#a50f15'],
+		'Purples': ['#f2f0f7', '#cbc9e2', '#9e9ac8', '#756bb1', '#54278f'],
+		'Oranges': ['#feedde', '#fdbe85', '#fd8d3c', '#e6550d', '#a63603'],
+		'RdYlGn': ['#d7191c', '#fdae61', '#ffffbf', '#a6d96a', '#1a9641'],
+		'Spectral': ['#d7191c', '#fdae61', '#ffffbf', '#abdda4', '#2b83ba']
+	};
+
+	function esc(text) { return $('<div/>').text(text == null ? '' : String(text)).html(); }
+	function hexToRgb(c) { return [parseInt(c.substr(1, 2), 16), parseInt(c.substr(3, 2), 16), parseInt(c.substr(5, 2), 16)]; }
+	function interpolate(ramp, count) {
+		if (count <= 1) return [ramp[0]];
+		var out = [];
+		for (var i = 0; i < count; i++) {
+			var pos = i * (ramp.length - 1) / (count - 1);
+			var a = Math.floor(pos), b = Math.min(a + 1, ramp.length - 1), t = pos - a;
+			var ca = hexToRgb(ramp[a]), cb = hexToRgb(ramp[b]), hex = '#';
+			for (var k = 0; k < 3; k++) {
+				var v = Math.round(ca[k] + (cb[k] - ca[k]) * t);
+				hex += (v < 16 ? '0' : '') + v.toString(16);
+			}
+			out.push(hex);
+		}
+		return out;
+	}
+	function scaleValue(v) {
+		if (v === '' || v === null || v === undefined) return null;
+		var n = parseFloat(v);
+		return (isNaN(n) || n < 0) ? null : n;
+	}
+
+	function Editor(options) {
+		this.container = $(options.container);
+		this.legend = $(options.legend);
+		this.layerId = options.layerId;
+		this.map = options.map;
+		this.own = options.own;
+		this.layers = options.layers || [];
+		var cfg = options.config || {};
+		this.config = {
+			classification: $.extend({method: 'quantile', classes: 5, palette: 'YlGnBu', colors: PALETTES.YlGnBu.slice(),
+				no_data_color: '#d9d9d9'}, cfg.classification || {}),
+			fill_opacity: cfg.fill_opacity != null ? cfg.fill_opacity : 0.75,
+			stroke_color: cfg.stroke_color || '#ffffff',
+			stroke_width: cfg.stroke_width != null ? cfg.stroke_width : 1,
+			show_labels: cfg.show_labels !== false,
+			levels: (cfg.levels || []).map(function(l) { return $.extend({}, l); })
+		};
+		if (!this.config.levels.length) {
+			this.config.levels.push({type: 'self', title: this.own ? this.own.title : '', value_field: null,
+				label_field: null, min_scale: null, max_scale: null});
+		}
+		this.previewLayer = null;
+		this.previewRequest = null;
+		this.render();
+		var self = this;
+		this.map.on('moveend', function() { self.preview(); });
+	}
+
+	Editor.prototype.layer = function(level) {
+		if (level.type === 'self') return this.own;
+		for (var i = 0; i < this.layers.length; i++) {
+			if (String(this.layers[i].id) === String(level.layer_id)) return this.layers[i];
+		}
+		return null;
+	};
+
+	Editor.prototype.options = function(items, selected, emptyText) {
+		var html = emptyText !== undefined ? '<option value="">' + esc(emptyText) + '</option>' : '';
+		for (var i = 0; i < items.length; i++) {
+			html += '<option value="' + esc(items[i].value) + '"' + (String(items[i].value) === String(selected) ? ' selected' : '') + '>' + esc(items[i].text) + '</option>';
+		}
+		return html;
+	};
+
+	Editor.prototype.hasOwn = function(except) {
+		return this.config.levels.some(function(l) { return l !== except && l.type === 'self'; });
+	};
+
+	Editor.prototype.renderLevel = function(level, i, total) {
+		var layer = this.layer(level);
+		var fields = layer ? layer.fields : [];
+		var numeric = fields.filter(function(f) { return f.numeric; }).map(function(f) { return {value: f.name, text: f.name}; });
+		var all = fields.map(function(f) { return {value: f.name, text: f.name}; });
+		var sources = [];
+		if (this.own && (level.type === 'self' || !this.hasOwn(level))) {
+			sources.push({value: 'self', text: T.ownLayer + ': ' + (this.own.title || this.own.name)});
+		}
+		this.layers.forEach(function(l) { sources.push({value: l.id, text: (l.title || l.name) + ' (' + l.workspace + ':' + l.name + ')'}); });
+		var selected = level.type === 'self' ? 'self' : level.layer_id;
+		var scale = function(k, v) {
+			return '<div class="col-md-3 form-group"><label>' + esc(k === 'min_scale' ? T.minScale : T.maxScale) + '</label><div class="input-group gol-sym-scale"><span class="input-group-addon">1:</span><input type="number" step="any" min="0" class="form-control ms-f" data-k="' + k + '" placeholder="' + esc(T.noLimit) + '" value="' + (v == null ? '' : v) + '"></div></div>';
+		};
+		return '<div class="gol-sym-card ag-level' + (level.type === 'self' ? ' ms-own' : '') + '" data-index="' + i + '">' +
+			'<div class="ag-level__head"><strong>' + esc(T.level) + ' ' + (i + 1) + '</strong><span class="ag-level__tools">' +
+			'<button type="button" class="btn btn-default btn-xs ms-up" title="' + esc(T.up) + '"' + (i === 0 ? ' disabled' : '') + '><i class="fa fa-arrow-up"></i></button> ' +
+			'<button type="button" class="btn btn-default btn-xs ms-down" title="' + esc(T.down) + '"' + (i === total - 1 ? ' disabled' : '') + '><i class="fa fa-arrow-down"></i></button> ' +
+			'<button type="button" class="btn btn-danger btn-xs ms-remove" title="' + esc(T.remove) + '"' + (total <= 1 ? ' disabled' : '') + '><i class="fa fa-times"></i></button>' +
+			'</span></div>' +
+			'<div class="row">' +
+			'<div class="col-md-6 form-group"><label>' + esc(T.source) + '</label><select class="form-control ms-f" data-k="source">' + this.options(sources, selected, T.select) + '</select></div>' +
+			'<div class="col-md-6 form-group"><label>' + esc(T.title) + '</label><input type="text" class="form-control ms-f" data-k="title" value="' + esc(level.title) + '"></div>' +
+			'</div><div class="row">' +
+			'<div class="col-md-3 form-group"><label>' + esc(T.valueField) + '</label><select class="form-control ms-f" data-k="value_field">' + this.options(numeric, level.value_field, T.select) + '</select></div>' +
+			'<div class="col-md-3 form-group"><label>' + esc(T.labelField) + '</label><select class="form-control ms-f" data-k="label_field">' + this.options(all, level.label_field, T.none) + '</select></div>' +
+			scale('min_scale', level.min_scale) + scale('max_scale', level.max_scale) +
+			'</div></div>';
+	};
+
+	Editor.prototype.render = function() {
+		var c = this.config, cls = c.classification;
+		var html = '<h4 class="gol-sym-section-title gol-sym-section-title--rules">' + esc(T.levels) + '</h4>' +
+			'<p class="text-muted gol-sym-help-text">' + esc(T.levelsHelp) + '</p>' +
+			(this.own ? '' : '<div class="alert alert-warning">' + esc(T.notPolygons) + '</div>') + '<div>';
+		for (var i = 0; i < c.levels.length; i++) html += this.renderLevel(c.levels[i], i, c.levels.length);
+		html += '</div><p><button type="button" class="btn-pf-secondary ms-add"><i class="fa fa-plus"></i> ' + esc(T.addLevel) + '</button></p>';
+
+		html += '<div class="row"><div class="col-md-6"><div class="gol-sym-card"><h4 class="gol-sym-section-title">' + esc(T.appearance) + '</h4>' +
+			'<div class="form-group"><label>' + esc(T.opacity) + '</label><input type="number" min="0" max="1" step="0.05" class="form-control ms-g" data-k="fill_opacity" value="' + esc(c.fill_opacity) + '"></div>' +
+			'<div class="row"><div class="col-md-6 form-group"><label>' + esc(T.stroke) + '</label><input type="color" class="form-control ms-g" data-k="stroke_color" value="' + esc(c.stroke_color) + '"></div>' +
+			'<div class="col-md-6 form-group"><label>' + esc(T.strokeWidth) + '</label><input type="number" min="0" max="20" step="0.5" class="form-control ms-g" data-k="stroke_width" value="' + esc(c.stroke_width) + '"></div></div>' +
+			'<div class="checkbox"><label><input type="checkbox" class="ms-g" data-k="show_labels"' + (c.show_labels ? ' checked' : '') + '> ' + esc(T.labels) + '</label></div>' +
+			'</div></div>';
+
+		var methods = ['quantile', 'equal', 'jenks'].map(function(m) { return {value: m, text: T[m]}; });
+		var classItems = [];
+		for (var n = 2; n <= 9; n++) classItems.push({value: n, text: n});
+		var paletteItems = Object.keys(PALETTES).map(function(p) { return {value: p, text: p}; });
+		html += '<div class="col-md-6"><div class="gol-sym-card"><h4 class="gol-sym-section-title">' + esc(T.classification) + '</h4>' +
+			'<div class="row"><div class="col-md-6 form-group"><label>' + esc(T.method) + '</label><select class="form-control ms-c" data-k="method">' + this.options(methods, cls.method) + '</select></div>' +
+			'<div class="col-md-6 form-group"><label>' + esc(T.classes) + '</label><select class="form-control ms-c" data-k="classes">' + this.options(classItems, cls.classes) + '</select></div></div>' +
+			'<div class="form-group"><label>' + esc(T.palette) + '</label><select class="form-control ms-c" data-k="palette">' + this.options(paletteItems, cls.palette, '--') + '</select></div>' +
+			'<div class="form-group"><label>' + esc(T.colors) + '</label><div class="ag-colors">';
+		for (var k = 0; k < cls.colors.length; k++) html += '<input type="color" class="ms-color" data-i="' + k + '" value="' + esc(cls.colors[k]) + '">';
+		html += '</div></div><div class="form-group"><label>' + esc(T.noData) + '</label><input type="color" class="form-control ms-c" data-k="no_data_color" value="' + esc(cls.no_data_color) + '"></div>' +
+			'</div></div></div>';
+		this.container.html(html);
+		this.bind();
+	};
+
+	Editor.prototype.bind = function() {
+		var self = this, c = this.config;
+		this.container.find('.ms-add').on('click', function() {
+			c.levels.push({type: self.hasOwn() || !self.own ? 'layer' : 'self', layer_id: null, title: '', value_field: null,
+				label_field: null, min_scale: null, max_scale: null});
+			self.render();
+		});
+		this.container.find('.ag-level').each(function() {
+			var i = parseInt($(this).data('index'), 10), level = c.levels[i];
+			$(this).find('.ms-up').on('click', function() { self.move(i, i - 1); });
+			$(this).find('.ms-down').on('click', function() { self.move(i, i + 1); });
+			$(this).find('.ms-remove').on('click', function() { c.levels.splice(i, 1); self.render(); });
+			$(this).find('.ms-f').on('change', function() {
+				var k = $(this).data('k'), v = $(this).val();
+				if (k === 'min_scale' || k === 'max_scale') {
+					level[k] = scaleValue(v);
+				} else if (k === 'source') {
+					if (v === 'self') { level.type = 'self'; delete level.layer_id; }
+					else { level.type = 'layer'; level.layer_id = v ? parseInt(v, 10) : null; }
+					level.value_field = null;
+					level.label_field = null;
+					var l = self.layer(level);
+					if (l) level.title = l.title || l.name;
+					self.render();
+				} else {
+					level[k] = v || null;
+				}
+			});
+		});
+		this.container.find('.ms-g').on('change', function() {
+			var k = $(this).data('k');
+			if (k === 'show_labels') c.show_labels = $(this).is(':checked');
+			else if (k === 'fill_opacity' || k === 'stroke_width') c[k] = parseFloat($(this).val());
+			else c[k] = $(this).val();
+		});
+		this.container.find('.ms-c').on('change', function() {
+			var k = $(this).data('k'), cls = c.classification;
+			if (k === 'classes' || k === 'palette') {
+				if (k === 'classes') cls.classes = parseInt($(this).val(), 10);
+				else cls.palette = $(this).val();
+				cls.colors = interpolate(PALETTES[cls.palette] || cls.colors, cls.classes);
+				self.render();
+			} else {
+				cls[k] = $(this).val();
+			}
+		});
+		this.container.find('.ms-color').on('change', function() {
+			c.classification.colors[parseInt($(this).data('i'), 10)] = $(this).val();
+			c.classification.palette = '';
+		});
+	};
+
+	Editor.prototype.move = function(from, to) {
+		var levels = this.config.levels;
+		if (to < 0 || to >= levels.length) return;
+		levels.splice(to, 0, levels.splice(from, 1)[0]);
+		this.render();
+	};
+
+	/** {errors, config} para el servidor. */
+	Editor.prototype.getConfig = function() {
+		var c = this.config, errors = [];
+		if (!c.levels.length) errors.push(T.errNoLevels);
+		if (c.levels.filter(function(l) { return l.type === 'self'; }).length !== 1) errors.push(T.errOwn);
+		var levels = c.levels.map(function(l, i) {
+			var n = String(i + 1);
+			if (l.type !== 'self' && !l.layer_id) errors.push(T.errLayer.replace('%s', n));
+			if (!l.value_field) errors.push(T.errValue.replace('%s', n));
+			if (l.min_scale != null && l.max_scale != null && l.min_scale >= l.max_scale) errors.push(T.errScale.replace('%s', n));
+			var out = {type: l.type, title: l.title || '', value_field: l.value_field, label_field: l.label_field || null,
+				min_scale: l.min_scale, max_scale: l.max_scale};
+			if (l.type !== 'self') out.layer_id = l.layer_id;
+			return out;
+		});
+		var cls = c.classification;
+		return {errors: errors, config: {
+			version: 1, kind: 'multiscale',
+			classification: {method: cls.method, classes: cls.classes, colors: cls.colors.slice(0, cls.classes),
+				no_data_color: cls.no_data_color, palette: cls.palette || ''},
+			fill_opacity: c.fill_opacity, stroke_color: c.stroke_color, stroke_width: c.stroke_width,
+			show_labels: c.show_labels, levels: levels
+		}};
+	};
+
+	Editor.prototype.showErrors = function(errors) {
+		var box = $('#form-error');
+		box.empty();
+		for (var i = 0; i < errors.length; i++) box.append($('<p/>').text('* ' + errors[i]));
+		if (errors.length) $('html, body').animate({scrollTop: 0}, 200);
+	};
+
+	Editor.prototype.styleData = function() {
+		return {name: $('#style-name').val(), title: $('#style-title').val(),
+			is_default: $('#style-is-default').is(':checked'), multiscale: this.getConfig().config};
+	};
+
+	Editor.prototype.save = function(styleId) {
+		var result = this.getConfig();
+		this.showErrors(result.errors);
+		if (result.errors.length || !beginStyleSave()) return;
+		var url = styleId
+			? '/gvsigonline/symbology/multiscale_update/' + this.layerId + '/' + styleId + '/'
+			: '/gvsigonline/symbology/multiscale_add/' + this.layerId + '/';
+		$('body').overlay();
+		var done = function(response) { finishStyleSaveAttempt(response, function() { $('body').overlayout(); }); };
+		$.ajax({
+			type: 'POST', url: url,
+			beforeSend: function(xhr) { xhr.setRequestHeader('X-CSRFToken', Cookies.get('csrftoken')); },
+			data: {style_data: JSON.stringify(this.styleData())},
+			success: done,
+			error: function() { done(null); }
+		});
+	};
+
+	/** Estilo temporal en GeoServer (nivel de la propia capa) y coropletas del nivel actual. */
+	Editor.prototype.refresh = function(onReady) {
+		var self = this, result = this.getConfig();
+		this.showErrors(result.errors);
+		if (result.errors.length) return;
+		$.ajax({
+			type: 'POST',
+			url: '/gvsigonline/symbology/update_preview/' + this.layerId + '/',
+			beforeSend: function(xhr) { xhr.setRequestHeader('X-CSRFToken', Cookies.get('csrftoken')); },
+			data: {style_data: JSON.stringify(this.styleData()), style: 'MS'},
+			success: function(response) {
+				if (response && response.success) { onReady(); self.preview(); }
+				else alertStyleError(response);
+			},
+			error: function() { alertStyleError(null); }
+		});
+	};
+
+	Editor.prototype.currentScale = function() {
+		var view = this.map.getView();
+		return view.getResolution() * (view.getProjection().getMetersPerUnit() || 1) / 0.00028;
+	};
+
+	Editor.prototype.levelForScale = function(levels, scale) {
+		for (var i = 0; i < levels.length; i++) {
+			var low = levels[i].min_scale, high = levels[i].max_scale;
+			if ((low == null || scale >= low) && (high == null || scale < high)) return i;
+		}
+		return -1;
+	};
+
+	Editor.prototype.clearPreview = function(text) {
+		if (this.previewLayer) this.previewLayer.getSource().clear();
+		this.legend.html(text ? '<p class="text-muted">' + esc(text) + '</p>' : '');
+	};
+
+	Editor.prototype.color = function(value, breaks, cfg) {
+		var cls = cfg.classification;
+		if (value === null || value === undefined || breaks.length < 2) return cls.no_data_color;
+		var idx = 0;
+		for (var i = breaks.length - 2; i >= 0; i--) { if (value >= breaks[i]) { idx = i; break; } }
+		return cls.colors[Math.min(idx, cls.colors.length - 1)];
+	};
+
+	Editor.prototype.format = function(v) {
+		return (v === null || v === undefined) ? '' : Number(v).toLocaleString(undefined, {maximumFractionDigits: 2});
+	};
+
+	/** Coropletas del nivel de otra capa a la escala del mapa (el de la propia capa lo pinta GeoServer). */
+	Editor.prototype.preview = function() {
+		var self = this, result = this.getConfig();
+		if (result.errors.length) return;
+		var cfg = result.config, scale = this.currentScale();
+		var level = this.levelForScale(cfg.levels, scale);
+		if (this.previewRequest) { this.previewRequest.abort(); this.previewRequest = null; }
+		if (level < 0) { this.clearPreview(T.previewNone + ' (1:' + Math.round(scale).toLocaleString() + ')'); return; }
+		if (cfg.levels[level].type === 'self') { this.clearPreview(T.previewOwn); return; }
+		var view = this.map.getView();
+		this.previewRequest = $.ajax({
+			type: 'POST',
+			url: '/gvsigonline/api/v1/layers/' + this.layerId + '/multiscale/',
+			contentType: 'application/json',
+			beforeSend: function(xhr) { xhr.setRequestHeader('X-CSRFToken', Cookies.get('csrftoken')); },
+			data: JSON.stringify({aggregation: cfg, level: level, srs: view.getProjection().getCode(), resolution: view.getResolution()}),
+			success: function(data) { self.draw(cfg, level, data); },
+			error: function(xhr, status) {
+				if (status === 'abort') return;
+				self.clearPreview((xhr.responseJSON && xhr.responseJSON.error) || T.previewError);
+			}
+		});
+	};
+
+	Editor.prototype.draw = function(cfg, level, data) {
+		var self = this;
+		if (!this.previewLayer) {
+			this.previewLayer = new ol.layer.Vector({source: new ol.source.Vector()});
+			this.previewLayer.setZIndex(100);
+			this.map.addLayer(this.previewLayer);
+		}
+		var breaks = data.breaks || [];
+		var code = this.map.getView().getProjection().getCode();
+		var features = new ol.format.GeoJSON().readFeatures(data.features, {dataProjection: code, featureProjection: code});
+		var stroke = cfg.stroke_width > 0 ? new ol.style.Stroke({color: cfg.stroke_color, width: cfg.stroke_width}) : undefined;
+		this.previewLayer.setStyle(function(feature) {
+			var p = feature.getProperties(), c = hexToRgb(self.color(p.value, breaks, cfg));
+			var style = new ol.style.Style({fill: new ol.style.Fill({color: 'rgba(' + c.join(',') + ',' + cfg.fill_opacity + ')'}), stroke: stroke});
+			if (cfg.show_labels) {
+				style.setText(new ol.style.Text({text: (p.label || '') + '\n' + self.format(p.value), font: '11px sans-serif',
+					fill: new ol.style.Fill({color: '#222'}), stroke: new ol.style.Stroke({color: '#fff', width: 3})}));
+			}
+			return style;
+		});
+		var source = this.previewLayer.getSource();
+		source.clear();
+		source.addFeatures(features);
+		var lv = cfg.levels[level];
+		var html = '<p><strong>' + esc(T.previewLevel) + ':</strong> ' + esc(lv.title || (T.level + ' ' + (level + 1))) + '</p><ul class="ag-legend">';
+		for (var i = 0; i < breaks.length - 1; i++) {
+			html += '<li><span class="ag-swatch" style="background:' + this.color(breaks[i], breaks, cfg) + '"></span>' +
+				esc(this.format(breaks[i])) + ' – ' + esc(this.format(breaks[i + 1])) + '</li>';
+		}
+		if (features.some(function(f) { return f.get('value') === null; })) {
+			html += '<li><span class="ag-swatch" style="background:' + cfg.classification.no_data_color + '"></span>' + esc(T.noDataLegend) + '</li>';
+		}
+		this.legend.html(html + '</ul>');
+	};
+
+	return Editor;
+})();
+
+$(document).ready(function() {
+	var layerId = "{{ layer_id }}";
+	var layerUrl = "{{ layer_url }}";
+	var layerName = "{{ layer_name }}";
+	var styleName = $('#style-name').val();
+	authenticate(layerUrl);
+
+	var map = new ol.Map({
+		layers: [new ol.layer.Tile({source: new ol.source.OSM({url: 'https://{a-c}.tile.openstreetmap.de/{z}/{x}/{y}.png'})})],
+		target: 'map',
+		view: new ol.View({center: [0, 0], zoom: 2})
+	});
+	var extent = {{ ms_extent|safe }};
+	if (extent) map.getView().fit(extent, {size: map.getSize(), padding: [10, 10, 10, 10]});
+
+	var wmsSource = new ol.source.ImageWMS({
+		url: layerUrl,
+		params: {'LAYERS': layerName, 'FORMAT': 'image/png', 'VERSION': '1.1.1'{% if style %}, 'STYLES': '{{ style.name }}'{% endif %}},
+		serverType: 'geoserver',
+		imageLoadFunction: imagePostFunction
+	});
+	var wmsLayer = new ol.layer.Image({id: 'preview-layer', source: wmsSource, visible: true});
+	map.addLayer(wmsLayer);
+
+	var editor = new MultiscaleEditor({
+		container: '#ms-panel', legend: '#ms-legend', layerId: layerId, map: map,
+		own: {{ ms_own|safe }}, layers: {{ ms_layers|safe }}, config: {{ ms_config|safe }}
+	});
+
+	$('#refresh-preview').on('click', function() {
+		editor.refresh(function() {
+			wmsSource.updateParams({'STYLES': styleName + '__tmp', '_time': (new Date()).getTime()});
+		});
+	});
+	$('#save-legend').on('click', function() {
+		editor.save({% if style %}"{{ style.id }}"{% else %}null{% endif %});
+	});
+	$(window).on('beforeunload', function() {
+		$.ajax({
+			type: 'POST', async: false, url: '/gvsigonline/symbology/remove_temporal_preview/',
+			beforeSend: function(xhr) { xhr.setRequestHeader('X-CSRFToken', Cookies.get('csrftoken')); },
+			data: {name: styleName, layer_id: layerId}
+		});
+	});
+});
+</script>
+<style>
+.ag-level { margin-bottom: 12px; }
+.ag-level.ms-own { border-left: 3px solid #2c7fb8; }
+.ag-level__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.ag-colors input[type=color] { width: 34px; height: 28px; padding: 0; border: 1px solid #ccc; margin: 0 4px 4px 0; cursor: pointer; }
+.ag-preview-legend { margin-top: 8px; font-size: 12px; }
+.ag-legend { list-style: none; padding: 0; margin: 0; }
+.ag-legend li { display: flex; align-items: center; margin-bottom: 2px; }
+.ag-swatch { display: inline-block; width: 18px; height: 12px; margin-right: 6px; border: 1px solid rgba(0,0,0,.2); }
+</style>
+{% endblock %}
