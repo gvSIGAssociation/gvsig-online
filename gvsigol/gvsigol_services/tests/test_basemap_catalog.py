@@ -172,6 +172,27 @@ class EnrichExternalParamsTest(SimpleTestCase):
         params = {'url': 'https://x', 'catalog_id': 'no_existe'}
         self.assertIs(bc.enrich_external_params(params), params)
 
+    def test_print_wms_for_entry_without_utm_matrix(self):
+        # IGNBase-gris no tiene matriz en EPSG:25830: se imprime con el WMS gris del IGN
+        enriched = bc.enrich_external_params(_params_for('ign_base_gris', catalog_id='ign_base_gris'))
+        self.assertEqual(enriched['catalog_print_wms'],
+                         {'url': 'https://www.ign.es/wms-inspire/ign-base', 'layers': 'IGNBaseTodo-gris'})
+
+    def test_print_wms_none_when_entry_has_none(self):
+        enriched = bc.enrich_external_params(_params_for('ign_pnoa', catalog_id='ign_pnoa'))
+        self.assertIn('catalog_print_wms', enriched)
+        self.assertIsNone(enriched['catalog_print_wms'])
+
+    def test_print_wms_validation(self):
+        self.assertIsNone(bc.print_wms(None))
+        self.assertIsNone(bc.print_wms({}))
+        self.assertIsNone(bc.print_wms({'print_wms': 'https://x'}))
+        self.assertIsNone(bc.print_wms({'print_wms': {'url': 'ftp://x', 'layers': 'a'}}))
+        self.assertIsNone(bc.print_wms({'print_wms': {'url': 'https://x', 'layers': ' '}}))
+        self.assertIsNone(bc.print_wms({'print_wms': {'url': 'https://x'}}))
+        self.assertEqual(bc.print_wms({'print_wms': {'url': 'https://x/wms', 'layers': ' a,b ', 'otro': 1}}),
+                         {'url': 'https://x/wms', 'layers': 'a,b'})
+
     @override_settings(BASE_URL='https://gvsigol.example.org/')
     def test_thumbnail_is_absolute(self):
         url = bc.thumbnail_url(bc.get_entry('ign_pnoa'))

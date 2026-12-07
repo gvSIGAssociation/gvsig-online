@@ -23,6 +23,11 @@ Configuración del despliegue (variables de entorno, todas opcionales):
 Las rejillas son siempre las de EPSG:3857 (GoogleMapsCompatible): son las únicas que el visor 3D
 (Cesium) admite y OpenLayers las reproyecta si el proyecto usa otro sistema.
 
+Impresión en otros sistemas: MapFish Print no reproyecta teselas, así que una WMTS solo se imprime
+en un CRS si la capa tiene una matriz en ese CRS. Para las capas que no la tienen, la entrada puede
+indicar en ``print_wms`` (``{'url': ..., 'layers': ...}``) un WMS equivalente del mismo proveedor;
+``enrich_external_params`` lo publica como ``catalog_print_wms`` y el visor lo usa al imprimir.
+
 Las miniaturas (static/img/basemaps/*.png, 152 px) son recortes de teselas de cada servicio, con
 la misma licencia y atribución que la entrada: IGN y EOX 2016 CC BY 4.0, NASA GIBS sin restricción,
 OpenStreetMap © OpenStreetMap contributors (ODbL).
@@ -52,7 +57,7 @@ CATALOG_ID_KEY = 'catalog_id'
 #: Claves que añade enrich_external_params (nunca se guardan en la base de datos)
 ENRICHED_KEYS = ('catalog_name', 'catalog_category', 'catalog_role', 'catalog_attribution',
                  'catalog_attribution_url', 'catalog_attribution_short', 'catalog_thumbnail',
-                 'catalog_terms_url')
+                 'catalog_terms_url', 'catalog_print_wms')
 
 CATEGORIES = (
     ('light', _('Light')),
@@ -84,6 +89,7 @@ _BUILTIN = (
         'matrixset': 'GoogleMapsCompatible',
         'format': 'image/jpeg',
         'max_zoom': 20,
+        'print_wms': {'url': 'https://www.ign.es/wms-inspire/ign-base', 'layers': 'IGNBaseTodo-gris'},
         'attribution': _IGN_ATTRIBUTION,
         'attribution_url': _IGN_ATTRIBUTION_URL,
         'attribution_short': _IGN_ATTRIBUTION_SHORT,
@@ -496,6 +502,24 @@ def thumbnail_url(entry):
         return ''
 
 
+def print_wms(entry):
+    """WMS equivalente para imprimir la entrada en otros CRS (``{'url', 'layers'}``), o None.
+
+    La entrada puede venir del fichero extra del despliegue: solo se acepta una URL http(s) y un
+    nombre de capa no vacío.
+    """
+    value = entry.get('print_wms') if isinstance(entry, dict) else None
+    if not isinstance(value, dict):
+        return None
+    url = value.get('url')
+    layers = value.get('layers')
+    if not isinstance(url, str) or not url.startswith(('http://', 'https://')):
+        return None
+    if not isinstance(layers, str) or not layers.strip():
+        return None
+    return {'url': url, 'layers': layers.strip()}
+
+
 def serialize_entry(entry):
     """Entrada lista para JSON (textos traducidos al idioma activo)."""
     data = {k: v for k, v in entry.items() if k not in ('name', 'thumbnail', 'default')}
@@ -576,6 +600,7 @@ def enrich_external_params(params):
         enriched['catalog_thumbnail'] = thumbnail_url(entry)
         # Proveedor con condiciones propias: atribución obligatoria siempre visible (y en papel)
         enriched['catalog_terms_url'] = entry.get('terms_url', '')
+        enriched['catalog_print_wms'] = print_wms(entry)
         if enriched.get('max_zoom') is None and entry.get('max_zoom') is not None:
             enriched['max_zoom'] = int(entry['max_zoom'])
         return enriched
