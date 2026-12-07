@@ -261,3 +261,46 @@ class SldRoundTripTests(SimpleTestCase):
         self.assertIn('rule_0', out)
         self.assertEqual(out.count('FeatureTypeStyle>'), 2)
         self.assertEqual(ag.strip_transformations('<no xml'), '<no xml')
+
+
+class LayerRefTests(SimpleTestCase):
+    '''Exportar / importar proyectos: ids de las capas de zonas (AG) y de los otros niveles (MS).'''
+
+    CONFIG = {
+        'levels': [
+            {'type': 'cluster'},
+            {'type': 'zones', 'zone_layer_id': 77, 'layer_ref': 'ws:municipios'},
+            {'type': 'layer', 'layer_id': 221, 'layer_ref': 'ws:regiones'},
+            {'type': 'zones', 'zone_layer_id': 5},
+        ],
+    }
+
+    def test_references(self):
+        refs = ag.layer_references(self.CONFIG)
+        self.assertEqual([(lvl.get('type'), key) for lvl, key in refs],
+                         [('zones', 'zone_layer_id'), ('layer', 'layer_id'), ('zones', 'zone_layer_id')])
+
+    def test_remap(self):
+        seen = []
+
+        def resolve(old_id, ref):
+            seen.append((old_id, ref))
+            return {77: 1077, 221: 1221}.get(old_id)
+
+        config, missing = ag.remap_layer_ids(self.CONFIG, resolve)
+        self.assertEqual(seen, [(77, 'ws:municipios'), (221, 'ws:regiones'), (5, None)])
+        self.assertEqual(config['levels'][1]['zone_layer_id'], 1077)
+        self.assertEqual(config['levels'][2]['layer_id'], 1221)
+        # Sin resolver: 0, nunca el id original (aquí podría ser otra capa)
+        self.assertEqual(config['levels'][3]['zone_layer_id'], 0)
+        self.assertEqual(missing, ['5'])
+        # No modifica la original
+        self.assertEqual(self.CONFIG['levels'][1]['zone_layer_id'], 77)
+
+    def test_layer_ref_not_saved(self):
+        raw = {
+            'operation': 'count',
+            'classification': {'method': 'quantile', 'classes': 3, 'colors': ['#ffffcc', '#41b6c4', '#253494']},
+            'levels': [{'zone_layer_id': 7, 'zone_key': 'cod', 'layer_ref': 'ws:x'}],
+        }
+        self.assertNotIn('layer_ref', ag.normalize(raw)['levels'][0])

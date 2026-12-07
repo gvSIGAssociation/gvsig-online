@@ -67,21 +67,112 @@ def _apply_style_fields(lyr, style_name, style_entry):
         Style.objects.filter(name=style_name, stylelayer__layer=lyr).update(**fields)
 
 
+# Estilos «Agrupación por áreas» (AG) y «Coropletas multiescala» (MS) pendientes: apuntan a otras
+# capas del paquete (zonas, niveles) que pueden importarse después; se crean al final (ver
+# _flush_aggregation_styles), con los ids de esas capas ya traducidos.
+
+
+def _layer_id_by_ref(layer_ref):
+    """Id de la capa «workspace:nombre» en esta instalación, o None."""
+    if not layer_ref or ':' not in layer_ref:
+        return None
+    ws_name, name = layer_ref.split(':', 1)
+    lyr = Layer.objects.filter(name=name, datastore__workspace__name=ws_name).order_by('id').first()
+    return lyr.id if lyr else None
+
+
+def _import_aggregation_style(args, resolve, report):
+    """
+    Importa un estilo AG/MS como «Importar SLD»: traduce los ids de las capas a las que apunta
+    y deja que sld_import recree el estilo. Si alguna capa no está, el estilo se importa igual
+    (sld_import deja visibles los puntos o las clases de la propia capa) y se anota en el informe.
+    """
+    from gvsigol_symbology import area_aggregation
+    from gvsigol_symbology.models import Style
+    config = area_aggregation.config_from_sld(args['sld_text'])
+    config, missing = area_aggregation.remap_layer_ids(config, resolve)
+    sld_text = area_aggregation.embed_in_sld(args['sld_text'], config)
+    lyr = args['lyr']
+    ok = _sld_import_with_report(
+        args['server'], lyr, args['style_name'], args['is_def'], sld_text, None,
+        args['title'], args['legend_bytes'], report, args['style_entry'],
+    )
+    if ok:
+        restored = Style.objects.filter(
+            name=args['style_name'], stylelayer__layer=lyr, type__in=('AG', 'MS'),
+        ).exists()
+        if not restored or missing:
+            report.append({
+                'style_aggregation_not_restored': {
+                    'layer': lyr.name,
+                    'style': args['style_name'],
+                    'missing_layers': missing,
+                },
+            })
+        if getattr(lyr, 'cached', False):
+            try:
+                from gvsigol_services.tasks import update_internal_wmts_layer_options
+                update_internal_wmts_layer_options(lyr)
+            except Exception as exc:
+                LOG.warning('Could not update WMTS options for cached layer %s: %s', lyr.name, exc)
+    return ok
+
+
+def _flush_aggregation_styles(snapshot, id_map, report):
+    """Crea los estilos AG/MS aplazados, con las capas del paquete ya importadas."""
+    pending = _DEFERRED_AGGREGATION_STYLES.get()
+    if not pending:
+        return
+    source_index = _build_source_layer_id_index(snapshot)
+
+    def resolve(old_id, layer_ref):
+        # Capa del paquete: la recién importada. Si no viene en el paquete: la del mismo nombre.
+        new_id = id_map.get(source_index.get(old_id)) if old_id is not None else None
+        return new_id or _layer_id_by_ref(layer_ref)
+
+    while pending:
+        args = pending.pop(0)
+        try:
+            _import_aggregation_style(args, resolve, report)
+        except Exception as exc:
+            LOG.warning('Aggregation style %s could not be imported: %s', args['style_name'], exc, exc_info=True)
+            report.append({
+                'style_import_failed': {
+                    'layer': args['lyr'].name, 'style': args['style_name'], 'error': str(exc),
+                },
+            })
+
+
 def _import_layer_style(server, lyr, style_name, is_def, sld_text, style_type, title,
                         legend_bytes, report, style_entry=None):
-    """Import one style via sld_import and record failures in *report*.
+    """Import one style via sld_import and record failures in *report*."""
+    if style_type in ('AG', 'MS'):
+        from gvsigol_symbology import area_aggregation
+        if area_aggregation.config_from_sld(sld_text) is not None:
+            args = {
+                'server': server, 'lyr': lyr, 'style_name': style_name, 'is_def': is_def,
+                'sld_text': sld_text, 'title': title, 'legend_bytes': legend_bytes,
+                'style_entry': style_entry,
+            }
+            pending = _DEFERRED_AGGREGATION_STYLES.get()
+            if pending is not None:
+                pending.append(args)
+                return True
+            return _import_aggregation_style(args, lambda old_id, ref: _layer_id_by_ref(ref), report)
+        # Paquetes antiguos, sin la configuración en el SLD: solo la parte de la propia capa
+        style_type = 'US' if style_type == 'AG' else 'EX'
+    return _sld_import_with_report(
+        server, lyr, style_name, is_def, sld_text, style_type, title, legend_bytes, report, style_entry,
+    )
+
+
+def _sld_import_with_report(server, lyr, style_name, is_def, sld_text, style_type, title,
+                            legend_bytes, report, style_entry=None):
+    """sld_import recording failures in *report*.
 
     A False return or exception used to be silent: the layer kept GeoServer's
     default grey symbol while the package report still looked successful.
     """
-    if style_type == 'AG':
-        # Agrupación por áreas: su configuración apunta a capas de zonas por id, que no
-        # existen en la instalación de destino. Se importa la parte de los puntos (símbolo único).
-        style_type = 'US'
-    elif style_type == 'MS':
-        # Coropletas multiescala: los otros niveles apuntan a capas por id. Se importan las clases
-        # de la propia capa (reglas con filtro, como un estilo de expresiones).
-        style_type = 'EX'
     try:
         ok = sld_import(
             style_name, is_def, lyr.id, StringIO(sld_text), server,
@@ -4000,10 +4091,12 @@ def commit_job(job: ProjectPackageImportJob, username, progress_cb=None):
     """Importa el paquete registrando todo lo que crea para poder deshacerlo."""
     server_id = (job.wizard_json or {}).get('target_server_id')
     token = _RELATIONS.set({'packaged': set(), 'loaded': {}})
+    agg_token = _DEFERRED_AGGREGATION_STYLES.set([])
     try:
         with ImportLedger(server_id=server_id):
             return _commit_job_body(job, username, progress_cb=progress_cb)
     finally:
+        _DEFERRED_AGGREGATION_STYLES.reset(agg_token)
         _RELATIONS.reset(token)
 
 
@@ -4012,6 +4105,8 @@ def commit_job(job: ProjectPackageImportJob, username, progress_cb=None):
 # o en otro esquema). 'packaged' son las relaciones que trae el paquete con sus
 # datos; si una vista lee una de ellas que no se ha cargado, no se crea.
 _RELATIONS = ContextVar('project_package_relations', default=None)
+# Estilos AG/MS pendientes hasta que estén todas las capas (_flush_aggregation_styles)
+_DEFERRED_AGGREGATION_STYLES = ContextVar('project_package_aggregation_styles', default=None)
 
 
 def _loaded_relation(schema, name):
@@ -5007,6 +5102,8 @@ def _commit_job_body(job: ProjectPackageImportJob, username, progress_cb=None):
                     'layer_overview_missing': pending_layer_overview_eid,
                 })
 
+        # Agrupación por áreas / coropletas multiescala: ya están todas las capas de zonas
+        _flush_aggregation_styles(snapshot, id_map, report)
         _apply_imported_extras(snapshot, project, id_map, username, report, _sv_created_ids)
         _apply_plugin_data(snapshot, project, _hook_ctx)
 

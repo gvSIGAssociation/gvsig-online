@@ -175,8 +175,14 @@ Requisito del proyecto de Tocantins («ver la información agrupada por área ge
   la agrupación recalculados). Si la configuración no vale en la instalación de destino (no existen las capas
   de zonas...), queda un estilo normal de los puntos visible a todas las escalas. Otros programas (QGIS...)
   ignoran el comentario y solo ven los puntos y la agrupación.
-- **Paquetes de proyecto**: un estilo `AG` se importa como símbolo único (los ids de las capas de zonas no
-  existen en la instalación de destino).
+- **Paquetes de proyecto** (`AG` y `MS`): la exportación (`export_service._styles_payload`) mete la
+  configuración en el SLD igual que «Descargar SLD», con `layer_ref` (`workspace:nombre`) en cada nivel que
+  apunta a otra capa (`area_aggregation.with_layer_refs`). La importación aplaza estos estilos hasta que están
+  todas las capas (`import_service._flush_aggregation_styles`), traduce los ids (capa del paquete →
+  `id_map`; si no viene en el paquete, la del mismo `workspace:nombre`; si no, 0) y los crea con
+  `sld_import`, como «Importar SLD». Si falta alguna capa queda el estilo de la propia capa y el informe
+  lo indica (`style_aggregation_not_restored`). Paquetes antiguos sin la configuración: `AG` → símbolo único,
+  `MS` → reglas de la propia capa.
 - **Tests**: `python manage.py test gvsigol_symbology.tests_area_aggregation
   gvsigol_plugin_featureapi.test.test_area_aggregation` (sin BD).
 

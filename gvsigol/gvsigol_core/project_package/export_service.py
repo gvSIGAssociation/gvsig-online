@@ -385,6 +385,14 @@ def _styles_payload(layer, skip_db_sld=False):
                         sld = body.decode('utf-8', errors='replace')
                     else:
                         sld = str(body)
+                if sld and st.type in ('AG', 'MS'):
+                    # Agrupación por áreas / coropletas multiescala: la configuración va dentro del
+                    # SLD (como en «Descargar SLD») con referencias portátiles a las capas de zonas;
+                    # la importación recrea el estilo con «Importar SLD».
+                    from gvsigol_symbology import area_aggregation
+                    sld = area_aggregation.embed_in_sld(
+                        sld, area_aggregation.with_layer_refs(area_aggregation.load(st))
+                    )
                 # Keep ExternalGraphic hrefs portable (relative MEDIA_URL), not
                 # absolute source-host URLs that break after import (CORS).
                 if sld:

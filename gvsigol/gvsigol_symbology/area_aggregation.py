@@ -673,6 +673,63 @@ def embed_in_sld(sld_text, config):
     return comment + '\n' + sld_text
 
 
+# Referencias a otras capas (exportar / importar proyectos) -----------------------------------
+# Los niveles apuntan a capas por id (zonas en AG, otras capas en MS); en otra instalación los ids
+# cambian. Al exportar se añade «layer_ref» (workspace:nombre) y al importar se traducen los ids.
+# normalize() trabaja con lista blanca: layer_ref no llega a guardarse.
+LAYER_REF_KEYS = ('zone_layer_id', 'layer_id')
+
+
+def layer_references(config):
+    '''[(nivel, clave)] de los niveles que apuntan a otra capa por id.'''
+    refs = []
+    for level in (config or {}).get('levels') or []:
+        if not isinstance(level, dict):
+            continue
+        for key in LAYER_REF_KEYS:
+            if level.get(key) not in (None, ''):
+                refs.append((level, key))
+    return refs
+
+
+def with_layer_refs(config):
+    '''Copia de la configuración con «layer_ref» (workspace:nombre) en cada nivel que apunta a una capa.'''
+    if not config:
+        return config
+    from gvsigol_services.models import Layer
+    config = json.loads(json.dumps(config))
+    for level, key in layer_references(config):
+        try:
+            other = Layer.objects.select_related('datastore__workspace').filter(id=int(level[key])).first()
+        except (TypeError, ValueError):
+            other = None
+        if other is not None and other.datastore_id:
+            level['layer_ref'] = '%s:%s' % (other.datastore.workspace.name, other.name)
+    return config
+
+
+def remap_layer_ids(config, resolve):
+    '''
+    Copia con los ids de capa traducidos: resolve(id_original, layer_ref) -> id nuevo o None.
+    Lo que no se resuelve queda a 0 (nunca el id original, que aquí puede ser otra capa) y el estilo
+    se importará sin esos niveles. Devuelve (config, [referencias no resueltas]).
+    '''
+    config = json.loads(json.dumps(config or {}))
+    missing = []
+    for level, key in layer_references(config):
+        try:
+            old_id = int(level[key])
+        except (TypeError, ValueError):
+            old_id = None
+        new_id = resolve(old_id, level.get('layer_ref'))
+        if new_id:
+            level[key] = int(new_id)
+        else:
+            level[key] = 0
+            missing.append(level.get('layer_ref') or str(old_id))
+    return config, missing
+
+
 def config_from_sld(sld_text):
     '''Configuración (sin validar) de un SLD descargado de un estilo AG, o None.'''
     import base64
