@@ -587,8 +587,6 @@ msgstr "Obrir panell"
 
 #: gvsigol_core/templates/home.html:879
 #: gvsigol_core/templates/project_list.html:474
-#, fuzzy
-#| msgid "Search tool..."
 msgid "Search..."
 msgstr "Cercar..."
 
@@ -2149,3 +2147,1936 @@ msgstr "No hi ha elements ocults."
 msgctxt "home"
 msgid "Projects and applications whose name starts with «%(prefix)s» are kept out of the list and only appear here."
 msgstr "Els projectes i aplicacions el nom dels quals comença per «%(prefix)s» no ixen en la llista i només apareixen ací."
+
+#: gvsigol_core/project_package/import_service.py:332
+#, python-format
+msgid "Invalid workspace name in package: \"%s\""
+msgstr "Nom d'espai de treball no vàlid en el paquet: \"%s\""
+
+#: gvsigol_core/project_package/import_service.py:339
+#, python-format
+msgid ""
+"Workspace \"%(n)s\" already exists on another GeoServer instance. Use a "
+"different server or remove/rename that workspace."
+msgstr "L'espai de treball \"%(n)s\" ja existix en una altra instància de GeoServer. Utilitzeu un altre servidor o elimineu/canvieu el nom d'eixe espai de treball."
+
+#: gvsigol_core/project_package/import_service.py:362
+#, python-format
+msgid "Could not create GeoServer workspace \"%s\""
+msgstr "No s'ha pogut crear l'espai de treball de GeoServer \"%s\""
+
+#: gvsigol_core/project_package/import_service.py:404
+#, python-format
+msgid ""
+"Datastore \"%(ds)s\" in workspace \"%(ws)s\" is already registered with "
+"another database connection (\"%(other)s\"). Select that connection in the "
+"wizard, or skip this layer."
+msgstr "El magatzem de dades \"%(ds)s\" de l'espai de treball \"%(ws)s\" ja està registrat amb una altra connexió de base de dades (\"%(other)s\"). Seleccioneu eixa connexió en l'assistent o ometeu esta capa."
+
+#: gvsigol_core/project_package/import_service.py:423
+#, python-format
+msgid "Imported from package (%(schema)s)"
+msgstr "Importat des d'un paquet (%(schema)s)"
+
+#: gvsigol_core/project_package/import_service.py:449
+#, python-format
+msgid ""
+"GeoServer store \"%(ws)s:%(ds)s\" already exists but is tied to another "
+"database connection. Select the matching connection or skip this layer."
+msgstr "El magatzem de GeoServer \"%(ws)s:%(ds)s\" ja existix però està vinculat a una altra connexió de base de dades. Seleccioneu la connexió corresponent o ometeu esta capa."
+
+#: gvsigol_core/project_package/import_service.py:456
+#, python-format
+msgid "Could not create datastore \"%(ds)s\" for connection \"%(conn)s\""
+msgstr "No s'ha pogut crear el magatzem de dades \"%(ds)s\" per a la connexió \"%(conn)s\""
+
+#: gvsigol_core/project_package/import_service.py:482
+#, python-format
+msgid "Select a datastore for GPKG import (%(label)s)"
+msgstr "Seleccioneu un magatzem de dades per a importar el GPKG (%(label)s)"
+
+#: gvsigol_core/project_package/import_service.py:488
+#, python-format
+msgid "Datastore \"%(ds)s\" is not on the selected server"
+msgstr "El magatzem de dades \"%(ds)s\" no està en el servidor seleccionat"
+
+#: gvsigol_core/project_package/import_service.py:493
+#, python-format
+msgid ""
+"Datastore \"%(ds)s\" uses a foreign database. Choose a local CartoDB "
+"datastore for GPKG import."
+msgstr "El magatzem de dades \"%(ds)s\" utilitza una base de dades externa. Trieu un magatzem de dades CartoDB local per a la importació GPKG."
+
+#: gvsigol_core/project_package/import_service.py:507
+#, python-format
+msgid "Missing workspace or datastore for local GPKG import (%(label)s)"
+msgstr "Falta l'espai de treball o el magatzem de dades per a la importació GPKG local (%(label)s)"
+
+#: gvsigol_core/project_package/import_service.py:512
+#, python-format
+msgid "Invalid workspace or datastore name for connection \"%(label)s\""
+msgstr "Nom d'espai de treball o de magatzem de dades no vàlid per a la connexió \"%(label)s\""
+
+#: gvsigol_core/project_package/import_service.py:564
+#, python-format
+msgid "Missing datastore for GPKG target workspace \"%(w)s\" / datastore \"%(d)s\""
+msgstr "Falta el magatzem de dades de destinació GPKG per a l'espai de treball \"%(w)s\" / magatzem de dades \"%(d)s\""
+
+#: gvsigol_core/project_package/import_service.py:577
+#, python-format
+msgid "Could not create datastore \"%s\" in workspace \"%s\""
+msgstr "No s'ha pogut crear el magatzem de dades \"%s\" en l'espai de treball \"%s\""
+
+#: gvsigol_core/project_package/import_service.py:595
+#, python-format
+msgid "Could not allocate a unique project name from \"%s\""
+msgstr "No s'ha pogut assignar un nom de projecte únic a partir de \"%s\""
+
+#: gvsigol_core/project_package/import_service.py:642
+msgid ""
+"GDAL (pygdaltools) is not available on this server; vector GeoPackage "
+"import/export will fail."
+msgstr "GDAL (pygdaltools) no està disponible en este servidor; la importació/exportació vectorial de GeoPackage fallarà."
+
+#: gvsigol_core/project_package/import_service.py:730
+#, python-format
+msgid " (+%d more)"
+msgstr " (+%d més)"
+
+#: gvsigol_core/project_package/import_service.py:733
+#, python-format
+msgid ""
+"The reused layer group \"%(lg)s\" was linked to this project. It also "
+"contains %(n)d layer(s) that were not part of this package TOC block's "
+"reused definitions — they remain visible because they share the server layer"
+" group: %(layers)s."
+msgstr "El grup de capes reutilitzat \"%(lg)s\" s'ha vinculat a este projecte. També conté %(n)d capa(es) que no formaven part de les definicions reutilitzades d'este bloc del paquet; continuen visibles perquè compartixen el grup de capes del servidor: %(layers)s."
+
+#: gvsigol_core/project_package/import_service.py:751
+#, python-format
+msgid ""
+"This project already uses layer group \"%(lg)s\"; an extra empty TOC row "
+"from this package block was removed."
+msgstr "Este projecte ja utilitza el grup de capes \"%(lg)s\"; s'ha eliminat una fila buida addicional del TOC d'este bloc del paquet."
+
+#: gvsigol_core/project_package/import_service.py:776
+#, python-format
+msgid ""
+"Linked existing group \"%(lg)s\": reused definition layers already live "
+"there, while other layers in this package block stay in the newly created "
+"group."
+msgstr "Grup existent vinculat \"%(lg)s\": les capes de definició reutilitzades ja estan ací; la resta de capes d'este bloc del paquet romanen en el grup creat de nou."
+
+#: gvsigol_core/project_package/import_service.py:780
+msgid "Additional reused LayerGroup from this package block."
+msgstr "Grup de capes addicional reutilitzat d'este bloc del paquet."
+
+#: gvsigol_core/project_package/import_service.py:1018
+#: gvsigol_core/project_package/report_summary.py:22
+#: gvsigol_core/project_package/report_summary.py:30
+#, python-format
+msgid ""
+"Layer \"%(wanted)s\" already exists in datastore \"%(ds)s\"; loading as "
+"\"%(actual)s\"."
+msgstr "La capa \"%(wanted)s\" ja existix en el magatzem de dades \"%(ds)s\"; es carrega com a \"%(actual)s\"."
+
+#: gvsigol_core/project_package/import_service.py:1071
+#, python-format
+msgid "Invalid or missing schema for datastore \"%(ds)s\""
+msgstr "Esquema no vàlid o absent per al magatzem de dades \"%(ds)s\""
+
+#: gvsigol_core/project_package/import_service.py:1100
+#, python-format
+msgid "Could not create PostGIS schema \"%s\""
+msgstr "No s'ha pogut crear l'esquema PostGIS \"%s\""
+
+#: gvsigol_core/project_package/import_service.py:1108
+#, python-format
+msgid "Could not read layers inside GeoPackage \"%(path)s\"."
+msgstr "No s'han pogut llegir les capes del GeoPackage \"%(path)s\"."
+
+#: gvsigol_core/project_package/import_service.py:1140
+#, python-format
+msgid "GeoPackage \"%(path)s\" contains layers %(layers)s; none match %(hints)s."
+msgstr "El GeoPackage \"%(path)s\" conté les capes %(layers)s; cap no coincidix amb %(hints)s."
+
+#: gvsigol_core/project_package/import_service.py:1160
+#, python-format
+msgid ""
+"ogr2ogr created table \"%(table)s\" in schema \"public\" instead of "
+"\"%(schema)s\". Check datastore connection parameters."
+msgstr "ogr2ogr ha creat la taula \"%(table)s\" en l'esquema \"public\" en lloc de \"%(schema)s\". Reviseu els paràmetres de connexió del magatzem de dades."
+
+#: gvsigol_core/project_package/import_service.py:1169
+#, python-format
+msgid ""
+"ogr2ogr did not create table \"%(schema)s\".\"%(table)s\".%(hint)s Check "
+"server logs for ogr2ogr output."
+msgstr "ogr2ogr no ha creat la taula \"%(schema)s\".\"%(table)s\".%(hint)s Consulteu els registres del servidor per a vore l'eixida d'ogr2ogr."
+
+#: gvsigol_core/project_package/import_service.py:1205
+#, python-format
+msgid ""
+"Could not read columns for table \"%(schema)s\".\"%(table)s\". Check that "
+"ogr2ogr loaded data into the datastore schema."
+msgstr "No s'han pogut llegir les columnes de la taula \"%(schema)s\".\"%(table)s\". Comproveu que ogr2ogr ha carregat les dades en l'esquema del magatzem de dades."
+
+#: gvsigol_core/project_package/import_service.py:1474
+#, python-format
+msgid "No database connection selected for \"%(key)s\""
+msgstr "No hi ha cap connexió de base de dades seleccionada per a \"%(key)s\""
+
+#: gvsigol_core/project_package/import_service.py:1551
+msgid "Definition-only layer has no table name in package metadata"
+msgstr "La capa de només definició no té nom de taula en les metadades del paquet"
+
+#: gvsigol_core/project_package/import_service.py:1572
+#, python-format
+msgid ""
+"Definition-only layer \"%(layer)s\": table \"%(schema)s\".\"%(table)s\" was "
+"not found in connection \"%(connection)s\". The layer was not imported."
+msgstr "Capa de només definició \"%(layer)s\": no s'ha trobat la taula \"%(schema)s\".\"%(table)s\" en la connexió \"%(connection)s\". La capa no s'ha importat."
+
+#: gvsigol_core/project_package/import_service.py:1605
+msgid ""
+"Uses an existing LayerGroup on the server — the project will be linked to "
+"that group rather than stealing the Layer from another group."
+msgstr "Utilitza un grup de capes existent en el servidor: el projecte es vincularà a eixe grup en lloc de moure la capa d'un altre grup."
+
+#: gvsigol_core/project_package/import_service.py:1656
+#, python-format
+msgid ""
+"Definition-only layer \"%(layer)s\": could not publish on GeoServer. The "
+"layer was not imported."
+msgstr "Capa de només definició \"%(layer)s\": no s'ha pogut publicar en GeoServer. La capa no s'ha importat."
+
+#: gvsigol_core/project_package/import_service.py:1847
+#: gvsigol_core/project_package/report_summary.py:53
+#, python-format
+msgid "View layer \"%(layer)s\" was not imported: no SQL definition available."
+msgstr "La capa de vista \"%(layer)s\" no s'ha importat: no hi ha cap definició SQL disponible."
+
+#: gvsigol_core/project_package/import_service.py:1899
+#, python-format
+msgid ""
+"View layer \"%(layer)s\" was not imported: could not create view "
+"\"%(schema)s\".\"%(view)s\": %(error)s"
+msgstr "La capa de vista \"%(layer)s\" no s'ha importat: no s'ha pogut crear la vista \"%(schema)s\".\"%(view)s\": %(error)s"
+
+#: gvsigol_core/project_package/import_service.py:2000
+#, python-format
+msgid ""
+"Definition-only layer \"%(layer)s\" was not imported. You can add it "
+"manually later."
+msgstr "La capa de només definició \"%(layer)s\" no s'ha importat. Podeu afegir-la manualment més avant."
+
+#: gvsigol_core/project_package/import_service.py:2312
+msgid "Job not extracted; run preflight first"
+msgstr "El treball no s'ha extret; executeu primer la comprovació prèvia"
+
+#: gvsigol_core/project_package/import_service.py:2355
+#, python-format
+msgid "Select a database connection for \"%(key)s\""
+msgstr "Seleccioneu una connexió de base de dades per a \"%(key)s\""
+
+#: gvsigol_core/project_package/import_service.py:2518
+msgid "Layer already exists in this group (reused, not duplicated)."
+msgstr "La capa ja existix en este grup (reutilitzada, no duplicada)."
+
+#: gvsigol_core/project_package/import_service.py:2542
+#: gvsigol_core/project_package/report_summary.py:43
+#, python-format
+msgid "View layer \"%(layer)s\" was skipped by choice in the import wizard."
+msgstr "La capa de vista \"%(layer)s\" s'ha omés per elecció en l'assistent d'importació."
+
+#: gvsigol_core/project_package/import_service.py:2612
+#: gvsigol_core/project_package/report_summary.py:33
+#, python-format
+msgid ""
+"Definition-only layer \"%(layer)s\" was skipped by choice in the import "
+"wizard."
+msgstr "La capa de només definició \"%(layer)s\" s'ha omés per elecció en l'assistent d'importació."
+
+#: gvsigol_core/project_package/report_summary.py:62
+msgid "Skipped by user"
+msgstr "Omesa per l'usuari"
+
+#: gvsigol_core/project_package/report_summary.py:63
+msgid "Table not found"
+msgstr "Taula no trobada"
+
+#: gvsigol_core/project_package/report_summary.py:64
+msgid "GeoServer publish failed"
+msgstr "Error en publicar en GeoServer"
+
+#: gvsigol_core/project_package/report_summary.py:65
+msgid "No SQL definition"
+msgstr "Sense definició SQL"
+
+#: gvsigol_core/project_package/report_summary.py:66
+msgid "View creation failed"
+msgstr "Error en crear la vista"
+
+#: gvsigol_core/project_package/report_summary.py:67
+msgid "GPKG load failed"
+msgstr "Error en carregar el GeoPackage"
+
+#: gvsigol_core/project_package/report_summary.py:68
+msgid "Import failed"
+msgstr "Error en la importació"
+
+#: gvsigol_core/project_package/report_summary.py:75
+msgid "Vector"
+msgstr "Vectorial"
+
+#: gvsigol_core/project_package/report_summary.py:76
+msgid "Vector (definition)"
+msgstr "Vectorial (definició)"
+
+#: gvsigol_core/project_package/report_summary.py:77
+msgid "External layer"
+msgstr "Capa externa"
+
+#: gvsigol_core/project_package/report_summary.py:78
+#: gvsigol_core/templates/project_package_import_wizard.html:203
+msgid "Raster"
+msgstr "Ràster"
+
+#: gvsigol_core/project_package/report_summary.py:79
+msgid "SQL view"
+msgstr "Vista SQL"
+
+#: gvsigol_core/project_package/report_summary.py:129
+msgid "external"
+msgstr "externa"
+
+#: gvsigol_core/project_package/report_summary.py:150
+msgid "Raster import error"
+msgstr "Error d'importació de ràster"
+
+#: gvsigol_core/templates/includes/project_package_reports_table.html:5
+#: gvsigol_core/templates/project_package_activity_log.html:104
+#: gvsigol_core/templates/project_package_export_result.html:11
+#: gvsigol_core/templates/project_package_import_wizard.html:37
+msgid "When"
+msgstr "Quan"
+
+#: gvsigol_core/templates/includes/project_package_reports_table.html:6
+#: gvsigol_core/templates/project_package_activity_log.html:31
+#: gvsigol_core/templates/project_package_activity_log.html:105
+msgid "Operation"
+msgstr "Operació"
+
+#: gvsigol_core/templates/includes/project_package_reports_table.html:7
+#: gvsigol_core/templates/project_package_activity_log.html:33
+#: gvsigol_core/templates/project_package_activity_log.html:106
+#: gvsigol_core/templates/project_package_import_wizard.html:37
+msgid "Status"
+msgstr "Estat"
+
+#: gvsigol_core/templates/includes/project_package_reports_table.html:9
+#: gvsigol_core/templates/project_package_activity_log.html:108
+msgid "Summary"
+msgstr "Resum"
+
+#: gvsigol_core/templates/includes/project_package_reports_table.html:19
+#: gvsigol_core/templates/project_list.html:717
+#: gvsigol_core/templates/project_list.html:1134
+#: gvsigol_core/templates/project_package_activity_log.html:68
+#: gvsigol_core/templates/project_package_activity_log.html:118
+msgid "Import"
+msgstr "Importar"
+
+#: gvsigol_core/templates/includes/project_package_reports_table.html:21
+#: gvsigol_core/templates/project_list.html:767
+#: gvsigol_core/templates/project_list.html:786
+#: gvsigol_core/templates/project_package_activity_log.html:40
+#: gvsigol_core/templates/project_package_activity_log.html:120
+msgid "Export"
+msgstr "Exportar"
+
+#: gvsigol_core/templates/includes/project_package_reports_table.html:28
+#: gvsigol_core/templates/project_package_activity_log.html:127
+msgid "Partial"
+msgstr "Parcial"
+
+#: gvsigol_core/templates/includes/project_package_reports_table.html:30
+#: gvsigol_core/templates/project_package_activity_log.html:129
+msgid "Failed"
+msgstr "Fallida"
+
+#: gvsigol_core/templates/includes/project_package_reports_table.html:37
+#: gvsigol_core/templates/project_package_activity_log.html:136
+msgid "imported"
+msgstr "importat"
+
+#: gvsigol_core/templates/includes/project_package_reports_table.html:38
+#: gvsigol_core/templates/project_package_activity_log.html:137
+msgid "skipped"
+msgstr "omés"
+
+#: gvsigol_core/templates/includes/project_package_reports_table.html:40
+#: gvsigol_core/templates/project_package_activity_log.html:139
+msgid "Package downloaded"
+msgstr "Paquet descarregat"
+
+#: gvsigol_core/templates/includes/project_package_reports_table.html:46
+#: gvsigol_core/templates/includes/project_package_reports_table.html:48
+msgid "View report"
+msgstr "Vore informe"
+
+#: gvsigol_core/templates/includes/project_package_reports_table.html:56
+#: gvsigol_core/templates/project_package_activity_log.html:165
+msgid "No import or export reports yet."
+msgstr "Encara no hi ha informes d'importació o exportació."
+
+#: gvsigol_core/templates/project_add.html
+#: gvsigol_core/templates/project_update.html
+msgid "No file selected"
+msgstr "Cap fitxer seleccionat"
+
+#: gvsigol_core/templates/project_list.html:530
+msgid "Import a project from a ZIP package file"
+msgstr "Importar un projecte des d'un fitxer ZIP"
+
+#: gvsigol_core/templates/project_list.html:531
+#: gvsigol_core/templates/project_list.html:704
+msgid "Import project"
+msgstr "Importar projecte"
+
+#: gvsigol_core/templates/project_list.html:533
+#: gvsigol_core/templates/project_package_activity_log.html:7
+msgid "Import and export reports"
+msgstr "Informes d'importació i exportació"
+
+#: gvsigol_core/templates/project_list.html:534
+msgid "Package reports"
+msgstr "Informes de paquets"
+
+#: gvsigol_core/templates/project_list.html:709
+msgid ""
+"Select a project package file (.zip) exported from another gvSIG Online "
+"server."
+msgstr "Seleccioneu un fitxer de paquet de projecte (.zip) exportat des d'un altre servidor gvSIG Online."
+
+#: gvsigol_core/templates/project_list.html:711
+msgid "Package file"
+msgstr "Fitxer de paquet"
+
+#: gvsigol_core/templates/project_list.html:732
+#: gvsigol_core/templates/project_list.html:808
+#: gvsigol_core/templates/project_list.html:915
+msgid "Export project package"
+msgstr "Exportar paquet de projecte"
+
+#: gvsigol_core/templates/project_list.html:737
+msgid "Loading export options…"
+msgstr "Carregant les opcions d'exportació…"
+
+#: gvsigol_core/templates/project_list.html:743
+msgid "Include layer and project role permissions"
+msgstr "Incloure els permisos dels rols de capa i de projecte"
+
+#: gvsigol_core/templates/project_list.html:745
+msgid ""
+"Private project: export read/write/manage rules so they can be restored on "
+"import."
+msgstr "Projecte privat: exporta les regles de lectura/escriptura/gestió perquè es puguen restaurar en la importació."
+
+#: gvsigol_core/templates/project_list.html:750
+msgid "Include raster files in the package"
+msgstr "Incloure els fitxers ràster en el paquet"
+
+#: gvsigol_core/templates/project_list.html:752
+msgid ""
+"Pack all raster files (GeoTIFF and associated auxiliary files) so they are "
+"published automatically on import."
+msgstr "Empaqueta tots els fitxers ràster (GeoTIFF i fitxers auxiliars associats) perquè es publiquen automàticament en la importació."
+
+#: gvsigol_core/templates/project_list.html:755
+msgid "Layers on external databases"
+msgstr "Capes en bases de dades externes"
+
+#: gvsigol_core/templates/project_list.html:756
+msgid ""
+"Choose whether to copy data into the package (GPKG) or export metadata only "
+"(destination must already have the tables)."
+msgstr "Trieu si voleu copiar les dades en el paquet (GPKG) o exportar només les metadades (la destinació ha de tindre ja les taules)."
+
+#: gvsigol_core/templates/project_list.html:766
+msgid "Connection"
+msgstr "Connexió"
+
+#: gvsigol_core/templates/project_list.html:774
+msgid "SQL view layers"
+msgstr "Capes de vistes SQL"
+
+#: gvsigol_core/templates/project_list.html:775
+msgid ""
+"These layers are PostgreSQL views. Choose how to export each one: copy the "
+"data as a GeoPackage, or export the SQL view definition so it can be "
+"recreated on import."
+msgstr "Estes capes són vistes de PostgreSQL. Trieu com exportar cadascuna: copiar les dades com a GeoPackage o exportar la definició SQL de la vista perquè es puga tornar a crear en la importació."
+
+#: gvsigol_core/templates/project_list.html:796
+msgid "Export ZIP"
+msgstr "Exportar ZIP"
+
+#: gvsigol_core/templates/project_list.html:812
+msgid ""
+"Building the ZIP file. This may take several minutes for large projects. "
+"Please wait."
+msgstr "S'està generant el fitxer ZIP. Pot tardar uns quants minuts en projectes grans. Espereu, per favor."
+
+#: gvsigol_core/templates/project_list.html:1031
+#: gvsigol_core/templates/project_list.html:1057
+msgid "Data (GPKG)"
+msgstr "Dades (GPKG)"
+
+#: gvsigol_core/templates/project_list.html:1037
+msgid "Definition only"
+msgstr "Només definició"
+
+#: gvsigol_core/templates/project_list.html:1063
+msgid "SQL view definition"
+msgstr "Definició SQL de la vista"
+
+msgid "Layer definition and connection"
+msgstr "Definició de capa i connexió"
+
+msgid ""
+"Choose GeoPackage (data) or Definition. For SQL views, Definition lets you "
+"include the layer definition and connection and/or the SQL view definition."
+msgstr "Trieu GeoPackage (dades) o Definició. En les vistes SQL, Definició permet incloure la definició de capa i connexió i/o la definició SQL de la vista."
+
+msgid ""
+"These layers are PostgreSQL views on the local database. Choose GeoPackage "
+"(data) or Definition (SQL view definition). The connection is always the "
+"local database."
+msgstr "Estes capes són vistes de PostgreSQL de la base de dades local. Trieu GeoPackage (dades) o Definició (definició SQL de la vista). La connexió és sempre la base de dades local."
+
+msgid "SQL view layers (local database)"
+msgstr "Vistes SQL (base de dades local)"
+
+msgid "Target connection"
+msgstr "Connexió de destinació"
+
+msgid "Do not import this layer"
+msgstr "No importar esta capa"
+
+msgid "Select a target datastore for external SQL view \"%(layer)s\"."
+msgstr "Seleccioneu un magatzem de dades de destinació per a la vista SQL externa \"%(layer)s\"."
+
+msgid "Selected datastore for external SQL view \"%(layer)s\" was not found."
+msgstr "No s'ha trobat el magatzem de dades seleccionat per a la vista SQL externa \"%(layer)s\"."
+
+msgid ""
+"Datastore \"%(ws)s/%(ds)s\" belongs to connection \"%(ds_conn)s\", but you "
+"selected \"%(sel_conn)s\". Pick a datastore of that connection."
+msgstr "El magatzem de dades \"%(ws)s/%(ds)s\" pertany a la connexió \"%(ds_conn)s\", però heu seleccionat \"%(sel_conn)s\". Trieu un magatzem de dades d'eixa connexió."
+
+#: gvsigol_core/templates/project_list.html:1098
+msgid "Could not load export options."
+msgstr "No s'han pogut carregar les opcions d'exportació."
+
+#: gvsigol_core/templates/project_list.html:1124
+#: gvsigol_core/templates/project_package_import_wizard.html:362
+msgid "Importing…"
+msgstr "Important…"
+
+#: gvsigol_core/templates/project_package_activity_log.html:10
+msgid "Last import and export operations on this server"
+msgstr "Últimes operacions d'importació i exportació en este servidor"
+
+#: gvsigol_core/templates/project_package_activity_log.html:14
+msgid "Activity log is not available until database migrations are applied:"
+msgstr "El registre d'activitat no està disponible fins que no s'apliquen les migracions de la base de dades:"
+
+#: gvsigol_core/templates/project_package_activity_log.html:25
+msgid "In progress"
+msgstr "En curs"
+
+#: gvsigol_core/templates/project_package_activity_log.html:30
+msgid "Started"
+msgstr "Iniciat"
+
+#: gvsigol_core/templates/project_package_activity_log.html:45
+#: gvsigol_core/templates/project_package_activity_log.html:73
+#: gvsigol_core/templates/project_package_activity_log.html:186
+#: gvsigol_core/templates/project_package_import_result.html:13
+msgid "running"
+msgstr "en execució"
+
+#: gvsigol_core/templates/project_package_activity_log.html:46
+#: gvsigol_core/templates/project_package_activity_log.html:74
+#: gvsigol_core/templates/project_package_activity_log.html:75
+#: gvsigol_core/templates/project_package_activity_log.html:187
+#: gvsigol_core/templates/project_package_import_result.html:16
+msgid "pending"
+msgstr "pendent"
+
+#: gvsigol_core/templates/project_package_activity_log.html:57
+#: gvsigol_core/templates/project_package_activity_log.html:86
+#: gvsigol_core/templates/project_package_activity_log.html:188
+msgid "Sure?"
+msgstr "Segur?"
+
+#: gvsigol_core/templates/project_package_activity_log.html:58
+#: gvsigol_core/templates/project_package_activity_log.html:87
+#: gvsigol_core/templates/project_package_activity_log.html:189
+msgid "Yes"
+msgstr "Sí"
+
+#: gvsigol_core/templates/project_package_activity_log.html:59
+#: gvsigol_core/templates/project_package_activity_log.html:88
+#: gvsigol_core/templates/project_package_activity_log.html:190
+msgid "No"
+msgstr "No"
+
+#: gvsigol_core/templates/project_package_activity_log.html:141
+msgid "layer(s) with errors"
+msgstr "capa(es) amb errors"
+
+#: gvsigol_core/templates/project_package_activity_log.html:155
+#: gvsigol_core/templates/project_package_activity_log.html:157
+#: gvsigol_core/templates/project_package_import_wizard.html:47
+#: gvsigol_core/templates/project_package_import_wizard.html:49
+msgid "Report"
+msgstr "Informe"
+
+#: gvsigol_core/templates/project_package_activity_log.html:173
+#: gvsigol_core/templates/project_package_export_result.html:66
+#: gvsigol_core/templates/project_package_import_result.html:103
+#: gvsigol_core/templates/project_package_job_status.html:41
+#: gvsigol_core/templates/project_package_job_status.html:60
+#: gvsigol_core/templates/project_package_job_status.html:74
+#: gvsigol_core/templates/project_package_job_status.html:87
+msgid "Back to projects"
+msgstr "Tornar a projectes"
+
+#: gvsigol_core/templates/project_package_export_result.html:7
+msgid "Export report"
+msgstr "Informe d'exportació"
+
+#: gvsigol_core/templates/project_package_export_result.html:12
+#: gvsigol_core/templates/project_package_import_result.html:10
+#: gvsigol_core/templates/project_package_import_wizard.html:31
+msgid "status"
+msgstr "estat"
+
+#: gvsigol_core/templates/project_package_export_result.html:13
+msgid "user"
+msgstr "usuari"
+
+#: gvsigol_core/templates/project_package_export_result.html:18
+#: gvsigol_core/templates/project_package_job_status.html:120
+msgid "Warning: the following layers could not be fully exported"
+msgstr "Avís: les capes següents no s'han pogut exportar completament"
+
+#: gvsigol_core/templates/project_package_export_result.html:24
+msgid ""
+"These layers are included in the package as metadata only (no GPKG data). "
+"Check the technical log for details."
+msgstr "Estes capes s'inclouen en el paquet només com a metadades (sense dades GPKG). Consulteu el registre tècnic per a més detalls."
+
+#: gvsigol_core/templates/project_package_export_result.html:29
+msgid "Exported permissions (layer/project roles)"
+msgstr "Permisos exportats (rols de capa/projecte)"
+
+#: gvsigol_core/templates/project_package_export_result.html:32
+msgid "Layer vector modes"
+msgstr "Modes vectorials de capa"
+
+#: gvsigol_core/templates/project_package_export_result.html:43
+msgid "Open project"
+msgstr "Obrir projecte"
+
+#: gvsigol_core/templates/project_package_export_result.html:48
+msgid "Technical export log"
+msgstr "Registre tècnic d'exportació"
+
+#: gvsigol_core/templates/project_package_export_result.html:49
+msgid "Same content as reports/export_log.jsonl inside the downloaded ZIP."
+msgstr "El mateix contingut que reports/export_log.jsonl dins del ZIP descarregat."
+
+#: gvsigol_core/templates/project_package_export_result.html:52
+msgid "Layer-level lines (JSON Lines)"
+msgstr "Línies per capa (JSON Lines)"
+
+#: gvsigol_core/templates/project_package_export_result.html:57
+msgid "No layer-level log entries for this export."
+msgstr "No hi ha entrades de registre per capa per a esta exportació."
+
+#: gvsigol_core/templates/project_package_export_result.html:61
+msgid ""
+"No detailed log lines were recorded for this entry (older exports may lack "
+"this)."
+msgstr "No s'han registrat línies de registre detallades per a esta entrada (és possible que les exportacions antigues no en tinguen)."
+
+#: gvsigol_core/templates/project_package_export_result.html:65
+#: gvsigol_core/templates/project_package_import_result.html:102
+#: gvsigol_core/templates/project_package_import_wizard.html:9
+msgid "Import/export history"
+msgstr "Historial d'importació/exportació"
+
+#: gvsigol_core/templates/project_package_import_result.html:7
+msgid "Import report"
+msgstr "Informe d'importació"
+
+#: gvsigol_core/templates/project_package_import_result.html:10
+#: gvsigol_core/templates/project_package_import_wizard.html:31
+msgid "Job"
+msgstr "Treball"
+
+#: gvsigol_core/templates/project_package_import_result.html:12
+msgid "completed"
+msgstr "completat"
+
+#: gvsigol_core/templates/project_package_import_result.html:14
+msgid "failed"
+msgstr "fallit"
+
+#: gvsigol_core/templates/project_package_import_result.html:15
+msgid "cancelled"
+msgstr "cancel·lat"
+
+#: gvsigol_core/templates/project_package_import_result.html:24
+msgid "Open imported project"
+msgstr "Obrir el projecte importat"
+
+#: gvsigol_core/templates/project_package_import_result.html:28
+msgid "Import did not complete. No project was created."
+msgstr "La importació no s'ha completat. No s'ha creat cap projecte."
+
+#: gvsigol_core/templates/project_package_import_result.html:32
+msgid "Skipped layers"
+msgstr "Capes omeses"
+
+#: gvsigol_core/templates/project_package_import_result.html:37
+msgid "Reason"
+msgstr "Motiu"
+
+#: gvsigol_core/templates/project_package_import_result.html:57
+msgid "Reused layers"
+msgstr "Capes reutilitzades"
+
+#: gvsigol_core/templates/project_package_import_result.html:66
+msgid "Imported layers"
+msgstr "Capes importades"
+
+#: gvsigol_core/templates/project_package_import_result.html:75
+msgid "Warnings"
+msgstr "Advertiments"
+
+#: gvsigol_core/templates/project_package_import_result.html:84
+msgid "Errors"
+msgstr "Errors"
+
+#: gvsigol_core/templates/project_package_import_result.html:93
+msgid "No layer-level details in the report."
+msgstr "No hi ha detalls per capa en l'informe."
+
+#: gvsigol_core/templates/project_package_import_result.html:97
+msgid "Full technical log"
+msgstr "Registre tècnic complet"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:7
+msgid "Import project package"
+msgstr "Importar paquet de projecte"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:23
+msgid "Last import error"
+msgstr "Últim error d'importació"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:35
+msgid "Recent import/export operations"
+msgstr "Operacions recents d'importació/exportació"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:37
+msgid "Op."
+msgstr "Op."
+
+#: gvsigol_core/templates/project_package_import_wizard.html:56
+msgid "View full history"
+msgstr "Vore l'historial complet"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:61
+msgid "Package format"
+msgstr "Format del paquet"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:62
+msgid "Source"
+msgstr "Origen"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:66
+msgid "Primary workspace (for new layer groups)"
+msgstr "Espai de treball principal (per als nous grups de capes)"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:68
+msgid "Exported project name"
+msgstr "Nom del projecte exportat"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:70
+msgid "title"
+msgstr "títol"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:78
+msgid "Technical preflight log"
+msgstr "Registre tècnic de la comprovació prèvia"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:96
+msgid "Layers in this package"
+msgstr "Capes d'este paquet"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:97
+msgid ""
+"Check Skip to leave a layer or group out. The rest of the project imports "
+"normally."
+msgstr "Marqueu Ometre per a deixar fora una capa o un grup. La resta del projecte s'importa amb normalitat."
+
+#: gvsigol_core/templates/project_package_import_wizard.html:108
+msgid "Skip"
+msgstr "Ometre"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:109
+msgid "Type"
+msgstr "Tipus"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:110
+msgid "Layer / Group"
+msgstr "Capa / Grup"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:112
+msgid "Target / Action"
+msgstr "Destinació / Acció"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:123
+msgid "Skip this layer"
+msgstr "Ometre esta capa"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:138
+msgid "Foreign DB connection"
+msgstr "Connexió a BD externa"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:143
+msgid "From"
+msgstr "Des de"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:148
+msgid "Target datastore"
+msgstr "Magatzem de dades de destinació"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:150
+msgid "— Select datastore —"
+msgstr "— Seleccionar magatzem de dades —"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:158
+#: gvsigol_core/templates/project_package_import_wizard.html:263
+msgid "(auto)"
+msgstr "(auto)"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:170
+msgid "Do not import these layers"
+msgstr "No importar estes capes"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:172
+msgid "Ext. DB"
+msgstr "BD ext."
+
+#: gvsigol_core/templates/project_package_import_wizard.html:177
+msgid "layer(s)"
+msgstr "capa(es)"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:183
+msgid "No GPKG — definition only"
+msgstr "Sense GPKG — només definició"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:187
+msgid "— Select connection —"
+msgstr "— Seleccionar connexió —"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:201
+msgid "Skip this raster layer"
+msgstr "Ometre esta capa ràster"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:210
+msgid "file(s)"
+msgstr "fitxer(s)"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:213
+msgid "Published automatically"
+msgstr "Publicat automàticament"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:223
+msgid "Skip this external layer"
+msgstr "Ometre esta capa externa"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:231
+msgid "External service"
+msgstr "Servei extern"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:234
+msgid "Imported as-is (no data copied)"
+msgstr "Importat tal qual (sense copiar dades)"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:244
+msgid "Do not import this view"
+msgstr "No importar esta vista"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:246
+msgid "SQL View"
+msgstr "Vista SQL"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:272
+msgid "Edit SQL"
+msgstr "Editar SQL"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:280
+msgid ""
+"Skipped layers are left out entirely; the rest of the project still imports."
+" For SQL views you can also edit the query before recreating the view."
+msgstr "Les capes omeses es deixen completament fora; la resta del projecte s'importa igualment. En les vistes SQL també podeu editar la consulta abans de tornar a crear la vista."
+
+#: gvsigol_core/templates/project_package_import_wizard.html:289
+#: gvsigol_core/templates/project_package_import_wizard.html:341
+msgid "Edit view SQL"
+msgstr "Editar l'SQL de la vista"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:293
+msgid ""
+"Edit the SQL query that will be used to create the view. You can rename "
+"tables, change schemas, or modify the query to match the target environment."
+msgstr "Editeu la consulta SQL que s'utilitzarà per a crear la vista. Podeu canviar el nom de les taules, canviar els esquemes o modificar la consulta per a adaptar-la a l'entorn de destinació."
+
+#: gvsigol_core/templates/project_package_import_wizard.html:300
+msgid "Apply"
+msgstr "Aplicar"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:307
+msgid "Advanced overrides (optional)"
+msgstr "Substitucions avançades (opcional)"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:308
+msgid "Leave empty to use names from the package."
+msgstr "Deixeu-ho buit per a utilitzar els noms del paquet."
+
+#: gvsigol_core/templates/project_package_import_wizard.html:310
+msgid "Override project name (internal id)"
+msgstr "Substituir el nom del projecte (identificador intern)"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:314
+msgid "Override project title"
+msgstr "Substituir el títol del projecte"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:320
+#: gvsigol_core/templates/project_package_import_wizard.html:323
+msgid "Execute import"
+msgstr "Executar la importació"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:320
+msgid ""
+"Loads GPKG into the target datastores, publishes layers, and creates the "
+"project. Role permissions from the package are applied when present; "
+"otherwise the project stays public."
+msgstr "Carrega el GPKG en els magatzems de destinació, publica les capes i crea el projecte. Els permisos de rols del paquet s'apliquen si n'hi ha; en cas contrari, el projecte queda públic."
+
+#: gvsigol_core/templates/project_package_import_wizard.html:353
+msgid "SQL edited"
+msgstr "SQL editat"
+
+#: gvsigol_core/templates/project_package_job_status.html:9
+msgid "Exporting project package"
+msgstr "S'està exportant el paquet de projecte"
+
+#: gvsigol_core/templates/project_package_job_status.html:11
+msgid "Importing project package"
+msgstr "S'està important el paquet de projecte"
+
+#: gvsigol_core/templates/project_package_job_status.html:20
+msgid "Processing… please wait."
+msgstr "Processant… espereu, per favor."
+
+#: gvsigol_core/templates/project_package_job_status.html:27
+msgid "Export completed successfully."
+msgstr "L'exportació s'ha completat correctament."
+
+#: gvsigol_core/templates/project_package_job_status.html:33
+msgid "Download ZIP"
+msgstr "Descarregar ZIP"
+
+#: gvsigol_core/templates/project_package_job_status.html:37
+#: gvsigol_core/templates/project_package_job_status.html:78
+#: gvsigol_core/templates/project_package_job_status.html:91
+msgid "Activity log"
+msgstr "Registre d'activitat"
+
+#: gvsigol_core/templates/project_package_job_status.html:51
+msgid "Import completed successfully."
+msgstr "La importació s'ha completat correctament."
+
+#: gvsigol_core/templates/project_package_job_status.html:56
+msgid "View import report"
+msgstr "Vore l'informe d'importació"
+
+#: gvsigol_core/templates/project_package_job_status.html:68
+msgid "Operation failed."
+msgstr "L'operació ha fallat."
+
+#: gvsigol_core/templates/project_package_job_status.html:142
+msgid "Check server logs for details."
+msgstr "Consulteu els registres del servidor per a més detalls."
+
+#: gvsigol_core/views.py:402 gvsigol_core/views.py:405
+msgid "Operation not allowed on this project."
+msgstr "Operació no permesa en este projecte."
+
+#: gvsigol_core/views.py:475
+msgid "Export failed. Check server logs."
+msgstr "L'exportació ha fallat. Consulteu els registres del servidor."
+
+#: gvsigol_core/views.py:489
+msgid "Export is not ready for download."
+msgstr "L'exportació encara no està preparada per a descarregar."
+
+#: gvsigol_core/views.py:533
+msgid ""
+"Project imported with warnings. Some layers were skipped — see the import "
+"report."
+msgstr "Projecte importat amb avisos. S'han omés algunes capes; consulteu l'informe d'importació."
+
+#: gvsigol_core/views.py:535
+msgid "Import failed. Check server logs."
+msgstr "La importació ha fallat. Consulteu els registres del servidor."
+
+#: gvsigol_core/views.py:648
+msgid "No package file was selected."
+msgstr "No s'ha seleccionat cap fitxer de paquet."
+
+#: gvsigol_core/views.py:660
+msgid "Could not store the package file."
+msgstr "No s'ha pogut emmagatzemar el fitxer de paquet."
+
+#: gvsigol_core/views.py:678
+msgid ""
+"Project package import is not set up in the database. Run migrations on the "
+"server (for example: python manage.py migrate gvsigol_core)."
+msgstr "La importació de paquets de projecte no està configurada en la base de dades. Executeu les migracions en el servidor (per exemple: python manage.py migrate gvsigol_core)."
+
+#: gvsigol_core/views.py:783
+msgid "Package validation failed: "
+msgstr "La validació del paquet ha fallat: "
+
+msgid "(new)"
+msgstr "(nou)"
+
+#: gvsigol_core/templates/project_list.html
+msgid "Include project tools configuration"
+msgstr "Incloure la configuració de ferramentes del projecte"
+
+#: gvsigol_core/project_package/report_summary.py
+#, python-format
+msgid "Tool \"%(tool)s\" is not installed on this server and was not applied."
+msgstr "La ferramenta \"%(tool)s\" no està instal·lada en este servidor i no s'ha aplicat."
+
+#: gvsigol_core/templates/project_list.html
+msgid ""
+"Export the exact set of tools (core and plugins) enabled for this project. "
+"On import, only tools available on the target server will be applied; "
+"missing tools will be logged as warnings. If unchecked, the imported project"
+" will use the server default tools."
+msgstr "Exporta el conjunt exacte de ferramentes (nucli i plugins) activades en este projecte. En la importació només s'aplicaran les ferramentes disponibles en el servidor de destinació; les que falten es registraran com a avisos. Si no es marca, el projecte importat utilitzarà les ferramentes per defecte del servidor."
+
+msgid "WMS cascading (GeoServer store)"
+msgstr "WMS en cascada (magatzem de GeoServer)"
+
+msgid "Recreated from WMS store URL"
+msgstr "Tornat a crear a partir de l'URL del magatzem WMS"
+
+msgid "WMS cascading"
+msgstr "WMS en cascada"
+
+msgid "WMS cascading layer \"%(layer)s\" could not be imported: %(error)s"
+msgstr "La capa WMS en cascada \"%(layer)s\" no s'ha pogut importar: %(error)s"
+
+msgid "Could not resolve workspace \"%(ws)s\" for WMS cascading layer \"%(layer)s\""
+msgstr "No s'ha pogut resoldre l'espai de treball \"%(ws)s\" per a la capa WMS en cascada \"%(layer)s\""
+
+msgid ""
+"Could not create WMS datastore \"%(ds)s\" for layer \"%(layer)s\". Check "
+"that the WMS URL is accessible from this server."
+msgstr "No s'ha pogut crear el magatzem de dades WMS \"%(ds)s\" per a la capa \"%(layer)s\". Comproveu que l'URL WMS és accessible des d'este servidor."
+
+msgid "Search viewers"
+msgstr "Cercar visors"
+
+msgid "No viewers match the search."
+msgstr "Cap visor no coincidix amb la cerca."
+
+msgid "Mapping services"
+msgstr "Serveis de mapa"
+
+msgid "Look up OGC services available"
+msgstr "Consulta els serveis OGC disponibles"
+
+msgid "Public layers"
+msgstr "Llistat de dades geogràfiques"
+
+msgid "Geographic data published in the public viewers"
+msgstr "Dades geogràfiques publicades en els visors públics"
+
+msgid "Layer group"
+msgstr "Grup de capes"
+
+msgid "No map services are published."
+msgstr "No hi ha serveis de mapa publicats."
+
+msgid "No public layers are published."
+msgstr "No hi ha capes públiques publicades."
+
+msgid "Map services published by this platform. Each one opens its capabilities document."
+msgstr "Serveis de mapa publicats per esta plataforma. Cadascun obri el seu document de capacitats."
+
+msgid "Geographic layers published in the public viewers. Choose a viewer to see the layer on the map."
+msgstr "Capes geogràfiques publicades en els visors públics. Trieu un visor per a vore la capa en el mapa."
+
+msgid "Public layers pagination"
+msgstr "Paginació del llistat de dades geogràfiques"
+
+msgid "Search geographic data"
+msgstr "Cercar dades geogràfiques"
+
+msgid "No geographic data match the search."
+msgstr "Cap dada geogràfica no coincidix amb la cerca."
+
+msgid ""
+"The reused layer group \"%(lg)s\" was linked to this project. It also "
+"contains %(n)d layer(s) that were not part of this package and remain in the"
+" group."
+msgstr "El grup de capes reutilitzat \"%(lg)s\" s'ha vinculat a este projecte. També conté %(n)d capa(es) que no formaven part d'este paquet i romanen en el grup."
+
+msgid ""
+"Linked existing group \"%(lg)s\": reused definition layers already live "
+"there, while other layers in this package block were published separately."
+msgstr "Grup existent vinculat \"%(lg)s\": les capes de definició reutilitzades ja estan ací; la resta de capes d'este bloc del paquet s'han publicat per separat."
+
+msgid ""
+"ogr2ogr created table \"%(table)s\" in schema \"public\" instead of "
+"\"%(schema)s\". Check datastore connection schema settings."
+msgstr "ogr2ogr ha creat la taula \"%(table)s\" en l'esquema \"public\" en lloc de \"%(schema)s\". Reviseu la configuració d'esquema de la connexió del magatzem de dades."
+
+msgid ""
+"Could not read columns for table \"%(schema)s\".\"%(table)s\". Check that "
+"ogr2ogr loaded data into the datastore database."
+msgstr "No s'han pogut llegir les columnes de la taula \"%(schema)s\".\"%(table)s\". Comproveu que ogr2ogr ha carregat les dades en la base de dades del magatzem de dades."
+
+msgid ""
+"Definition-only layer \"%(layer)s\": table \"%(schema)s\".\"%(table)s\" was "
+"not found in connection \"%(conn)s\"."
+msgstr "Capa de només definició \"%(layer)s\": no s'ha trobat la taula \"%(schema)s\".\"%(table)s\" en la connexió \"%(conn)s\"."
+
+msgid "Definition"
+msgstr "Definició"
+
+msgid "Definition options"
+msgstr "Opcions de definició"
+
+msgid "Do not import this model layer"
+msgstr "No importar esta capa model"
+
+msgid "Model"
+msgstr "Model"
+
+msgid ""
+"Skipped layers are left out entirely; the rest of the project still imports."
+" For SQL views you can also edit the query before recreating the view. Model"
+" layers in public keep their exact table name and are never renamed."
+msgstr "Les capes omeses es deixen completament fora; la resta del projecte sí que s'importa. En les vistes SQL també podeu editar la consulta abans de tornar a crear la vista. Les capes model en public mantenen el nom exacte de la taula i no es canvien mai de nom."
+
+msgid "No GPKG in package — link existing table only."
+msgstr "No hi ha GPKG en el paquet — només s'enllaça la taula existent."
+
+msgid ""
+"Will reuse the existing table (never renamed). Optionally empty it before "
+"loading package data:"
+msgstr "Es reutilitzarà la taula existent (no es canvia mai de nom). Opcionalment, buideu-la abans de carregar les dades del paquet:"
+
+msgid "Platform / plugin table — exact name required"
+msgstr "Taula de plataforma / plugin — cal el nom exacte"
+
+msgid "Exists on target"
+msgstr "Existix en la destinació"
+
+msgid "Not found on target"
+msgstr "No trobada en la destinació"
+
+msgid "TRUNCATE table before loading data"
+msgstr "TRUNCATE de la taula abans de carregar les dades"
+
+msgid "Includes SQL view definition(s) to recreate"
+msgstr "Inclou definició(ons) SQL de vista per a tornar a crear"
+
+msgid "External connection"
+msgstr "Connexió externa"
+
+msgid "Skip this WMS cascading layer"
+msgstr "Ometre esta capa WMS en cascada"
+
+msgid "Click to select/deselect all"
+msgstr "Feu clic per a seleccionar/desseleccionar-ho tot"
+
+msgid ""
+"Loads GPKG into the target datastores, publishes layers, and creates the "
+"project. Role permissions from the package are applied when present."
+msgstr "Carrega el GPKG en els magatzems de dades de destinació, publica les capes i crea el projecte. Els permisos de rols del paquet s'apliquen quan n'hi ha."
+
+msgid "Package validation failed:"
+msgstr "La validació del paquet ha fallat:"
+
+msgid "Invalid workspace or datastore name for layer \"%(layer)s\""
+msgstr "Nom d'espai de treball o de magatzem de dades no vàlid per a la capa \"%(layer)s\""
+
+msgid ""
+"Model layer \"%(layer)s\": could not TRUNCATE %(schema)s.%(table)s: "
+"%(error)s"
+msgstr "Capa model \"%(layer)s\": no s'ha pogut fer TRUNCATE de %(schema)s.%(table)s: %(error)s"
+
+msgid ""
+"WMS cascading layer \"%(orig)s\" already exists in workspace \"%(ws)s\"; "
+"importing as \"%(new)s\"."
+msgstr "La capa WMS en cascada \"%(orig)s\" ja existix en l'espai de treball \"%(ws)s\"; s'importa com a \"%(new)s\"."
+
+#: gvsigol_core/project_package/import_service.py
+#, python-format
+msgid "Scripts and event handlers were removed from the detailed information HTML of these layers: %(layers)s"
+msgstr "S'han llevat scripts i gestors d'esdeveniments de l'HTML d'informació detallada d'estes capes: %(layers)s"
+
+#: gvsigol_core/project_package/import_service.py
+#, python-format
+msgid "View layer \"%(layer)s\" was not imported: the SQL definition is not a single read-only query (%(error)s)."
+msgstr "La capa de vista «%(layer)s» no s'ha importat: la definició SQL no és una única consulta de només lectura (%(error)s)."
+
+#: gvsigol_core/views.py
+#, python-format
+msgid "The package is too large (%(size)d MB). The maximum allowed is %(limit)d MB."
+msgstr "El paquet és massa gran (%(size)d MB). El màxim permés és %(limit)d MB."
+
+#: gvsigol_core/views.py
+#, python-format
+msgid "The SQL of a view is not a single read-only query: %(errors)s"
+msgstr "L'SQL d'una vista no és una única consulta de només lectura: %(errors)s"
+
+#: gvsigol_core/templates/project_package_import_wizard.html
+msgid "Only a superuser can empty an existing table before loading."
+msgstr "Només un superusuari pot buidar una taula existent abans de carregar."
+
+#: gvsigol_core/views.py
+msgid "This import has already been launched or its package did not pass validation."
+msgstr "Esta importació ja s'ha llançat o el seu paquet no ha superat la validació."
+
+#: gvsigol_core/views.py
+msgid "Select a valid target server."
+msgstr "Seleccioneu un servidor de destinació vàlid."
+
+#: gvsigol_core/views.py
+#, python-format
+msgid "These roles do not exist on this server: %(roles)s"
+msgstr "Estos rols no existixen en este servidor: %(roles)s"
+
+#: gvsigol_core/views.py
+msgid "This import has already been launched."
+msgstr "Esta importació ja s'ha llançat."
+
+#: gvsigol_core/views.py
+msgid "The import could not be queued. Try again later."
+msgstr "No s'ha pogut posar en cua la importació. Torneu-ho a provar més tard."
+
+#: gvsigol_core/views.py
+msgid "The selected datastore does not exist on the target server."
+msgstr "El magatzem de dades triat no existix en el servidor de destinació."
+
+#: gvsigol_core/views.py
+#, python-format
+msgid "You are not allowed to use the datastore \"%(ws)s / %(ds)s\"."
+msgstr "No teniu permís per a utilitzar el magatzem de dades «%(ws)s / %(ds)s»."
+
+#: gvsigol_core/views.py
+msgid "The selected database connection does not exist."
+msgstr "La connexió de base de dades triada no existix."
+
+#: gvsigol_core/views.py
+#, python-format
+msgid "You are not allowed to use the database connection \"%(name)s\"."
+msgstr "No teniu permís per a utilitzar la connexió de base de dades «%(name)s»."
+
+#: gvsigol_core/project_package/import_service.py
+#, python-format
+msgid "Symbol library \"%(src)s\" already exists on this server with different icons; it was imported as \"%(dst)s\"."
+msgstr "La biblioteca de símbols «%(src)s» ja existix en este servidor amb altres icones; s'ha importat com a «%(dst)s»."
+
+#: gvsigol_core/project_package/import_service.py
+msgid "The project is private and no project permissions were imported: only administrators and its owner can open it until you assign roles."
+msgstr "El projecte és privat i no s'han importat permisos de projecte: només el poden obrir els administradors i el seu propietari fins que li assigneu rols."
+
+#: gvsigol_core/project_package/import_service.py
+#, python-format
+msgid "You are not allowed to use the existing datastore \"%(ws)s / %(ds)s\". Choose another target datastore in the wizard."
+msgstr "No teniu permís per a utilitzar el magatzem de dades existent «%(ws)s / %(ds)s». Trieu un altre magatzem de dades de destinació en l'assistent."
+
+#: gvsigol_core/templates/project_package_import_wizard.html
+msgid "Import the permissions included in the package"
+msgstr "Importar els permisos que porta el paquet"
+
+#: gvsigol_core/templates/project_package_import_wizard.html
+msgid "Roles are matched by name only: a role with the same name on this server may belong to other people. Check where each role of the package will go."
+msgstr "Els rols s'emparellen només pel nom: un rol amb el mateix nom en este servidor pot ser d'altres persones. Reviseu on va cada rol del paquet."
+
+#: gvsigol_core/templates/project_package_import_wizard.html
+msgid "Role in the package"
+msgstr "Rol en el paquet"
+
+#: gvsigol_core/templates/project_package_import_wizard.html
+msgid "Role on this server"
+msgstr "Rol en este servidor"
+
+#: gvsigol_core/templates/project_package_import_wizard.html
+#, python-format
+msgid "\"%(name)s\" (existing role with the same name)"
+msgstr "«%(name)s» (rol existent amb el mateix nom)"
+
+#: gvsigol_core/templates/project_package_import_wizard.html
+#, python-format
+msgid "Create role \"%(name)s\""
+msgstr "Crear el rol «%(name)s»"
+
+#: gvsigol_core/templates/project_package_import_wizard.html
+msgid "Do not import (discard)"
+msgstr "No importar (descartar)"
+
+#: gvsigol_core/templates/project_package_import_wizard.html
+msgid "Other roles on this server"
+msgstr "Altres rols d'este servidor"
+
+#: gvsigol_core/templates/project_package_import_wizard.html
+msgid "Loads GPKG into the target datastores, publishes layers, and creates the project. Permissions are applied as set in the Permissions section, and the project keeps the visibility it had on the source server."
+msgstr "Carrega els GPKG en els magatzems de dades de destinació, publica les capes i crea el projecte. Els permisos s'apliquen segons la secció Permisos i el projecte manté la visibilitat que tenia en el servidor d'origen."
+
+msgid "Import cancelled by the user."
+msgstr "Importació cancel·lada per l'usuari."
+
+msgid "Layer \"%(layer)s\" could not be imported and was left out: %(error)s"
+msgstr "La capa «%(layer)s» no s'ha pogut importar i s'ha deixat fora: %(error)s"
+
+msgid "Cancellation requested. The export will stop shortly."
+msgstr "S'ha sol·licitat la cancel·lació. L'exportació s'aturarà en breu."
+
+msgid "Cancellation requested. Everything imported so far will be undone."
+msgstr "S'ha sol·licitat la cancel·lació. Es desfarà tot el que s'ha importat fins ara."
+
+msgid "Import cancelled by the user. Everything it had created has been undone."
+msgstr "Importació cancel·lada per l'usuari. S'ha desfet tot el que havia creat."
+
+msgid "Validating the package (extracting files and checking their integrity)… The import options will appear when it finishes."
+msgstr "S'està validant el paquet (extraient els fitxers i comprovant-ne la integritat)… Les opcions d'importació apareixeran quan acabe."
+
+msgid "If a layer fails"
+msgstr "Si una capa falla"
+
+msgid "Undo the whole import (recommended)"
+msgstr "Desfer tota la importació (recomanat)"
+
+msgid "Continue without that layer"
+msgstr "Continuar sense eixa capa"
+
+msgid "In both cases nothing that already existed on this server is modified or deleted. If the import is cancelled, everything it had created is undone."
+msgstr "En els dos casos no es modifica ni s'elimina res del que ja existia en este servidor. Si es cancel·la la importació, es desfà tot el que havia creat."
+
+msgid "WMS cascading layer \"%(layer)s\": the package does not include the service credentials. The store was created without them; enter them again in the datastore settings if the service requires them."
+msgstr "Capa WMS en cascada «%(layer)s»: el paquet no inclou les credencials del servei. El magatzem s'ha creat sense elles; torneu a introduir-les en la configuració del magatzem si el servei les necessita."
+
+msgid "Raster layer \"%(layer)s\": file \"%(file)s\" already exists on this server and was not overwritten."
+msgstr "Capa ràster «%(layer)s»: el fitxer «%(file)s» ja existix en este servidor i no s'ha sobreescrit."
+
+msgid "Layer \"%(layer)s\": some column types, defaults or indexes of the source table could not be restored: %(details)s"
+msgstr "Capa «%(layer)s»: no s'han pogut restaurar alguns tipus de columna, valors per defecte o índexs de la taula d'origen: %(details)s"
+
+msgid "Layer \"%(layer)s\": the data was loaded, but the source column types, defaults and indexes could not be restored: %(error)s"
+msgstr "Capa «%(layer)s»: les dades s'han carregat, però no s'han pogut restaurar els tipus de columna, valors per defecte i índexs de l'origen: %(error)s"
+
+msgid "View layer \"%(layer)s\" was not imported: it reads tables of the package that were not imported (%(tables)s). Creating it would read other data on this server."
+msgstr "La capa de vista «%(layer)s» no s'ha importat: llig taules del paquet que no s'han importat (%(tables)s). Crear-la faria que llegira altres dades d'este servidor."
+
+msgid "The full symbol library \"%(lib)s\" in the package is not valid; only the icons used by the styles were imported."
+msgstr "La biblioteca de símbols completa «%(lib)s» del paquet no és vàlida; només s'han importat les icones que utilitzen els estils."
+
+msgid "The full symbol library \"%(lib)s\" could not be created; only the icons used by the styles were imported."
+msgstr "No s'ha pogut crear la biblioteca de símbols completa «%(lib)s»; només s'han importat les icones que utilitzen els estils."
+
+msgid "Layer \"%(layer)s\": %(kind)s could not be restored."
+msgstr "Capa «%(layer)s»: no s'ha pogut restaurar %(kind)s."
+
+msgid "Layer \"%(layer)s\": the calculated field \"%(field)s\" was not restored."
+msgstr "Capa «%(layer)s»: no s'ha restaurat el camp calculat «%(field)s»."
+
+msgid "Layer \"%(layer)s\": the trigger \"%(trigger)s\" was not assigned (it must exist in the layer connection and be usable by you)."
+msgstr "Capa «%(layer)s»: no s'ha assignat el disparador «%(trigger)s» (ha d'existir en la connexió de la capa i heu de tindre permís per a utilitzar-lo)."
+
+msgid "Layer \"%(layer)s\": the trigger \"%(trigger)s\" could not be installed."
+msgstr "Capa «%(layer)s»: no s'ha pogut instal·lar el disparador «%(trigger)s»."
+
+msgid "The attributions logo and attachments point to files of the file manager; copy them to this server if they do not exist."
+msgstr "El logotip i els adjunts de les atribucions apunten a fitxers del gestor de fitxers; copieu-los a este servidor si no existixen."
+
+msgid "Generic attributions not found on this server: %(names)s."
+msgstr "Atribucions genèriques que no existixen en este servidor: %(names)s."
+
+msgid "The plugin \"%(plugin)s\" is not installed on this server."
+msgstr "El plugin «%(plugin)s» no està instal·lat en este servidor."
+
+msgid "The data of \"%(plugin)s\" could not be imported for %(target)s: %(error)s"
+msgstr "No s'han pogut importar les dades de «%(plugin)s» per a %(target)s: %(error)s"
+
+msgid "The package has data of the plugin \"%(plugin)s\", which is not installed on this server: it was not imported."
+msgstr "El paquet porta dades del plugin «%(plugin)s», que no està instal·lat en este servidor: no s'han importat."
+
+msgid "The package has data of plugins that are not installed on this server; it will not be imported and their own layers will be skipped: %(plugins)s"
+msgstr "El paquet porta dades de plugins que no estan instal·lats en este servidor; no s'importaran i s'ometran les seues capes pròpies: %(plugins)s"
+
+msgid "Plugin data not available"
+msgstr "Falten les dades del plugin"
+
+msgid "Skipped in this wizard."
+msgstr "Omesa en este assistent."
+
+msgid "3D"
+msgstr "3D"
+
+msgid "Vector (with data)"
+msgstr "Vectorial (amb dades)"
+
+msgid "Vector (existing table)"
+msgstr "Vectorial (taula existent)"
+
+msgid "This layer type cannot be imported."
+msgstr "Este tipus de capa no es pot importar."
+
+msgid "Created at the end, reading the tables of this import."
+msgstr "Es crea al final, llegint les taules d'esta importació."
+
+msgid "New table; if the name is taken it is loaded with a suffix (_1, _2…)."
+msgstr "Taula nova; si el nom està ocupat es carrega amb un sufix (_1, _2…)."
+
+msgid "Publishes a table that must already exist in the selected connection."
+msgstr "Publica una taula que ja ha d'existir en la connexió triada."
+
+msgid "The project is private and no project permissions are imported: only administrators and its owner will open it until you assign roles."
+msgstr "El projecte és privat i no s'importen permisos de projecte: només l'obriran els administradors i el seu propietari fins que li assigneu rols."
+
+msgid "Permissions are not imported: layers and groups keep only the default access."
+msgstr "No s'importen els permisos: les capes i els grups queden només amb l'accés per defecte."
+
+msgid "Data policies of GeoAgents or MCP that give more access than the default of this server are only imported by a superuser; you will keep the default."
+msgstr "Les polítiques de dades de GeoAgents o MCP que donen més accés que el valor per defecte d'este servidor només les importa un superusuari; es mantindrà el valor per defecte."
+
+msgid "Uses the existing model table."
+msgstr "Utilitza la taula model existent."
+
+msgid "Same base layers as another group of the package: they are shared."
+msgstr "Les mateixes capes base que un altre grup del paquet: es compartixen."
+
+msgid "Already on this server with the same icons."
+msgstr "Ja existix en este servidor amb les mateixes icones."
+
+msgid "Calculated fields and triggers (%(n)d) are only linked if the same procedures and triggers exist on this server."
+msgstr "Els camps calculats i els disparadors (%(n)d) només s'enllacen si existixen els mateixos procediments i disparadors en este servidor."
+
+msgid "The package does not carry passwords: enter them again on this server for: %(layers)s."
+msgstr "El paquet no porta contrasenyes: torneu a escriure-les en este servidor per a: %(layers)s."
+
+msgid "Data of plugins that are not installed here is not imported: %(plugins)s."
+msgstr "No s'importen les dades de plugins que no estan instal·lats ací: %(plugins)s."
+
+msgid "The existing model table is emptied and loaded with the package data."
+msgstr "Es buida la taula model existent i es carrega amb les dades del paquet."
+
+msgid "Shared base layer group of the server."
+msgstr "Grup de capes base compartit del servidor."
+
+msgid "Only the icons used by the styles."
+msgstr "Només les icones que utilitzen els estils."
+
+msgid "A group with the same name and layers already exists."
+msgstr "Ja existix un grup amb el mateix nom i les mateixes capes."
+
+msgid "The library in the package is not valid."
+msgstr "La biblioteca del paquet no és vàlida."
+
+msgid "Complete library (%(n)d symbols)."
+msgstr "Biblioteca completa (%(n)d símbols)."
+
+msgid "A library \"%(name)s\" with other icons exists: it is imported as \"%(final)s\"."
+msgstr "Existix una biblioteca «%(name)s» amb altres icones: s'importa com a «%(final)s»."
+
+msgid "Only external layers are added to an existing group."
+msgstr "A un grup existent només s'hi afigen capes externes."
+
+msgid "This package was already imported on this server. Confirm that you want to import it again."
+msgstr "Este paquet ja s'ha importat en este servidor. Confirmeu que voleu importar-lo una altra vegada."
+
+msgid "The import preview could not be prepared."
+msgstr "No s'ha pogut preparar la revisió de la importació."
+
+msgid "New project"
+msgstr "Projecte nou"
+
+msgid "This package was already imported on this server"
+msgstr "Este paquet ja s'ha importat en este servidor"
+
+msgid "the project was deleted afterwards"
+msgstr "el projecte es va eliminar després"
+
+msgid "I want to import it again (a new, separate project will be created)"
+msgstr "Vull importar-lo una altra vegada (es crearà un altre projecte, independent)"
+
+msgid "layers to create"
+msgstr "capes noves"
+
+msgid "layers to reuse"
+msgstr "capes reutilitzades"
+
+msgid "layers skipped"
+msgstr "capes omeses"
+
+msgid "Review before importing"
+msgstr "Reviseu abans d'importar"
+
+msgid "Layer groups and layers"
+msgstr "Grups de capes i capes"
+
+msgid "base layers"
+msgstr "capes base"
+
+msgid "The package has no layer groups."
+msgstr "El paquet no té grups de capes."
+
+msgid "Symbol libraries"
+msgstr "Biblioteques de símbols"
+
+msgid "The package carries no permissions."
+msgstr "El paquet no porta permisos."
+
+msgid "They are not imported."
+msgstr "No s'importen."
+
+msgid "Roles that will be created"
+msgstr "Rols que es crearan"
+
+msgid "Also included"
+msgstr "També s'inclou"
+
+msgid "not installed"
+msgstr "no instal·lat"
+
+msgid "Nothing else."
+msgstr "Res més."
+
+msgid "If a layer fails, the import continues without it."
+msgstr "Si una capa falla, la importació continua sense ella."
+
+msgid "If a layer fails, everything is undone and nothing is left on this server."
+msgstr "Si una capa falla, es desfà tot i no queda res en este servidor."
+
+msgid "Nothing that already exists on this server is modified or deleted."
+msgstr "No es modifica ni s'elimina res del que ja existix en este servidor."
+
+msgid "\"%(wanted)s\" is already in use"
+msgstr "«%(wanted)s» ja està en ús"
+
+msgid "%(n)s role"
+msgid_plural "%(n)s roles"
+msgstr[0] "%(n)s rol"
+msgstr[1] "%(n)s rols"
+
+msgid "%(n)s reassigned"
+msgstr "%(n)s reassignats"
+
+msgid "%(n)s discarded"
+msgstr "%(n)s descartats"
+
+msgid "%(n)s shared view"
+msgid_plural "%(n)s shared views"
+msgstr[0] "%(n)s vista compartida"
+msgstr[1] "%(n)s vistes compartides"
+
+msgid "%(n)s bookmark"
+msgid_plural "%(n)s bookmarks"
+msgstr[0] "%(n)s marcador"
+msgstr[1] "%(n)s marcadors"
+
+msgid "%(n)s shared filter"
+msgid_plural "%(n)s shared filters"
+msgstr[0] "%(n)s filtre compartit"
+msgstr[1] "%(n)s filtres compartits"
+
+msgid "Data of %(name)s"
+msgstr "Dades de %(name)s"
+
+msgid "Review and import"
+msgstr "Revisar i importar"
+
+msgid "Review the import"
+msgstr "Reviseu la importació"
+
+msgid "Back to the wizard"
+msgstr "Tornar a l'assistent"
+
+msgid "Preparing the review…"
+msgstr "S'està preparant la revisió…"
+
+msgid "%(n)s layer"
+msgid_plural "%(n)s layers"
+msgstr[0] "%(n)s capa"
+msgstr[1] "%(n)s capes"
+
+msgid "Existing group"
+msgstr "Grup existent"
+
+msgid "New group"
+msgstr "Grup nou"
+
+msgid "Will be created"
+msgstr "Es crea"
+
+msgid "Will be reused"
+msgstr "Es reutilitza"
+
+msgid "Will be skipped"
+msgstr "S'omet"
+
+msgid "The package has no symbol libraries."
+msgstr "El paquet no porta biblioteques de símbols."
+
+msgid "Download report (CSV)"
+msgstr "Descarregar informe (CSV)"
+
+msgid "Project import"
+msgstr "Importació de projecte"
+
+msgid "Completed with omissions"
+msgstr "Completada amb omissions"
+
+msgid "Everything the import had created was undone; nothing that already existed was modified."
+msgstr "S'ha desfet tot el que havia creat la importació; no s'ha modificat res del que ja existia."
+
+msgid "layers created"
+msgstr "capes creades"
+
+msgid "layers reused"
+msgstr "capes reutilitzades"
+
+msgid "to review"
+msgstr "per revisar"
+
+msgctxt "package report"
+msgid "To review"
+msgstr "Per revisar"
+
+msgctxt "package report"
+msgid "Element"
+msgstr "Element"
+
+msgctxt "package report"
+msgid "Section"
+msgstr "Apartat"
+
+msgctxt "package report"
+msgid "Layers"
+msgstr "Capes"
+
+msgctxt "package report"
+msgid "Created"
+msgstr "Creada"
+
+msgctxt "package report"
+msgid "Reused"
+msgstr "Reutilitzada"
+
+msgctxt "package report"
+msgid "Skipped"
+msgstr "Omesa"
+
+msgctxt "package report"
+msgid "Warning"
+msgstr "Avís"
+
+msgctxt "package report"
+msgid "Error"
+msgstr "Error"
+
+msgctxt "package report"
+msgid "Import"
+msgstr "Importació"
+
+msgctxt "package report"
+msgid "Review"
+msgstr "Revisió"
+
+msgid "This package carries passwords in plain text (%(layers)s). If the ZIP was shared, change those passwords on the source server."
+msgstr "Este paquet porta contrasenyes en text pla (%(layers)s). Si el ZIP s'ha compartit, canvieu eixes contrasenyes en el servidor d'origen."
+
+msgid "complete symbol libraries"
+msgstr "biblioteques de símbols completes"
+
+msgid "style scales"
+msgstr "escales dels estils"
+
+msgid "the original feature ids and table indexes"
+msgstr "els identificadors originals dels elements ni els índexs de les taules"
+
+msgid "topology, download clipping, calculated fields or triggers"
+msgstr "topologia, retall de descàrregues, camps calculats ni disparadors"
+
+msgid "shared filters or attributions"
+msgstr "filtres compartits ni atribucions"
+
+msgid "plugin data (3D viewer, GeoAgents, GeoInsights…)"
+msgstr "dades de plugins (visor 3D, GeoAgents, GeoInsights…)"
+
+msgid "The package was created with an earlier version (format %(version)s); it does not carry: %(what)s. Export it again from an updated server to bring them."
+msgstr "El paquet es va crear amb una versió anterior (format %(version)s) i no porta: %(what)s. Torneu a exportar-lo des d'un servidor actualitzat per a incloure'ls."
+
+msgid "package format %(version)s"
+msgstr "paquet amb format %(version)s"
+
+msgctxt "package report"
+msgid "History"
+msgstr "Historial"
+
+msgctxt "package report"
+msgid "What to include"
+msgstr "Què cal incloure"
+
+msgctxt "package report"
+msgid "Drag the .zip file here or click to choose it"
+msgstr "Arrossegueu ací el fitxer .zip o feu clic per a triar-lo"
+
+msgid "Cancelled by the user. Nothing was left half done."
+msgstr "Cancel·lada per l'usuari. No ha quedat res a mitges."
+
+msgid "The process stopped before finishing (for example, the server was restarted)."
+msgstr "El procés es va aturar abans d'acabar (per exemple, perquè es va reiniciar el servidor)."
+
+msgid "It exceeded the maximum time allowed."
+msgstr "Ha superat el temps màxim permés."
+
+msgid "The server could not write to the package folder (file permissions)."
+msgstr "El servidor no ha pogut escriure en la carpeta de paquets (permisos de fitxers)."
+
+msgid "The uploaded file was not found on the server."
+msgstr "No s'ha trobat en el servidor el fitxer pujat."
+
+msgid "The file is not a valid ZIP package."
+msgstr "El fitxer no és un paquet ZIP vàlid."
+
+#, python-format
+msgid "Unsupported package format version (%s)."
+msgstr "Versió del format de paquet no admesa (%s)."
+
+msgid "The package contains unsafe paths or files and was rejected."
+msgstr "El paquet conté rutes o fitxers no segurs i s'ha rebutjat."
+
+msgid "The package is damaged: its contents could not be read."
+msgstr "El paquet està danyat: no s'ha pogut llegir el seu contingut."
+
+msgid "The failed operations could not be removed."
+msgstr "No s'han pogut eliminar les operacions fallides."
+
+#, python-format
+msgid "%(count)d failed operation removed from the history."
+msgid_plural "%(count)d failed operations removed from the history."
+msgstr[0] "S'ha eliminat %(count)d operació fallida de l'historial."
+msgstr[1] "S'han eliminat %(count)d operacions fallides de l'historial."
+
+#, python-format
+msgctxt "package report"
+msgid "%(time)s ago"
+msgstr "fa %(time)s"
+
+#, python-format
+msgctxt "package report"
+msgid "Available until %(date)s"
+msgstr "Disponible fins al %(date)s"
+
+msgctxt "package report"
+msgid "Download expired"
+msgstr "Descàrrega caducada"
+
+#, python-format
+msgctxt "package report"
+msgid "%(n)s layer"
+msgid_plural "%(n)s layers"
+msgstr[0] "%(n)s capa"
+msgstr[1] "%(n)s capes"
+
+#, python-format
+msgctxt "package report"
+msgid "%(n)s layer with errors"
+msgid_plural "%(n)s layers with errors"
+msgstr[0] "%(n)s capa amb errors"
+msgstr[1] "%(n)s capes amb errors"
+
+#, python-format
+msgctxt "package report"
+msgid "%(n)s layer created"
+msgid_plural "%(n)s layers created"
+msgstr[0] "%(n)s capa creada"
+msgstr[1] "%(n)s capes creades"
+
+#, python-format
+msgctxt "package report"
+msgid "%(n)s reused"
+msgid_plural "%(n)s reused"
+msgstr[0] "%(n)s reutilitzada"
+msgstr[1] "%(n)s reutilitzades"
+
+#, python-format
+msgctxt "package report"
+msgid "%(n)s skipped"
+msgid_plural "%(n)s skipped"
+msgstr[0] "%(n)s omesa"
+msgstr[1] "%(n)s omeses"
+
+#, python-format
+msgctxt "package report"
+msgid "%(n)s to review"
+msgid_plural "%(n)s to review"
+msgstr[0] "%(n)s per revisar"
+msgstr[1] "%(n)s per revisar"
+
+msgctxt "package report"
+msgid "Imports and exports of all users."
+msgstr "Importacions i exportacions de tots els usuaris."
+
+msgctxt "package report"
+msgid "Your imports and exports."
+msgstr "Les vostres importacions i exportacions."
+
+#, python-format
+msgctxt "package report"
+msgid "Exported packages can be downloaded for %(days)s days."
+msgstr "Els paquets exportats es poden descarregar durant %(days)s dies."
+
+msgctxt "package report"
+msgid "Export operation"
+msgstr "Exportació"
+
+msgctxt "package report"
+msgid "Import operation"
+msgstr "Importació"
+
+msgctxt "package report"
+msgid "Waiting in the import wizard"
+msgstr "esperant en l'assistent d'importació"
+
+msgctxt "package report"
+msgid "Validating the package"
+msgstr "validant el paquet"
+
+msgctxt "package report"
+msgid "Continue"
+msgstr "Continuar"
+
+msgctxt "package report"
+msgid "Discard"
+msgstr "Descartar"
+
+msgctxt "package report"
+msgid "Imports"
+msgstr "Importacions"
+
+msgctxt "package report"
+msgid "Exports"
+msgstr "Exportacions"
+
+msgctxt "package report"
+msgid "With problems"
+msgstr "Amb problemes"
+
+msgctxt "package report"
+msgid "Project or user…"
+msgstr "Projecte o usuari…"
+
+msgctxt "package report"
+msgid "Project…"
+msgstr "Projecte…"
+
+msgctxt "package report"
+msgid "Clear failed"
+msgstr "Netejar les fallides"
+
+#, python-format
+msgctxt "package report"
+msgid "Remove %(n)s failed operation from the history?"
+msgid_plural "Remove %(n)s failed operations from the history?"
+msgstr[0] "Voleu eliminar de l'historial %(n)s operació fallida?"
+msgstr[1] "Voleu eliminar de l'historial %(n)s operacions fallides?"
+
+msgctxt "package report"
+msgid "project deleted"
+msgstr "projecte eliminat"
+
+msgctxt "package report"
+msgid "Completed"
+msgstr "Completada"
+
+msgctxt "package report"
+msgid "With omissions"
+msgstr "Amb omissions"
+
+msgctxt "package report"
+msgid "Cancelled"
+msgstr "Cancel·lada"
+
+msgctxt "package report"
+msgid "Interrupted"
+msgstr "Interrompuda"
+
+msgctxt "package report"
+msgid "Invalid package"
+msgstr "Paquet no vàlid"
+
+msgctxt "package report"
+msgid "Failed"
+msgstr "Fallida"
+
+msgctxt "package report"
+msgid "No operations match the filters."
+msgstr "Cap operació no coincidix amb els filtres."
+
+msgctxt "package report"
+msgid "Clear filters"
+msgstr "Llevar els filtres"
+
+msgctxt "package report"
+msgid "Newer"
+msgstr "Més recents"
+
+msgctxt "package report"
+msgid "Older"
+msgstr "Més antigues"
+
+#, python-format
+msgctxt "package report"
+msgid "Page %(n)s of %(total)s"
+msgstr "Pàgina %(n)s de %(total)s"
+
+msgctxt "package report"
+msgid "Export finished"
+msgstr "Exportació acabada"
+
+msgctxt "package report"
+msgid "Import finished"
+msgstr "Importació acabada"
+
+msgctxt "package report"
+msgid "Search"
+msgstr "Cercar"
