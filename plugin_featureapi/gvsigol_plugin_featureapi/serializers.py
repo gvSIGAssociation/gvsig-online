@@ -110,6 +110,42 @@ class GeometrySerializer(serializers.Serializer):
     )
     type = serializers.CharField(default="Point", allow_blank=False, max_length=25)
    
+_IN_TOKEN = re.compile(r"\s*('(?:[^']|'')*'|[^,\s]+)\s*(?:,|$)")
+_IN_NUMBER = re.compile(r'^-?\d+(\.\d+)?$')
+
+
+def _in_values_sql(value):
+    """
+    Lista de valores de un filtro IN como literales SQL.
+    Llega como el texto de la lista CQL (`1, 2, 3` o `'a', 'b'`) o como lista JSON.
+    Antes se insertaba el texto tal cual en la consulta (inyección SQL).
+    """
+    if isinstance(value, (list, tuple)):
+        items = list(value)
+    else:
+        text = str(value).strip()
+        items = []
+        pos = 0
+        while pos < len(text):
+            match = _IN_TOKEN.match(text, pos)
+            if not match or match.end() == pos:
+                raise HttpException(400, "Invalid IN value list")
+            token = match.group(1)
+            if token.startswith("'"):
+                items.append(token[1:-1].replace("''", "'"))
+            elif _IN_NUMBER.match(token):
+                items.append(float(token) if '.' in token else int(token))
+            else:
+                raise HttpException(400, "Invalid IN value list")
+            pos = match.end()
+    if not items:
+        raise HttpException(400, "Invalid IN value list")
+    for item in items:
+        if not isinstance(item, (str, int, float)) or isinstance(item, bool):
+            raise HttpException(400, "Invalid IN value list")
+    return sqlbuilder.SQL(', ').join(sqlbuilder.Literal(v) for v in items)
+
+
 class FeatureSerializer(serializers.Serializer):
     type = serializers.CharField(default="Feature", allow_blank=False, max_length=25)
     geometry = GeometrySerializer()
@@ -1743,7 +1779,7 @@ class FeatureSerializer(serializers.Serializer):
                     if operator == 'IN':
                         query = sqlbuilder.SQL("{column} IN ({value})").format(
                             column=sqlbuilder.Identifier(q['field']),
-                            value=sqlbuilder.SQL(str(q['value']))
+                            value=_in_values_sql(q['value'])
                             )
                     elif operator in ['IS NULL', 'IS NOT NULL']:
                         query = sqlbuilder.SQL("{column} {operator}").format(
@@ -1815,7 +1851,7 @@ class FeatureSerializer(serializers.Serializer):
                             if operator == 'IN':
                                 query = sqlbuilder.SQL("{column} IN ({value})").format(
                                     column=sqlbuilder.Identifier(gq['field']),
-                                    value=sqlbuilder.SQL(str(gq['value']))
+                                    value=_in_values_sql(gq['value'])
                                     )
                             elif operator in ['IS NULL', 'IS NOT NULL']:
                                 query = sqlbuilder.SQL("{column} {operator}").format(
