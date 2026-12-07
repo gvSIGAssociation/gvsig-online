@@ -165,6 +165,11 @@ def export_postgis_to_gpkg(schema, table, dest_gpkg, pg_conn=None, geometry_colu
         pg_conn = pg_connection_from_cartodb(schema=schema)
 
     gpkg_layer = table
+    # GeoPackage reserva el prefijo "gpkg" (GDAL rechaza crear esas capas). El nombre
+    # interno solo vive en el paquete: el import lo lee de gpkg_layer_name del manifest
+    # y la tabla destino se nombra aparte, así que conserva su nombre original.
+    if gpkg_layer.lower().startswith('gpkg'):
+        gpkg_layer = 'l_' + gpkg_layer
     dest_gpkg = os.path.abspath(dest_gpkg)
     os.makedirs(os.path.dirname(dest_gpkg), exist_ok=True)
 
