@@ -1752,8 +1752,7 @@ msgstr "Últimas operaciones de importación y exportación en este servidor"
 msgid "Activity log is not available until database migrations are applied:"
 msgstr ""
 "El registro de actividad no está disponible hasta que se apliquen las "
-"migraciones de base de datos:El registro de actividad no está disponible "
-"hasta que se apliquen las migraciones de la base de datos:"
+"migraciones de la base de datos:"
 
 #: gvsigol_core/templates/project_package_activity_log.html:25
 msgid "In progress"
@@ -1866,9 +1865,7 @@ msgstr "Log técnico de exportación"
 
 #: gvsigol_core/templates/project_package_export_result.html:49
 msgid "Same content as reports/export_log.jsonl inside the downloaded ZIP."
-msgstr ""
-"Mismo contenido que reports/export_log.jsonl dentro del ZIP descargado.Mismo"
-" contenido que reports/export_log.jsonl dentro del ZIP descargado."
+msgstr "Mismo contenido que reports/export_log.jsonl dentro del ZIP descargado."
 
 #: gvsigol_core/templates/project_package_export_result.html:52
 msgid "Layer-level lines (JSON Lines)"

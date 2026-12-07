@@ -1565,10 +1565,7 @@ msgstr "enumerado ({0})"
 msgid ""
 "Name of the field that will be calculated by this trigger (only for "
 "calculated field triggers)"
-msgstr ""
-"Nombre del campo que será calculado por este disparador (solo para "
-"disparadores de campo calculado)Nombre del campo que será calculado por este "
-"disparador (solo para disparadores de campo calculado)"
+msgstr "Nombre del campo que será calculado por este disparador (solo para disparadores de campo calculado)"
 
 #: gvsigol_services/models.py:1405
 msgid "Whether the trigger is currently installed in the database"
@@ -3044,9 +3041,7 @@ msgstr "El almacén de datos y los recursos asociados a él serán eliminados"
 
 #: gvsigol_services/templates/datastore_list.html:196
 msgid "Check this option to remove the schema associated with the datastore"
-msgstr ""
-"Marque esta opción para eliminar el esquema asociado al almacén de "
-"datosMarque esta opción para eliminar el esquema asociado al almacén de datos"
+msgstr "Marque esta opción para eliminar el esquema asociado al almacén de datos"
 
 #: gvsigol_services/templates/datastore_list.html:197
 msgid ""
@@ -3755,10 +3750,7 @@ msgstr "Presentación temporal"
 #: gvsigol_services/templates/layer_update.html:271
 msgid ""
 "Time resolution (years, months, weeks, days, hours, minutes and seconds)"
-msgstr ""
-"Resolución temporal (años, meses, semanas, días, horas, minutos y "
-"segundos)Resolución temporal (años, meses, semanas, días, horas, minutos y "
-"segundos)"
+msgstr "Resolución temporal (años, meses, semanas, días, horas, minutos y segundos)"
 
 #: gvsigol_services/templates/layer_add.html:236
 #: gvsigol_services/templates/layer_create.html:282
@@ -4034,10 +4026,7 @@ msgstr "No debe tener huecos"
 #: gvsigol_services/templates/layer_config.html:414
 msgid ""
 "The layer coverage must be continuous without empty spaces between geometries"
-msgstr ""
-"La cobertura de la capa debe ser continua sin espacios vacíos entre "
-"geometríasLa cobertura de la capa debe ser continua sin espacios vacíos "
-"entre geometrías"
+msgstr "La cobertura de la capa debe ser continua sin espacios vacíos entre geometrías"
 
 #: gvsigol_services/templates/layer_config.html:418
 #: gvsigol_services/templates/layer_config.html:485
@@ -4070,10 +4059,7 @@ msgstr "Debe estar cubierto por"
 #: gvsigol_services/templates/layer_config.html:437
 msgid ""
 "All geometries must be completely covered by geometries from another layer"
-msgstr ""
-"Todas las geometrías deben estar completamente cubiertas por geometrías de "
-"otra capaTodas las geometrías deben estar completamente cubiertas por "
-"geometrías de otra capa"
+msgstr "Todas las geometrías deben estar completamente cubiertas por geometrías de otra capa"
 
 #: gvsigol_services/templates/layer_config.html:450
 #: gvsigol_services/templates/layer_config.html:2123
@@ -4086,10 +4072,7 @@ msgstr "No debe solaparse con"
 
 #: gvsigol_services/templates/layer_config.html:459
 msgid "Geometries cannot overlap with geometries from specified layers"
-msgstr ""
-"Las geometrías no pueden solaparse con geometrías de las capas "
-"especificadasLas geometrías no pueden solaparse con geometrías de las capas "
-"especificadas"
+msgstr "Las geometrías no pueden solaparse con geometrías de las capas especificadas"
 
 #: gvsigol_services/templates/layer_config.html:474
 msgid "Select multiple layers"
