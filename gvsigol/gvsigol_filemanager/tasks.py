@@ -5,6 +5,7 @@ from gvsigol_services import rest_geoserver
 from gvsigol_services.models import Layer
 
 from django.contrib.auth.models import User
+from django.http import QueryDict
 from django.utils.translation import gettext as _
 from .models import exports_historical
 from .utils import export_redirect
@@ -13,13 +14,37 @@ from celery.utils.log import get_task_logger
 logger = get_task_logger(__name__)
 
 
-def _publish_exported_layer(user, cleaned_data):
+def serialize_post(querydict):
     """
-    Publish a PostGIS table as a gvsigol layer after export.
+    POST del formulario listo para Celery. El serializador JSON convierte un QueryDict en un
+    dict con solo el último valor de cada clave, y los roles de la publicación son multivalor:
+    las claves con varios valores viajan como lista.
+    """
+    data = {}
+    for key, values in querydict.lists():
+        data[key] = values if len(values) > 1 or key in PostgisLayerUploadForm.ROLE_FIELDS else (values[0] if values else '')
+    return data
+
+
+def _deserialize_post(post):
+    """Reconstruye el QueryDict a partir de serialize_post (o de un dict plano de tareas antiguas)."""
+    if isinstance(post, QueryDict):
+        return post
+    querydict = QueryDict(mutable=True)
+    for key, value in (post or {}).items():
+        querydict.setlist(key, list(value) if isinstance(value, (list, tuple)) else [value])
+    return querydict
+
+
+def _publish_exported_layer(user, form):
+    """
+    Publish a PostGIS table as a gvsigol layer after export, with the display
+    properties and permissions chosen in the form.
     Returns 'published' or 'skipped' (layer already exists).
     """
     from gvsigol_services.layer_publish import publish_postgis_resource
 
+    cleaned_data = form.cleaned_data
     datastore = cleaned_data['datastore']
     name = cleaned_data['name'].lower()
     if Layer.objects.filter(datastore=datastore).filter(name=name).exists():
@@ -30,12 +55,16 @@ def _publish_exported_layer(user, cleaned_data):
         layer_group=cleaned_data['layer_group'],
         name=name,
         title=cleaned_data.get('title') or name,
-        properties={'visible': False, 'queryable': True},
+        properties=form.publish_properties(),
+        read_roles=cleaned_data.get('read_roles') or [],
+        write_roles=cleaned_data.get('write_roles') or [],
+        manage_roles=cleaned_data.get('manage_roles') or [],
+        is_public=bool(cleaned_data.get('is_public')),
     )
     return 'published'
 
 
-def _finalize_export_status(export, post, export_message, publish_requested, user, cleaned_data, had_export_warning=False):
+def _finalize_export_status(export, post, export_message, publish_requested, user, form, had_export_warning=False):
     redirect = export_redirect("/gvsigonline/filemanager/?path=", post.get('directory_path'))
     if not publish_requested:
         export.status = 'Warning' if had_export_warning else 'Success'
@@ -45,7 +74,7 @@ def _finalize_export_status(export, post, export_message, publish_requested, use
         return
 
     try:
-        result = _publish_exported_layer(user, cleaned_data)
+        result = _publish_exported_layer(user, form)
         if result == 'skipped':
             msg = _('Export process done successfully. Layer was already published.')
             if had_export_warning:
@@ -90,7 +119,7 @@ def _is_gpkg_export(post):
 def postBackground(self, **kwargs):
 
     _id = kwargs['id']
-    post = kwargs['post']
+    post = _deserialize_post(kwargs['post'])
     files = kwargs['files']
     username = kwargs['username']
 
@@ -144,7 +173,7 @@ def postBackground(self, **kwargs):
                 _finalize_export_status(
                     export, post,
                     _('Export process done successfully'),
-                    publish_requested, user, form.cleaned_data,
+                    publish_requested, user, form,
                     had_export_warning=False
                 )
                 _set_progress(self, 100, _('Done'))
@@ -156,7 +185,7 @@ def postBackground(self, **kwargs):
                 _set_progress(self, 85, _('Publishing layer'))
             _finalize_export_status(
                 export, post, msg,
-                publish_requested, user, form.cleaned_data,
+                publish_requested, user, form,
                 had_export_warning=True
             )
             _set_progress(self, 100, _('Done with warnings'))

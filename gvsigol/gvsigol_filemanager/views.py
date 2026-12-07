@@ -32,7 +32,7 @@ from django.contrib.auth.decorators import login_required
 from gvsigol_auth.utils import staff_required
 from django.utils.decorators import method_decorator
 from django.shortcuts import render
-from .tasks import postBackground
+from .tasks import postBackground, serialize_post
 from .models import exports_historical
 from celery.result import AsyncResult
 from gvsigol_services.shp2postgis import get_fields_from_shape, get_fields_from_gpkg, list_gpkg_layers
@@ -381,7 +381,7 @@ class ExportToDatabaseView(LoginRequiredMixin, UserPassesTestMixin, FilemanagerM
         try:
             async_result = postBackground.apply_async(kwargs={
                 'id': export_md.id,
-                'post': request.POST,
+                'post': serialize_post(request.POST),
                 'files': request.FILES,
                 'username': request.user.username,
             })
