@@ -1057,6 +1057,22 @@ viewer.core = {
 		}
 		return next;
 	},
+
+	_expandWmtsTileRanges: function(ranges, margin) {
+		var expanded = [];
+		for (var i = 0; i < ranges.length; i++) {
+			var r = ranges[i];
+			var valid = r && isFinite(r.minX) && isFinite(r.maxX) && isFinite(r.minY) && isFinite(r.maxY) &&
+				r.minX <= r.maxX && r.minY <= r.maxY;
+			expanded.push(valid ? {
+				minX: r.minX - margin,
+				maxX: r.maxX + margin,
+				minY: r.minY - margin,
+				maxY: r.maxY + margin
+			} : null);
+		}
+		return expanded;
+	},
 	_createWMTSTileSourceFromOptions: function(wmtsOptions, cacheUrl) {
 		var options = $.extend({}, wmtsOptions);
 		if (cacheUrl) {
@@ -1066,7 +1082,9 @@ viewer.core = {
 		options.tileGrid = this._repairGeographicWmtsTileGrid(options.tileGrid, options.projection);
 		var origins = options.tileGrid.origins;
 		// GWC TileMatrixLimits / derived extent often clip valid tiles (missing vertical strip).
-		// For cached GWC layers use a wide CRS extent and do not apply fullTileRanges.
+		// For cached GWC layers use a wide CRS extent and do not apply fullTileRanges to the
+		// OL tile grid. The limits are still applied, with a 1-tile margin, when building the
+		// tile URL: GWC answers 400 TileOutOfRange to tiles outside them (#19100).
 		var gridExtent = options.tileGrid.extent;
 		var applyTileLimits = true;
 		if (cacheUrl) {
@@ -1096,6 +1114,8 @@ viewer.core = {
 			}
 			tileGrid.a = fullTileRanges; // nasty hack: minimized name for fullTileRanges
 			tileGrid.fullTileRanges = options.tileGrid.fullTileRanges;
+		} else if (cacheUrl && options.tileGrid.fullTileRanges) {
+			tileGrid.fullTileRanges = this._expandWmtsTileRanges(options.tileGrid.fullTileRanges, 1);
 		}
 		var source = new ol.source.WMTS({
 			urls: options.urls,
@@ -1116,8 +1136,8 @@ viewer.core = {
 			var tileGrid = this.getTileGrid();
 			if (tileGrid.fullTileRanges) {
 				var limits = tileGrid.fullTileRanges[z];
-				if (x < limits.minX || x > limits.maxX ||
-					y < limits.minY || y > limits.maxY) {
+				if (limits && (x < limits.minX || x > limits.maxX ||
+					y < limits.minY || y > limits.maxY)) {
 					return undefined; // fuera de rango → no carga
 				}
 			}
@@ -1233,38 +1253,24 @@ viewer.core = {
 					console.log(xhr.getAllResponseHeaders());
 					messageBox.show("error", "You are not allowed to read the layer or Geoserver session has expired. Logout from gvSIG Online and login again to reset the session");
 				}
-				else if (xhr.getResponseHeader("content-type").indexOf("application/vnd.ogc.se_xml") !== -1) {
-					// returned in cross-domain requests instead of the 401 error
-					console.log(xhr.status)
-					console.log(xhr.getAllResponseHeaders());
-					const reader = new FileReader();
-
-					// This fires after the blob has been read/loaded.
-					reader.addEventListener('loadend', (e) => {
-						const text = reader.result;
-						var parser = new DOMParser();
-						xmlDoc = parser.parseFromString(text, "text/xml");
-						var exception = xmlDoc.getElementsByTagName("ServiceException");
-						if (exception && exception.length>0) {
-							console.log(image.state);
-							if (exception[0].getAttribute('code') == 'LayerNotDefined') {
-								messageBox.show("error", "The layer does not exists or Geoserver session has expired. Logout from gvSIG Online and login again to reset the session");
-								image.stage = 3; // ol.Tile.ERROR
-							}
-							else if (exception[0].getAttribute('code') == 'TileOutOfRange' || exception[0].getAttribute('code') == 'InvalidDimensionValue') {
-								image.ignoreTileError = true;
-								image.state = 4; // ol.Tile.EMPTY
-							}
-							else {
-								image.stage =3; // ol.Tile.ERROR
-								console.log(exception[0].getAttribute('code'));
-							}
-							console.log(image.state);
+				else if (xhr.status >= 400 || (xhr.getResponseHeader("content-type") || "").indexOf("xml") !== -1) {
+					var reader = new FileReader();
+					reader.addEventListener('loadend', function() {
+						var code = self._getOgcExceptionCode(reader.result);
+						if (code == 'LayerNotDefined') {
+							messageBox.show("error", "The layer does not exists or Geoserver session has expired. Logout from gvSIG Online and login again to reset the session");
 						}
+						else if (code == 'TileOutOfRange' || code == 'InvalidDimensionValue') {
+							// Not a real error: tile outside the layer bounds. Must be set
+							// before the image fails, so the tileloaderror handler ignores it.
+							image.ignoreTileError = true;
+						}
+						else {
+							console.log("Tile load error: HTTP " + xhr.status + (code ? " " + code : ""));
+						}
+						image.getImage().src = "";
 					});
 					reader.readAsText(this.response);
-					image.getImage().src = "";
-					console.log(image.state);
 				}
 				else {
 					var urlCreator = window.URL || window.webkitURL;
@@ -1525,6 +1531,25 @@ viewer.core = {
 		}
 	},
 
+	_getOgcExceptionCode: function(text) {
+		if (!text) {
+			return null;
+		}
+		try {
+			var xmlDoc = new DOMParser().parseFromString(text, "text/xml");
+			var exception = xmlDoc.getElementsByTagName("ServiceException");
+			if (exception.length > 0) {
+				return exception[0].getAttribute('code');
+			}
+			exception = xmlDoc.getElementsByTagNameNS('*', 'Exception');
+			if (exception.length > 0) {
+				return exception[0].getAttribute('exceptionCode');
+			}
+		} catch (err) {}
+		var match = /(?:exceptionCode|code)="([^"]+)"/.exec(text);
+		return match ? match[1] : null;
+	},
+
 	//check if tile error is caused by a TileOutOfRange
 	_shouldgnoreError: function(tile){
 		if (tile.ignoreTileError) {
@@ -1532,10 +1557,15 @@ viewer.core = {
 		}
 		var ignore = false;
 		var tile_url = tile.getImage().src;
+		if (!tile_url || tile_url.indexOf('blob:') === 0 ||
+				tile_url === window.location.href || tile_url === document.baseURI) {
+			return false;
+		}
+		var conf = (this && this.conf) || viewer.core.getConf() || {};
 		var headers;
-		if (self.conf.user && self.conf.user.token) {
+		if (conf.user && conf.user.token) {
 			headers = {
-				"Authorization": "Bearer " + self.conf.user.token
+				"Authorization": "Bearer " + conf.user.token
 			}
 		}
 		else {
