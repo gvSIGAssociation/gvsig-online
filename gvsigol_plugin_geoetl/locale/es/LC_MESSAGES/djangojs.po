@@ -2943,6 +2943,42 @@ msgstr "Quédate solo con los polígonos cuya área sea mayor que 1000"
 msgid "UPDATE OR INSERT"
 msgstr "ACTUALIZAR O INSERTAR"
 
+msgid "Destination"
+msgstr "Destino"
+
+msgid "Operation"
+msgstr "Operación"
+
+msgid "Create"
+msgstr "Crear"
+
+msgid "Drop and create"
+msgstr "Borrar y crear"
+
+msgid "Overwrite"
+msgstr "Sobrescribir"
+
+msgid "Append"
+msgstr "Añadir"
+
+msgid "Update"
+msgstr "Actualizar"
+
+msgid "Update or insert"
+msgstr "Actualizar o insertar"
+
+msgid "Delete"
+msgstr "Eliminar"
+
+msgid "Options"
+msgstr "Opciones"
+
+msgid "Outputs with a lower number are written first."
+msgstr "Las salidas con un número menor se escriben antes."
+
+msgid "Column that identifies each row in the target table."
+msgstr "Columna que identifica cada fila en la tabla de destino."
+
 #: static/js/TableShape.js
 msgid "Updates the rows that already exist (by the match column) and inserts the new ones"
 msgstr "Actualiza las filas que ya existen (por la columna coincidente) e inserta las nuevas"

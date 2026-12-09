@@ -1205,6 +1205,42 @@ msgstr "Epigraph:"
 msgid "UPDATE OR INSERT"
 msgstr "AKTUALISIEREN ODER EINFÜGEN"
 
+msgid "Destination"
+msgstr "Ziel"
+
+msgid "Operation"
+msgstr "Vorgang"
+
+msgid "Create"
+msgstr "Erstellen"
+
+msgid "Drop and create"
+msgstr "Löschen und neu erstellen"
+
+msgid "Overwrite"
+msgstr "Überschreiben"
+
+msgid "Append"
+msgstr "Anhängen"
+
+msgid "Update"
+msgstr "Aktualisieren"
+
+msgid "Update or insert"
+msgstr "Aktualisieren oder einfügen"
+
+msgid "Delete"
+msgstr "Löschen"
+
+msgid "Options"
+msgstr "Optionen"
+
+msgid "Outputs with a lower number are written first."
+msgstr "Ausgaben mit einer kleineren Zahl werden zuerst geschrieben."
+
+msgid "Column that identifies each row in the target table."
+msgstr "Spalte, die jede Zeile der Zieltabelle identifiziert."
+
 #: static/js/TableShape.js
 msgid "Updates the rows that already exist (by the match column) and inserts the new ones"
 msgstr "Aktualisiert vorhandene Zeilen (über die Abgleichsspalte) und fügt neue hinzu"

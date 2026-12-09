@@ -1329,6 +1329,42 @@ msgstr "Epigrafea:"
 msgid "UPDATE OR INSERT"
 msgstr "EGUNERATU EDO TXERTATU"
 
+msgid "Destination"
+msgstr "Helmuga"
+
+msgid "Operation"
+msgstr "Eragiketa"
+
+msgid "Create"
+msgstr "Sortu"
+
+msgid "Drop and create"
+msgstr "Ezabatu eta sortu"
+
+msgid "Overwrite"
+msgstr "Gainidatzi"
+
+msgid "Append"
+msgstr "Gehitu"
+
+msgid "Update"
+msgstr "Eguneratu"
+
+msgid "Update or insert"
+msgstr "Eguneratu edo txertatu"
+
+msgid "Delete"
+msgstr "Ezabatu"
+
+msgid "Options"
+msgstr "Aukerak"
+
+msgid "Outputs with a lower number are written first."
+msgstr "Zenbaki txikiagoa duten irteerak lehenago idazten dira."
+
+msgid "Column that identifies each row in the target table."
+msgstr "Helmuga-taulako errenkada bakoitza identifikatzen duen zutabea."
+
 #: static/js/TableShape.js
 msgid "Updates the rows that already exist (by the match column) and inserts the new ones"
 msgstr "Lehendik dauden errenkadak eguneratzen ditu (bat datorren zutabearen bidez) eta berriak txertatzen ditu"

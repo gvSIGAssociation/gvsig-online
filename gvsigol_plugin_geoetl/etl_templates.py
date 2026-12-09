@@ -122,17 +122,21 @@ def realtime_canvas(url, connection_name, schema, fields, id_field, table_curren
     """Lienzo de la plantilla «Datos en tiempo real» (lista de nodos y conexiones del editor)."""
     source_fields = list(fields)
     with_date = source_fields + [DATE_FIELD]
-    output = {'db-option': connection_name, 'schema-name-option': schema, 'order': '0', 'preserve-fid': False,
-              'create-gvsigol-fields': False}
+    # Las listas get_* son las opciones del desplegable que el editor guarda junto al valor elegido
+    output = {'db-option': connection_name, 'schema-name-option': schema, 'get_schema-name-option': [schema],
+              'order': '0', 'preserve-fid': False, 'create-gvsigol-fields': False}
     n_in = node('input_Json', 'Fuente', 40, 160,
                 {'api-rest': 'true', 'url': url, 'json-file': '', 'geometry': True}, source_fields)
     n_keep = node('trans_KeepAttr', 'Mantener campos', 260, 160, {'attr': source_fields}, source_fields, source_fields)
     n_date = node('trans_CurrentDate', 'Fecha de lectura', 480, 160, {'attr': DATE_FIELD, 'checkbox': 'true'},
                   with_date, source_fields)
     n_current = node('output_Postgis', 'Actual: ' + table_current, 720, 60,
-                     dict(output, tablename=table_current, match=id_field, operation='UPSERT'), with_date, with_date)
+                     dict(output, tablename=table_current, get_tablename=[table_current], match=id_field,
+                          operation='UPSERT'),
+                     with_date, with_date)
     n_history = node('output_Postgis', 'Histórico: ' + table_history, 720, 260,
-                     dict(output, tablename=table_history, match='', operation='APPEND', renumber=True,
+                     dict(output, tablename=table_history, get_tablename=[table_history], match='', operation='APPEND',
+                          renumber=True,
                           **{'retention-days': str(retention_days or ''), 'retention-field': DATE_FIELD}),
                      with_date, with_date)
     return [n_in, n_keep, n_date, n_current, n_history,

@@ -1364,6 +1364,42 @@ msgstr ""
 msgid "UPDATE OR INSERT"
 msgstr ""
 
+msgid "Destination"
+msgstr ""
+
+msgid "Operation"
+msgstr ""
+
+msgid "Create"
+msgstr ""
+
+msgid "Drop and create"
+msgstr ""
+
+msgid "Overwrite"
+msgstr ""
+
+msgid "Append"
+msgstr ""
+
+msgid "Update"
+msgstr ""
+
+msgid "Update or insert"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+msgid "Options"
+msgstr ""
+
+msgid "Outputs with a lower number are written first."
+msgstr ""
+
+msgid "Column that identifies each row in the target table."
+msgstr ""
+
 #: static/js/TableShape.js
 msgid "Updates the rows that already exist (by the match column) and inserts the new ones"
 msgstr ""

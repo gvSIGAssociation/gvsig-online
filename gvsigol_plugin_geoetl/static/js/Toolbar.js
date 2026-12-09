@@ -556,6 +556,13 @@ gvsigolETL.Toolbar = Class.extend({
 									$('#'+key+'-'+figure.id).val(parameters[0][key])
 
 								}else{
+									// Esquema, tabla y similares se cargan con un botón: si la opción guardada
+									// no está en la lista, val() la ignora y el desplegable sale vacío
+									if ($('#'+key+'-'+figure.id).is('select') && typeof etlEnsureOption === 'function'){
+										[].concat(parameters[0][key]).forEach(function(value){
+											etlEnsureOption($('#'+key+'-'+figure.id), value);
+										});
+									}
 									$('#'+key+'-'+figure.id).val(parameters[0][key]);
 								}
 							
