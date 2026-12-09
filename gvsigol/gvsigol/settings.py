@@ -209,7 +209,7 @@ env = environ.Env(
     UI_HIDEN_PROJECTS_PREFIX=(str,'_'),
     FILEMANAGER_NEW_UI=(bool, False),  # interfaz nueva del gestor de ficheros (explorador)
     DOCS_ROOT=(str, ''),  # documentación central (gvsig_doc/gvSIG); vacío = buscarla junto a gvsigol; off = no usarla
-    DOCS_BUNDLE_URL=(str, 'https://docs.gvsig-services.com/paquete/manuales.tar.gz'),  # paquete que descarga docs_fetch
+    DOCS_BUNDLE_URL=(str, 'https://docs.gvsig-services.com/paquete/{release}/manuales.tar.gz'),  # paquete que descarga docs_fetch; {release} = release de GVSIGOL_VERSION (4.4, 4.5… o dev)
     FILEMANAGER_NEW_POPUP=(bool, False),  # selector de ficheros (?popup=1) con la interfaz nueva
     FILEMANAGER_UPLOAD_MAX_SIZE=(_parse_size, 50 * 1024 ** 3),  # tamaño máximo por fichero en la subida por trozos
     GDALTOOLS_BASEPATH=(str,''),

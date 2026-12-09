@@ -12,14 +12,39 @@
 #   <paquete>/docs/<idioma>/img/   capturas e imágenes de ese idioma
 #   <paquete>/docs/assets/         ficheros comunes a todos los idiomas (SLD, plantillas…)
 #
-# - Si una página no existe en el idioma del usuario se muestra la de «es», marcada como tal.
+# - Si una página no existe en el idioma del usuario se muestra en el idioma principal del entorno
+#   (el primero de LANGUAGES) y, si tampoco existe, en «es» (idioma de origen), marcada como tal.
 # - El título de cada página es su primer encabezado «# ...».
 # - Enlaces: relativos dentro del mismo manual (otra.md#ancla, img/x.png, ../assets/y.sld);
 #   a otro manual, doc:<paquete>/<página>.md#ancla (p. ej. doc:gvsigol_plugin_viewer3d/index.md).
 # - audience: public (cualquiera, también sin iniciar sesión) | user (con sesión) |
 #   staff (personal y superusuarios) | superuser. Una página puede restringirse más que su manual.
-#   En el producto eso no basta para un plugin: el manual solo aparece si el plugin está
-#   instalado y el usuario puede usar esa herramienta. El administrador ve todos los instalados.
-# - Los textos con varios idiomas se escriben como {es: ..., en: ...}; si falta el idioma, se usa es.
+#   En un plugin o app de proyecto el manual solo aparece si está instalado. Con audience public o
+#   user lo ve quien indique la audiencia; con staff, además, solo quien puede usar esa herramienta
+#   (su apartado de menú). El administrador ve todos los instalados.
+# - Los textos con varios idiomas se escriben como {es: ..., en: ...}; si falta el idioma, se usa
+#   el principal del entorno y, después, es.
+#
+# Tarjetas PDF propias del entorno (normalmente en la app de proyecto, p. ej. gvsigol_app_tocantins):
+#
+#   cards:                          tarjetas que abren un PDF de esta carpeta docs/
+#     - slug: manual-instalacion    nombre en la URL (letras, números, - y _)
+#       title: {pt-br: Manual de instalação, es: Manual de instalación}
+#       description: {pt-br: ...}
+#       icon: fa-download           icono Font Awesome (por defecto fa-file-pdf-o)
+#       audience: superuser         como en los manuales (por defecto staff)
+#       group: admin                viewer | admin | plugins (por defecto admin para staff y
+#                                   superuser, viewer para public y user)
+#       order: 10
+#       file: pdf/Manual_Instalacao.pdf        o por idioma: {pt-br: pdf/a.pdf, es: pdf/b.pdf}
+#
+#   overrides:                      un PDF del entorno en lugar de un manual central en Markdown
+#     - manual: gvsigol_core/admin  <app>/<slug> del manual (en gvsig_doc, manuales.yml)
+#       file: pdf/Manual_Administracao.pdf
+#       (title, description, icon, audience, group y order: opcionales; por defecto, los del manual)
+#
+#   Los PDF se sirven en /gvsigonline/documentation/<app>/_cards/<slug>/ con la misma comprobación
+#   de audiencia. Si la tarjeta o el override sustituyen a un PDF antiguo del core (guía de
+#   administración, manuales de los visores), ese PDF deja de mostrarse.
 
 manuals: []

@@ -3077,21 +3077,16 @@ def get_manual(request, doc_name, forced_lang=None, default=None):
             'lang': forced_lang
         }
     elif not forced_lang:
-        return get_manual(request, doc_name, 'es', default=default)
+        # Idioma de respaldo: el principal del entorno y, por último, el de origen (es)
+        for code in docs_center.lang_codes(lang)[1:]:
+            found = get_manual(request, doc_name, code)
+            if found:
+                return found
     return default
 
 
 def _docs_lang_codes(lang):
-    codes = []
-    normalized = (lang or '').strip().lower().replace('_', '-')
-    if normalized:
-        codes.append(normalized)
-        primary = normalized.split('-')[0]
-        if primary not in codes:
-            codes.append(primary)
-    if 'es' not in codes:
-        codes.append('es')
-    return codes
+    return docs_center.lang_codes(lang)
 
 
 def _first_pdf_in_docs(docs_root, lang):
@@ -3210,17 +3205,69 @@ def documentation(request):
     # los plugins. El mismo reparto se usa en el índice y en el lateral del lector.
     md_cards = {'viewer': [], 'admin': [], 'plugins': []}
     admin_core = docs_center.STAFF_CORE_APPS | docs_center.SUPERUSER_CORE_APPS
+
+    # Tarjetas PDF del entorno (docs.yml de su app). Un override ocupa el sitio del manual que sustituye.
+    env_cards = docs_center.visible_cards(request.user)
+    overrides = {card.replaces: card for card in env_cards if card.replaces}
+
+    def pdf_card(card):
+        _path, used_lang = card.file_for(lang)
+        return {
+            'url': reverse('documentation_card_file', kwargs={'app': card.app, 'card': card.slug}),
+            'title': docs_center.text_for(card.title, lang),
+            'desc': docs_center.text_for(card.description, lang),
+            'icon': card.icon,
+            'pdf': True,
+            'lang': used_lang if docs_center.is_fallback(used_lang, lang) else None,
+        } if _path else None
+
+    shown = set()   # (app, slug) de los manuales que ya tienen tarjeta: en Markdown o sustituidos
     for manual in visible_md:
+        key = (manual.app, manual.slug)
+        # El manual de un visor solo si ese visor está disponible en el entorno
+        viewer_ui = docs_center.VIEWER_UI_MANUALS.get(key)
+        if viewer_ui and viewer_ui not in available_viewers:
+            continue
         if manual.is_core:
             group = 'admin' if manual.audience in ('staff', 'superuser') or manual.app in admin_core else 'viewer'
         else:
             group = 'plugins'
-        md_cards[group].append({
-            'url': reverse('documentation_manual', kwargs={'app': manual.app, 'manual': manual.slug}),
-            'title': docs_center.text_for(manual.title, lang),
-            'desc': docs_center.text_for(manual.description, lang),
-            'icon': manual.icon,
-        })
+        override = overrides.pop(key, None)
+        entry = pdf_card(override) if override else None
+        if entry:
+            md_cards[override.group].append(entry)
+        else:
+            shown_lang = manual.shown_lang(lang)
+            md_cards[group].append({
+                'url': reverse('documentation_manual', kwargs={'app': manual.app, 'manual': manual.slug}),
+                'title': docs_center.text_for(manual.title, lang),
+                'desc': docs_center.text_for(manual.description, lang),
+                'icon': manual.icon,
+                'lang': shown_lang if docs_center.is_fallback(shown_lang, lang) else None,
+            })
+        shown.add(key)
+
+    # Tarjetas propias y overrides de manuales que aquí no se muestran en Markdown
+    for card in env_cards:
+        if card.replaces and card.replaces not in overrides:
+            continue    # ya colocado en el sitio de su manual
+        entry = pdf_card(card)
+        if entry:
+            md_cards[card.group].append(entry)
+            if card.replaces:
+                shown.add(card.replaces)
+
+    # Los PDF antiguos del core no se muestran si su manual ya tiene tarjeta
+    for name, key in docs_center.LEGACY_PDF_EQUIVALENTS.items():
+        if key in shown:
+            if name == 'admin':
+                admin = None
+            elif name == 'viewer':
+                viewer = None
+            elif name == 'spaviewer':
+                spaviewer = None
+            elif name == 'mobile':
+                mobile = None
 
     response = {
         'plugin_manuals': plugin_manuals,

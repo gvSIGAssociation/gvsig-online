@@ -54,7 +54,7 @@ def _deny(request):
 
 
 def _lang(request):
-    return getattr(request, 'LANGUAGE_CODE', None) or dc.DEFAULT_LANG
+    return getattr(request, 'LANGUAGE_CODE', None) or dc.main_lang()
 
 
 def _navigation(request, current_manual, current_page):
@@ -209,6 +209,21 @@ def documentation_file(request, app, path):
     if kind == 'asset':
         return _file_response(item.file.open('rb'), item.file.name, ext in _DOWNLOAD_TYPES, private_cache=True)
     return _file_response(open(item, 'rb'), item, ext in _DOWNLOAD_TYPES)
+
+
+@require_safe
+def documentation_card_file(request, app, card):
+    """PDF de una tarjeta de la página de documentación (cards y overrides del docs.yml de una app),
+    en el idioma del usuario o en el de respaldo. Se abre en el navegador."""
+    found = dc.find_card(app, card)
+    if not found:
+        raise Http404()
+    if not dc.can_see_card(request.user, found):
+        return _deny(request)
+    path, _used = found.file_for(_lang(request))
+    if not path:
+        raise Http404()
+    return _file_response(open(path, 'rb'), path, False)
 
 
 def _file_response(handle, name, as_attachment, private_cache=False):

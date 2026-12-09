@@ -38,7 +38,9 @@ logger = logging.getLogger('gvsigol')
 DOCS_DIRNAME = 'docs'
 MANIFEST_NAME = 'docs.yml'
 CENTRAL_MANIFEST_NAME = 'manuales.yml'
-DEFAULT_LANG = 'es'
+# Idioma en que se escriben los manuales: el de los textos sin traducir de los manifiestos y
+# el último recurso si una página no existe en ningún otro idioma instalado.
+SOURCE_LANG = 'es'
 AUDIENCES = ('public', 'user', 'staff', 'superuser')
 FILES_SEGMENT = '_files'
 
@@ -113,13 +115,18 @@ class Manual:
         try:
             names = os.listdir(self.root)
         except OSError:
-            return [DEFAULT_LANG]
+            return [main_lang()]
         result = []
         for name in names:
             folder = os.path.join(self.root, name, self.path) if self.is_central else os.path.join(self.root, name)
             if name != 'assets' and os.path.isdir(folder):
                 result.append(name)
         return sorted(result)
+
+    def shown_lang(self, lang: str) -> Optional[str]:
+        """Idioma en que se mostrará el manual a quien usa «lang» (el primero disponible)."""
+        available = self.langs()
+        return next((code for code in lang_codes(lang) if code in available), None)
 
     def repo_path(self, rel: str) -> str:
         """Ruta de un fichero del manual dentro de su repositorio (para el ZIP y los avisos)."""
@@ -139,7 +146,7 @@ def _texts(value) -> Dict[str, str]:
     if isinstance(value, dict):
         return {str(k).lower(): str(v) for k, v in value.items() if v}
     if value:
-        return {DEFAULT_LANG: str(value)}
+        return {SOURCE_LANG: str(value)}
     return {}
 
 
@@ -159,7 +166,7 @@ def _manual_from(item: dict, app: str, root: str, path: str = '', repo_root: str
     if not _SLUG_RE.match(slug):
         raise ValueError('slug de manual no válido: «%s»' % slug)
     audience = _audience(item.get('audience'))
-    manual = Manual(app=app, slug=slug, root=root, title=_texts(item.get('title')) or {DEFAULT_LANG: slug},
+    manual = Manual(app=app, slug=slug, root=root, title=_texts(item.get('title')) or {SOURCE_LANG: slug},
                     description=_texts(item.get('description')), icon=str(item.get('icon') or 'fa-book'),
                     audience=audience, order=int(item.get('order') or 100), path=path, repo_root=repo_root)
     for entry in item.get('pages') or []:
@@ -184,6 +191,117 @@ def _parse_manifest(app: str, root: str) -> List[Manual]:
         if manual:
             manuals.append(manual)
     return manuals
+
+
+CARD_GROUPS = ('viewer', 'admin', 'plugins')
+
+# PDF antiguos de la página de documentación y el manual en Markdown que los sustituye. Si el
+# usuario ve ese manual (o una tarjeta del entorno que lo sustituye), el PDF no se muestra.
+LEGACY_PDF_EQUIVALENTS = {
+    'admin': ('gvsigol_core', 'admin'),
+    'viewer': ('gvsigol_core', 'visor-clasico'),
+    'spaviewer': ('gvsigol_core', 'visor'),
+    'mobile': ('gvsigol_core', 'mapps'),
+}
+
+# Manuales de cada visor: solo se muestran si el visor está en VIEWER_UI_CHOICES
+VIEWER_UI_MANUALS = {
+    ('gvsigol_core', 'visor-clasico'): 'bootstrap_ui',
+    ('gvsigol_core', 'visor'): 'react_spa_ui',
+}
+
+
+class Card:
+    """Tarjeta de la página de documentación que abre un PDF de la carpeta docs/ de una app.
+
+    Se declaran en el docs.yml de la app (normalmente la app de proyecto de un entorno):
+
+    - en «cards», una tarjeta propia (p. ej. los manuales de un cliente);
+    - en «overrides», un PDF que ocupa el lugar de la tarjeta de un manual central en Markdown
+      (replaces = (app, slug) de ese manual).
+    """
+    def __init__(self, app: str, slug: str, root: str, title: Dict[str, str], description: Dict[str, str],
+                 icon: str, audience: str, group: str, order: int, files: Dict[str, str],
+                 replaces: Optional[Tuple[str, str]] = None):
+        self.app = app
+        self.slug = slug
+        self.root = root            # carpeta docs/ de la app
+        self.title = title
+        self.description = description
+        self.icon = icon
+        self.audience = audience
+        self.group = group
+        self.order = order
+        self.files = files          # {idioma: ruta relativa a docs/}; '*' vale para cualquier idioma
+        self.replaces = replaces
+
+    def __repr__(self):
+        return 'Card(%r, %r%s)' % (self.app, self.slug, ', replaces %s/%s' % self.replaces if self.replaces else '')
+
+    def file_for(self, lang: str) -> Tuple[Optional[str], Optional[str]]:
+        """(ruta absoluta, idioma usado) del PDF en el idioma pedido o en el de respaldo."""
+        candidates = [(code, self.files[code]) for code in lang_codes(lang) if code in self.files]
+        if '*' in self.files:
+            candidates.append((None, self.files['*']))
+        candidates += [(code, rel) for code, rel in self.files.items() if code != '*']
+        root = os.path.realpath(self.root)
+        for code, rel in candidates:
+            full = os.path.realpath(os.path.join(root, rel))
+            if full.startswith(root + os.sep) and os.path.isfile(full):
+                return full, code
+        return None, None
+
+
+def _card_files(value, where: str) -> Dict[str, str]:
+    if isinstance(value, dict):
+        files = {str(k).lower(): safe_relpath(str(v)) for k, v in value.items() if v}
+    elif value:
+        files = {'*': safe_relpath(str(value))}
+    else:
+        files = {}
+    if not files or not all(files.values()):
+        raise ValueError('fichero no válido en %s' % where)
+    if not all(rel.lower().endswith('.pdf') for rel in files.values()):
+        raise ValueError('solo se admiten PDF en %s' % where)
+    return files
+
+
+def _card_from(item: dict, app: str, root: str, replaces=None, base: Optional[Manual] = None) -> Card:
+    slug = str(item.get('slug') or (replaces and '%s--%s' % replaces) or '')
+    if not _SLUG_RE.match(slug):
+        raise ValueError('slug de tarjeta no válido: «%s»' % slug)
+    audience = _audience(item.get('audience'), base.audience if base else 'staff')
+    group = str(item.get('group') or ('admin' if audience in ('staff', 'superuser') else 'viewer'))
+    if group not in CARD_GROUPS:
+        raise ValueError('group «%s» no válido (%s)' % (group, ', '.join(CARD_GROUPS)))
+    return Card(app=app, slug=slug, root=root,
+                title=_texts(item.get('title')) or (base.title if base else {SOURCE_LANG: slug}),
+                description=_texts(item.get('description')) or (base.description if base else {}),
+                icon=str(item.get('icon') or (base.icon if base else 'fa-file-pdf-o')),
+                audience=audience, group=group, order=int(item.get('order') or (base.order if base else 100)),
+                files=_card_files(item.get('file'), slug), replaces=replaces)
+
+
+def _parse_cards(app: str, root: str) -> List[Card]:
+    """«cards» y «overrides» del docs.yml de un paquete. Una entrada con errores se omite (con aviso
+    en el log) sin afectar a las demás."""
+    with open(os.path.join(root, MANIFEST_NAME), encoding='utf-8') as f:
+        data = yaml.safe_load(f) or {}
+    cards = []
+    for kind in ('cards', 'overrides'):
+        for item in data.get(kind) or []:
+            try:
+                if kind == 'overrides':
+                    target_app, _, target_slug = str(item.get('manual') or '').partition('/')
+                    if not target_app or not _SLUG_RE.match(target_slug):
+                        raise ValueError('manual debe ser «<app>/<slug>»')
+                    replaces = (target_app, target_slug)
+                    cards.append(_card_from(item, app, root, replaces=replaces, base=find_manual(*replaces)))
+                else:
+                    cards.append(_card_from(item, app, root))
+            except Exception:
+                logger.exception('Tarjeta de documentación no válida en %s: %r', os.path.join(root, MANIFEST_NAME), item)
+    return cards
 
 
 def _parse_central(docs_root: str) -> List[Manual]:
@@ -228,17 +346,18 @@ def central_root() -> Optional[str]:
 
 
 _cache_lock = threading.Lock()
-_manifest_cache = {}  # type: Dict[str, Tuple[float, List[Manual]]]
+_manifest_cache = {}  # type: Dict[Tuple[str, str], Tuple[float, list]]
 
 
-def _cached(manifest: str, parse) -> List[Manual]:
-    """Manuales de un manifiesto, releídos solo si cambia el fichero."""
+def _cached(manifest: str, parse, kind: str = 'manuals') -> list:
+    """Manuales (o tarjetas) de un manifiesto, releídos solo si cambia el fichero."""
     try:
         mtime = os.path.getmtime(manifest)
     except OSError:
         return []
+    key = (manifest, kind)
     with _cache_lock:
-        cached = _manifest_cache.get(manifest)
+        cached = _manifest_cache.get(key)
     if not cached or cached[0] != mtime:
         try:
             cached = (mtime, parse())
@@ -246,7 +365,7 @@ def _cached(manifest: str, parse) -> List[Manual]:
             logger.exception('Manifiesto de documentación no válido: %s', manifest)
             cached = (mtime, [])
         with _cache_lock:
-            _manifest_cache[manifest] = cached
+            _manifest_cache[key] = cached
     return cached[1]
 
 
@@ -272,6 +391,22 @@ def all_manuals() -> List[Manual]:
 
 def find_manual(app: str, slug: str) -> Optional[Manual]:
     return next((m for m in all_manuals() if m.app == app and m.slug == slug), None)
+
+
+def all_cards() -> List[Card]:
+    """Tarjetas PDF («cards» y «overrides») declaradas en el docs.yml de las apps instaladas."""
+    cards = []
+    for config in apps.get_app_configs():
+        if not config.name.startswith('gvsigol'):
+            continue
+        root = os.path.join(config.path, DOCS_DIRNAME)
+        manifest = os.path.join(root, MANIFEST_NAME)
+        cards += _cached(manifest, lambda c=config, r=root: _parse_cards(c.name, r), kind='cards')
+    return sorted(cards, key=lambda c: (c.order, c.app, c.slug))
+
+
+def find_card(app: str, slug: str) -> Optional[Card]:
+    return next((c for c in all_cards() if c.app == app and c.slug == slug), None)
 
 
 _reader_available = None
@@ -401,10 +536,15 @@ def can_read_admin_manuals(user) -> bool:
     return _active(user) and (user.is_staff or user.is_superuser)
 
 
-def app_allows_manual(user, app_name: str) -> bool:
+def app_allows_manual(user, app_name: str, audience: str = 'staff') -> bool:
     """Además de la audiencia del manifiesto: el manual sigue al acceso a la herramienta.
-    La misma regla vale en el escritorio, en un plugin, en el visor y en un panel."""
+    La misma regla vale en el escritorio, en un plugin, en el visor y en un panel.
+
+    En un plugin o app de proyecto, un manual «public» o «user» lo ve quien indique su audiencia
+    (la comprueba can_see); los de «staff» y «superuser» siguen además al menú de la herramienta."""
     if is_extension_app(app_name):
+        if audience in ('public', 'user'):
+            return True
         return user_can_see_plugin_manual(user, app_name)
     if app_name in SUPERUSER_CORE_APPS:
         return _active(user) and user.is_superuser
@@ -417,7 +557,16 @@ def can_see_manual(user, manual: Manual) -> bool:
     """Audiencia del manifiesto y acceso real a la app. El administrador pasa las dos."""
     if not can_see(user, manual.audience):
         return False
-    return app_allows_manual(user, manual.app)
+    return app_allows_manual(user, manual.app, manual.audience)
+
+
+def can_see_card(user, card: Card) -> bool:
+    """La misma regla que un manual: audiencia de la tarjeta y acceso a la app que la declara."""
+    return can_see(user, card.audience) and app_allows_manual(user, card.app, card.audience)
+
+
+def visible_cards(user) -> List[Card]:
+    return [card for card in all_cards() if can_see_card(user, card)]
 
 
 def extension_manuals_to_scan(user, installed) -> List[str]:
@@ -450,16 +599,61 @@ def visible_pages(user, manual: Manual) -> List[Page]:
     return [p for p in manual.pages if can_see(user, p.audience)]
 
 
-def lang_codes(lang: str) -> List[str]:
+def _normalize_lang(lang) -> str:
+    return (lang or '').strip().lower().replace('_', '-')
+
+
+def main_lang() -> str:
+    """Idioma principal del entorno: el primero de LANGUAGES (los demás son adicionales)."""
+    return (env_lang_codes() or [SOURCE_LANG])[0]
+
+
+def docs_release(version: Optional[str] = None) -> str:
+    """Release de la documentación que corresponde a una versión de gvSIG Online (por defecto la
+    del despliegue, GVSIGOL_VERSION): la rama de gvsig_doc con sus manuales.
+
+    4.4.2 → 4.4; 4.5.0-rc1 → 4.5; 4.5.0-dev (desarrollo) → dev, la rama principal."""
+    version = str(version if version is not None else getattr(settings, 'GVSIGOL_VERSION', '') or '').strip()
+    if not version or 'dev' in version.lower():
+        return 'dev'
+    match = re.match(r'^v?(\d+)\.(\d+)', version)
+    return '%s.%s' % match.groups() if match else 'dev'
+
+
+def env_lang_codes() -> List[str]:
+    """Códigos de LANGUAGES del entorno, normalizados y en su orden."""
     codes = []
-    normalized = (lang or '').strip().lower().replace('_', '-')
-    if normalized:
-        codes.append(normalized)
-        primary = normalized.split('-')[0]
-        if primary not in codes:
-            codes.append(primary)
-    if DEFAULT_LANG not in codes:
-        codes.append(DEFAULT_LANG)
+    for item in getattr(settings, 'LANGUAGES', None) or []:
+        code = _normalize_lang(item[0] if isinstance(item, (tuple, list)) else item)
+        if code and code not in codes:
+            codes.append(code)
+    return codes
+
+
+# Idiomas de gvSIG Online (los de _all_gvsigol_supported_languages en settings.py)
+KNOWN_LANGS = ('es', 'ca-es-valencia', 'ca', 'en', 'pt', 'de', 'pt-br', 'eu')
+
+
+def _related(lang) -> List[str]:
+    """El idioma y, a continuación, las otras variantes del mismo idioma: pt-br → pt;
+    pt → pt-br; ca-es-valencia → ca; ca → ca-es-valencia."""
+    code = _normalize_lang(lang)
+    if not code:
+        return []
+    primary = code.split('-')[0]
+    variants = [c for c in KNOWN_LANGS + tuple(env_lang_codes()) if c.split('-')[0] == primary]
+    return [code, primary] + variants
+
+
+def lang_codes(lang: str) -> List[str]:
+    """Idiomas a probar, en orden: el pedido, otra variante del mismo idioma (pt-br ↔ pt,
+    ca-es-valencia ↔ ca), el principal del entorno (y sus variantes) y, como último recurso, el de
+    origen de los manuales. Las variantes son traducciones distintas: si se usa otra, la página y la
+    tarjeta lo indican (is_fallback)."""
+    codes = []
+    for code in _related(lang) + _related(main_lang()) + [SOURCE_LANG]:
+        if code and code not in codes:
+            codes.append(code)
     return codes
 
 
@@ -480,7 +674,7 @@ def page_file(manual: Manual, page: Page, lang: str) -> Tuple[Optional[str], Opt
 
 
 def is_fallback(used_lang: Optional[str], lang: str) -> bool:
-    return bool(used_lang) and used_lang not in lang_codes(lang)[:2]
+    return bool(used_lang) and used_lang != _normalize_lang(lang or main_lang())
 
 
 # --------------------------------------------------------------------------------------------
@@ -549,17 +743,21 @@ def asset(app: str, rel: str):
 def locate_file(app: str, rel: Optional[str]):
     """Fichero de docs/ de una app: ('asset', DocAsset) si se subió desde la web, ('path', ruta)
     si está en el repositorio, o None. Lo que no existe en el idioma de la página se busca en el
-    de por defecto. Lo usan el lector (_files) y el PDF."""
+    principal del entorno y después en el de origen. Lo usan el lector (_files) y el PDF."""
     manuals = [m for m in all_manuals() if m.app == app]
     if not manuals or not rel:
         return None
     first, _, rest = rel.partition('/')
-    fallback = DEFAULT_LANG + '/' + rest if rest and first not in (DEFAULT_LANG, 'assets') else None
+    candidates = [rel]
+    if rest and first != 'assets':
+        for code in (main_lang(), SOURCE_LANG):
+            if code != first and code + '/' + rest not in candidates:
+                candidates.append(code + '/' + rest)
     # Una imagen subida desde la web sustituye a la del repositorio
-    uploaded = asset(app, rel) or (asset(app, fallback) if fallback else None)
+    uploaded = next((a for a in (asset(app, c) for c in candidates) if a is not None), None)
     if uploaded is not None:
         return 'asset', uploaded
-    for candidate in [rel] + ([fallback] if fallback else []):
+    for candidate in candidates:
         for manual in manuals:
             full = manual.resolve(candidate)
             if full and os.path.isfile(full):

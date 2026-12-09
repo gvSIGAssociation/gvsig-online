@@ -1,5 +1,5 @@
-{% load i18n %}{# Tarjeta de un manual en Markdown (se lee en esta misma pestaña). Recibe «manual». #}
-<a class="doc-card doc-card--online" href="{{ manual.url }}">
+{% load i18n %}{# Tarjeta de un manual en Markdown (se lee en esta misma pestaña) o de un PDF declarado por el entorno en su docs.yml (manual.pdf: se abre en otra pestaña). Recibe «manual». #}
+<a class="doc-card{% if not manual.pdf %} doc-card--online{% endif %}" href="{{ manual.url }}"{% if manual.pdf %} target="_blank" rel="noopener"{% endif %}>
 	<span class="doc-card__top">
 		<span class="doc-card__icon" aria-hidden="true"><i class="fa {{ manual.icon }}"></i></span>
 		<span class="doc-card__body">
@@ -8,7 +8,16 @@
 		</span>
 	</span>
 	<span class="doc-card__foot">
+		{% if manual.pdf %}
+		<span class="doc-chip">PDF</span>
+		{% else %}
 		<span class="doc-chip">{% trans "Online" context "documentation" %}</span>
+		{% endif %}
+		{% if manual.lang %}<span class="doc-chip doc-chip--lang" title="{% trans "Not available in your language" context "documentation" %}">{{ manual.lang|upper }}</span>{% endif %}
+		{% if manual.pdf %}
+		<span class="doc-card__open">{% trans "Open manual" context "documentation" %} <i class="fa fa-external-link" aria-hidden="true"></i></span>
+		{% else %}
 		<span class="doc-card__open">{% trans "Read manual" context "documentation" %} <i class="fa fa-arrow-right" aria-hidden="true"></i></span>
+		{% endif %}
 	</span>
 </a>

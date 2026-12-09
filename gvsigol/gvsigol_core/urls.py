@@ -21,6 +21,8 @@ urlpatterns = [
     path('documentation/', core_views.documentation, name='documentation'),
     # Manuales en Markdown de cada app (<paquete>/docs/): recursos, manual y página
     path('documentation/<str:app>/_files/<path:path>', views_docs.documentation_file, name='documentation_file'),
+    # PDF de las tarjetas del docs.yml de una app. Antes que el manual: «_cards» no puede ser su nombre
+    path('documentation/<str:app>/_cards/<slug:card>/', views_docs.documentation_card_file, name='documentation_card_file'),
     path('documentation/<str:app>/<slug:manual>/', views_docs.documentation_manual, name='documentation_manual'),
     # Antes que la página: «_pdf» no puede ser el nombre de una página (empiezan por letra o número)
     path('documentation/<str:app>/<slug:manual>/_pdf/', views_docs.documentation_pdf, name='documentation_pdf'),
