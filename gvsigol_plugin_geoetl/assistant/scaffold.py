@@ -88,7 +88,7 @@ SUMMARIES = {
 
 EXTRA_CHOICES = {
     ('output_Postgis', 'operation'): [
-        'CREATE', 'DROPANDCREATE', 'APPEND', 'OVERWRITE', 'UPDATE', 'DELETE',
+        'CREATE', 'DROPANDCREATE', 'APPEND', 'OVERWRITE', 'UPDATE', 'UPSERT', 'DELETE',
     ],
     ('trans_MGRS', 'select'): ['mgrstolatlon', 'latlontomgrs'],
     ('input_Sharepoint', 'format'): ['excel'],

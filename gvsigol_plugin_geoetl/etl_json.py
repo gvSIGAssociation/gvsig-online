@@ -8,12 +8,15 @@ Además del JSON tabular que ya leía pandas (lista de registros u objeto de col
   - JSON de consulta de ArcGIS REST (MapServer/FeatureServer .../query?f=json): una fila por
     elemento con sus «attributes», en el orden de «fields».
 
-En los dos últimos casos solo se leen los atributos (la geometría se ignora). Los valores anidados
+En los dos últimos casos se leen los atributos; la geometría solo si se pide (opción «Leer también la
+geometría», parámetro geometry): entonces va como WKT en la columna GEOMETRY_WKT y su SRID en
+df.attrs['srid'], y input_Json la convierte en wkb_geometry. Sin la opción, como siempre. Los valores anidados
 (objetos o listas) se guardan como texto JSON para que se puedan escribir en PostgreSQL, y las columnas
 numéricas enteras con nulos se mantienen enteras (Int64) en lugar de pasar a decimales.
 """
 import io
 import json
+import re
 
 import pandas as pd
 import requests
@@ -61,31 +64,145 @@ def _integral_to_int64(df):
     return df
 
 
+# Columna temporal con la geometría en WKT (input_Json la convierte en wkb_geometry y la quita)
+GEOMETRY_WKT = '__geometry_wkt'
+# Identificadores de ArcGIS para Web Mercator
+_WEB_MERCATOR = {102100, 102113, 900913, 3857}
+
+
+def _true(value):
+    return value is True or str(value).lower() == 'true'
+
+
+def _wkt(geojson_geometry):
+    """WKT de una geometría GeoJSON, o None si no hay o no es válida."""
+    if not isinstance(geojson_geometry, dict):
+        return None
+    try:
+        from shapely.geometry import shape
+        geometry = shape(geojson_geometry)
+    except Exception:
+        return None
+    return None if geometry.is_empty else geometry.wkt
+
+
+def geojson_srid(obj):
+    """SRID de un GeoJSON: su «crs» antiguo si lo trae (EPSG:xxxx); si no, 4326 (RFC 7946)."""
+    name = (((obj.get('crs') or {}).get('properties') or {}).get('name') or '') if isinstance(obj, dict) else ''
+    match = re.search(r'EPSG:+(\d+)', name)
+    return int(match.group(1)) if match else 4326
+
+
+def arcgis_srid(obj):
+    """SRID de una respuesta de ArcGIS (spatialReference), o None si no lo indica."""
+    sr = obj.get('spatialReference') or {}
+    wkid = sr.get('latestWkid') or sr.get('wkid')
+    if not wkid:
+        return None
+    return 3857 if int(wkid) in _WEB_MERCATOR else int(wkid)
+
+
+def _ring_area(ring):
+    return sum(x1 * y2 - x2 * y1 for (x1, y1, *_), (x2, y2, *_) in zip(ring, ring[1:] + ring[:1])) / 2.0
+
+
+def _esri_polygon(rings):
+    """Anillos de ArcGIS a GeoJSON: los exteriores van en sentido horario y los huecos al revés."""
+    from shapely.geometry import Point, Polygon
+    shells, holes = [], []
+    for ring in rings or []:
+        if len(ring) < 4:
+            continue
+        (shells if _ring_area(ring) < 0 else holes).append(ring)
+    polygons = [[shell] for shell in shells]
+    for hole in holes:
+        owner = next((p for p in polygons if Polygon(p[0]).contains(Point(hole[0][0], hole[0][1]))), None)
+        if owner is None:
+            polygons.append([hole])          # un anillo suelto mal orientado: se toma como exterior
+        else:
+            owner.append(hole)
+    if not polygons:
+        return None
+    if len(polygons) == 1:
+        return {'type': 'Polygon', 'coordinates': polygons[0]}
+    return {'type': 'MultiPolygon', 'coordinates': polygons}
+
+
+def esri_geometry(geometry):
+    """Geometría JSON de ArcGIS (x/y, points, paths, rings) como GeoJSON, o None."""
+    if not isinstance(geometry, dict):
+        return None
+    if 'x' in geometry and 'y' in geometry:
+        if geometry['x'] is None or geometry['y'] is None:
+            return None
+        return {'type': 'Point', 'coordinates': [geometry['x'], geometry['y']]}
+    if geometry.get('points'):
+        return {'type': 'MultiPoint', 'coordinates': geometry['points']}
+    if geometry.get('paths'):
+        paths = geometry['paths']
+        if len(paths) == 1:
+            return {'type': 'LineString', 'coordinates': paths[0]}
+        return {'type': 'MultiLineString', 'coordinates': paths}
+    if geometry.get('rings'):
+        return _esri_polygon(geometry['rings'])
+    return None
+
+
 def _records_frame(records, columns=None):
     rows = [{k: _flatten_value(v) for k, v in (r or {}).items()} for r in records]
     df = pd.DataFrame(rows, columns=columns) if columns else pd.DataFrame(rows)
     return _integral_to_int64(df)
 
 
-def geojson_frame(obj):
+def _with_geometry(df, wkts, srid):
+    df[GEOMETRY_WKT] = pd.Series(wkts, index=df.index, dtype='object')
+    df.attrs['srid'] = srid
+    return df
+
+
+def geojson_frame(obj, with_geometry=False):
     features = obj.get('features') or [] if obj.get('type') == 'FeatureCollection' else [obj]
-    return _records_frame([f.get('properties') for f in features if isinstance(f, dict)])
+    features = [f for f in features if isinstance(f, dict)]
+    df = _records_frame([f.get('properties') for f in features])
+    if with_geometry:
+        df = _with_geometry(df, [_wkt(f.get('geometry')) for f in features], geojson_srid(obj))
+    return df
 
 
-def arcgis_frame(obj):
+def arcgis_frame(obj, with_geometry=False):
     columns = [f.get('name') for f in obj.get('fields') or [] if isinstance(f, dict) and f.get('name')]
-    records = [f.get('attributes') for f in obj['features'] if isinstance(f, dict)]
+    features = [f for f in obj['features'] if isinstance(f, dict)]
+    records = [f.get('attributes') for f in features]
     if columns:
         extra = []
         for r in records:
             extra += [k for k in (r or {}) if k not in columns and k not in extra]
         columns += extra
-    return _records_frame(records, columns or None)
+    df = _records_frame(records, columns or None)
+    if with_geometry:
+        df = _with_geometry(df, [_wkt(esri_geometry(f.get('geometry'))) for f in features], arcgis_srid(obj))
+    return df
 
 
-def read_json_frame(source, is_url=False):
-    """DataFrame con el contenido de un JSON (ruta de fichero o URL)."""
-    text = _load_text(source, is_url)
+def read_json_frame(source, is_url=False, with_geometry=False):
+    """DataFrame con el contenido de un JSON (ruta de fichero o URL).
+
+    with_geometry: en GeoJSON y ArcGIS añade la geometría (columna GEOMETRY_WKT, SRID en df.attrs).
+    """
+    return frame_from_text(_load_text(source, is_url), with_geometry)
+
+
+def json_format(obj):
+    """'geojson', 'arcgis' o 'json' (tabular) para un JSON ya decodificado."""
+    if _is_geojson(obj):
+        return 'geojson'
+    if _is_arcgis(obj):
+        return 'arcgis'
+    return 'json'
+
+
+def frame_from_text(text, with_geometry=False):
+    """Como read_json_frame, pero con el texto ya descargado (la plantilla lo descarga con controles)."""
     try:
         obj = json.loads(text)
     except ValueError:
@@ -95,9 +212,9 @@ def read_json_frame(source, is_url=False):
         err = obj['error']
         raise Exception('Error del servicio JSON: %s %s' % (err.get('code', ''), err.get('message', '')))
     if _is_geojson(obj):
-        return geojson_frame(obj)
+        return geojson_frame(obj, with_geometry)
     if _is_arcgis(obj):
-        return arcgis_frame(obj)
+        return arcgis_frame(obj, with_geometry)
     return pd.read_json(io.StringIO(text))
 
 
@@ -109,7 +226,8 @@ def lstrip_text_columns(df):
 
 
 def read_json_input(dicc):
-    """DataFrame para los parámetros del nodo de entrada JSON («api-rest», «url», «json-file»)."""
+    """DataFrame para los parámetros del nodo de entrada JSON («api-rest», «url», «json-file», «geometry»)."""
+    with_geometry = _true(dicc.get('geometry'))
     if dicc.get('api-rest') == 'true':
-        return read_json_frame(dicc['url'], is_url=True)
-    return read_json_frame(dicc['json-file'])
+        return read_json_frame(dicc['url'], is_url=True, with_geometry=with_geometry)
+    return read_json_frame(dicc['json-file'], with_geometry=with_geometry)

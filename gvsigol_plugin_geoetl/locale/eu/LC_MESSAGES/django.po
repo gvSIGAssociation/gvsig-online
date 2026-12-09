@@ -1142,3 +1142,171 @@ msgstr "Errorea"
 
 msgid "Outputs / Visualizer"
 msgstr "Irteerak / Bisualizatzailea"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "A GeoJSON or an ArcGIS query (…/query) that returns geometry."
+msgstr "Geometria itzultzen duen GeoJSON bat edo ArcGIS kontsulta bat (…/query)."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "A ready-made workflow for a common case, filled in with a few details"
+msgstr "Kasu ohiko baterako prest dagoen lan-fluxua, datu gutxi batzuekin betetzen dena"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Blank workflow"
+msgstr "Lan-fluxu hutsa"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Both tables are created with the reading of the test as their first reading and the workflow is saved and opened in the editor. It is not run or scheduled: you do that from the editor, as with any workflow."
+msgstr "Bi taulak probako irakurketa lehen irakurketa gisa dutela sortzen dira, eta lan-fluxua gorde eta editorean irekitzen da. Ez da exekutatzen ez programatzen: hori editoretik egiten duzu, beste edozein fluxurekin bezala."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Choose…"
+msgstr "Aukeratu…"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Choose the layer group where they are published."
+msgstr "Aukeratu non argitaratzen diren geruza-taldea."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Create workflow"
+msgstr "Sortu lan-fluxua"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Creating…"
+msgstr "Sortzen…"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Current table"
+msgstr "Uneko taula"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "days (0 = always)"
+msgstr "egun (0 = beti)"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "elements"
+msgstr "elementu"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "fields"
+msgstr "eremu"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Fields that are kept"
+msgstr "Gordetzen diren eremuak"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Fill in the name, the source, the identifier and the tables."
+msgstr "Bete izena, iturria, identifikatzailea eta taulak."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "From template…"
+msgstr "Txantiloitik…"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "history"
+msgstr "historikoa"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "History table"
+msgstr "Taula historikoa"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Identifier of each element"
+msgstr "Elementu bakoitzaren identifikatzailea"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "If it already exists, it is updated; if it is new, it is added."
+msgstr "Lehendik badago, eguneratu egiten da; berria bada, gehitu."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Keep the history"
+msgstr "Gorde historikoa"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Layer group"
+msgstr "Geruza-taldea"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Lower case letters, numbers and «_». They must not exist in the data store."
+msgstr "Minuskulak, zenbakiak eta «_». Ez dute biltegian egon behar."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "More templates will come later."
+msgstr "Txantiloi gehiago, aurrerago."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "New workflow from a template"
+msgstr "Lan-fluxu berria txantiloitik"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "now"
+msgstr "orain"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Opens the empty editor, as until now"
+msgstr "Editore hutsa irekitzen du, orain arte bezala"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Publish both tables as layers"
+msgstr "Argitaratu bi taulak geruza gisa"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Reading the source…"
+msgstr "Iturria irakurtzen…"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Reads a source every few minutes: the latest reading in one table and every reading, with its date, in another."
+msgstr "Iturri bat minutu gutxi batzuetan behin irakurtzen du: azken irakurketa taula batean eta irakurketa guztiak, beren datarekin, beste batean."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Real-time data"
+msgstr "Denbora errealeko datuak"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Something went wrong. Try again in a moment."
+msgstr "Zerbaitek huts egin du. Saiatu berriro une batean."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Source (URL)"
+msgstr "Iturria (URL)"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Target data store"
+msgstr "Helmuga-biltegia"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Templates"
+msgstr "Txantiloiak"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Test"
+msgstr "Probatu"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Test the source first."
+msgstr "Probatu lehenengo iturria."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "The current one with «View in real time»; the history one with the time dimension, ready for the viewer time control."
+msgstr "Unekoa «Ikusi denbora errealean» aukerarekin; historikoa denbora-dimentsioarekin, bisorearen denbora-kontrolerako prest."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "The source responds"
+msgstr "Iturriak erantzuten du"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "used by the template"
+msgstr "txantiloiak erabiltzen du"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Workflow name"
+msgstr "Lan-fluxuaren izena"
+
+#: templates/etl.html
+msgid "Real-time data from a URL"
+msgstr "Denbora errealeko datuak URL batetik"
+
+#: templates/etl.html
+msgid "Opens the template in a new tab"
+msgstr "Txantiloia beste fitxa batean irekitzen du"

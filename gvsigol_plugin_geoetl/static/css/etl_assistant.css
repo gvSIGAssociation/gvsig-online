@@ -308,6 +308,46 @@
 	border-color: #f1dca4;
 }
 
+/* Plantilla sugerida (ETL_ASSISTANT_TEMPLATES) */
+.pl-assistant__template .pl-assistant__card-title i {
+	color: var(--pl-accent);
+}
+
+.pl-assistant__template-facts {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 2px 8px;
+	margin: 4px 0 6px;
+}
+
+.pl-assistant__template-facts dt {
+	font-weight: 500;
+	color: var(--pl-muted);
+}
+
+.pl-assistant__template-facts dd {
+	margin: 0;
+	min-width: 0;
+}
+
+.pl-assistant__template-url {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.pl-assistant__template-note {
+	margin: 0 0 6px;
+	color: var(--pl-muted);
+}
+
+.pl-assistant__template .btn-pl-add {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	text-decoration: none;
+}
+
 /* Problemas del flujo con botones (ETL_ASSISTANT_ACTIONS) */
 .pl-assistant__card-title {
 	font-weight: 600;

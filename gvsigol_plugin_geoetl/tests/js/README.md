@@ -39,3 +39,17 @@ exportación a Markdown.
 ```bash
 NODE_PATH=/tmp/etl-js/node_modules node assistant.js
 ```
+
+## Nuevo proceso desde plantilla
+
+`templates.js` carga el `etl_templates.js` real con el marcado del menú «Nuevo» y del modal sacado de
+`dashboard_geoetl_workspaces_list.html`, y simula el backend (probar, crear, destinos) y el modal de
+Bootstrap. Cubre la apertura y la carga de almacenes y grupos, las tablas propuestas desde el nombre, el
+resultado de probar la fuente (identificador numérico primero, campos reservados desactivados), que cambiar
+la URL obligue a volver a probar, las validaciones, lo que se envía al crear, la apertura del editor y los
+errores del servidor. También la apertura desde el asistente (`?template=realtime&name=…&url=…&id_field=…`):
+modal relleno, prueba automática, identificador sugerido, sin crear nada y sin volver a abrirse al recargar.
+
+```bash
+NODE_PATH=/tmp/etl-js/node_modules node templates.js
+```

@@ -1595,3 +1595,71 @@ msgstr "Esquema suggerit per a la pestanya d'eixida activa."
 
 msgid "Could not suggest the output schema."
 msgstr "No s'ha pogut suggerir l'esquema d'eixida."
+
+#: static/js/TableShape.js
+msgid "UPDATE OR INSERT"
+msgstr "ACTUALITZAR O INSERIR"
+
+#: static/js/TableShape.js
+msgid "Updates the rows that already exist (by the match column) and inserts the new ones"
+msgstr "Actualitza les files que ja existixen (per la columna coincident) i inserix les noves"
+
+#: static/js/TableShape.js
+msgid "Append options"
+msgstr "Opcions d'AFEGIR"
+
+#: static/js/TableShape.js
+msgid "Does not copy ogc_fid: the target table numbers the new rows. Needed to append to the same table again and again."
+msgstr "No copia ogc_fid: la taula de destinació numera les files noves. Necessari per a afegir una vegada i una altra a la mateixa taula."
+
+#: static/js/TableShape.js
+msgid "Number the rows in the target table"
+msgstr "Numerar les files en la taula de destinació"
+
+#: static/js/TableShape.js
+msgid "Keep only the last"
+msgstr "Conservar només els últims"
+
+#: static/js/TableShape.js
+msgid "days, by the date field"
+msgstr "dies, segons el camp de data"
+
+#: static/js/TableShape.js
+msgid "Leave the days empty to keep all the rows."
+msgstr "Deixa els dies buits per a conservar totes les files."
+
+#: static/js/TableShape.js
+msgid "Read the geometry too (GeoJSON or ArcGIS)"
+msgstr "Llegir també la geometria (GeoJSON o ArcGIS)"
+
+#: static/js/TableShape.js
+msgid "Saves the geometry of each element in wkb_geometry, with its coordinate system. Unchecked, only the attributes are read."
+msgstr "Guarda la geometria de cada element en wkb_geometry, amb el seu sistema de referència. Sense marcar, només es lligen els atributs."
+
+#: static/js/Assistant.js
+msgid "Real-time data"
+msgstr "Dades en temps real"
+
+#: static/js/Assistant.js
+msgid "Suggested template"
+msgstr "Plantilla suggerida"
+
+#: static/js/Assistant.js
+msgid "Process name"
+msgstr "Nom del procés"
+
+#: static/js/Assistant.js
+msgid "Data source"
+msgstr "Font"
+
+#: static/js/Assistant.js
+msgid "Identifier field"
+msgstr "Identificador"
+
+#: static/js/Assistant.js
+msgid "Opens in a new tab. The source is tested there and nothing is created until you press Create."
+msgstr "S'obri en una altra pestanya. Allí es prova la font i no es crea res fins que polses Crear."
+
+#: static/js/Assistant.js
+msgid "Open template"
+msgstr "Obrir plantilla"

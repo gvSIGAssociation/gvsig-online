@@ -55,6 +55,8 @@ env_plugin_geoetl = environ.Env(
     ETL_ASSISTANT_NEXT_STEPS=(bool, True),
     # El asistente lee las columnas de las entradas y pregunta por los campos con sus valores reales.
     ETL_ASSISTANT_COLUMNS=(bool, True),
+    # El asistente sugiere plantillas del listado (p. ej. «Datos en tiempo real») con un botón; no crea nada.
+    ETL_ASSISTANT_TEMPLATES=(bool, False),
     # Nodos IA del canvas (trans_AIText + trans_AIAction). Apagado hasta que la instalación lo active.
     # Texto envía valores al proveedor; Procesar datos genera SQL con el mismo modelo.
     ETL_AI_NODES_ENABLED=(bool, False),
@@ -130,6 +132,7 @@ ETL_ASSISTANT_ALTERNATIVES = env_plugin_geoetl('ETL_ASSISTANT_ALTERNATIVES')
 ETL_ASSISTANT_PARAM_PICKER = env_plugin_geoetl('ETL_ASSISTANT_PARAM_PICKER')
 ETL_ASSISTANT_NEXT_STEPS = env_plugin_geoetl('ETL_ASSISTANT_NEXT_STEPS')
 ETL_ASSISTANT_COLUMNS = env_plugin_geoetl('ETL_ASSISTANT_COLUMNS')
+ETL_ASSISTANT_TEMPLATES = env_plugin_geoetl('ETL_ASSISTANT_TEMPLATES')
 ETL_AI_NODES_ENABLED = env_plugin_geoetl('ETL_AI_NODES_ENABLED')
 ETL_AI_TEXT_MAX_VALUES = env_plugin_geoetl('ETL_AI_TEXT_MAX_VALUES')
 ETL_AI_TEXT_BATCH_SIZE = env_plugin_geoetl('ETL_AI_TEXT_BATCH_SIZE')

@@ -40,6 +40,11 @@ function makeEnv(opts = {}) {
     if (opts.columns) {
         panel = panel.replace('class="pl-assistant is-collapsed"', 'class="pl-assistant is-collapsed" data-columns="1"');
     }
+    if (opts.template) {
+        panel = panel.replace('<div id="etl-assistant-examples">', '<div id="etl-assistant-examples"><button type="button" ' +
+            'class="pl-assistant__example" data-when="empty" data-template-href="/gvsigonline/etl/etl_workspace_list/?template=realtime">' +
+            'Tiempo real</button>');
+    }
     if (opts.guided) {
         panel = panel.replace('class="pl-assistant is-collapsed"', 'class="pl-assistant is-collapsed" data-guided="1"');
     }
@@ -1112,6 +1117,74 @@ const reply = (extra) => Object.assign({ reply: '', warnings: [], assumptions: [
         const n7 = fresh.find((f) => f.etlAlias === 'n7');
         assert.ok(n7.y > 140 || n7.y + 80 < 140, 'n7 tapa la conexión: y=' + n7.y);
         assert.ok(Math.abs(n7.y - 80) <= 200, 'n7 se ha ido demasiado lejos: y=' + n7.y);
+    });
+
+    const CARD = { template: 'realtime', name: 'Valenbisi', url: 'https://e.com/q?f=geojson&a=<b>', id_field: 'number',
+        href: '/gvsigonline/etl/etl_workspace_list/?template=realtime&name=Valenbisi&url=https%3A%2F%2Fe.com' };
+
+    await test('plantilla sugerida: tarjeta con enlace en otra pestaña, se conserva al recargar y va al historial', async () => {
+        const w = makeEnv({ id: '7' });
+        await tick();
+        w.$('#etl-assistant-input').val('bicis cada minuto');
+        w.$('#etl-assistant-form').trigger('submit');
+        w.__ajax[0].respond(reply({ reply: 'Te dejo la plantilla.', template_suggestion: CARD,
+                                    next_steps: [{ code: 'explain' }] }));
+        const card = w.$('[data-testid="geoetl-assistant-template"]');
+        assert.strictEqual(card.length, 1);
+        assert.ok(card.text().indexOf('Real-time data') >= 0);
+        assert.strictEqual(card.find('.pl-assistant__template-url').text(), CARD.url);   // texto, no HTML
+        assert.strictEqual(card.find('b').length, 0);
+        assert.ok(card.text().indexOf('number') >= 0);
+        const link = card.find('[data-testid="geoetl-assistant-template-open"]');
+        assert.strictEqual(link.attr('href'), CARD.href);
+        assert.strictEqual(link.attr('target'), '_blank');
+        assert.strictEqual(link.attr('rel'), 'noopener');
+        const reload = makeEnv({ id: '7', session: { 'etl-assistant-chat:7': w.sessionStorage.getItem('etl-assistant-chat:7') } });
+        await tick();
+        assert.strictEqual(reload.$('[data-testid="geoetl-assistant-template"]').length, 1);
+        w.$('#etl-assistant-input').val('gracias');
+        w.$('#etl-assistant-form').trigger('submit');
+        const sent = w.__ajax[1].body.history.find((m) => m.role === 'assistant');
+        assert.deepStrictEqual(sent.template_suggestion, { template: 'realtime', url: CARD.url });
+    });
+
+    await test('plantilla sugerida: sin enlace si no es del propio servidor', async () => {
+        for (const href of ['https://evil.example/x', '//evil.example/x', 'javascript:alert(1)']) {
+            const w = makeEnv({ id: '7' });
+            await tick();
+            w.$('#etl-assistant-input').val('bicis');
+            w.$('#etl-assistant-form').trigger('submit');
+            w.__ajax[0].respond(reply({ reply: 'Te dejo la plantilla.', template_suggestion: Object.assign({}, CARD, { href }) }));
+            assert.strictEqual(w.$('[data-testid="geoetl-assistant-template"]').length, 0, href);
+        }
+    });
+
+    await test('plantilla sugerida: exportación a Markdown', async () => {
+        const w = makeEnv({ id: '7' });
+        await tick();
+        w.$('#etl-assistant-input').val('bicis');
+        w.$('#etl-assistant-form').trigger('submit');
+        w.__ajax[0].respond(reply({ reply: 'Te dejo la plantilla.', template_suggestion: CARD }));
+        let blob = null;
+        w.URL.createObjectURL = (b) => { blob = b; return 'blob:x'; };
+        w.URL.revokeObjectURL = () => {};
+        w.HTMLAnchorElement.prototype.click = () => {};
+        w.$('#etl-assistant-export').trigger('click');
+        const text = await new Promise((resolve) => {
+            const reader = new w.FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.readAsText(blob);
+        });
+        assert.ok(text.indexOf('Suggested template: Real-time data · ' + CARD.url) >= 0, text);
+    });
+
+    await test('ejemplo «Datos en tiempo real»: abre el listado sin llamar al modelo', async () => {
+        const w = makeEnv({ id: '7', empty: true, template: true, guided: true });
+        await tick();
+        w.$('.pl-assistant__example[data-template-href]').trigger('click');
+        assert.deepStrictEqual(w.__opened, ['/gvsigonline/etl/etl_workspace_list/?template=realtime']);
+        assert.strictEqual(w.__ajax.length, 0);
+        assert.strictEqual(w.$('.pl-assistant__guided').length, 0);
     });
 
     console.log('\n' + passed + ' correctos, ' + failed + ' fallidos');

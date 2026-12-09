@@ -1112,3 +1112,171 @@ msgstr "Alphanumeric"
 
 msgid "Outputs / Visualizer"
 msgstr "Outputs / Visualizer"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "A GeoJSON or an ArcGIS query (…/query) that returns geometry."
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "A ready-made workflow for a common case, filled in with a few details"
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Blank workflow"
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Both tables are created with the reading of the test as their first reading and the workflow is saved and opened in the editor. It is not run or scheduled: you do that from the editor, as with any workflow."
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Choose…"
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Choose the layer group where they are published."
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Create workflow"
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Creating…"
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Current table"
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "days (0 = always)"
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "elements"
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "fields"
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Fields that are kept"
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Fill in the name, the source, the identifier and the tables."
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "From template…"
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "history"
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "History table"
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Identifier of each element"
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "If it already exists, it is updated; if it is new, it is added."
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Keep the history"
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Layer group"
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Lower case letters, numbers and «_». They must not exist in the data store."
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "More templates will come later."
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "New workflow from a template"
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "now"
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Opens the empty editor, as until now"
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Publish both tables as layers"
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Reading the source…"
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Reads a source every few minutes: the latest reading in one table and every reading, with its date, in another."
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Real-time data"
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Something went wrong. Try again in a moment."
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Source (URL)"
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Target data store"
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Templates"
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Test"
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Test the source first."
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "The current one with «View in real time»; the history one with the time dimension, ready for the viewer time control."
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "The source responds"
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "used by the template"
+msgstr ""
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Workflow name"
+msgstr ""
+
+#: templates/etl.html
+msgid "Real-time data from a URL"
+msgstr "Real-time data from a URL"
+
+#: templates/etl.html
+msgid "Opens the template in a new tab"
+msgstr "Opens the template in a new tab"

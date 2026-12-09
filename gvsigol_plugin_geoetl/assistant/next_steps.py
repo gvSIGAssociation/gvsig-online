@@ -49,7 +49,8 @@ def compute_steps(nodes, issues, restricted=False):
 
 def attach_next_steps(payload, holder, canvas, catalog, context):
     """Añade 'next_steps' a la respuesta. Sin el interruptor no cambia nada; un fallo tampoco."""
-    if not next_steps_enabled() or payload.get('error') or payload.get('needs_confirmation') or payload.get('questions'):
+    if not next_steps_enabled() or payload.get('error') or payload.get('needs_confirmation') or payload.get('questions') \
+            or payload.get('template_suggestion'):
         return payload
     try:
         nodes, edges = graph_after(holder[-1]['proposal'] if holder else None, canvas)

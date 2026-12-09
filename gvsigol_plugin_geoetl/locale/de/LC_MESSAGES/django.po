@@ -1038,3 +1038,171 @@ msgstr "Fehler"
 
 msgid "Outputs / Visualizer"
 msgstr "Ausgaben / Visualizer"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "A GeoJSON or an ArcGIS query (…/query) that returns geometry."
+msgstr "Ein GeoJSON oder eine ArcGIS-Abfrage (…/query), die Geometrie liefert."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "A ready-made workflow for a common case, filled in with a few details"
+msgstr "Ein fertiger Workflow für einen häufigen Fall, der mit wenigen Angaben ausgefüllt wird"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Blank workflow"
+msgstr "Leerer Workflow"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Both tables are created with the reading of the test as their first reading and the workflow is saved and opened in the editor. It is not run or scheduled: you do that from the editor, as with any workflow."
+msgstr "Beide Tabellen werden mit der Lesung des Tests als erster Lesung angelegt, und der Workflow wird gespeichert und im Editor geöffnet. Er wird weder ausgeführt noch geplant: Das erledigen Sie im Editor wie bei jedem Workflow."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Choose…"
+msgstr "Auswählen…"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Choose the layer group where they are published."
+msgstr "Wählen Sie die Layergruppe, in der sie veröffentlicht werden."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Create workflow"
+msgstr "Workflow erstellen"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Creating…"
+msgstr "Wird erstellt…"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Current table"
+msgstr "Aktuelle Tabelle"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "days (0 = always)"
+msgstr "Tage (0 = immer)"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "elements"
+msgstr "Elemente"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "fields"
+msgstr "Felder"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Fields that are kept"
+msgstr "Gespeicherte Felder"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Fill in the name, the source, the identifier and the tables."
+msgstr "Füllen Sie Name, Quelle, Kennung und Tabellen aus."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "From template…"
+msgstr "Aus Vorlage…"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "history"
+msgstr "Verlauf"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "History table"
+msgstr "Verlaufstabelle"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Identifier of each element"
+msgstr "Kennung jedes Elements"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "If it already exists, it is updated; if it is new, it is added."
+msgstr "Wenn es bereits existiert, wird es aktualisiert; wenn es neu ist, wird es hinzugefügt."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Keep the history"
+msgstr "Verlauf aufbewahren"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Layer group"
+msgstr "Layergruppe"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Lower case letters, numbers and «_». They must not exist in the data store."
+msgstr "Kleinbuchstaben, Ziffern und «_». Sie dürfen im Datenspeicher noch nicht existieren."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "More templates will come later."
+msgstr "Weitere Vorlagen folgen später."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "New workflow from a template"
+msgstr "Neuer Workflow aus Vorlage"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "now"
+msgstr "jetzt"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Opens the empty editor, as until now"
+msgstr "Öffnet den leeren Editor, wie bisher"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Publish both tables as layers"
+msgstr "Beide Tabellen als Layer veröffentlichen"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Reading the source…"
+msgstr "Quelle wird gelesen…"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Reads a source every few minutes: the latest reading in one table and every reading, with its date, in another."
+msgstr "Liest eine Quelle alle paar Minuten: die letzte Lesung in einer Tabelle und alle Lesungen mit Datum in einer anderen."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Real-time data"
+msgstr "Echtzeitdaten"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Something went wrong. Try again in a moment."
+msgstr "Etwas ist schiefgegangen. Versuchen Sie es gleich noch einmal."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Source (URL)"
+msgstr "Quelle (URL)"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Target data store"
+msgstr "Ziel-Datenspeicher"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Templates"
+msgstr "Vorlagen"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Test"
+msgstr "Testen"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Test the source first."
+msgstr "Testen Sie zuerst die Quelle."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "The current one with «View in real time»; the history one with the time dimension, ready for the viewer time control."
+msgstr "Die aktuelle mit «In Echtzeit anzeigen»; der Verlauf mit der Zeitdimension, bereit für die Zeitsteuerung des Viewers."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "The source responds"
+msgstr "Die Quelle antwortet"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "used by the template"
+msgstr "von der Vorlage verwendet"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Workflow name"
+msgstr "Name des Workflows"
+
+#: templates/etl.html
+msgid "Real-time data from a URL"
+msgstr "Echtzeitdaten von einer URL"
+
+#: templates/etl.html
+msgid "Opens the template in a new tab"
+msgstr "Öffnet die Vorlage in einem neuen Tab"

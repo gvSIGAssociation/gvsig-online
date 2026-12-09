@@ -1949,6 +1949,11 @@ input_Json = draw2d.shape.layout.VerticalLayout.extend({
                                 '<label class="col-form-label" >'+gettext('URL:')+'</label>'+
                                 '<input type="text" id="url-'+ID+'" name="url" class="form-control"></input>'+
                             '</div>'+
+                            // Opcional: sin marcar solo se leen los atributos, como siempre
+                            '<div style="margin-top:8px">'+
+                                '<input type="checkbox" id="geometry-'+ID+'"/> '+
+                                '<label for="geometry-'+ID+'" title="'+gettext('Saves the geometry of each element in wkb_geometry, with its coordinate system. Unchecked, only the attributes are read.')+'">'+gettext('Read the geometry too (GeoJSON or ArcGIS)')+'</label>'+
+                            '</div>'+
                         '</form>'+
                     '</div>'+
                     '<div class="modal-footer">'+
@@ -2004,6 +2009,7 @@ input_Json = draw2d.shape.layout.VerticalLayout.extend({
                 {"json-file": $('#json-file-'+ID).val(),
                 "api-rest": $("#api-rest-"+ID).val(),
                 "url": $('#url-'+ID).val(),
+                "geometry": $('#geometry-'+ID).is(':checked'),
                 }
             ]}
 
@@ -19899,6 +19905,11 @@ output_Postgis = draw2d.shape.layout.VerticalLayout.extend({
                                         '<input type="radio" id="update-'+ID+'" name="operation-'+ID+'" class="form-check-input" value="UPDATE">'+
                                         '<label for="update" class="form-check-label">'+gettext('UPDATE')+'</label>'+
                                     '</div>'+
+                                    // Actualizar o insertar: actualiza por la columna de cruce y añade las filas nuevas
+                                    '<div class="form-check">'+
+                                        '<input type="radio" id="upsert-'+ID+'" name="operation-'+ID+'" class="form-check-input" value="UPSERT">'+
+                                        '<label for="upsert-'+ID+'" class="form-check-label" title="'+gettext('Updates the rows that already exist (by the match column) and inserts the new ones')+'">'+gettext('UPDATE OR INSERT')+'</label>'+
+                                    '</div>'+
                                     '<div class="form-check">'+
                                         '<input type="radio" id="delete-'+ID+'" name="operation-'+ID+'" class="form-check-input" value="DELETE">'+
                                         '<label for="delete" class="form-check-label">'+gettext('DELETE')+'</label>'+
@@ -19917,6 +19928,21 @@ output_Postgis = draw2d.shape.layout.VerticalLayout.extend({
                                     '<input type="checkbox" id="preserve-fid-'+ID+'" class="form-check-input" disabled>'+
                                     '<label for="preserve-fid-'+ID+'" class="form-check-label">'+gettext('Preserve FID')+'</label>'+
                                 '</div>'+
+                            '</div>'+
+                            // Opciones de APPEND (opcionales; sin marcar, APPEND hace lo de siempre)
+                            '<div id="append-options-'+ID+'">'+
+                                '<label class="col-form-label">'+gettext('Append options')+':</label>'+
+                                '<div class="form-check">'+
+                                    '<input type="checkbox" id="renumber-'+ID+'" class="form-check-input" disabled>'+
+                                    '<label for="renumber-'+ID+'" class="form-check-label" title="'+gettext('Does not copy ogc_fid: the target table numbers the new rows. Needed to append to the same table again and again.')+'">'+gettext('Number the rows in the target table')+'</label>'+
+                                '</div>'+
+                                '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px">'+
+                                    '<label for="retention-days-'+ID+'" class="col-form-label" style="padding:0">'+gettext('Keep only the last')+'</label>'+
+                                    '<input type="number" min="1" step="1" id="retention-days-'+ID+'" class="form-control" style="width:80px" disabled>'+
+                                    '<label for="retention-field-'+ID+'" class="col-form-label" style="padding:0">'+gettext('days, by the date field')+'</label>'+
+                                    '<select id="retention-field-'+ID+'" class="form-control" style="width:200px" disabled></select>'+
+                                '</div>'+
+                                '<p class="help-block" style="font-size:12px;margin:4px 0 0">'+gettext('Leave the days empty to keep all the rows.')+'</p>'+
                             '</div>'+
                             '<div id="gvsigol-fields-container-'+ID+'" style="display: block;">'+
                                 '<label class="col-form-label">'+gettext('Auto-create gvSIG Online fields')+':</label>'+
@@ -19946,7 +19972,7 @@ output_Postgis = draw2d.shape.layout.VerticalLayout.extend({
 
         $('input:radio[name="operation-'+ID+'"]').change(function(){
             
-            if ($(this).val()=='UPDATE' || $(this).val()=='DELETE'){
+            if ($(this).val()=='UPDATE' || $(this).val()=='UPSERT' || $(this).val()=='DELETE'){
                 $('#match-'+ID).attr('disabled', false)
             }
             else{
@@ -19969,6 +19995,23 @@ output_Postgis = draw2d.shape.layout.VerticalLayout.extend({
                 $('#preserve-fid-'+ID).prop('disabled', true).prop('checked', false);
             }
         });
+
+        // Opciones de APPEND: activas solo con APPEND; «Numerar» y «Preserve FID» se excluyen
+        var syncAppendOptions = function(){
+            var isAppend = $('input:radio[name="operation-'+ID+'"]:checked').val() === 'APPEND';
+            $('#renumber-'+ID+', #retention-days-'+ID+', #retention-field-'+ID).prop('disabled', !isAppend);
+            if (!isAppend){
+                $('#renumber-'+ID).prop('checked', false);
+                $('#retention-days-'+ID).val('');
+            }
+            if ($('#renumber-'+ID).is(':checked')){
+                $('#preserve-fid-'+ID).prop('checked', false).prop('disabled', true);
+            } else if (isAppend){
+                $('#preserve-fid-'+ID).prop('disabled', false);
+            }
+        };
+        $('input[name="operation-'+ID+'"]').change(syncAppendOptions);
+        $('#renumber-'+ID).change(syncAppendOptions);
         
         $('#get-schemas-'+ID).on("click", function(){
                                 
@@ -20063,6 +20106,7 @@ output_Postgis = draw2d.shape.layout.VerticalLayout.extend({
                 if ((JSON.stringify(schemaEdge) != JSON.stringify(schemaOld) || schema==[]) && !editablerestrictedly){
                     schema = schemaEdge
                     refillSelectPreserving($('#match-'+ID), schema, getStoredParamValue(ID, 'match'))
+                    refillSelectPreserving($('#retention-field-'+ID), schema, getStoredParamValue(ID, 'retention-field'))
                 }
 
             },100);
@@ -20086,6 +20130,7 @@ output_Postgis = draw2d.shape.layout.VerticalLayout.extend({
             };
 
             if ($('input:radio[name="operation-'+ID+'"]:checked').val() === 'UPDATE' || 
+                $('input:radio[name="operation-'+ID+'"]:checked').val() === 'UPSERT' ||
                 $('input:radio[name="operation-'+ID+'"]:checked').val() === 'DELETE') {
                 $('#match-'+ID).attr('disabled', false);
             } else {
@@ -20106,6 +20151,7 @@ output_Postgis = draw2d.shape.layout.VerticalLayout.extend({
             else{
                 $('#gvsigol-fields-container-'+ID).hide()
             }
+            syncAppendOptions();
 
             $('#dialog-output-postgis-'+ID).modal('show')
 
@@ -20207,7 +20253,10 @@ output_Postgis = draw2d.shape.layout.VerticalLayout.extend({
                 "operation": $('input:radio[name="operation-'+ID+'"]:checked').val(),
                 "order": $('#order-'+ID).val(),
                 "preserve-fid": $('#preserve-fid-'+ID).is(':checked'),
-                "create-gvsigol-fields": $('#create-gvsigol-fields-'+ID).is(':checked')}
+                "create-gvsigol-fields": $('#create-gvsigol-fields-'+ID).is(':checked'),
+                "renumber": $('#renumber-'+ID).is(':checked'),
+                "retention-days": $('#retention-days-'+ID).val(),
+                "retention-field": $('#retention-field-'+ID).val()}
             ]}
             
             paramsPostgis['schema-old'] = schemaEdge

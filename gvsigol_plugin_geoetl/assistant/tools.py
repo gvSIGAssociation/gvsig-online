@@ -74,13 +74,14 @@ def _guarded(trace, name, body, lock=None):
 
 
 def build_tools(request, catalog, canvas, connections, restricted, holder, trace=None, reviews=None, asked=None,
-                alternatives=False, columns=False):
+                alternatives=False, columns=False, suggested=None):
     """holder es una lista de un elemento donde queda la última propuesta validada.
 
     En reviews (si se pasa) queda la última revisión del canvas abierto
     (check_workspace sin propuesta), para enseñarla con botones en el panel.
     Con asked (una lista) se añade ask_user, y ahí quedan sus preguntas.
     Con columns se añade get_file_columns y se leen las columnas de las entradas propuestas.
+    Con suggested (una lista) se añade suggest_template, y ahí queda la tarjeta de la plantilla.
     Con alternatives, las suposiciones de propose_workspace pueden ser objetos
     con nodo y parámetro, y la propuesta lleva sus alternativas (alternatives.py).
 
@@ -347,6 +348,25 @@ def build_tools(request, catalog, canvas, connections, restricted, holder, trace
     for typed in (check_workspace, propose_workspace, ask_user):
         typed.handle_validation_error = INVALID_ARGUMENTS
 
+    @tool
+    def suggest_template(template: str, name: str, url: str, id_field: str = '') -> str:
+        """Sugiere crear el proceso con una plantilla del listado de geoETL en lugar de dibujarlo. template realtime: datos en tiempo real desde una URL JSON (GeoJSON o servicio de entidades de ArcGIS) que se lee cada poco; guarda el estado actual (actualizar o insertar por un identificador), un histórico con retención y publica las capas. name es un nombre corto para el proceso; url, la dirección que ha dado el usuario (no la inventes); id_field, opcional, el campo identificador si el usuario lo dice. No crea nada: el panel enseña un botón que abre la plantilla rellena, donde el usuario prueba la fuente y la crea. Después escribe una frase breve y no llames a propose_workspace en este turno."""
+        def body():
+            from .template_suggest import suggest
+            card, errors = suggest(template, name, url, id_field)
+            if errors:
+                return _json({'accepted': False, 'errors': errors})
+            suggested[:] = [card]
+            if trace:
+                trace.note('template', card['template'])
+            return _json({
+                'accepted': True,
+                'instruction': ('Tarjeta registrada: el panel enseña el botón para abrir la plantilla. Termina con '
+                                'una frase breve (no digas que has creado nada: el proceso se crea al pulsar Crear '
+                                'en la plantilla) y no llames a propose_workspace en este turno.'),
+            })
+        return guarded('suggest_template', body)
+
     built = [
         list_connections,
         get_node_specs,
@@ -361,6 +381,8 @@ def build_tools(request, catalog, canvas, connections, restricted, holder, trace
         built.append(ask_user)
     if columns:
         built.append(get_file_columns)
+    if suggested is not None:
+        built.append(suggest_template)
     return built
 
 

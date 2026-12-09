@@ -1445,3 +1445,171 @@ msgstr "Esquema sugerido para o separador de saída ativo."
 
 msgid "Could not suggest the output schema."
 msgstr "Não foi possível sugerir o esquema de saída."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "A GeoJSON or an ArcGIS query (…/query) that returns geometry."
+msgstr "Um GeoJSON ou uma consulta do ArcGIS (…/query) que devolva geometria."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "A ready-made workflow for a common case, filled in with a few details"
+msgstr "Um fluxo de trabalho já montado para um caso habitual, que se preenche com poucos dados"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Blank workflow"
+msgstr "Fluxo de trabalho em branco"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Both tables are created with the reading of the test as their first reading and the workflow is saved and opened in the editor. It is not run or scheduled: you do that from the editor, as with any workflow."
+msgstr "As duas tabelas são criadas com a leitura do teste como primeira leitura, e o fluxo de trabalho é guardado e aberto no editor. Não é executado nem programado: isso faz-se a partir do editor, como em qualquer fluxo."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Choose…"
+msgstr "Escolha…"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Choose the layer group where they are published."
+msgstr "Escolha o grupo de camadas onde são publicadas."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Create workflow"
+msgstr "Criar fluxo de trabalho"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Creating…"
+msgstr "A criar…"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Current table"
+msgstr "Tabela atual"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "days (0 = always)"
+msgstr "dias (0 = sempre)"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "elements"
+msgstr "elementos"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "fields"
+msgstr "campos"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Fields that are kept"
+msgstr "Campos que se guardam"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Fill in the name, the source, the identifier and the tables."
+msgstr "Preencha o nome, a fonte, o identificador e as tabelas."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "From template…"
+msgstr "A partir de modelo…"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "history"
+msgstr "histórico"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "History table"
+msgstr "Tabela histórico"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Identifier of each element"
+msgstr "Identificador de cada elemento"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "If it already exists, it is updated; if it is new, it is added."
+msgstr "Se já existir, é atualizado; se for novo, é acrescentado."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Keep the history"
+msgstr "Manter o histórico"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Layer group"
+msgstr "Grupo de camadas"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Lower case letters, numbers and «_». They must not exist in the data store."
+msgstr "Minúsculas, números e «_». Não podem existir no armazém."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "More templates will come later."
+msgstr "Mais modelos, mais à frente."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "New workflow from a template"
+msgstr "Novo fluxo de trabalho a partir de modelo"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "now"
+msgstr "agora"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Opens the empty editor, as until now"
+msgstr "Abre o editor vazio, como até agora"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Publish both tables as layers"
+msgstr "Publicar as duas tabelas como camadas"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Reading the source…"
+msgstr "A ler a fonte…"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Reads a source every few minutes: the latest reading in one table and every reading, with its date, in another."
+msgstr "Lê uma fonte a cada poucos minutos: a última leitura numa tabela e todas as leituras, com a sua data, noutra."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Real-time data"
+msgstr "Dados em tempo real"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Something went wrong. Try again in a moment."
+msgstr "Algo falhou. Tente novamente dentro de momentos."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Source (URL)"
+msgstr "Fonte (URL)"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Target data store"
+msgstr "Armazém de destino"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Templates"
+msgstr "Modelos"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Test"
+msgstr "Testar"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Test the source first."
+msgstr "Teste primeiro a fonte."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "The current one with «View in real time»; the history one with the time dimension, ready for the viewer time control."
+msgstr "A atual com «Ver em tempo real»; o histórico com a dimensão temporal, pronto para o controlo de tempo do visualizador."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "The source responds"
+msgstr "A fonte responde"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "used by the template"
+msgstr "usado pelo modelo"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Workflow name"
+msgstr "Nome do fluxo de trabalho"
+
+#: templates/etl.html
+msgid "Real-time data from a URL"
+msgstr "Dados em tempo real a partir de um URL"
+
+#: templates/etl.html
+msgid "Opens the template in a new tab"
+msgstr "Abre o modelo noutro separador"
