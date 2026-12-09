@@ -3954,14 +3954,7 @@ def convert_to_enumerate(request):
         enum_table.save()
         enum_id = enum_table.id
 
-        item = EnumerationItem()
-        item.name = ''
-        item.selected = False
-        item.order = 0
-        item.enumeration_id = enum_id
-        item.save()
-
-        i = 1
+        i = 0
         for row in rows:
             if(row[0] is not None and row[0] != ''):
                 try:
