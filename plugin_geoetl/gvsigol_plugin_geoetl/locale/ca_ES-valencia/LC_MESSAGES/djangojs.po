@@ -1600,6 +1600,42 @@ msgstr "No s'ha pogut suggerir l'esquema d'eixida."
 msgid "UPDATE OR INSERT"
 msgstr "ACTUALITZAR O INSERIR"
 
+msgid "Destination"
+msgstr "Destinació"
+
+msgid "Operation"
+msgstr "Operació"
+
+msgid "Create"
+msgstr "Crear"
+
+msgid "Drop and create"
+msgstr "Esborrar i crear"
+
+msgid "Overwrite"
+msgstr "Sobreescriure"
+
+msgid "Append"
+msgstr "Afegir"
+
+msgid "Update"
+msgstr "Actualitzar"
+
+msgid "Update or insert"
+msgstr "Actualitzar o inserir"
+
+msgid "Delete"
+msgstr "Eliminar"
+
+msgid "Options"
+msgstr "Opcions"
+
+msgid "Outputs with a lower number are written first."
+msgstr "Les eixides amb un número menor s'escriuen abans."
+
+msgid "Column that identifies each row in the target table."
+msgstr "Columna que identifica cada fila en la taula de destinació."
+
 #: static/js/TableShape.js
 msgid "Updates the rows that already exist (by the match column) and inserts the new ones"
 msgstr "Actualitza les files que ja existixen (per la columna coincident) i inserix les noves"

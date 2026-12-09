@@ -62,6 +62,14 @@ class CanvasTest(SimpleTestCase):
         self.assertEqual((history['operation'], history['renumber'], history['retention-days'],
                           history['retention-field']), ('APPEND', True, '30', 'fecha_lectura'))
 
+    def test_outputs_keep_schema_and_table_options(self):
+        # Sin las listas get_*, el editor abre el diálogo con el esquema y la tabla vacíos
+        for key, table in (('output_Postgis:Actual: b_actual', 'b_actual'),
+                           ('output_Postgis:Histórico: b_historico', 'b_historico')):
+            params = self.params(key)
+            self.assertEqual(params['get_schema-name-option'], ['esquema'])
+            self.assertEqual(params['get_tablename'], [table])
+
     def test_date_node_feeds_both_outputs(self):
         date_id = self.nodes['trans_CurrentDate:Fecha de lectura']['id']
         targets = {c['target']['node'] for c in self.links if c['source']['node'] == date_id}

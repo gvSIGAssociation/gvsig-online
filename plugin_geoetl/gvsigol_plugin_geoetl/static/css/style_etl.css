@@ -959,3 +959,123 @@ table.dataTable.no-footer {
 #etl-table > tbody > tr:not(.child) > td:nth-last-child(5) { padding-left: 16px; }
 #etl-table > thead > tr > th:last-child,
 #etl-table > tbody > tr:not(.child) > td:last-child { padding-right: 16px; }
+
+/* =================================================================
+   Diálogo de la salida PostGIS (.etl-pgout): secciones apiladas
+   Destino · Operación · Opciones de la operación elegida · Orden
+   ================================================================= */
+.etl-pgout .modal-body { padding: 4px 20px 16px; }
+.etl-pgout .etl-form-section {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--pl-border);
+}
+.etl-pgout .etl-form-section__title {
+  margin: 0 0 10px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--pl-muted);
+}
+/* Etiquetas de campo en tipo frase (la regla general de los modales las pone en mayúsculas) */
+.etl-pgout .modal-body label,
+.etl-pgout .etl-form-field > label,
+.etl-pgout .etl-form-sentence > label {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pl-text);
+  margin: 0;
+}
+.etl-pgout .etl-form-field { margin-bottom: 10px; }
+.etl-pgout .etl-form-field:last-child { margin-bottom: 0; }
+.etl-pgout .etl-form-field > label { display: block; margin-bottom: 4px; }
+.etl-pgout .etl-form-field--row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 14px;
+  margin: 0;
+}
+.etl-pgout .etl-form-field--row > label { display: inline; margin: 0; }
+.etl-pgout .etl-form-help {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--pl-muted);
+}
+.etl-pgout .etl-form-field--row .etl-form-help { margin: 0; }
+
+/* Desplegable con botón ↻ al lado */
+.etl-pgout .etl-form-inline { display: flex; align-items: center; gap: 6px; }
+.etl-pgout .etl-form-inline__grow { flex: 1 1 auto; min-width: 0; }
+.etl-pgout .etl-icon-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--pl-border);
+  border-radius: 8px;
+  background: var(--pl-white);
+  color: var(--pl-muted);
+  transition: color var(--pl-transition), border-color var(--pl-transition);
+}
+.etl-pgout .etl-icon-btn:hover,
+.etl-pgout .etl-icon-btn:focus {
+  color: var(--gol-accent, var(--pl-accent));
+  border-color: var(--gol-accent, var(--pl-accent));
+  text-decoration: none;
+}
+.etl-pgout .etl-icon-btn.disabled { opacity: 0.45; pointer-events: none; }
+
+/* Operaciones: rejilla de 2 columnas, radio junto al texto */
+.etl-pgout .etl-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+}
+.etl-pgout label.etl-choice,
+.etl-pgout label.etl-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.etl-pgout label.etl-choice {
+  padding: 7px 10px;
+  border: 1px solid var(--pl-border);
+  border-radius: 8px;
+  transition: border-color var(--pl-transition), background var(--pl-transition);
+}
+.etl-pgout label.etl-choice:hover { border-color: var(--gol-accent, var(--pl-accent)); }
+.etl-pgout label.etl-choice:has(input:checked) {
+  border-color: var(--gol-accent, var(--pl-accent));
+  background: var(--pl-bg);
+  font-weight: 600;
+}
+.etl-pgout label.etl-check { margin-bottom: 6px; }
+.etl-pgout .etl-choice input,
+.etl-pgout .etl-check input {
+  margin: 0;
+  flex: 0 0 auto;
+  accent-color: var(--gol-accent, var(--pl-accent));
+}
+.etl-pgout .etl-choice input:disabled + span,
+.etl-pgout .etl-check input:disabled + span { color: var(--pl-muted); }
+
+/* «Conservar solo los últimos [N] días, según el campo [fecha]» en una línea */
+.etl-pgout .etl-form-sentence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.etl-pgout .etl-form-sentence > label { font-weight: 500; font-size: 13px; }
+.etl-pgout .etl-form-sentence__num { width: 80px; }
+.etl-pgout .etl-form-sentence__select { width: auto; min-width: 180px; flex: 1 1 180px; }

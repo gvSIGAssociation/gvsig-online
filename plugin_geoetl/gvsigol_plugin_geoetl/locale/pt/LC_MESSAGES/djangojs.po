@@ -1397,6 +1397,42 @@ msgstr "Não foi possível sugerir o esquema de saída."
 msgid "UPDATE OR INSERT"
 msgstr "ATUALIZAR OU INSERIR"
 
+msgid "Destination"
+msgstr "Destino"
+
+msgid "Operation"
+msgstr "Operação"
+
+msgid "Create"
+msgstr "Criar"
+
+msgid "Drop and create"
+msgstr "Apagar e criar"
+
+msgid "Overwrite"
+msgstr "Substituir"
+
+msgid "Append"
+msgstr "Acrescentar"
+
+msgid "Update"
+msgstr "Atualizar"
+
+msgid "Update or insert"
+msgstr "Atualizar ou inserir"
+
+msgid "Delete"
+msgstr "Eliminar"
+
+msgid "Options"
+msgstr "Opções"
+
+msgid "Outputs with a lower number are written first."
+msgstr "As saídas com um número menor são escritas primeiro."
+
+msgid "Column that identifies each row in the target table."
+msgstr "Coluna que identifica cada linha na tabela de destino."
+
 #: static/js/TableShape.js
 msgid "Updates the rows that already exist (by the match column) and inserts the new ones"
 msgstr "Atualiza as linhas que já existem (pela coluna de correspondência) e insere as novas"
