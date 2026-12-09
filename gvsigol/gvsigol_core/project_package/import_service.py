@@ -14,7 +14,7 @@ from io import StringIO
 from django.conf import settings
 from django.db.models import Q
 from django.utils.crypto import get_random_string
-from django.utils.dateparse import parse_datetime
+from django.utils.dateparse import parse_date, parse_datetime
 from django.utils.translation import gettext as _
 
 from gvsigol.basetypes import CloneConf
@@ -49,9 +49,126 @@ from gvsigol_symbology.services import sld_import
 from gvsigol_core.project_package.connection_utils import _params_fingerprint
 
 
+def _apply_style_fields(lyr, style_name, style_entry):
+    """Escalas y orden de la fila Style (no van en el SLD)."""
+    if not isinstance(style_entry, dict):
+        return
+    from gvsigol_symbology.models import Style
+
+    fields = {}
+    for key in ('minscale', 'maxscale'):
+        val = style_entry.get(key)
+        if isinstance(val, (int, float)) and not isinstance(val, bool):
+            fields[key] = float(val)
+    order = style_entry.get('order')
+    if isinstance(order, int) and not isinstance(order, bool):
+        fields['order'] = order
+    if fields:
+        Style.objects.filter(name=style_name, stylelayer__layer=lyr).update(**fields)
+
+
+# Estilos «Agrupación por áreas» (AG) y «Coropletas multiescala» (MS) pendientes: apuntan a otras
+# capas del paquete (zonas, niveles) que pueden importarse después; se crean al final (ver
+# _flush_aggregation_styles), con los ids de esas capas ya traducidos.
+
+
+def _layer_id_by_ref(layer_ref):
+    """Id de la capa «workspace:nombre» en esta instalación, o None."""
+    if not layer_ref or ':' not in layer_ref:
+        return None
+    ws_name, name = layer_ref.split(':', 1)
+    lyr = Layer.objects.filter(name=name, datastore__workspace__name=ws_name).order_by('id').first()
+    return lyr.id if lyr else None
+
+
+def _import_aggregation_style(args, resolve, report):
+    """
+    Importa un estilo AG/MS como «Importar SLD»: traduce los ids de las capas a las que apunta
+    y deja que sld_import recree el estilo. Si alguna capa no está, el estilo se importa igual
+    (sld_import deja visibles los puntos o las clases de la propia capa) y se anota en el informe.
+    """
+    from gvsigol_symbology import area_aggregation
+    from gvsigol_symbology.models import Style
+    config = area_aggregation.config_from_sld(args['sld_text'])
+    config, missing = area_aggregation.remap_layer_ids(config, resolve)
+    sld_text = area_aggregation.embed_in_sld(args['sld_text'], config)
+    lyr = args['lyr']
+    ok = _sld_import_with_report(
+        args['server'], lyr, args['style_name'], args['is_def'], sld_text, None,
+        args['title'], args['legend_bytes'], report, args['style_entry'],
+    )
+    if ok:
+        restored = Style.objects.filter(
+            name=args['style_name'], stylelayer__layer=lyr, type__in=('AG', 'MS'),
+        ).exists()
+        if not restored or missing:
+            report.append({
+                'style_aggregation_not_restored': {
+                    'layer': lyr.name,
+                    'style': args['style_name'],
+                    'missing_layers': missing,
+                },
+            })
+        if getattr(lyr, 'cached', False):
+            try:
+                from gvsigol_services.tasks import update_internal_wmts_layer_options
+                update_internal_wmts_layer_options(lyr)
+            except Exception as exc:
+                LOG.warning('Could not update WMTS options for cached layer %s: %s', lyr.name, exc)
+    return ok
+
+
+def _flush_aggregation_styles(snapshot, id_map, report):
+    """Crea los estilos AG/MS aplazados, con las capas del paquete ya importadas."""
+    pending = _DEFERRED_AGGREGATION_STYLES.get()
+    if not pending:
+        return
+    source_index = _build_source_layer_id_index(snapshot)
+
+    def resolve(old_id, layer_ref):
+        # Capa del paquete: la recién importada. Si no viene en el paquete: la del mismo nombre.
+        new_id = id_map.get(source_index.get(old_id)) if old_id is not None else None
+        return new_id or _layer_id_by_ref(layer_ref)
+
+    while pending:
+        args = pending.pop(0)
+        try:
+            _import_aggregation_style(args, resolve, report)
+        except Exception as exc:
+            LOG.warning('Aggregation style %s could not be imported: %s', args['style_name'], exc, exc_info=True)
+            report.append({
+                'style_import_failed': {
+                    'layer': args['lyr'].name, 'style': args['style_name'], 'error': str(exc),
+                },
+            })
+
+
 def _import_layer_style(server, lyr, style_name, is_def, sld_text, style_type, title,
-                        legend_bytes, report):
-    """Import one style via sld_import and record failures in *report*.
+                        legend_bytes, report, style_entry=None):
+    """Import one style via sld_import and record failures in *report*."""
+    if style_type in ('AG', 'MS'):
+        from gvsigol_symbology import area_aggregation
+        if area_aggregation.config_from_sld(sld_text) is not None:
+            args = {
+                'server': server, 'lyr': lyr, 'style_name': style_name, 'is_def': is_def,
+                'sld_text': sld_text, 'title': title, 'legend_bytes': legend_bytes,
+                'style_entry': style_entry,
+            }
+            pending = _DEFERRED_AGGREGATION_STYLES.get()
+            if pending is not None:
+                pending.append(args)
+                return True
+            return _import_aggregation_style(args, lambda old_id, ref: _layer_id_by_ref(ref), report)
+        # Paquetes antiguos, sin la configuración en el SLD: solo la parte de la propia capa
+        style_type = 'US' if style_type == 'AG' else 'EX'
+    return _sld_import_with_report(
+        server, lyr, style_name, is_def, sld_text, style_type, title, legend_bytes, report, style_entry,
+    )
+
+
+def _sld_import_with_report(server, lyr, style_name, is_def, sld_text, style_type, title,
+                            legend_bytes, report, style_entry=None):
+    """sld_import recording failures in *report*.
 
     A False return or exception used to be silent: the layer kept GeoServer's
     default grey symbol while the package report still looked successful.
@@ -88,9 +205,14 @@ def _import_layer_style(server, lyr, style_name, is_def, sld_text, style_type, t
             },
         })
         return False
+    try:
+        _apply_style_fields(lyr, style_name, style_entry)
+    except Exception as exc:
+        LOG.warning('Could not restore scale/order of style %s: %s', style_name, exc)
     return True
 from gvsigol_core.project_package.gdal_io import (
-    gpkg_layer_summary,
+    gpkg_layer_info,
+    gpkg_layer_summary,  # noqa: F401
     import_gpkg_to_postgis,
     is_gdal_available,
     list_gpkg_layers,
@@ -104,7 +226,29 @@ from gvsigol_core.project_package.manifest import (
 )
 from gvsigol_core.models import ProjectPackageImportJob
 from gvsigol_core.project_package.raster_sidecars import copy_sidecar_tree  # noqa: F401 (kept for external callers)
+from gvsigol_core.project_package.raster_sidecars import renamed_sidecar
 from gvsigol_core.project_package.constants import PROJECT_JSON
+from gvsigol_core.project_package.identity import (
+    ROLE_DISCARD,
+    apply_role_map,
+    choose_library_name,
+    collect_snapshot_roles,
+    enumeration_items_signature,
+    rewrite_library_refs,
+)
+from gvsigol_core.project_package._compat import ContextVar
+from gvsigol_core.project_package import hooks as plugin_hooks
+from gvsigol_core.project_package.ledger import ImportCancelled, ImportLedger, record
+from gvsigol_core.project_package.safety import (
+    PackageSecurityError,
+    package_path,
+    safe_extract_zip,
+    safe_name_component,
+    sanitize_detailed_info_html,
+    strip_masked_credentials,
+    validate_snapshot_paths,
+    validate_view_sql,
+)
 from gvsigol_core.project_package.connection_utils import is_foreign_postgis_datastore
 
 LOG = logging.getLogger('gvsigol')
@@ -119,9 +263,8 @@ def _raster_import_root():
 
 
 def extract_zip_to(zip_path, dest_dir):
-    os.makedirs(dest_dir, exist_ok=True)
-    with zipfile.ZipFile(zip_path, 'r') as zf:
-        zf.extractall(dest_dir)
+    """Extrae el paquete validando nombres, número de entradas, tamaño y disco."""
+    safe_extract_zip(zip_path, dest_dir)
 
 
 def _pg_token(s, fallback='x'):
@@ -180,13 +323,18 @@ def _is_model_public_layer_entry(layer_entry):
 
 
 def _truncate_postgis_table(target_datastore, schema, table_name):
-    """TRUNCATE schema.table_name. Raises on failure."""
+    """TRUNCATE schema.table_name. Raises on failure.
+
+    Sin CASCADE: si otras tablas tienen claves foráneas hacia esta, PostgreSQL
+    rechaza el TRUNCATE y la capa se omite con el motivo en el informe, en lugar
+    de vaciar también esas tablas.
+    """
     intro = None
     try:
         intro, _db_params = target_datastore.get_db_connection()
         # Identifiers already sanitized by callers for model layers.
         intro.cursor.execute(
-            'TRUNCATE TABLE "%s"."%s" RESTART IDENTITY CASCADE'
+            'TRUNCATE TABLE "%s"."%s" RESTART IDENTITY'
             % (schema.replace('"', ''), table_name.replace('"', ''))
         )
         intro.cursor.connection.commit()
@@ -513,6 +661,7 @@ def extract_snapshot_layout(snapshot):
     gpkg_local_targets = [g for g in all_gpkg_targets if not g.get('is_foreign_source')]
     gpkg_foreign_targets = [g for g in all_gpkg_targets if g.get('is_foreign_source')]
     return {
+        'package_roles': collect_snapshot_roles(snapshot),
         'primary_workspace': primary_workspace,
         'exported_project_name': pdata.get('name'),
         'exported_project_title': pdata.get('title'),
@@ -577,6 +726,7 @@ def _get_or_create_workspace(server_id, ws_name, username):
     ws = services_utils.create_workspace(server.id, ws_name, uri, values, username)
     if not ws:
         raise RuntimeError(_('Could not create GeoServer workspace "%s"') % ws_name)
+    record('workspace', id=ws.id)
     return ws, True
 
 
@@ -605,6 +755,7 @@ def _get_or_create_connection_datastore(username, ws_obj, ds_name, connection, s
         connection=connection,
     ).select_related('connection').first()
     if existing and _datastore_uses_connection(existing, connection):
+        _check_can_use_existing_datastore(username, existing)
         report.append({
             'datastore_reused': {
                 'workspace': ws_obj.name,
@@ -644,6 +795,7 @@ def _get_or_create_connection_datastore(username, ws_obj, ds_name, connection, s
         schema=schema,
     )
     if ds:
+        record('datastore', id=ds.id)
         if not ds.connection_id:
             ds.connection = connection
             ds.schema = schema
@@ -865,14 +1017,28 @@ def _ensure_local_gpkg_layer_datastores(
     return workspaces_created
 
 
+def _check_can_use_existing_datastore(username, datastore):
+    """Un almacén que ya existe solo se reutiliza si quien importa puede usarlo."""
+    if not services_utils.can_use_datastore(username, datastore):
+        raise PermissionError(
+            _(
+                'You are not allowed to use the existing datastore "%(ws)s / %(ds)s". '
+                'Choose another target datastore in the wizard.'
+            )
+            % {'ws': datastore.workspace.name, 'ds': datastore.name}
+        )
+
+
 def _get_or_create_datastore(username, ws_obj, ds_name, report):
     existing = Datastore.objects.filter(workspace=ws_obj, name=ds_name).first()
     if existing:
+        _check_can_use_existing_datastore(username, existing)
         report.append({'datastore_reused': {'workspace': ws_obj.name, 'datastore': ds_name}})
         return existing, False
     ds = services_utils.create_datastore(username, ds_name, ws_obj)
     if not ds:
         raise RuntimeError(_('Could not create datastore "%s" in workspace "%s"') % (ds_name, ws_obj.name))
+    record('datastore', id=ds.id)
     report.append({'datastore_created': {'workspace': ws_obj.name, 'datastore': ds_name}})
     return ds, True
 
@@ -893,6 +1059,25 @@ def _unique_project_name(base):
     raise RuntimeError(_('Could not allocate a unique project name from "%s"') % base)
 
 
+def _sanitize_snapshot_html(snapshot):
+    """Quita scripts y manejadores on* del HTML de información detallada de las capas.
+
+    Devuelve los nombres de las capas cuyo HTML se ha modificado.
+    """
+    changed = []
+    for group in snapshot.get('layer_groups') or []:
+        for entry in group.get('layers') or []:
+            ld = entry.get('layer') or {}
+            html = ld.get('detailed_info_html')
+            if not html:
+                continue
+            clean, was_changed = sanitize_detailed_info_html(html)
+            if was_changed:
+                ld['detailed_info_html'] = clean
+                changed.append(ld.get('name') or entry.get('export_id'))
+    return changed
+
+
 def preflight_job(job: ProjectPackageImportJob):
     report = []
     if not job.zip_path or not os.path.isfile(job.zip_path):
@@ -906,8 +1091,19 @@ def preflight_job(job: ProjectPackageImportJob):
         return {'ok': False, 'errors': ['unsupported_version:%s' % ver], 'report': report}
     extract_dir = job.extract_dir
     if not extract_dir:
-        extract_dir = tempfile.mkdtemp(prefix='pkgimp_')
-        extract_zip_to(job.zip_path, extract_dir)
+        # Carpeta privada compartida (MEDIA_ROOT/restricted): en k8s la tarea de
+        # Celery puede correr en otro pod, donde /tmp no es el mismo.
+        from gvsigol_core.project_package.safety import private_storage_dir
+
+        extract_dir = private_storage_dir('work', str(job.id))
+        try:
+            extract_zip_to(job.zip_path, extract_dir)
+        except PackageSecurityError as ex:
+            shutil.rmtree(extract_dir, ignore_errors=True)
+            return {'ok': False, 'errors': ['unsafe_package:%s' % ex], 'report': report}
+        except Exception as ex:
+            shutil.rmtree(extract_dir, ignore_errors=True)
+            return {'ok': False, 'errors': ['invalid_zip:%s' % ex], 'report': report}
         job.extract_dir = extract_dir
     try:
         man2 = read_manifest_from_extracted(extract_dir)
@@ -917,8 +1113,14 @@ def preflight_job(job: ProjectPackageImportJob):
     if errs:
         return {'ok': False, 'errors': errs, 'report': report}
     pj_path = os.path.join(extract_dir, PROJECT_JSON.replace('/', os.sep))
-    with open(pj_path, 'r', encoding='utf-8') as f:
-        snapshot = json.load(f)
+    try:
+        with open(pj_path, 'r', encoding='utf-8') as f:
+            snapshot = json.load(f)
+    except Exception as ex:
+        return {'ok': False, 'errors': ['project_json_read:%s' % ex], 'report': report}
+    path_errs = validate_snapshot_paths(snapshot)
+    if path_errs:
+        return {'ok': False, 'errors': ['unsafe_package:%s' % e for e in path_errs], 'report': report}
     n_vec = sum(
         1
         for g in snapshot.get('layer_groups', [])
@@ -941,6 +1143,14 @@ def preflight_job(job: ProjectPackageImportJob):
                 'vector GeoPackage import/export will fail.'
             ),
         })
+    _missing = plugin_hooks.missing_plugins(man2)
+    if _missing:
+        report.append({
+            'warning': _(
+                'The package has data of plugins that are not installed on this server; '
+                'it will not be imported and their own layers will be skipped: %(plugins)s'
+            ) % {'plugins': ', '.join(label for _key, label in _missing)},
+        })
     job.manifest_json = man2
     job.status = ProjectPackageImportJob.ST_PREFLIGHT_OK
     job.report_json = report
@@ -950,14 +1160,12 @@ def preflight_job(job: ProjectPackageImportJob):
 
 def _find_existing_layer_group(server_id, lg_src):
     """Reuse an already published layer group on this GeoServer (same-server copy)."""
+    # Solo por nombre exacto: el título no identifica un grupo (otro proyecto
+    # puede tener un grupo con el mismo título y otras capas).
     name = (lg_src.get('name') or '').strip()
     if name:
-        lg = LayerGroup.objects.filter(server_id=server_id, name=name).first()
-        if lg:
-            return lg
-    title = (lg_src.get('title') or '').strip()
-    if title:
-        return LayerGroup.objects.filter(server_id=server_id, title=title).first()
+        return LayerGroup.objects.filter(server_id=server_id, name=name).first()
+    return None
     return None
 
 
@@ -1175,19 +1383,8 @@ def _find_reusable_definition_layer(layer_entry, target_datastore, layer_group):
     )
     if lyr and _layer_on_target_datastore(lyr):
         return lyr
-
-    src_id = layer_entry.get('source_layer_id')
-    if src_id is not None:
-        try:
-            src_id = int(src_id)
-        except (TypeError, ValueError):
-            src_id = None
-        if src_id:
-            lyr = Layer.objects.filter(id=src_id).select_related(
-                'datastore__connection', 'layer_group'
-            ).first()
-            if lyr and _layer_on_target_datastore(lyr):
-                return lyr
+    # No se busca por source_layer_id: es un id del servidor de origen y en el
+    # destino puede ser cualquier otra capa del mismo almacén.
     return None
 
 
@@ -1207,6 +1404,18 @@ def _is_definition_only_layer_entry(layer_entry):
     return bool(ld.get('datastore_is_foreign'))
 
 
+def _existing_group_matches_package(layer_group, layers_flat):
+    """True si el grupo del destino tiene exactamente las mismas capas externas del paquete."""
+    existing = list(Layer.objects.filter(layer_group_id=layer_group.id))
+    if any(not lyr.external for lyr in existing):
+        return False
+    existing_sig = sorted(
+        (lyr.type or 'e_WMS', lyr.external_params or '') for lyr in existing
+    )
+    package_sig = sorted(_external_layer_signature(le) for le in layers_flat or [])
+    return existing_sig == package_sig
+
+
 def _group_allows_layer_group_reuse(group):
     """
     Do not reuse LayerGroups that contain vector layers to import: avoids attaching
@@ -1224,9 +1433,19 @@ def _group_allows_layer_group_reuse(group):
     return bool((group.get('layer_group') or {}).get('name'))
 
 
-def _autofill_foreign_connection_map(snapshot, foreign_connection_map):
-    """Map foreign connection keys from source layers when copying on the same server."""
+def _autofill_foreign_connection_map(snapshot, foreign_connection_map, same_server=False):
+    """Map foreign connection keys from source layers when copying on the same server.
+
+    Solo si el paquete viene de este mismo servidor (same_server) y la capa con
+    source_layer_id conserva el nombre y la clave de conexión exportados. Entre
+    servidores distintos los ids no significan nada: la conexión se elige en el
+    asistente.
+    """
+    from gvsigol_core.project_package.connection_utils import datastore_connection_key
+
     foreign_connection_map = dict(foreign_connection_map or {})
+    if not same_server:
+        return foreign_connection_map
     for group in snapshot.get('layer_groups', []):
         for layer_entry in group.get('layers', []):
             ld = layer_entry.get('layer') or {}
@@ -1241,7 +1460,11 @@ def _autofill_foreign_connection_map(snapshot, foreign_connection_map):
             except (TypeError, ValueError):
                 continue
             lyr = Layer.objects.filter(id=src_id).select_related('datastore__connection').first()
-            if lyr and lyr.datastore and lyr.datastore.is_using_connection() and lyr.datastore.connection_id:
+            if not lyr or not lyr.datastore or lyr.name != ld.get('name'):
+                continue
+            if datastore_connection_key(lyr.datastore) != ck:
+                continue
+            if lyr.datastore.is_using_connection() and lyr.datastore.connection_id:
                 foreign_connection_map[ck] = lyr.datastore.connection_id
     return foreign_connection_map
 
@@ -1363,27 +1586,22 @@ def _datastore_postgis_schema(target_datastore, ld=None):
 
 
 def _gpkg_load_schema(target_datastore, ld=None, use_ds_schema=False):
-    """PostGIS schema for ogr2ogr GPKG load.
+    """PostGIS schema for ogr2ogr GPKG load: always the target datastore's schema.
 
-    Priority:
-    1. schema_name recorded in the package metadata — used directly without
-       comparing to the datastore name.  The schema_name IS the correct
-       PostgreSQL schema where the layer lived on the source server; even when
-       it equals the datastore name that is intentional (e.g. ds_carles/ds_carles).
-       Skipped when use_ds_schema=True (user selected a different target datastore).
-    2. Schema of the target datastore connection.
-    3. Datastore name as fallback (CartoDB / legacy behaviour).
+    Antes se usaba el esquema del origen (schema_name del paquete) aunque el
+    almacén del destino apuntara a otro: la tabla acababa en un esquema que
+    GeoServer no ve desde ese almacén, o en el de otra persona. Solo si no se
+    puede saber el esquema del almacén se recurre al del paquete.
+    (use_ds_schema se conserva por compatibilidad: ya es siempre así.)
     """
-    if ld and not use_ds_schema:
-        raw_schema = (ld.get('schema_name') or '').strip()
-        if raw_schema and re.match(r'^[a-zA-Z0-9_]+$', raw_schema):
-            return raw_schema
     if target_datastore.is_using_connection() and target_datastore.schema:
         schema = target_datastore.schema.strip()
     else:
         schema = (target_datastore.get_schema_name() or '').strip()
         if not schema or schema == 'public':
             schema = (target_datastore.name or '').strip()
+    if not schema and ld:
+        schema = (ld.get('schema_name') or '').strip()
     if not schema or not re.match(r'^[a-zA-Z0-9_]+$', schema):
         raise RuntimeError(
             _('Invalid or missing schema for datastore "%(ds)s"')
@@ -1505,7 +1723,9 @@ def _ensure_role_exists(role_name):
     system_roles = {auth_backend.get_admin_role(), 'ROLE_AUTHENTICATED', 'ROLE_ANONYMOUS', 'ROLE_NO_AUTH'}
     if role_name in system_roles:
         return
-    AuthRole.objects.get_or_create(name=role_name)
+    _role, created = AuthRole.objects.get_or_create(name=role_name)
+    if created:
+        record('role', name=role_name)
 
 
 def _apply_datastore_roles(datastore, layer_entry, import_permissions):
@@ -1516,7 +1736,13 @@ def _apply_datastore_roles(datastore, layer_entry, import_permissions):
         role = dr.get('role')
         if role:
             _ensure_role_exists(role)
-            DatastoreRole.objects.get_or_create(datastore=datastore, role=role)
+            # Paquetes antiguos solo traen el rol: valores por defecto del modelo.
+            # Una fila existente no se cambia.
+            defaults = {}
+            for flag in ('can_use', 'can_manage'):
+                if isinstance(dr.get(flag), bool):
+                    defaults[flag] = dr[flag]
+            DatastoreRole.objects.get_or_create(datastore=datastore, role=role, defaults=defaults)
 
 
 def _publish_vector_layer_on_geoserver(
@@ -1571,6 +1797,7 @@ def _publish_vector_layer_on_geoserver(
             workspace.name,
         )
     else:
+        record('gs_resource', workspace=workspace.name, store=target_datastore.name, name=gs_layer_name)
         server.rest_catalog.create_feature_type(
             gs_layer_name,
             title or gs_layer_name,
@@ -1610,18 +1837,115 @@ def _reload_geoserver_vector_layer(server, layer):
         )
 
 
-def _import_symbol_libraries(snapshot, extract_dir, report):
-    """Restore symbol library image files from the package and create Library
-    records on the target server if they do not already exist.
+def _unpack_library_package(extract_dir, lib_name, report):
+    """Valida y extrae symbology/library_packages/<lib>.zip.
 
-    Files are stored in the ZIP under  symbology/libraries/{lib_name}/{file}.
-    They are extracted to  MEDIA_ROOT/symbol_libraries/{lib_name}/{file}.
+    Devuelve (ruta_zip, {fichero_recurso: ruta_extraída}) o (None, {}) si el
+    paquete no la trae o no es válida (se avisa y se sigue con los iconos sueltos).
+    """
+    zip_path = package_path(extract_dir, 'symbology/library_packages', lib_name + '.zip')
+    if not os.path.isfile(zip_path):
+        return None, {}
+    from gvsigol_symbology.services_library import remove_accents
+
+    try:
+        unpack_dir = package_path(extract_dir, 'symbology/library_packages', '_unpacked', lib_name)
+        safe_extract_zip(zip_path, unpack_dir)
+    except Exception as exc:
+        report.append({
+            'symbol_library_package_invalid': {'library': lib_name, 'error': str(exc)[:300]},
+            'warning': _(
+                'The full symbol library "%(lib)s" in the package is not valid; '
+                'only the icons used by the styles were imported.'
+            ) % {'lib': lib_name},
+        })
+        return None, {}
+    resources = {}
+    res_dir = os.path.join(unpack_dir, 'resources')
+    if os.path.isdir(res_dir):
+        for fname in os.listdir(res_dir):
+            full = os.path.join(res_dir, fname)
+            if os.path.isfile(full):
+                # upload_library guarda los recursos con remove_accents().
+                resources[remove_accents(fname)] = full
+    return zip_path, resources
+
+
+def _create_full_library(lib_name, description, zip_path, dest_dir, report):
+    """Crea la biblioteca con todos sus símbolos mediante upload_library.
+
+    Lo creado queda en el registro de la importación. Si falla a medias se
+    deshace en el momento y devuelve None (el llamador sigue con los iconos sueltos).
+    """
+    from gvsigol_core.project_package.ledger import delete_library_records
+    from gvsigol_symbology.services_library import upload_library
+
+    dir_existed = os.path.isdir(dest_dir)
+    before = set(os.listdir(dest_dir)) if dir_existed else set()
+
+    def _new_files():
+        if not os.path.isdir(dest_dir):
+            return []
+        return [os.path.join(dest_dir, f) for f in sorted(set(os.listdir(dest_dir)) - before)]
+
+    try:
+        upload_library(lib_name, description, zip_path)
+        lib_obj = Library.objects.filter(name=lib_name).order_by('-id').first()
+        if lib_obj is None:
+            raise RuntimeError('library not created')
+    except Exception as exc:
+        LOG.warning('Could not create full symbol library %s: %s', lib_name, exc, exc_info=True)
+        # Antes de llamar no existía ninguna con este nombre: lo que haya es de este intento.
+        for partial in Library.objects.filter(name=lib_name):
+            try:
+                delete_library_records(partial.id)
+            except Exception:
+                LOG.warning('Could not remove partial library %s', lib_name, exc_info=True)
+        for path in _new_files():
+            try:
+                if os.path.isfile(path):
+                    os.remove(path)
+            except OSError:
+                pass
+        if not dir_existed and os.path.isdir(dest_dir) and not os.listdir(dest_dir):
+            os.rmdir(dest_dir)
+        report.append({
+            'symbol_library_full_failed': {'library': lib_name, 'error': str(exc)[:300]},
+            'warning': _(
+                'The full symbol library "%(lib)s" could not be created; '
+                'only the icons used by the styles were imported.'
+            ) % {'lib': lib_name},
+        })
+        return None
+    if not dir_existed:
+        record('dir', path=dest_dir)
+    record('library', id=lib_obj.id)
+    for path in _new_files():
+        record('file', path=path)
+    return lib_obj
+
+
+def _import_symbol_libraries(snapshot, extract_dir, report):
+    """Restore symbol libraries from the package.
+
+    Paquetes nuevos: la biblioteca completa va en
+    symbology/library_packages/{lib}.zip (formato de «Exportar biblioteca») y,
+    si no existe en el destino, se crea con todos sus símbolos (upload_library).
+    Siempre van además los iconos usados por los estilos, en
+    symbology/libraries/{lib}/{file}; son lo único que se usa con paquetes
+    antiguos, si la biblioteca ya existe o si la completa falla.
+
+    Nunca se sobrescribe nada: si la biblioteca existe con algún icono distinto
+    entra con otro nombre (choose_library_name) y se reescriben los estilos.
 
     Permissions must match a normal library upload (FILE/FOLDER_DEFAULT_PERMISSIONS).
     On shared NFS, GeoServer runs as another user and reads ExternalGraphic icons
     via file://MEDIA_ROOT/...; without world/group-readable modes it falls back
     to the default grey square even though the Django library looks fine.
     """
+    from gvsigol_symbology.external_graphics import sanitize_svg_file
+    from gvsigol_symbology.models import Style
+
     libs = snapshot.get('symbol_libraries') or []
     if not libs:
         return
@@ -1637,7 +1961,58 @@ def _import_symbol_libraries(snapshot, extract_dir, report):
         lib_name = (lib_data.get('name') or '').strip()
         if not lib_name:
             continue
+        # El nombre acaba en una ruta: nunca puede contener '/', '\\' ni '..'.
+        lib_name = safe_name_component(lib_name)
+        src_lib_name = lib_name
+        package_files = {}
+        for fname in lib_data.get('files') or []:
+            fname = safe_name_component(fname)
+            package_files[fname] = package_path(extract_dir, 'symbology/libraries', src_lib_name, fname)
+        full_zip, full_resources = (None, {})
+        if lib_data.get('library_zip'):
+            full_zip, full_resources = _unpack_library_package(extract_dir, src_lib_name, report)
+        # Nunca se sobrescriben iconos de otra biblioteca: si alguno existe con
+        # otro contenido (también entre los de la biblioteca completa), entra
+        # con otro nombre y se reescriben las referencias de los estilos del paquete.
+        check_files = dict(full_resources)
+        check_files.update(package_files)
+        lib_name, conflicts = choose_library_name(
+            src_lib_name, parent_dir, check_files,
+            lambda n: Library.objects.filter(name=n).exists(),
+        )
+        if lib_name != src_lib_name:
+            n_styles = rewrite_library_refs(snapshot, src_lib_name, lib_name)
+            report.append({
+                'symbol_library_renamed': {
+                    'from': src_lib_name,
+                    'to': lib_name,
+                    'conflicting_files': conflicts[:20],
+                    'styles_updated': n_styles,
+                },
+                'warning': _(
+                    'Symbol library "%(src)s" already exists on this server with different icons; '
+                    'it was imported as "%(dst)s".'
+                ) % {'src': src_lib_name, 'dst': lib_name},
+            })
         dest_dir = os.path.join(parent_dir, lib_name)
+        description = lib_data.get('description') or ''
+
+        lib_obj = Library.objects.filter(name=lib_name).order_by('id').first()
+        action = 'reused' if lib_obj is not None else None
+        n_symbols = 0
+        if (
+            lib_obj is None and full_zip
+            # upload_library nombra los estilos <lib>_lib_<símbolo>: si ya hay
+            # alguno, GeoServer no los crearía (o mezclaría símbolos ajenos).
+            and not Style.objects.filter(name__startswith=lib_name + '_lib_').exists()
+        ):
+            lib_obj = _create_full_library(lib_name, description, full_zip, dest_dir, report)
+            if lib_obj is not None:
+                action = 'created_full'
+                n_symbols = lib_obj.libraryrule_set.count()
+
+        if not os.path.isdir(dest_dir):
+            record('dir', path=dest_dir)
         try:
             os.makedirs(dest_dir, exist_ok=True)
             os.chmod(dest_dir, folder_mode)
@@ -1645,57 +2020,84 @@ def _import_symbol_libraries(snapshot, extract_dir, report):
             LOG.warning('Could not create symbol library dir %s: %s', dest_dir, _mk_exc)
             continue
         copied = 0
-        for fname in lib_data.get('files') or []:
-            src = os.path.join(
-                extract_dir, 'symbology', 'libraries', lib_name, fname
-            )
+        for fname, src in package_files.items():
             if not os.path.isfile(src):
                 LOG.warning('Symbol library file missing in package: %s', src)
                 continue
             try:
                 dest_file = os.path.join(dest_dir, fname)
+                if os.path.isfile(dest_file):
+                    # Mismo contenido (choose_library_name lo garantiza): no se toca.
+                    continue
+                record('file', path=dest_file)
                 shutil.copy2(src, dest_file)
+                # Los SVG se limpian igual que al subir una biblioteca: los que
+                # no se pueden limpiar no se instalan.
+                if fname.lower().endswith('.svg') and not sanitize_svg_file(dest_file):
+                    os.remove(dest_file)
+                    LOG.warning('Symbol library SVG discarded on import: %s', fname)
+                    continue
                 # copy2 preserves zip/umask modes; force the env default so
                 # GeoServer can open file:///…/symbol_libraries/… icons.
                 services_utils.set_default_permissions(dest_file)
                 copied += 1
             except Exception as _cp_exc:
                 LOG.warning('Could not restore symbol library file %s: %s', fname, _cp_exc)
-        # Create the Library record if absent
-        try:
-            lib_obj, created = Library.objects.get_or_create(
-                name=lib_name,
-                defaults={'description': lib_data.get('description') or ''},
-            )
-            action = 'created' if created else 'reused'
-            report.append({
-                'symbol_library_imported': {
-                    'name': lib_name,
-                    'files_copied': copied,
-                    'action': action,
-                },
-            })
-        except Exception as _lib_exc:
-            LOG.warning('Could not create/reuse Library record "%s": %s', lib_name, _lib_exc)
+        if lib_obj is None:
+            # Sin biblioteca completa: solo el registro (con los iconos usados).
+            try:
+                lib_obj = Library.objects.create(name=lib_name, description=description)
+                record('library', id=lib_obj.id)
+                action = 'created'
+            except Exception as _lib_exc:
+                LOG.warning('Could not create Library record "%s": %s', lib_name, _lib_exc)
+                continue
+        entry = {'name': lib_name, 'files_copied': copied, 'action': action}
+        if action == 'created_full':
+            entry['symbols'] = n_symbols
+        report.append({'symbol_library_imported': entry})
 
 
 def _import_layer_enumerations(layer_entry, lyr, username):
-    """Create missing Enumeration/EnumerationItem records and bind them to *lyr*."""
+    """Create missing Enumeration/EnumerationItem records and bind them to *lyr*.
+
+    Nunca por enumeration_id (es un id del origen). Se reutiliza una enumeración
+    del destino solo si tiene el mismo nombre y exactamente los mismos elementos;
+    si el nombre existe con otros elementos se crea otra con sufijo (_2, _3...).
+    """
     for en in layer_entry.get('enumerations', []):
         enum = None
-        if en.get('enumeration_id'):
-            enum = Enumeration.objects.filter(id=en['enumeration_id']).first()
-        if enum is None and en.get('enumeration_name'):
-            enum = Enumeration.objects.filter(name=en['enumeration_name']).first()
-        if enum is None and en.get('enumeration_name') and en.get('enumeration_items') is not None:
+        base_name = (en.get('enumeration_name') or '').strip()
+        new_name = base_name
+        if base_name and en.get('enumeration_items') is not None:
+            wanted = enumeration_items_signature(en.get('enumeration_items'))
+            n = 1
+            candidate = base_name
+            while True:
+                existing = Enumeration.objects.filter(name=candidate).first()
+                if existing is None:
+                    new_name = candidate
+                    break
+                current = enumeration_items_signature(
+                    EnumerationItem.objects.filter(enumeration=existing).values('name', 'order', 'selected')
+                )
+                if current == wanted:
+                    enum = existing
+                    break
+                n += 1
+                candidate = '%s_%d' % (base_name, n)
+        elif base_name:
+            enum = Enumeration.objects.filter(name=base_name).first()
+        if enum is None and new_name and en.get('enumeration_items') is not None:
             try:
                 enum = Enumeration.objects.create(
-                    name=en['enumeration_name'],
-                    title=en.get('enumeration_title') or en['enumeration_name'],
+                    name=new_name,
+                    title=en.get('enumeration_title') or base_name,
                     created_by=username,
                     order_type=en.get('enumeration_order_type') or 'alphabetical',
                     show_first_value=bool(en.get('enumeration_show_first_value')),
                 )
+                record('enumeration', id=enum.id)
                 for item in en.get('enumeration_items') or []:
                     EnumerationItem.objects.create(
                         enumeration=enum,
@@ -1741,13 +2143,14 @@ def _import_layer_resources(layer_entry, lyr, extract_dir):
         new_path = res.get('path') or ''
         zip_path = res.get('zip_path')
         if zip_path:
-            src = os.path.join(extract_dir, zip_path.replace('/', os.sep))
+            src = package_path(extract_dir, zip_path)
             if os.path.isfile(src):
                 try:
                     dest_dir = services_utils.get_resources_dir(lyr.id, rtype)
                     fname = os.path.basename(src)
                     dest_file = os.path.join(dest_dir, fname)
                     if not os.path.exists(dest_file):
+                        record('file', path=dest_file)
                         shutil.copy2(src, dest_file)
                     new_path = os.path.relpath(dest_file, settings.MEDIA_ROOT)
                 except Exception as _lrcp_exc:
@@ -1768,6 +2171,53 @@ def _import_layer_resources(layer_entry, lyr, extract_dir):
             path=new_path,
             type=rtype,
         ).save()
+
+
+def _restore_loaded_table(target_datastore, schema, table_name, layer_entry, geometry_name,
+                          append_mode, report, layer_label):
+    """Tras cargar el GPKG: tipos, valores por defecto, índices y secuencia del origen."""
+    from gvsigol_core.project_package.table_ddl import reset_pk_sequence, restore_table_details
+
+    desc = layer_entry.get('table_schema')
+    intro = None
+    try:
+        intro, _params = target_datastore.get_db_connection()
+        cursor = intro.cursor
+        if desc and not append_mode:
+            result = restore_table_details(cursor, schema, table_name, desc, geometry_column=geometry_name)
+            if result['applied']:
+                report.append({'table_details_restored': {
+                    'schema': schema, 'table': table_name, 'applied': result['applied'],
+                }})
+            if result['warnings']:
+                report.append({
+                    'warning': _(
+                        'Layer "%(layer)s": some column types, defaults or indexes of the '
+                        'source table could not be restored: %(details)s'
+                    ) % {'layer': layer_label, 'details': '; '.join(result['warnings'][:10])},
+                })
+        # Con los FID del origen la secuencia debe quedar por encima del mayor.
+        reset_pk_sequence(cursor, schema, table_name)
+        cursor.connection.commit()
+    except Exception as ex:
+        LOG.warning('Could not restore table details for %s.%s: %s', schema, table_name, ex, exc_info=True)
+        if intro:
+            try:
+                intro.cursor.connection.rollback()
+            except Exception:
+                pass
+        report.append({
+            'warning': _(
+                'Layer "%(layer)s": the data was loaded, but the source column types, defaults '
+                'and indexes could not be restored: %(error)s'
+            ) % {'layer': layer_label, 'error': str(ex)},
+        })
+    finally:
+        if intro:
+            try:
+                intro.close()
+            except Exception:
+                pass
 
 
 def _import_vector_layer(
@@ -1898,7 +2348,7 @@ def _import_vector_layer(
     if not gpkg_rel:
         report.append({'error': 'missing_gpkg', 'export_id': layer_entry.get('export_id')})
         return None
-    gpkg_path = os.path.join(extract_dir, gpkg_rel.replace('/', os.sep))
+    gpkg_path = package_path(extract_dir, gpkg_rel)
     if not os.path.isfile(gpkg_path):
         report.append({'error': 'missing_gpkg', 'export_id': layer_entry.get('export_id')})
         return None
@@ -1906,7 +2356,8 @@ def _import_vector_layer(
     pg_conn = pg_connection_from_datastore(target_datastore, schema=schema)
     gpkg_layer = _gpkg_source_layer_name(gpkg_path, layer_entry)
     append_mode = bool(exact_table_name and table_exists and truncate_before_load)
-    geometry_name, srs_defined = gpkg_layer_summary(gpkg_path, gpkg_layer)
+    gpkg_info = gpkg_layer_info(gpkg_path, gpkg_layer)
+    geometry_name, srs_defined = gpkg_info['geometry_column'], gpkg_info['srs_defined']
     assign_srs = None
     if geometry_name and not srs_defined:
         assign_srs = ld.get('native_srs') or 'EPSG:4326'
@@ -1916,10 +2367,18 @@ def _import_vector_layer(
                 'assigning %(srs)s.'
             ) % {'layer': layer_label, 'srs': assign_srs},
         })
+    if not append_mode:
+        # Se anota antes de cargar: si ogr2ogr falla a medias, la tabla también se borra.
+        record('table', datastore_id=target_datastore.id, schema=schema, table=table_name)
     try:
         import_gpkg_to_postgis(
             gpkg_path, gpkg_layer, pg_conn, table_name, schema, append=append_mode,
             geometry_name=geometry_name, assign_srs=assign_srs,
+            # Mismo tipo de geometría y mismos FID que en el origen: los adjuntos
+            # (LayerResource.feature) y los enlaces por id apuntan a esos FID.
+            geometry_type=gpkg_info['geometry_type'],
+            fid_column=gpkg_info['fid_column'],
+            preserve_fid=True,
         )
     except Exception as gpkg_ex:
         LOG.warning(
@@ -1946,6 +2405,10 @@ def _import_vector_layer(
         return None
     table_name = _verify_gpkg_table_loaded(target_datastore, schema, table_name)
     report.append({'gpkg_loaded': {'schema': schema, 'table': table_name}})
+    _note_relation(ld.get('schema_name'), ld.get('source_name') or ld.get('name'), schema, table_name)
+    _restore_loaded_table(
+        target_datastore, schema, table_name, layer_entry, geometry_name, append_mode, report, layer_label,
+    )
 
     layer_conf = {}
     try:
@@ -1982,7 +2445,8 @@ def _import_vector_layer(
             if intro:
                 intro.close()
 
-    extra_params = {'max_features': layer_conf.get('featuretype', {}).get('', 0)}
+    # La clave en conf es 'max_features' (antes se leía la clave vacía y siempre daba 0).
+    extra_params = {'max_features': (layer_conf.get('featuretype') or {}).get('max_features', 0) or 0}
 
     gs_layer_name = table_name
 
@@ -2041,10 +2505,11 @@ def _import_vector_layer(
         latlong_extent=ld.get('latlong_extent') or '-180,-90,180,90',
         source_name=table_name,
         real_time=ld.get('real_time', False),
-        update_interval=ld.get('update_interval') or 1000,
+        update_interval=ld.get('update_interval') or 60000,
         featureapi_endpoint=ld.get('featureapi_endpoint') or '/api/v1',
     )
     lyr.save()
+    record('layer', id=lyr.id)
 
     admin_role = auth_backend.get_admin_role()
     read_roles = [admin_role]
@@ -2100,7 +2565,7 @@ def _import_vector_layer(
             server, lyr, style_name, is_def, sld_text,
             st.get('type'), st.get('title'),
             _style_legend_bytes(extract_dir, layer_entry, i, st),
-            report,
+            report, style_entry=st,
         )
 
     _reload_geoserver_vector_layer(server, lyr)
@@ -2124,12 +2589,9 @@ def _import_vector_layer(
 def _connection_for_import_key(connection_key, foreign_connection_map):
     if connection_key in (None, '', 'local_cartodb'):
         return None
+    # Sin respaldo por id: 'conn_N' es el id de la conexión en el servidor de
+    # origen; en el destino N puede ser otra base de datos.
     conn_id = foreign_connection_map.get(connection_key)
-    if not conn_id and str(connection_key).startswith('conn_'):
-        try:
-            conn_id = int(str(connection_key)[5:])
-        except (TypeError, ValueError):
-            conn_id = None
     if not conn_id:
         raise ValueError(
             _('No database connection selected for "%(key)s"')
@@ -2295,7 +2757,8 @@ def _import_postgis_definition_layer(
         layer_conf = ast.literal_eval(ld.get('conf') or '{}')
     except Exception:
         layer_conf = {}
-    extra_params = {'max_features': layer_conf.get('featuretype', {}).get('', 0)}
+    # La clave en conf es 'max_features' (antes se leía la clave vacía y siempre daba 0).
+    extra_params = {'max_features': (layer_conf.get('featuretype') or {}).get('max_features', 0) or 0}
 
     if server.resource_exists(workspace.name, layer_name):
         report.append({
@@ -2388,10 +2851,11 @@ def _import_postgis_definition_layer(
         latlong_extent=ld.get('latlong_extent') or '-180,-90,180,90',
         source_name=table_name,
         real_time=ld.get('real_time', False),
-        update_interval=ld.get('update_interval') or 1000,
+        update_interval=ld.get('update_interval') or 60000,
         featureapi_endpoint=ld.get('featureapi_endpoint') or '/api/v1',
     )
     lyr.save()
+    record('layer', id=lyr.id)
 
     admin_role = auth_backend.get_admin_role()
     read_roles = [admin_role]
@@ -2461,7 +2925,7 @@ def _import_postgis_definition_layer(
             server, lyr, style_name, is_def, sld_text,
             st.get('type'), st.get('title'),
             _style_legend_bytes(extract_dir, layer_entry, i, st),
-            report,
+            report, style_entry=st,
         )
 
     _reload_geoserver_vector_layer(server, lyr)
@@ -2525,21 +2989,57 @@ def _import_view_sql_definition_layer(
             },
         })
         return None
+    # El SQL viene del paquete o del editor del asistente: solo se acepta una
+    # única consulta (sin sentencias encadenadas, DML/DDL ni funciones peligrosas).
+    try:
+        sql = validate_view_sql(sql)
+    except PackageSecurityError as sql_ex:
+        report.append({
+            'view_layer_skipped': {
+                'export_id': layer_entry.get('export_id'),
+                'layer': layer_label,
+                'reason': 'unsafe_sql',
+                'error': str(sql_ex),
+                'message': _(
+                    'View layer "%(layer)s" was not imported: the SQL definition is not a '
+                    'single read-only query (%(error)s).'
+                ) % {'layer': layer_label, 'error': str(sql_ex)},
+            },
+        })
+        return None
 
     # Always prefer the schema recorded in the view_sql_definition (captured at
     # export time directly from pg_get_viewdef / information_schema).  Only fall
     # back to the target-datastore schema when the export didn't record one.
     # When the user picked a different target datastore (use_ds_schema=True), use
     # that datastore's schema instead of the exported view's original schema.
-    if use_ds_schema:
-        schema = _datastore_postgis_schema(target_datastore, {})
-    else:
-        schema = (view_def.get('schema') or '').strip() or _datastore_postgis_schema(target_datastore, ld)
+    # Las tablas del paquete pueden haberse cargado con otro nombre o esquema:
+    # la vista se reescribe para leer esas (o no se crea). El SQL editado por un
+    # superusuario en el asistente se respeta tal cual.
+    if not sql_override:
+        sql = _rewrite_view_sources(sql, layer_label, report, layer_entry.get('export_id'))
+        if sql is None:
+            return None
+        try:
+            sql = validate_view_sql(sql)
+        except PackageSecurityError as sql_ex:
+            report.append({'view_layer_skipped': {
+                'export_id': layer_entry.get('export_id'), 'layer': layer_label,
+                'reason': 'unsafe_sql', 'error': str(sql_ex),
+            }})
+            return None
+
+    # Siempre en el esquema del almacén de destino (como las tablas): GeoServer
+    # solo ve ese esquema desde el almacén.
+    schema = _gpkg_load_schema(target_datastore, {'schema_name': view_def.get('schema') or ld.get('schema_name')})
     base_view_name = (view_def.get('view_name') or ld.get('source_name') or ld.get('name') or 'view').strip()
     gt_pk_rows = view_def.get('gt_pk_metadata') or []
 
-    # Ensure the schema exists (CartoDB setup may need it created).
-    _ensure_cartodb_schema_exists(schema)
+    # Ensure the schema exists (CartoDB setup may need it created). Solo en la
+    # BD local: para una vista de otra conexión se creaba el esquema en la BD
+    # equivocada y, si fallaba, abortaba toda la importación.
+    if not is_foreign_postgis_datastore(target_datastore):
+        _ensure_cartodb_schema_exists(schema)
 
     intro = None
     view_name = base_view_name  # fallback so the except block can reference it safely
@@ -2551,6 +3051,8 @@ def _import_view_sql_definition_layer(
         # overwriting an existing one with CREATE OR REPLACE VIEW.
         # create_view_from_sql returns the actual name used (base_view_name or _1, _2, …).
         view_name = intro.create_view_from_sql(schema, base_view_name, sql, force_unique=True)
+        record('view', datastore_id=target_datastore.id, schema=schema, view=view_name)
+        _note_relation(view_def.get('schema') or ld.get('schema_name'), base_view_name, schema, view_name)
         LOG.info('Created new view %s.%s in datastore %s', schema, view_name, target_datastore.name)
         # GT_pk_metadata: insert/update all exported rows with the target view_name.
         for row in gt_pk_rows:
@@ -2707,10 +3209,10 @@ def _style_legend_bytes(extract_dir, layer_entry, style_index, st):
     rel = st.get('custom_legend_file')
     eid = layer_entry.get('export_id')
     if rel and eid:
-        candidates.append(os.path.join(extract_dir, 'symbology', 'layers', eid, rel))
+        candidates.append(package_path(extract_dir, 'symbology/layers', str(eid), rel))
     if eid:
         candidates.append(
-            os.path.join(extract_dir, 'symbology', 'layers', eid, 'style_%d_legend.png' % style_index)
+            package_path(extract_dir, 'symbology/layers', str(eid), 'style_%d_legend.png' % style_index)
         )
     for path in candidates:
         if path and os.path.isfile(path):
@@ -2784,11 +3286,22 @@ def _import_wms_cascading_layer(
                 ds_salt = '_' + get_random_string(3)
 
         conn_params = ld.get('datastore_connection_params') or '{}'
+        conn_params, creds_removed = strip_masked_credentials(conn_params)
+        if creds_removed:
+            report.append({
+                'warning': _(
+                    'WMS cascading layer "%(layer)s": the package does not include the '
+                    'service credentials. The store was created without them; enter them '
+                    'again in the datastore settings if the service requires them.'
+                ) % {'layer': layer_label},
+            })
 
         # Create the WMS store (GeoServer + Django model)
         datastore = services_utils.add_datastore(
             workspace, 'e_WMS', ds_name, ld.get('abstract') or '', conn_params, username
         )
+        if datastore is not None:
+            record('datastore', id=datastore.id)
         if datastore is None:
             raise RuntimeError(
                 _('Could not create WMS datastore "%(ds)s" for layer "%(layer)s". '
@@ -2867,10 +3380,11 @@ def _import_wms_cascading_layer(
             latlong_extent=ld.get('latlong_extent') or '-180,-90,180,90',
             source_name=source_name,
             real_time=ld.get('real_time', False),
-            update_interval=ld.get('update_interval') or 1000,
+            update_interval=ld.get('update_interval') or 60000,
             featureapi_endpoint=ld.get('featureapi_endpoint') or '/api/v1',
         )
         lyr.save()
+        record('layer', id=lyr.id)
 
         try:
             gs.updateThumbnail(lyr, 'create')
@@ -2975,10 +3489,11 @@ def _import_external_layer(layer_entry, layer_group, username, id_map, report):
         latlong_extent=ld.get('latlong_extent') or '-180,-90,180,90',
         source_name=ld.get('source_name'),
         real_time=ld.get('real_time', False),
-        update_interval=ld.get('update_interval') or 1000,
+        update_interval=ld.get('update_interval') or 60000,
         featureapi_endpoint=ld.get('featureapi_endpoint') or '/api/v1',
     )
     lyr.save()
+    record('layer', id=lyr.id)
     id_map[layer_entry['export_id']] = lyr.id
     report.append({'imported': 'external', 'layer': lyr.name})
     return lyr
@@ -3088,28 +3603,54 @@ def _import_raster_layer(
         return None
 
     p_stem, p_ext = os.path.splitext(primary_name)
+    bundle_names = [
+        os.path.basename(fi.get('path_in_zip', '')) for fi in bundle.get('files', [])
+    ]
 
-    # Resolve unique stem to avoid overwriting an existing raster
+    # Nombre libre para el principal Y todos sus auxiliares: antes solo se
+    # comprobaba el principal y un x.tif.aux.xml del paquete podía sobrescribir
+    # el de otro ráster del destino.
+    def _targets(stem):
+        new_primary = stem + p_ext
+        return {
+            n: renamed_sidecar(n, primary_name, new_primary) for n in bundle_names if n
+        }
+
     new_stem = p_stem
     counter = 1
-    while os.path.exists(os.path.join(raster_root, new_stem + p_ext)):
+    while any(os.path.exists(os.path.join(raster_root, t)) for t in _targets(new_stem).values()):
         new_stem = '%s_%d' % (p_stem, counter)
         counter += 1
+    target_names = _targets(new_stem)
+    if new_stem != p_stem:
+        report.append({
+            'raster_renamed': {
+                'layer': ld.get('name'),
+                'from': primary_name,
+                'to': new_stem + p_ext,
+            },
+        })
 
-    # Copy all bundle files renaming those that share the primary stem
     copied = []
     for fi in bundle.get('files', []):
-        src = os.path.join(extract_dir, fi['path_in_zip'].replace('/', os.sep))
+        src = package_path(extract_dir, fi['path_in_zip'])
         if not os.path.isfile(src):
             LOG.warning('_import_raster_layer: bundle file not found: %s', src)
             continue
         orig_basename = os.path.basename(fi['path_in_zip'])
-        orig_stem, orig_ext = os.path.splitext(orig_basename)
-        if orig_stem.lower() == p_stem.lower():
-            new_basename = new_stem + orig_ext
-        else:
-            new_basename = orig_basename
+        new_basename = target_names.get(orig_basename, orig_basename)
         dst = os.path.join(raster_root, new_basename)
+        if os.path.exists(dst):
+            # Fichero del paquete que no es auxiliar del principal y ya existe:
+            # nunca se sobrescribe un fichero del destino.
+            report.append({
+                'warning': _(
+                    'Raster layer "%(layer)s": file "%(file)s" already exists on this '
+                    'server and was not overwritten.'
+                ) % {'layer': ld.get('name'), 'file': new_basename},
+            })
+            continue
+        record('file', path=dst)
         shutil.copy2(src, dst)
         copied.append(dst)
 
@@ -3152,6 +3693,7 @@ def _import_raster_layer(
         )
         if not ds_obj:
             raise RuntimeError('add_datastore returned None')
+        record('datastore', id=ds_obj.id)
     except Exception as exc:
         LOG.error('_import_raster_layer: create_datastore failed for %s: %s', ld.get('name'), exc, exc_info=True)
         report.append({'raster_import_error': str(exc), 'layer': ld.get('name'), 'step': 'create_datastore'})
@@ -3164,6 +3706,7 @@ def _import_raster_layer(
         while gs.resource_exists(ws_obj.name, layer_name):
             layer_name = '%s_%d' % (base_layer_name, counter)
             counter += 1
+        record('gs_resource', workspace=ws_obj.name, store=ds_obj.name, name=layer_name)
         gs.createCoverage(ws_obj, ds_obj, layer_name, ld.get('title') or layer_name)
     except Exception as exc:
         LOG.error('_import_raster_layer: createCoverage failed for %s: %s', ld.get('name'), exc, exc_info=True)
@@ -3215,6 +3758,7 @@ def _import_raster_layer(
         latlong_extent=ld.get('latlong_extent'),
     )
     lyr.save()
+    record('layer', id=lyr.id)
 
     # Always set GeoServer ACL rules so the layer's public flag is respected.
     try:
@@ -3271,7 +3815,7 @@ def _import_raster_layer(
             server_obj, lyr, style_name, is_def, sld_text,
             st.get('type'), st.get('title'),
             _style_legend_bytes(extract_dir, layer_entry, i, st),
-            report,
+            report, style_entry=st,
         ):
             default_done = default_done or is_def
 
@@ -3365,83 +3909,390 @@ def _resolve_import_tools(raw_tools_json, report):
     return _tools_to_json(merged)
 
 
-def _remap_toc_order(project, snapshot, id_map):
+def build_imported_toc(old_toc, groups):
+    """Construye el toc_order del proyecto importado.
+
+    old_toc: toc_order del paquete (claves = nombres del origen).
+    groups: [{'old_name', 'name', 'title', 'layers': [{'old_name', 'name', 'title'}],
+              'extra_layers': [{'name', 'title'}]}] en el orden del paquete.
+
+    Se conserva el orden del origen (valores 'order' del toc antiguo) con los
+    nombres nuevos. Las capas que no venían en el paquete (grupos reutilizados)
+    van detrás. Antes se renombraban claves sobre el toc ya tocado por
+    toc_add_layer, y una capa renombrada (x → x_1) podía quedarse con el orden
+    de otra o al final.
     """
-    After import, patch toc_order so that group/layer name changes (due to
-    conflict-driven renames) are reflected.  Otherwise the viewer silently
-    ignores the stored order values for any layer or group whose name changed.
-
-    Strategy:
-    * Groups: match by position – snapshot['layer_groups'][i] corresponds to
-      project.projectlayergroup_set.order_by('id')[i] because PLG rows are
-      always created in snapshot order.
-    * Layers: use id_map (export_id → new Layer pk) to look up the new name.
-    """
-    old_toc_str = project.toc_order
-    if not old_toc_str:
-        return
-    try:
-        old_toc = json.loads(old_toc_str)
-    except Exception:
-        return
-    if not isinstance(old_toc, dict) or not old_toc:
-        return
-
-    snap_groups = snapshot.get('layer_groups', [])
-    plgs = list(
-        project.projectlayergroup_set.order_by('id').select_related('layer_group')
-    )
-
-    # Build old → new group name map (positional)
-    group_name_map = {}
-    for sg, plg in zip(snap_groups, plgs):
-        old_gname = sg['layer_group']['name']
-        new_gname = plg.layer_group.name
-        if old_gname != new_gname:
-            group_name_map[old_gname] = new_gname
-
-    # Build old → new layer name map (via id_map)
-    layer_name_map = {}
-    for sg in snap_groups:
-        for entry in sg.get('layers', []):
-            eid = entry.get('export_id')
-            old_name = (entry.get('layer') or {}).get('name') or ''
-            if not eid or not old_name or eid not in id_map:
-                continue
-            new_id = id_map[eid]
-            try:
-                new_name = Layer.objects.get(id=new_id).name
-                if new_name and new_name != old_name:
-                    layer_name_map[old_name] = new_name
-            except Layer.DoesNotExist:
-                pass
-
-    if not group_name_map and not layer_name_map:
-        return  # nothing to remap
-
+    old_toc = old_toc if isinstance(old_toc, dict) else {}
     new_toc = {}
-    for old_gname, gdata in old_toc.items():
-        new_gname = group_name_map.get(old_gname, old_gname)
-        new_gdata = dict(gdata)
-        new_gdata['name'] = new_gname
-        old_layers = gdata.get('layers') or {}
-        new_layers = {}
-        for old_lname, ldata in old_layers.items():
-            new_lname = layer_name_map.get(old_lname, old_lname)
-            new_ldata = dict(ldata)
-            new_ldata['name'] = new_lname
-            new_layers[new_lname] = new_ldata
-        new_gdata['layers'] = new_layers
-        new_toc[new_gname] = new_gdata
+    for gi, g in enumerate(groups):
+        old_g = old_toc.get(g.get('old_name')) or {}
+        try:
+            g_order = int(old_g.get('order'))
+        except (TypeError, ValueError):
+            g_order = (gi + 1) * 1000
+        old_layers = old_g.get('layers') or {}
+        entry = new_toc.get(g['name'])
+        if entry is None:
+            entry = {k: v for k, v in old_g.items() if k not in ('layers',)}
+            entry.update({'name': g['name'], 'title': g.get('title'), 'order': g_order, 'layers': {}})
+            new_toc[g['name']] = entry
+        layers = entry['layers']
+        for li, lyr in enumerate(g.get('layers') or []):
+            old_l = old_layers.get(lyr.get('old_name')) or {}
+            try:
+                order = int(old_l.get('order'))
+            except (TypeError, ValueError):
+                order = g_order + li + 1
+            new_l = dict(old_l)
+            new_l.update({'name': lyr['name'], 'title': lyr.get('title'), 'order': order})
+            layers[lyr['name']] = new_l
+        next_order = max([v.get('order') or 0 for v in layers.values()] + [entry['order']])
+        for lyr in g.get('extra_layers') or []:
+            if lyr['name'] in layers:
+                continue
+            next_order += 1
+            layers[lyr['name']] = {'name': lyr['name'], 'title': lyr.get('title'), 'order': next_order}
+    return new_toc
 
-    project.toc_order = json.dumps(new_toc)
+
+def _remap_toc_order(project, snapshot, id_map, group_plgs=None):
+    """Rehace toc_order con los grupos y capas creados (ver build_imported_toc).
+
+    group_plgs: [(grupo del paquete, pk de su ProjectLayerGroup)] en orden.
+    """
+    try:
+        old_toc = json.loads(project.toc_order) if project.toc_order else {}
+    except Exception:
+        old_toc = {}
+    if group_plgs is None:
+        plgs = list(project.projectlayergroup_set.order_by('id'))
+        group_plgs = list(zip(snapshot.get('layer_groups', []), [p.pk for p in plgs]))
+    groups = []
+    seen_lg = set()
+    for group, plg_pk in group_plgs:
+        plg = ProjectLayerGroup.objects.filter(pk=plg_pk).select_related('layer_group').first()
+        if plg is None:
+            continue  # eliminado al enlazar un grupo compartido: lo cubre otra fila
+        lg = plg.layer_group
+        seen_lg.add(lg.id)
+        layers = []
+        used = set()
+        for entry in group.get('layers', []):
+            new_id = id_map.get(entry.get('export_id'))
+            if not new_id:
+                continue
+            lyr = Layer.objects.filter(id=new_id, layer_group_id=lg.id).only('id', 'name', 'title').first()
+            if lyr is None:
+                continue
+            used.add(lyr.id)
+            layers.append({
+                'old_name': (entry.get('layer') or {}).get('name'),
+                'name': lyr.name,
+                'title': lyr.title,
+            })
+        extra = [
+            {'name': l.name, 'title': l.title}
+            for l in Layer.objects.filter(layer_group_id=lg.id).exclude(id__in=used).order_by('order', 'id')
+        ]
+        groups.append({
+            'old_name': (group.get('layer_group') or {}).get('name'),
+            'name': lg.name,
+            'title': lg.title,
+            'layers': layers,
+            'extra_layers': extra,
+        })
+    # Grupos compartidos enlazados al reutilizar definiciones (sin grupo propio en el paquete).
+    for plg in project.projectlayergroup_set.select_related('layer_group').order_by('id'):
+        if plg.layer_group_id in seen_lg:
+            continue
+        seen_lg.add(plg.layer_group_id)
+        groups.append({
+            'old_name': plg.layer_group.name,
+            'name': plg.layer_group.name,
+            'title': plg.layer_group.title,
+            'layers': [],
+            'extra_layers': [
+                {'name': l.name, 'title': l.title}
+                for l in Layer.objects.filter(layer_group_id=plg.layer_group_id).order_by('order', 'id')
+            ],
+        })
+    project.toc_order = json.dumps(build_imported_toc(old_toc, groups))
     project.save(update_fields=['toc_order'])
 
 
+def _package_from_this_server(job):
+    """True si el paquete se exportó desde este mismo servidor (misma BASE_URL)."""
+    manifest = job.manifest_json or {}
+    src = (manifest.get('source_base_url') or '').strip().rstrip('/')
+    here = (getattr(settings, 'BASE_URL', '') or '').strip().rstrip('/')
+    return bool(src) and src == here
+
+
+# Restos de una capa que se omite sin llegar a crear su fila Layer: se borran
+# para no dejar tablas, vistas, recursos de GeoServer ni ficheros huérfanos.
+_LEFTOVER_KINDS = frozenset({'table', 'view', 'gs_resource', 'file'})
+# Al deshacer una sola capa se conservan: otras capas los tienen en caché.
+_SHARED_KINDS = frozenset({'workspace', 'datastore'})
+
+
+def _ledger_mark():
+    from gvsigol_core.project_package.ledger import current
+
+    ledger = current()
+    return ledger.mark() if ledger else 0
+
+
+def _check_import_cancelled(job):
+    """Lanza ImportCancelled si el usuario ha pedido cancelar este trabajo."""
+    wiz = ProjectPackageImportJob.objects.filter(pk=job.pk).values_list('wizard_json', flat=True).first()
+    if isinstance(wiz, dict) and wiz.get('cancel_requested'):
+        raise ImportCancelled(_('Import cancelled by the user.'))
+
+
+def _rollback_failed_layer(layer_entry, mark, exc, report):
+    from gvsigol_core.project_package.ledger import current
+
+    ld = layer_entry.get('layer') or {}
+    label = ld.get('title') or ld.get('name') or layer_entry.get('export_id')
+    LOG.warning('Package import: layer %s failed, rolling it back: %s', label, exc, exc_info=True)
+    ledger = current()
+    errors = ledger.rollback(mark, keep_kinds=_SHARED_KINDS) if ledger else []
+    report.append({
+        'layer_failed': {
+            'export_id': layer_entry.get('export_id'),
+            'layer': label,
+            'error': str(exc),
+            'rollback_errors': errors[:10],
+        },
+        'warning': _('Layer "%(layer)s" could not be imported and was left out: %(error)s')
+        % {'layer': label, 'error': str(exc)},
+    })
+
+
+def _cleanup_skipped_layer_leftovers(layer_entry, mark, id_map, report):
+    from gvsigol_core.project_package.ledger import current
+
+    ledger = current()
+    if not ledger or layer_entry.get('export_id') in id_map:
+        return
+    kinds = ledger.kinds_since(mark)
+    if 'layer' in kinds or not (kinds & _LEFTOVER_KINDS):
+        return
+    errors = ledger.rollback(mark, only_kinds=_LEFTOVER_KINDS)
+    report.append({
+        'skipped_layer_cleaned': {
+            'export_id': layer_entry.get('export_id'),
+            'rollback_errors': errors[:10],
+        },
+    })
+
+
 def commit_job(job: ProjectPackageImportJob, username, progress_cb=None):
+    """Importa el paquete registrando todo lo que crea para poder deshacerlo."""
+    server_id = (job.wizard_json or {}).get('target_server_id')
+    token = _RELATIONS.set({'packaged': set(), 'loaded': {}})
+    agg_token = _DEFERRED_AGGREGATION_STYLES.set([])
+    try:
+        with ImportLedger(server_id=server_id):
+            return _commit_job_body(job, username, progress_cb=progress_cb)
+    finally:
+        _DEFERRED_AGGREGATION_STYLES.reset(agg_token)
+        _RELATIONS.reset(token)
+
+
+# ── Tablas y vistas del paquete → nombre con el que se han creado ──────────
+# Las vistas se reescriben con estos nombres (una tabla puede cargarse como x_1
+# o en otro esquema). 'packaged' son las relaciones que trae el paquete con sus
+# datos; si una vista lee una de ellas que no se ha cargado, no se crea.
+_RELATIONS = ContextVar('project_package_relations', default=None)
+# Estilos AG/MS pendientes hasta que estén todas las capas (_flush_aggregation_styles)
+_DEFERRED_AGGREGATION_STYLES = ContextVar('project_package_aggregation_styles', default=None)
+
+
+def _loaded_relation(schema, name):
+    """(esquema, tabla) con que se cargó una tabla del paquete, o None."""
+    state = _RELATIONS.get()
+    if state is None:
+        return None
+    return state['loaded'].get(_relation_key(schema, name))
+
+
+def _apply_imported_extras(snapshot, project, id_map, username, report, shared_view_ids):
+    """Pasada final: extras de capas y proyecto (extras.py) e ids de las vistas compartidas.
+
+    Los extras de capa solo se aplican a capas que ha creado esta importación
+    (las del registro); las reutilizadas del destino no se tocan.
+    """
+    from django.contrib.auth.models import User
+
+    from gvsigol_core.project_package.extras import (
+        apply_layer_extras,
+        apply_project_extras,
+        remap_shared_view_state,
+    )
+    from gvsigol_core.project_package.ledger import current as _current_ledger
+
+    ledger = _current_ledger()
+    created_layers = {
+        data.get('id') for kind, data in (ledger.entries if ledger else []) if kind == 'layer'
+    }
+    user = User.objects.filter(username=username).first() if username else None
+    source_to_target = {}
+    for group in snapshot.get('layer_groups') or []:
+        for entry in group.get('layers') or []:
+            lid = id_map.get(entry.get('export_id'))
+            src_id = entry.get('source_layer_id')
+            if lid and isinstance(src_id, int):
+                source_to_target[src_id] = lid
+            if not lid or lid not in created_layers or not entry.get('extras'):
+                continue
+            lyr = Layer.objects.filter(id=lid).first()
+            if lyr is not None:
+                apply_layer_extras(entry, lyr, user, report, relation_resolver=_loaded_relation)
+    apply_project_extras(snapshot.get('project_extras'), project, id_map, username, report)
+    for sv in SharedView.objects.filter(id__in=shared_view_ids):
+        new_state = remap_shared_view_state(sv.state, source_to_target)
+        if new_state != sv.state:
+            sv.state = new_state
+            sv.save(update_fields=['state'])
+
+
+def _apply_plugin_data(snapshot, project, ctx):
+    """Datos de plugins (hooks.py): solo capas creadas por esta importación y el proyecto."""
+    from gvsigol_core.project_package.ledger import current as _current_ledger
+
+    ledger = _current_ledger()
+    ctx.created_layer_ids = {
+        data.get('id') for kind, data in (ledger.entries if ledger else []) if kind == 'layer'
+    }
+    for group in snapshot.get('layer_groups') or []:
+        for entry in group.get('layers') or []:
+            lid = ctx.layer_ids.get(entry.get('export_id'))
+            src_id = entry.get('source_layer_id')
+            if lid and isinstance(src_id, int):
+                ctx.source_layer_ids[src_id] = lid
+    plugin_hooks.import_all(snapshot, project, ctx)
+
+
+def _relation_key(schema, name):
+    return ((schema or 'public').strip(), (name or '').strip())
+
+
+def _note_packaged_relations(snapshot):
+    state = _RELATIONS.get()
+    if state is None:
+        return
+    for group in snapshot.get('layer_groups') or []:
+        for entry in group.get('layers') or []:
+            ld = entry.get('layer') or {}
+            if _is_view_sql_layer_entry(entry):
+                vd = entry.get('view_sql_definition') or {}
+                state['packaged'].add(_relation_key(
+                    vd.get('schema') or ld.get('schema_name'),
+                    vd.get('view_name') or ld.get('source_name') or ld.get('name'),
+                ))
+            elif entry.get('vector_gpkg') and not _is_model_public_layer_entry(entry):
+                # Las tablas modelo de public existen en el destino aunque no se carguen.
+                state['packaged'].add(_relation_key(
+                    ld.get('schema_name'), ld.get('source_name') or ld.get('name'),
+                ))
+
+
+def _note_relation(src_schema, src_name, dst_schema, dst_name):
+    state = _RELATIONS.get()
+    if state is not None and src_name:
+        state['loaded'][_relation_key(src_schema, src_name)] = (dst_schema, dst_name)
+
+
+def _rewrite_view_sources(sql, layer_label, report, export_id):
+    """Reescribe las tablas del paquete que lee la vista. None si no se puede crear."""
+    from gvsigol_core.project_package.view_sql import referenced_relations, rewrite_relations
+
+    state = _RELATIONS.get()
+    if state is None:
+        return sql
+    missing = sorted({
+        '%s.%s' % _relation_key(sch, name)
+        for sch, name in referenced_relations(sql)
+        if _relation_key(sch, name) in state['packaged'] and _relation_key(sch, name) not in state['loaded']
+    })
+    if missing:
+        report.append({
+            'view_layer_skipped': {
+                'export_id': export_id,
+                'layer': layer_label,
+                'reason': 'source_table_not_imported',
+                'tables': missing,
+                'message': _(
+                    'View layer "%(layer)s" was not imported: it reads tables of the package '
+                    'that were not imported (%(tables)s). Creating it would read other data '
+                    'on this server.'
+                ) % {'layer': layer_label, 'tables': ', '.join(missing)},
+            },
+        })
+        return None
+    new_sql, changes = rewrite_relations(
+        sql, lambda sch, name: state['loaded'].get(_relation_key(sch, name)),
+    )
+    if changes:
+        report.append({
+            'view_sql_rewritten': {
+                'layer': layer_label,
+                'changes': ['%s → %s' % c for c in changes],
+            },
+        })
+    return new_sql
+
+
+def _order_deferred_views(deferred):
+    """Ordena las vistas pendientes para que una vista se cree después de las que lee.
+
+    Orden estable (el del paquete) salvo por esas dependencias; los ciclos o
+    dependencias imposibles se dejan al final en su orden original.
+    """
+    from gvsigol_core.project_package.view_sql import referenced_relations
+
+    def _key(entry):
+        vd = entry.get('view_sql_definition') or {}
+        ld = entry.get('layer') or {}
+        return _relation_key(
+            vd.get('schema') or ld.get('schema_name'),
+            vd.get('view_name') or ld.get('source_name') or ld.get('name'),
+        )
+
+    keys = [_key(item[0]) for item in deferred]
+    own = set(keys)
+    deps = []
+    for item, key in zip(deferred, keys):
+        sql = ((item[0].get('view_sql_definition') or {}).get('sql') or '')
+        refs = {_relation_key(sch, name) for sch, name in referenced_relations(sql)}
+        deps.append((refs & own) - {key})
+    done = set()
+    ordered = []
+    remaining = list(range(len(deferred)))
+    progress = True
+    while remaining and progress:
+        progress = False
+        for idx in remaining:
+            if deps[idx] <= done:
+                # Se coloca y se vuelve a empezar: así se respeta el orden del
+                # paquete todo lo posible.
+                ordered.append(deferred[idx])
+                done.add(keys[idx])
+                remaining.remove(idx)
+                progress = True
+                break
+    ordered.extend(deferred[idx] for idx in remaining)
+    return ordered
+
+
+def _commit_job_body(job: ProjectPackageImportJob, username, progress_cb=None):
+    from gvsigol_core.project_package.ledger import current as _current_ledger
+
     wiz = job.wizard_json or {}
     report = list(job.report_json or [])
     id_map = {}
+    continue_on_layer_error = wiz.get('on_layer_error') == 'continue'
 
     server = Server.objects.get(id=int(wiz['target_server_id']))
 
@@ -3452,6 +4303,30 @@ def commit_job(job: ProjectPackageImportJob, username, progress_cb=None):
     pj_path = os.path.join(extract_dir, PROJECT_JSON.replace('/', os.sep))
     with open(pj_path, 'r', encoding='utf-8') as f:
         snapshot = json.load(f)
+
+    # El paquete puede haberse modificado en disco tras la comprobación previa:
+    # se vuelve a validar antes de crear nada.
+    path_errs = validate_snapshot_paths(snapshot)
+    if path_errs:
+        raise PackageSecurityError(', '.join(path_errs))
+    _note_packaged_relations(snapshot)
+    sanitized_html_layers = _sanitize_snapshot_html(snapshot)
+    if sanitized_html_layers:
+        report.append({
+            'warning': _(
+                'Scripts and event handlers were removed from the detailed information '
+                'HTML of these layers: %(layers)s'
+            ) % {'layers': ', '.join(str(x) for x in sanitized_html_layers)},
+        })
+
+    # Permisos: decisión del asistente (importar o no, y a qué rol del destino
+    # corresponde cada rol del paquete). Los trabajos anteriores a este cambio
+    # no llevan estas claves y se importan como antes (mismos nombres).
+    wants_permissions = bool(wiz.get('import_permissions', True))
+    role_stats = apply_role_map(snapshot, wants_permissions, wiz.get('role_map') or {})
+    if role_stats['mapped'] or role_stats['discarded']:
+        report.append({'roles_applied': dict(role_stats, import_permissions=wants_permissions)})
+    same_server = _package_from_this_server(job)
 
     pdata = snapshot['project']
     default_ws = _default_workspace_from_project(snapshot)
@@ -3480,6 +4355,7 @@ def commit_job(job: ProjectPackageImportJob, username, progress_cb=None):
         foreign_connection_map = _autofill_foreign_connection_map(
             snapshot,
             wiz.get('foreign_connection_map') or {},
+            same_server=same_server,
         )
         reuse_existing_groups = wiz.get('reuse_existing_layer_groups', True)
         skipped_definition_ids = _parse_skip_definition_export_ids(wiz, snapshot)
@@ -3540,10 +4416,16 @@ def commit_job(job: ProjectPackageImportJob, username, progress_cb=None):
 
         exp_date = pdata.get('expiration_date')
         exp_dt = parse_datetime(exp_date) if exp_date else None
-        if import_permissions:
-            project_is_public = pdata.get('is_public', False)
-        else:
-            project_is_public = True
+        # Se respeta la visibilidad del origen. Antes, un proyecto privado
+        # exportado sin permisos se importaba como público.
+        project_is_public = bool(pdata.get('is_public', False))
+        if not project_is_public and not snapshot.get('project_roles'):
+            report.append({
+                'warning': _(
+                    'The project is private and no project permissions were imported: '
+                    'only administrators and its owner can open it until you assign roles.'
+                ),
+            })
         project = Project(
             name=project_name,
             title=project_title,
@@ -3579,13 +4461,27 @@ def commit_job(job: ProjectPackageImportJob, username, progress_cb=None):
             viewer_preferred_ui=pdata.get('viewer_preferred_ui') or '',
         )
         project.save()
+        record('project', id=project.id)
+        from django.contrib.auth.models import User as _User
+
+        _hook_ctx = plugin_hooks.ImportContext(
+            project,
+            _User.objects.filter(username=username).first() if username else None,
+            username,
+            report,
+            layer_ids=id_map,
+            role_map=wiz.get('role_map') or {},
+            import_permissions=wants_permissions,
+            manifest=job.manifest_json,
+        )
 
         # Restore project logo and image from the package
         for field_name, file_key in (('logo', 'logo_file'), ('image', 'image_file')):
             fname = pdata.get(file_key)
             if not fname:
                 continue
-            src = os.path.join(extract_dir, 'project_images', fname)
+            fname = safe_name_component(fname)
+            src = package_path(extract_dir, 'project_images', fname)
             if not os.path.isfile(src):
                 LOG.warning('Project image missing in package: %s', src)
                 continue
@@ -3599,6 +4495,7 @@ def commit_job(job: ProjectPackageImportJob, username, progress_cb=None):
 
         # Restore shared views (bookmarks / marcadores) for the project
         _sv_imported = 0
+        _sv_created_ids = []
         for sv_data in snapshot.get('shared_views', []):
             try:
                 new_name = datetime.date.today().strftime('%Y%m%d') + get_random_string(length=32)
@@ -3606,13 +4503,14 @@ def commit_job(job: ProjectPackageImportJob, username, progress_cb=None):
                 sv_exp = None
                 raw_exp = sv_data.get('expiration_date')
                 if raw_exp:
+                    # parse_date/parse_datetime: date.fromisoformat no existe en Python 3.6.
                     try:
-                        sv_exp = datetime.date.fromisoformat(raw_exp)
+                        sv_exp = parse_datetime(raw_exp) or parse_date(raw_exp)
                     except Exception:
                         sv_exp = None
                 if sv_exp is None:
                     sv_exp = datetime.date.max
-                SharedView(
+                _sv_obj = SharedView(
                     name=new_name,
                     project_id=project.id,
                     description=sv_data.get('description') or '',
@@ -3621,7 +4519,9 @@ def commit_job(job: ProjectPackageImportJob, username, progress_cb=None):
                     expiration_date=sv_exp,
                     created_by=sv_data.get('created_by') or username,
                     internal=bool(sv_data.get('internal', False)),
-                ).save()
+                )
+                _sv_obj.save()
+                _sv_created_ids.append(_sv_obj.id)
                 _sv_imported += 1
             except Exception as _sv_exc:
                 LOG.warning('Could not restore shared view: %s', _sv_exc)
@@ -3680,6 +4580,108 @@ def commit_job(job: ProjectPackageImportJob, username, progress_cb=None):
         ) or 1
         _done_layers = 0
 
+        def _import_view_entry(layer_entry, lg, group_reuse_state):
+            """Importa una capa de vista SQL (se llama al final, ver deferred_views)."""
+            eid = layer_entry.get('export_id')
+            ld = layer_entry.get('layer') or {}
+            if eid and eid in skipped_view_ids:
+                report.append({
+                    'view_layer_skipped': {
+                        'export_id': eid,
+                        'layer': ld.get('title') or ld.get('name'),
+                        'reason': 'wizard_skip',
+                        'message': _(
+                            'View layer "%(layer)s" was skipped by choice in the import wizard.'
+                        ) % {'layer': ld.get('title') or ld.get('name')},
+                    },
+                })
+                return
+            ck = ld.get('datastore_connection_key') or 'local_cartodb'
+            is_foreign_view = bool(ld.get('datastore_is_foreign')) or (
+                ck != 'local_cartodb'
+            )
+            # Foreign SQL views: wizard must pick both Connection and Datastore.
+            # Do not auto-create a datastore by package name (avoids collisions).
+            view_ds_override = bool(eid and eid in local_datastore_overrides)
+            if is_foreign_view:
+                if not view_ds_override:
+                    raise ValueError(
+                        _(
+                            'Select a target datastore for external SQL view '
+                            '"%(layer)s".'
+                        )
+                        % {'layer': ld.get('title') or ld.get('name') or eid}
+                    )
+                target_ds = _datastore_by_id(local_datastore_overrides[eid])
+                if not target_ds:
+                    raise ValueError(
+                        _(
+                            'Selected datastore for external SQL view '
+                            '"%(layer)s" was not found.'
+                        )
+                        % {'layer': ld.get('title') or ld.get('name') or eid}
+                    )
+                selected_conn = _connection_for_import_key(
+                    ck, foreign_connection_map
+                )
+                if (
+                    target_ds.connection_id
+                    and int(target_ds.connection_id) != int(selected_conn.id)
+                ):
+                    raise ValueError(
+                        _(
+                            'Datastore "%(ws)s/%(ds)s" belongs to connection '
+                            '"%(ds_conn)s", but you selected "%(sel_conn)s". '
+                            'Pick a datastore of that connection.'
+                        )
+                        % {
+                            'ws': target_ds.workspace.name,
+                            'ds': target_ds.name,
+                            'ds_conn': getattr(
+                                target_ds.connection, 'name', target_ds.connection_id
+                            ),
+                            'sel_conn': selected_conn.name,
+                        }
+                    )
+            elif view_ds_override:
+                target_ds = _datastore_by_id(local_datastore_overrides[eid]) or \
+                    _resolve_definition_datastore(
+                        ld, default_ws, server.id, ws_objs, datastore_map,
+                        connection_ds_cache, foreign_connection_map, username, report,
+                    )
+            else:
+                # Local views: resolve/create by exported workspace+datastore.
+                target_ds = _resolve_definition_datastore(
+                    ld,
+                    default_ws,
+                    server.id,
+                    ws_objs,
+                    datastore_map,
+                    connection_ds_cache,
+                    foreign_connection_map,
+                    username,
+                    report,
+                )
+            _import_view_sql_definition_layer(
+                layer_entry,
+                target_ds,
+                lg,
+                gs,
+                username,
+                import_permissions,
+                id_map,
+                report,
+                server_id=server.id,
+                use_ds_schema=view_ds_override or is_foreign_view,
+                sql_override=view_sql_overrides.get(eid) if eid else None,
+                group_reuse_state=group_reuse_state,
+                extract_dir=extract_dir,
+            )
+
+        deferred_views = []
+        deferred_group_finish = []
+        imported_group_plgs = []
+
         for group in snapshot.get('layer_groups', []):
             lg_src = group['layer_group']
             plg_cfg = group['project_layer_group']
@@ -3723,6 +4725,16 @@ def commit_job(job: ProjectPackageImportJob, username, progress_cb=None):
                 # They are always freshly created so wizard selections are honoured.
                 elif reuse_existing_groups and basemap_sig is None and _group_allows_layer_group_reuse(group):
                     lg = _find_existing_layer_group(server.id, lg_src)
+                    if lg and not _existing_group_matches_package(lg, layers_flat):
+                        # Mismo nombre pero otras capas: es otro grupo. Reutilizarlo
+                        # expondría sus capas en el proyecto importado.
+                        report.append({
+                            'layer_group_not_reused': {
+                                'name': lg.name,
+                                'reason': 'different_layers',
+                            },
+                        })
+                        lg = None
                     if lg:
                         group_is_preexisting = True
                         report.append({
@@ -3742,6 +4754,7 @@ def commit_job(job: ProjectPackageImportJob, username, progress_cb=None):
                     created_by=username,
                 )
                 lg.save()
+                record('layergroup', id=lg.id)
                 if import_permissions:
                     for gr in lg_src.get('group_roles', []):
                         if gr.get('role') and gr.get('permission'):
@@ -3765,6 +4778,7 @@ def commit_job(job: ProjectPackageImportJob, username, progress_cb=None):
                 ),
                 default_baselayer=None,
             )
+            imported_group_plgs.append((group, plg_obj.pk))
             default_eid = _resolve_default_baselayer_export_id(
                 plg_cfg,
                 layers_flat,
@@ -3774,198 +4788,135 @@ def commit_job(job: ProjectPackageImportJob, username, progress_cb=None):
             group_reuse_state = {}
 
             for layer_entry in layers_flat:
-                lt = layer_entry.get('layer_type')
+                _check_import_cancelled(job)
+                _layer_mark = _ledger_mark()
+                try:
+                    lt = layer_entry.get('layer_type')
 
-                if basemap_canonical_hit or group_is_preexisting:
-                    ld0 = layer_entry['layer']
-                    if ld0.get('external'):
-                        eid0 = layer_entry.get('export_id')
-                        if eid0 and eid0 in skipped_external_ids:
+                    if basemap_canonical_hit or group_is_preexisting:
+                        ld0 = layer_entry['layer']
+                        if ld0.get('external'):
+                            eid0 = layer_entry.get('export_id')
+                            if eid0 and eid0 in skipped_external_ids:
+                                report.append({
+                                    'external_layer_skipped': {
+                                        'export_id': eid0,
+                                        'layer': ld0.get('title') or ld0.get('name'),
+                                        'reason': 'wizard_skip',
+                                    },
+                                })
+                                continue
+                            lyr = _find_matching_external_in_layer_group(lg, layer_entry)
+                            if lyr:
+                                id_map[layer_entry['export_id']] = lyr.id
+                                report.append({
+                                    'external_layer_reused': {
+                                        'layer': lyr.name,
+                                        'kind': 'external',
+                                        'note': _(
+                                            'Layer already exists in this group '
+                                            '(reused, not duplicated).'
+                                        ),
+                                    },
+                                })
+                                continue
+                            _import_external_layer(layer_entry, lg, username, id_map, report)
+                            continue
+                        LOG.warning(
+                            'Basemap canonical reuse: expected only external layers, got %s',
+                            ld0.get('name'),
+                        )
+                        continue
+
+                    _blocked = plugin_hooks.layer_blocker(layer_entry, _hook_ctx)
+                    if _blocked:
+                        _ldb = layer_entry.get('layer') or {}
+                        report.append({'plugin_layer_skipped': {
+                            'export_id': layer_entry.get('export_id'),
+                            'layer': _ldb.get('title') or _ldb.get('name'),
+                            'layer_type': lt,
+                            'message': _blocked,
+                        }})
+                        continue
+                    if _is_view_sql_layer_entry(layer_entry):
+                        # Las vistas se crean al final, con todas las tablas del paquete
+                        # ya cargadas: así se reescriben con sus nombres en el destino.
+                        deferred_views.append((layer_entry, lg, group_reuse_state))
+                    elif lt == 'v_PostGIS' and (
+                        layer_entry.get('vector_gpkg') or _is_model_public_layer_entry(layer_entry)
+                    ):
+                        ld = layer_entry['layer']
+                        ck = ld.get('datastore_connection_key') or 'local_cartodb'
+                        eid = layer_entry.get('export_id')
+                        is_model_public = _is_model_public_layer_entry(layer_entry)
+                        if is_model_public and eid and eid in skipped_model_public_ids:
                             report.append({
-                                'external_layer_skipped': {
-                                    'export_id': eid0,
-                                    'layer': ld0.get('title') or ld0.get('name'),
+                                'model_public_skipped': {
+                                    'export_id': eid,
+                                    'layer': ld.get('title') or ld.get('name'),
                                     'reason': 'wizard_skip',
                                 },
                             })
                             continue
-                        lyr = _find_matching_external_in_layer_group(lg, layer_entry)
-                        if lyr:
-                            id_map[layer_entry['export_id']] = lyr.id
+                        if (not is_model_public) and (
+                            (eid and eid in skipped_gpkg_layer_ids) or ck in skipped_gpkg_ck
+                        ):
                             report.append({
-                                'external_layer_reused': {
-                                    'layer': lyr.name,
-                                    'kind': 'external',
-                                    'note': _(
-                                        'Layer already exists in this group '
-                                        '(reused, not duplicated).'
-                                    ),
+                                'gpkg_layer_skipped': {
+                                    'export_id': eid,
+                                    'layer': ld.get('title') or ld.get('name'),
+                                    'connection_key': ck,
+                                    'reason': 'wizard_skip',
                                 },
                             })
                             continue
-                        _import_external_layer(layer_entry, lg, username, id_map, report)
-                        continue
-                    LOG.warning(
-                        'Basemap canonical reuse: expected only external layers, got %s',
-                        ld0.get('name'),
-                    )
-                    continue
-
-                if _is_view_sql_layer_entry(layer_entry):
-                    eid = layer_entry.get('export_id')
-                    ld = layer_entry.get('layer') or {}
-                    if eid and eid in skipped_view_ids:
-                        report.append({
-                            'view_layer_skipped': {
-                                'export_id': eid,
-                                'layer': ld.get('title') or ld.get('name'),
-                                'reason': 'wizard_skip',
-                                'message': _(
-                                    'View layer "%(layer)s" was skipped by choice in the import wizard.'
-                                ) % {'layer': ld.get('title') or ld.get('name')},
-                            },
-                        })
-                        continue
-                    ck = ld.get('datastore_connection_key') or 'local_cartodb'
-                    is_foreign_view = bool(ld.get('datastore_is_foreign')) or (
-                        ck != 'local_cartodb'
-                    )
-                    # Foreign SQL views: wizard must pick both Connection and Datastore.
-                    # Do not auto-create a datastore by package name (avoids collisions).
-                    view_ds_override = bool(eid and eid in local_datastore_overrides)
-                    if is_foreign_view:
-                        if not view_ds_override:
-                            raise ValueError(
-                                _(
-                                    'Select a target datastore for external SQL view '
-                                    '"%(layer)s".'
-                                )
-                                % {'layer': ld.get('title') or ld.get('name') or eid}
-                            )
-                        target_ds = _datastore_by_id(local_datastore_overrides[eid])
-                        if not target_ds:
-                            raise ValueError(
-                                _(
-                                    'Selected datastore for external SQL view '
-                                    '"%(layer)s" was not found.'
-                                )
-                                % {'layer': ld.get('title') or ld.get('name') or eid}
-                            )
-                        selected_conn = _connection_for_import_key(
-                            ck, foreign_connection_map
+                        # Foreign-source layers always go into the user-selected target
+                        # datastore's schema (their packaged schema belongs to an entirely
+                        # different database).  Local layers only force the target schema
+                        # when the user explicitly changed the datastore in the wizard.
+                        is_foreign_source = (
+                            ck != 'local_cartodb' or bool(ld.get('datastore_is_foreign'))
                         )
-                        if (
-                            target_ds.connection_id
-                            and int(target_ds.connection_id) != int(selected_conn.id)
-                        ):
-                            raise ValueError(
-                                _(
-                                    'Datastore "%(ws)s/%(ds)s" belongs to connection '
-                                    '"%(ds_conn)s", but you selected "%(sel_conn)s". '
-                                    'Pick a datastore of that connection.'
+                        if eid and eid in local_datastore_overrides:
+                            target_ds = _datastore_by_id(local_datastore_overrides[eid]) or \
+                                _embedded_target_datastore(ld, default_ws, gpkg_targets, datastore_map)
+                            use_ds_schema = True
+                        else:
+                            target_ds = _embedded_target_datastore(ld, default_ws, gpkg_targets, datastore_map)
+                            use_ds_schema = is_foreign_source
+                        if is_model_public:
+                            do_truncate = bool(eid and eid in truncate_model_public_ids)
+                            if not layer_entry.get('vector_gpkg'):
+                                # Definition-only model layer: always reuse existing public table.
+                                _import_postgis_definition_layer(
+                                    layer_entry,
+                                    target_ds,
+                                    lg,
+                                    gs,
+                                    username,
+                                    import_permissions,
+                                    id_map,
+                                    report,
+                                    server_id=server.id,
+                                    group_reuse_state=group_reuse_state,
+                                    extract_dir=extract_dir,
                                 )
-                                % {
-                                    'ws': target_ds.workspace.name,
-                                    'ds': target_ds.name,
-                                    'ds_conn': getattr(
-                                        target_ds.connection, 'name', target_ds.connection_id
-                                    ),
-                                    'sel_conn': selected_conn.name,
-                                }
-                            )
-                    elif view_ds_override:
-                        target_ds = _datastore_by_id(local_datastore_overrides[eid]) or \
-                            _resolve_definition_datastore(
-                                ld, default_ws, server.id, ws_objs, datastore_map,
-                                connection_ds_cache, foreign_connection_map, username, report,
-                            )
-                    else:
-                        # Local views: resolve/create by exported workspace+datastore.
-                        target_ds = _resolve_definition_datastore(
-                            ld,
-                            default_ws,
-                            server.id,
-                            ws_objs,
-                            datastore_map,
-                            connection_ds_cache,
-                            foreign_connection_map,
-                            username,
-                            report,
-                        )
-                    _import_view_sql_definition_layer(
-                        layer_entry,
-                        target_ds,
-                        lg,
-                        gs,
-                        username,
-                        import_permissions,
-                        id_map,
-                        report,
-                        server_id=server.id,
-                        use_ds_schema=view_ds_override or is_foreign_view,
-                        sql_override=view_sql_overrides.get(eid) if eid else None,
-                        group_reuse_state=group_reuse_state,
-                        extract_dir=extract_dir,
-                    )
-                elif lt == 'v_PostGIS' and (
-                    layer_entry.get('vector_gpkg') or _is_model_public_layer_entry(layer_entry)
-                ):
-                    ld = layer_entry['layer']
-                    ck = ld.get('datastore_connection_key') or 'local_cartodb'
-                    eid = layer_entry.get('export_id')
-                    is_model_public = _is_model_public_layer_entry(layer_entry)
-                    if is_model_public and eid and eid in skipped_model_public_ids:
-                        report.append({
-                            'model_public_skipped': {
-                                'export_id': eid,
-                                'layer': ld.get('title') or ld.get('name'),
-                                'reason': 'wizard_skip',
-                            },
-                        })
-                        continue
-                    if (not is_model_public) and (
-                        (eid and eid in skipped_gpkg_layer_ids) or ck in skipped_gpkg_ck
-                    ):
-                        report.append({
-                            'gpkg_layer_skipped': {
-                                'export_id': eid,
-                                'layer': ld.get('title') or ld.get('name'),
-                                'connection_key': ck,
-                                'reason': 'wizard_skip',
-                            },
-                        })
-                        continue
-                    # Foreign-source layers always go into the user-selected target
-                    # datastore's schema (their packaged schema belongs to an entirely
-                    # different database).  Local layers only force the target schema
-                    # when the user explicitly changed the datastore in the wizard.
-                    is_foreign_source = (
-                        ck != 'local_cartodb' or bool(ld.get('datastore_is_foreign'))
-                    )
-                    if eid and eid in local_datastore_overrides:
-                        target_ds = _datastore_by_id(local_datastore_overrides[eid]) or \
-                            _embedded_target_datastore(ld, default_ws, gpkg_targets, datastore_map)
-                        use_ds_schema = True
-                    else:
-                        target_ds = _embedded_target_datastore(ld, default_ws, gpkg_targets, datastore_map)
-                        use_ds_schema = is_foreign_source
-                    if is_model_public:
-                        do_truncate = bool(eid and eid in truncate_model_public_ids)
-                        if not layer_entry.get('vector_gpkg'):
-                            # Definition-only model layer: always reuse existing public table.
-                            _import_postgis_definition_layer(
-                                layer_entry,
-                                target_ds,
-                                lg,
-                                gs,
-                                username,
-                                import_permissions,
-                                id_map,
-                                report,
-                                server_id=server.id,
-                                group_reuse_state=group_reuse_state,
-                                extract_dir=extract_dir,
-                            )
+                            else:
+                                _import_vector_layer(
+                                    extract_dir,
+                                    layer_entry,
+                                    target_ds,
+                                    lg,
+                                    gs,
+                                    username,
+                                    import_permissions,
+                                    id_map,
+                                    report,
+                                    use_ds_schema=True,
+                                    exact_table_name=True,
+                                    truncate_before_load=do_truncate,
+                                    reuse_existing_only=not do_truncate,
+                                )
                         else:
                             _import_vector_layer(
                                 extract_dir,
@@ -3977,122 +4928,143 @@ def commit_job(job: ProjectPackageImportJob, username, progress_cb=None):
                                 import_permissions,
                                 id_map,
                                 report,
-                                use_ds_schema=True,
-                                exact_table_name=True,
-                                truncate_before_load=do_truncate,
-                                reuse_existing_only=not do_truncate,
+                                use_ds_schema=use_ds_schema,
                             )
-                    else:
-                        _import_vector_layer(
-                            extract_dir,
+                    elif _is_definition_only_layer_entry(layer_entry):
+                        eid = layer_entry.get('export_id')
+                        if eid and eid in skipped_definition_ids:
+                            ld = layer_entry.get('layer') or {}
+                            report.append({
+                                'definition_layer_skipped': {
+                                    'export_id': eid,
+                                    'layer': ld.get('title') or ld.get('name'),
+                                    'reason': 'wizard_skip',
+                                    'message': _(
+                                        'Definition-only layer "%(layer)s" was skipped by choice in the import wizard.'
+                                    ) % {'layer': ld.get('title') or ld.get('name')},
+                                },
+                            })
+                            continue
+                        _import_definition_layer_entry(
                             layer_entry,
-                            target_ds,
+                            default_ws,
+                            server.id,
                             lg,
                             gs,
                             username,
                             import_permissions,
                             id_map,
                             report,
-                            use_ds_schema=use_ds_schema,
+                            ws_objs,
+                            datastore_map,
+                            connection_ds_cache,
+                            foreign_connection_map,
+                            group_reuse_state=group_reuse_state,
+                            extract_dir=extract_dir,
                         )
-                elif _is_definition_only_layer_entry(layer_entry):
-                    eid = layer_entry.get('export_id')
-                    if eid and eid in skipped_definition_ids:
-                        ld = layer_entry.get('layer') or {}
-                        report.append({
-                            'definition_layer_skipped': {
-                                'export_id': eid,
-                                'layer': ld.get('title') or ld.get('name'),
-                                'reason': 'wizard_skip',
-                                'message': _(
-                                    'Definition-only layer "%(layer)s" was skipped by choice in the import wizard.'
-                                ) % {'layer': ld.get('title') or ld.get('name')},
-                            },
-                        })
-                        continue
-                    _import_definition_layer_entry(
-                        layer_entry,
-                        default_ws,
-                        server.id,
-                        lg,
-                        gs,
-                        username,
-                        import_permissions,
-                        id_map,
-                        report,
-                        ws_objs,
-                        datastore_map,
-                        connection_ds_cache,
-                        foreign_connection_map,
-                        group_reuse_state=group_reuse_state,
-                        extract_dir=extract_dir,
-                    )
-                elif layer_entry['layer'].get('external'):
-                    eid = layer_entry.get('export_id')
-                    if eid and eid in skipped_external_ids:
-                        ld2 = layer_entry.get('layer') or {}
-                        report.append({
-                            'external_layer_skipped': {
-                                'export_id': eid,
-                                'layer': ld2.get('title') or ld2.get('name'),
-                                'reason': 'wizard_skip',
-                            },
-                        })
-                        continue
-                    _import_external_layer(layer_entry, lg, username, id_map, report)
-                elif lt and lt.startswith('c_') and layer_entry.get('raster_bundle'):
-                    eid = layer_entry.get('export_id')
-                    if eid and eid in skipped_raster_ids:
-                        ld2 = layer_entry.get('layer') or {}
-                        report.append({
-                            'raster_layer_skipped': {
-                                'export_id': eid,
-                                'layer': ld2.get('title') or ld2.get('name'),
-                                'reason': 'wizard_skip',
-                            },
-                        })
-                        continue
-                    _import_raster_layer(
-                        layer_entry, lg, extract_dir, server.id, ws_objs,
-                        default_ws, gs, username, id_map, report, job.id,
-                        import_permissions=import_permissions,
-                    )
-                elif lt == 'e_WMS' and not (layer_entry.get('layer') or {}).get('external'):
-                    eid = layer_entry.get('export_id')
-                    if eid and eid in skipped_wms_cascading_ids:
-                        ld2 = layer_entry.get('layer') or {}
-                        report.append({
-                            'external_layer_skipped': {
-                                'export_id': eid,
-                                'layer': ld2.get('title') or ld2.get('name'),
-                                'reason': 'wizard_skip',
-                            },
-                        })
+                    elif layer_entry['layer'].get('external'):
+                        eid = layer_entry.get('export_id')
+                        if eid and eid in skipped_external_ids:
+                            ld2 = layer_entry.get('layer') or {}
+                            report.append({
+                                'external_layer_skipped': {
+                                    'export_id': eid,
+                                    'layer': ld2.get('title') or ld2.get('name'),
+                                    'reason': 'wizard_skip',
+                                },
+                            })
+                            continue
+                        _import_external_layer(layer_entry, lg, username, id_map, report)
+                    elif lt and lt.startswith('c_') and layer_entry.get('raster_bundle'):
+                        eid = layer_entry.get('export_id')
+                        if eid and eid in skipped_raster_ids:
+                            ld2 = layer_entry.get('layer') or {}
+                            report.append({
+                                'raster_layer_skipped': {
+                                    'export_id': eid,
+                                    'layer': ld2.get('title') or ld2.get('name'),
+                                    'reason': 'wizard_skip',
+                                },
+                            })
+                            continue
+                        _import_raster_layer(
+                            layer_entry, lg, extract_dir, server.id, ws_objs,
+                            default_ws, gs, username, id_map, report, job.id,
+                            import_permissions=import_permissions,
+                        )
+                    elif lt == 'e_WMS' and not (layer_entry.get('layer') or {}).get('external'):
+                        eid = layer_entry.get('export_id')
+                        if eid and eid in skipped_wms_cascading_ids:
+                            ld2 = layer_entry.get('layer') or {}
+                            report.append({
+                                'external_layer_skipped': {
+                                    'export_id': eid,
+                                    'layer': ld2.get('title') or ld2.get('name'),
+                                    'reason': 'wizard_skip',
+                                },
+                            })
+                        else:
+                            _import_wms_cascading_layer(
+                                layer_entry, lg, gs, username, ws_objs, default_ws, id_map, report, server.id
+                            )
                     else:
-                        _import_wms_cascading_layer(
-                            layer_entry, lg, gs, username, ws_objs, default_ws, id_map, report, server.id
-                        )
+                        report.append({'skipped': lt, 'export_id': layer_entry.get('export_id')})
+                except ImportCancelled:
+                    raise
+                except Exception as _layer_exc:
+                    # Modo «continuar»: se deshace solo esta capa y se sigue con
+                    # las demás. Modo por defecto: se propaga y se deshace todo.
+                    if not continue_on_layer_error:
+                        raise
+                    _rollback_failed_layer(layer_entry, _layer_mark, _layer_exc, report)
                 else:
-                    report.append({'skipped': lt, 'export_id': layer_entry.get('export_id')})
+                    _cleanup_skipped_layer_leftovers(layer_entry, _layer_mark, id_map, report)
+                finally:
+                    _done_layers += 1
+                    if progress_cb:
+                        # Scale layer progress from 20% to 80%
+                        pct = 20 + int(60 * _done_layers / _total_layers)
+                        progress_cb(pct, 'importing_layers')
 
-                _done_layers += 1
-                if progress_cb:
-                    # Scale layer progress from 20% to 80%
-                    pct = 20 + int(60 * _done_layers / _total_layers)
-                    progress_cb(pct, 'importing_layers')
+            def _finish_group(plg_obj=plg_obj, lg=lg, plg_cfg=plg_cfg,
+                              group_reuse_state=group_reuse_state, default_eid=default_eid):
+                _finalize_definition_foreign_layer_groups(
+                    project,
+                    plg_obj,
+                    lg,
+                    plg_cfg,
+                    group_reuse_state,
+                    report,
+                )
+                if default_eid:
+                    plg_fresh = ProjectLayerGroup.objects.filter(pk=plg_obj.pk).first()
+                    if plg_fresh:
+                        pending_default_baselayers.append((plg_fresh, default_eid))
 
-            _finalize_definition_foreign_layer_groups(
-                project,
-                plg_obj,
-                lg,
-                plg_cfg,
-                group_reuse_state,
-                report,
-            )
-            if default_eid:
-                plg_fresh = ProjectLayerGroup.objects.filter(pk=plg_obj.pk).first()
-                if plg_fresh:
-                    pending_default_baselayers.append((plg_fresh, default_eid))
+            # Con vistas pendientes, el grupo se cierra después de crearlas (si no,
+            # podría tomarse por vacío y eliminarse).
+            if any(dv[1] is lg for dv in deferred_views):
+                deferred_group_finish.append(_finish_group)
+            else:
+                _finish_group()
+
+        # Segunda pasada: vistas SQL, cuando ya están todas las tablas cargadas.
+        # Si una vista lee otra vista del paquete, se crea después de ella.
+        for layer_entry, view_lg, view_group_state in _order_deferred_views(deferred_views):
+            _check_import_cancelled(job)
+            _layer_mark = _ledger_mark()
+            try:
+                _import_view_entry(layer_entry, view_lg, view_group_state)
+            except ImportCancelled:
+                raise
+            except Exception as _layer_exc:
+                if not continue_on_layer_error:
+                    raise
+                _rollback_failed_layer(layer_entry, _layer_mark, _layer_exc, report)
+            else:
+                _cleanup_skipped_layer_leftovers(layer_entry, _layer_mark, id_map, report)
+        for _finish in deferred_group_finish:
+            _finish()
 
         project.selectable_groups = ProjectLayerGroup.objects.filter(
             project=project, selectable=True,
@@ -4130,14 +5102,23 @@ def commit_job(job: ProjectPackageImportJob, username, progress_cb=None):
                     'layer_overview_missing': pending_layer_overview_eid,
                 })
 
+        # Agrupación por áreas / coropletas multiescala: ya están todas las capas de zonas
+        _flush_aggregation_styles(snapshot, id_map, report)
+        _apply_imported_extras(snapshot, project, id_map, username, report, _sv_created_ids)
+        _apply_plugin_data(snapshot, project, _hook_ctx)
+
         if import_permissions:
             for pr in snapshot.get('project_roles', []):
                 _ensure_role_exists(pr['role'])
-                ProjectRole(project=project, role=pr['role'], permission=pr.get('permission', ProjectRole.PERM_READ)).save()
+                ProjectRole.objects.get_or_create(
+                    project=project,
+                    role=pr['role'],
+                    permission=pr.get('permission', ProjectRole.PERM_READ),
+                )
 
         # Patch toc_order so renamed layers/groups still appear in the right order
         try:
-            _remap_toc_order(project, snapshot, id_map)
+            _remap_toc_order(project, snapshot, id_map, group_plgs=imported_group_plgs)
         except Exception:
             LOG.exception('Could not remap toc_order after import')
 
@@ -4153,19 +5134,24 @@ def commit_job(job: ProjectPackageImportJob, username, progress_cb=None):
         except Exception:
             LOG.exception('record_import_activity failed')
         return project
-    except Exception as ex:
+    except BaseException as ex:
+        # BaseException: también SoftTimeLimitExceeded de Celery y cancelaciones.
         LOG.exception('Package import failed')
-        if clone_conf and clone_conf.clean_on_failure:
-            try:
-                if project:
-                    project.delete()
-                for ws in reversed(workspaces_created):
-                    services_utils._workspace_delete(ws, delete_data=True)
-                gs2 = geographic_servers.get_instance().get_server_by_id(server.id)
-                gs2.reload_nodes()
-            except Exception:
-                LOG.exception('clean_on_failure')
+        ledger = _current_ledger()
+        created = ledger.summary() if ledger else {}
+        rollback_errors = []
+        if ledger:
+            # Se deshace todo lo creado por esta importación (en orden inverso).
+            # Nada de lo que ya existía en el destino se toca.
+            rollback_errors = ledger.rollback()
+        cancelled = isinstance(ex, ImportCancelled)
         job.status = ProjectPackageImportJob.ST_FAILED
-        job.report_json = report + [{'fatal': True, 'error': str(ex)}]
+        job.report_json = report + [{
+            'fatal': True,
+            'cancelled': cancelled,
+            'error': str(ex) or ex.__class__.__name__,
+            'rolled_back': created,
+            'rollback_errors': rollback_errors[:50],
+        }]
         job.save()
         raise

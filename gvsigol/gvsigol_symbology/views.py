@@ -245,6 +245,12 @@ def style_layer_update(request, layer_id, style_id):
     elif (style.type == 'MC'):
         return redirect('map_heat_update', layer_id=layer_id, style_id=style_id)
 
+    elif (style.type == 'AG'):
+        return redirect('area_aggregation_update', layer_id=layer_id, style_id=style_id)
+
+    elif (style.type == 'MS'):
+        return redirect('multiscale_update', layer_id=layer_id, style_id=style_id)
+
     # Tipos sin editor propio (p. ej. 'CH'): antes la vista devolvía None (error 500)
     return redirect('style_layer_list')
     
@@ -290,6 +296,7 @@ def select_legend_type(request, layer_id):
     
     is_vectorial = False
     is_points = False
+    is_polygons = False
     # Las capas de vistas SQL también son vectoriales (antes se les ofrecían las leyendas ráster)
     if layer.type in ('v_PostGIS', 'v_PostGIS_View'):
         is_vectorial = True
@@ -307,6 +314,8 @@ def select_legend_type(request, layer_id):
             for r in rows:
                 if r[5] == 'MULTIPOINT' or r[5] == 'POINT':
                     is_points = True
+                if r[5] == 'MULTIPOLYGON' or r[5] == 'POLYGON':
+                    is_polygons = True
         except Exception as e:
             logger.exception('Error obteniendo las columnas geométricas de la capa %s', layer.name)
             if layer.type == 'v_PostGIS':
@@ -320,7 +329,8 @@ def select_legend_type(request, layer_id):
         'layer': layer,
         'is_vectorial': is_vectorial,
         'is_view': is_view,
-        'is_points': is_points
+        'is_points': is_points,
+        'is_polygons': is_polygons
     }
         
     response['ai_style'] = _ai_style(request, layer_id)
@@ -513,6 +523,183 @@ def unique_symbol_update(request, layer_id, style_id):
         return render(request, 'unique_symbol_update.html', response)
     
     
+def _area_aggregation_conf(request, layer_id):
+    """Lo de símbolo único (los puntos) más lo que necesita el panel de la agregación por áreas."""
+    from . import area_aggregation, editor_service
+    layer = Layer.objects.get(id=int(layer_id))
+    response = services_unique_symbol.get_conf(request, layer_id)
+    extra = editor_service._aggregation_conf(layer)
+    response['ag_point_fields'] = utils.json_for_script(extra['point_fields'])
+    response['ag_numeric_fields'] = utils.json_for_script(extra['numeric_fields'])
+    try:
+        zones = area_aggregation.zone_candidates(request, layer)
+    except Exception:
+        logger.exception('Error obteniendo las capas de zonas de la capa %s', layer.name)
+        zones = []
+    response['ag_zones'] = utils.json_for_script(zones)
+    return response
+
+
+def _area_aggregation_save(request, layer_id, style=None):
+    """Guarda un estilo AG desde la administración: style_data como el de símbolo único + aggregation."""
+    from . import area_aggregation, services_area_aggregation
+    json_data = json.loads(request.POST['style_data'])
+    layer = Layer.objects.get(id=int(layer_id))
+    try:
+        config = area_aggregation.normalize(json_data.get('aggregation'))
+        area_aggregation.resolve(request, layer, config)
+        area_aggregation.cluster_breaks(layer, config)
+    except area_aggregation.AggregationError as e:
+        return HttpResponse(json.dumps({'success': False, 'message': str(e)}, indent=4), content_type='application/json')
+    gs = geographic_servers.get_instance().get_server_by_id(layer.datastore.workspace.server.id)
+    if style is None:
+        saved = services_area_aggregation.create_style(request, json_data, layer, gs, config=config)
+    else:
+        saved = services_area_aggregation.update_style(request, json_data, layer, gs, style, config=config)
+    if saved:
+        return _style_saved_response(request, saved, layer, gs, json_data.get('name'))
+    return style_failure_response()
+
+
+def _area_aggregation_preview(request, layer_id, json_data):
+    """Vista previa (<nombre>__tmp) de lo que dibuja GeoServer: puntos y agrupación de puntos."""
+    from . import area_aggregation, services_area_aggregation
+    layer = Layer.objects.get(id=int(layer_id))
+    try:
+        config = area_aggregation.normalize(json_data.get('aggregation'))
+        area_aggregation.cluster_breaks(layer, config)
+    except area_aggregation.AggregationError as e:
+        return HttpResponse(json.dumps({'success': False, 'message': str(e)}, indent=4), content_type='application/json')
+    gs = geographic_servers.get_instance().get_server_by_id(layer.datastore.workspace.server.id)
+    tmp = StyleLayer.objects.filter(layer=layer, style__name=json_data.get('name', '') + '__tmp').select_related('style').first()
+    json_data = dict(json_data, is_default=False)
+    if tmp is None:
+        style = services_area_aggregation.create_style(request, json_data, layer, gs, True, config=config)
+    else:
+        style = services_area_aggregation.update_style(request, json_data, layer, gs, tmp.style, True, config=config)
+    if style:
+        gs.reload_nodes()
+        return HttpResponse(json.dumps({'success': True}, indent=4), content_type='application/json')
+    return style_failure_response()
+
+
+@login_required()
+@staff_required
+@layer_manager_required
+def area_aggregation_add(request, layer_id):
+    if request.method == 'POST':
+        return _area_aggregation_save(request, layer_id)
+    response = _area_aggregation_conf(request, layer_id)
+    response['ag_config'] = 'null'
+    return render(request, 'area_aggregation_add.html', response)
+
+
+@login_required()
+@staff_required
+@layer_manager_required
+def area_aggregation_update(request, layer_id, style_id):
+    from . import area_aggregation
+    style = Style.objects.get(id=int(style_id))
+    if request.method == 'POST':
+        return _area_aggregation_save(request, layer_id, style)
+    response = _area_aggregation_conf(request, layer_id)
+    response['style'] = style
+    # Las reglas de la agrupación de puntos las genera el servidor: el editor solo ve las de los puntos
+    rules = [_rule_to_dict(r) for r in Rule.objects.filter(style=style).order_by('order', 'id')
+             if not (r.name or '').startswith(area_aggregation.CLUSTER_RULE_PREFIX)]
+    response['rules'] = utils.json_for_script(rules)
+    response['ag_config'] = utils.json_for_script(area_aggregation.load(style))
+    return render(request, 'area_aggregation_update.html', response)
+
+
+def _multiscale_conf(request, layer_id):
+    """Página del editor de coropletas multiescala: la capa, las capas de polígonos y el encuadre."""
+    from . import multiscale
+    layer = Layer.objects.get(id=int(layer_id))
+    response = services_custom.get_conf(request, layer_id)
+    response['layer'] = layer
+    response['ms_own'] = utils.json_for_script(multiscale.own_layer(layer))
+    try:
+        layers = multiscale.candidates(request, layer)
+    except Exception:
+        logger.exception('Error obteniendo las capas de polígonos para la capa %s', layer.name)
+        layers = []
+    response['ms_layers'] = utils.json_for_script(layers)
+    response['ms_extent'] = utils.json_for_script(multiscale.extent_3857(layer))
+    response['ms_config'] = 'null'
+    return response
+
+
+def _multiscale_config(request, layer, json_data):
+    from . import multiscale
+    config = multiscale.normalize(json_data.get('multiscale'))
+    multiscale.resolve(request, layer, config)
+    return multiscale.self_breaks(layer, config)
+
+
+def _multiscale_save(request, layer_id, style=None):
+    """Guarda un estilo MS: style_data = {name, title, is_default, multiscale}."""
+    from . import multiscale, services_multiscale
+    json_data = json.loads(request.POST['style_data'])
+    layer = Layer.objects.get(id=int(layer_id))
+    try:
+        config = _multiscale_config(request, layer, json_data)
+    except multiscale.AggregationError as e:
+        return HttpResponse(json.dumps({'success': False, 'message': str(e)}, indent=4), content_type='application/json')
+    gs = geographic_servers.get_instance().get_server_by_id(layer.datastore.workspace.server.id)
+    if style is None:
+        saved = services_multiscale.create_style(json_data, layer, gs, config)
+    else:
+        saved = services_multiscale.update_style(json_data, layer, gs, style, config)
+    if saved:
+        return _style_saved_response(request, saved, layer, gs, json_data.get('name'))
+    return style_failure_response()
+
+
+def _multiscale_preview(request, layer_id, json_data):
+    """Vista previa (<nombre>__tmp) del nivel de la propia capa, como lo dibuja GeoServer."""
+    from . import multiscale, services_multiscale
+    layer = Layer.objects.get(id=int(layer_id))
+    try:
+        config = _multiscale_config(request, layer, json_data)
+    except multiscale.AggregationError as e:
+        return HttpResponse(json.dumps({'success': False, 'message': str(e)}, indent=4), content_type='application/json')
+    gs = geographic_servers.get_instance().get_server_by_id(layer.datastore.workspace.server.id)
+    tmp = StyleLayer.objects.filter(layer=layer, style__name=json_data.get('name', '') + '__tmp').select_related('style').first()
+    json_data = dict(json_data, is_default=False)
+    if tmp is None:
+        style = services_multiscale.create_style(json_data, layer, gs, config, is_preview=True)
+    else:
+        style = services_multiscale.update_style(json_data, layer, gs, tmp.style, config, is_preview=True)
+    if style:
+        gs.reload_nodes()
+        return HttpResponse(json.dumps({'success': True}, indent=4), content_type='application/json')
+    return style_failure_response()
+
+
+@login_required()
+@staff_required
+@layer_manager_required
+def multiscale_add(request, layer_id):
+    if request.method == 'POST':
+        return _multiscale_save(request, layer_id)
+    return render(request, 'multiscale_add.html', _multiscale_conf(request, layer_id))
+
+
+@login_required()
+@staff_required
+@layer_manager_required
+def multiscale_update(request, layer_id, style_id):
+    from . import multiscale
+    style = get_object_or_404(Style, id=int(style_id), stylelayer__layer_id=int(layer_id))
+    if request.method == 'POST':
+        return _multiscale_save(request, layer_id, style)
+    response = _multiscale_conf(request, layer_id)
+    response['style'] = style
+    response['ms_config'] = utils.json_for_script(multiscale.load(style))
+    return render(request, 'multiscale_add.html', response)
+
+
 @login_required()
 @staff_required
 @layer_manager_required
@@ -725,6 +912,10 @@ def update_preview(request, layer_id):
                 services = services_color_table
             elif style_type == 'CP':
                 services = services_clustered_points
+            elif style_type == 'AG':
+                return _area_aggregation_preview(request, layer_id, json_data)
+            elif style_type == 'MS':
+                return _multiscale_preview(request, layer_id, json_data)
 
             
             if services:
@@ -1057,7 +1248,13 @@ def sld_download(request, style_id):
     if gs_style is None or not gs_style.sld_body:
         return HttpResponse(status=404)
     filename = "{}.sld".format(style.name)
-    response = HttpResponse(gs_style.sld_body, content_type='application/xml')
+    body = gs_style.sld_body
+    if style.type in ('AG', 'MS'):
+        # La configuración va dentro, para que «Importar SLD» recree la agrupación por áreas
+        # o las coropletas multiescala
+        from . import area_aggregation
+        body = area_aggregation.embed_in_sld(body, area_aggregation.load(style))
+    response = HttpResponse(body, content_type='application/xml')
     response['Content-Disposition'] = 'attachment; filename="{}"'.format(filename)
     return response
 
@@ -1067,50 +1264,99 @@ def sld_download(request, style_id):
 @layer_manager_required
 def sld_import(request, layer_id):
     layer = Layer.objects.get(id=int(layer_id))
-    index = len(StyleLayer.objects.filter(layer=layer))
-        
-    datastore = Datastore.objects.get(id=layer.datastore_id)
-    workspace = Workspace.objects.get(id=datastore.workspace_id)
-    if request.method == 'POST':
+    workspace = Datastore.objects.get(id=layer.datastore_id).workspace
+    # Primer nombre libre (el nº de estilos podía coincidir con uno que ya existe)
+    default_name = workspace.name + '_' + layer.name + '_' + str(utils.get_next_index(layer))
+    response = {'layer_id': layer_id, 'style_name': default_name, 'style_title': ''}
+    if request.method != 'POST':
+        return render(request, 'sld_import.html', response)
+
+    from .editor_service import STYLE_NAME_RE, TMP_SUFFIX
+    style_name = (request.POST.get('sld-name') or '').strip()
+    style_title = (request.POST.get('sld-title') or '').strip()[:150]
+    response.update({'style_name': style_name or default_name, 'style_title': style_title})
+    is_default = 'style-is-default' in request.POST
+    if not style_name or len(style_name) > 100 - len(TMP_SUFFIX) or not STYLE_NAME_RE.match(style_name) \
+            or style_name.endswith(TMP_SUFFIX):
+        response['message'] = _('Invalid style name')
+    elif Style.objects.filter(name=style_name).exists():
+        response['message'] = _('There is already a style named') + ' ' + style_name
+    elif 'sld-file' not in request.FILES:
+        response['message'] = _('You must select a file')
+    else:
         gs = geographic_servers.get_instance().get_server_by_id(workspace.server.id)
-        
-        style_name = request.POST.get('sld-name')
-        
-        is_default = False
-        if 'style-is-default' in request.POST:
-            is_default = True
-        
-        if 'sld-file' in request.FILES: 
-            # services.sld_import(name, is_default, layer_id, file, mapservice, ...): antes se pasaba
-            # también request, que acababa en mapservice (y gs en style_type) y la importación fallaba
-            if services.sld_import(style_name, is_default, layer_id, request.FILES['sld-file'], gs):
-                gs.reload_nodes()
-                return redirect('style_layer_list')
-            else:
-                response = {
-                    'message': _('Error importing SLD'),
-                    'layer_id': layer_id,
-                    'style_name': workspace.name + '_' + layer.name + '_' + str(index)
-                }
-            
-        
-        else:
-            response = {
-                'message': _('You must select a file'),
-                'layer_id': layer_id,
-                'style_name': workspace.name + '_' + layer.name + '_' + str(index)
-            }
-            
-            
-        return render(request, 'sld_import.html', response)
-    
-    else:   
-        response = {
-            'layer_id': layer_id,
-            'style_name': workspace.name + '_' + layer.name + '_' + str(index)
-        }
-        
-        return render(request, 'sld_import.html', response)
+        # services.sld_import(name, is_default, layer_id, file, mapservice, ...): antes se pasaba
+        # también request, que acababa en mapservice (y gs en style_type) y la importación fallaba
+        if services.sld_import(style_name, is_default, layer_id, request.FILES['sld-file'], gs,
+                               title=style_title or None):
+            gs.reload_nodes()
+            return redirect('style_layer_list')
+        response['message'] = _('Error importing SLD')
+    return render(request, 'sld_import.html', response)
+
+
+# --- Copiar estilo de otra capa (style_copy.py) ------------------------------------------------
+
+def _style_copy_json(data, status=200):
+    return HttpResponse(json.dumps(data), content_type='application/json', status=status)
+
+
+@login_required()
+@staff_required
+@layer_manager_required
+def style_copy(request, layer_id):
+    """Página «Copiar de otra capa»: elegir capa y estilo de origen y crear la copia en esta capa."""
+    from . import style_copy as copy_service
+    from .editor_service import EditorError
+    layer = get_object_or_404(Layer.objects.select_related('datastore__workspace__server'), id=int(layer_id))
+    response = {'layer': layer, 'style_title': '', 'is_default': False}
+    if request.method != 'POST':
+        return render(request, 'style_copy.html', response)
+    title = (request.POST.get('style-title') or '').strip()[:100]
+    is_default = 'style-is-default' in request.POST
+    response.update({'style_title': title, 'is_default': is_default})
+    try:
+        source_layer, style = copy_service.get_source(request, request.POST.get('source-layer'),
+                                                      request.POST.get('source-style'))
+        gs = geographic_servers.get_instance().get_server_by_id(layer.datastore.workspace.server.id)
+        copy_service.copy_style(source_layer, style, layer, gs, is_default=is_default, title=title)
+    except EditorError as exc:
+        response['message'] = _('Choose the style to copy') if exc.status == 404 else str(exc)
+        return render(request, 'style_copy.html', response)
+    except Exception:
+        logger.exception('Error copiando un estilo a la capa %s', layer.name)
+        response['message'] = _('Error creating style')
+        return render(request, 'style_copy.html', response)
+    return redirect('style_layer_list')
+
+
+@login_required()
+@staff_required
+@layer_manager_required
+@require_GET
+def style_copy_sources(request, layer_id):
+    """JSON: capas legibles con estilos que se pueden copiar a esta capa (?q= filtra por título o nombre)."""
+    from . import style_copy as copy_service
+    layer = get_object_or_404(Layer, id=int(layer_id))
+    items = copy_service.source_layers(request, layer, query=(request.GET.get('q') or '')[:100])
+    return _style_copy_json({'ok': True, 'layers': items})
+
+
+@login_required()
+@staff_required
+@layer_manager_required
+@require_GET
+def style_copy_check(request, layer_id):
+    """JSON: avisos antes de copiar (campos que faltan, geometría distinta, tipo no copiable)."""
+    from . import style_copy as copy_service
+    from .editor_service import EditorError
+    layer = get_object_or_404(Layer, id=int(layer_id))
+    try:
+        source_layer, style = copy_service.get_source(request, request.GET.get('source_layer'),
+                                                      request.GET.get('source_style'))
+    except EditorError as exc:
+        return _style_copy_json({'ok': False, 'error': _('Not found')}, status=exc.status)
+    return _style_copy_json({'ok': True, 'check': copy_service.check_copy(source_layer, style, layer)})
 
 
 @login_required()

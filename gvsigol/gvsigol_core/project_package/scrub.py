@@ -3,8 +3,8 @@ import copy
 import json
 
 _SECRET_KEYS = frozenset({
-    'password', 'passwd', 'secret', 'token', 'api_key', 'apikey', 'authorization',
-    'client_secret', 'refresh_token',
+    'password', 'passwd', 'pwd', 'secret', 'token', 'api_key', 'apikey', 'authorization',
+    'client_secret', 'refresh_token', 'access_token',
 })
 
 
@@ -22,7 +22,9 @@ def scrub_dict(d):
         lk = str(k).lower()
         if lk in _SECRET_KEYS:
             out[k] = '****'
-        elif lk == 'connection_params':
+        elif lk == 'connection_params' or lk.endswith('_connection_params'):
+            # También datastore_connection_params: antes se escapaba y los paquetes
+            # llevaban la contraseña de la base de datos en claro.
             if isinstance(v, str):
                 try:
                     parsed = json.loads(v)
@@ -53,3 +55,36 @@ def assert_no_password_leak(text):
     for needle in ('"password": "', "'password': '", '"passwd": "', 'password='):
         if needle in lower and '****' not in text:
             raise ValueError('Possible password leak in serialized content')
+
+
+def plaintext_secret_layers(snapshot):
+    """Capas del paquete con una contraseña o token en claro (paquetes 1.0 sin limpiar).
+
+    Recorre los datos de cada capa, incluidos los *_connection_params guardados
+    como texto JSON. Un valor vacío o '****' no cuenta.
+    """
+    def has_secret(obj):
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                lk = str(k).lower()
+                if lk in _SECRET_KEYS and isinstance(v, str) and v.strip() and v.strip('*'):
+                    return True
+                if (lk == 'connection_params' or lk.endswith('_connection_params')) and isinstance(v, str):
+                    try:
+                        if has_secret(json.loads(v)):
+                            return True
+                    except ValueError:
+                        pass
+                elif has_secret(v):
+                    return True
+        elif isinstance(obj, list):
+            return any(has_secret(x) for x in obj)
+        return False
+
+    names = []
+    for group in (snapshot or {}).get('layer_groups') or []:
+        for entry in group.get('layers') or []:
+            ld = entry.get('layer') or {}
+            if has_secret(ld):
+                names.append(ld.get('title') or ld.get('name') or entry.get('export_id') or '')
+    return names

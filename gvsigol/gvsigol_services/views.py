@@ -1491,6 +1491,20 @@ def create_symbology(server, layer):
 
 
 
+# «Actualizar capa cada...»: el formulario trabaja en segundos y en la BD se guardan milisegundos, que es
+# lo que leen los visores (SPA y clásico), con el mismo mínimo de 30 s que aplican ellos
+REAL_TIME_MIN_SECONDS = 30
+REAL_TIME_DEFAULT_SECONDS = 60
+
+
+def _update_interval_ms_from_form(value):
+    try:
+        seconds = int(round(float(str(value).strip().replace(',', '.'))))
+    except (TypeError, ValueError, OverflowError):
+        seconds = REAL_TIME_DEFAULT_SECONDS
+    return max(seconds, REAL_TIME_MIN_SECONDS) * 1000
+
+
 @login_required()
 @require_http_methods(["GET", "POST", "HEAD"])
 @staff_required
@@ -1718,7 +1732,7 @@ def layer_add_with_group(request, layergroup_id):
                 newRecord.timeout = request.POST.get('timeout')
                 newRecord.real_time = real_time
                 newRecord.vector_tile = vector_tile
-                newRecord.update_interval = request.POST.get('update_interval')
+                newRecord.update_interval = _update_interval_ms_from_form(request.POST.get('update_interval'))
 
                 params = {}
                 params['format'] = format_value
@@ -2032,10 +2046,7 @@ def layer_update(request, layer_id):
                 layer.timeout = None
             layer.real_time = real_time
             layer.vector_tile = vector_tile
-            try:
-                layer.update_interval = int(request.POST.get('update_interval'))
-            except:
-                layer.update_interval = None
+            layer.update_interval = _update_interval_ms_from_form(request.POST.get('update_interval'))
 
             params = {}
             params['format'] = format_value
@@ -2398,6 +2409,36 @@ def _parse_form_groups(form_groups, fields):
     return form_groups
 
 
+# Referencia a otra tabla en las reglas topológicas: solo «esquema.tabla» con
+# identificadores simples. Estos valores llegan del formulario o de la API y se
+# interpolan en el SQL de la función del trigger, así que no se admite nada más.
+_TOPOLOGY_RELATION_RE = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*\.[A-Za-z_][A-Za-z0-9_]*$')
+
+
+def _topology_relation_parts(value):
+    """Devuelve (esquema, tabla) si value es una referencia válida; None si no."""
+    if not isinstance(value, str):
+        return None
+    value = value.strip()
+    if not _TOPOLOGY_RELATION_RE.match(value):
+        return None
+    schema_name, table_name = value.split('.', 1)
+    return schema_name, table_name
+
+
+def _topology_quote_ident(name):
+    """Entrecomilla un identificador SQL (equivale a quote_ident de PostgreSQL)."""
+    return '"' + str(name).replace('"', '""') + '"'
+
+
+def _topology_quoted_relation(value):
+    """«esquema.tabla» validada y entrecomillada; None si no es válida."""
+    parts = _topology_relation_parts(value)
+    if not parts:
+        return None
+    return '{}.{}'.format(_topology_quote_ident(parts[0]), _topology_quote_ident(parts[1]))
+
+
 def _generate_topology_trigger_sql(rule_type, layer, **kwargs):
     """
     Genera el SQL para crear triggers topológicos dinámicamente
@@ -2697,9 +2738,16 @@ def _generate_topology_trigger_sql(rule_type, layer, **kwargs):
             
             # Construir la consulta dinámica para cada tabla en overlap_layers
             overlap_checks = []
-            for layer_name, overlap_geom_field in overlap_geom_fields.items():
+            for layer_name, overlap_geom_field_raw in overlap_geom_fields.items():
+                overlap_relation = _topology_quoted_relation(layer_name)
+                if not overlap_relation:
+                    logger.error(f"overlap_layer no válida (se espera esquema.tabla): {layer_name!r}")
+                    return None
                 overlap_srid = overlap_srids.get(layer_name)
-                
+                if overlap_srid is not None:
+                    overlap_srid = int(overlap_srid)
+                overlap_geom_field = _topology_quote_ident(overlap_geom_field_raw)
+
                 needs_transform = (overlap_srid is not None and layer_srid is not None and overlap_srid != layer_srid)
                 
                 if needs_transform and layer_srid:
@@ -2711,7 +2759,7 @@ def _generate_topology_trigger_sql(rule_type, layer, **kwargs):
                     -- Comprobar solapamiento con {layer_name}
                     SELECT 1
                     INTO result
-                    FROM {layer_name}
+                    FROM {overlap_relation}
                     WHERE ST_DWithin(ST_Transform(NEW.{geom_field}, 3857), ST_Transform({overlap_geom_field}, 3857), radio) 
                       AND ST_Intersects(ST_SnapToGrid(NEW.{geom_field}, {snap_precision}), ST_SnapToGrid({overlap_geom_expr}, {snap_precision}))
                       AND NOT ST_Touches(ST_SnapToGrid(NEW.{geom_field}, {snap_precision}), ST_SnapToGrid({overlap_geom_expr}, {snap_precision}))
@@ -2722,7 +2770,7 @@ def _generate_topology_trigger_sql(rule_type, layer, **kwargs):
                         -- Obtener geometría del solapamiento para el error en el SRID nativo de la layer
                         SELECT ST_AsGeoJSON(ST_Intersection(NEW.{geom_field}, {overlap_geom_expr}))
                         INTO overlap_geojson
-                        FROM {layer_name}
+                        FROM {overlap_relation}
                         WHERE ST_DWithin(ST_Transform(NEW.{geom_field}, 3857), ST_Transform({overlap_geom_field}, 3857), radio) 
                           AND ST_Intersects(ST_SnapToGrid(NEW.{geom_field}, {snap_precision}), ST_SnapToGrid({overlap_geom_expr}, {snap_precision}))
                           AND NOT ST_Touches(ST_SnapToGrid(NEW.{geom_field}, {snap_precision}), ST_SnapToGrid({overlap_geom_expr}, {snap_precision}))
@@ -2794,11 +2842,15 @@ def _generate_topology_trigger_sql(rule_type, layer, **kwargs):
                 logger.error(f"covered_geom_field es requerido para la regla must_be_covered_by")
                 return None
             
-            # Parsear schema.tabla de la capa de cobertura
-            if '.' not in covered_by_layer:
-                logger.error(f"covered_by_layer debe tener formato schema.tabla: {covered_by_layer}")
+            # Validar y entrecomillar schema.tabla de la capa de cobertura
+            covered_relation = _topology_quoted_relation(covered_by_layer)
+            if not covered_relation:
+                logger.error(f"covered_by_layer no válida (se espera esquema.tabla): {covered_by_layer!r}")
                 return None
-            
+            covered_geom_field = _topology_quote_ident(covered_geom_field)
+            if covered_srid is not None:
+                covered_srid = int(covered_srid)
+
             needs_transform = (covered_srid is not None and layer_srid is not None and covered_srid != layer_srid)
             
             if needs_transform and layer_srid:
@@ -2821,7 +2873,7 @@ def _generate_topology_trigger_sql(rule_type, layer, **kwargs):
                 -- Obtener la unión de todas las geometrías que podrían cubrir la nueva geometría
                 SELECT ST_Union({covered_geom_expr})
                 INTO covering_union
-                FROM {covered_by_layer}
+                FROM {covered_relation}
                 WHERE ST_DWithin(ST_Transform(NEW.{geom_field}, 3857), ST_Transform({covered_geom_field}, 3857), radio)
                   AND ST_Intersects(ST_SnapToGrid({covered_geom_expr}, {snap_precision}), ST_SnapToGrid(NEW.{geom_field}, {snap_precision}));
 
@@ -3036,8 +3088,12 @@ def _apply_topology_trigger(layer, rule_type, **kwargs):
             if rule_type == "must_be_covered_by":
                 covered_by_layer = kwargs.get('covered_by_layer')
                 
-                if covered_by_layer and '.' in covered_by_layer:
-                    covered_schema, covered_table = covered_by_layer.split('.', 1)
+                covered_parts = _topology_relation_parts(covered_by_layer)
+                if not covered_parts:
+                    logger.error(f"covered_by_layer no válida (se espera esquema.tabla): {covered_by_layer!r}")
+                    return False
+                if covered_parts:
+                    covered_schema, covered_table = covered_parts
                     
                     covered_geom_columns = conn.get_geometry_columns(covered_table, covered_schema)
                     
@@ -3069,8 +3125,9 @@ def _apply_topology_trigger(layer, rule_type, **kwargs):
                 
                 for layer_name in overlap_layers:
                     logger.info(f"Processing overlap layer: {layer_name}")
-                    if '.' in layer_name:
-                        overlap_schema, overlap_table = layer_name.split('.', 1)
+                    overlap_parts = _topology_relation_parts(layer_name)
+                    if overlap_parts:
+                        overlap_schema, overlap_table = overlap_parts
                         logger.info(f"Split layer {layer_name} into schema: {overlap_schema}, table: {overlap_table}")
                         
                         overlap_geom_columns = conn.get_geometry_columns(overlap_table, overlap_schema)
@@ -3094,7 +3151,7 @@ def _apply_topology_trigger(layer, rule_type, **kwargs):
                         overlap_srids[layer_name] = overlap_srid
                         logger.info(f"Campo geometría de tabla {layer_name}: '{overlap_geom_field}', SRID: {overlap_srid}")
                     else:
-                        logger.error(f"overlap_layer debe tener formato schema.tabla: {layer_name}")
+                        logger.error(f"overlap_layer no válida (se espera esquema.tabla): {layer_name!r}")
                         return False
                 
                 kwargs['overlap_geom_fields'] = overlap_geom_fields
@@ -3408,7 +3465,8 @@ def _save_layer_topology_rules(request, layer):
         no_overlap = data.get('no_overlap', False)
         no_gaps = data.get('no_gaps', False)
         must_be_covered_by = data.get('must_be_covered_by', False)
-        covered_by_layer = data.get('covered_by_layer', '').strip()
+        covered_by_layer = data.get('covered_by_layer') or ''
+        covered_by_layer = covered_by_layer.strip() if isinstance(covered_by_layer, str) else ''
         must_not_overlap_with = data.get('must_not_overlap_with', False)
         overlap_layers = data.get('overlap_layers', [])
         must_be_contiguous = data.get('must_be_contiguous', False)
@@ -3458,6 +3516,11 @@ def _save_layer_topology_rules(request, layer):
                 covered_by_layer_clean = convert_layer_format(covered_by_layer)
             else:
                 logger.warning(f"Invalid covered_by_layer format: {covered_by_layer}")
+            if covered_by_layer_clean and not _topology_relation_parts(covered_by_layer_clean):
+                logger.warning(f"covered_by_layer rechazada (se espera esquema.tabla): {covered_by_layer_clean!r}")
+                if raise_exceptions:
+                    raise ValueError("Invalid covered_by_layer: expected schema.table")
+                covered_by_layer_clean = ''
         
         # Convertir cada capa en la lista de overlap_layers
         overlap_layers_clean = []
@@ -3481,6 +3544,12 @@ def _save_layer_topology_rules(request, layer):
                         logger.warning(f"Invalid overlap layer format: {layer_ref}")
                 else:
                     logger.warning(f"Invalid overlap layer type: {type(layer_ref)}")
+            invalid_overlap = [ref for ref in overlap_layers_clean if not _topology_relation_parts(ref)]
+            if invalid_overlap:
+                logger.warning(f"overlap_layers rechazadas (se espera esquema.tabla): {invalid_overlap!r}")
+                if raise_exceptions:
+                    raise ValueError("Invalid overlap_layers: expected schema.table")
+                overlap_layers_clean = [ref for ref in overlap_layers_clean if ref not in invalid_overlap]
             logger.info(f"Final overlap_layers_clean for layer {layer.id}: {overlap_layers_clean}")
         
         # Crear o actualizar la configuración de topología
@@ -3885,14 +3954,7 @@ def convert_to_enumerate(request):
         enum_table.save()
         enum_id = enum_table.id
 
-        item = EnumerationItem()
-        item.name = ''
-        item.selected = False
-        item.order = 0
-        item.enumeration_id = enum_id
-        item.save()
-
-        i = 1
+        i = 0
         for row in rows:
             if(row[0] is not None and row[0] != ''):
                 try:

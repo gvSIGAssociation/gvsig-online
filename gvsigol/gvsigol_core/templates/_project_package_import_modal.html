@@ -1,0 +1,49 @@
+{% load i18n %}{# Diálogo «Importar proyecto»: lista de proyectos e informes de paquetes. El envío lo hace cada página. #}
+<div class="modal fade pp-dialog" id="modal-import-project-package" tabindex="-1" role="dialog" aria-labelledby="importProjectPackageLabel">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal" aria-label="{% trans 'Close' %}">
+					<span aria-hidden="true">&times;</span>
+				</button>
+				<h4 class="modal-title" id="importProjectPackageLabel">{% trans "Import project" %}</h4>
+			</div>
+			<form method="post" action="{% url 'project_package_import' %}" enctype="multipart/form-data" id="form-import-project-package">
+				{% csrf_token %}
+				<div class="modal-body">
+					<p class="pp-dialog-lead">{% trans "Select a project package file (.zip) exported from another gvSIG Online server." %}</p>
+					<div class="pp-drop" id="pp-import-drop">
+						<i class="fa fa-file-archive-o" aria-hidden="true"></i>
+						<span class="pp-drop-title">{% trans "Package file" %}</span>
+						<span class="pp-drop-name" id="pp-import-drop-name">{% trans "Drag the .zip file here or click to choose it" context "package report" %}</span>
+						<input id="id_project_package_file" name="package" type="file" accept=".zip,application/zip" required aria-describedby="pp-import-drop-name">
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-default" data-dismiss="modal">{% trans "Cancel" %}</button>
+					<button type="submit" class="btn btn-modal-accept" id="btn-import-project-package-submit">{% trans "Import" %}</button>
+				</div>
+			</form>
+		</div>
+	</div>
+</div>
+<script>
+(function () {
+	'use strict';
+	var drop = document.getElementById('pp-import-drop');
+	var input = document.getElementById('id_project_package_file');
+	var name = document.getElementById('pp-import-drop-name');
+	var emptyText = name.textContent;
+	input.addEventListener('change', function () {
+		var f = input.files && input.files[0];
+		name.textContent = f ? f.name : emptyText;
+		drop.classList.toggle('has-file', !!f);
+	});
+	['dragenter', 'dragover'].forEach(function (ev) {
+		input.addEventListener(ev, function () { drop.classList.add('is-over'); });
+	});
+	['dragleave', 'drop'].forEach(function (ev) {
+		input.addEventListener(ev, function () { drop.classList.remove('is-over'); });
+	});
+})();
+</script>

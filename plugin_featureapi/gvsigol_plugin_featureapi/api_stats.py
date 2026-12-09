@@ -29,9 +29,10 @@ from gvsigol_services import utils as services_utils
 
 LOGGER = logging.getLogger(__name__)
 
-VALID_MODES = ('total', 'group', 'series')
+VALID_MODES = ('total', 'group', 'series', 'join_attr', 'join_spatial')
 VALID_OPERATIONS = ('sum', 'avg', 'median', 'min', 'max', 'count')
 VALID_ORDER_BY = ('value_desc', 'value_asc', 'label_asc')
+VALID_SPATIAL_RELATIONS = ('within', 'intersects')
 
 DEFAULT_LIMIT = 50
 MAX_LIMIT = 200
@@ -197,6 +198,24 @@ def _build_where(serializer, con, schema, table, geom_cols, date, strict_search,
     return None
 
 
+def _build_permission_where(serializer, cql_filter_read):
+    """WHERE clause with only CQL read restrictions (for join subqueries)."""
+    if not cql_filter_read:
+        return None
+    return sqlbuilder.SQL(" WHERE {condition}").format(
+        condition=serializer._get_cql_permissions_filter(cql_filter_read)
+    )
+
+
+def _subquery_table(schema, table, where):
+    where_sql = where if where is not None else sqlbuilder.SQL('')
+    return sqlbuilder.SQL("(SELECT * FROM {schema}.{table}{where})").format(
+        schema=sqlbuilder.Identifier(schema),
+        table=sqlbuilder.Identifier(table),
+        where=where_sql,
+    )
+
+
 def _to_number(value):
     if value is None:
         return None
@@ -246,6 +265,12 @@ class FeatureStatsView(APIView):
             label_field = _optional_param(request, 'label_field', default=None)
             order_by = _optional_param(request, 'order_by', VALID_ORDER_BY, default='value_desc')
             limit = _parse_int_param(request, 'limit', DEFAULT_LIMIT, minimum=1, maximum=MAX_LIMIT)
+            related_layer_id = _optional_param(request, 'related_layer_id', default=None)
+            principal_key = _optional_param(request, 'principal_key', default=None)
+            related_key = _optional_param(request, 'related_key', default=None)
+            spatial_relation = _optional_param(
+                request, 'spatial_relation', VALID_SPATIAL_RELATIONS, default='within'
+            )
 
             if operation != 'count' and not value_field:
                 raise HttpException(400, "Parameter value_field is required for operation {0}".format(operation))
@@ -258,6 +283,20 @@ class FeatureStatsView(APIView):
                     raise HttpException(400, "mode=series does not support operation=count; use a numeric value_field")
                 if not value_field:
                     raise HttpException(400, "Parameter value_field is required for mode=series")
+            if mode == 'join_attr':
+                if not related_layer_id:
+                    raise HttpException(400, "Parameter related_layer_id is required for mode=join_attr")
+                if not principal_key:
+                    raise HttpException(400, "Parameter principal_key is required for mode=join_attr")
+                if not related_key:
+                    raise HttpException(400, "Parameter related_key is required for mode=join_attr")
+                if not group_by:
+                    raise HttpException(400, "Parameter group_by is required for mode=join_attr")
+            if mode == 'join_spatial':
+                if not related_layer_id:
+                    raise HttpException(400, "Parameter related_layer_id is required for mode=join_spatial")
+                if not group_by:
+                    raise HttpException(400, "Parameter group_by is required for mode=join_spatial")
 
             date = util.get_param_date(request)
             strict_search = _parse_bool_param(request, 'strictsearch', False)
@@ -276,6 +315,92 @@ class FeatureStatsView(APIView):
             layer = Layer.objects.get(id=int(lyr_id))
             if layer.type != 'v_PostGIS':
                 raise HttpException(400, "La capa no es del tipo correcto. Debería ser una capa PostGIS")
+
+            if mode in ('join_attr', 'join_spatial'):
+                related_restrictions = validation.check_read_restrictions(int(related_layer_id))
+                related_cql = related_restrictions.get('cql_filter_read')
+                related_layer = Layer.objects.get(id=int(related_layer_id))
+                if related_layer.type != 'v_PostGIS':
+                    raise HttpException(400, "La capa relacionada no es PostGIS")
+                if getattr(layer, 'datastore_id', None) != getattr(related_layer, 'datastore_id', None):
+                    raise HttpException(400, "Join layers must belong to the same datastore")
+
+                serializer = feature_serializers.FeatureSerializer()
+                i, table, schema = services_utils.get_db_connect_from_layer(layer)
+                i_rel, rel_table, rel_schema = services_utils.get_db_connect_from_layer(related_layer)
+                # Same datastore → reuse principal connection; close unused related handle.
+                try:
+                    if hasattr(i_rel, 'close'):
+                        i_rel.close()
+                except Exception:
+                    pass
+
+                with i as con:
+                    geom_cols = con.get_geometry_columns(table, schema=schema) or []
+                    field_map = _field_type_map(con, schema, table)
+                    for geom in geom_cols:
+                        field_map.pop(geom, None)
+
+                    rel_geom_cols = con.get_geometry_columns(rel_table, schema=rel_schema) or []
+                    rel_field_map = _field_type_map(con, rel_schema, rel_table)
+                    for geom in rel_geom_cols:
+                        rel_field_map.pop(geom, None)
+
+                    _assert_column(field_map, group_by, 'group_by')
+                    if mode == 'join_attr':
+                        _assert_column(field_map, principal_key, 'principal_key')
+                        _assert_column(rel_field_map, related_key, 'related_key')
+                    if value_field:
+                        _assert_numeric(rel_field_map, value_field, 'value_field')
+
+                    # Principal-side filters (date/text/filter + CQL) apply to principal only
+                    p_where_full = _build_where(
+                        serializer, con, schema, table, geom_cols,
+                        date, strict_search, text, filter_obj, cql_filter_read
+                    )
+                    r_where = _build_permission_where(serializer, related_cql)
+
+                    if mode == 'join_attr':
+                        payload = self._stats_join_attr(
+                            con, schema, table, rel_schema, rel_table,
+                            p_where_full, r_where, operation, value_field,
+                            group_by, principal_key, related_key, order_by, limit
+                        )
+                        payload['join'] = {
+                            'type': 'attr',
+                            'principal_key': principal_key,
+                            'related_key': related_key,
+                        }
+                    else:
+                        if not geom_cols:
+                            raise HttpException(400, "Principal layer has no geometry column")
+                        if not rel_geom_cols:
+                            raise HttpException(400, "Related layer has no geometry column")
+                        payload = self._stats_join_spatial(
+                            con, schema, table, rel_schema, rel_table,
+                            p_where_full, r_where, operation, value_field,
+                            group_by, geom_cols[0], rel_geom_cols[0],
+                            spatial_relation, order_by, limit
+                        )
+                        payload['join'] = {
+                            'type': 'spatial',
+                            'relation': spatial_relation,
+                        }
+
+                    payload.update({
+                        'mode': mode,
+                        'operation': operation,
+                        'value_field': value_field,
+                        'group_by': group_by,
+                        'label_field': None,
+                        'unit': None,
+                        'related_layer_id': int(related_layer_id),
+                    })
+                    result = {
+                        'content': payload,
+                        'links': [{'rel': 'self', 'href': request.get_full_path()}],
+                    }
+                    return JsonResponse(result, safe=False)
 
             serializer = feature_serializers.FeatureSerializer()
             i, table, schema = services_utils.get_db_connect_from_layer(layer)
@@ -467,3 +592,187 @@ class FeatureStatsView(APIView):
             'truncated': total_categories > len(series),
             'total_categories': total_categories,
         }
+
+    def _stats_join_attr(
+        self, con, schema, table, rel_schema, rel_table,
+        p_where, r_where, operation, value_field,
+        group_by, principal_key, related_key, order_by, limit
+    ):
+        """
+        Attribute join: principal.principal_key = related.related_key,
+        group by principal.group_by, aggregate related.value_field.
+        Keys are cast to text to tolerate code/type mismatches.
+        """
+        p_sub = _subquery_table(schema, table, p_where)
+        r_sub = _subquery_table(rel_schema, rel_table, r_where)
+        label_expr = sqlbuilder.SQL('p.{col}').format(col=sqlbuilder.Identifier(group_by))
+        join_cond = sqlbuilder.SQL(
+            "CAST(p.{p_key} AS text) = CAST(r.{r_key} AS text)"
+        ).format(
+            p_key=sqlbuilder.Identifier(principal_key),
+            r_key=sqlbuilder.Identifier(related_key),
+        )
+        extra_where = sqlbuilder.SQL('')
+        if operation != 'count' and value_field:
+            extra_where = sqlbuilder.SQL(" WHERE r.{col} IS NOT NULL").format(
+                col=sqlbuilder.Identifier(value_field)
+            )
+
+        agg_q = _agg_sql_qualified(operation, value_field, 'r')
+        grouped = sqlbuilder.SQL(
+            "SELECT {label} AS label, {agg} AS agg_value "
+            "FROM {p_sub} AS p "
+            "INNER JOIN {r_sub} AS r ON {join_cond}"
+            "{extra_where} "
+            "GROUP BY {label}"
+        ).format(
+            label=label_expr,
+            agg=agg_q,
+            p_sub=p_sub,
+            r_sub=r_sub,
+            join_cond=join_cond,
+            extra_where=extra_where,
+        )
+
+        value_alias = sqlbuilder.SQL('agg_value')
+        order = _order_sql(order_by, sqlbuilder.SQL('label'), value_alias)
+        query = sqlbuilder.SQL(
+            "WITH grouped AS ({grouped}), "
+            "counted AS (SELECT label, agg_value, COUNT(*) OVER() AS total_categories FROM grouped) "
+            "SELECT label, agg_value, total_categories FROM counted {order} LIMIT {limit}"
+        ).format(
+            grouped=grouped,
+            order=order,
+            limit=sqlbuilder.Literal(limit),
+        )
+        con.cursor.execute(query)
+        rows = con.cursor.fetchall() or []
+        total_categories = int(rows[0][2]) if rows else 0
+        series = [{'label': _label_str(r[0]), 'value': _to_number(r[1])} for r in rows]
+        truncated = total_categories > len(series)
+
+        summary_value = None
+        if operation == 'count':
+            # Exact matched related rows
+            count_sql = sqlbuilder.SQL(
+                "SELECT COUNT(*) FROM {p_sub} AS p "
+                "INNER JOIN {r_sub} AS r ON {join_cond}"
+            ).format(p_sub=p_sub, r_sub=r_sub, join_cond=join_cond)
+            con.cursor.execute(count_sql)
+            summary_value = con.cursor.fetchone()[0]
+        elif series:
+            summary_value = sum((item['value'] or 0) for item in series if item['value'] is not None)
+
+        return {
+            'summary': {'value': _to_number(summary_value), 'count': total_categories},
+            'series': series,
+            'truncated': truncated,
+            'total_categories': total_categories,
+        }
+
+    def _stats_join_spatial(
+        self, con, schema, table, rel_schema, rel_table,
+        p_where, r_where, operation, value_field,
+        group_by, p_geom, r_geom, spatial_relation, order_by, limit
+    ):
+        """
+        Spatial join:
+          within     → ST_Within(related.geom, principal.geom)
+          intersects → ST_Intersects(related.geom, principal.geom)
+        Group by principal.group_by; aggregate related.value_field.
+        """
+        p_sub = _subquery_table(schema, table, p_where)
+        r_sub = _subquery_table(rel_schema, rel_table, r_where)
+        label_expr = sqlbuilder.SQL('p.{col}').format(col=sqlbuilder.Identifier(group_by))
+        if spatial_relation == 'intersects':
+            join_cond = sqlbuilder.SQL(
+                "ST_Intersects(r.{r_geom}, p.{p_geom})"
+            ).format(
+                r_geom=sqlbuilder.Identifier(r_geom),
+                p_geom=sqlbuilder.Identifier(p_geom),
+            )
+        else:
+            join_cond = sqlbuilder.SQL(
+                "ST_Within(r.{r_geom}, p.{p_geom})"
+            ).format(
+                r_geom=sqlbuilder.Identifier(r_geom),
+                p_geom=sqlbuilder.Identifier(p_geom),
+            )
+
+        extra_where = sqlbuilder.SQL('')
+        if operation != 'count' and value_field:
+            extra_where = sqlbuilder.SQL(" WHERE r.{col} IS NOT NULL").format(
+                col=sqlbuilder.Identifier(value_field)
+            )
+
+        agg_q = _agg_sql_qualified(operation, value_field, 'r')
+        grouped = sqlbuilder.SQL(
+            "SELECT {label} AS label, {agg} AS agg_value "
+            "FROM {p_sub} AS p "
+            "INNER JOIN {r_sub} AS r ON {join_cond}"
+            "{extra_where} "
+            "GROUP BY {label}"
+        ).format(
+            label=label_expr,
+            agg=agg_q,
+            p_sub=p_sub,
+            r_sub=r_sub,
+            join_cond=join_cond,
+            extra_where=extra_where,
+        )
+
+        value_alias = sqlbuilder.SQL('agg_value')
+        order = _order_sql(order_by, sqlbuilder.SQL('label'), value_alias)
+        query = sqlbuilder.SQL(
+            "WITH grouped AS ({grouped}), "
+            "counted AS (SELECT label, agg_value, COUNT(*) OVER() AS total_categories FROM grouped) "
+            "SELECT label, agg_value, total_categories FROM counted {order} LIMIT {limit}"
+        ).format(
+            grouped=grouped,
+            order=order,
+            limit=sqlbuilder.Literal(limit),
+        )
+        con.cursor.execute(query)
+        rows = con.cursor.fetchall() or []
+        total_categories = int(rows[0][2]) if rows else 0
+        series = [{'label': _label_str(r[0]), 'value': _to_number(r[1])} for r in rows]
+        truncated = total_categories > len(series)
+
+        summary_value = None
+        if operation == 'count':
+            count_sql = sqlbuilder.SQL(
+                "SELECT COUNT(*) FROM {p_sub} AS p "
+                "INNER JOIN {r_sub} AS r ON {join_cond}"
+            ).format(p_sub=p_sub, r_sub=r_sub, join_cond=join_cond)
+            con.cursor.execute(count_sql)
+            summary_value = con.cursor.fetchone()[0]
+        elif series:
+            summary_value = sum((item['value'] or 0) for item in series if item['value'] is not None)
+
+        return {
+            'summary': {'value': _to_number(summary_value), 'count': total_categories},
+            'series': series,
+            'truncated': truncated,
+            'total_categories': total_categories,
+        }
+
+
+def _agg_sql_qualified(operation, value_field, alias):
+    """Aggregate expression with table/subquery alias (e.g. r.\"habitantes\")."""
+    if operation == 'count':
+        return sqlbuilder.SQL('COUNT(*)')
+    col = sqlbuilder.SQL('{alias}.{col}').format(
+        alias=sqlbuilder.SQL(alias),
+        col=sqlbuilder.Identifier(value_field),
+    )
+    if operation == 'sum':
+        return sqlbuilder.SQL('SUM({col})').format(col=col)
+    if operation == 'avg':
+        return sqlbuilder.SQL('AVG({col})').format(col=col)
+    if operation == 'min':
+        return sqlbuilder.SQL('MIN({col})').format(col=col)
+    if operation == 'max':
+        return sqlbuilder.SQL('MAX({col})').format(col=col)
+    if operation == 'median':
+        return sqlbuilder.SQL('percentile_cont(0.5) WITHIN GROUP (ORDER BY {col})').format(col=col)
+    raise HttpException(400, "Unsupported operation")

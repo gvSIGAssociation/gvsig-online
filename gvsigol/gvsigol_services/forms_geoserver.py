@@ -113,7 +113,22 @@ class PostgisLayerUploadForm(forms.Form):
     title = forms.CharField(label=_('Title'), required=False, max_length=150, widget=forms.TextInput(attrs={'class' : 'form-control'}))
     layer_group = forms.ModelChoiceField(label=_('Layer group'), required=False, queryset=LayerGroup.objects.none(), widget=forms.Select(attrs={'class' : 'form-control js-example-basic-single'}))
     gpkg_layer = forms.ChoiceField(label=_('GeoPackage layer'), required=False, choices=[], widget=forms.Select(attrs={'class':'form-control js-example-basic-single'}))
-    
+    # Opciones de publicación: las mismas que la persistencia de capas temporales del visor
+    # (gvsigol_plugin_projectapi.layer_import_api), aplicadas por publish_postgis_resource.
+    abstract = forms.CharField(label=_('Description'), required=False, widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 2}))
+    format = forms.ChoiceField(label=_('Format'), required=False, choices=[], widget=forms.Select(attrs={'class': 'form-control js-example-basic-single'}))
+    max_features = forms.IntegerField(label=_('WFS request feature limit'), required=False, min_value=0, initial=0, widget=forms.NumberInput(attrs={'class': 'form-control', 'min': 0}))
+    visible = forms.BooleanField(label=_('Visible'), required=False, initial=True, widget=forms.CheckboxInput())
+    queryable = forms.BooleanField(label=_('Queryable'), required=False, initial=True, widget=forms.CheckboxInput())
+    cached = forms.BooleanField(label=_('Cached'), required=False, initial=False, widget=forms.CheckboxInput())
+    allow_download = forms.BooleanField(label=_('Allow downloads'), required=False, initial=False, widget=forms.CheckboxInput())
+    is_public = forms.BooleanField(label=_('Is public'), required=False, initial=False, widget=forms.CheckboxInput())
+    read_roles = forms.MultipleChoiceField(label=_('Read permission'), required=False, choices=[])
+    write_roles = forms.MultipleChoiceField(label=_('Write permission'), required=False, choices=[])
+    manage_roles = forms.MultipleChoiceField(label=_('Permission to manage'), required=False, choices=[])
+
+    ROLE_FIELDS = ('read_roles', 'write_roles', 'manage_roles')
+
     def __init__(self, *args, **kwargs):
         request = kwargs.pop('request', None)
         user = kwargs.pop('user', None)
@@ -176,6 +191,54 @@ class PostgisLayerUploadForm(forms.Form):
         )
         if not is_gpkg:
             self.fields["gpkg_layer"].required = False
+        self._init_publish_fields(user)
+
+    def _init_publish_fields(self, user):
+        from gvsigol_services.forms_services import img_formats
+        self.fields['format'].choices = list(img_formats)
+        self.fields['format'].initial = 'image/png'
+
+        try:
+            roles = auth_backend.get_all_roles_details(exclude_system=True) or []
+        except Exception:
+            roles = []
+        role_choices = []
+        for role in roles:
+            name = role.get('name') if isinstance(role, dict) else role
+            if not name:
+                continue
+            description = role.get('description') if isinstance(role, dict) else ''
+            label = '%s (%s)' % (name, description) if description and description != name else name
+            role_choices.append((name, label))
+        role_names = set(name for name, _label in role_choices)
+        # Como en el visor: por defecto, los roles del usuario que existen en el catálogo
+        default_roles = []
+        if user is not None:
+            try:
+                default_roles = [r for r in (auth_backend.get_roles(user) or []) if r in role_names]
+            except Exception:
+                default_roles = []
+        for field_name in self.ROLE_FIELDS:
+            self.fields[field_name].choices = role_choices
+            self.fields[field_name].initial = default_roles
+            self.fields[field_name].widget.attrs.update({
+                'class': 'form-control js-example-basic-multiple',
+                'multiple': 'multiple',
+            })
+
+    def publish_properties(self):
+        """Propiedades de la capa para publish_postgis_resource, a partir de cleaned_data."""
+        data = self.cleaned_data
+        return {
+            'abstract': data.get('abstract') or '',
+            'format': data.get('format') or 'image/png',
+            'max_features': data.get('max_features') or 0,
+            'visible': bool(data.get('visible')),
+            'queryable': bool(data.get('queryable')),
+            'cached': bool(data.get('cached')),
+            'allow_download': bool(data.get('allow_download')),
+            'native_srs': data.get('srs') or None,
+        }
 
     def _layergroups_queryset(self, request, user):
         if request is not None:

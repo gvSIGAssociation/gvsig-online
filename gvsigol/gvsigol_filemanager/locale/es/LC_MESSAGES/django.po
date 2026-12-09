@@ -969,3 +969,31 @@ msgstr "Si el fichero no tiene proyección (.prj), elija su sistema de referenci
 msgctxt "filemanager"
 msgid "The export runs in the background: you will see its progress in the export history."
 msgstr "La exportación se ejecuta en segundo plano: verá su progreso en el historial de exportaciones."
+
+msgctxt "filemanager"
+msgid "0 means no limit."
+msgstr "0 significa sin límite."
+
+msgctxt "filemanager"
+msgid "If no role is selected, your roles are used."
+msgstr "Si no se selecciona ningún rol, se usan tus roles."
+
+msgctxt "filemanager"
+msgid "Its features can be queried with the information tool."
+msgstr "Sus elementos se pueden consultar con la herramienta de información."
+
+msgctxt "filemanager"
+msgid "Layer properties"
+msgstr "Propiedades de la capa"
+
+msgctxt "filemanager"
+msgid "The layer is shown on the map when the project is opened."
+msgstr "La capa se muestra en el mapa al abrir el proyecto."
+
+msgctxt "filemanager"
+msgid "The map tiles are cached to draw faster."
+msgstr "Las teselas del mapa se guardan en caché para dibujar más rápido."
+
+msgctxt "filemanager"
+msgid "Users with read permission can download the data."
+msgstr "Los usuarios con permiso de lectura pueden descargar los datos."

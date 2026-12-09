@@ -64,6 +64,7 @@ Variables opcionales:
 | `ETL_ASSISTANT_PARAM_PICKER` | `False` | Botón **Elegir** en los problemas de parámetros, para completarlos desde el chat sin llamar al modelo. Necesita `ETL_ASSISTANT_ACTIONS=True`. Ver [Completar parámetros](#completar-parámetros) |
 | `ETL_ASSISTANT_NEXT_STEPS` | `False` | Sugerencias de siguiente paso tras cada respuesta y arranque guiado de "CSV a PostGIS". Ver [Siguiente paso y arranque guiado](#siguiente-paso-y-arranque-guiado) |
 | `ETL_ASSISTANT_COLUMNS` | `False` | El asistente lee las columnas de las entradas (shapefile, CSV, Excel, KML y tablas de PostGIS, Oracle y SQL Server) y pregunta por los campos con sus valores reales. Ver [Columnas de las entradas](#columnas-de-las-entradas) |
+| `ETL_ASSISTANT_TEMPLATES` | `False` | El asistente sugiere plantillas del listado (de momento, «Datos en tiempo real») con una tarjeta y un botón; no crea nada. Ver [Plantillas sugeridas](#plantillas-sugeridas) |
 | `ETL_ASSISTANT_MAX_SECONDS` | 120 | Solo con `langgraph`: tiempo máximo de un turno. Al agotarse se conserva la propuesta si ya la había. 0 = sin límite |
 
 Ejemplo en docker (`docker-compose.override.yml`, servicio del backend):
@@ -282,6 +283,17 @@ Un nodo de entrada solo lee sus columnas al pulsar Aceptar. Con `ETL_ASSISTANT_C
 - Herramienta `get_file_columns` y `ask_user` con `source: columns` y `file`, para preguntar el campo de cruce con las columnas reales.
 - El cruce se ejecuta con `attr-1` y `attr-2`: son obligatorios en la ficha, y si el modelo solo manda `attr1` y `attr2` se copian. `check_graph` avisa (`unknown_column`) si un campo no llega desde una entrada con columnas conocidas.
 
+### Plantillas sugeridas
+
+Con `ETL_ASSISTANT_TEMPLATES=True` (apagado por defecto; apagado, el prompt y las herramientas son los de siempre):
+
+- Herramienta `suggest_template(template, name, url, id_field)` (`template_suggest.py`). Si el usuario quiere leer cada poco una URL JSON (GeoJSON o ArcGIS) y guardar el estado actual y el histórico, el modelo la llama en lugar de dibujar el flujo con `propose_workspace`.
+- El asistente **no crea nada**. La herramienta comprueba la URL con `etl_security.check_public_url` (solo http/https y servidores públicos) y deja en la respuesta `template_suggestion`: `template`, `name`, `url`, `id_field` y `href`.
+- `href` apunta al listado de procesos: `etl/etl_workspace_list/?template=realtime&name=…&url=…`. El panel pinta una tarjeta con **Abrir plantilla**, que se abre en otra pestaña para no perder el lienzo. Allí `etl_templates.js` abre el modal relleno y prueba la fuente; el proceso se crea solo al pulsar **Crear**. El panel solo enlaza rutas del propio servidor.
+- Si hay tarjeta, no se ofrecen sugerencias de siguiente paso ni se hace la segunda pasada. El historial le dice al modelo qué plantilla sugirió.
+- Con el lienzo vacío, el ejemplo **Datos en tiempo real desde una URL** abre el modal vacío sin llamar al modelo.
+- El interruptor se lee donde se ejecuta el turno: con `ETL_ASSISTANT_EXECUTION=celery`, también en el worker.
+
 ### Formato de las fichas
 
 Además de `name`, `summary`, `required` y `choices`, un parámetro puede llevar:
@@ -443,6 +455,7 @@ Después, `review.check_graph` revisa el flujo resultante (no modifica la propue
 | `get_canvas_nodes` | Parámetros y esquema completos de nodos del canvas, para canvas grandes |
 | `check_workspace` | Revisión exacta del canvas, o de cómo quedaría con una propuesta sin registrarla |
 | `propose_workspace` | Registra la propuesta validada; devuelve `accepted`, `errors`/`warnings`, `issues` e `instruction` |
+| `suggest_template` | Solo con `ETL_ASSISTANT_TEMPLATES`: tarjeta para abrir una plantilla rellena en el listado (no crea nada) |
 
 `needs_confirmation` es `true` en un `replace` con el canvas ocupado o en un `patch` con `remove_node` o `remove_edge`.
 
@@ -564,8 +577,10 @@ python3 -m unittest discover -t . -s gvsigol_plugin_geoetl/tests -p 'test_assist
 | `test_assistant_questions.py` | Opciones de cada origen (ficha, propuesta, conexiones por tipo, tablas, columnas, ficheros, custom), descarte de opciones inventadas, respuesta libre, límites; herramienta y prompt solo con el interruptor; historial; motor LangGraph |
 | `test_assistant_alternatives.py` | Alternativas de nodos actualizados y nuevos, conexiones por tipo, valor actual siempre presente, suposiciones no válidas como texto, fallos de lectura; sin el interruptor nada cambia; prompt e historial |
 | `test_assistant_param_options.py` | Origen de cada parámetro, conexiones por tipo, extensiones, esquema y tabla dependientes, conexiones ajenas, `pick` en los problemas, edición restringida y endpoint `options` |
+| `test_assistant_templates.py` | Tarjeta y enlace de la plantilla, URL no seguras, campos raros; sin el interruptor el prompt y las herramientas no cambian; bucle del agente con la herramienta, sin segunda pasada ni sugerencias, JSON público e historial |
 | `test_assistant_next_steps.py` | Reglas de las sugerencias, cuándo no se ofrecen, edición restringida, JSON público y endpoint `options` para el arranque guiado |
-| `tests/js/assistant.js` | Chat real en jsdom: workspace nuevo, datos enviados, ids clicables, Detener, ↑/↓, contador, copiar, editar, regenerar, historial y exportar; con streaming, pasos en vivo, frames partidos, Detener con aviso al servidor, texto en vivo (Markdown saneado, `reset` y sustitución por la respuesta final) y stream cortado; problemas con Configurar (abre el engranaje, sin turno nuevo), Arreglar, Arreglar todo y su conservación al recargar; preguntas con opciones (botones, lista con buscador, Otro…, texto libre), Responder, mensaje enviado, tarjeta respondida o cerrada al escribir; suposiciones cambiables (parámetro aplicado conservando el resto, Deshacer, pendiente hasta Aplicar, nodo inexistente); Elegir (carga, aplica, Deshacer, avisos, buscador, propuesta pendiente); sugerencias de siguiente paso y arranque guiado |
+| `tests/js/assistant.js` | Chat real en jsdom: workspace nuevo, datos enviados, ids clicables, Detener, ↑/↓, contador, copiar, editar, regenerar, historial y exportar; con streaming, pasos en vivo, frames partidos, Detener con aviso al servidor, texto en vivo (Markdown saneado, `reset` y sustitución por la respuesta final) y stream cortado; problemas con Configurar (abre el engranaje, sin turno nuevo), Arreglar, Arreglar todo y su conservación al recargar; preguntas con opciones (botones, lista con buscador, Otro…, texto libre), Responder, mensaje enviado, tarjeta respondida o cerrada al escribir; suposiciones cambiables (parámetro aplicado conservando el resto, Deshacer, pendiente hasta Aplicar, nodo inexistente); Elegir (carga, aplica, Deshacer, avisos, buscador, propuesta pendiente); sugerencias de siguiente paso y arranque guiado; plantilla sugerida (tarjeta, solo enlaces del propio servidor, recarga, historial, exportación y ejemplo sin llamar al modelo) |
+| `tests/js/templates.js` | Modal «Nuevo proceso desde plantilla» del listado, también abierto relleno por el asistente (`?template=realtime…`) |
 
 Ninguno llama al proveedor de IA. `test_assistant_agent.py` necesita Django (`manage.py test gvsigol_plugin_geoetl.tests.test_assistant_agent`); los demás no. Los JS: `NODE_PATH=<jsdom+jquery>/node_modules node tests/js/assistant.js`.
 

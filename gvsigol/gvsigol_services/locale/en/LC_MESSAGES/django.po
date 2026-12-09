@@ -5152,3 +5152,8 @@ msgstr "The URL points to a local, internal or reserved address, which is not al
 #: gvsigol_services/url_safety.py
 msgid "Too many redirections."
 msgstr "Too many redirections."
+
+#: gvsigol_services/templates/layer_add.html:163
+#: gvsigol_services/templates/layer_update.html:226
+msgid "Update interval (seconds, minimum 30)"
+msgstr ""

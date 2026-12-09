@@ -186,6 +186,8 @@ search.prototype.initUI = function() {
 	parent.$(parent.document).find('#autocomplete').autocomplete({
 		serviceUrl: '/gvsigonline/geocoding/search_candidates/',
 		paramName: 'q',
+		minChars: 3,
+		deferRequestBy: 500,
 		params: {
 			limit: 10,
 			countrycodes: 'es'

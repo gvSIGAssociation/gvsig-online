@@ -1,0 +1,332 @@
+/*
+ * geoETL · «Nuevo» con plantillas (listado de procesos) y modal «Nuevo proceso desde plantilla».
+ * Acento del skin (--gol-accent); la página define --pl-* con los mismos valores por defecto.
+ */
+.etl-tpl,
+.etl-new-menu {
+  --etl-accent: var(--gol-accent, var(--pl-accent, #4a7fa5));
+  --etl-accent-dk: var(--gol-accent-dk, var(--pl-accent-dk, #2d5f80));
+  --etl-text: var(--gol-text, #2e3a45);
+  --etl-muted: #5f6b76;
+  --etl-border: var(--gol-border, #e8ecef);
+  --etl-bg: var(--gol-bg, #f4f6f8);
+}
+
+/* ---------- Menú «Nuevo» ---------- */
+.etl-new-menu {
+  position: relative;
+  display: inline-block;
+}
+
+/* El panel recorta lo que sale de él: mientras el menú está abierto, que se vea entero */
+.pl-panel:has(.etl-new-menu.open) {
+  overflow: visible;
+}
+
+.etl-new-menu__list {
+  min-width: 320px;
+  padding: 6px;
+  border: 1px solid var(--etl-border);
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(16, 24, 40, 0.16);
+}
+
+.etl-new-menu__list > li > a {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--etl-text);
+  white-space: normal;
+}
+
+.etl-new-menu__list > li > a > i {
+  margin-top: 3px;
+  width: 16px;
+  color: var(--etl-accent);
+  text-align: center;
+}
+
+.etl-new-menu__list > li > a strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.etl-new-menu__list > li > a small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--etl-muted);
+}
+
+.etl-new-menu__list > li > a:hover,
+.etl-new-menu__list > li > a:focus {
+  background: color-mix(in srgb, var(--etl-accent) 8%, transparent);
+  color: var(--etl-text);
+}
+
+/* ---------- Modal ---------- */
+.etl-tpl .modal-content {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.etl-tpl .modal-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--etl-text);
+}
+
+.etl-tpl__layout {
+  display: flex;
+  padding: 0;
+  min-height: 0;
+}
+
+.etl-tpl__gallery {
+  flex: 0 0 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 14px;
+  border-right: 1px solid var(--etl-border);
+  background: #fbfcfd;
+}
+
+.etl-tpl__card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--etl-border);
+  border-radius: 8px;
+  background: #fff;
+  text-align: left;
+  color: var(--etl-text);
+  cursor: pointer;
+}
+
+.etl-tpl__card[aria-pressed="true"] {
+  border-color: var(--etl-accent);
+  background: color-mix(in srgb, var(--etl-accent) 8%, #fff);
+}
+
+.etl-tpl__card-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.etl-tpl__card-title i {
+  color: var(--etl-accent);
+}
+
+.etl-tpl__card-desc,
+.etl-tpl__more {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--etl-muted);
+}
+
+.etl-tpl__more {
+  padding: 6px 4px;
+}
+
+.etl-tpl__form {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 22px;
+}
+
+.etl-tpl__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.etl-tpl__label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--etl-text);
+}
+
+.etl-tpl__req {
+  color: #c0392b;
+}
+
+.etl-tpl__hint {
+  margin: 5px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--etl-muted);
+}
+
+.etl-tpl__row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.etl-tpl__row > .form-control {
+  flex: 1 1 auto;
+}
+
+.etl-tpl__row--narrow > .form-control {
+  flex: 0 0 90px;
+}
+
+.etl-tpl__row--group .etl-tpl__label {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.etl-tpl__row--group > .form-control {
+  max-width: 280px;
+}
+
+/* Resultado de «Probar» */
+.etl-tpl__probe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: center;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  background: var(--etl-bg);
+}
+
+.etl-tpl__probe--ok {
+  background: #f1f9f4;
+  border: 1px solid #cfe5d8;
+}
+
+.etl-tpl__probe--ok strong {
+  color: #1f7a4c;
+}
+
+/* Campos tras «Probar» */
+.etl-tpl__after {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.etl-tpl__after:disabled {
+  opacity: 0.55;
+}
+
+.etl-tpl__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 136px;
+  overflow-y: auto;
+  padding: 6px 10px;
+  border: 1px solid var(--etl-border);
+  border-radius: 8px;
+}
+
+.etl-tpl__fields label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-weight: 400;
+  font-size: 13px;
+}
+
+.etl-tpl__fields small {
+  color: var(--etl-muted);
+}
+
+.etl-tpl__publish {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--etl-border);
+  border-radius: 10px;
+}
+
+.etl-tpl__check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0;
+  font-weight: 400;
+  font-size: 14px;
+}
+
+.etl-tpl__check input {
+  margin-top: 3px;
+}
+
+.etl-tpl__check small {
+  display: block;
+  font-size: 12px;
+  color: var(--etl-muted);
+}
+
+.etl-tpl__note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--etl-muted);
+}
+
+.etl-tpl__note i {
+  color: var(--etl-accent);
+}
+
+.etl-tpl__error {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #f0c7c2;
+  background: #fbeceb;
+  color: #a93226;
+  font-size: 13px;
+}
+
+.etl-tpl .modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  background: #fbfcfd;
+}
+
+.etl-tpl .modal-footer .btn-pl-add[disabled] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.etl-tpl :focus-visible {
+  outline: 2px solid var(--etl-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .etl-tpl__layout {
+    flex-direction: column;
+  }
+  .etl-tpl__gallery {
+    flex-basis: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--etl-border);
+  }
+  .etl-tpl__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

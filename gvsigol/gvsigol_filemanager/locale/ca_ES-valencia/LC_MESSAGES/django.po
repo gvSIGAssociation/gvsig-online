@@ -921,3 +921,31 @@ msgstr "Si el fitxer no té projecció (.prj), trieu-ne el sistema de referènci
 msgctxt "filemanager"
 msgid "The export runs in the background: you will see its progress in the export history."
 msgstr "L'exportació s'executa en segon pla: en veureu el progrés a l'historial d'exportacions."
+
+msgctxt "filemanager"
+msgid "0 means no limit."
+msgstr "0 vol dir sense límit."
+
+msgctxt "filemanager"
+msgid "If no role is selected, your roles are used."
+msgstr "Si no se selecciona cap rol, s'utilitzen els teus rols."
+
+msgctxt "filemanager"
+msgid "Its features can be queried with the information tool."
+msgstr "Els seus elements es poden consultar amb l'eina d'informació."
+
+msgctxt "filemanager"
+msgid "Layer properties"
+msgstr "Propietats de la capa"
+
+msgctxt "filemanager"
+msgid "The layer is shown on the map when the project is opened."
+msgstr "La capa es mostra al mapa en obrir el projecte."
+
+msgctxt "filemanager"
+msgid "The map tiles are cached to draw faster."
+msgstr "Les tessel·les del mapa es guarden en memòria cau per a dibuixar més ràpid."
+
+msgctxt "filemanager"
+msgid "Users with read permission can download the data."
+msgstr "Els usuaris amb permís de lectura poden descarregar les dades."

@@ -5,6 +5,7 @@
 {% block header %}
 <link rel="stylesheet" href="{% static "css/gol-form-modal.css" %}">
 <link rel="stylesheet" href="{% static "css/gol-list-page.css" %}">
+{% include "_project_package_styles.html" %}
 <style>
 .pl-form-error {
 	background: #fde8e8;
@@ -205,40 +206,14 @@
 	</div>
 </div>
 
-<!-- Modal: importar paquete ZIP -->
-<div class="modal fade" id="modal-import-project-package" tabindex="-1" role="dialog" aria-labelledby="importProjectPackageLabel">
-	<div class="modal-dialog" role="document">
-		<div class="modal-content">
-			<div class="modal-header">
-				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
-					<span aria-hidden="true">&times;</span>
-				</button>
-				<h4 class="modal-title" id="importProjectPackageLabel">{% trans "Import project" %}</h4>
-			</div>
-			<form method="post" action="{% url 'project_package_import' %}" enctype="multipart/form-data">
-				{% csrf_token %}
-				<div class="modal-body">
-					<p class="text-muted" style="margin-bottom: 12px;">{% trans "Select a project package file (.zip) exported from another gvSIG Online server." %}</p>
-					<div class="form-group">
-						<label for="id_project_package_file">{% trans "Package file" %}</label>
-						<input id="id_project_package_file" name="package" type="file" accept=".zip,application/zip" class="form-control" required>
-					</div>
-				</div>
-				<div class="modal-footer">
-					<button type="button" class="btn btn-default" data-dismiss="modal">{% trans "Cancel" %}</button>
-					<button type="submit" class="btn btn-primary">{% trans "Import" %}</button>
-				</div>
-			</form>
-		</div>
-	</div>
-</div>
+{% include "_project_package_import_modal.html" %}
 
-<!-- Modal: export package options -->
-<div class="modal fade" id="modal-export-project-package" tabindex="-1" role="dialog" aria-labelledby="exportProjectPackageLabel">
+<!-- Modal: opciones de exportación del paquete -->
+<div class="modal fade pp-dialog" id="modal-export-project-package" tabindex="-1" role="dialog" aria-labelledby="exportProjectPackageLabel">
 	<div class="modal-dialog modal-lg" role="document">
 		<div class="modal-content">
 			<div class="modal-header">
-				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+				<button type="button" class="close" data-dismiss="modal" aria-label="{% trans 'Close' %}">
 					<span aria-hidden="true">&times;</span>
 				</button>
 				<h4 class="modal-title" id="exportProjectPackageLabel">{% trans "Export project package" %}</h4>
@@ -246,91 +221,69 @@
 			<form id="form-export-project-package" method="post" action="">
 				{% csrf_token %}
 				<div class="modal-body">
-					<p class="text-muted" id="export-package-preflight-loading">{% trans "Loading export options…" %}</p>
-					<div id="export-package-preflight-error" class="alert alert-danger" style="display:none"></div>
+					<p class="pp-loading" id="export-package-preflight-loading"><i class="fa fa-circle-o-notch fa-spin"></i>{% trans "Loading export options…" %}</p>
+					<div id="export-package-preflight-error" class="pp-notice pp-notice-error" style="display:none"></div>
 					<div id="export-package-options" style="display:none">
-					<div id="export-package-permissions-block" class="checkbox" style="display:none">
-						<label>
-							<input type="checkbox" name="export_permissions" value="1" id="export_permissions_cb" checked>
-							{% trans "Include layer and project role permissions" %}
-						</label>
-						<p class="help-block small">{% trans "Private project: export read/write/manage rules so they can be restored on import." %}</p>
-					</div>
-				<div class="checkbox">
-					<label>
-						<input type="checkbox" name="include_raster_sidecars" value="1" id="include_raster_sidecars_cb" checked>
-						{% trans "Include raster files in the package" %}
-					</label>
-					<p class="help-block small">{% trans "Pack all raster files (GeoTIFF and associated auxiliary files) so they are published automatically on import." %}</p>
-				</div>
-				<div class="checkbox">
-					<label>
-						<input type="checkbox" name="include_tools" value="1" id="include_tools_cb" checked>
-						{% trans "Include project tools configuration" %}
-					</label>
-					<p class="help-block small">{% trans "Export the exact set of tools (core and plugins) enabled for this project. On import, only tools available on the target server will be applied; missing tools will be logged as warnings. If unchecked, the imported project will use the server default tools." %}</p>
-				</div>
-					<div id="export-package-view-warnings" class="alert alert-warning" style="display:none"></div>
-					<div id="export-package-foreign-layers" style="display:none">
-						<h4>{% trans "Layers on external databases" %}</h4>
-						<p class="text-muted">{% trans "Choose GeoPackage (data) or Definition. For SQL views, Definition lets you include the layer definition and connection and/or the SQL view definition." %}</p>
-						<table class="table table-bordered table-condensed">
-						<colgroup>
-							<col style="width:28%">
-							<col style="width:22%">
-							<col style="width:25%">
-							<col style="width:25%">
-						</colgroup>
-						<thead>
-							<tr>
-								<th>{% trans "Layer" %}</th>
-								<th>{% trans "Connection" %}</th>
-								<th>{% trans "Export" %}</th>
-								<th>{% trans "Definition options" %}</th>
-							</tr>
-						</thead>
-						<tbody id="export-package-foreign-tbody"></tbody>
-						</table>
-					</div>
-					<div id="export-package-view-layers" style="display:none">
-						<h4>{% trans "SQL view layers (local database)" %}</h4>
-						<p class="text-muted">{% trans "These layers are PostgreSQL views on the local database. Choose GeoPackage (data) or Definition (SQL view definition). The connection is always the local database." %}</p>
-					<table class="table table-bordered table-condensed">
-						<colgroup>
-							<col style="width:55%">
-							<col style="width:45%">
-						</colgroup>
-						<thead>
-							<tr>
-								<th>{% trans "Layer" %}</th>
-								<th>{% trans "Export" %}</th>
-							</tr>
-						</thead>
-						<tbody id="export-package-view-tbody"></tbody>
-					</table>
-					</div>
+						<div class="pp-section-title">{% trans "What to include" context "package report" %}</div>
+						<div class="pp-opts">
+							<label class="pp-opt" id="export-package-permissions-block" style="display:none">
+								<input type="checkbox" class="pp-switch" name="export_permissions" value="1" id="export_permissions_cb" checked>
+								<span>
+									<span class="pp-opt-title">{% trans "Include layer and project role permissions" %}</span>
+									<span class="pp-opt-desc">{% trans "Private project: export read/write/manage rules so they can be restored on import." %}</span>
+								</span>
+							</label>
+							<label class="pp-opt">
+								<input type="checkbox" class="pp-switch" name="include_raster_sidecars" value="1" id="include_raster_sidecars_cb" checked>
+								<span>
+									<span class="pp-opt-title">{% trans "Include raster files in the package" %}</span>
+									<span class="pp-opt-desc">{% trans "Pack all raster files (GeoTIFF and associated auxiliary files) so they are published automatically on import." %}</span>
+								</span>
+							</label>
+							<label class="pp-opt">
+								<input type="checkbox" class="pp-switch" name="include_tools" value="1" id="include_tools_cb" checked>
+								<span>
+									<span class="pp-opt-title">{% trans "Include project tools configuration" %}</span>
+									<span class="pp-opt-desc">{% trans "Export the exact set of tools (core and plugins) enabled for this project. On import, only tools available on the target server will be applied; missing tools will be logged as warnings. If unchecked, the imported project will use the server default tools." %}</span>
+								</span>
+							</label>
+						</div>
+						<div id="export-package-view-warnings" class="pp-notice pp-notice-warn" style="display:none"></div>
+						<div id="export-package-foreign-layers" class="pp-section" style="display:none">
+							<div class="pp-section-title">{% trans "Layers on external databases" %}</div>
+							<p class="pp-section-hint">{% trans "Choose GeoPackage (data) or Definition. For SQL views, Definition lets you include the layer definition and connection and/or the SQL view definition." %}</p>
+							<table class="pp-report">
+								<thead>
+									<tr>
+										<th style="width:30%">{% trans "Layer" %}</th>
+										<th style="width:20%">{% trans "Connection" %}</th>
+										<th style="width:1%">{% trans "Export" %}</th>
+										<th>{% trans "Definition options" %}</th>
+									</tr>
+								</thead>
+								<tbody id="export-package-foreign-tbody"></tbody>
+							</table>
+						</div>
+						<div id="export-package-view-layers" class="pp-section" style="display:none">
+							<div class="pp-section-title">{% trans "SQL view layers (local database)" %}</div>
+							<p class="pp-section-hint">{% trans "These layers are PostgreSQL views on the local database. Choose GeoPackage (data) or Definition (SQL view definition). The connection is always the local database." %}</p>
+							<table class="pp-report">
+								<thead>
+									<tr>
+										<th>{% trans "Layer" %}</th>
+										<th style="width:1%">{% trans "Export" %}</th>
+									</tr>
+								</thead>
+								<tbody id="export-package-view-tbody"></tbody>
+							</table>
+						</div>
 					</div>
 				</div>
 				<div class="modal-footer">
 					<button type="button" class="btn btn-default" data-dismiss="modal">{% trans "Cancel" %}</button>
-					<button type="submit" class="btn btn-modal-accept" id="btn-export-package-submit" disabled>{% trans "Export ZIP" %}</button>
+					<button type="submit" class="btn btn-modal-accept" id="btn-export-package-submit" disabled><i class="fa fa-download"></i> {% trans "Export ZIP" %}</button>
 				</div>
 			</form>
-		</div>
-	</div>
-</div>
-
-<!-- Modal: export ZIP (building package) -->
-<div class="modal fade" id="modal-export-package-wait" tabindex="-1" role="dialog" data-backdrop="static" data-keyboard="false">
-	<div class="modal-dialog" role="document">
-		<div class="modal-content">
-			<div class="modal-header">
-				<h4 class="modal-title">{% trans "Export project package" %}</h4>
-			</div>
-			<div class="modal-body text-center">
-				<p><i class="fa fa-spinner fa-spin fa-2x"></i></p>
-				<p>{% trans "Building the ZIP file. This may take several minutes for large projects. Please wait." %}</p>
-			</div>
 		</div>
 	</div>
 </div>
@@ -511,25 +464,28 @@ $(document).ready(function() {
 	}
 
 	function buildExportKindRadios(layerId, defaultKind) {
+		/* Selector segmentado: los radios siguen siendo los mismos (nombre y valores) */
 		var $wrap = $('<div></div>');
-		$wrap.append(
-			$('<label class="radio-inline"></label>').append(
+		var $seg = $('<div class="pp-seg" role="radiogroup"></div>');
+		$seg.append(
+			$('<label></label>').append(
 				$('<input type="radio">').attr({
 					name: 'layer_export_kind_' + layerId,
 					value: 'embedded',
 					'class': 'export-kind-radio'
 				}).prop('checked', defaultKind === 'embedded').data('layer-id', layerId)
-			).append(' ' + _lblGpkg + ' ')
+			).append($('<span></span>').text(_lblGpkg))
 		);
-		$wrap.append(
-			$('<label class="radio-inline"></label>').append(
+		$seg.append(
+			$('<label></label>').append(
 				$('<input type="radio">').attr({
 					name: 'layer_export_kind_' + layerId,
 					value: 'definition',
 					'class': 'export-kind-radio'
 				}).prop('checked', defaultKind !== 'embedded').data('layer-id', layerId)
-			).append(' ' + _lblDefinition + ' ')
+			).append($('<span></span>').text(_lblDefinition))
 		);
+		$wrap.append($seg);
 		$wrap.append(
 			$('<input type="hidden">').attr({
 				id: 'layer_vector_mode_hidden_' + layerId,
@@ -544,7 +500,7 @@ $(document).ready(function() {
 		/* Foreign layers only. defaults: { layer: bool, view: bool } when Definition is selected. */
 		var $wrap = $('<div class="export-def-opts-' + layerId + '"></div>');
 		if (!isView) {
-			$wrap.append($('<span class="text-muted small"></span>').text(_lblDefLayerConn));
+			$wrap.append($('<span class="pp-hint"></span>').text(_lblDefLayerConn));
 			$wrap.append(
 				$('<input type="checkbox">').attr({
 					id: 'layer_def_layer_' + layerId,
@@ -562,7 +518,7 @@ $(document).ready(function() {
 			return $wrap;
 		}
 		$wrap.append(
-			$('<label class="checkbox-inline" style="margin-right:12px"></label>').append(
+			$('<label class="pp-check"></label>').append(
 				$('<input type="checkbox">').attr({
 					id: 'layer_def_layer_' + layerId,
 					'class': 'export-def-cb'
@@ -570,7 +526,7 @@ $(document).ready(function() {
 			).append(' ' + _lblDefLayerConn)
 		);
 		$wrap.append(
-			$('<label class="checkbox-inline"></label>').append(
+			$('<label class="pp-check"></label>').append(
 				$('<input type="checkbox">').attr({
 					id: 'layer_def_view_' + layerId,
 					'class': 'export-def-cb'
@@ -578,6 +534,12 @@ $(document).ready(function() {
 			).append(' ' + _lblDefView)
 		);
 		return $wrap;
+	}
+
+	function layerTitleCell(ly) {
+		return $('<td></td>')
+			.append($('<strong></strong>').text(ly.title))
+			.append($('<span class="pp-layer-group"></span>').text(ly.layer_group || ''));
 	}
 
 	function fillExportPackageModal(data) {
@@ -604,14 +566,14 @@ $(document).ready(function() {
 				var defMode = ly.default_vector_mode || 'definition_only';
 				var defaultKind = defMode === 'embedded' ? 'embedded' : 'definition';
 				var row = $('<tr></tr>');
-				var titleCell = $('<td></td>').text(ly.title + ' (' + ly.layer_group + ')');
+				var titleCell = layerTitleCell(ly);
 				if (ly.is_view) {
-					titleCell.append(' ').append(
-						$('<span class="label label-primary"></span>').text(_lblSqlView)
+					titleCell.find('strong').after(
+						$('<span class="pp-chip pp-chip-create" style="margin-left:6px"></span>').text(_lblSqlView)
 					);
 				}
 				row.append(titleCell);
-				row.append($('<td></td>').text(ly.connection_label || ''));
+				row.append($('<td class="pp-hint"></td>').text(ly.connection_label || ''));
 				row.append($('<td></td>').append(buildExportKindRadios(lid, defaultKind)));
 				row.append($('<td></td>').append(buildDefinitionOptionCheckboxes(lid, !!ly.is_view, {
 					layer: true,
@@ -628,7 +590,7 @@ $(document).ready(function() {
 			views.forEach(function (ly) {
 				var lid = ly.layer_id;
 				var row = $('<tr></tr>');
-				row.append($('<td></td>').text(ly.title + ' (' + ly.layer_group + ')'));
+				row.append(layerTitleCell(ly));
 				/* Local views: GPKG vs Definition only (Definition = SQL view definition). */
 				var $radios = buildExportKindRadios(lid, 'embedded');
 				$radios.find('#layer_vector_mode_hidden_' + lid).attr('data-local-view', '1');

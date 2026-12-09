@@ -217,6 +217,10 @@
 
             that.fixPosition();
 
+            if (that.el.val() === that.currentValue) {
+                return;
+            }
+
             if (that.el.val().length >= that.options.minChars) {
                 that.onValueChange();
             }

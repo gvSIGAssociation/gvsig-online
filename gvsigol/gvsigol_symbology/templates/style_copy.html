@@ -1,0 +1,235 @@
+{% extends "base_symbology.html" %}
+{% load static %}
+{% load i18n %}
+
+{% block content %}
+<form role="form" method="post" action="{% url 'style_copy' layer.id %}" id="style-copy-form" data-testid="symbology-copy-form">
+{% csrf_token %}
+<input type="hidden" name="source-layer" id="style-copy-source-layer" value="">
+<input type="hidden" name="source-style" id="style-copy-source-style" value="">
+<div class="gol-sym-page">
+	<div class="gol-sym-page-header">
+		<nav aria-label="{% trans "Breadcrumb" context "symbology" %}">
+			<ol class="gol-sym-crumbs">
+				<li>{% trans "Symbology" %}</li>
+				<li><a href="{% url 'style_layer_list' %}">{% trans "Layer styles" %}</a></li>
+				<li aria-current="page">{% trans "Copy from another layer" context "symbology" %}</li>
+			</ol>
+		</nav>
+		<h1 class="gol-sym-page-title"><span class="gol-sym-page-icon" aria-hidden="true"><i class="fa fa-files-o"></i></span>{% trans "Copy from another layer" context "symbology" %}</h1>
+		<p class="gol-sym-page-lead">{% blocktrans with title=layer.title context "symbology" %}Create a style in «{{ title }}» identical to a style of another layer.{% endblocktrans %}</p>
+	</div>
+	<div class="gol-sym-page-grid">
+		<div class="pl-panel gol-sym-form-card gol-sym-page-card gol-sym-copy">
+			<div class="pl-panel__body">
+				<h2 class="gol-sym-card-title">{% trans "Style to copy" context "symbology" %}</h2>
+				{% if message %}
+				<div class="pf-error-msg force-show gol-sym-alert" role="alert" data-testid="symbology-copy-error">
+					<i class="fa fa-exclamation-circle" aria-hidden="true"></i><span>{{ message }}</span>
+				</div>
+				{% endif %}
+				<div class="form-group">
+					<label for="style-copy-search">{% trans "Search layer" context "symbology" %}</label>
+					<input id="style-copy-search" type="search" class="form-control" autocomplete="off" maxlength="100"
+						placeholder="{% trans "Layer title or name" context "symbology" %}" data-testid="symbology-copy-search"
+						aria-controls="style-copy-results">
+					<p class="gol-sym-field-hint">{% trans "Only the layers you can see are listed." context "symbology" %}</p>
+				</div>
+				<div id="style-copy-results" class="gol-sym-copy__results" role="radiogroup"
+					aria-label="{% trans "Layers and styles" context "symbology" %}" aria-busy="false" data-testid="symbology-copy-results"></div>
+
+				<div id="style-copy-check" class="gol-sym-copy__check" aria-live="polite" data-testid="symbology-copy-check"></div>
+
+				<h2 class="gol-sym-card-title gol-sym-copy__subtitle">{% trans "New style" context "symbology" %}</h2>
+				<div class="form-group">
+					<label for="style-copy-title">{% trans "Title" %} <span class="gol-sym-optional">({% trans "optional" context "symbology" %})</span></label>
+					<input name="style-title" id="style-copy-title" value="{{ style_title }}" type="text" class="form-control" maxlength="100" data-testid="symbology-copy-title">
+					<p class="gol-sym-field-hint">{% trans "If you leave it empty, the title of the copied style is used." context "symbology" %}</p>
+				</div>
+				<div class="checkbox gol-sym-default">
+					<label>
+						<input type="checkbox" name="style-is-default" id="style-copy-default" data-testid="symbology-copy-default" {% if is_default %}checked{% endif %}/>{% trans "Set as default style" %}
+					</label>
+				</div>
+			</div>
+			<div class="gol-sym-form-footer">
+				<a href="{% url 'style_layer_list' %}" class="btn-pf-secondary">{% trans "Cancel" %}</a>
+				<button type="submit" class="btn-pf-save save-button" id="style-copy-submit" data-testid="symbology-copy-submit" disabled>
+					<i class="fa fa-files-o" aria-hidden="true"></i> {% trans "Copy style" context "symbology" %}
+				</button>
+			</div>
+		</div>
+		<aside class="gol-sym-aside">
+			<h2 class="gol-sym-aside-title"><i class="fa fa-info-circle" aria-hidden="true"></i>{% trans "About the copy" context "symbology" %}</h2>
+			<ul class="gol-sym-aside-list gol-sym-aside-list--info">
+				<li>{% trans "Rules, filters, scales, symbols and labels are copied, with all their options." context "symbology" %}</li>
+				<li>{% trans "The copy is independent: changing it does not change the original style." context "symbology" %}</li>
+				<li>{% trans "If this layer lacks a field used by the style, you are warned; the rules that use it will not draw anything until you adjust them." context "symbology" %}</li>
+				<li>{% trans "Area aggregation and multiscale choropleth styles depend on other layers and cannot be copied." context "symbology" %}</li>
+			</ul>
+		</aside>
+	</div>
+</div>
+</form>
+
+{# Textos para el JS (traducibles) #}
+<div id="style-copy-i18n" hidden
+	data-sources-url="{% url 'style_copy_sources' layer.id %}"
+	data-check-url="{% url 'style_copy_check' layer.id %}"
+	data-loading="{% trans "Searching layers..." context "symbology" %}"
+	data-empty="{% trans "No layers with styles match the search." context "symbology" %}"
+	data-error="{% trans "The layers could not be loaded. Try again." context "symbology" %}"
+	data-default="{% trans "Default" context "symbology" %}"
+	data-not-copyable="{% trans "Cannot be copied" context "symbology" %}"
+	data-checking="{% trans "Checking the style..." context "symbology" %}"
+	data-ok="{% trans "This layer has all the fields that the style uses." context "symbology" %}"
+	data-no-fields="{% trans "The style does not use any field." context "symbology" %}"
+	data-unchecked="{% trans "The fields of this layer could not be checked." context "symbology" %}"
+	data-missing="{% trans "This layer does not have these fields used by the style:" context "symbology" %}"
+	data-missing-help="{% trans "You can copy it anyway and adjust the rules afterwards." context "symbology" %}"
+	data-geometry="{% trans "The geometry types are different: the style is for %(source)s and this layer has %(target)s." context "symbology" %}"
+	data-point="{% trans "points" context "symbology" %}"
+	data-line="{% trans "lines" context "symbology" %}"
+	data-polygon="{% trans "polygons" context "symbology" %}"
+	data-more="{% trans "Only the first 50 layers are shown: type to narrow the search." context "symbology" %}"
+></div>
+{% endblock %}
+
+{% block extra-scripts %}
+<script>
+	$('#menu-manage-symbology').addClass("active");
+	$('#submenu-styles').addClass("active");
+</script>
+<script>
+(function() {
+	'use strict';
+	var i18n = document.getElementById('style-copy-i18n').dataset;
+	var search = document.getElementById('style-copy-search');
+	var results = document.getElementById('style-copy-results');
+	var check = document.getElementById('style-copy-check');
+	var submit = document.getElementById('style-copy-submit');
+	var sourceLayer = document.getElementById('style-copy-source-layer');
+	var sourceStyle = document.getElementById('style-copy-source-style');
+	var timer = null;
+	var searchSeq = 0;
+	var checkSeq = 0;
+
+	function el(tag, cls, text) {
+		var node = document.createElement(tag);
+		if (cls) { node.className = cls; }
+		if (text != null) { node.textContent = text; }
+		return node;
+	}
+
+	function note(container, cls, text) {
+		container.innerHTML = '';
+		container.appendChild(el('p', cls, text));
+	}
+
+	function select(layerId, styleId) {
+		sourceLayer.value = layerId || '';
+		sourceStyle.value = styleId || '';
+		submit.disabled = !(layerId && styleId);
+		if (layerId && styleId) { runCheck(layerId, styleId); } else { check.innerHTML = ''; }
+	}
+
+	function renderLayers(layers) {
+		results.innerHTML = '';
+		if (!layers.length) {
+			note(results, 'gol-sym-copy__empty', i18n.empty);
+			return;
+		}
+		layers.forEach(function(item) {
+			var group = el('fieldset', 'gol-sym-copy__layer');
+			var legend = el('legend', 'gol-sym-copy__layer-title', item.layer.title);
+			var meta = item.layer.group ? item.layer.group + ' · ' + item.layer.name : item.layer.name;
+			legend.appendChild(el('span', 'gol-sym-copy__layer-meta', meta));
+			group.appendChild(legend);
+			item.styles.forEach(function(style) {
+				var label = el('label', 'gol-sym-copy__style' + (style.copyable ? '' : ' is-disabled'));
+				var radio = document.createElement('input');
+				radio.type = 'radio';
+				radio.name = 'style-copy-choice';
+				radio.value = item.layer.id + ':' + style.id;
+				radio.disabled = !style.copyable;
+				radio.setAttribute('data-testid', 'symbology-copy-style-' + style.id);
+				radio.checked = String(style.id) === sourceStyle.value && String(item.layer.id) === sourceLayer.value;
+				radio.addEventListener('change', function() { select(item.layer.id, style.id); });
+				label.appendChild(radio);
+				label.appendChild(el('span', 'gol-sym-copy__style-title', style.title));
+				label.appendChild(el('span', 'gol-sym-copy__tag gol-sym-copy__tag--type', style.type));
+				if (style.is_default) { label.appendChild(el('span', 'gol-sym-copy__tag', i18n['default'])); }
+				if (!style.copyable) { label.appendChild(el('span', 'gol-sym-copy__tag', i18n.notCopyable)); }
+				group.appendChild(label);
+			});
+			results.appendChild(group);
+		});
+		if (layers.length >= 50) { results.appendChild(el('p', 'gol-sym-field-hint', i18n.more)); }
+	}
+
+	function load() {
+		var seq = ++searchSeq;
+		results.setAttribute('aria-busy', 'true');
+		note(results, 'gol-sym-copy__empty', i18n.loading);
+		$.getJSON(i18n.sourcesUrl, {q: search.value.trim()})
+			.done(function(data) { if (seq === searchSeq) { renderLayers((data && data.layers) || []); } })
+			.fail(function() { if (seq === searchSeq) { note(results, 'gol-sym-copy__empty', i18n.error); } })
+			.always(function() { if (seq === searchSeq) { results.setAttribute('aria-busy', 'false'); } });
+	}
+
+	function geometryName(kind) { return i18n[kind] || kind; }
+
+	function renderCheck(data) {
+		check.innerHTML = '';
+		if (!data.copyable) {
+			var block = el('div', 'gol-sym-alert');
+			block.appendChild(el('span', '', data.reason));
+			check.appendChild(block);
+			submit.disabled = true;
+			return;
+		}
+		var box = el('div', 'gol-sym-copy__notice' + (data.missing_fields.length || data.geometry_mismatch ? ' is-warning' : ''));
+		box.setAttribute('data-testid', 'symbology-copy-notice');
+		if (data.missing_fields.length) {
+			box.appendChild(el('p', '', i18n.missing));
+			var list = el('ul', 'gol-sym-copy__fields');
+			data.missing_fields.forEach(function(f) { list.appendChild(el('li', '', f)); });
+			box.appendChild(list);
+			box.appendChild(el('p', 'gol-sym-field-hint', i18n.missingHelp));
+		} else if (!data.fields_checked) {
+			box.appendChild(el('p', '', i18n.unchecked));
+		} else {
+			box.appendChild(el('p', '', data.fields.length ? i18n.ok : i18n.noFields));
+		}
+		if (data.geometry_mismatch) {
+			box.appendChild(el('p', '', i18n.geometry
+				.replace('%(source)s', geometryName(data.source_geometry))
+				.replace('%(target)s', geometryName(data.target_geometry))));
+		}
+		check.appendChild(box);
+	}
+
+	function runCheck(layerId, styleId) {
+		var seq = ++checkSeq;
+		note(check, 'gol-sym-field-hint', i18n.checking);
+		$.getJSON(i18n.checkUrl, {source_layer: layerId, source_style: styleId})
+			.done(function(data) { if (seq === checkSeq && data && data.ok) { renderCheck(data.check); } })
+			.fail(function() { if (seq === checkSeq) { check.innerHTML = ''; } });
+	}
+
+	search.addEventListener('input', function() {
+		clearTimeout(timer);
+		timer = setTimeout(load, 300);
+	});
+	search.addEventListener('keydown', function(e) {
+		// Intro en el buscador busca, no envía el formulario
+		if (e.key === 'Enter') { e.preventDefault(); clearTimeout(timer); load(); }
+	});
+	document.getElementById('style-copy-form').addEventListener('submit', function(e) {
+		if (!sourceLayer.value || !sourceStyle.value) { e.preventDefault(); return; }
+		$('body').overlay();
+	});
+	load();
+})();
+</script>
+{% endblock %}

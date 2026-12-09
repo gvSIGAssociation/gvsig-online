@@ -12,6 +12,7 @@ from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from .catalog import available, load_catalog
 from .context import as_context
 from .prompt import NO_CHANGE_TOKEN, no_change_nudge, system_prompt
+from .template_suggest import template_note
 from .streaming import AssistantCancelled, callbacks_for
 from .tools import build_tools, redact_parameters
 
@@ -138,18 +139,24 @@ def run_assistant(request, message, history, canvas, restricted, connections, on
     alternatives = alternatives_enabled()
     from .columns import columns_enabled
     columns = columns_enabled()
+    from .template_suggest import templates_enabled
+    templates = templates_enabled()
+    suggested = [] if templates else None
     tools = build_tools(context, catalog, canvas, None, None, holder, trace, reviews=reviews, asked=asked,
-                        alternatives=alternatives, columns=columns)
+                        alternatives=alternatives, columns=columns, suggested=suggested)
 
     def finish(payload):
         if asked:
             payload['questions'] = asked[-1]
             trace.note('questions', len(asked[-1]))
+        if suggested:
+            payload['template_suggestion'] = suggested[-1]
         from .next_steps import attach_next_steps
         attach_next_steps(payload, holder, canvas, catalog, context)
         return _attach_issues(payload, holder, reviews, canvas, catalog, context)
 
-    executor = _executor(_build_llm(), tools, _prompt(catalog, context.language, asking, alternatives, columns))
+    executor = _executor(_build_llm(), tools, _prompt(catalog, context.language, asking, alternatives, columns,
+                                                           templates))
     trace.note('engine', getattr(executor, 'engine', 'legacy'))
     live_text = _live_text(executor, on_event)
     user_input = _user_input(message, canvas)
@@ -173,7 +180,7 @@ def run_assistant(request, message, history, canvas, restricted, connections, on
     if limited:
         reply = ''
     guard = None
-    if not holder and not limited and claims_change(reply):
+    if not holder and not limited and not suggested and claims_change(reply):
         guard = 'nudged'
         if live_text:
             # La segunda pasada no se enseña en vivo: su texto puede ser SIN_CAMBIOS.
@@ -320,10 +327,10 @@ def _empty(reply, warnings=None, error=False):
     }
 
 
-def _prompt(catalog, language=None, questions=False, alternatives=False, columns=False):
+def _prompt(catalog, language=None, questions=False, alternatives=False, columns=False, templates=False):
     return ChatPromptTemplate.from_messages([
         ('system', system_prompt(catalog, language or _language(), questions=questions,
-                                 alternatives=alternatives, columns=columns)),
+                                 alternatives=alternatives, columns=columns, templates=templates)),
         MessagesPlaceholder(variable_name='chat_history', optional=True),
         ('human', '{input}'),
         MessagesPlaceholder(variable_name='agent_scratchpad'),
@@ -386,7 +393,7 @@ def _history(history):
         content = item.get('content')
         content = content.strip() if isinstance(content, str) else ''
         if item.get('role') == 'assistant':
-            for note in (_proposal_note(item), _questions_note(item), _changes_note(item)):
+            for note in (_proposal_note(item), _questions_note(item), _changes_note(item), template_note(item)):
                 if note:
                     content = (content + '\n\n' + note).strip()
             if content:

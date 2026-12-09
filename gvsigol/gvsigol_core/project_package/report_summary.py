@@ -2,6 +2,7 @@
 """Human-readable summaries of import/export report JSON."""
 import re as _re
 from django.utils.translation import gettext as _
+from django.utils.translation import pgettext
 
 
 def _retranslate(text):
@@ -77,6 +78,7 @@ def _reason_label(reason):
         'create_view_failed': _('View creation failed'),
         'gpkg_import_failed': _('GPKG load failed'),
         'import_failed': _('Import failed'),
+        'plugin_missing': _('Plugin data not available'),
     }
     return mapping.get(reason, reason)
 
@@ -111,6 +113,7 @@ def summarize_import_report(report_json):
         'gpkg_layer_skipped',
         'external_layer_skipped',
         'raster_layer_skipped',
+        'plugin_layer_skipped',
     )
 
     for row in report_json or []:
@@ -120,7 +123,7 @@ def summarize_import_report(report_json):
         matched_skip = next((k for k in SKIP_KEYS if k in row), None)
         if matched_skip:
             d = row[matched_skip]
-            reason_code = d.get('reason') or ''
+            reason_code = d.get('reason') or ('plugin_missing' if matched_skip == 'plugin_layer_skipped' else '')
             skipped_layers.append({
                 'layer': d.get('layer') or d.get('export_id') or '',
                 'reason': _reason_label(reason_code),
@@ -204,6 +207,10 @@ def summarize_import_report(report_json):
             )
         elif row.get('warning'):
             warnings.append(_retranslate(str(row['warning'])))
+        elif 'plugin_warning' in row:
+            d = row['plugin_warning'] if isinstance(row['plugin_warning'], dict) else {}
+            if d.get('message'):
+                warnings.append(str(d['message']))
         elif 'definition_shared_layer_group_added' in row:
             d = row['definition_shared_layer_group_added']
             warnings.append(str(d.get('note') or d.get('layer_group')))
@@ -238,3 +245,77 @@ def summarize_import_report(report_json):
             'warnings': len(warnings),
         },
     }
+
+
+# Estado de cada fila del informe (página de resultado y CSV)
+ROW_CREATED = 'created'
+ROW_REUSED = 'reused'
+ROW_SKIPPED = 'skipped'
+ROW_WARNING = 'warning'
+ROW_ERROR = 'error'
+
+
+def report_rows(summary):
+    """Filas del informe por elemento, en el orden en que conviene revisarlas.
+
+    Primero lo que pide atención (errores, capas omitidas sin que lo pidiera el
+    usuario y avisos), después lo omitido a propósito y al final lo creado y lo
+    reutilizado. Cada fila: {'status', 'status_label', 'section', 'item',
+    'kind', 'detail', 'attention'}.
+    """
+    labels = {
+        ROW_CREATED: pgettext('package report', 'Created'),
+        ROW_REUSED: pgettext('package report', 'Reused'),
+        ROW_SKIPPED: pgettext('package report', 'Skipped'),
+        ROW_WARNING: pgettext('package report', 'Warning'),
+        ROW_ERROR: pgettext('package report', 'Error'),
+    }
+    rows = []
+
+    def add(status, section, item, kind='', detail='', attention=False):
+        rows.append({
+            'status': status, 'status_label': labels[status], 'section': section,
+            'item': item or '', 'kind': kind or '', 'detail': detail or '', 'attention': attention,
+        })
+
+    for e in summary.get('errors') or []:
+        add(ROW_ERROR, pgettext('package report', 'Import'), '', '', e, True)
+    voluntary = []
+    for s in summary.get('skipped_layers') or []:
+        detail = s.get('message') or s.get('reason') or ''
+        if s.get('table'):
+            detail = ('%s (%s)' % (detail, s['table'])) if detail else s['table']
+        if s.get('reason_code') == 'wizard_skip':
+            voluntary.append(s)
+            continue
+        add(ROW_SKIPPED, pgettext('package report', 'Layers'), s.get('layer'), s.get('reason'), detail, True)
+    for w in summary.get('warnings') or []:
+        add(ROW_WARNING, pgettext('package report', 'Review'), '', '', w, True)
+    for s in voluntary:
+        add(ROW_SKIPPED, pgettext('package report', 'Layers'), s.get('layer'), s.get('reason'), s.get('message') or '')
+    for i in summary.get('imported_layers') or []:
+        add(ROW_CREATED, pgettext('package report', 'Layers'), i.get('layer'), i.get('kind'), i.get('table'))
+    for r in summary.get('reused_layers') or []:
+        add(ROW_REUSED, pgettext('package report', 'Layers'), r.get('layer'), '', r.get('connection'))
+    return rows
+
+
+def report_csv(summary, out):
+    """Escribe las filas del informe en CSV (separador ';' y BOM: Excel en español lo abre bien)."""
+    import csv
+
+    out.write('﻿')
+    writer = csv.writer(out, delimiter=';')
+    writer.writerow([_('Status'), pgettext('package report', 'Section'), pgettext('package report', 'Element'), _('Type'), _('Details'),
+                     pgettext('package report', 'To review')])
+    for row in report_rows(summary):
+        writer.writerow([
+            row['status_label'], row['section'], _csv_safe(row['item']), _csv_safe(row['kind']),
+            _csv_safe(row['detail']), _('Yes') if row['attention'] else '',
+        ])
+
+
+def _csv_safe(value):
+    """Evita que una hoja de cálculo interprete un texto del paquete como fórmula."""
+    text = str(value or '')
+    return "'" + text if text[:1] in ('=', '+', '-', '@', '\t', '\r') else text

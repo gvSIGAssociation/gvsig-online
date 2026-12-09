@@ -217,6 +217,10 @@
 
             that.fixPosition();
 
+            if (that.el.val() === that.currentValue) {
+                return;
+            }
+
             if (that.el.val().length >= that.options.minChars) {
                 that.onValueChange();
             }
@@ -601,6 +605,8 @@
                     if('suggestions' in result && result.suggestions.length > 0){
 	                    that.processResponse(result, q, cacheKey);
 	                    options.onSearchComplete.call(that.element, q, result.suggestions);
+                    } else if (!options.noCache) {
+                        that.cachedResponse[cacheKey] = { suggestions: [] };
                     }
                 }).fail(function (jqXHR, textStatus, errorThrown) {
                     options.onSearchError.call(that.element, q, jqXHR, textStatus, errorThrown);

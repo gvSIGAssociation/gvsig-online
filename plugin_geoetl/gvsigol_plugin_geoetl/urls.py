@@ -16,11 +16,15 @@ class UUIDConverter:
 
 register_converter(UUIDConverter, 'uuid')
 
+from gvsigol_plugin_geoetl import views_templates
 from gvsigol_plugin_geoetl.assistant.views import (
     etl_assistant, etl_assistant_cancel, etl_assistant_columns, etl_assistant_options, etl_assistant_stream,
 )
 
 urlpatterns = [
+    # Plantillas de procesos («Nuevo › Desde plantilla…»)
+    path('etl/templates/realtime/probe/', views_templates.etl_template_realtime_probe, name='etl_template_realtime_probe'),
+    path('etl/templates/realtime/create/', views_templates.etl_template_realtime_create, name='etl_template_realtime_create'),
     path('etl/get_conf/', views.get_conf, name='geoetl_get_conf'),
     path('etl/etl_canvas/', views.etl_canvas, name='etl_canvas'),
     path('etl/etl_assistant/', etl_assistant, name='etl_assistant'),

@@ -49,6 +49,7 @@ urlpatterns = [
     path('project_package_import/', core_views.project_package_import, name='project_package_import'),
     path('project_package_import_wizard/<uuid:job_id>/', core_views.project_package_import_wizard, name='project_package_import_wizard'),
     path('project_package_import_result/<uuid:job_id>/', core_views.project_package_import_result, name='project_package_import_result'),
+    path('project_package_import_result/<uuid:job_id>/report.csv', core_views.project_package_import_report_csv, name='project_package_import_report_csv'),
     path('project_package_export_result/<int:log_id>/', core_views.project_package_export_result, name='project_package_export_result'),
     path('project_package_export_job/<uuid:job_id>/status/', core_views.export_job_status, name='export_job_status'),
     path('project_package_export_job/<uuid:job_id>/status.json', core_views.export_job_status_json, name='export_job_status_json'),
@@ -58,6 +59,7 @@ urlpatterns = [
     path('project_package_job/<str:job_type>/<uuid:job_id>/cancel/', core_views.cancel_package_job, name='cancel_package_job'),
     path('project_package_activity_log/', core_views.project_package_activity_log, name='project_package_activity_log'),
     path('project_package_activity_log/inprogress.json', core_views.activity_log_inprogress_json, name='activity_log_inprogress_json'),
+    path('project_package_activity_log/clear_failed/', core_views.project_package_activity_clear_failed, name='project_package_activity_clear_failed'),
     path('project_permissions_to_layers/<int:pid>/', core_views.project_permissions_to_layer, name='project_permissions_to_layers'),
     path('extend_permissions_to_layer/', core_views.extend_permissions_to_layer, name='extend_permissions_to_layer'),
 

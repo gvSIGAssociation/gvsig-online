@@ -37,7 +37,7 @@ from django.http import FileResponse, HttpResponseForbidden
 from .models import Project, ProjectLayerGroup, ProjectRole, Application, ApplicationRole, UserHomeOrder
 from gvsigol_services.models import Server, Workspace, Datastore, Layer, LayerGroup, ServiceUrl, LayerReadRole, LayerGroupRole, SqlView
 from django.contrib.auth.decorators import login_required
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext as _, ngettext
 from django.contrib.auth.models import User, AnonymousUser
 from django.urls import reverse
 from gvsigol_auth.utils import superuser_required, is_superuser, staff_required, get_primary_user_role_details
@@ -54,7 +54,7 @@ from django.core.mail import send_mail
 from owslib.wmts import WebMapTileService
 from django.utils import timezone
 import gvsigol
-from urllib.parse import urlparse, quote, unquote, urljoin
+from urllib.parse import urlparse, quote, unquote, urljoin, urlencode
 import random
 import datetime
 import string
@@ -635,7 +635,19 @@ def import_job_status_json(request, job_id):
         if summary.get('skipped_layers'):
             data['warning'] = str(_('Project imported with warnings. Some layers were skipped — see the import report.'))
     elif status == ProjectPackageImportJob.ST_FAILED:
-        data['error'] = summary.get('error', str(_('Import failed. Check server logs.')))
+        # El error puede venir de la validación (summary.error), de la tarea
+        # (summary.errors) o del informe de commit_job (fila fatal).
+        fatal = next(
+            (r for r in reversed(job.report_json or []) if isinstance(r, dict) and r.get('fatal')),
+            {},
+        )
+        error = summary.get('error') or next(iter(summary.get('errors') or []), None) or fatal.get('error')
+        data['cancelled'] = bool(summary.get('cancelled') or fatal.get('cancelled'))
+        if data['cancelled']:
+            error = str(_('Import cancelled by the user. Everything it had created has been undone.'))
+        data['error'] = error or str(_('Import failed. Check server logs.'))
+    elif status == ProjectPackageImportJob.ST_RUNNING and (job.wizard_json or {}).get('cancel_requested'):
+        data['cancel_requested'] = True
     return JsonResponse(data)
 
 
@@ -647,11 +659,7 @@ def activity_log_inprogress_json(request):
     Used by the activity log page for non-flickering live updates.
     """
     from django.http import JsonResponse
-    from django.utils import timezone
-    from datetime import timedelta
-    from gvsigol_core.models import ProjectPackageExportJob, ProjectPackageImportJob
-
-    cutoff = timezone.now() - timedelta(hours=2)
+    from gvsigol_core.models import ProjectPackageImportJob
 
     def _celery_progress(celery_task_id):
         """Read percent/step from Celery result backend if available."""
@@ -669,11 +677,16 @@ def activity_log_inprogress_json(request):
             pass
         return None, None
 
+    try:
+        from gvsigol_core.project_package.activity_log import reap_stale_jobs
+
+        reap_stale_jobs()
+    except Exception:
+        logger.exception('activity_log_inprogress_json: reap_stale_jobs')
+
+    export_jobs, import_jobs = _package_jobs_in_progress(request.user)
     exports = []
-    for job in ProjectPackageExportJob.objects.filter(
-        status__in=[ProjectPackageExportJob.ST_PENDING, ProjectPackageExportJob.ST_RUNNING],
-        created_at__gte=cutoff,
-    ).order_by('created_at'):
+    for job in export_jobs:
         percent, step = _celery_progress(job.celery_task_id)
         exports.append({
             'id': str(job.id),
@@ -685,15 +698,10 @@ def activity_log_inprogress_json(request):
         })
 
     imports = []
-    for job in ProjectPackageImportJob.objects.filter(
-        status__in=[
-            ProjectPackageImportJob.ST_DRAFT,
-            ProjectPackageImportJob.ST_PREFLIGHT_OK,
-            ProjectPackageImportJob.ST_RUNNING,
-        ],
-        created_at__gte=cutoff,
-    ).order_by('created_at'):
-        percent, step = _celery_progress(job.celery_task_id)
+    for job in import_jobs:
+        if job.status == ProjectPackageImportJob.ST_PREFLIGHT_OK:
+            continue  # espera al usuario en el asistente: no cambia sola
+        percent, step = _celery_progress(job.celery_task_id) if job.status == ProjectPackageImportJob.ST_RUNNING else (None, None)
         project_name = ''
         if job.manifest_json:
             project_name = (job.manifest_json.get('source_project_name') or '')
@@ -717,22 +725,100 @@ def activity_log_inprogress_json(request):
 @staff_required
 @require_http_methods(['POST'])
 def cancel_package_job(request, job_type, job_id):
-    """Mark a stuck pending/running job as failed so it disappears from the in-progress list."""
+    """Cancela un trabajo de exportación o importación.
+
+    En curso: se pide la cancelación y la tarea la atiende entre capas (la
+    importación deshace todo lo creado y queda como fallida al terminar).
+    Si la tarea no está viva (worker reiniciado, cola perdida) o se pulsa por
+    segunda vez, se marca como fallida directamente.
+    """
     from gvsigol_core.models import ProjectPackageExportJob, ProjectPackageImportJob
 
+    def _task_alive(task_id):
+        if not task_id or task_id == 'preflight':
+            return False
+        try:
+            from celery.result import AsyncResult
+
+            return AsyncResult(task_id).state in ('STARTED', 'PROGRESS')
+        except Exception:
+            return False
+
+    def _revoke(task_id):
+        if task_id and task_id != 'preflight':
+            try:
+                from gvsigol.celery import app as celery_app
+
+                celery_app.control.revoke(task_id)
+            except Exception:
+                logger.warning('cancel_package_job: could not revoke %s', task_id, exc_info=True)
+
+    cancelled_msg = 'Cancelled by user'
     if job_type == 'export':
         job = get_object_or_404(ProjectPackageExportJob, pk=job_id)
         if job.created_by != request.user.username and not request.user.is_superuser:
             raise PermissionDenied
-        job.status = ProjectPackageExportJob.ST_FAILED
-        job.summary_json = {**(job.summary_json or {}), 'error': 'Cancelled by user'}
-        job.save(update_fields=['status', 'summary_json'])
+        opts = dict(job.export_options_json or {}) if isinstance(job.export_options_json, dict) else {}
+        if job.status == ProjectPackageExportJob.ST_RUNNING and not opts.get('cancel_requested') and _task_alive(job.celery_task_id):
+            opts['cancel_requested'] = True
+            ProjectPackageExportJob.objects.filter(pk=job.pk).update(export_options_json=opts)
+            messages.info(request, _('Cancellation requested. The export will stop shortly.'))
+        elif job.status in (ProjectPackageExportJob.ST_PENDING, ProjectPackageExportJob.ST_RUNNING):
+            _revoke(job.celery_task_id)
+            opts['cancel_requested'] = True  # por si la tarea seguía viva
+            ProjectPackageExportJob.objects.filter(pk=job.pk).update(
+                status=ProjectPackageExportJob.ST_FAILED,
+                export_options_json=opts,
+                summary_json={**(job.summary_json or {}), 'status': 'failed', 'error': cancelled_msg, 'cancelled': True},
+            )
+            if job.zip_path and os.path.isfile(job.zip_path):
+                try:
+                    os.remove(job.zip_path)
+                except OSError:
+                    pass
+            try:
+                from gvsigol_core.project_package.activity_log import OUTCOME_CANCELLED, record_export_failure
+
+                job.refresh_from_db()
+                record_export_failure(job, cancelled_msg, outcome=OUTCOME_CANCELLED)
+            except Exception:
+                logger.exception('cancel_package_job: could not record the cancelled export')
     elif job_type == 'import':
         job = get_object_or_404(ProjectPackageImportJob, pk=job_id)
         if job.created_by != request.user.username and not request.user.is_superuser:
             raise PermissionDenied
-        job.status = ProjectPackageImportJob.ST_FAILED
-        job.save(update_fields=['status'])
+        wiz = dict(job.wizard_json or {}) if isinstance(job.wizard_json, dict) else {}
+        if job.status == ProjectPackageImportJob.ST_RUNNING and not wiz.get('cancel_requested') and _task_alive(job.celery_task_id):
+            wiz['cancel_requested'] = True
+            ProjectPackageImportJob.objects.filter(pk=job.pk).update(wizard_json=wiz)
+            messages.info(request, _('Cancellation requested. Everything imported so far will be undone.'))
+        elif job.status in (
+            ProjectPackageImportJob.ST_DRAFT,
+            ProjectPackageImportJob.ST_PREFLIGHT_OK,
+            ProjectPackageImportJob.ST_RUNNING,
+        ):
+            if job.status == ProjectPackageImportJob.ST_RUNNING:
+                _revoke(job.celery_task_id)
+            # cancel_requested también: si la tarea seguía viva, se detiene y deshace.
+            wiz['cancel_requested'] = True
+            was_launched = job.status == ProjectPackageImportJob.ST_RUNNING
+            ProjectPackageImportJob.objects.filter(pk=job.pk).update(
+                status=ProjectPackageImportJob.ST_FAILED,
+                wizard_json=wiz,
+                summary_json={**(job.summary_json or {}), 'status': 'failed', 'error': cancelled_msg, 'cancelled': True},
+            )
+            # Al historial solo las importaciones lanzadas; descartar un paquete en
+            # el asistente no es una operación.
+            if was_launched:
+                try:
+                    from gvsigol_core.project_package.activity_log import (
+                        OUTCOME_CANCELLED, record_failed_import_activity,
+                    )
+
+                    job.refresh_from_db()
+                    record_failed_import_activity(job, cancelled_msg, outcome=OUTCOME_CANCELLED)
+                except Exception:
+                    logger.exception('cancel_package_job: could not record the cancelled import')
     return redirect('project_package_activity_log')
 
 
@@ -746,12 +832,22 @@ def project_package_import(request):
     from gvsigol_core.models import ProjectPackageImportJob
 
     if request.method == 'POST':
+        from gvsigol_core.project_package.safety import max_upload_bytes, private_storage_dir
+
         package = request.FILES.get('package')
         if not package:
             messages.error(request, _('No package file was selected.'))
             return redirect('project_list')
-        incoming = os.path.join(django_settings.MEDIA_ROOT, 'project_packages', 'incoming')
-        os.makedirs(incoming, exist_ok=True)
+        limit = max_upload_bytes()
+        if limit and package.size > limit:
+            messages.error(
+                request,
+                _('The package is too large (%(size)d MB). The maximum allowed is %(limit)d MB.')
+                % {'size': package.size // (1024 * 1024), 'limit': limit // (1024 * 1024)},
+            )
+            return redirect('project_list')
+        # Carpeta privada (MEDIA_ROOT/restricted): Apache no sirve los ZIP subidos.
+        incoming = private_storage_dir('incoming')
         job_id = uuid.uuid4()
         dest = os.path.join(incoming, str(job_id) + '.zip')
         try:
@@ -787,6 +883,230 @@ def project_package_import(request):
     return redirect('project_list')
 
 
+def _package_user_can_use_connection(user, connection):
+    """Una conexión de BD se puede elegir si el usuario puede usar algún almacén suyo.
+
+    Las conexiones no tienen permisos propios; sin esta comprobación un usuario
+    staff podría importar capas (y crear vistas) en cualquier base de datos.
+    """
+    from gvsigol_services.models import Datastore
+    from gvsigol_services.utils import can_use_datastore
+
+    if user.is_superuser:
+        return True
+    for ds in Datastore.objects.filter(connection=connection):
+        if can_use_datastore(user, ds):
+            return True
+    return False
+
+
+def _package_validate_import_targets(user, server_id, wiz):
+    """Errores de los almacenes y conexiones elegidos en el asistente (lista vacía si todo bien)."""
+    from gvsigol_services.models import Connection, Datastore
+    from gvsigol_services.utils import can_use_datastore
+
+    errors = []
+    ds_ids = list((wiz.get('local_datastore_overrides') or {}).values())
+    ds_ids += list((wiz.get('gpkg_foreign_datastores') or {}).values())
+    for ds_id in set(ds_ids):
+        ds = Datastore.objects.select_related('workspace').filter(id=ds_id).first()
+        if ds is None or ds.workspace.server_id != server_id:
+            errors.append(_('The selected datastore does not exist on the target server.'))
+        elif not can_use_datastore(user, ds):
+            errors.append(
+                _('You are not allowed to use the datastore "%(ws)s / %(ds)s".')
+                % {'ws': ds.workspace.name, 'ds': ds.name}
+            )
+    for conn_id in set((wiz.get('foreign_connection_map') or {}).values()):
+        conn = Connection.objects.filter(id=conn_id).first()
+        if conn is None:
+            errors.append(_('The selected database connection does not exist.'))
+        elif not _package_user_can_use_connection(user, conn):
+            errors.append(
+                _('You are not allowed to use the database connection "%(name)s".') % {'name': conn.name}
+            )
+    return errors
+
+
+def _parse_import_wizard_post(request):
+    """Opciones del asistente de importación a partir del formulario.
+
+    Devuelve (wiz, []) o (None, [errores]). La usan la vista previa y el
+    lanzamiento, para que lo que se revisa sea exactamente lo que se importa.
+    """
+    try:
+        target_server_id = int(request.POST.get('target_server'))
+        Server.objects.get(id=target_server_id)
+    except (TypeError, ValueError, Server.DoesNotExist):
+        return None, [_('Select a valid target server.')]
+    wiz = {
+        'target_server_id': target_server_id,
+    }
+    foreign_connection_map = {}
+    for key in request.POST:
+        if not key.startswith('foreign_connection_'):
+            continue
+        ck = key[len('foreign_connection_'):]
+        # Several rows can share the same connection_key; ignore empties.
+        for val in request.POST.getlist(key):
+            if not val:
+                continue
+            try:
+                foreign_connection_map[ck] = int(val)
+                break
+            except (TypeError, ValueError):
+                pass
+    if foreign_connection_map:
+        wiz['foreign_connection_map'] = foreign_connection_map
+    gpkg_foreign_datastores = {}
+    for key in request.POST:
+        if not key.startswith('gpkg_datastore_'):
+            continue
+        ck = key[len('gpkg_datastore_'):]
+        # Multiple rows share the same name per connection_key; empty values
+        # from skipped/unconfigured rows must not overwrite a real choice.
+        for val in request.POST.getlist(key):
+            if not val:
+                continue
+            try:
+                gpkg_foreign_datastores[ck] = int(val)
+                break
+            except (TypeError, ValueError):
+                pass
+    if gpkg_foreign_datastores:
+        wiz['gpkg_foreign_datastores'] = gpkg_foreign_datastores
+    skip_foreign_connections = []
+    for key, val in request.POST.items():
+        if key.startswith('skip_foreign_connection_') and val:
+            skip_foreign_connections.append(key[len('skip_foreign_connection_'):])
+    if skip_foreign_connections:
+        wiz['skip_foreign_connection_keys'] = skip_foreign_connections
+    skip_definition_layers = []
+    for key, val in request.POST.items():
+        if key.startswith('skip_definition_layer_') and val:
+            skip_definition_layers.append(key[len('skip_definition_layer_'):])
+    if skip_definition_layers:
+        wiz['skip_definition_layer_export_ids'] = skip_definition_layers
+    skip_gpkg_connections = []
+    for key, val in request.POST.items():
+        if key.startswith('skip_gpkg_connection_') and val:
+            skip_gpkg_connections.append(key[len('skip_gpkg_connection_'):])
+    if skip_gpkg_connections:
+        wiz['skip_gpkg_connection_keys'] = skip_gpkg_connections
+    skip_gpkg_layers = []
+    for key, val in request.POST.items():
+        if key.startswith('skip_gpkg_layer_') and val:
+            skip_gpkg_layers.append(key[len('skip_gpkg_layer_'):])
+    if skip_gpkg_layers:
+        wiz['skip_gpkg_layer_export_ids'] = skip_gpkg_layers
+    skip_rasters = []
+    for key, val in request.POST.items():
+        if key.startswith('skip_raster_') and val:
+            skip_rasters.append(key[len('skip_raster_'):])
+    if skip_rasters:
+        wiz['skip_raster_export_ids'] = skip_rasters
+    skip_externals = []
+    for key, val in request.POST.items():
+        if key.startswith('skip_external_') and val:
+            skip_externals.append(key[len('skip_external_'):])
+    if skip_externals:
+        wiz['skip_external_export_ids'] = skip_externals
+    skip_view_layers = []
+    for key, val in request.POST.items():
+        if key.startswith('skip_view_layer_') and val:
+            skip_view_layers.append(key[len('skip_view_layer_'):])
+    if skip_view_layers:
+        wiz['skip_view_layer_export_ids'] = skip_view_layers
+    skip_model_public = []
+    for key, val in request.POST.items():
+        if key.startswith('skip_model_public_') and val:
+            skip_model_public.append(key[len('skip_model_public_'):])
+    if skip_model_public:
+        wiz['skip_model_public_export_ids'] = skip_model_public
+    # Vaciar tablas existentes del destino: solo superusuarios.
+    truncate_model_layers = []
+    for key, val in request.POST.items():
+        if request.user.is_superuser and key.startswith('truncate_model_layer_') and val:
+            truncate_model_layers.append(key[len('truncate_model_layer_'):])
+    if truncate_model_layers:
+        wiz['truncate_model_layer_export_ids'] = truncate_model_layers
+    skip_wms_cascading = []
+    for key, val in request.POST.items():
+        if key.startswith('skip_wms_cascading_') and val:
+            skip_wms_cascading.append(key[len('skip_wms_cascading_'):])
+    if skip_wms_cascading:
+        wiz['skip_wms_cascading_export_ids'] = skip_wms_cascading
+    # Editar el SQL de las vistas solo lo puede hacer un superusuario: se
+    # ejecuta en la BD de destino. Para el resto se usa el SQL del paquete
+    # (el formulario siempre envía el texto original en un campo oculto).
+    view_sql_overrides = {}
+    if request.user.is_superuser:
+        from gvsigol_core.project_package.safety import PackageSecurityError, validate_view_sql
+
+        sql_errors = []
+        for key, val in request.POST.items():
+            if key.startswith('view_sql_') and val.strip():
+                eid = key[len('view_sql_'):]
+                try:
+                    view_sql_overrides[eid] = validate_view_sql(val)
+                except PackageSecurityError as ex:
+                    sql_errors.append(str(ex))
+        if sql_errors:
+            return None, [
+                _('The SQL of a view is not a single read-only query: %(errors)s')
+                % {'errors': ', '.join(sql_errors)}
+            ]
+    if view_sql_overrides:
+        wiz['view_sql_overrides'] = view_sql_overrides
+    # Target datastore overrides for local GPKG layers and SQL views
+    local_ds_overrides = {}
+    for key, val in request.POST.items():
+        if key.startswith('local_ds_') and val:
+            eid = key[len('local_ds_'):]
+            try:
+                local_ds_overrides[eid] = int(val)
+            except (TypeError, ValueError):
+                pass
+    if local_ds_overrides:
+        wiz['local_datastore_overrides'] = local_ds_overrides
+    # Si falla una capa: deshacer todo (por defecto) o seguir sin ella.
+    wiz['on_layer_error'] = 'continue' if request.POST.get('on_layer_error') == 'continue' else 'rollback'
+    # Permisos: importar o no y a qué rol del destino va cada rol del paquete.
+    if request.POST.get('permissions_section'):
+        from gvsigol_auth.models import Role as AuthRole
+
+        wiz['import_permissions'] = bool(request.POST.get('import_permissions'))
+        role_map = {}
+        role_errors = []
+        for key, src in request.POST.items():
+            if not key.startswith('role_src_'):
+                continue
+            dst = (request.POST.get('role_dst_' + key[len('role_src_'):]) or '').strip()
+            if dst == '__discard__':
+                role_map[src] = ''
+            elif dst and dst != src:
+                if AuthRole.objects.filter(name=dst).exists():
+                    role_map[src] = dst
+                else:
+                    role_errors.append(dst)
+        if role_errors:
+            return None, [
+                _('These roles do not exist on this server: %(roles)s') % {'roles': ', '.join(role_errors)}
+            ]
+        if role_map:
+            wiz['role_map'] = role_map
+    target_errors = _package_validate_import_targets(request.user, target_server_id, wiz)
+    if target_errors:
+        return None, target_errors
+    on = (request.POST.get('override_project_name') or '').strip()
+    if on:
+        wiz['override_project_name'] = on
+    ot = (request.POST.get('override_project_title') or '').strip()
+    if ot:
+        wiz['override_project_title'] = ot
+    return wiz, []
+
+
 @login_required()
 @staff_required
 @require_http_methods(['GET', 'POST'])
@@ -799,144 +1119,105 @@ def project_package_import_wizard(request, job_id):
         raise PermissionDenied
 
     if request.method == 'POST':
-        wiz = {
-            'target_server_id': int(request.POST.get('target_server')),
-        }
-        foreign_connection_map = {}
-        for key in request.POST:
-            if not key.startswith('foreign_connection_'):
-                continue
-            ck = key[len('foreign_connection_'):]
-            # Several rows can share the same connection_key; ignore empties.
-            for val in request.POST.getlist(key):
-                if not val:
-                    continue
-                try:
-                    foreign_connection_map[ck] = int(val)
-                    break
-                except (TypeError, ValueError):
-                    pass
-        if foreign_connection_map:
-            wiz['foreign_connection_map'] = foreign_connection_map
-        gpkg_foreign_datastores = {}
-        for key in request.POST:
-            if not key.startswith('gpkg_datastore_'):
-                continue
-            ck = key[len('gpkg_datastore_'):]
-            # Multiple rows share the same name per connection_key; empty values
-            # from skipped/unconfigured rows must not overwrite a real choice.
-            for val in request.POST.getlist(key):
-                if not val:
-                    continue
-                try:
-                    gpkg_foreign_datastores[ck] = int(val)
-                    break
-                except (TypeError, ValueError):
-                    pass
-        if gpkg_foreign_datastores:
-            wiz['gpkg_foreign_datastores'] = gpkg_foreign_datastores
-        skip_foreign_connections = []
-        for key, val in request.POST.items():
-            if key.startswith('skip_foreign_connection_') and val:
-                skip_foreign_connections.append(key[len('skip_foreign_connection_'):])
-        if skip_foreign_connections:
-            wiz['skip_foreign_connection_keys'] = skip_foreign_connections
-        skip_definition_layers = []
-        for key, val in request.POST.items():
-            if key.startswith('skip_definition_layer_') and val:
-                skip_definition_layers.append(key[len('skip_definition_layer_'):])
-        if skip_definition_layers:
-            wiz['skip_definition_layer_export_ids'] = skip_definition_layers
-        skip_gpkg_connections = []
-        for key, val in request.POST.items():
-            if key.startswith('skip_gpkg_connection_') and val:
-                skip_gpkg_connections.append(key[len('skip_gpkg_connection_'):])
-        if skip_gpkg_connections:
-            wiz['skip_gpkg_connection_keys'] = skip_gpkg_connections
-        skip_gpkg_layers = []
-        for key, val in request.POST.items():
-            if key.startswith('skip_gpkg_layer_') and val:
-                skip_gpkg_layers.append(key[len('skip_gpkg_layer_'):])
-        if skip_gpkg_layers:
-            wiz['skip_gpkg_layer_export_ids'] = skip_gpkg_layers
-        skip_rasters = []
-        for key, val in request.POST.items():
-            if key.startswith('skip_raster_') and val:
-                skip_rasters.append(key[len('skip_raster_'):])
-        if skip_rasters:
-            wiz['skip_raster_export_ids'] = skip_rasters
-        skip_externals = []
-        for key, val in request.POST.items():
-            if key.startswith('skip_external_') and val:
-                skip_externals.append(key[len('skip_external_'):])
-        if skip_externals:
-            wiz['skip_external_export_ids'] = skip_externals
-        skip_view_layers = []
-        for key, val in request.POST.items():
-            if key.startswith('skip_view_layer_') and val:
-                skip_view_layers.append(key[len('skip_view_layer_'):])
-        if skip_view_layers:
-            wiz['skip_view_layer_export_ids'] = skip_view_layers
-        skip_model_public = []
-        for key, val in request.POST.items():
-            if key.startswith('skip_model_public_') and val:
-                skip_model_public.append(key[len('skip_model_public_'):])
-        if skip_model_public:
-            wiz['skip_model_public_export_ids'] = skip_model_public
-        truncate_model_layers = []
-        for key, val in request.POST.items():
-            if key.startswith('truncate_model_layer_') and val:
-                truncate_model_layers.append(key[len('truncate_model_layer_'):])
-        if truncate_model_layers:
-            wiz['truncate_model_layer_export_ids'] = truncate_model_layers
-        skip_wms_cascading = []
-        for key, val in request.POST.items():
-            if key.startswith('skip_wms_cascading_') and val:
-                skip_wms_cascading.append(key[len('skip_wms_cascading_'):])
-        if skip_wms_cascading:
-            wiz['skip_wms_cascading_export_ids'] = skip_wms_cascading
-        view_sql_overrides = {}
-        for key, val in request.POST.items():
-            if key.startswith('view_sql_') and val.strip():
-                eid = key[len('view_sql_'):]
-                view_sql_overrides[eid] = val.strip()
-        if view_sql_overrides:
-            wiz['view_sql_overrides'] = view_sql_overrides
-        # Target datastore overrides for local GPKG layers and SQL views
-        local_ds_overrides = {}
-        for key, val in request.POST.items():
-            if key.startswith('local_ds_') and val:
-                eid = key[len('local_ds_'):]
-                try:
-                    local_ds_overrides[eid] = int(val)
-                except (TypeError, ValueError):
-                    pass
-        if local_ds_overrides:
-            wiz['local_datastore_overrides'] = local_ds_overrides
-        on = (request.POST.get('override_project_name') or '').strip()
-        if on:
-            wiz['override_project_name'] = on
-        ot = (request.POST.get('override_project_title') or '').strip()
-        if ot:
-            wiz['override_project_title'] = ot
-        job.wizard_json = wiz
-        job.save()
+        from django.http import JsonResponse
+
+        is_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest'
+
+        def _wizard_errors(errors):
+            # El asistente envía el formulario con fetch: los errores vuelven en
+            # JSON y se muestran en la página sin perder lo elegido.
+            if is_ajax:
+                return JsonResponse({'ok': False, 'errors': [str(e) for e in errors]}, status=400)
+            for err in errors:
+                messages.error(request, err)
+            return redirect('project_package_import_wizard', job_id=job.id)
+
+        launchable = (ProjectPackageImportJob.ST_PREFLIGHT_OK, ProjectPackageImportJob.ST_FAILED)
+        if job.status not in launchable or not job.extract_dir:
+            return _wizard_errors([
+                _('This import has already been launched or its package did not pass validation.')
+            ])
+        wiz, parse_errors = _parse_import_wizard_post(request)
+        if parse_errors:
+            return _wizard_errors(parse_errors)
+        from gvsigol_core.project_package.preview import build_import_preview, find_previous_imports
+
+        if request.POST.get('preview') == '1':
+            # Ventana de revisión: ensayo de solo lectura con las opciones elegidas.
+            try:
+                preview = build_import_preview(job, wiz, request.user)
+            except Exception:
+                logger.exception('project_package_import_wizard: preview failed (job %s)', job.id)
+                return _wizard_errors([_('The import preview could not be prepared.')])
+            from django.template.loader import render_to_string
+
+            html = render_to_string(
+                'project_package_import_preview.html', {'preview': preview, 'job': job}, request=request,
+            )
+            return JsonResponse({'ok': True, 'html': html,
+                                 'needs_duplicate_confirm': bool(preview['previous_imports'])})
+        if find_previous_imports(job) and not request.POST.get('confirm_duplicate'):
+            return _wizard_errors([
+                _('This package was already imported on this server. Confirm that you want to import it again.')
+            ])
+        # Se reserva el trabajo de forma atómica: un doble clic o un segundo
+        # envío no lanza otra importación del mismo paquete.
+        claimed = ProjectPackageImportJob.objects.filter(
+            pk=job.pk, status__in=launchable,
+        ).update(status=ProjectPackageImportJob.ST_RUNNING, wizard_json=wiz)
+        if not claimed:
+            return _wizard_errors([_('This import has already been launched.')])
         from gvsigol_core.project_package.tasks import import_project_task
         try:
             import_project_task.apply_async(kwargs={'import_job_id': str(job.id)})
         except Exception:
             logger.exception('project_package_import_wizard: could not enqueue task (job %s)', job.id)
+            ProjectPackageImportJob.objects.filter(pk=job.pk).update(status=ProjectPackageImportJob.ST_FAILED)
+            return _wizard_errors([_('The import could not be queued. Try again later.')])
+        if is_ajax:
+            return JsonResponse({'ok': True, 'redirect': reverse('project_package_activity_log')})
         return redirect('project_package_activity_log')
 
     if job.status == ProjectPackageImportJob.ST_DRAFT:
-        result = preflight_job(job)
-        if not result.get('ok'):
-            messages.error(request, _('Package validation failed: ') + ', '.join(result.get('errors', [])))
+        # La validación (descomprimir y comprobar sumas) va en Celery: con paquetes
+        # grandes dentro de la petición daba timeouts. Se encola una sola vez.
+        from gvsigol_core.project_package.tasks import preflight_import_task
+
+        claimed = ProjectPackageImportJob.objects.filter(
+            pk=job.pk, status=ProjectPackageImportJob.ST_DRAFT, celery_task_id__isnull=True,
+        ).update(celery_task_id='preflight')
+        if claimed:
+            try:
+                res = preflight_import_task.apply_async(kwargs={'import_job_id': str(job.id)})
+                ProjectPackageImportJob.objects.filter(pk=job.pk).update(celery_task_id=res.id)
+            except Exception:
+                logger.exception('project_package_import_wizard: could not enqueue preflight (job %s)', job.id)
+                ProjectPackageImportJob.objects.filter(pk=job.pk).update(celery_task_id=None)
+                # Sin Celery disponible se valida aquí mismo, como antes.
+                result = preflight_job(job)
+                if not result.get('ok'):
+                    messages.error(request, _('Package validation failed: ') + ', '.join(result.get('errors', [])))
+        job.refresh_from_db()
+    if job.status == ProjectPackageImportJob.ST_DRAFT or (
+        job.status == ProjectPackageImportJob.ST_FAILED and not job.extract_dir
+    ):
+        summary = job.summary_json or {}
+        return render(request, 'project_package_import_validating.html', {
+            'job': job,
+            'failed': job.status == ProjectPackageImportJob.ST_FAILED,
+            'errors': summary.get('errors') or ([summary['error']] if summary.get('error') else []),
+            'status_json_url': reverse('import_job_status_json', kwargs={'job_id': job.id}),
+            'wizard_url': reverse('project_package_import_wizard', kwargs={'job_id': job.id}),
+        })
 
     from gvsigol_services.models import Connection, Datastore
 
     servers = Server.objects.all().order_by('-default')
     postgis_connections = Connection.objects.filter(type='PostGIS').order_by('name')
+    if not request.user.is_superuser:
+        postgis_connections = [
+            c for c in postgis_connections if _package_user_can_use_connection(request.user, c)
+        ]
     package_layout = None
     if job.extract_dir:
         import json
@@ -974,6 +1255,13 @@ def project_package_import_wizard(request, job_id):
             .select_related('workspace', 'connection')
             .order_by('workspace__name', 'name')
         )
+        if not request.user.is_superuser:
+            from gvsigol_services.utils import can_use_datastore
+
+            server_datastores = [ds for ds in server_datastores if can_use_datastore(request.user, ds)]
+            foreign_view_datastores = [
+                ds for ds in foreign_view_datastores if can_use_datastore(request.user, ds)
+            ]
     import_report_warnings = []
     import_last_error = None
     for row in job.report_json or []:
@@ -1060,7 +1348,7 @@ def project_package_import_wizard(request, job_id):
                 if probe_ds is not None:
                     intro = None
                     try:
-                        intro, _ = probe_ds.get_db_connection()
+                        intro, _params = probe_ds.get_db_connection()  # no usar «_»: es gettext en toda la vista
                         for m in model_rows:
                             tname = (m.get('table_name') or '').strip()
                             m['table_exists'] = bool(
@@ -1079,6 +1367,21 @@ def project_package_import_wizard(request, job_id):
                 logger.exception('model_public table_exists probe failed')
                 for m in model_rows:
                     m.setdefault('table_exists', False)
+    # Roles del paquete y del servidor para el mapa de permisos.
+    package_roles = []
+    destination_roles = []
+    if package_layout and package_layout.get('package_roles'):
+        from gvsigol_auth.models import Role as AuthRole
+
+        destination_roles = list(AuthRole.objects.order_by('name').values_list('name', flat=True))
+        existing = set(destination_roles)
+        role_map = wizard.get('role_map') or {}
+        for name in package_layout['package_roles']:
+            package_roles.append({
+                'name': name,
+                'exists': name in existing,
+                'selected': role_map.get(name, name) if role_map.get(name) != '' else '__discard__',
+            })
     recent_package_activity = []
     try:
         from gvsigol_core.project_package.activity_log import recent_package_activity as _recent_activity
@@ -1099,6 +1402,9 @@ def project_package_import_wizard(request, job_id):
             'package_layout': package_layout,
             'wizard': wizard,
             'foreign_map': foreign_map,
+            'package_roles': package_roles,
+            'destination_roles': destination_roles,
+            'import_permissions_checked': wizard.get('import_permissions', True),
             'import_report_warnings': import_report_warnings,
             'import_last_error': import_last_error,
             'recent_package_activity': recent_package_activity,
@@ -1128,6 +1434,9 @@ def project_package_import_result(request, job_id):
         except Project.DoesNotExist:
             project = None
 
+    from gvsigol_core.project_package.report_summary import report_rows
+
+    rows = report_rows(summary)
     return render(
         request,
         'project_package_import_result.html',
@@ -1135,8 +1444,32 @@ def project_package_import_result(request, job_id):
             'job': job,
             'summary': summary,
             'project': project,
+            'attention_rows': [r for r in rows if r['attention']],
+            'layer_rows': [r for r in rows if not r['attention']],
         },
     )
+
+
+@login_required()
+@staff_required
+def project_package_import_report_csv(request, job_id):
+    """Informe de la importación por elemento, en CSV (lo pendiente de revisar marcado)."""
+    import io
+
+    from django.http import HttpResponse
+
+    from gvsigol_core.models import ProjectPackageImportJob
+    from gvsigol_core.project_package.report_summary import report_csv, summarize_import_report
+
+    job = get_object_or_404(ProjectPackageImportJob, pk=job_id)
+    if job.created_by != request.user.username and not request.user.is_superuser:
+        raise PermissionDenied
+    summary = summarize_import_report(job.report_json) if job.report_json else (job.summary_json or {})
+    buf = io.StringIO()
+    report_csv(summary, buf)
+    response = HttpResponse(buf.getvalue(), content_type='text/csv; charset=utf-8')
+    response['Content-Disposition'] = 'attachment; filename="informe_importacion_%s.csv"' % str(job.id)[:8]
+    return response
 
 
 @login_required()
@@ -1175,80 +1508,134 @@ def project_package_export_result(request, log_id):
     )
 
 
+def _package_jobs_in_progress(user):
+    """Trabajos de paquetes en curso visibles para el usuario (los suyos, o todos si es superusuario).
+
+    Devuelve (exportaciones, importaciones). Las importaciones que esperan en el
+    asistente solo se muestran el primer día: después se consideran abandonadas.
+    """
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from gvsigol_core.models import ProjectPackageExportJob, ProjectPackageImportJob
+
+    exports = ProjectPackageExportJob.objects.filter(
+        status__in=[ProjectPackageExportJob.ST_PENDING, ProjectPackageExportJob.ST_RUNNING],
+    )
+    imports = ProjectPackageImportJob.objects.filter(
+        Q(status=ProjectPackageImportJob.ST_RUNNING)
+        | Q(status__in=[ProjectPackageImportJob.ST_DRAFT, ProjectPackageImportJob.ST_PREFLIGHT_OK],
+            created_at__gte=timezone.now() - timedelta(days=1)),
+    )
+    if not user.is_superuser:
+        exports = exports.filter(created_by=user.username)
+        imports = imports.filter(created_by=user.username)
+    return list(exports.order_by('-created_at')[:20]), list(imports.order_by('-created_at')[:20])
+
+
+def _package_activity_filters(request):
+    op = request.GET.get('op') or ''
+    if op not in ('import', 'export'):
+        op = ''
+    return {
+        'op': op,
+        'problems': request.GET.get('status') == 'problems',
+        'q': (request.GET.get('q') or '').strip()[:100],
+    }
+
+
 @login_required()
 @staff_required
 def project_package_activity_log(request):
-    """Last 20 import/export operations, plus any jobs still in progress."""
+    """Historial de importaciones y exportaciones, con filtros, y trabajos en curso."""
+    from django.core.paginator import Paginator
     from django.db.utils import OperationalError, ProgrammingError
 
-    from gvsigol_core.project_package.activity_log import RECENT_ACTIVITY_LIMIT, get_package_report_rows
-    from gvsigol_core.models import ProjectPackageExportJob, ProjectPackageImportJob
+    from gvsigol_core.models import ProjectPackageActivityLog
+    from gvsigol_core.project_package.activity_log import (
+        RECENT_ACTIVITY_LIMIT, activity_queryset, decorate_rows, reap_stale_jobs,
+    )
+    from gvsigol_core.project_package.cleanup import retention_days
 
+    try:
+        reap_stale_jobs()
+    except Exception:
+        logger.exception('project_package_activity_log: reap_stale_jobs')
+
+    filters = _package_activity_filters(request)
     migration_missing = False
     report_rows = []
+    page = None
+    failed_count = 0
+    total_count = 0
     try:
-        rows = get_package_report_rows(limit=RECENT_ACTIVITY_LIMIT)
-        # Attach download URL for completed exports that still have a zip on disk
-        for row in rows:
-            ej_id = (row.get('summary') or {}).get('export_job_id')
-            if ej_id:
-                try:
-                    ej = ProjectPackageExportJob.objects.get(pk=ej_id)
-                    if ej.status == ProjectPackageExportJob.ST_DONE and ej.zip_path:
-                        row['download_url'] = reverse('export_job_download', kwargs={'job_id': ej_id})
-                        row['zip_filename'] = ej.zip_filename
-                except ProjectPackageExportJob.DoesNotExist:
-                    pass
-        report_rows = rows
+        qs = activity_queryset(request.user, operation=filters['op'] or None,
+                               problems=filters['problems'], query=filters['q'])
+        page = Paginator(qs, RECENT_ACTIVITY_LIMIT).get_page(request.GET.get('page'))
+        report_rows = decorate_rows(page.object_list, retention_days=retention_days())
+        mine = activity_queryset(request.user)
+        total_count = mine.count()
+        failed_count = mine.filter(status=ProjectPackageActivityLog.ST_FAILED).count()
     except (ProgrammingError, OperationalError):
         migration_missing = True
     except Exception:
         logger.exception('project_package_activity_log')
 
-    # In-progress jobs: only show those created in the last 2 hours to avoid
-    # infinite refresh from orphaned/stuck jobs.
-    from django.utils import timezone as _tz
-    import datetime as _dt
-    _cutoff = _tz.now() - _dt.timedelta(hours=2)
-    in_progress_exports = []
-    in_progress_imports = []
+    in_progress_exports, in_progress_imports = [], []
     try:
-        in_progress_exports = list(
-            ProjectPackageExportJob.objects
-            .filter(
-                status__in=[ProjectPackageExportJob.ST_PENDING, ProjectPackageExportJob.ST_RUNNING],
-                created_at__gte=_cutoff,
-            )
-            .order_by('-created_at')[:10]
-        )
-        in_progress_imports = list(
-            ProjectPackageImportJob.objects
-            .filter(
-                status__in=[
-                    ProjectPackageImportJob.ST_DRAFT,
-                    ProjectPackageImportJob.ST_PREFLIGHT_OK,
-                    ProjectPackageImportJob.ST_RUNNING,
-                ],
-                created_at__gte=_cutoff,
-            )
-            .order_by('-created_at')[:10]
-        )
+        in_progress_exports, in_progress_imports = _package_jobs_in_progress(request.user)
     except Exception:
-        pass
+        logger.exception('project_package_activity_log: in progress')
 
-    has_in_progress = bool(in_progress_exports or in_progress_imports)
+    # Se sondea solo lo que cambia solo (validando o importando/exportando); lo
+    # que espera en el asistente depende del usuario.
+    has_in_progress = bool(in_progress_exports) or any(
+        j.status != 'preflight_ok' for j in in_progress_imports
+    )
+    query_base = urlencode({k: v for k, v in (
+        ('op', filters['op']), ('status', 'problems' if filters['problems'] else ''), ('q', filters['q']),
+    ) if v})
     return render(
         request,
         'project_package_activity_log.html',
         {
             'report_rows': report_rows,
-            'limit': RECENT_ACTIVITY_LIMIT,
+            'page': page,
+            'filters': filters,
+            'filtered': bool(filters['op'] or filters['problems'] or filters['q']),
+            'query_base': query_base,
+            'total_count': total_count,
+            'failed_count': failed_count,
+            'retention_days': retention_days(),
+            'is_superuser': request.user.is_superuser,
             'migration_missing': migration_missing,
             'in_progress_exports': in_progress_exports,
             'in_progress_imports': in_progress_imports,
             'has_in_progress': has_in_progress,
         },
     )
+
+
+@login_required()
+@staff_required
+@require_http_methods(['POST'])
+def project_package_activity_clear_failed(request):
+    """Borra del historial las operaciones fallidas (las propias; todas si es superusuario)."""
+    from gvsigol_core.project_package.activity_log import clear_failed_activity
+
+    try:
+        count = clear_failed_activity(request.user)
+    except Exception:
+        logger.exception('project_package_activity_clear_failed')
+        messages.error(request, _('The failed operations could not be removed.'))
+    else:
+        messages.success(request, ngettext(
+            '%(count)d failed operation removed from the history.',
+            '%(count)d failed operations removed from the history.',
+            count,
+        ) % {'count': count})
+    return redirect('project_package_activity_log')
 
 
 def _get_prepared_layer_groups(request):

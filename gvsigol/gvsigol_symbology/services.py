@@ -626,6 +626,16 @@ def sld_import(name, is_default, layer_id, file, mapservice, style_type=None, ti
     # keep pointing at the source server (CORS / broken icons on Vector Tiles).
     raw_sld_text = utils.localize_media_urls_in_sld(raw_sld_text)
 
+    # SLD descargado de un estilo «Agrupación por áreas» (AG): lleva su configuración; se importan
+    # las reglas de los puntos (sin la agrupación de puntos, que se regenera) y se recrea el estilo.
+    area_aggregation_config = None
+    if style_type in (None, 'AG'):
+        from . import area_aggregation
+        area_aggregation_config = area_aggregation.config_from_sld(raw_sld_text)
+        if area_aggregation_config is not None:
+            raw_sld_text = area_aggregation.strip_transformations(raw_sld_text)
+            style_type = None
+
     # SLD_STORED_TYPES (MC heatmap, CS custom): the SLD is kept verbatim in
     # style.sld and sent directly to GeoServer — do NOT try to parse rules
     # because these styles use rendering transformations (ras:Heatmap etc.)
@@ -634,6 +644,9 @@ def sld_import(name, is_default, layer_id, file, mapservice, style_type=None, ti
         style_title = (title or '').strip() if title else ''
         if not style_title:
             style_title = _sld_user_style_title(raw_sld_text) or name
+        if is_default:
+            # Un solo predeterminado por capa: el importado sustituye al anterior
+            utils.set_not_default_styles(layer)
         style = Style(
             name=name,
             title=style_title,
@@ -680,7 +693,12 @@ def sld_import(name, is_default, layer_id, file, mapservice, style_type=None, ti
         utils.__delete_temporaries(filepath)
         return False
 
-    style_title = us.Title if us.Title else name
+    style_title = (title or '').strip() or (us.Title if us.Title else name)
+
+    if is_default:
+        # Un solo predeterminado por capa (antes quedaban dos y el visor seguía con el anterior).
+        # Después de leer el SLD: si no es válido, la capa conserva su predeterminado.
+        utils.set_not_default_styles(layer)
 
     style = Style(
         name=name,
@@ -744,6 +762,13 @@ def sld_import(name, is_default, layer_id, file, mapservice, style_type=None, ti
     if mapservice.createStyle(style.name, sld_body, raw=(style_type in SLD_BUILD_FULL_TYPES)):
         mapservice.setLayerStyle(layer, style.name, style.is_default)
         utils.__delete_temporaries(filepath)
+        if area_aggregation_config is not None:
+            if area_aggregation_config.get('kind') == 'multiscale':
+                from . import services_multiscale
+                services_multiscale.import_config(style, layer, mapservice, area_aggregation_config)
+            else:
+                from . import services_area_aggregation
+                services_area_aggregation.import_config(style, layer, mapservice, area_aggregation_config)
         return True
         
     else:
@@ -816,74 +841,69 @@ def clone_with_subclass(obj):
 
     return obj
 
+# Subclases de Symbolizer (herencia multitabla) y el nombre de su enlace desde Symbolizer
+SYMBOLIZER_SUBCLASSES = (
+    ('marksymbolizer', MarkSymbolizer),
+    ('externalgraphicsymbolizer', ExternalGraphicSymbolizer),
+    ('linesymbolizer', LineSymbolizer),
+    ('polygonsymbolizer', PolygonSymbolizer),
+    ('textsymbolizer', TextSymbolizerModel),
+    ('rastersymbolizer', RasterSymbolizer),
+)
+
+
+def concrete_symbolizer(symbolizer):
+    """La instancia de la subclase (MarkSymbolizer, TextSymbolizer…) de un Symbolizer, o None."""
+    for accessor, model in SYMBOLIZER_SUBCLASSES:
+        if isinstance(symbolizer, model):
+            return symbolizer
+        try:
+            return getattr(symbolizer, accessor)
+        except model.DoesNotExist:
+            continue
+    return None
+
+
+def clone_symbolizer(symbolizer, rule):
+    """
+    Copia un simbolizador en otra regla con todos sus campos, también `options` (tramas, guiones,
+    marcas en línea, etiquetado avanzado). Un RasterSymbolizer se lleva una copia de su ColorMap.
+    Devuelve la copia, o None si el simbolizador no tiene subclase conocida.
+    """
+    child = concrete_symbolizer(symbolizer)
+    if child is None:
+        LOG.warning("Symbolizer %s without a known subclass: not cloned", symbolizer.pk)
+        return None
+    color_map = child.color_map if isinstance(child, RasterSymbolizer) else None
+    # Copia en herencia multitabla: pk (el enlace al padre) e id (el del padre) a None
+    child.pk = None
+    child.id = None
+    child._state.adding = True
+    child.rule = rule
+    if color_map is not None:
+        entries = list(ColorMapEntry.objects.filter(color_map=color_map).order_by('order', 'id'))
+        color_map.pk = None
+        color_map._state.adding = True
+        color_map.save()
+        for entry in entries:
+            entry.pk = None
+            entry._state.adding = True
+            entry.color_map = color_map
+            entry.save()
+        child.color_map = color_map
+    child.save()
+    return child
+
+
 def _clone_layer_style(style, original_style):
     for rule in Rule.objects.filter(style=original_style).order_by('order'):
         old_id = rule.pk
         rule.pk = None # cloning
         rule.style = style
         rule.save()
-        
-        new_rule_instance = Rule.objects.get(id=rule.pk)
-        old_rule_instance = Rule.objects.get(id=old_id)
-        original_symbolizers = Symbolizer.objects.filter(rule=old_rule_instance)
-        for original_symbolizer in original_symbolizers:
-            if hasattr(original_symbolizer, 'externalgraphicsymbolizer'):
-                symbolizer = ExternalGraphicSymbolizer(
-                    rule = new_rule_instance,
-                    order = original_symbolizer.externalgraphicsymbolizer.order,
-                    opacity = original_symbolizer.externalgraphicsymbolizer.opacity,
-                    size = original_symbolizer.externalgraphicsymbolizer.size,
-                    rotation = original_symbolizer.externalgraphicsymbolizer.rotation,
-                    online_resource = original_symbolizer.externalgraphicsymbolizer.online_resource,
-                    format = original_symbolizer.externalgraphicsymbolizer.format,
-                )
-                symbolizer.save()
-                    
-            elif hasattr(original_symbolizer, 'polygonsymbolizer'):
-                symbolizer = PolygonSymbolizer(
-                    rule = new_rule_instance,
-                    order = original_symbolizer.polygonsymbolizer.order,
-                    fill = original_symbolizer.polygonsymbolizer.fill,
-                    fill_opacity = original_symbolizer.polygonsymbolizer.fill_opacity,
-                    stroke = original_symbolizer.polygonsymbolizer.stroke,
-                    stroke_width = original_symbolizer.polygonsymbolizer.stroke_width,
-                    stroke_opacity = original_symbolizer.polygonsymbolizer.stroke_opacity,
-                    stroke_dash_array = original_symbolizer.polygonsymbolizer.stroke_dash_array
-                )
-                symbolizer.save()
-            
-            elif hasattr(original_symbolizer, 'linesymbolizer'):
-                symbolizer = LineSymbolizer(
-                    rule = new_rule_instance,
-                    order = original_symbolizer.linesymbolizer.order,
-                    stroke = original_symbolizer.linesymbolizer.stroke,
-                    stroke_width = original_symbolizer.linesymbolizer.stroke_width,
-                    stroke_opacity = original_symbolizer.linesymbolizer.stroke_opacity,
-                    stroke_dash_array = original_symbolizer.linesymbolizer.stroke_dash_array
-                )
-                symbolizer.save()      
-                
-            elif hasattr(original_symbolizer, 'marksymbolizer'):
-                symbolizer = MarkSymbolizer(
-                    rule = new_rule_instance,
-                    order = original_symbolizer.marksymbolizer.order,
-                    opacity = original_symbolizer.marksymbolizer.opacity,
-                    size = original_symbolizer.marksymbolizer.size,
-                    rotation = original_symbolizer.marksymbolizer.rotation,
-                    well_known_name = original_symbolizer.marksymbolizer.well_known_name,
-                    fill = original_symbolizer.marksymbolizer.fill,
-                    fill_opacity = original_symbolizer.marksymbolizer.fill_opacity,
-                    stroke = original_symbolizer.marksymbolizer.stroke,
-                    stroke_width = original_symbolizer.marksymbolizer.stroke_width,
-                    stroke_opacity = original_symbolizer.marksymbolizer.stroke_opacity,
-                    stroke_dash_array = original_symbolizer.marksymbolizer.stroke_dash_array
-                )
-                symbolizer.save()
 
-            elif hasattr(original_symbolizer, 'textsymbolizer'):
-                symbolizer = clone_with_subclass(original_symbolizer)
-                symbolizer.rule = new_rule_instance
-                symbolizer.save()
+        for original_symbolizer in Symbolizer.objects.filter(rule_id=old_id).order_by('id'):
+            clone_symbolizer(original_symbolizer, rule)
 
     return Style.objects.get(id=style.pk)
 

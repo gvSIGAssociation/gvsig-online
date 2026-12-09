@@ -41,6 +41,15 @@ class FeatureStatsHelpersTest(unittest.TestCase):
         with self.assertRaises(HttpException):
             api_stats._assert_numeric(field_map, 'missing')
 
+    def test_join_modes_and_spatial_relations(self):
+        self.assertIn('join_attr', api_stats.VALID_MODES)
+        self.assertIn('join_spatial', api_stats.VALID_MODES)
+        self.assertEqual(api_stats.VALID_SPATIAL_RELATIONS, ('within', 'intersects'))
+
+    def test_agg_sql_qualified_count(self):
+        sql = api_stats._agg_sql_qualified('count', None, 'r')
+        self.assertEqual(str(sql), 'COUNT(*)')
+
 
 if __name__ == '__main__':
     unittest.main()

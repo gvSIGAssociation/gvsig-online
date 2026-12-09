@@ -1248,6 +1248,15 @@ EditionBar.prototype.isStringType = function(type){
 	return false;
 }
 
+EditionBar.prototype.isNullableField = function(fieldName){
+	for (var i=0; i<this.featureType.length; i++) {
+		if (this.featureType[i].name == fieldName) {
+			return this.featureType[i].nullable != 'NO';
+		}
+	}
+	return false;
+}
+
 EditionBar.prototype.isDateType = function(type){
 	if(type == 'date' || type.startsWith('timestamp ') || type.startsWith('time ') || type == 'interval'){
 		return true;
@@ -1397,13 +1406,21 @@ EditionBar.prototype.createFeatureForm = function(feature) {
 
 			if(enumeration && enumeration.items){
 				var has_multiple = $("#div-"+enumeration.name).attr("data-type");
+				var add_empty_option = false;
 				if(has_multiple!="multiple"){
 					enum_html += '<select id="' + enumeration.name + '" class="form-control">';
+					add_empty_option = this.isNullableField(enumeration.name);
+					if (add_empty_option) {
+						enum_html += '<option value=""></option>';
+					}
 				}else{
 					enum_html += '<select id="' + enumeration.name + '" class="form-control multipleSelect" multiple="multiple">';
 				}
 
 				for (var j=0; j<enumeration.items.length; j++) {
+					if (add_empty_option && enumeration.items[j].name === "") {
+						continue; // enumeraciones antiguas con elemento vacío: ya se ha añadido la opción vacía
+					}
 					enum_html += '<option value="' + EditionBar.escapeHtml(enumeration.items[j].name) + '">' + EditionBar.escapeHtml(enumeration.items[j].name) + '</option>';
 				}
 				enum_html += 	'</select>';
@@ -1903,14 +1920,23 @@ EditionBar.prototype.editFeatureForm = function(feature) {
 
 			if(enumeration && enumeration.items){
 				var has_multiple = $("#div-"+enumeration.name).attr("data-type");
+				var add_empty_option = false;
 				var enum_value = $("#div-"+enumeration.name).attr("data-value");
 				if(has_multiple!="multiple"){
 					enum_html += '<select id="' + enumeration.name + '" class="form-control">';
+					add_empty_option = this.isNullableField(enumeration.name);
+					if (add_empty_option) {
+						// Si el valor actual no está en la enumeración (p. ej. NULL) el navegador selecciona esta primera opción vacía
+						enum_html += '<option value=""></option>';
+					}
 				}else{
 					enum_html += '<select id="' + enumeration.name + '" class="form-control multipleSelect" multiple="multiple">';
 				}
 				enum_value = ";" + enum_value + ";";
 				for (var j=0; j<enumeration.items.length; j++) {
+					if (add_empty_option && enumeration.items[j].name === "") {
+						continue; // enumeraciones antiguas con elemento vacío: ya se ha añadido la opción vacía
+					}
 					var enum_item_name = ";"+enumeration.items[j].name+";";
 					if (enum_value.indexOf(enum_item_name) !== -1) {
 						enum_html += '<option selected value="' + EditionBar.escapeHtml(enumeration.items[j].name) + '">' + EditionBar.escapeHtml(enumeration.items[j].name) + '</option>';
@@ -2019,6 +2045,9 @@ EditionBar.prototype.editFeatureForm = function(feature) {
 										value = value + option.value;
 									}
 									properties[field.id] = value;
+								} else if (self.featureType[i].type == "enumeration" && field.value === "") {
+									// Opción vacía: se envía NULL (la propiedad sin <Value> en la transacción WFS)
+									properties[field.id] = null;
 								} else if (self.isStringType(self.featureType[i].type)) {
 										if(self.featureType[i].name.startsWith("form_")) {
 											properties[field.id] = field.value;

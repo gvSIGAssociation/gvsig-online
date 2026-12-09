@@ -1949,6 +1949,11 @@ input_Json = draw2d.shape.layout.VerticalLayout.extend({
                                 '<label class="col-form-label" >'+gettext('URL:')+'</label>'+
                                 '<input type="text" id="url-'+ID+'" name="url" class="form-control"></input>'+
                             '</div>'+
+                            // Opcional: sin marcar solo se leen los atributos, como siempre
+                            '<div style="margin-top:8px">'+
+                                '<input type="checkbox" id="geometry-'+ID+'"/> '+
+                                '<label for="geometry-'+ID+'" title="'+gettext('Saves the geometry of each element in wkb_geometry, with its coordinate system. Unchecked, only the attributes are read.')+'">'+gettext('Read the geometry too (GeoJSON or ArcGIS)')+'</label>'+
+                            '</div>'+
                         '</form>'+
                     '</div>'+
                     '<div class="modal-footer">'+
@@ -2004,6 +2009,7 @@ input_Json = draw2d.shape.layout.VerticalLayout.extend({
                 {"json-file": $('#json-file-'+ID).val(),
                 "api-rest": $("#api-rest-"+ID).val(),
                 "url": $('#url-'+ID).val(),
+                "geometry": $('#geometry-'+ID).is(':checked'),
                 }
             ]}
 
@@ -19837,93 +19843,101 @@ output_Postgis = draw2d.shape.layout.VerticalLayout.extend({
 
         setColorIfIsOpened(jsonParams, this.cssClass, ID, icon)
 
+        // Etiqueta sin los dos puntos finales (se reutilizan los textos traducidos de siempre)
+        var noColon = function(text){ return String(text).replace(/\s*:\s*$/, ''); };
+        var pgOutChoice = function(value, idPrefix, text, title){
+            return '<label class="etl-choice" for="'+idPrefix+'-'+ID+'"'+(title ? ' title="'+title+'"' : '')+'>'+
+                       '<input type="radio" id="'+idPrefix+'-'+ID+'" name="operation-'+ID+'" value="'+value+'"'+(value === 'CREATE' ? ' checked="checked"' : '')+'>'+
+                       '<span>'+text+'</span>'+
+                   '</label>';
+        };
+
         $('#canvas-parent').append('<div id="dialog-output-postgis-'+ID+'" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">'+
-            '<div class="modal-dialog" role="document">'+
+            '<div class="modal-dialog etl-pgout" role="document">'+
                 '<div class="modal-content">'+
                     '<div class="modal-header">'+
-                        '<button type="button" class="close" data-dismiss="modal" aria-label="Close">'+
+                        '<button type="button" class="close" data-dismiss="modal" aria-label="'+gettext('Close')+'">'+
                             '<span aria-hidden="true">&times;</span>'+
                         '</button>'+
                         '<h4 class="modal-title">'+paramsTransTpl.replace('{}', gettext('PostGIS'))+'</h4>'+
                     '</div>'+
                     '<div class="modal-body">'+
                         '<form>'+
-                            '<div>'+
-                                '<label form="db" class="col-form-label">'+gettext('DB Connection:')+'</label>'+
-                                '<select id="db-option-'+ID+'" class="form-control"></select>'+
-                            '</div>'+
+                            // Destino: conexión, esquema y tabla (los dos últimos se cargan con ↻ o se escriben)
+                            '<section class="etl-form-section">'+
+                                '<h5 class="etl-form-section__title">'+gettext('Destination')+'</h5>'+
+                                '<div class="etl-form-field">'+
+                                    '<label for="db-option-'+ID+'">'+noColon(gettext('DB Connection:'))+'</label>'+
+                                    '<select id="db-option-'+ID+'" class="form-control"></select>'+
+                                '</div>'+
+                                '<div class="etl-form-field">'+
+                                    '<label for="schema-name-option-'+ID+'">'+noColon(gettext('Schema:'))+'</label>'+
+                                    '<div class="etl-form-inline">'+
+                                        '<div class="etl-form-inline__grow"><select id="schema-name-option-'+ID+'" class="form-control"></select></div>'+
+                                        '<a href="#" id="get-schemas-'+ID+'" class="etl-icon-btn" role="button" title="'+gettext('Get schemas')+'" aria-label="'+gettext('Get schemas')+'"><i class="fa fa-refresh" aria-hidden="true"></i></a>'+
+                                    '</div>'+
+                                '</div>'+
+                                '<div class="etl-form-field">'+
+                                    '<label for="tablename-'+ID+'">'+noColon(gettext('Table name:'))+'</label>'+
+                                    '<div class="etl-form-inline">'+
+                                        '<div class="etl-form-inline__grow"><select id="tablename-'+ID+'" class="form-control"></select></div>'+
+                                        '<a href="#" id="get-tables-out-'+ID+'" class="etl-icon-btn" role="button" title="'+gettext('Get tables')+'" aria-label="'+gettext('Get tables')+'"><i class="fa fa-refresh" aria-hidden="true"></i></a>'+
+                                    '</div>'+
+                                '</div>'+
+                            '</section>'+
 
-                            '<div class="row" style="margin-top:8px">'+
-                                '<div class="col-md-4">'+
-                                    '<label class="col-form-label">'+gettext('Get schemas')+':</label><br>'+
-                                    '<a href="#" id="get-schemas-'+ID+'" class="btn btn-default btn-sm">'+gettext('Get schemas')+'</a>'+
+                            '<section class="etl-form-section">'+
+                                '<h5 class="etl-form-section__title">'+gettext('Operation')+'</h5>'+
+                                '<div class="etl-choice-grid" role="radiogroup" aria-label="'+gettext('Operation')+'">'+
+                                    pgOutChoice('CREATE', 'create', gettext('Create'))+
+                                    pgOutChoice('OVERWRITE', 'overwrite', gettext('Overwrite'))+
+                                    pgOutChoice('DROPANDCREATE', 'dropandcreate', gettext('Drop and create'))+
+                                    pgOutChoice('APPEND', 'append', gettext('Append'))+
+                                    pgOutChoice('UPDATE', 'update', gettext('Update'))+
+                                    // Actualizar o insertar: actualiza por la columna de cruce y añade las filas nuevas
+                                    pgOutChoice('UPSERT', 'upsert', gettext('Update or insert'), gettext('Updates the rows that already exist (by the match column) and inserts the new ones'))+
+                                    pgOutChoice('DELETE', 'delete', gettext('Delete'))+
                                 '</div>'+
-                                '<div class="col-md-8">'+
-                                    '<label class="col-form-label">'+gettext('Schema:')+'</label>'+
-                                    '<select id="schema-name-option-'+ID+'" class="form-control"></select>'+
-                                '</div>'+
-                            '</div>'+
-                            '<div class="row" style="margin-top:8px">'+
-                                '<div class="col-md-4">'+
-                                    '<label class="col-form-label">'+gettext('Get tables')+':</label><br>'+
-                                    '<a href="#" id="get-tables-out-'+ID+'" class="btn btn-default btn-sm">'+gettext('Get tables')+'</a>'+
-                                '</div>'+
-                                '<div class="col-md-8">'+
-                                    '<label class="col-form-label">'+gettext('Table name:')+'</label>'+
-                                    '<select id="tablename-'+ID+'" class="form-control"></select>'+
-                                '</div>'+
-                            '</div>'+
-                            '<div class="row" style="margin-top:8px">'+
-                                '<div class="col-md-3">'+
-                                    '<label class="col-form-label">'+gettext('Operation:')+'</label>'+
-                                    '<div class="form-check">'+
-                                        '<input type="radio" id="create" name="operation-'+ID+'" class="form-check-input" value="CREATE" checked="checked">'+
-                                        '<label for="create" class="form-check-label">'+gettext('CREATE')+'</label>'+
-                                    '</div>'+
-                                    '<div class="form-check">'+
-                                        '<input type="radio" id="dropandcreate-'+ID+'" name="operation-'+ID+'" class="form-check-input" value="DROPANDCREATE">'+
-                                        '<label for="dropandcreate" class="form-check-label">'+gettext('DROP AND CREATE')+'</label>'+
-                                    '</div>'+
-                                    '<div class="form-check">'+
-                                        '<input type="radio" id="append-'+ID+'" name="operation-'+ID+'" class="form-check-input" value="APPEND">'+
-                                        '<label for="append" class="form-check-label">'+gettext('APPEND')+'</label>'+
-                                    '</div>'+
-                                '</div>'+
-                                '<div class="col-md-3">'+
-                                    '<label class="col-form-label">&nbsp;</label>'+
-                                    '<div class="form-check">'+
-                                        '<input type="radio" id="overwrite-'+ID+'" name="operation-'+ID+'" class="form-check-input" value="OVERWRITE">'+
-                                        '<label for="overwrite" class="form-check-label">'+gettext('OVERWRITE')+'</label>'+
-                                    '</div>'+
-                                    '<div class="form-check">'+
-                                        '<input type="radio" id="update-'+ID+'" name="operation-'+ID+'" class="form-check-input" value="UPDATE">'+
-                                        '<label for="update" class="form-check-label">'+gettext('UPDATE')+'</label>'+
-                                    '</div>'+
-                                    '<div class="form-check">'+
-                                        '<input type="radio" id="delete-'+ID+'" name="operation-'+ID+'" class="form-check-input" value="DELETE">'+
-                                        '<label for="delete" class="form-check-label">'+gettext('DELETE')+'</label>'+
-                                    '</div>'+
-                                '</div>'+
-                                '<div class="col-md-6">'+
-                                    '<label class="col-form-label">'+gettext('Match column:')+'</label>'+
+                            '</section>'+
+
+                            // Opciones: solo se ve el bloque de la operación elegida (syncPgOutSections)
+                            '<section class="etl-form-section" id="pgout-options-'+ID+'">'+
+                                '<h5 class="etl-form-section__title">'+gettext('Options')+'</h5>'+
+                                '<div class="etl-form-field" id="pgout-match-'+ID+'">'+
+                                    '<label for="match-'+ID+'">'+noColon(gettext('Match column:'))+'</label>'+
                                     '<select class="form-control" id="match-'+ID+'" disabled> </select>'+
-                                    '<label class="col-form-label">'+gettext('Order')+':</label>'+
-                                    '<input type="number" id="order-'+ID+'" value="0" class="form-control" style="width:80px;display:inline-block">'+
+                                    '<p class="etl-form-help">'+gettext('Column that identifies each row in the target table.')+'</p>'+
                                 '</div>'+
-                            '</div>'+
-                            '<div>'+
-                                '<label class="col-form-label">'+gettext('Preserve FID')+':</label>'+
-                                '<div class="form-check">'+
-                                    '<input type="checkbox" id="preserve-fid-'+ID+'" class="form-check-input" disabled>'+
-                                    '<label for="preserve-fid-'+ID+'" class="form-check-label">'+gettext('Preserve FID')+'</label>'+
+                                // Opciones de APPEND (opcionales; sin marcar, APPEND hace lo de siempre)
+                                '<div id="append-options-'+ID+'">'+
+                                    '<label class="etl-check" for="preserve-fid-'+ID+'">'+
+                                        '<input type="checkbox" id="preserve-fid-'+ID+'" disabled>'+
+                                        '<span>'+gettext('Preserve FID')+'</span>'+
+                                    '</label>'+
+                                    '<label class="etl-check" for="renumber-'+ID+'" title="'+gettext('Does not copy ogc_fid: the target table numbers the new rows. Needed to append to the same table again and again.')+'">'+
+                                        '<input type="checkbox" id="renumber-'+ID+'" disabled>'+
+                                        '<span>'+gettext('Number the rows in the target table')+'</span>'+
+                                    '</label>'+
+                                    '<div class="etl-form-sentence">'+
+                                        '<label for="retention-days-'+ID+'">'+gettext('Keep only the last')+'</label>'+
+                                        '<input type="number" min="1" step="1" id="retention-days-'+ID+'" class="form-control etl-form-sentence__num" disabled>'+
+                                        '<label for="retention-field-'+ID+'">'+gettext('days, by the date field')+'</label>'+
+                                        '<select id="retention-field-'+ID+'" class="form-control etl-form-sentence__select" disabled></select>'+
+                                    '</div>'+
+                                    '<p class="etl-form-help">'+gettext('Leave the days empty to keep all the rows.')+'</p>'+
                                 '</div>'+
-                            '</div>'+
-                            '<div id="gvsigol-fields-container-'+ID+'" style="display: block;">'+
-                                '<label class="col-form-label">'+gettext('Auto-create gvSIG Online fields')+':</label>'+
-                                '<div class="form-check">'+
-                                    '<input type="checkbox" id="create-gvsigol-fields-'+ID+'" class="form-check-input" checked>'+
-                                    '<label for="create-gvsigol-fields-'+ID+'" class="form-check-label">'+gettext('Create feat_date_gvol and feat_version_gvol fields')+'</label>'+
+                                '<div id="gvsigol-fields-container-'+ID+'">'+
+                                    '<label class="etl-check" for="create-gvsigol-fields-'+ID+'" title="'+gettext('Auto-create gvSIG Online fields')+'">'+
+                                        '<input type="checkbox" id="create-gvsigol-fields-'+ID+'" checked>'+
+                                        '<span>'+gettext('Create feat_date_gvol and feat_version_gvol fields')+'</span>'+
+                                    '</label>'+
                                 '</div>'+
+                            '</section>'+
+
+                            '<div class="etl-form-field etl-form-field--row">'+
+                                '<label for="order-'+ID+'">'+gettext('Order')+'</label>'+
+                                '<input type="number" id="order-'+ID+'" value="0" class="form-control etl-form-sentence__num">'+
+                                '<span class="etl-form-help">'+gettext('Outputs with a lower number are written first.')+'</span>'+
                             '</div>'+
                         '</form>'+
                     '</div>'+
@@ -19946,7 +19960,7 @@ output_Postgis = draw2d.shape.layout.VerticalLayout.extend({
 
         $('input:radio[name="operation-'+ID+'"]').change(function(){
             
-            if ($(this).val()=='UPDATE' || $(this).val()=='DELETE'){
+            if ($(this).val()=='UPDATE' || $(this).val()=='UPSERT' || $(this).val()=='DELETE'){
                 $('#match-'+ID).attr('disabled', false)
             }
             else{
@@ -19968,6 +19982,40 @@ output_Postgis = draw2d.shape.layout.VerticalLayout.extend({
             } else {
                 $('#preserve-fid-'+ID).prop('disabled', true).prop('checked', false);
             }
+        });
+
+        // Opciones de APPEND: activas solo con APPEND; «Numerar» y «Preserve FID» se excluyen
+        var syncAppendOptions = function(){
+            var isAppend = $('input:radio[name="operation-'+ID+'"]:checked').val() === 'APPEND';
+            $('#renumber-'+ID+', #retention-days-'+ID+', #retention-field-'+ID).prop('disabled', !isAppend);
+            if (!isAppend){
+                $('#renumber-'+ID).prop('checked', false);
+                $('#retention-days-'+ID).val('');
+            }
+            if ($('#renumber-'+ID).is(':checked')){
+                $('#preserve-fid-'+ID).prop('checked', false).prop('disabled', true);
+            } else if (isAppend){
+                $('#preserve-fid-'+ID).prop('disabled', false);
+            }
+        };
+        $('input[name="operation-'+ID+'"]').change(syncAppendOptions);
+        $('#renumber-'+ID).change(syncAppendOptions);
+
+        // Solo se ve el bloque de opciones de la operación elegida; sin ninguno, se oculta la sección
+        var syncPgOutSections = function(){
+            var op = $('input:radio[name="operation-'+ID+'"]:checked').val();
+            var showMatch = op === 'UPDATE' || op === 'UPSERT' || op === 'DELETE';
+            var showAppend = op === 'APPEND';
+            var showFields = op === 'CREATE' || op === 'DROPANDCREATE';
+            $('#pgout-match-'+ID).toggle(showMatch);
+            $('#append-options-'+ID).toggle(showAppend);
+            $('#gvsigol-fields-container-'+ID).toggle(showFields);
+            $('#pgout-options-'+ID).toggle(showMatch || showAppend || showFields);
+        };
+        $('input[name="operation-'+ID+'"]').change(syncPgOutSections);
+
+        $('#get-schemas-'+ID+', #get-tables-out-'+ID).on("click", function(e){
+            e.preventDefault();
         });
         
         $('#get-schemas-'+ID).on("click", function(){
@@ -20063,6 +20111,7 @@ output_Postgis = draw2d.shape.layout.VerticalLayout.extend({
                 if ((JSON.stringify(schemaEdge) != JSON.stringify(schemaOld) || schema==[]) && !editablerestrictedly){
                     schema = schemaEdge
                     refillSelectPreserving($('#match-'+ID), schema, getStoredParamValue(ID, 'match'))
+                    refillSelectPreserving($('#retention-field-'+ID), schema, getStoredParamValue(ID, 'retention-field'))
                 }
 
             },100);
@@ -20086,6 +20135,7 @@ output_Postgis = draw2d.shape.layout.VerticalLayout.extend({
             };
 
             if ($('input:radio[name="operation-'+ID+'"]:checked').val() === 'UPDATE' || 
+                $('input:radio[name="operation-'+ID+'"]:checked').val() === 'UPSERT' ||
                 $('input:radio[name="operation-'+ID+'"]:checked').val() === 'DELETE') {
                 $('#match-'+ID).attr('disabled', false);
             } else {
@@ -20106,6 +20156,8 @@ output_Postgis = draw2d.shape.layout.VerticalLayout.extend({
             else{
                 $('#gvsigol-fields-container-'+ID).hide()
             }
+            syncAppendOptions();
+            syncPgOutSections();
 
             $('#dialog-output-postgis-'+ID).modal('show')
 
@@ -20207,7 +20259,10 @@ output_Postgis = draw2d.shape.layout.VerticalLayout.extend({
                 "operation": $('input:radio[name="operation-'+ID+'"]:checked').val(),
                 "order": $('#order-'+ID).val(),
                 "preserve-fid": $('#preserve-fid-'+ID).is(':checked'),
-                "create-gvsigol-fields": $('#create-gvsigol-fields-'+ID).is(':checked')}
+                "create-gvsigol-fields": $('#create-gvsigol-fields-'+ID).is(':checked'),
+                "renumber": $('#renumber-'+ID).is(':checked'),
+                "retention-days": $('#retention-days-'+ID).val(),
+                "retention-field": $('#retention-field-'+ID).val()}
             ]}
             
             paramsPostgis['schema-old'] = schemaEdge

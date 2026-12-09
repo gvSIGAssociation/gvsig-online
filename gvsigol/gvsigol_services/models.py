@@ -1310,12 +1310,24 @@ class Layer(models.Model):
     # table name for postgis layers, not defined for the rest
     source_name = models.TextField(null=True, blank=True)
     real_time = models.BooleanField(default=False)
-    update_interval = models.IntegerField(null=True, default=1000)
+    # Intervalo de refresco de «Ver en tiempo real», en milisegundos (los visores aplican un mínimo de 30 s)
+    update_interval = models.IntegerField(null=True, default=60000)
     featureapi_endpoint = models.CharField(
         max_length=100, null=False, default='/api/v1')
 
     def __str__(self):
         return self.name
+
+    @property
+    def update_interval_seconds(self):
+        """Intervalo en segundos tal como lo aplican los visores: 60 si no hay valor y nunca menos de 30."""
+        try:
+            seconds = int(round(self.update_interval / 1000))
+        except (TypeError, ValueError):
+            return 60
+        if seconds <= 0:
+            return 60
+        return max(seconds, 30)
 
     def get_qualified_name(self):
         return self.datastore.workspace.name + ":" + self.name
@@ -2148,14 +2160,37 @@ class FavoriteFilter(models.Model):
         """
         Devuelve un resumen legible del filtro
         """
-        if self.filter_data:
-            filter_queries = self.filter_data.get('filterQueries', [])
-            operator = self.filter_data.get('filterOperator', 'AND')
-            
-            if filter_queries:
-                query_count = len(filter_queries)
-                return f"{query_count} query{'s' if query_count > 1 else ''} with {operator} operator"
-        
+        if not isinstance(self.filter_data, dict):
+            return "No filter data"
+
+        def queries_summary(filter_queries, operator):
+            query_count = len(filter_queries)
+            return f"{query_count} query{'s' if query_count > 1 else ''} with {operator} operator"
+
+        # v2 (visor): each filter kind is an optional piece; several pieces are a combination
+        try:
+            version = int(self.filter_data.get('version') or 1)
+        except (TypeError, ValueError):
+            version = 1
+        if version >= 2:
+            summary = []
+            attribute = self.filter_data.get('attribute') or {}
+            if attribute.get('filterQueries'):
+                summary.append('attributes: ' + queries_summary(
+                    attribute['filterQueries'], attribute.get('filterOperator', 'AND')))
+            selection = self.filter_data.get('selection') or {}
+            if selection.get('pks'):
+                summary.append(f"selection: {len(selection['pks'])} features")
+            spatial = self.filter_data.get('spatial') or {}
+            if spatial.get('secondaryLayerId'):
+                layer = spatial.get('secondaryLayerTitle') or spatial['secondaryLayerId']
+                summary.append(f"between layers: {spatial.get('predicate', 'INTERSECTS')} {layer}")
+            return '; '.join(summary) if summary else "No filter data"
+
+        filter_queries = self.filter_data.get('filterQueries', [])
+        if filter_queries:
+            return queries_summary(filter_queries, self.filter_data.get('filterOperator', 'AND'))
+
         return "No filter data"
 
     def is_accessible_by_user(self, user):
