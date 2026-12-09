@@ -2574,3 +2574,109 @@ class SymbolPresetsTest(TestCase):
         self.assertIn('<script id="gol-symbol-presets" type="application/json">', html)
         data = json.loads(html.split('>', 1)[1].rsplit('</script>', 1)[0])
         self.assertIn('main_road', [p['id'] for p in data['LineSymbolizer']['presets']])
+
+
+# ---------------------------------------------------------------------------
+# Copiar estilos (F1 de «Copiar estilo de otra capa»): copia completa de simbolizadores.
+# ---------------------------------------------------------------------------
+
+def _full_rows(style):
+    '''Reglas y simbolizadores de un estilo con todos sus campos, sin ids (para comparar copias).'''
+    from gvsigol_symbology import services
+    out = []
+    for rule in Rule.objects.filter(style=style).order_by('order', 'id'):
+        row = {f.name: getattr(rule, f.attname) for f in Rule._meta.concrete_fields
+               if f.name not in ('id', 'style')}
+        symbolizers = []
+        for s in Symbolizer.objects.filter(rule=rule).order_by('id'):
+            child = services.concrete_symbolizer(s)
+            item = {'type': type(child).__name__}
+            for f in type(child)._meta.concrete_fields:
+                if f.name in ('id', 'symbolizer_ptr', 'rule', 'color_map'):
+                    continue
+                item[f.name] = getattr(child, f.attname)
+            if isinstance(child, RasterSymbolizer) and child.color_map_id:
+                cm = child.color_map
+                item['color_map'] = {
+                    'type': cm.type, 'extended': cm.extended,
+                    'entries': list(ColorMapEntry.objects.filter(color_map=cm).order_by('order', 'id')
+                                    .values_list('order', 'color', 'quantity', 'label', 'opacity')),
+                }
+            symbolizers.append(item)
+        row['symbolizers'] = symbolizers
+        out.append(row)
+    return out
+
+
+class SymbolizerCloneTest(TestCase):
+    """Copiar un estilo conserva todos los campos de los simbolizadores, también `options`."""
+
+    def _source(self):
+        style = _style('copy_src', 'UV')
+        for i, (name, (_geom, maker, options, columns)) in enumerate(sorted(NEW_SYMBOL_CASES.items())):
+            rule = _rule(style, 'r_' + name, filter_obj={'type': 'is_equal_to', 'field': 'tipo', 'value': name},
+                         order=i, minscale=1000, maxscale=50000)
+            maker(rule, options, **columns)
+        legacy = _rule(style, 'r_legacy', order=100)
+        _poly(legacy, order=0, dash='5 10')
+        _line(legacy, order=1)
+        _mark(legacy, order=2, wkn='star')
+        _text(legacy, order=3)
+        ExternalGraphicSymbolizer.objects.create(rule=legacy, order=4, opacity=1, size=24, rotation=45,
+                                                 online_resource='/media/icono.png', format='image/png')
+        return style
+
+    def test_clone_is_identical_and_keeps_options(self):
+        from gvsigol_symbology import services
+        original = self._source()
+        expected = _full_rows(original)
+        self.assertTrue(any(s.get('options') for r in expected for s in r['symbolizers']))
+        target = _style('copy_dst', 'UV')
+        services._clone_layer_style(target, Style.objects.get(id=original.id))
+        self.assertEqual(_full_rows(target), expected)
+        # el original sigue igual y no comparte filas con la copia
+        self.assertEqual(_full_rows(original), expected)
+        src_ids = set(Symbolizer.objects.filter(rule__style=original).values_list('id', flat=True))
+        dst_ids = set(Symbolizer.objects.filter(rule__style=target).values_list('id', flat=True))
+        self.assertFalse(src_ids & dst_ids)
+        self.assertEqual(len(src_ids), len(dst_ids))
+
+    def test_raster_symbolizer_gets_its_own_color_map(self):
+        from gvsigol_symbology import services
+        original = _style('raster_src', 'CT')
+        rule = _rule(original, 'raster_r0')
+        cm = ColorMap.objects.create(type='ramp', extended=True)
+        for i, (color, q) in enumerate((('#000000', 0), ('#ff0000', 50.5), ('#ffffff', 100))):
+            ColorMapEntry.objects.create(order=i, color_map=cm, color=color, quantity=q, label=str(q), opacity=0.9)
+        RasterSymbolizer.objects.create(rule=rule, order=0, opacity=0.7, color_map=cm)
+        target = _style('raster_dst', 'CT')
+        services._clone_layer_style(target, Style.objects.get(id=original.id))
+        self.assertEqual(_full_rows(target), _full_rows(original))
+        copy = RasterSymbolizer.objects.get(rule__style=target)
+        self.assertNotEqual(copy.color_map_id, cm.id)
+        self.assertEqual(ColorMapEntry.objects.filter(color_map=cm).count(), 3)
+
+    def test_clone_layer_style_copies_style_fields(self):
+        from gvsigol_symbology import services
+        original = self._source()
+        Style.objects.filter(id=original.id).update(minscale=10, maxscale=20, options='{"x": 1}', is_default=True)
+        expected = _full_rows(original)
+        new = services.clone_layer_style(Style.objects.get(id=original.id), _layer('destino'),
+                                         new_style_name='ws_copy_src')
+        self.assertNotEqual(new.id, original.id)
+        self.assertEqual((new.name, new.type, new.minscale, new.maxscale, new.options),
+                         ('ws_copy_src', 'UV', 10, 20, '{"x": 1}'))
+        self.assertEqual(_full_rows(new), expected)
+        self.assertEqual(Style.objects.get(id=original.id).name, 'copy_src')
+
+    def test_symbolizer_without_subclass_is_skipped(self):
+        from gvsigol_symbology import services
+        original = _style('bare_src', 'US')
+        rule = _rule(original, 'bare_r0')
+        _poly(rule)
+        Symbolizer.objects.create(rule=rule, order=9)   # fila huérfana: no se copia ni rompe la copia
+        target = _style('bare_dst', 'US')
+        with self.assertLogs('gvsigol', level='WARNING'):
+            services._clone_layer_style(target, Style.objects.get(id=original.id))
+        self.assertEqual(PolygonSymbolizer.objects.filter(rule__style=target).count(), 1)
+        self.assertEqual(Symbolizer.objects.filter(rule__style=target).count(), 1)

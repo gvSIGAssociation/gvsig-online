@@ -1826,6 +1826,9 @@ msgstr "Select the legend image"
 msgid "Style type not allowed for this layer"
 msgstr "This style type cannot be used on this layer"
 
+msgid "This style type depends on other layers and cannot be copied"
+msgstr "This style type depends on other layers and cannot be copied"
+
 #: gvsigol_symbology/editor_service.py
 msgid "The SLD is empty"
 msgstr "The SLD is empty"

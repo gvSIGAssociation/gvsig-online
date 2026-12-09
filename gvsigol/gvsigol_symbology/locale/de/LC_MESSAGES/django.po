@@ -1745,6 +1745,9 @@ msgstr "Wählen Sie das Legendenbild"
 msgid "Style type not allowed for this layer"
 msgstr "Dieser Stiltyp kann für diese Ebene nicht verwendet werden"
 
+msgid "This style type depends on other layers and cannot be copied"
+msgstr "Dieser Stiltyp hängt von anderen Ebenen ab und kann nicht kopiert werden"
+
 #: gvsigol_symbology/editor_service.py
 msgid "The SLD is empty"
 msgstr "Das SLD ist leer"
@@ -1776,3 +1779,144 @@ msgstr "Dieser Stiltyp kann nicht bearbeitet werden"
 #: gvsigol_symbology/editor_service.py
 msgid "Unknown style type"
 msgstr "Unbekannter Stiltyp"
+
+msgid "Choose the style to copy"
+msgstr "Wählen Sie den zu kopierenden Stil"
+
+msgctxt "symbology"
+msgid "Copy from another layer"
+msgstr "Von einer anderen Ebene kopieren"
+
+#, python-format
+msgctxt "symbology"
+msgid "Create a style in «%(title)s» identical to a style of another layer."
+msgstr "In «%(title)s» einen Stil erstellen, der mit einem Stil einer anderen Ebene identisch ist."
+
+msgctxt "symbology"
+msgid "Style to copy"
+msgstr "Zu kopierender Stil"
+
+msgctxt "symbology"
+msgid "Search layer"
+msgstr "Ebene suchen"
+
+msgctxt "symbology"
+msgid "Layer title or name"
+msgstr "Titel oder Name der Ebene"
+
+msgctxt "symbology"
+msgid "Only the layers you can see are listed."
+msgstr "Es werden nur die Ebenen angezeigt, die Sie sehen dürfen."
+
+msgctxt "symbology"
+msgid "Layers and styles"
+msgstr "Ebenen und Stile"
+
+msgctxt "symbology"
+msgid "New style"
+msgstr "Neuer Stil"
+
+msgctxt "symbology"
+msgid "optional"
+msgstr "optional"
+
+msgctxt "symbology"
+msgid "If you leave it empty, the title of the copied style is used."
+msgstr "Wenn Sie es leer lassen, wird der Titel des kopierten Stils verwendet."
+
+msgctxt "symbology"
+msgid "Copy style"
+msgstr "Stil kopieren"
+
+msgctxt "symbology"
+msgid "About the copy"
+msgstr "Zur Kopie"
+
+msgctxt "symbology"
+msgid "Rules, filters, scales, symbols and labels are copied, with all their options."
+msgstr "Regeln, Filter, Maßstäbe, Symbole und Beschriftungen werden mit allen Optionen kopiert."
+
+msgctxt "symbology"
+msgid "The copy is independent: changing it does not change the original style."
+msgstr "Die Kopie ist unabhängig: Änderungen an ihr ändern den ursprünglichen Stil nicht."
+
+msgctxt "symbology"
+msgid "If this layer lacks a field used by the style, you are warned; the rules that use it will not draw anything until you adjust them."
+msgstr "Fehlt dieser Ebene ein Feld, das der Stil verwendet, werden Sie gewarnt; die Regeln, die es verwenden, zeichnen nichts, bis Sie sie anpassen."
+
+msgctxt "symbology"
+msgid "Area aggregation and multiscale choropleth styles depend on other layers and cannot be copied."
+msgstr "Stile der Flächenaggregation und Mehrmaßstabs-Choroplethen hängen von anderen Ebenen ab und können nicht kopiert werden."
+
+msgctxt "symbology"
+msgid "Searching layers..."
+msgstr "Ebenen werden gesucht..."
+
+msgctxt "symbology"
+msgid "No layers with styles match the search."
+msgstr "Keine Ebene mit Stilen entspricht der Suche."
+
+msgctxt "symbology"
+msgid "The layers could not be loaded. Try again."
+msgstr "Die Ebenen konnten nicht geladen werden. Versuchen Sie es erneut."
+
+msgctxt "symbology"
+msgid "Default"
+msgstr "Standard"
+
+msgctxt "symbology"
+msgid "Cannot be copied"
+msgstr "Kann nicht kopiert werden"
+
+msgctxt "symbology"
+msgid "Checking the style..."
+msgstr "Stil wird geprüft..."
+
+msgctxt "symbology"
+msgid "This layer has all the fields that the style uses."
+msgstr "Diese Ebene hat alle Felder, die der Stil verwendet."
+
+msgctxt "symbology"
+msgid "The style does not use any field."
+msgstr "Der Stil verwendet keine Felder."
+
+msgctxt "symbology"
+msgid "The fields of this layer could not be checked."
+msgstr "Die Felder dieser Ebene konnten nicht geprüft werden."
+
+msgctxt "symbology"
+msgid "This layer does not have these fields used by the style:"
+msgstr "Dieser Ebene fehlen folgende Felder, die der Stil verwendet:"
+
+msgctxt "symbology"
+msgid "You can copy it anyway and adjust the rules afterwards."
+msgstr "Sie können ihn trotzdem kopieren und die Regeln danach anpassen."
+
+#, python-format
+msgctxt "symbology"
+msgid "The geometry types are different: the style is for %(source)s and this layer has %(target)s."
+msgstr "Die Geometrietypen sind verschieden: Der Stil ist für %(source)s, diese Ebene hat %(target)s."
+
+msgctxt "symbology"
+msgid "points"
+msgstr "Punkte"
+
+msgctxt "symbology"
+msgid "lines"
+msgstr "Linien"
+
+msgctxt "symbology"
+msgid "polygons"
+msgstr "Polygone"
+
+msgctxt "symbology"
+msgid "Only the first 50 layers are shown: type to narrow the search."
+msgstr "Es werden nur die ersten 50 Ebenen angezeigt: Geben Sie etwas ein, um die Suche einzugrenzen."
+
+msgctxt "symbology"
+msgid "Creates an identical copy of a style of another layer that you can see, with its rules, symbols and labels. Warns you if this layer lacks a field that the style uses."
+msgstr "Erstellt eine identische Kopie eines Stils einer anderen Ebene, die Sie sehen dürfen, mit Regeln, Symbolen und Beschriftungen. Warnt, wenn dieser Ebene ein vom Stil verwendetes Feld fehlt."
+
+msgctxt "symbology"
+msgid "The same symbology for the current and the historical layer of a data source."
+msgstr "Dieselbe Symbologie für die aktuelle und die historische Ebene einer Datenquelle."

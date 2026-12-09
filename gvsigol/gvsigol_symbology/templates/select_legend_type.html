@@ -126,6 +126,14 @@
 							<span class="gol-sym-type-card__example"><span class="gol-sym-type-card__example-label">{% trans "Example" context "symbology" %}:</span> {% trans "Copy a style from another layer or another installation." context "symbology" %}</span>
 						</span>
 					</a>
+					<a class="gol-sym-type-card" href="{% url 'style_copy' layer.id %}" data-testid="symbology-copy-from-layer">
+						<span class="gol-sym-type-card__icon"><i class="fa fa-files-o" aria-hidden="true"></i></span>
+						<span class="gol-sym-type-card__body">
+							<span class="gol-sym-type-card__title">{% trans "Copy from another layer" context "symbology" %}</span>
+							<span class="gol-sym-type-card__desc">{% trans "Creates an identical copy of a style of another layer that you can see, with its rules, symbols and labels. Warns you if this layer lacks a field that the style uses." context "symbology" %}</span>
+							<span class="gol-sym-type-card__example"><span class="gol-sym-type-card__example-label">{% trans "Example" context "symbology" %}:</span> {% trans "The same symbology for the current and the historical layer of a data source." context "symbology" %}</span>
+						</span>
+					</a>
 				</div>
 			</div>
 		</div>

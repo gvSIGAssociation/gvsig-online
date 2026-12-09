@@ -1295,6 +1295,70 @@ def sld_import(request, layer_id):
     return render(request, 'sld_import.html', response)
 
 
+# --- Copiar estilo de otra capa (style_copy.py) ------------------------------------------------
+
+def _style_copy_json(data, status=200):
+    return HttpResponse(json.dumps(data), content_type='application/json', status=status)
+
+
+@login_required()
+@staff_required
+@layer_manager_required
+def style_copy(request, layer_id):
+    """Página «Copiar de otra capa»: elegir capa y estilo de origen y crear la copia en esta capa."""
+    from . import style_copy as copy_service
+    from .editor_service import EditorError
+    layer = get_object_or_404(Layer.objects.select_related('datastore__workspace__server'), id=int(layer_id))
+    response = {'layer': layer, 'style_title': '', 'is_default': False}
+    if request.method != 'POST':
+        return render(request, 'style_copy.html', response)
+    title = (request.POST.get('style-title') or '').strip()[:100]
+    is_default = 'style-is-default' in request.POST
+    response.update({'style_title': title, 'is_default': is_default})
+    try:
+        source_layer, style = copy_service.get_source(request, request.POST.get('source-layer'),
+                                                      request.POST.get('source-style'))
+        gs = geographic_servers.get_instance().get_server_by_id(layer.datastore.workspace.server.id)
+        copy_service.copy_style(source_layer, style, layer, gs, is_default=is_default, title=title)
+    except EditorError as exc:
+        response['message'] = _('Choose the style to copy') if exc.status == 404 else str(exc)
+        return render(request, 'style_copy.html', response)
+    except Exception:
+        logger.exception('Error copiando un estilo a la capa %s', layer.name)
+        response['message'] = _('Error creating style')
+        return render(request, 'style_copy.html', response)
+    return redirect('style_layer_list')
+
+
+@login_required()
+@staff_required
+@layer_manager_required
+@require_GET
+def style_copy_sources(request, layer_id):
+    """JSON: capas legibles con estilos que se pueden copiar a esta capa (?q= filtra por título o nombre)."""
+    from . import style_copy as copy_service
+    layer = get_object_or_404(Layer, id=int(layer_id))
+    items = copy_service.source_layers(request, layer, query=(request.GET.get('q') or '')[:100])
+    return _style_copy_json({'ok': True, 'layers': items})
+
+
+@login_required()
+@staff_required
+@layer_manager_required
+@require_GET
+def style_copy_check(request, layer_id):
+    """JSON: avisos antes de copiar (campos que faltan, geometría distinta, tipo no copiable)."""
+    from . import style_copy as copy_service
+    from .editor_service import EditorError
+    layer = get_object_or_404(Layer, id=int(layer_id))
+    try:
+        source_layer, style = copy_service.get_source(request, request.GET.get('source_layer'),
+                                                      request.GET.get('source_style'))
+    except EditorError as exc:
+        return _style_copy_json({'ok': False, 'error': _('Not found')}, status=exc.status)
+    return _style_copy_json({'ok': True, 'check': copy_service.check_copy(source_layer, style, layer)})
+
+
 @login_required()
 @staff_required
 def color_ramp_add(request, color_ramp_folder_id):

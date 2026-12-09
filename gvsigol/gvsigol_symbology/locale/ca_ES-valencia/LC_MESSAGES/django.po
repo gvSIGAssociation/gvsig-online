@@ -2172,6 +2172,9 @@ msgstr "Tria la imatge de la llegenda"
 msgid "Style type not allowed for this layer"
 msgstr "Este tipus d'estil no es pot utilitzar en esta capa"
 
+msgid "This style type depends on other layers and cannot be copied"
+msgstr "Este tipus d'estil depén d'altres capes i no es pot copiar"
+
 #: gvsigol_symbology/editor_service.py
 msgid "The SLD is empty"
 msgstr "L'SLD està buit"
@@ -3305,3 +3308,144 @@ msgstr "Acoloreix els polígons amb un camp i canvia de nivell administratiu amb
 msgctxt "symbology"
 msgid "Population by region at small scales and by municipality at larger scales."
 msgstr "Població per regió a escales xicotetes i per municipi a escales majors."
+
+msgid "Choose the style to copy"
+msgstr "Trieu l'estil que voleu copiar"
+
+msgctxt "symbology"
+msgid "Copy from another layer"
+msgstr "Copiar d'una altra capa"
+
+#, python-format
+msgctxt "symbology"
+msgid "Create a style in «%(title)s» identical to a style of another layer."
+msgstr "Crear en «%(title)s» un estil idèntic a un estil d'una altra capa."
+
+msgctxt "symbology"
+msgid "Style to copy"
+msgstr "Estil que es copia"
+
+msgctxt "symbology"
+msgid "Search layer"
+msgstr "Buscar capa"
+
+msgctxt "symbology"
+msgid "Layer title or name"
+msgstr "Títol o nom de la capa"
+
+msgctxt "symbology"
+msgid "Only the layers you can see are listed."
+msgstr "Només apareixen les capes que podeu vore."
+
+msgctxt "symbology"
+msgid "Layers and styles"
+msgstr "Capes i estils"
+
+msgctxt "symbology"
+msgid "New style"
+msgstr "Estil nou"
+
+msgctxt "symbology"
+msgid "optional"
+msgstr "opcional"
+
+msgctxt "symbology"
+msgid "If you leave it empty, the title of the copied style is used."
+msgstr "Si el deixeu buit, s'utilitza el títol de l'estil copiat."
+
+msgctxt "symbology"
+msgid "Copy style"
+msgstr "Copiar estil"
+
+msgctxt "symbology"
+msgid "About the copy"
+msgstr "Sobre la còpia"
+
+msgctxt "symbology"
+msgid "Rules, filters, scales, symbols and labels are copied, with all their options."
+msgstr "Es copien les regles, els filtres, les escales, els símbols i les etiquetes, amb totes les opcions."
+
+msgctxt "symbology"
+msgid "The copy is independent: changing it does not change the original style."
+msgstr "La còpia és independent: canviar-la no canvia l'estil original."
+
+msgctxt "symbology"
+msgid "If this layer lacks a field used by the style, you are warned; the rules that use it will not draw anything until you adjust them."
+msgstr "Si a esta capa li falta un camp que utilitza l'estil, se vos avisa; les regles que l'utilitzen no dibuixaran res fins que les ajusteu."
+
+msgctxt "symbology"
+msgid "Area aggregation and multiscale choropleth styles depend on other layers and cannot be copied."
+msgstr "Els estils d'agrupació per àrees i de coropletes multiescala depenen d'altres capes i no es poden copiar."
+
+msgctxt "symbology"
+msgid "Searching layers..."
+msgstr "S'estan buscant capes..."
+
+msgctxt "symbology"
+msgid "No layers with styles match the search."
+msgstr "Cap capa amb estils no coincidix amb la busca."
+
+msgctxt "symbology"
+msgid "The layers could not be loaded. Try again."
+msgstr "No s'han pogut carregar les capes. Torneu-ho a provar."
+
+msgctxt "symbology"
+msgid "Default"
+msgstr "Per defecte"
+
+msgctxt "symbology"
+msgid "Cannot be copied"
+msgstr "No es pot copiar"
+
+msgctxt "symbology"
+msgid "Checking the style..."
+msgstr "S'està comprovant l'estil..."
+
+msgctxt "symbology"
+msgid "This layer has all the fields that the style uses."
+msgstr "Esta capa té tots els camps que utilitza l'estil."
+
+msgctxt "symbology"
+msgid "The style does not use any field."
+msgstr "L'estil no utilitza cap camp."
+
+msgctxt "symbology"
+msgid "The fields of this layer could not be checked."
+msgstr "No s'han pogut comprovar els camps d'esta capa."
+
+msgctxt "symbology"
+msgid "This layer does not have these fields used by the style:"
+msgstr "Esta capa no té estos camps que utilitza l'estil:"
+
+msgctxt "symbology"
+msgid "You can copy it anyway and adjust the rules afterwards."
+msgstr "Podeu copiar-lo igualment i ajustar les regles després."
+
+#, python-format
+msgctxt "symbology"
+msgid "The geometry types are different: the style is for %(source)s and this layer has %(target)s."
+msgstr "Els tipus de geometria són diferents: l'estil és per a %(source)s i esta capa té %(target)s."
+
+msgctxt "symbology"
+msgid "points"
+msgstr "punts"
+
+msgctxt "symbology"
+msgid "lines"
+msgstr "línies"
+
+msgctxt "symbology"
+msgid "polygons"
+msgstr "polígons"
+
+msgctxt "symbology"
+msgid "Only the first 50 layers are shown: type to narrow the search."
+msgstr "Només es mostren les 50 primeres capes: escriviu per a acotar la busca."
+
+msgctxt "symbology"
+msgid "Creates an identical copy of a style of another layer that you can see, with its rules, symbols and labels. Warns you if this layer lacks a field that the style uses."
+msgstr "Crea una còpia idèntica d'un estil d'una altra capa que pugueu vore, amb les regles, els símbols i les etiquetes. Avisa si a esta capa li falta algun camp que utilitza l'estil."
+
+msgctxt "symbology"
+msgid "The same symbology for the current and the historical layer of a data source."
+msgstr "La mateixa simbologia per a la capa actual i la històrica d'una font de dades."

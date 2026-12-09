@@ -841,74 +841,69 @@ def clone_with_subclass(obj):
 
     return obj
 
+# Subclases de Symbolizer (herencia multitabla) y el nombre de su enlace desde Symbolizer
+SYMBOLIZER_SUBCLASSES = (
+    ('marksymbolizer', MarkSymbolizer),
+    ('externalgraphicsymbolizer', ExternalGraphicSymbolizer),
+    ('linesymbolizer', LineSymbolizer),
+    ('polygonsymbolizer', PolygonSymbolizer),
+    ('textsymbolizer', TextSymbolizerModel),
+    ('rastersymbolizer', RasterSymbolizer),
+)
+
+
+def concrete_symbolizer(symbolizer):
+    """La instancia de la subclase (MarkSymbolizer, TextSymbolizer…) de un Symbolizer, o None."""
+    for accessor, model in SYMBOLIZER_SUBCLASSES:
+        if isinstance(symbolizer, model):
+            return symbolizer
+        try:
+            return getattr(symbolizer, accessor)
+        except model.DoesNotExist:
+            continue
+    return None
+
+
+def clone_symbolizer(symbolizer, rule):
+    """
+    Copia un simbolizador en otra regla con todos sus campos, también `options` (tramas, guiones,
+    marcas en línea, etiquetado avanzado). Un RasterSymbolizer se lleva una copia de su ColorMap.
+    Devuelve la copia, o None si el simbolizador no tiene subclase conocida.
+    """
+    child = concrete_symbolizer(symbolizer)
+    if child is None:
+        LOG.warning("Symbolizer %s without a known subclass: not cloned", symbolizer.pk)
+        return None
+    color_map = child.color_map if isinstance(child, RasterSymbolizer) else None
+    # Copia en herencia multitabla: pk (el enlace al padre) e id (el del padre) a None
+    child.pk = None
+    child.id = None
+    child._state.adding = True
+    child.rule = rule
+    if color_map is not None:
+        entries = list(ColorMapEntry.objects.filter(color_map=color_map).order_by('order', 'id'))
+        color_map.pk = None
+        color_map._state.adding = True
+        color_map.save()
+        for entry in entries:
+            entry.pk = None
+            entry._state.adding = True
+            entry.color_map = color_map
+            entry.save()
+        child.color_map = color_map
+    child.save()
+    return child
+
+
 def _clone_layer_style(style, original_style):
     for rule in Rule.objects.filter(style=original_style).order_by('order'):
         old_id = rule.pk
         rule.pk = None # cloning
         rule.style = style
         rule.save()
-        
-        new_rule_instance = Rule.objects.get(id=rule.pk)
-        old_rule_instance = Rule.objects.get(id=old_id)
-        original_symbolizers = Symbolizer.objects.filter(rule=old_rule_instance)
-        for original_symbolizer in original_symbolizers:
-            if hasattr(original_symbolizer, 'externalgraphicsymbolizer'):
-                symbolizer = ExternalGraphicSymbolizer(
-                    rule = new_rule_instance,
-                    order = original_symbolizer.externalgraphicsymbolizer.order,
-                    opacity = original_symbolizer.externalgraphicsymbolizer.opacity,
-                    size = original_symbolizer.externalgraphicsymbolizer.size,
-                    rotation = original_symbolizer.externalgraphicsymbolizer.rotation,
-                    online_resource = original_symbolizer.externalgraphicsymbolizer.online_resource,
-                    format = original_symbolizer.externalgraphicsymbolizer.format,
-                )
-                symbolizer.save()
-                    
-            elif hasattr(original_symbolizer, 'polygonsymbolizer'):
-                symbolizer = PolygonSymbolizer(
-                    rule = new_rule_instance,
-                    order = original_symbolizer.polygonsymbolizer.order,
-                    fill = original_symbolizer.polygonsymbolizer.fill,
-                    fill_opacity = original_symbolizer.polygonsymbolizer.fill_opacity,
-                    stroke = original_symbolizer.polygonsymbolizer.stroke,
-                    stroke_width = original_symbolizer.polygonsymbolizer.stroke_width,
-                    stroke_opacity = original_symbolizer.polygonsymbolizer.stroke_opacity,
-                    stroke_dash_array = original_symbolizer.polygonsymbolizer.stroke_dash_array
-                )
-                symbolizer.save()
-            
-            elif hasattr(original_symbolizer, 'linesymbolizer'):
-                symbolizer = LineSymbolizer(
-                    rule = new_rule_instance,
-                    order = original_symbolizer.linesymbolizer.order,
-                    stroke = original_symbolizer.linesymbolizer.stroke,
-                    stroke_width = original_symbolizer.linesymbolizer.stroke_width,
-                    stroke_opacity = original_symbolizer.linesymbolizer.stroke_opacity,
-                    stroke_dash_array = original_symbolizer.linesymbolizer.stroke_dash_array
-                )
-                symbolizer.save()      
-                
-            elif hasattr(original_symbolizer, 'marksymbolizer'):
-                symbolizer = MarkSymbolizer(
-                    rule = new_rule_instance,
-                    order = original_symbolizer.marksymbolizer.order,
-                    opacity = original_symbolizer.marksymbolizer.opacity,
-                    size = original_symbolizer.marksymbolizer.size,
-                    rotation = original_symbolizer.marksymbolizer.rotation,
-                    well_known_name = original_symbolizer.marksymbolizer.well_known_name,
-                    fill = original_symbolizer.marksymbolizer.fill,
-                    fill_opacity = original_symbolizer.marksymbolizer.fill_opacity,
-                    stroke = original_symbolizer.marksymbolizer.stroke,
-                    stroke_width = original_symbolizer.marksymbolizer.stroke_width,
-                    stroke_opacity = original_symbolizer.marksymbolizer.stroke_opacity,
-                    stroke_dash_array = original_symbolizer.marksymbolizer.stroke_dash_array
-                )
-                symbolizer.save()
 
-            elif hasattr(original_symbolizer, 'textsymbolizer'):
-                symbolizer = clone_with_subclass(original_symbolizer)
-                symbolizer.rule = new_rule_instance
-                symbolizer.save()
+        for original_symbolizer in Symbolizer.objects.filter(rule_id=old_id).order_by('id'):
+            clone_symbolizer(original_symbolizer, rule)
 
     return Style.objects.get(id=style.pk)
 

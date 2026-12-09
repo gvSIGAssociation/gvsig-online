@@ -1821,6 +1821,9 @@ msgstr "Escolha a imagem da legenda"
 msgid "Style type not allowed for this layer"
 msgstr "Este tipo de estilo não pode ser usado nesta camada"
 
+msgid "This style type depends on other layers and cannot be copied"
+msgstr "Este tipo de estilo depende de outras camadas e não pode ser copiado"
+
 #: gvsigol_symbology/editor_service.py
 msgid "The SLD is empty"
 msgstr "O SLD está vazio"
@@ -2954,3 +2957,144 @@ msgstr "Colore os polígonos com um campo e muda de nível administrativo com a 
 msgctxt "symbology"
 msgid "Population by region at small scales and by municipality at larger scales."
 msgstr "População por região em escalas pequenas e por município em escalas maiores."
+
+msgid "Choose the style to copy"
+msgstr "Escolha o estilo a copiar"
+
+msgctxt "symbology"
+msgid "Copy from another layer"
+msgstr "Copiar de outra camada"
+
+#, python-format
+msgctxt "symbology"
+msgid "Create a style in «%(title)s» identical to a style of another layer."
+msgstr "Criar em «%(title)s» um estilo idêntico a um estilo de outra camada."
+
+msgctxt "symbology"
+msgid "Style to copy"
+msgstr "Estilo a copiar"
+
+msgctxt "symbology"
+msgid "Search layer"
+msgstr "Pesquisar camada"
+
+msgctxt "symbology"
+msgid "Layer title or name"
+msgstr "Título ou nome da camada"
+
+msgctxt "symbology"
+msgid "Only the layers you can see are listed."
+msgstr "Só aparecem as camadas que pode ver."
+
+msgctxt "symbology"
+msgid "Layers and styles"
+msgstr "Camadas e estilos"
+
+msgctxt "symbology"
+msgid "New style"
+msgstr "Estilo novo"
+
+msgctxt "symbology"
+msgid "optional"
+msgstr "opcional"
+
+msgctxt "symbology"
+msgid "If you leave it empty, the title of the copied style is used."
+msgstr "Se o deixar vazio, é usado o título do estilo copiado."
+
+msgctxt "symbology"
+msgid "Copy style"
+msgstr "Copiar estilo"
+
+msgctxt "symbology"
+msgid "About the copy"
+msgstr "Sobre a cópia"
+
+msgctxt "symbology"
+msgid "Rules, filters, scales, symbols and labels are copied, with all their options."
+msgstr "São copiadas as regras, os filtros, as escalas, os símbolos e os rótulos, com todas as opções."
+
+msgctxt "symbology"
+msgid "The copy is independent: changing it does not change the original style."
+msgstr "A cópia é independente: alterá-la não altera o estilo original."
+
+msgctxt "symbology"
+msgid "If this layer lacks a field used by the style, you are warned; the rules that use it will not draw anything until you adjust them."
+msgstr "Se faltar a esta camada um campo usado pelo estilo, é avisado; as regras que o usam não desenharão nada até as ajustar."
+
+msgctxt "symbology"
+msgid "Area aggregation and multiscale choropleth styles depend on other layers and cannot be copied."
+msgstr "Os estilos de agregação por áreas e de coropletas multiescala dependem de outras camadas e não podem ser copiados."
+
+msgctxt "symbology"
+msgid "Searching layers..."
+msgstr "A pesquisar camadas..."
+
+msgctxt "symbology"
+msgid "No layers with styles match the search."
+msgstr "Nenhuma camada com estilos corresponde à pesquisa."
+
+msgctxt "symbology"
+msgid "The layers could not be loaded. Try again."
+msgstr "Não foi possível carregar as camadas. Tente novamente."
+
+msgctxt "symbology"
+msgid "Default"
+msgstr "Predefinido"
+
+msgctxt "symbology"
+msgid "Cannot be copied"
+msgstr "Não pode ser copiado"
+
+msgctxt "symbology"
+msgid "Checking the style..."
+msgstr "A verificar o estilo..."
+
+msgctxt "symbology"
+msgid "This layer has all the fields that the style uses."
+msgstr "Esta camada tem todos os campos que o estilo usa."
+
+msgctxt "symbology"
+msgid "The style does not use any field."
+msgstr "O estilo não usa nenhum campo."
+
+msgctxt "symbology"
+msgid "The fields of this layer could not be checked."
+msgstr "Não foi possível verificar os campos desta camada."
+
+msgctxt "symbology"
+msgid "This layer does not have these fields used by the style:"
+msgstr "Esta camada não tem estes campos usados pelo estilo:"
+
+msgctxt "symbology"
+msgid "You can copy it anyway and adjust the rules afterwards."
+msgstr "Pode copiá-lo na mesma e ajustar as regras depois."
+
+#, python-format
+msgctxt "symbology"
+msgid "The geometry types are different: the style is for %(source)s and this layer has %(target)s."
+msgstr "Os tipos de geometria são diferentes: o estilo é para %(source)s e esta camada tem %(target)s."
+
+msgctxt "symbology"
+msgid "points"
+msgstr "pontos"
+
+msgctxt "symbology"
+msgid "lines"
+msgstr "linhas"
+
+msgctxt "symbology"
+msgid "polygons"
+msgstr "polígonos"
+
+msgctxt "symbology"
+msgid "Only the first 50 layers are shown: type to narrow the search."
+msgstr "Só são mostradas as primeiras 50 camadas: escreva para restringir a pesquisa."
+
+msgctxt "symbology"
+msgid "Creates an identical copy of a style of another layer that you can see, with its rules, symbols and labels. Warns you if this layer lacks a field that the style uses."
+msgstr "Cria uma cópia idêntica de um estilo de outra camada que possa ver, com as regras, os símbolos e os rótulos. Avisa se faltar a esta camada algum campo usado pelo estilo."
+
+msgctxt "symbology"
+msgid "The same symbology for the current and the historical layer of a data source."
+msgstr "A mesma simbologia para a camada atual e a histórica de uma fonte de dados."
