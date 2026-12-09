@@ -19,7 +19,7 @@ from django.utils.translation import gettext as _
 from gvsigol_services import utils as service_utils
 from gvsigol_services.models import Layer
 
-from . import utils
+from . import area_aggregation, utils
 from .models import (Style, StyleLayer, Rule, Symbolizer, Library, LibraryRule, ColorRampLibrary,
                      ColorRampFolder, ColorRamp, RasterSymbolizer, ColorMap, ColorMapEntry)
 
@@ -39,9 +39,10 @@ SERVICE_MODULES = {
     'CT': 'services_color_table',
     'MC': 'services_map_heat',
     'CS': 'services_custom',
+    'AG': 'services_area_aggregation',
 }
 # Tipos con editor de reglas (style_data JSON) y tipos que se guardan como SLD en texto
-RULE_TYPES = ('US', 'UV', 'IN', 'EX', 'CP')
+RULE_TYPES = ('US', 'UV', 'IN', 'EX', 'CP', 'AG')
 SLD_TYPES = ('MC', 'CS')
 
 # get_conf que usa cada vista *_add / *_update (clustered_points usa el de expresiones)
@@ -54,6 +55,7 @@ CONF_MODULES = {
     'CT': 'services_color_table',
     'MC': 'services_map_heat',
     'CS': 'services_custom',
+    'AG': 'services_unique_symbol',
 }
 # Tipos cuya vista añade las bibliotecas de rampas de color
 RAMP_TYPES = ('UV', 'IN', 'CT')
@@ -190,6 +192,7 @@ def allowed_types(layer):
         types = ['US', 'UV', 'IN', 'EX', 'MC', 'CS']
         if _is_points(layer):
             types.append('CP')
+            types.append('AG')
         return types
     return ['CT', 'CS']
 
@@ -217,7 +220,7 @@ def _scale(value):
 
 
 def style_summary(style):
-    return {
+    data = {
         'id': style.id,
         'name': style.name,
         'title': style.title,
@@ -228,6 +231,10 @@ def style_summary(style):
         'has_custom_legend': style.has_custom_legend,
         'editable': style.type in SERVICE_MODULES,
     }
+    if style.type == 'AG':
+        # El visor la necesita para pintar las coropletas al refrescar la capa tras guardar
+        data['aggregation'] = area_aggregation.load(style)
+    return data
 
 
 def list_styles(layer):
@@ -384,6 +391,27 @@ def editor_conf(request, layer, style_type):
         out['ai_style'] = ai_style(request, layer)
     if style_type in RULE_TYPES:
         out['libraries'] = list_libraries()
+    if style_type == 'AG':
+        out.update(_aggregation_conf(layer))
+    return out
+
+
+def _aggregation_conf(layer):
+    '''Campos de la capa de puntos (todos y los numéricos) y rampas, para el editor de AG.'''
+    out = {'ramp_libraries': list_ramp_libraries()}
+    try:
+        _db, schema, table = area_aggregation.layer_source(layer)
+        con, _params = layer.datastore.get_db_connection()
+        try:
+            info = area_aggregation.table_info(con, schema, table)
+        finally:
+            con.close()
+        out['point_fields'] = [{'name': k, 'type': v} for k, v in info['fields'].items()]
+        out['numeric_fields'] = [k for k, v in info['fields'].items() if area_aggregation.is_numeric(v)]
+    except Exception:
+        logger.exception('Error leyendo los campos de la capa %s', layer.name)
+        out['point_fields'] = []
+        out['numeric_fields'] = []
     return out
 
 
@@ -658,9 +686,33 @@ def _call_service(request, style_type, payload, layer, gs, name, style=None, is_
         if style is None:
             return module.create_style(request, data, layer, gs, is_preview, legend)
         return module.update_style(request, data, layer, gs, style, is_preview, legend)
+    if style_type == 'AG':
+        # La vista previa solo enseña los puntos (las coropletas no se previsualizan), a todas las
+        # escalas y sin exigir una configuración completa mientras se edita.
+        config = None if is_preview else aggregation_in(request, layer, payload.get('aggregation'))
+        if style is None:
+            return module.create_style(request, data, layer, gs, is_preview, config=config)
+        return module.update_style(request, data, layer, gs, style, is_preview, config=config)
     if style is None:
         return module.create_style(request, data, layer, gs, is_preview)
     return module.update_style(request, data, layer, gs, style, is_preview)
+
+
+def aggregation_in(request, layer, raw):
+    '''Configuración de la agrupación por áreas, validada contra la BD y los permisos.'''
+    try:
+        config = area_aggregation.normalize(raw)
+        area_aggregation.resolve(request, layer, config)
+        area_aggregation.cluster_breaks(layer, config)
+    except area_aggregation.AggregationForbidden as exc:
+        raise EditorError(str(exc), 403)
+    except area_aggregation.AggregationError as exc:
+        raise EditorError(str(exc), 400)
+    return config
+
+
+def aggregation_zones(request, layer):
+    return area_aggregation.zone_candidates(request, layer)
 
 
 def _after_save(layer, gs, style, preview_name):
@@ -936,4 +988,7 @@ def style_sld(layer, style):
     body = getattr(gs_style, 'sld_body', None) if gs_style is not None else None
     if not body:
         raise EditorError(_('Not found'), 404)
-    return body.decode('utf-8') if isinstance(body, bytes) else body
+    body = body.decode('utf-8') if isinstance(body, bytes) else body
+    if style.type in ('AG', 'MS'):
+        body = area_aggregation.embed_in_sld(body, area_aggregation.load(style))
+    return body

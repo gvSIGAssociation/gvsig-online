@@ -1200,3 +1200,107 @@ msgstr "Mindestpunkte"
 
 msgid "Epigraph:"
 msgstr "Epigraph:"
+
+#: static/js/TableShape.js
+msgid "UPDATE OR INSERT"
+msgstr "AKTUALISIEREN ODER EINFÜGEN"
+
+msgid "Destination"
+msgstr "Ziel"
+
+msgid "Operation"
+msgstr "Vorgang"
+
+msgid "Create"
+msgstr "Erstellen"
+
+msgid "Drop and create"
+msgstr "Löschen und neu erstellen"
+
+msgid "Overwrite"
+msgstr "Überschreiben"
+
+msgid "Append"
+msgstr "Anhängen"
+
+msgid "Update"
+msgstr "Aktualisieren"
+
+msgid "Update or insert"
+msgstr "Aktualisieren oder einfügen"
+
+msgid "Delete"
+msgstr "Löschen"
+
+msgid "Options"
+msgstr "Optionen"
+
+msgid "Outputs with a lower number are written first."
+msgstr "Ausgaben mit einer kleineren Zahl werden zuerst geschrieben."
+
+msgid "Column that identifies each row in the target table."
+msgstr "Spalte, die jede Zeile der Zieltabelle identifiziert."
+
+#: static/js/TableShape.js
+msgid "Updates the rows that already exist (by the match column) and inserts the new ones"
+msgstr "Aktualisiert vorhandene Zeilen (über die Abgleichsspalte) und fügt neue hinzu"
+
+#: static/js/TableShape.js
+msgid "Append options"
+msgstr "Optionen für ANHÄNGEN"
+
+#: static/js/TableShape.js
+msgid "Does not copy ogc_fid: the target table numbers the new rows. Needed to append to the same table again and again."
+msgstr "Kopiert ogc_fid nicht: Die Zieltabelle nummeriert die neuen Zeilen. Nötig, um immer wieder an dieselbe Tabelle anzuhängen."
+
+#: static/js/TableShape.js
+msgid "Number the rows in the target table"
+msgstr "Zeilen in der Zieltabelle nummerieren"
+
+#: static/js/TableShape.js
+msgid "Keep only the last"
+msgstr "Nur die letzten"
+
+#: static/js/TableShape.js
+msgid "days, by the date field"
+msgstr "Tage behalten, nach dem Datumsfeld"
+
+#: static/js/TableShape.js
+msgid "Leave the days empty to keep all the rows."
+msgstr "Tage leer lassen, um alle Zeilen zu behalten."
+
+#: static/js/TableShape.js
+msgid "Read the geometry too (GeoJSON or ArcGIS)"
+msgstr "Auch die Geometrie lesen (GeoJSON oder ArcGIS)"
+
+#: static/js/TableShape.js
+msgid "Saves the geometry of each element in wkb_geometry, with its coordinate system. Unchecked, only the attributes are read."
+msgstr "Speichert die Geometrie jedes Elements mit ihrem Koordinatensystem in wkb_geometry. Ohne Häkchen werden nur die Attribute gelesen."
+
+#: static/js/Assistant.js
+msgid "Real-time data"
+msgstr "Echtzeitdaten"
+
+#: static/js/Assistant.js
+msgid "Suggested template"
+msgstr "Vorgeschlagene Vorlage"
+
+#: static/js/Assistant.js
+msgid "Process name"
+msgstr "Prozessname"
+
+#: static/js/Assistant.js
+msgid "Data source"
+msgstr "Quelle"
+
+#: static/js/Assistant.js
+msgid "Identifier field"
+msgstr "Kennung"
+
+#: static/js/Assistant.js
+msgid "Opens in a new tab. The source is tested there and nothing is created until you press Create."
+msgstr "Öffnet sich in einem neuen Tab. Dort wird die Quelle geprüft; erst mit „Erstellen“ wird etwas angelegt."
+
+#: static/js/Assistant.js
+msgid "Open template"
+msgstr "Vorlage öffnen"

@@ -5208,3 +5208,8 @@ msgstr "Element nou; prem Intro per a afegir-lo"
 
 msgid "You must enter a name for the enumeration"
 msgstr "Ha d'introduir un nom per a l'enumeració"
+
+#: gvsigol_services/templates/layer_add.html:163
+#: gvsigol_services/templates/layer_update.html:226
+msgid "Update interval (seconds, minimum 30)"
+msgstr "Interval d'actualització (segons, mínim 30)"

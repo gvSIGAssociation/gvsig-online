@@ -800,6 +800,29 @@ class SldImportExportTest(_WriteBase):
         self.assertEqual(len(detail['rules']), 1)
         self.assertEqual(detail['rules'][0]['symbolizers'][0]['fill'], '#ff0000')
 
+    def test_import_as_default_leaves_a_single_default(self):
+        '''Importar como predeterminado le quita la marca al anterior (antes quedaban dos).'''
+        for label, style_type in (('reglas', None), ('tal cual', 'CS')):
+            with self.subTest(label):
+                previo = _attach(_style('zz_editor_imp_prev_%s' % (style_type or 'ex'), 'US'), self.layer)
+                Style.objects.filter(stylelayer__layer=self.layer).update(is_default=False)
+                Style.objects.filter(id=previo.id).update(is_default=True)
+                nombre = 'zz_editor_imp_def_%s' % (style_type or 'ex')
+                with mock.patch.object(sym_utils, 'get_geometry_field', return_value=POLYGON_GEOM):
+                    svc.import_sld(self.layer, self._upload(), name=nombre, is_default=True, style_type=style_type)
+                defaults = list(Style.objects.filter(stylelayer__layer=self.layer, is_default=True)
+                                .values_list('name', flat=True))
+                self.assertEqual(defaults, [nombre])
+
+    def test_import_invalid_sld_keeps_previous_default(self):
+        previo = _attach(_style('zz_editor_imp_keep', 'US'), self.layer)
+        Style.objects.filter(stylelayer__layer=self.layer).update(is_default=False)
+        Style.objects.filter(id=previo.id).update(is_default=True)
+        with self.assertRaises(svc.EditorError):
+            svc.import_sld(self.layer, self._upload(b'<no-es-un-sld/>'), name='zz_editor_imp_bad', is_default=True)
+        previo.refresh_from_db()
+        self.assertTrue(previo.is_default)
+
     def test_import_rejects(self):
         _style('zz_editor_imp_taken', 'US')
         for label, kw in {'sin fichero': dict(upload=None), 'nombre ocupado': dict(name='zz_editor_imp_taken'),

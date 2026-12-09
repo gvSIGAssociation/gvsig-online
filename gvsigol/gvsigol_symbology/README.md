@@ -129,3 +129,89 @@ módulo; las vistas de la administración no cambian y los estilos son los mismo
 - **Manual**: `gvsig_doc`, manual del visor, página «Editar la simbología» (`visor/editar-simbologia.md`).
 - **Tests**: `tests_editor_api.py` (backend), jest de `apps/symbology` y `apps/common/src/project/refreshLayerStyle.test.js`,
   y E2E `tests/viewer/symbology-editor.spec.ts` de `gvsigol-e2e` (solo lectura; la vista previa se simula).
+
+## Agrupación por áreas (tipo `AG`)
+
+Estilo de una capa de **puntos** que, por rangos de escala (niveles), pinta los polígonos de otra capa
+(regiones, municipios...) con el valor agregado de los puntos: recuento, suma, media, mínimo o máximo.
+Requisito del proyecto de Tocantins («ver la información agrupada por área geográfica, región y municipio»).
+
+- **Configuración**: `Style.options` (JSON, migración `0014`), validada en `area_aggregation.normalize`:
+  operación y campo, clasificación (cuantiles, intervalos iguales o Jenks; 2-9 clases; colores; cortes
+  `fixed` —con todos los datos, por defecto— o `dynamic` —con el filtro activo—) y niveles. Cada nivel:
+  capa de zonas (PostGIS de polígonos en la **misma base de datos** que los puntos), su campo clave, la unión
+  (por campo de los puntos, recomendada, o espacial `within`/`intersects`), campo de etiqueta y rango de
+  escalas (`min_scale`/`max_scale`, como Min/MaxScaleDenominator; gana el primer nivel que encaja).
+- **Puntos**: la parte de los puntos es un símbolo único normal (reglas como las de `services_unique_symbol`).
+  El servidor fuerza en sus reglas `MaxScaleDenominator` = el menor `min_scale` de los niveles (incluido el
+  de agrupación): los puntos solo se ven más cerca que cualquier nivel.
+- **Nivel de agrupación de puntos** (`type: cluster`, opcional, uno como máximo; los demás son
+  `type: zones`): círculos con el número de puntos cercanos, normalmente entre el nivel de zonas más cercano
+  y los puntos sueltos. Lo pinta GeoServer con `gs:PointStacker` (como el tipo `CP`) en un segundo
+  `FeatureTypeStyle` del mismo SLD (`sld_builder`, `cellSize` = `cell_size` del nivel). No puede solaparse
+  con otro nivel y necesita `min_scale`. Reglas generadas (el editor no las enseña, se regeneran al guardar):
+  `agcluster_single` (un punto: el símbolo de los puntos) y `agcluster_c<i>` (una por clase, con los
+  **colores de la clasificación**). Los cortes (`breaks` del nivel) se calculan al guardar
+  (`area_aggregation.cluster_breaks`): con el método y las clases de la clasificación, sobre el número de
+  puntos de cada celda de `cell_size` píxeles a la escala media del nivel. El visor no pide coropletas en ese
+  nivel y la API lo rechaza. La vista previa del editor (`update_preview` con `style=AG`, estilo
+  `<nombre>__tmp`) enseña puntos y agrupación como los dibuja GeoServer.
+- **Coropletas**: solo las pinta el visor (`gvsigol-frontend/apps/common/src/project/areaAggregation.js`) con
+  `POST /gvsigonline/api/v1/layers/<id>/area-aggregation/` de `plugin_featureapi`
+  (`api_area_aggregation.py`): aplica el filtro del visor (formato de la feature API) a los puntos y los
+  permisos de lectura (con sus CQL) de las dos capas, devuelve las zonas en GeoJSON simplificadas para la
+  resolución del mapa y los cortes. Caché: geometrías 10 min, valores 1 min. Timeout de consulta 30 s.
+  **El WMS externo solo ve los puntos** (fuera de alcance).
+- **Editor**: en la administración, «Agrupación por áreas» en `select_legend_type` (solo capas de puntos).
+  Vistas `area_aggregation_add`/`area_aggregation_update`: la página de símbolo único (el símbolo de los
+  puntos; bloque `unique_symbol_extra_sections`) más el panel `area_aggregation_editor_js.html` (niveles,
+  valor, clasificación y vista previa de las coropletas del nivel de la escala actual con la misma API).
+  La API JSON del editor del visor (`editor_service`) también admite `AG`, pero ese editor no está activo.
+- **Descargar / importar SLD**: el SLD de GeoServer solo tiene los puntos y la agrupación de puntos, así que
+  `sld_download` (y la API `styles/<id>/sld/`) añade la configuración en un comentario
+  (`<!-- gvsigol:area-aggregation:v1 <JSON en base64> -->`, `area_aggregation.embed_in_sld`). `services.sld_import`
+  lo reconoce: quita el `FeatureTypeStyle` con transformación (la importación clásica solo lee el primero),
+  importa las reglas de los puntos y `services_area_aggregation.import_config` recrea el estilo `AG` (cortes de
+  la agrupación recalculados). Si la configuración no vale en la instalación de destino (no existen las capas
+  de zonas...), queda un estilo normal de los puntos visible a todas las escalas. Otros programas (QGIS...)
+  ignoran el comentario y solo ven los puntos y la agrupación.
+- **Paquetes de proyecto** (`AG` y `MS`): la exportación (`export_service._styles_payload`) mete la
+  configuración en el SLD igual que «Descargar SLD», con `layer_ref` (`workspace:nombre`) en cada nivel que
+  apunta a otra capa (`area_aggregation.with_layer_refs`). La importación aplaza estos estilos hasta que están
+  todas las capas (`import_service._flush_aggregation_styles`), traduce los ids (capa del paquete →
+  `id_map`; si no viene en el paquete, la del mismo `workspace:nombre`; si no, 0) y los crea con
+  `sld_import`, como «Importar SLD». Si falta alguna capa queda el estilo de la propia capa y el informe
+  lo indica (`style_aggregation_not_restored`). Paquetes antiguos sin la configuración: `AG` → símbolo único,
+  `MS` → reglas de la propia capa.
+- **Tests**: `python manage.py test gvsigol_symbology.tests_area_aggregation
+  gvsigol_plugin_featureapi.test.test_area_aggregation` (sin BD).
+
+## Coropletas multiescala (tipo `MS`)
+
+Estilo de una capa de **polígonos** (p. ej. municipios) que pinta un mismo fenómeno, ya guardado en un
+campo de cada capa, con un nivel administrativo distinto según la escala: de lejos los polígonos de otra
+capa (regiones...) con su propio campo y, más cerca, los de la propia capa. No agrega nada (eso es la
+agrupación por áreas, `AG`): cada nivel tiene su valor. Las **clases se calculan por nivel**, con los
+mismos colores, porque los valores absolutos de una región y de un municipio no son comparables.
+
+- **Configuración**: `Style.options` (`kind: multiscale`), validada en `multiscale.normalize`. Reutiliza la
+  clasificación, los colores y el trazo de `area_aggregation`. Niveles: exactamente uno `type: self` (la
+  propia capa) y otros `type: layer` (`layer_id`, cualquier capa PostGIS de polígonos que el usuario pueda
+  leer, de cualquier base de datos), cada uno con `value_field` numérico, `label_field` y escalas. El de la
+  propia capa no puede solaparse con los demás.
+- **La propia capa** la pinta GeoServer: `services_multiscale` genera una regla por clase (cortes fijos
+  calculados al guardar, `multiscale.self_breaks`; la primera clase se lleva también lo que quede por debajo
+  y la última lo de arriba), otra para los polígonos sin valor y las etiquetas, en el rango de escalas del
+  nivel.
+- **Los otros niveles** los pinta el visor con la misma capa compañera que la agrupación por áreas
+  (`areaAggregation.js`, `kind: multiscale`), con `POST /gvsigonline/api/v1/layers/<id>/multiscale/` de
+  `plugin_featureapi` (`api_multiscale.py`): polígonos simplificados para la resolución, valor, etiqueta y
+  cortes del nivel, con los permisos de lectura (CQL) de las dos capas. **No aplica el filtro del visor**: es
+  de la capa del estilo y los niveles son otras capas. Caché de 10 min.
+- **Editor**: «Coropletas multiescala» en `select_legend_type` (solo capas de polígonos), vistas
+  `multiscale_add` / `multiscale_update` (`multiscale_add.html`). La vista previa enseña el nivel de la
+  propia capa con el estilo temporal de GeoServer (`update_preview` con `style=MS`) y los demás con la API.
+- **Descargar / importar SLD**: como `AG` (la configuración va en el comentario; la importación recrea el
+  estilo o, si las capas de los otros niveles no existen, deja las clases de la propia capa). En los
+  paquetes de proyecto se importa como estilo de expresiones (las clases de la propia capa).
+- **Tests**: `python manage.py test gvsigol_symbology.tests_multiscale` (sin BD).

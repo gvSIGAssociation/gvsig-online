@@ -76,6 +76,8 @@ EXPRESSIONS = 'EX'
 COLOR_TABLES = 'CT'
 CLUSTERED_POINTS = 'CP'
 CHARTS = 'CH'
+AREA_AGGREGATION = 'AG'
+MULTISCALE_CHOROPLETH = 'MS'
 LEGEND_TYPES = (
     (UNIQUE_SYMBOL, 'Unique symbol'),
     (UNIQUE_VALUES, 'Unique values'),
@@ -84,6 +86,8 @@ LEGEND_TYPES = (
     (CLUSTERED_POINTS, 'Clustered Points'),
     (COLOR_TABLES, 'Color table'),
     (CHARTS, 'Graphics'),
+    (AREA_AGGREGATION, 'Area aggregation'),
+    (MULTISCALE_CHOROPLETH, 'Multiscale choropleth'),
 )
 
 class Style(models.Model):   
@@ -97,6 +101,8 @@ class Style(models.Model):
     has_custom_legend = models.BooleanField(default=False)
     custom_legend_url = models.CharField(max_length=250, blank=True, null=True)
     sld = models.TextField(null=True, blank=True)
+    # Configuración propia del tipo (JSON en texto). Hoy solo la usa 'AG' (area_aggregation.py).
+    options = models.TextField(null=True, blank=True)
     
     def __str__(self):
         return self.name

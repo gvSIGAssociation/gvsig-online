@@ -4984,3 +4984,8 @@ msgstr "Novo item; pressione Enter para adicioná-lo"
 
 msgid "You must enter a name for the enumeration"
 msgstr "Você deve informar um nome para a enumeração"
+
+#: gvsigol_services/templates/layer_add.html:163
+#: gvsigol_services/templates/layer_update.html:226
+msgid "Update interval (seconds, minimum 30)"
+msgstr "Intervalo de atualização (segundos, mínimo 30)"

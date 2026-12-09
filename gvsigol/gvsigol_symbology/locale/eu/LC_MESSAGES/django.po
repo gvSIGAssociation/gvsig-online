@@ -1738,6 +1738,9 @@ msgstr "Aukeratu legendaren irudia"
 msgid "Style type not allowed for this layer"
 msgstr "Estilo mota hau ezin da geruza honetan erabili"
 
+msgid "This style type depends on other layers and cannot be copied"
+msgstr "Estilo mota hau beste geruza batzuen mende dago eta ezin da kopiatu"
+
 #: gvsigol_symbology/editor_service.py
 msgid "The SLD is empty"
 msgstr "SLDa hutsik dago"
@@ -1769,3 +1772,144 @@ msgstr "Estilo mota hau ezin da editatu"
 #: gvsigol_symbology/editor_service.py
 msgid "Unknown style type"
 msgstr "Estilo mota ezezaguna"
+
+msgid "Choose the style to copy"
+msgstr "Aukeratu kopiatu nahi duzun estiloa"
+
+msgctxt "symbology"
+msgid "Copy from another layer"
+msgstr "Beste geruza batetik kopiatu"
+
+#, python-format
+msgctxt "symbology"
+msgid "Create a style in «%(title)s» identical to a style of another layer."
+msgstr "Sortu «%(title)s» geruzan beste geruza bateko estilo baten berdina den estilo bat."
+
+msgctxt "symbology"
+msgid "Style to copy"
+msgstr "Kopiatu beharreko estiloa"
+
+msgctxt "symbology"
+msgid "Search layer"
+msgstr "Bilatu geruza"
+
+msgctxt "symbology"
+msgid "Layer title or name"
+msgstr "Geruzaren izenburua edo izena"
+
+msgctxt "symbology"
+msgid "Only the layers you can see are listed."
+msgstr "Ikus ditzakezun geruzak bakarrik agertzen dira."
+
+msgctxt "symbology"
+msgid "Layers and styles"
+msgstr "Geruzak eta estiloak"
+
+msgctxt "symbology"
+msgid "New style"
+msgstr "Estilo berria"
+
+msgctxt "symbology"
+msgid "optional"
+msgstr "aukerakoa"
+
+msgctxt "symbology"
+msgid "If you leave it empty, the title of the copied style is used."
+msgstr "Hutsik uzten baduzu, kopiatutako estiloaren izenburua erabiliko da."
+
+msgctxt "symbology"
+msgid "Copy style"
+msgstr "Kopiatu estiloa"
+
+msgctxt "symbology"
+msgid "About the copy"
+msgstr "Kopiari buruz"
+
+msgctxt "symbology"
+msgid "Rules, filters, scales, symbols and labels are copied, with all their options."
+msgstr "Arauak, iragazkiak, eskalak, ikurrak eta etiketak kopiatzen dira, aukera guztiekin."
+
+msgctxt "symbology"
+msgid "The copy is independent: changing it does not change the original style."
+msgstr "Kopia independentea da: aldatzeak ez du jatorrizko estiloa aldatzen."
+
+msgctxt "symbology"
+msgid "If this layer lacks a field used by the style, you are warned; the rules that use it will not draw anything until you adjust them."
+msgstr "Geruza honek estiloak erabiltzen duen eremuren bat ez badu, abisua jasoko duzu; eremu hori erabiltzen duten arauek ez dute ezer marraztuko doitu arte."
+
+msgctxt "symbology"
+msgid "Area aggregation and multiscale choropleth styles depend on other layers and cannot be copied."
+msgstr "Eremuen araberako multzokatze-estiloak eta eskala anitzeko koropleta-estiloak beste geruza batzuen mende daude eta ezin dira kopiatu."
+
+msgctxt "symbology"
+msgid "Searching layers..."
+msgstr "Geruzak bilatzen..."
+
+msgctxt "symbology"
+msgid "No layers with styles match the search."
+msgstr "Ez dago bilaketarekin bat datorren estilodun geruzarik."
+
+msgctxt "symbology"
+msgid "The layers could not be loaded. Try again."
+msgstr "Ezin izan dira geruzak kargatu. Saiatu berriro."
+
+msgctxt "symbology"
+msgid "Default"
+msgstr "Lehenetsia"
+
+msgctxt "symbology"
+msgid "Cannot be copied"
+msgstr "Ezin da kopiatu"
+
+msgctxt "symbology"
+msgid "Checking the style..."
+msgstr "Estiloa egiaztatzen..."
+
+msgctxt "symbology"
+msgid "This layer has all the fields that the style uses."
+msgstr "Geruza honek estiloak erabiltzen dituen eremu guztiak ditu."
+
+msgctxt "symbology"
+msgid "The style does not use any field."
+msgstr "Estiloak ez du eremurik erabiltzen."
+
+msgctxt "symbology"
+msgid "The fields of this layer could not be checked."
+msgstr "Ezin izan dira geruza honen eremuak egiaztatu."
+
+msgctxt "symbology"
+msgid "This layer does not have these fields used by the style:"
+msgstr "Geruza honek ez ditu estiloak erabiltzen dituen eremu hauek:"
+
+msgctxt "symbology"
+msgid "You can copy it anyway and adjust the rules afterwards."
+msgstr "Hala ere kopia dezakezu eta arauak gero doitu."
+
+#, python-format
+msgctxt "symbology"
+msgid "The geometry types are different: the style is for %(source)s and this layer has %(target)s."
+msgstr "Geometria motak desberdinak dira: estiloa %(source)s-(e)tarako da eta geruza honek %(target)s ditu."
+
+msgctxt "symbology"
+msgid "points"
+msgstr "puntuak"
+
+msgctxt "symbology"
+msgid "lines"
+msgstr "lerroak"
+
+msgctxt "symbology"
+msgid "polygons"
+msgstr "poligonoak"
+
+msgctxt "symbology"
+msgid "Only the first 50 layers are shown: type to narrow the search."
+msgstr "Lehen 50 geruzak bakarrik erakusten dira: idatzi bilaketa murrizteko."
+
+msgctxt "symbology"
+msgid "Creates an identical copy of a style of another layer that you can see, with its rules, symbols and labels. Warns you if this layer lacks a field that the style uses."
+msgstr "Ikus dezakezun beste geruza bateko estilo baten kopia berdina sortzen du, arau, ikur eta etiketekin. Abisatzen du geruza honek estiloak erabiltzen duen eremuren bat ez badu."
+
+msgctxt "symbology"
+msgid "The same symbology for the current and the historical layer of a data source."
+msgstr "Datu-iturri baten uneko geruzarako eta geruza historikorako ikurtegi bera."

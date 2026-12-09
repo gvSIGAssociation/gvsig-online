@@ -1371,6 +1371,175 @@ def _ensure_ogc_fid_serial(cur, con, esq, tab):
         print("ogc_fid exists but is of type '{}' – skipping sequence creation.".format(row[0]))
 
 
+def _param_true(value):
+    return value is True or str(value).lower() == 'true'
+
+
+def _column_has_default(cur, schema, table, column):
+    """¿La columna de la tabla tiene valor por defecto (p. ej. la secuencia de ogc_fid)?"""
+    cur.execute('SELECT column_default FROM information_schema.columns '
+                'WHERE table_schema = %s AND table_name = %s AND column_name = %s', [schema, table, column])
+    row = cur.fetchone()
+    return bool(row and row[0])
+
+
+def _apply_retention(dicc, params):
+    """
+    Opción «Conservar solo los últimos N días» de APPEND: tras añadir, borra del destino las filas cuyo
+    campo de fecha es anterior a N días. Sin días indicados no hace nada (APPEND de siempre).
+    Devuelve las filas borradas o None.
+    """
+    days = str(dicc.get('retention-days') or '').strip()
+    if not days:
+        return None
+    try:
+        days = int(days)
+    except ValueError:
+        days = 0
+    if days < 1:
+        raise Exception('Conservar: el número de días debe ser un entero mayor que 0.')
+    field = (dicc.get('retention-field') or '').strip()
+    if not field:
+        raise Exception('Conservar: indica el campo de fecha por el que se borran las filas antiguas.')
+    esq, tab = dicc['schema-name-option'], dicc['tablename']
+    con = psycopg2.connect(user=params["user"], password=params["passwd"], host=params["host"],
+                           port=params["port"], database=params["database"])
+    try:
+        cur = con.cursor()
+        cur.execute('SELECT data_type FROM information_schema.columns '
+                    'WHERE table_schema = %s AND table_name = %s AND column_name = %s', [esq, tab, field])
+        row = cur.fetchone()
+        if not row:
+            raise Exception('Conservar: el campo "%s" no existe en %s.%s.' % (field, esq, tab))
+        if row[0] not in ('date', 'timestamp without time zone', 'timestamp with time zone'):
+            raise Exception('Conservar: el campo "%s" no es de fecha (es %s).' % (field, row[0]))
+        cur.execute(sql.SQL('DELETE FROM {sch}.{tbl} WHERE {field} < now() - make_interval(days => %s)').format(
+            sch=sql.Identifier(esq), tbl=sql.Identifier(tab), field=sql.Identifier(field)), [days])
+        deleted = cur.rowcount
+        con.commit()
+    except Exception:
+        con.rollback()
+        raise
+    finally:
+        con.close()
+    print('Conservar %d días en %s.%s (campo %s): %d filas antiguas borradas.' % (days, esq, tab, field, deleted))
+    return deleted
+
+
+def _upsert_postgis(dicc, table_name_source, params):
+    """
+    Operación UPSERT («Actualizar o insertar») de output_Postgis.
+
+    Para cada fila de la tabla temporal: si en la tabla de destino ya hay una fila con el mismo valor
+    en la columna de cruce (match), la actualiza; si no, la inserta. Toda la lectura va en una sola
+    transacción: si algo falla, el destino queda como estaba.
+
+    - La tabla de destino debe existir (créala antes, por ejemplo con CREATE).
+    - No copia ogc_fid: la tabla de destino numera sus filas (salvo que ogc_fid sea la columna de cruce).
+    - Solo escribe las columnas que existen en el destino; las demás se ignoran y se avisa en el log.
+    - Las filas sin valor en la columna de cruce se omiten (se insertarían de nuevo en cada ejecución).
+    No cambia ninguna otra operación.
+    """
+    esq = dicc['schema-name-option']
+    tab = dicc['tablename']
+    match = (dicc.get('match') or '').strip()
+    if not match:
+        raise Exception('UPSERT: indica la columna de cruce (match).')
+
+    con_source = psycopg2.connect(user=GEOETL_DB["user"], password=GEOETL_DB["password"], host=GEOETL_DB["host"],
+                                  port=GEOETL_DB["port"], database=GEOETL_DB["database"])
+    con_target = psycopg2.connect(user=params["user"], password=params["passwd"], host=params["host"],
+                                  port=params["port"], database=params["database"])
+    try:
+        cur_s = con_source.cursor()
+        cur_t = con_target.cursor()
+
+        cur_s.execute('SELECT column_name FROM information_schema.columns '
+                      'WHERE table_schema = %s AND table_name = %s ORDER BY ordinal_position',
+                      [GEOETL_DB["schema"], table_name_source])
+        source_cols = [r[0] for r in cur_s.fetchall()]
+
+        cur_t.execute('SELECT column_name, data_type FROM information_schema.columns '
+                      'WHERE table_schema = %s AND table_name = %s ORDER BY ordinal_position', [esq, tab])
+        target = cur_t.fetchall()
+        if not target:
+            raise Exception('UPSERT: no existe la tabla de destino %s.%s. Créala antes (por ejemplo, con CREATE).'
+                            % (esq, tab))
+        target_cols = [r[0] for r in target]
+        target_geom = next((r[0] for r in target if r[1] in ('USER-DEFINED', 'geometry')), None)
+
+        if match not in source_cols:
+            raise Exception('UPSERT: la columna de cruce "%s" no está en los datos de entrada.' % match)
+        if match not in target_cols:
+            raise Exception('UPSERT: la columna de cruce "%s" no está en la tabla %s.%s.' % (match, esq, tab))
+
+        # (columna en la tabla temporal, columna en el destino)
+        pairs, ignored = [], []
+        for col in source_cols:
+            if col == 'ogc_fid' and match != 'ogc_fid':
+                continue
+            if col == 'wkb_geometry':
+                if target_geom:
+                    pairs.append((col, target_geom))
+                else:
+                    ignored.append(col)
+            elif col in target_cols:
+                pairs.append((col, col))
+            else:
+                ignored.append(col)
+        set_pairs = [p for p in pairs if p[0] != match]
+
+        update_sql = None
+        if set_pairs:
+            update_sql = sql.SQL('UPDATE {sch}.{tbl} SET {sets} WHERE {match} = %s').format(
+                sch=sql.Identifier(esq), tbl=sql.Identifier(tab),
+                sets=sql.SQL(', ').join(sql.SQL('{} = %s').format(sql.Identifier(t)) for _, t in set_pairs),
+                match=sql.Identifier(match))
+        exists_sql = sql.SQL('SELECT 1 FROM {sch}.{tbl} WHERE {match} = %s LIMIT 1').format(
+            sch=sql.Identifier(esq), tbl=sql.Identifier(tab), match=sql.Identifier(match))
+        insert_sql = sql.SQL('INSERT INTO {sch}.{tbl} ({cols}) VALUES ({vals})').format(
+            sch=sql.Identifier(esq), tbl=sql.Identifier(tab),
+            cols=sql.SQL(', ').join(sql.Identifier(t) for _, t in pairs),
+            vals=sql.SQL(', ').join(sql.Placeholder() for _ in pairs))
+
+        cur_s.execute(sql.SQL('SELECT {cols} FROM {sch}.{tbl}').format(
+            cols=sql.SQL(', ').join(sql.Identifier(c) for c in source_cols),
+            sch=sql.Identifier(GEOETL_DB["schema"]), tbl=sql.Identifier(table_name_source)))
+        idx = {c: i for i, c in enumerate(source_cols)}
+
+        updated = inserted = no_key = 0
+        for row in cur_s:
+            key = row[idx[match]]
+            if key is None:
+                no_key += 1
+                continue
+            if update_sql is not None:
+                cur_t.execute(update_sql, [row[idx[s]] for s, _ in set_pairs] + [key])
+                found = cur_t.rowcount > 0
+            else:
+                cur_t.execute(exists_sql, [key])
+                found = cur_t.fetchone() is not None
+            if found:
+                updated += 1
+            else:
+                cur_t.execute(insert_sql, [row[idx[s]] for s, _ in pairs])
+                inserted += 1
+        con_target.commit()
+    except Exception:
+        con_target.rollback()
+        raise
+    finally:
+        con_source.close()
+        con_target.close()
+
+    print('UPSERT en %s.%s: %d actualizadas, %d insertadas.' % (esq, tab, updated, inserted))
+    if no_key:
+        print('UPSERT: %d filas sin valor en "%s" se han omitido.' % (no_key, match))
+    if ignored:
+        print('UPSERT: columnas que no existen en %s.%s y se ignoran: %s' % (esq, tab, ', '.join(ignored)))
+    return {'updated': updated, 'inserted': inserted, 'without_key': no_key, 'ignored': ignored}
+
+
 def output_Postgis(dicc):
 
     table_name_source = dicc['data'][0]
@@ -1388,6 +1557,10 @@ def output_Postgis(dicc):
     try:
         preservefid = dicc['preserve-fid']
     except:
+        preservefid = False
+    # Opción de APPEND «Numerar las filas en destino»: no se conserva el identificador de la entrada
+    renumber = dicc.get('operation') == 'APPEND' and _param_true(dicc.get('renumber'))
+    if renumber:
         preservefid = False
     
     # Verificar si se deben crear los campos de gvSIG Online
@@ -1681,6 +1854,15 @@ def output_Postgis(dicc):
 
                 cur_2.close()
 
+                # «Numerar las filas en destino»: sin ogc_fid, la tabla de destino numera las filas nuevas
+                if renumber and 'ogc_fid' in attrSourceList and 'ogc_fid' in attrTargetList:
+                    if _column_has_default(cur, esq, tab, 'ogc_fid'):
+                        attrSourceList.remove('ogc_fid')
+                        attrTargetList.remove('ogc_fid')
+                        attr_source = '(' + ', '.join(['{}'] * len(attrSourceList)) + ')'
+                    else:
+                        print('Numerar: ogc_fid de %s.%s no tiene secuencia; se copia el de la entrada.' % (esq, tab))
+
                 sqlInsert_ = 'INSERT INTO {sch_target}.{tbl_target} {attrs_target} SELECT {attrs_source} FROM {sch_source}.{tbl_source} '
                 
                 sqlInsert = sql.SQL(sqlInsert_).format(
@@ -1739,6 +1921,10 @@ def output_Postgis(dicc):
                 _ogr.set_dim("2")
                 _ogr.geom_type = type_geom
                 _ogr.execute()
+
+            # Opción de APPEND «Conservar solo los últimos N días» (sin días, no hace nada)
+            if dicc['operation'] == 'APPEND':
+                _apply_retention(dicc, params)
 
         elif dicc['operation'] == 'UPDATE':
            
@@ -1852,6 +2038,11 @@ def output_Postgis(dicc):
                 pass
             cur_2.close()
                     
+
+        elif dicc['operation'] == 'UPSERT':
+            # Actualizar o insertar (operación nueva): ver _upsert_postgis
+            con_source.close()
+            _upsert_postgis(dicc, table_name_source, params)
 
         elif dicc['operation'] == 'DELETE':
 
@@ -5197,8 +5388,37 @@ def input_Json(dicc):
     
     conn.close()
     db.dispose()
+
+    # Opción «Leer también la geometría»: la columna WKT pasa a wkb_geometry con su SRID
+    if etl_json.GEOMETRY_WKT in df.columns:
+        _json_geometry_to_wkb(table_name, df.attrs.get('srid'), 'wkb_geometry' in df.columns)
     
     return [table_name]
+
+
+def _json_geometry_to_wkb(table_name, srid, name_taken):
+    """Convierte la columna WKT de la entrada JSON en wkb_geometry (con SRID) y la quita."""
+    con = psycopg2.connect(user=GEOETL_DB["user"], password=GEOETL_DB["password"], host=GEOETL_DB["host"],
+                           port=GEOETL_DB["port"], database=GEOETL_DB["database"])
+    try:
+        cur = con.cursor()
+        table = sql.SQL('{}.{}').format(sql.Identifier(GEOETL_DB["schema"]), sql.Identifier(table_name))
+        wkt = sql.Identifier(etl_json.GEOMETRY_WKT)
+        if name_taken:
+            print('JSON: ya hay un atributo «wkb_geometry»; no se lee la geometría.')
+        else:
+            if not srid:
+                print('JSON: la fuente no indica su sistema de referencia; la geometría queda sin SRID.')
+            cur.execute(sql.SQL('ALTER TABLE {t} ADD COLUMN wkb_geometry geometry').format(t=table))
+            cur.execute(sql.SQL('UPDATE {t} SET wkb_geometry = ST_GeomFromText({w}, %s) WHERE {w} IS NOT NULL').format(
+                t=table, w=wkt), [int(srid or 0)])
+        cur.execute(sql.SQL('ALTER TABLE {t} DROP COLUMN {w}').format(t=table, w=wkt))
+        con.commit()
+    except Exception:
+        con.rollback()
+        raise
+    finally:
+        con.close()
 
 def trans_Difference(dicc):
 

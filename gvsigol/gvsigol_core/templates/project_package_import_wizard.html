@@ -223,11 +223,13 @@
 				</select>
 				<textarea name="view_sql_{{ fl.export_id }}" id="view_sql_input_{{ fl.export_id }}"
 					style="display:none">{{ fl.sql }}</textarea>
+{% if user.is_superuser %}
 				<button type="button" class="btn btn-xs btn-default btn-edit-view-sql"
 					data-export-id="{{ fl.export_id }}"
 					data-layer-title="{{ fl.title|escapejs }}">
 					<i class="glyphicon glyphicon-pencil"></i> {% trans "Edit SQL" %}
 				</button>
+				{% endif %}
 				{% endif %}
 			</td>
 		</tr>
@@ -329,11 +331,13 @@
 				</select>
 				<textarea name="view_sql_{{ v.export_id }}" id="view_sql_input_{{ v.export_id }}"
 					style="display:none">{{ v.sql }}</textarea>
+{% if user.is_superuser %}
 				<button type="button" class="btn btn-xs btn-default btn-edit-view-sql"
 					data-export-id="{{ v.export_id }}"
 					data-layer-title="{{ v.title|escapejs }}">
 					<i class="glyphicon glyphicon-pencil"></i> {% trans "Edit SQL" %}
 				</button>
+				{% endif %}
 			</td>
 		</tr>
 		{% endfor %}
@@ -362,12 +366,16 @@
 			<td style="vertical-align:middle">
 				<small class="text-muted">{% trans "Will reuse the existing table (never renamed). Optionally empty it before loading package data:" %}</small>
 				{% if m.has_gpkg %}
+				{% if user.is_superuser %}
 				<div class="checkbox" style="margin:6px 0 0">
 					<label>
 						<input type="checkbox" name="truncate_model_layer_{{ m.export_id }}" value="1">
 						{% trans "TRUNCATE table before loading data" %}
 					</label>
 				</div>
+				{% else %}
+				<br><small class="text-muted"><em>{% trans "Only a superuser can empty an existing table before loading." %}</em></small>
+				{% endif %}
 				{% else %}
 				<small class="text-muted"><em>{% trans "No GPKG in package — link existing table only." %}</em></small>
 				{% endif %}
@@ -403,6 +411,64 @@
 		</div>
 	</div>
 
+		{% if package_roles %}
+		<input type="hidden" name="permissions_section" value="1">
+		<h4>{% trans "Permissions" %}</h4>
+		<div class="checkbox">
+			<label>
+				<input type="checkbox" name="import_permissions" value="1" id="import_permissions_cb" {% if import_permissions_checked %}checked{% endif %}>
+				{% trans "Import the permissions included in the package" %}
+			</label>
+		</div>
+		<p class="help-block small">{% trans "Roles are matched by name only: a role with the same name on this server may belong to other people. Check where each role of the package will go." %}</p>
+		<table class="table table-condensed" id="package-roles-table" style="max-width:720px">
+			<thead>
+				<tr>
+					<th>{% trans "Role in the package" %}</th>
+					<th>{% trans "Role on this server" %}</th>
+				</tr>
+			</thead>
+			<tbody>
+			{% for r in package_roles %}
+				<tr>
+					<td style="vertical-align:middle">
+						<code>{{ r.name }}</code>
+						<input type="hidden" name="role_src_{{ forloop.counter }}" value="{{ r.name }}">
+					</td>
+					<td>
+						<select class="form-control input-sm package-role-select" name="role_dst_{{ forloop.counter }}">
+							<option value="{{ r.name }}" {% if r.selected == r.name %}selected{% endif %}>
+								{% if r.exists %}{% blocktrans with name=r.name %}"{{ name }}" (existing role with the same name){% endblocktrans %}{% else %}{% blocktrans with name=r.name %}Create role "{{ name }}"{% endblocktrans %}{% endif %}
+							</option>
+							<option value="__discard__" {% if r.selected == '__discard__' %}selected{% endif %}>{% trans "Do not import (discard)" %}</option>
+							<optgroup label="{% trans 'Other roles on this server' %}">
+							{% for dr in destination_roles %}{% if dr != r.name %}
+								<option value="{{ dr }}" {% if r.selected == dr %}selected{% endif %}>{{ dr }}</option>
+							{% endif %}{% endfor %}
+							</optgroup>
+						</select>
+					</td>
+				</tr>
+			{% endfor %}
+			</tbody>
+		</table>
+		{% endif %}
+
+		<h4>{% trans "If a layer fails" %}</h4>
+		<div class="radio">
+			<label>
+				<input type="radio" name="on_layer_error" value="rollback" {% if wizard.on_layer_error != 'continue' %}checked{% endif %}>
+				{% trans "Undo the whole import (recommended)" %}
+			</label>
+		</div>
+		<div class="radio">
+			<label>
+				<input type="radio" name="on_layer_error" value="continue" {% if wizard.on_layer_error == 'continue' %}checked{% endif %}>
+				{% trans "Continue without that layer" %}
+			</label>
+		</div>
+		<p class="help-block small">{% trans "In both cases nothing that already existed on this server is modified or deleted. If the import is cancelled, everything it had created is undone." %}</p>
+
 		<details style="margin-bottom:1em">
 			<summary>{% trans "Advanced overrides (optional)" %}</summary>
 				<p class="text-muted">{% trans "Leave empty to use names from the package." %}</p>
@@ -417,11 +483,29 @@
 			</details>
 
 			<p class="help-block small" style="margin-top:1em">
-				<strong>{% trans "Execute import" %}:</strong> {% trans "Loads GPKG into the target datastores, publishes layers, and creates the project. Role permissions from the package are applied when present; otherwise the project stays public." %}
+				<strong>{% trans "Execute import" %}:</strong> {% trans "Loads GPKG into the target datastores, publishes layers, and creates the project. Permissions are applied as set in the Permissions section, and the project keeps the visibility it had on the source server." %}
 			</p>
 
-		<button type="submit" class="btn btn-primary" id="btn-execute-import">{% trans "Execute import" %}</button>
+		<div id="wizard-submit-errors" class="alert alert-danger" style="display:none"></div>
+		<button type="submit" class="btn btn-primary" id="btn-execute-import">{% trans "Review and import" %}</button>
 	</form>
+
+	<div class="modal fade" id="modal-import-preview" tabindex="-1" role="dialog" aria-labelledby="modal-import-preview-title">
+		<div class="modal-dialog modal-lg" role="document">
+			<div class="modal-content pp-modal">
+				<div class="modal-header">
+					<button type="button" class="close" data-dismiss="modal" aria-label="{% trans 'Close' %}"><span aria-hidden="true">&times;</span></button>
+					<h4 class="modal-title" id="modal-import-preview-title">{% trans "Review the import" %}</h4>
+				</div>
+				<div class="modal-body" id="modal-import-preview-body"></div>
+				<div class="modal-footer">
+					<div id="modal-import-preview-errors" class="alert alert-danger text-left" style="display:none"></div>
+					<button type="button" class="btn btn-default" data-dismiss="modal">{% trans "Back to the wizard" %}</button>
+					<button type="button" class="btn btn-primary" id="btn-confirm-import">{% trans "Import" %}</button>
+				</div>
+			</div>
+		</div>
+	</div>
 </div>
 </div>
 {% endblock %}
@@ -443,6 +527,7 @@
 	opacity: 0.85;
 }
 </style>
+{% include "_project_package_styles.html" %}
 <script>
 $(document).ready(function () {
 
@@ -529,6 +614,15 @@ $(document).ready(function () {
         syncAllSkipRows();
     });
 
+    /* ── Permissions: role selects only matter when importing permissions ── */
+    function syncPackageRoles() {
+        var on = $('#import_permissions_cb').is(':checked');
+        $('.package-role-select').prop('disabled', !on);
+        $('#package-roles-table').css('opacity', on ? 1 : 0.5);
+    }
+    $('#import_permissions_cb').on('change', syncPackageRoles);
+    syncPackageRoles();
+
     /* ── SQL view editor modal ─────────────────────────────────────── */
     var _currentViewExportId = null;
 
@@ -554,19 +648,88 @@ $(document).ready(function () {
         $('#modal-edit-view-sql').modal('hide');
     });
 
-    /* ── Form submission (fetch + immediate navigate, avoids Origin:null) ── */
-    $('form[method="post"]').on('submit', function (ev) {
-        ev.preventDefault();
-        var form = this;
-        $('#btn-execute-import').prop('disabled', true).text('{% trans "Importing…" %}');
-        fetch(window.location.href, {
+    /* ── Envío en dos pasos: revisión (ensayo sin crear nada) y confirmación ── */
+    var $form = $('form[method="post"]').first();
+    var $btn = $('#btn-execute-import');
+    var $errors = $('#wizard-submit-errors');
+    var $modal = $('#modal-import-preview');
+    var $confirm = $('#btn-confirm-import');
+    var $modalErrors = $('#modal-import-preview-errors');
+    var activityUrl = '{% url "project_package_activity_log" %}';
+    var reviewLabel = '{% filter escapejs %}{% trans "Review and import" %}{% endfilter %}';
+    var importLabel = '{% filter escapejs %}{% trans "Import" %}{% endfilter %}';
+
+    function postWizard(extra) {
+        var data = new FormData($form[0]);
+        Object.keys(extra || {}).forEach(function (k) { data.append(k, extra[k]); });
+        return fetch(window.location.href, {
             method: 'POST',
             credentials: 'same-origin',
-            headers: { 'X-CSRFToken': Cookies.get('csrftoken') },
-            body: new FormData(form),
-            keepalive: true
+            headers: {
+                'X-CSRFToken': Cookies.get('csrftoken'),
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: data
+        }).then(function (resp) {
+            return resp.json().catch(function () { return { ok: resp.ok }; });
         });
-        window.location = '{% url "project_package_activity_log" %}';
+    }
+
+    function showErrors($box, errors) {
+        var $ul = $('<ul style="margin:0"></ul>');
+        (errors || []).forEach(function (msg) { $ul.append($('<li></li>').text(msg)); });
+        $box.empty().append($ul).show();
+    }
+
+    function syncConfirm() {
+        var $dup = $('#pp-confirm-duplicate');
+        $confirm.prop('disabled', $dup.length > 0 && !$dup.is(':checked'));
+    }
+
+    $form.on('submit', function (ev) {
+        ev.preventDefault();
+        $errors.hide().empty();
+        $btn.prop('disabled', true).text('{% filter escapejs %}{% trans "Preparing the review…" %}{% endfilter %}');
+        postWizard({ preview: '1' }).then(function (data) {
+            $btn.prop('disabled', false).text(reviewLabel);
+            if (!data || data.ok === false || !data.html) {
+                showErrors($errors, (data && data.errors) || ['{% filter escapejs %}{% trans "The import preview could not be prepared." %}{% endfilter %}']);
+                $('html, body').animate({ scrollTop: $errors.offset().top - 80 }, 200);
+                return;
+            }
+            $('#modal-import-preview-body').html(data.html);
+            $modalErrors.hide().empty();
+            $confirm.text(importLabel);
+            syncConfirm();
+            $modal.modal('show');
+        }).catch(function () {
+            $btn.prop('disabled', false).text(reviewLabel);
+            showErrors($errors, ['{% filter escapejs %}{% trans "The import preview could not be prepared." %}{% endfilter %}']);
+        });
+    });
+
+    $modal.on('change', '#pp-confirm-duplicate', syncConfirm);
+
+    $confirm.on('click', function () {
+        var extra = {};
+        if ($('#pp-confirm-duplicate').is(':checked')) {
+            extra.confirm_duplicate = '1';
+        }
+        $confirm.prop('disabled', true).text('{% trans "Importing…" %}');
+        $modalErrors.hide().empty();
+        /* Se espera la respuesta: si la validación falla, los errores se
+           muestran en la ventana sin perder lo elegido. */
+        postWizard(extra).then(function (data) {
+            if (data && data.ok === false) {
+                showErrors($modalErrors, data.errors);
+                $confirm.text(importLabel);
+                syncConfirm();
+                return;
+            }
+            window.location = (data && data.redirect) || activityUrl;
+        }).catch(function () {
+            window.location = activityUrl;
+        });
     });
 });
 </script>

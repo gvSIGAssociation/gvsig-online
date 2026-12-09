@@ -497,7 +497,7 @@ def _build_csv_wkt_vrt(csv_path, workdir, wkt_column, srs=None,
         '    <SrcLayer>{layer}</SrcLayer>\n'
         '    <GeometryType>{geom_type}</GeometryType>\n'
         '    {srs}'
-        '    <GeometryField encoding="WKT" field="{field}"/>\n'
+        '    <GeometryField encoding="WKT" field="{field}" reportSrcColumn="false"/>\n'
         '  </OGRVRTLayer>\n'
         '</OGRVRTDataSource>\n'
     ).format(

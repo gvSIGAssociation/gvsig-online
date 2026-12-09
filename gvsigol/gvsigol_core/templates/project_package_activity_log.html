@@ -1,346 +1,373 @@
 {% extends "base.html" %}
+{% load static %}
 {% load i18n %}
+
+{% block header %}
+<link rel="stylesheet" href="{% static "css/gol-form-modal.css" %}">
+<link rel="stylesheet" href="{% static "css/gol-list-page.css" %}">
+{% include "_project_package_styles.html" %}
+{% endblock %}
 
 {% block breadcrumbs %}{% include "_gol_crumbs_slot.html" with menu="submenu-projects" %}{% endblock %}
 
 {% block content %}
-<div class="box box-primary">
-	<div class="box-header with-border">
-		<h3 class="box-title">{% trans "Import and export reports" %}</h3>
-		<div class="box-tools pull-right">
-			<button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#modal-import-project-package">
-				<i class="fa fa-upload"></i> {% trans "Import project package" %}
+<div class="pl-panel pp-page">
+	<div class="pl-panel__header">
+		<h3 class="pl-panel__title"><i class="fa fa-list-alt"></i>{% trans "Import and export reports" %}</h3>
+		<div class="pl-panel__actions">
+			<a class="btn-pl-ghost" href="{% url 'project_list' %}"><i class="fa fa-arrow-left"></i>{% trans "Back to projects" %}</a>
+			<button type="button" class="btn-pl-add" data-toggle="modal" data-target="#modal-import-project-package">
+				<i class="fa fa-upload"></i>{% trans "Import project package" %}
 			</button>
 		</div>
 	</div>
-	<div class="box-body">
-		<p class="text-muted">{% trans "Last import and export operations on this server" %} ({{ limit }}).</p>
+	<div class="pl-panel__body">
+		<p class="pp-intro">
+			{% if is_superuser %}{% trans "Imports and exports of all users." context "package report" %}{% else %}{% trans "Your imports and exports." context "package report" %}{% endif %}
+			{% blocktrans with days=retention_days context "package report" %}Exported packages can be downloaded for {{ days }} days.{% endblocktrans %}
+		</p>
 
 		{% if migration_missing %}
-		<div class="alert alert-warning">
+		<div class="pp-notice pp-notice-warn">
 			{% trans "Activity log is not available until database migrations are applied:" %}
 			<code>python manage.py migrate gvsigol_core</code>
 		</div>
 		{% endif %}
 
-		{# ── In-progress section (updated via AJAX — no full reload) ────── #}
-		<div id="pp-inprogress-wrapper">
+		{# ── En curso: se actualiza por AJAX sin recargar ── #}
 		{% if in_progress_exports or in_progress_imports %}
-		<div id="pp-inprogress-section">
-			<h4 style="margin-bottom:0.5em">
-				<i class="fa fa-spinner fa-spin text-primary"></i>
-				{% trans "In progress" %}
-			</h4>
-			<table class="table table-bordered table-condensed" style="font-size:12px" id="pp-inprogress-table">
-				<thead>
-					<tr>
-						<th>{% trans "Started" %}</th>
-						<th>{% trans "Operation" %}</th>
-						<th>{% trans "Project" %}</th>
-						<th>{% trans "Status" %}</th>
-					</tr>
-				</thead>
-				<tbody id="pp-inprogress-tbody">
-					{% for job in in_progress_exports %}
-					<tr data-job-type="export" data-job-id="{{ job.id }}">
-						<td nowrap><small>{{ job.created_at|date:"Y-m-d H:i" }}</small></td>
-						<td><span class="label label-info">{% trans "Export" %}</span></td>
-						<td>{{ job.project_name|default:"—"|truncatechars:50 }}</td>
-						<td class="pp-status-cell">
-							<i class="fa fa-spinner fa-spin"></i>
-							<span class="pp-status-text text-muted">
-								{% if job.status == 'running' %}{% trans "running" %}
-								{% else %}{% trans "pending" %}{% endif %}
-							</span>
-							<div class="pp-progress-bar" style="display:none;margin-top:4px">
-								<div class="progress progress-striped active" style="margin-bottom:0;height:10px">
-									<div class="progress-bar" role="progressbar" style="width:0%"></div>
-								</div>
-							</div>
-							<span class="pp-cancel-wrap" style="margin-left:0.5em">
-							<button type="button" class="btn btn-xs btn-danger pp-cancel-btn"
-								data-cancel-url="{% url 'cancel_package_job' job_type='export' job_id=job.id %}">{% trans "Cancel" %}</button>
-								<span class="pp-cancel-confirm" style="display:none">
-									{% trans "Sure?" %}
-									<button type="button" class="btn btn-xs btn-danger pp-cancel-yes">{% trans "Yes" %}</button>
-									<button type="button" class="btn btn-xs btn-default pp-cancel-no">{% trans "No" %}</button>
-								</span>
-							</span>
-						</td>
-					</tr>
-					{% endfor %}
-					{% for job in in_progress_imports %}
-					<tr data-job-type="import" data-job-id="{{ job.id }}">
-						<td nowrap><small>{{ job.created_at|date:"Y-m-d H:i" }}</small></td>
-						<td><span class="label label-primary">{% trans "Import" %}</span></td>
-						<td>{% with mn=job.manifest_json %}{{ mn.source_project_name|default:"—"|truncatechars:50 }}{% endwith %}</td>
-						<td class="pp-status-cell">
-							<i class="fa fa-spinner fa-spin"></i>
-							<span class="pp-status-text text-muted">
-								{% if job.status == 'running' %}{% trans "running" %}
-								{% elif job.status == 'preflight_ok' %}{% trans "pending" %}
-								{% else %}{% trans "pending" %}{% endif %}
-							</span>
-							<div class="pp-progress-bar" style="display:none;margin-top:4px">
-								<div class="progress progress-striped active" style="margin-bottom:0;height:10px">
-									<div class="progress-bar" role="progressbar" style="width:0%"></div>
-								</div>
-							</div>
-							<span class="pp-cancel-wrap" style="margin-left:0.5em">
-							<button type="button" class="btn btn-xs btn-danger pp-cancel-btn"
-								data-cancel-url="{% url 'cancel_package_job' job_type='import' job_id=job.id %}">{% trans "Cancel" %}</button>
-								<span class="pp-cancel-confirm" style="display:none">
-									{% trans "Sure?" %}
-									<button type="button" class="btn btn-xs btn-danger pp-cancel-yes">{% trans "Yes" %}</button>
-									<button type="button" class="btn btn-xs btn-default pp-cancel-no">{% trans "No" %}</button>
-								</span>
-							</span>
-						</td>
-					</tr>
-					{% endfor %}
-				</tbody>
-			</table>
-		</div>
-		{% endif %}
-		</div>{# /pp-inprogress-wrapper #}
-
-		{# ── Completed operations table ──────────────────────────────────── #}
-		<table class="table table-bordered table-striped table-condensed" style="margin-bottom:0;font-size:12px">
-			<thead>
-				<tr>
-					<th>{% trans "When" %}</th>
-					<th>{% trans "Operation" %}</th>
-					<th>{% trans "Status" %}</th>
-					<th>{% trans "Project" %}</th>
-					<th>{% trans "Summary" %}</th>
-					<th></th>
-				</tr>
-			</thead>
-			<tbody>
-				{% for row in report_rows %}
-				<tr>
-					<td nowrap><small>{{ row.created_at|date:"Y-m-d H:i" }}</small></td>
-					<td>
-						{% if row.operation == 'import' %}
-						<span class="label label-primary">{% trans "Import" %}</span>
-						{% else %}
-						<span class="label label-info">{% trans "Export" %}</span>
-						{% endif %}
-					</td>
-					<td>
-						{% if row.status == 'ok' %}
-						<span class="label label-success">OK</span>
-						{% elif row.status == 'partial' %}
-						<span class="label label-warning">{% trans "Partial" %}</span>
-						{% else %}
-						<span class="label label-danger">{% trans "Failed" %}</span>
-						{% endif %}
-					</td>
-					<td>{{ row.project_name|default:"—"|truncatechars:50 }}</td>
-					<td>
-						{% with s=row.summary %}
-						{% if row.operation == 'import' %}
-							{% if s.counts.imported %}{{ s.counts.imported }} {% trans "imported" %}{% endif %}
-							{% if s.counts.skipped %}, {{ s.counts.skipped }} {% trans "skipped" %}{% endif %}
-						{% else %}
-							{% trans "Package downloaded" %}
-							{% if s.export_errors %}
-							— <span class="text-warning">{{ s.export_errors|length }} {% trans "layer(s) with errors" %}</span>
-							{% endif %}
-						{% endif %}
-						{% endwith %}
-					</td>
-					<td nowrap>
-						{# Download button for exports with zip still available #}
-						{% if row.download_url %}
-						<a class="btn btn-xs btn-success" href="{{ row.download_url }}" title="{{ row.zip_filename }}">
-							<i class="fa fa-download"></i> {% trans "Download" %}
-						</a>
-						{% endif %}
-						{# Report link #}
-						{% if row.has_report and row.import_job_id %}
-						<a class="btn btn-xs btn-default" href="{% url 'project_package_import_result' job_id=row.import_job_id %}">{% trans "Report" %}</a>
-						{% elif row.has_report and row.activity_log_id %}
-						<a class="btn btn-xs btn-default" href="{% url 'project_package_export_result' log_id=row.activity_log_id %}">{% trans "Report" %}</a>
-						{% elif row.project_id %}
-						<a class="btn btn-xs btn-link" href="{% url 'project_update' pid=row.project_id %}">{% trans "Project" %}</a>
-						{% endif %}
-					</td>
-				</tr>
-				{% empty %}
-				<tr>
-					<td colspan="6" class="text-muted">{% trans "No import or export reports yet." %}</td>
-				</tr>
-				{% endfor %}
-			</tbody>
-		</table>
-
-		<p style="margin-top:1em">
-			<a class="btn btn-default" href="{% url 'project_list' %}">
-				<i class="fa fa-arrow-left"></i> {% trans "Back to projects" %}
-			</a>
-		</p>
-	</div>{# /box-body #}
-</div>{# /box #}
-
-{% if has_in_progress %}
-<script>
-(function () {
-    'use strict';
-
-    /* ── Translated strings ──────────────────────────────────────────── */
-    var T = {
-        running:  "{% trans 'running' %}",
-        pending:  "{% trans 'pending' %}",
-        sure:     "{% trans 'Sure?' %}",
-        yes:      "{% trans 'Yes' %}",
-        no:       "{% trans 'No' %}"
-    };
-
-    var POLL_URL = "{% url 'activity_log_inprogress_json' %}";
-    var pollInterval = null;
-    var reloadScheduled = false;
-
-    /* ── Inline cancel confirmation (no JS alert) ──────────────────── */
-    document.addEventListener('click', function (e) {
-        var btn = e.target.closest('.pp-cancel-btn');
-        if (btn) {
-            e.preventDefault();
-            var wrap = btn.closest('.pp-cancel-wrap');
-            btn.style.display = 'none';
-            wrap.querySelector('.pp-cancel-confirm').style.display = 'inline';
-            return;
-        }
-
-        var noBtn = e.target.closest('.pp-cancel-no');
-        if (noBtn) {
-            var wrap = noBtn.closest('.pp-cancel-wrap');
-            wrap.querySelector('.pp-cancel-btn').style.display = 'inline-block';
-            wrap.querySelector('.pp-cancel-confirm').style.display = 'none';
-            return;
-        }
-
-        var yesBtn = e.target.closest('.pp-cancel-yes');
-        if (yesBtn) {
-            var wrap = yesBtn.closest('.pp-cancel-wrap');
-            var cancelBtn = wrap.querySelector('.pp-cancel-btn');
-            var url = cancelBtn.getAttribute('data-cancel-url');
-            /* POST via fetch — CSRF token from cookie */
-            var csrf = document.cookie.match(/csrftoken=([^;]+)/);
-            var token = csrf ? csrf[1] : '';
-            fetch(url, {
-                method: 'POST',
-                headers: {'X-CSRFToken': token, 'Content-Type': 'application/x-www-form-urlencoded'},
-                credentials: 'same-origin'
-            }).then(function () { location.reload(); });
-            return;
-        }
-    });
-
-    /* ── AJAX polling — update only status cells, no full reload ──── */
-    function updateRow(jobType, jobId, data) {
-        var row = document.querySelector(
-            'tr[data-job-type="' + jobType + '"][data-job-id="' + jobId + '"]'
-        );
-        if (!row) return;
-
-        /* Status text */
-        var statusEl = row.querySelector('.pp-status-text');
-        if (statusEl) {
-            var label = data.status === 'running' ? T.running : T.pending;
-            statusEl.textContent = label;
-        }
-
-        /* Progress bar */
-        if (data.percent !== null && data.percent !== undefined) {
-            var barWrap = row.querySelector('.pp-progress-bar');
-            var bar = row.querySelector('.progress-bar');
-            if (barWrap && bar) {
-                barWrap.style.display = 'block';
-                bar.style.width = data.percent + '%';
-                bar.setAttribute('aria-valuenow', data.percent);
-                var title = data.percent + '%';
-                if (data.step) title += ' – ' + data.step;
-                bar.title = title;
-            }
-        }
-    }
-
-    function poll() {
-        fetch(POLL_URL, {credentials: 'same-origin'})
-            .then(function (r) { return r.json(); })
-            .then(function (json) {
-                json.exports.forEach(function (j) { updateRow('export', j.id, j); });
-                json.imports.forEach(function (j) { updateRow('import', j.id, j); });
-
-                if (!json.has_in_progress && !reloadScheduled) {
-                    reloadScheduled = true;
-                    clearInterval(pollInterval);
-                    /* Reload once to show the completed result in the table */
-                    setTimeout(function () { location.reload(); }, 1000);
-                }
-            })
-            .catch(function () { /* network hiccup — ignore, retry next tick */ });
-    }
-
-    pollInterval = setInterval(poll, 3000);
-    poll(); /* immediate first call */
-})();
-</script>
-{% endif %}
-
-<!-- Modal: import project package -->
-<div class="modal fade" id="modal-import-project-package" tabindex="-1" role="dialog" aria-labelledby="importProjectPackageLabel">
-	<div class="modal-dialog" role="document">
-		<div class="modal-content">
-			<div class="modal-header">
-				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
-					<span aria-hidden="true">&times;</span>
-				</button>
-				<h4 class="modal-title" id="importProjectPackageLabel">{% trans "Import project" %}</h4>
-			</div>
-			<form method="post" action="{% url 'project_package_import' %}" enctype="multipart/form-data" id="form-activity-import">
-				{% csrf_token %}
-				<div class="modal-body">
-					<p class="text-muted" style="margin-bottom:12px;">{% trans "Select a project package file (.zip) exported from another gvSIG Online server." %}</p>
-					<div class="form-group">
-						<label for="id_activity_package_file">{% trans "Package file" %}</label>
-						<input id="id_activity_package_file" name="package" type="file" accept=".zip,application/zip" class="form-control" required>
+		<section class="pp-block" id="pp-inprogress-section">
+			<h4 class="pp-block-title">{% trans "In progress" %}</h4>
+			<div class="pp-jobs">
+				{% for job in in_progress_exports %}
+				<div class="pp-job" data-job-type="export" data-job-id="{{ job.id }}" data-watch="1">
+					<span class="pp-job-icon"><i class="fa fa-download"></i></span>
+					<div class="pp-job-main">
+						<div class="pp-job-title">{{ job.project_name|default:"—" }}</div>
+						<div class="pp-job-meta">
+							{% trans "Export operation" context "package report" %} · {{ job.created_at|date:"d/m/Y H:i" }} ·
+							<span class="pp-status-text">{% if job.status == 'running' %}{% trans "running" %}{% else %}{% trans "pending" %}{% endif %}</span>
+							<span class="pp-percent"></span>
+						</div>
+						<div class="pp-progress is-indeterminate"><span></span></div>
+					</div>
+					<div class="pp-job-side pp-cancel-wrap">
+						<button type="button" class="pp-btn pp-btn-danger pp-cancel-btn"
+							data-cancel-url="{% url 'cancel_package_job' job_type='export' job_id=job.id %}">{% trans "Cancel" %}</button>
+						<span class="pp-inline-confirm pp-cancel-confirm" style="display:none">
+							{% trans "Sure?" %}
+							<button type="button" class="pp-btn pp-btn-danger is-solid pp-cancel-yes">{% trans "Yes" %}</button>
+							<button type="button" class="pp-btn pp-cancel-no">{% trans "No" %}</button>
+						</span>
 					</div>
 				</div>
-				<div class="modal-footer">
-					<button type="button" class="btn btn-default" data-dismiss="modal">{% trans "Cancel" %}</button>
-					<button type="submit" class="btn btn-primary" id="btn-activity-import-submit">{% trans "Import" %}</button>
+				{% endfor %}
+				{% for job in in_progress_imports %}
+				<div class="pp-job{% if job.status == 'preflight_ok' %} is-waiting{% endif %}" data-job-type="import" data-job-id="{{ job.id }}"{% if job.status != 'preflight_ok' %} data-watch="1"{% endif %}>
+					<span class="pp-job-icon"><i class="fa fa-upload"></i></span>
+					<div class="pp-job-main">
+						<div class="pp-job-title">{% with mn=job.manifest_json %}{{ mn.source_project_name|default:"—" }}{% endwith %}</div>
+						<div class="pp-job-meta">
+							{% trans "Import operation" context "package report" %} · {{ job.created_at|date:"d/m/Y H:i" }} ·
+							<span class="pp-status-text">{% if job.status == 'running' %}{% trans "running" %}{% elif job.status == 'preflight_ok' %}{% trans "Waiting in the import wizard" context "package report" %}{% else %}{% trans "Validating the package" context "package report" %}{% endif %}</span>
+							<span class="pp-percent"></span>
+						</div>
+						{% if job.status != 'preflight_ok' %}<div class="pp-progress is-indeterminate"><span></span></div>{% endif %}
+					</div>
+					<div class="pp-job-side pp-cancel-wrap">
+						{% if job.status == 'preflight_ok' %}
+						<a class="pp-btn pp-btn-accent" href="{% url 'project_package_import_wizard' job_id=job.id %}">{% trans "Continue" context "package report" %}</a>
+						{% endif %}
+						<button type="button" class="pp-btn pp-btn-danger pp-cancel-btn"
+							data-cancel-url="{% url 'cancel_package_job' job_type='import' job_id=job.id %}">{% if job.status == 'running' %}{% trans "Cancel" %}{% else %}{% trans "Discard" context "package report" %}{% endif %}</button>
+						<span class="pp-inline-confirm pp-cancel-confirm" style="display:none">
+							{% trans "Sure?" %}
+							<button type="button" class="pp-btn pp-btn-danger is-solid pp-cancel-yes">{% trans "Yes" %}</button>
+							<button type="button" class="pp-btn pp-cancel-no">{% trans "No" %}</button>
+						</span>
+					</div>
 				</div>
-			</form>
-		</div>
+				{% endfor %}
+			</div>
+		</section>
+		{% endif %}
+
+		{# ── Historial ── #}
+		<section class="pp-block">
+			<div class="pp-toolbar">
+				<h4 class="pp-block-title">{% trans "History" context "package report" %} <span class="pp-count">{{ total_count }}</span></h4>
+				<form method="get" class="pp-toolbar-filters" id="pp-history-filters">
+					<div class="pp-seg" role="radiogroup" aria-label="{% trans 'Operation' %}">
+						<label><input type="radio" name="op" value=""{% if not filters.op %} checked{% endif %}><span>{% trans "All" %}</span></label>
+						<label><input type="radio" name="op" value="import"{% if filters.op == 'import' %} checked{% endif %}><span>{% trans "Imports" context "package report" %}</span></label>
+						<label><input type="radio" name="op" value="export"{% if filters.op == 'export' %} checked{% endif %}><span>{% trans "Exports" context "package report" %}</span></label>
+					</div>
+					<label class="pp-toggle">
+						<input type="checkbox" class="pp-switch" name="status" value="problems"{% if filters.problems %} checked{% endif %}>
+						{% trans "With problems" context "package report" %}
+					</label>
+					<div class="pp-search">
+						<i class="fa fa-search" aria-hidden="true"></i>
+						<input type="search" name="q" value="{{ filters.q }}" placeholder="{% if is_superuser %}{% trans 'Project or user…' context 'package report' %}{% else %}{% trans 'Project…' context 'package report' %}{% endif %}" aria-label="{% trans 'Search' context 'package report' %}">
+					</div>
+				</form>
+				{% if failed_count %}
+				<form method="post" action="{% url 'project_package_activity_clear_failed' %}" class="pp-clear-wrap">
+					{% csrf_token %}
+					<button type="button" class="pp-btn pp-btn-danger pp-clear-btn"><i class="fa fa-trash-o"></i>{% trans "Clear failed" context "package report" %} <span class="pp-count">{{ failed_count }}</span></button>
+					<span class="pp-inline-confirm pp-clear-confirm" style="display:none">
+						{% blocktrans count n=failed_count context "package report" %}Remove {{ n }} failed operation from the history?{% plural %}Remove {{ n }} failed operations from the history?{% endblocktrans %}
+						<button type="submit" class="pp-btn pp-btn-danger is-solid">{% trans "Yes" %}</button>
+						<button type="button" class="pp-btn pp-clear-no">{% trans "No" %}</button>
+					</span>
+				</form>
+				{% endif %}
+			</div>
+
+			<div class="pp-history" id="pp-history">
+				{% for row in report_rows %}
+				<div class="pp-op" data-job-ref="{{ row.job_ref }}">
+					<span class="pp-job-icon pp-op-icon-{{ row.operation }}"><i class="fa {% if row.operation == 'import' %}fa-upload{% else %}fa-download{% endif %}"></i></span>
+					<div class="pp-op-main">
+						<div class="pp-op-title">
+							{% if row.project_exists %}<a href="{% url 'project_update' pid=row.project_id %}">{{ row.project_name|default:"—" }}</a>{% else %}{{ row.project_name|default:"—" }}{% endif %}
+							{% if row.project_id and not row.project_exists and row.status != 'failed' %}<span class="pp-hint">· {% trans "project deleted" context "package report" %}</span>{% endif %}
+						</div>
+						<div class="pp-op-meta">
+							<span>{% if row.operation == 'import' %}{% trans "Import operation" context "package report" %}{% else %}{% trans "Export operation" context "package report" %}{% endif %}</span>
+							{% if is_superuser and row.created_by %}<span>{{ row.created_by }}</span>{% endif %}
+							<span title="{{ row.created_at|date:'d/m/Y H:i' }}">{{ row.ago }}</span>
+							{% for fact in row.facts %}<span{% if fact.warn %} class="pp-warn-text"{% endif %}>{{ fact.text }}</span>{% endfor %}
+						</div>
+						{% if row.reason %}<div class="pp-op-reason">{{ row.reason }}</div>{% endif %}
+					</div>
+					<div class="pp-op-status">
+						{% if row.status == 'ok' %}
+						<span class="pp-chip pp-chip-ok"><i class="fa fa-check"></i>{% trans "Completed" context "package report" %}</span>
+						{% elif row.status == 'partial' %}
+						<span class="pp-chip pp-chip-partial"><i class="fa fa-exclamation"></i>{% trans "With omissions" context "package report" %}</span>
+						{% elif row.outcome == 'cancelled' %}
+						<span class="pp-chip pp-chip-muted"><i class="fa fa-ban"></i>{% trans "Cancelled" context "package report" %}</span>
+						{% elif row.outcome == 'interrupted' %}
+						<span class="pp-chip pp-chip-failed"><i class="fa fa-plug"></i>{% trans "Interrupted" context "package report" %}</span>
+						{% elif row.outcome == 'invalid' %}
+						<span class="pp-chip pp-chip-failed"><i class="fa fa-times"></i>{% trans "Invalid package" context "package report" %}</span>
+						{% else %}
+						<span class="pp-chip pp-chip-failed"><i class="fa fa-times"></i>{% trans "Failed" context "package report" %}</span>
+						{% endif %}
+					</div>
+					<div class="pp-op-actions">
+						{% if row.download_url %}
+						<a class="pp-btn pp-btn-accent" href="{{ row.download_url }}" title="{{ row.zip_filename }}"><i class="fa fa-download"></i>{% trans "Download" %}</a>
+						{% endif %}
+						{% if row.has_report and row.import_job_id %}
+						<a class="pp-btn" href="{% url 'project_package_import_result' job_id=row.import_job_id %}">{% trans "Report" %}</a>
+						{% elif row.has_report and row.activity_log_id %}
+						<a class="pp-btn" href="{% url 'project_package_export_result' log_id=row.activity_log_id %}">{% trans "Report" %}</a>
+						{% endif %}
+					</div>
+				</div>
+				{% empty %}
+				<div class="pp-empty">
+					{% if filtered %}
+					<i class="fa fa-filter"></i>{% trans "No operations match the filters." context "package report" %}
+					<div><a href="{% url 'project_package_activity_log' %}">{% trans "Clear filters" context "package report" %}</a></div>
+					{% else %}
+					<i class="fa fa-inbox"></i>{% trans "No import or export reports yet." %}
+					{% endif %}
+				</div>
+				{% endfor %}
+			</div>
+
+			{% if page and page.paginator.num_pages > 1 %}
+			<nav class="pp-pager">
+				{% if page.has_previous %}
+				<a class="pp-btn" href="?{% if query_base %}{{ query_base }}&amp;{% endif %}page={{ page.previous_page_number }}"><i class="fa fa-angle-left"></i>{% trans "Newer" context "package report" %}</a>
+				{% else %}<span></span>{% endif %}
+				<span class="pp-hint">{% blocktrans with n=page.number total=page.paginator.num_pages context "package report" %}Page {{ n }} of {{ total }}{% endblocktrans %}</span>
+				{% if page.has_next %}
+				<a class="pp-btn" href="?{% if query_base %}{{ query_base }}&amp;{% endif %}page={{ page.next_page_number }}">{% trans "Older" context "package report" %}<i class="fa fa-angle-right"></i></a>
+				{% else %}<span></span>{% endif %}
+			</nav>
+			{% endif %}
+		</section>
 	</div>
 </div>
 
+<div class="pp-toast" id="pp-toast" role="status" aria-live="polite" style="display:none">
+	<span class="pp-job-icon"><i class="fa fa-check"></i></span>
+	<div class="pp-toast-main">
+		<div class="pp-toast-title"></div>
+		<div class="pp-toast-text"></div>
+		<div class="pp-toast-actions"></div>
+	</div>
+	<button type="button" class="close pp-toast-close" aria-label="{% trans 'Close' %}"><span aria-hidden="true">&times;</span></button>
+</div>
+
+{% include "_project_package_import_modal.html" %}
+{% endblock %}
+
+{% block extra-scripts %}
+<script>
+	$('#menu-manage-projects').addClass("active");
+	$('#submenu-projects').addClass("active");
+</script>
 <script>
 (function () {
 	'use strict';
-	function getCsrfToken() {
-		var m = document.cookie.match(/csrftoken=([^;]+)/);
-		return m ? m[1] : '';
+
+	var T = {
+		running: "{% filter escapejs %}{% trans 'running' %}{% endfilter %}",
+		finishedExport: "{% filter escapejs %}{% trans 'Export finished' context 'package report' %}{% endfilter %}",
+		finishedImport: "{% filter escapejs %}{% trans 'Import finished' context 'package report' %}{% endfilter %}"
+	};
+	var WATCH_KEY = 'gvsigolPackageJobsWatch';
+
+	function csrfToken() {
+		var m = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+		return m ? decodeURIComponent(m[1]) : '';
 	}
-	document.getElementById('form-activity-import').addEventListener('submit', function (ev) {
+
+	/* ── Filtros: se aplican al cambiar, sin botón ── */
+	var filters = document.getElementById('pp-history-filters');
+	if (filters) {
+		filters.addEventListener('change', function () { filters.submit(); });
+		var searchTimer = null;
+		filters.querySelector('input[name=q]').addEventListener('input', function () {
+			clearTimeout(searchTimer);
+			searchTimer = setTimeout(function () { filters.submit(); }, 500);
+		});
+	}
+
+	/* ── Confirmaciones en línea (cancelar un trabajo, limpiar fallidas) ── */
+	document.addEventListener('click', function (e) {
+		var wrap = e.target.closest('.pp-cancel-wrap');
+		if (e.target.closest('.pp-cancel-btn')) {
+			e.target.closest('.pp-cancel-btn').style.display = 'none';
+			wrap.querySelector('.pp-cancel-confirm').style.display = 'inline-flex';
+			return;
+		}
+		if (e.target.closest('.pp-cancel-no')) {
+			wrap.querySelector('.pp-cancel-btn').style.display = '';
+			wrap.querySelector('.pp-cancel-confirm').style.display = 'none';
+			return;
+		}
+		var yes = e.target.closest('.pp-cancel-yes');
+		if (yes) {
+			yes.disabled = true;
+			fetch(wrap.querySelector('.pp-cancel-btn').getAttribute('data-cancel-url'), {
+				method: 'POST',
+				headers: { 'X-CSRFToken': csrfToken(), 'Content-Type': 'application/x-www-form-urlencoded' },
+				credentials: 'same-origin'
+			}).then(function () { location.reload(); });
+			return;
+		}
+		var clear = e.target.closest('.pp-clear-wrap');
+		if (e.target.closest('.pp-clear-btn')) {
+			clear.querySelector('.pp-clear-btn').style.display = 'none';
+			clear.querySelector('.pp-clear-confirm').style.display = 'inline-flex';
+		} else if (e.target.closest('.pp-clear-no')) {
+			clear.querySelector('.pp-clear-btn').style.display = '';
+			clear.querySelector('.pp-clear-confirm').style.display = 'none';
+		}
+	});
+
+	/* ── Aviso al terminar: los trabajos vigilados que ya aparecen en el historial ── */
+	function readWatch() {
+		try { return JSON.parse(sessionStorage.getItem(WATCH_KEY) || '{}'); } catch (err) { return {}; }
+	}
+	function writeWatch(w) {
+		try { sessionStorage.setItem(WATCH_KEY, JSON.stringify(w)); } catch (err) { /* modo privado */ }
+	}
+	var watch = readWatch();
+	document.querySelectorAll('.pp-job[data-watch]').forEach(function (card) {
+		watch[card.getAttribute('data-job-id')] = card.getAttribute('data-job-type');
+	});
+	var toast = document.getElementById('pp-toast');
+	Object.keys(watch).forEach(function (jobId) {
+		var row = document.querySelector('.pp-op[data-job-ref="' + jobId + '"]');
+		if (!row) return;
+		var kind = watch[jobId];
+		delete watch[jobId];
+		row.classList.add('is-new');
+		toast.querySelector('.pp-toast-title').textContent = kind === 'export' ? T.finishedExport : T.finishedImport;
+		toast.querySelector('.pp-toast-text').textContent =
+			row.querySelector('.pp-op-title').textContent.trim() + ' · ' +
+			row.querySelector('.pp-op-status').textContent.trim();
+		var actions = toast.querySelector('.pp-toast-actions');
+		actions.innerHTML = '';
+		row.querySelectorAll('.pp-op-actions a').forEach(function (a) { actions.appendChild(a.cloneNode(true)); });
+		toast.classList.toggle('is-failed', !!row.querySelector('.pp-chip-failed, .pp-chip-muted'));
+		toast.style.display = 'flex';
+	});
+	writeWatch(watch);
+	toast.querySelector('.pp-toast-close').addEventListener('click', function () { toast.style.display = 'none'; });
+
+	/* ── Sondeo de lo que está en marcha ── */
+	var watched = document.querySelectorAll('.pp-job[data-watch]');
+	if (!watched.length) return;
+	var POLL_URL = "{% url 'activity_log_inprogress_json' %}";
+	var initial = {};
+	watched.forEach(function (c) { initial[c.getAttribute('data-job-id')] = true; });
+	var pollInterval = null;
+	var reloadScheduled = false;
+
+	function updateJob(jobType, data) {
+		var card = document.querySelector('.pp-job[data-job-type="' + jobType + '"][data-job-id="' + data.id + '"]');
+		if (!card) return;
+		if (data.status === 'running') card.querySelector('.pp-status-text').textContent = T.running;
+		var bar = card.querySelector('.pp-progress');
+		if (bar && data.percent !== null && data.percent !== undefined) {
+			bar.classList.remove('is-indeterminate');
+			bar.firstElementChild.style.width = data.percent + '%';
+			card.querySelector('.pp-percent').textContent = '· ' + data.percent + '%';
+		}
+	}
+
+	function poll() {
+		fetch(POLL_URL, { credentials: 'same-origin' })
+			.then(function (r) { return r.json(); })
+			.then(function (json) {
+				var alive = {};
+				json.exports.forEach(function (j) { alive[j.id] = true; updateJob('export', j); });
+				json.imports.forEach(function (j) { alive[j.id] = true; updateJob('import', j); });
+				/* Alguno de los vigilados ha terminado (o ha empezado otro): se recarga */
+				var changed = Object.keys(initial).some(function (id) { return !alive[id]; }) ||
+					Object.keys(alive).some(function (id) { return !initial[id]; });
+				if (changed && !reloadScheduled) {
+					reloadScheduled = true;
+					clearInterval(pollInterval);
+					setTimeout(function () { location.reload(); }, 800);
+				}
+			})
+			.catch(function () { /* fallo de red puntual: se reintenta en el siguiente ciclo */ });
+	}
+
+	pollInterval = setInterval(poll, 3000);
+	poll();
+})();
+</script>
+<script>
+(function () {
+	'use strict';
+	/* Envío con fetch para que el Origin sea correcto detrás de proxies (evita el 403 CSRF) */
+	var form = document.getElementById('form-import-project-package');
+	form.addEventListener('submit', function (ev) {
 		ev.preventDefault();
-		var form = this;
-		var btn = document.getElementById('btn-activity-import-submit');
+		var btn = document.getElementById('btn-import-project-package-submit');
+		var token = form.querySelector('input[name=csrfmiddlewaretoken]').value;
 		btn.disabled = true;
-		btn.textContent = '{% trans "Importing…" %}';
-		$('#modal-import-project-package').modal('hide');
+		btn.textContent = "{% filter escapejs %}{% trans 'Importing…' %}{% endfilter %}";
 		fetch(form.action, {
 			method: 'POST',
 			credentials: 'same-origin',
-			headers: { 'X-CSRFToken': getCsrfToken() },
+			headers: { 'X-CSRFToken': token },
 			body: new FormData(form)
 		}).then(function (resp) {
 			window.location = resp.url;
 		}).catch(function () {
 			btn.disabled = false;
-			btn.textContent = '{% trans "Import" %}';
+			btn.textContent = "{% filter escapejs %}{% trans 'Import' %}{% endfilter %}";
 		});
 	});
 })();

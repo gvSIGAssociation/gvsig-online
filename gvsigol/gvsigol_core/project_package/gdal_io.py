@@ -165,6 +165,11 @@ def export_postgis_to_gpkg(schema, table, dest_gpkg, pg_conn=None, geometry_colu
         pg_conn = pg_connection_from_cartodb(schema=schema)
 
     gpkg_layer = table
+    # GeoPackage reserva el prefijo "gpkg" (GDAL rechaza crear esas capas). El nombre
+    # interno solo vive en el paquete: el import lo lee de gpkg_layer_name del manifest
+    # y la tabla destino se nombra aparte, así que conserva su nombre original.
+    if gpkg_layer.lower().startswith('gpkg'):
+        gpkg_layer = 'l_' + gpkg_layer
     dest_gpkg = os.path.abspath(dest_gpkg)
     os.makedirs(os.path.dirname(dest_gpkg), exist_ok=True)
 
@@ -188,6 +193,64 @@ def export_postgis_to_gpkg(schema, table, dest_gpkg, pg_conn=None, geometry_colu
             % dest_gpkg
         )
     return gpkg_layer
+
+
+_GEOMETRY_TYPE_LINE = re.compile(r'^\s*Geometry:\s*(.+?)\s*$', re.MULTILINE)
+_FID_COLUMN_LINE = re.compile(r'^\s*FID Column\s*=\s*(\S+)\s*$', re.MULTILINE)
+_NLT_BASE = {
+    'POINT', 'LINESTRING', 'POLYGON', 'MULTIPOINT', 'MULTILINESTRING', 'MULTIPOLYGON',
+    'GEOMETRYCOLLECTION', 'CIRCULARSTRING', 'COMPOUNDCURVE', 'CURVEPOLYGON', 'MULTICURVE',
+    'MULTISURFACE', 'TRIANGLE', 'POLYHEDRALSURFACE', 'TIN',
+}
+
+
+def ogr_geometry_type_to_nlt(name):
+    """Nombre de geometría de ogrinfo («3D Multi Polygon») → valor de -nlt («MULTIPOLYGONZ»).
+
+    None si no se reconoce (se deja el comportamiento por defecto).
+    """
+    if not name:
+        return None
+    text = name.strip()
+    if text.lower().startswith('unknown'):
+        return 'GEOMETRY'
+    if text.lower() == 'none':
+        return 'NONE'
+    z = m = False
+    if text.startswith('3D '):
+        z, text = True, text[3:]
+    if text.startswith('Measured '):
+        m, text = True, text[9:]
+    base = text.replace(' ', '').upper()
+    if base not in _NLT_BASE:
+        return None
+    return base + ('Z' if z else '') + ('M' if m else '')
+
+
+def gpkg_layer_info(gpkg_path, gpkg_layer):
+    """Columna de geometría, SRS definido, tipo de geometría (-nlt) y columna FID de una capa GPKG."""
+    import gdaltools
+
+    info_out = {'geometry_column': None, 'srs_defined': True, 'geometry_type': None, 'fid_column': None}
+    try:
+        info = _decode_ogrinfo_output(
+            gdaltools.ogrinfo(os.path.abspath(gpkg_path), gpkg_layer, readonly=True, summary=True)
+        )
+    except Exception as ex:
+        LOG.warning('Could not read GPKG layer summary %s/%s: %s', gpkg_path, gpkg_layer, ex)
+        return info_out
+    match = _GEOMETRY_COLUMN_LINE.search(info)
+    geometry_column = match.group(1) if match else None
+    if geometry_column and not _SQL_IDENTIFIER.match(geometry_column):
+        geometry_column = None
+    info_out['geometry_column'] = geometry_column
+    info_out['srs_defined'] = not _UNDEFINED_SRS.search(info)
+    match = _GEOMETRY_TYPE_LINE.search(info)
+    info_out['geometry_type'] = ogr_geometry_type_to_nlt(match.group(1)) if match else None
+    match = _FID_COLUMN_LINE.search(info)
+    fid = match.group(1) if match else None
+    info_out['fid_column'] = fid if fid and _SQL_IDENTIFIER.match(fid) else None
+    return info_out
 
 
 def gpkg_layer_summary(gpkg_path, gpkg_layer):
@@ -215,7 +278,8 @@ def gpkg_layer_summary(gpkg_path, gpkg_layer):
 
 
 def import_gpkg_to_postgis(gpkg_path, gpkg_layer, pg_conn, table_name, schema, append=False,
-                           geometry_name=None, assign_srs=None):
+                           geometry_name=None, assign_srs=None, geometry_type=None,
+                           fid_column=None, preserve_fid=False):
     """Load one GPKG layer into PostGIS.
 
     When append=False (default): create a new table (MODE_LAYER_CREATE).
@@ -224,6 +288,10 @@ def import_gpkg_to_postgis(gpkg_path, gpkg_layer, pg_conn, table_name, schema, a
     geometry_name: geometry column to create; styles and filters exported with
     the layer reference the source name, so callers pass the packaged one.
     assign_srs: CRS (e.g. "EPSG:25830") for layers packaged without a CRS.
+    geometry_type: valor de -nlt (p. ej. «POINT»). pygdaltools usa PROMOTE_TO_MULTI
+      si no se indica, y una capa de puntos volvía como multipunto.
+    fid_column: nombre de la clave primaria a crear (el de la capa de origen).
+    preserve_fid: conservar los FID del GPKG (-preserve_fid), al crear y al añadir.
     """
     import gdaltools
 
@@ -236,8 +304,18 @@ def import_gpkg_to_postgis(gpkg_path, gpkg_layer, pg_conn, table_name, schema, a
         layer_mode=layer_mode,
         data_source_mode=ogr.MODE_DS_UPDATE,
     )
-    ogr.layer_creation_options = {
+    lco = {
         'SCHEMA': schema,
         'GEOMETRY_NAME': geometry_name or 'wkb_geometry',
-        'LAUNDER': 'NO',    }
+        'LAUNDER': 'NO',
+    }
+    if fid_column and _SQL_IDENTIFIER.match(fid_column):
+        lco['FID'] = fid_column
+    ogr.layer_creation_options = lco
+    if geometry_type:
+        ogr.geom_type = geometry_type
+    if preserve_fid:
+        # Explícito también al crear: con -lco FID=... ogr2ogr deja de conservarlos
+        # por defecto (comprobado con GDAL 3.6).
+        ogr.set_preserve_fid(True)
     _execute_ogr(ogr, 'import_gpkg_to_postgis')

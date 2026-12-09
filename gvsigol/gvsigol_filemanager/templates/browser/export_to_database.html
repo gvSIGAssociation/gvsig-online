@@ -68,6 +68,21 @@
 /* Publicar: tarjeta de opción a todo el ancho */
 #export-shp-form .gol-pg-options { grid-template-columns: 1fr; margin-bottom: 4px; }
 #publish-options { margin-top: 14px; }
+/* Propiedades de la capa publicada: rejilla de dos columnas (como el alta de capa) */
+#export-shp-form .gol-pg-options.exp-publish-props { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 767px) { #export-shp-form .gol-pg-options.exp-publish-props { grid-template-columns: 1fr; } }
+#export-shp-form .exp-subtitle { margin: 8px 0 10px; font-size: 13px; font-weight: 600; color: var(--gol-text); }
+#export-shp-form textarea.form-control { resize: vertical; }
+/* select2 múltiple (roles) con el mismo marco que los campos */
+#export-shp-form .select2-container--default .select2-selection--multiple {
+	min-height: 34px;
+	border: 1px solid var(--gol-pg-input-border);
+	border-radius: 8px;
+}
+#export-shp-form .select2-container--default.select2-container--focus .select2-selection--multiple {
+	border-color: var(--gol-accent);
+	box-shadow: 0 0 0 1px var(--gol-accent);
+}
 </style>
 {% endblock %}
 
@@ -231,6 +246,79 @@
 									{{ form.layer_group }}
 								</div>
 							</div>
+							<div class="row">
+								<div class="col-md-12 form-group">
+									<label for="id_abstract">{% trans "Description" %}</label>
+									{{ form.abstract }}
+								</div>
+							</div>
+							<div class="row">
+								<div class="col-md-6 form-group">
+									<label for="id_format">{% trans "Format" %}</label>
+									{{ form.format }}
+								</div>
+								<div class="col-md-6 form-group">
+									<label for="id_max_features">{% trans "WFS request feature limit" %}</label>
+									{{ form.max_features }}
+									<p class="gol-pg-hint">{% trans "0 means no limit." context "filemanager" %}</p>
+								</div>
+							</div>
+
+							<h3 class="exp-subtitle">{% trans "Layer properties" context "filemanager" %}</h3>
+							<div class="gol-pg-options exp-publish-props">
+								<label class="gol-pg-option" for="id_visible">
+									{{ form.visible }}
+									<span class="gol-pg-option__text">
+										<span class="gol-pg-option__title">{% trans "Visible" %}</span>
+										<span class="gol-pg-option__desc">{% trans "The layer is shown on the map when the project is opened." context "filemanager" %}</span>
+									</span>
+								</label>
+								<label class="gol-pg-option" for="id_queryable">
+									{{ form.queryable }}
+									<span class="gol-pg-option__text">
+										<span class="gol-pg-option__title">{% trans "Queryable" %}</span>
+										<span class="gol-pg-option__desc">{% trans "Its features can be queried with the information tool." context "filemanager" %}</span>
+									</span>
+								</label>
+								<label class="gol-pg-option" for="id_cached">
+									{{ form.cached }}
+									<span class="gol-pg-option__text">
+										<span class="gol-pg-option__title">{% trans "Cached" %}</span>
+										<span class="gol-pg-option__desc">{% trans "The map tiles are cached to draw faster." context "filemanager" %}</span>
+									</span>
+								</label>
+								<label class="gol-pg-option" for="id_allow_download">
+									{{ form.allow_download }}
+									<span class="gol-pg-option__text">
+										<span class="gol-pg-option__title">{% trans "Allow downloads" %}</span>
+										<span class="gol-pg-option__desc">{% trans "Users with read permission can download the data." context "filemanager" %}</span>
+									</span>
+								</label>
+								<label class="gol-pg-option" for="id_is_public">
+									{{ form.is_public }}
+									<span class="gol-pg-option__text">
+										<span class="gol-pg-option__title">{% trans "Is public" %}</span>
+										<span class="gol-pg-option__desc">{% trans "Layer will be readable by everyone if public" %}</span>
+									</span>
+								</label>
+							</div>
+
+							<h3 class="exp-subtitle">{% trans "Permissions" %}</h3>
+							<div class="row">
+								<div class="col-md-4 form-group" id="read-roles-group">
+									<label for="id_read_roles">{% trans "Read permission" %}</label>
+									{{ form.read_roles }}
+								</div>
+								<div class="col-md-4 form-group">
+									<label for="id_write_roles">{% trans "Write permission" %}</label>
+									{{ form.write_roles }}
+								</div>
+								<div class="col-md-4 form-group">
+									<label for="id_manage_roles">{% trans "Permission to manage" %}</label>
+									{{ form.manage_roles }}
+								</div>
+							</div>
+							<p class="gol-pg-hint">{% trans "If no role is selected, your roles are used." context "filemanager" %}</p>
 						</div>
 					</div>
 
@@ -362,10 +450,22 @@
 			}
 		}
 
+		function initPublishSelects() {
+			// Se inicializan al mostrar las opciones: select2 en un bloque oculto calcula mal el ancho
+			$('#id_format, #id_read_roles, #id_write_roles, #id_manage_roles').each(function () {
+				var selectObj = $(this);
+				if (selectObj.data('select2')) {
+					selectObj.select2('destroy');
+				}
+				selectObj.select2({ width: '100%' });
+			});
+		}
+
 		function updatePublishOptions() {
 			if ($('#id_publish').is(':checked')) {
 				$('#publish-options').show();
 				syncTitleFromName();
+				initPublishSelects();
 				initLayerGroupSelect();
 				updateLayerGroups($('#id_datastore').val(), $('#id_layer_group'));
 			} else {

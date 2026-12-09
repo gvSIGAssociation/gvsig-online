@@ -4,7 +4,7 @@ import tempfile
 import unittest
 
 from gvsigol_core.project_package.manifest import compute_inventory, verify_manifest_against_dir
-from gvsigol_core.project_package.constants import MANIFEST_PATH
+from gvsigol_core.project_package.constants import MANIFEST_PATH, PROJECT_JSON
 
 
 class ManifestTests(unittest.TestCase):
@@ -29,6 +29,9 @@ class ManifestTests(unittest.TestCase):
             p = os.path.join(root, 'a.txt')
             with open(p, 'w') as f:
                 f.write('hello')
+            os.makedirs(os.path.join(root, 'project'), exist_ok=True)
+            with open(os.path.join(root, PROJECT_JSON.replace('/', os.sep)), 'w') as f:
+                f.write('{}')
             inv = compute_inventory(root)
             manifest = {'inventory': inv}
             self.assertEqual(verify_manifest_against_dir(manifest, root), [])

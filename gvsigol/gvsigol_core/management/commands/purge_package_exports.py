@@ -4,15 +4,16 @@ Management command: purge old project-package export ZIPs and activity log rows.
 
 Usage:
     python manage.py purge_package_exports
-    python manage.py purge_package_exports --keep 20   # default
+    python manage.py purge_package_exports --keep 500  # por defecto, GVSIGOL_PROJECT_PACKAGE_ACTIVITY_KEEP
     python manage.py purge_package_exports --dry-run
+    python manage.py purge_package_exports --import-files [--days 7]
 """
 import os
 
 from django.core.management.base import BaseCommand
 
 from gvsigol_core.models import ProjectPackageActivityLog, ProjectPackageExportJob
-from gvsigol_core.project_package.activity_log import RECENT_ACTIVITY_LIMIT
+from gvsigol_core.project_package.activity_log import activity_keep
 
 
 class Command(BaseCommand):
@@ -20,8 +21,17 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument(
-            '--keep', type=int, default=RECENT_ACTIVITY_LIMIT,
-            help='Number of most-recent activity log rows to keep (default: %d).' % RECENT_ACTIVITY_LIMIT,
+            '--keep', type=int, default=None,
+            help='Number of most-recent activity log rows to keep (default: GVSIGOL_PROJECT_PACKAGE_ACTIVITY_KEEP, %d).' % activity_keep(),
+        )
+        parser.add_argument(
+            '--import-files', action='store_true',
+            help='Also delete uploaded ZIPs and work folders of old imports, and move '
+                 'ZIPs out of the old public folders (same as the daily task).',
+        )
+        parser.add_argument(
+            '--days', type=int, default=None,
+            help='Retention in days for failed or unfinished imports (with --import-files).',
         )
         parser.add_argument(
             '--dry-run', action='store_true',
@@ -29,7 +39,7 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        keep = options['keep']
+        keep = options['keep'] or activity_keep()
         dry = options['dry_run']
         prefix = '[DRY-RUN] ' if dry else ''
 
@@ -79,7 +89,10 @@ class Command(BaseCommand):
             .values_list('summary_json__export_job_id', flat=True)
             if v
         )
-        orphan_jobs = ProjectPackageExportJob.objects.exclude(pk__in=referenced_job_ids)
+        # Los trabajos en curso aún no tienen fila en el historial: no son huérfanos.
+        orphan_jobs = ProjectPackageExportJob.objects.exclude(pk__in=referenced_job_ids).exclude(
+            status__in=[ProjectPackageExportJob.ST_PENDING, ProjectPackageExportJob.ST_RUNNING],
+        )
         for ej in orphan_jobs:
             if ej.zip_path and os.path.isfile(ej.zip_path):
                 self.stdout.write('%sDelete orphan ZIP: %s' % (prefix, ej.zip_path))
@@ -89,5 +102,13 @@ class Command(BaseCommand):
                 ej.delete()
             else:
                 self.stdout.write('[DRY-RUN] Would delete orphan ExportJob %s' % ej.pk)
+
+        # ── 4. Ficheros de importaciones y carpetas públicas antiguas ──────
+        if options.get('import_files'):
+            from gvsigol_core.project_package.cleanup import purge_import_files
+
+            actions = purge_import_files(days=options.get('days'), dry_run=dry, log=self.stdout.write)
+            if not actions:
+                self.stdout.write('No import files to delete.')
 
         self.stdout.write(self.style.SUCCESS('%sDone.' % prefix))

@@ -509,6 +509,14 @@ class LayerSerializer(serializers.ModelSerializer):
                         # absolute HTTP URL for MapFish Print (must be fetchable server-side)
                         'custom_legend_http_url': self._absolute_custom_legend_url(stl.custom_legend_url) if stl.has_custom_legend else None,
                     })
+                    if stl.type == 'AG':
+                        # Agrupación por áreas: el visor pinta las coropletas con esta configuración
+                        from gvsigol_symbology import area_aggregation
+                        styles[-1]['aggregation'] = area_aggregation.load(stl)
+                    elif stl.type == 'MS':
+                        # Coropletas multiescala: mismo pintado en el visor (config con kind 'multiscale')
+                        from gvsigol_symbology import multiscale
+                        styles[-1]['aggregation'] = multiscale.load(stl)
         except Exception:
             pass
         return styles

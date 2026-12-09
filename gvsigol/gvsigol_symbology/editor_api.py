@@ -133,6 +133,14 @@ class MinMaxView(EditorAPIView):
         return Response({'ok': True, 'range': svc.minmax_values(layer, request.query_params.get('field'))})
 
 
+class AggregationZonesView(EditorAPIView):
+    '''GET: capas de polígonos que pueden servir de zonas de una agrupación por áreas (AG).'''
+
+    def get(self, request, layer_id):
+        layer = svc.get_editable_layer(request, layer_id)
+        return Response({'ok': True, 'zones': svc.aggregation_zones(request, layer)})
+
+
 class _LibraryView(EditorAPIView):
     def initial(self, request, *args, **kwargs):
         super().initial(request, *args, **kwargs)
@@ -204,6 +212,41 @@ class SldImportView(EditorAPIView):
                                title=data.get('title'), is_default=str(data.get('is_default')).lower() == 'true',
                                style_type=(data.get('type') or None))
         return Response({'ok': True, 'style': style}, status=201)
+
+
+class CopySourcesView(EditorAPIView):
+    '''GET ?q=: capas legibles con estilos que se pueden copiar a esta capa (style_copy.py).'''
+
+    def get(self, request, layer_id):
+        from . import style_copy
+        layer = svc.get_editable_layer(request, layer_id)
+        query = (request.query_params.get('q') or '')[:100]
+        return Response({'ok': True, 'layers': style_copy.source_layers(request, layer, query=query)})
+
+
+class CopyCheckView(EditorAPIView):
+    '''GET ?source_layer=&source_style=: avisos antes de copiar (campos que faltan, geometría, tipo).'''
+
+    def get(self, request, layer_id):
+        from . import style_copy
+        layer = svc.get_editable_layer(request, layer_id)
+        source_layer, style = style_copy.get_source(request, request.query_params.get('source_layer'),
+                                                    request.query_params.get('source_style'))
+        return Response({'ok': True, 'check': style_copy.check_copy(source_layer, style, layer)})
+
+
+class CopyStyleView(EditorAPIView):
+    '''POST {source_layer, source_style, title, is_default}: copia el estilo en esta capa.'''
+
+    def post(self, request, layer_id):
+        from . import style_copy
+        layer = svc.get_editable_layer(request, layer_id)
+        data = _payload(request)
+        source_layer, style = style_copy.get_source(request, data.get('source_layer'), data.get('source_style'))
+        new = style_copy.copy_style(source_layer, style, layer, svc.geoserver_for(layer),
+                                    is_default=data.get('is_default') is True,
+                                    title=str(data.get('title') or ''))
+        return Response({'ok': True, 'style': svc.style_detail(new)}, status=201)
 
 
 class StyleSldView(EditorAPIView):

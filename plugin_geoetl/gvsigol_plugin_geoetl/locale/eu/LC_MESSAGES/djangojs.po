@@ -1324,3 +1324,107 @@ msgstr "Gutxieneko puntuak"
 
 msgid "Epigraph:"
 msgstr "Epigrafea:"
+
+#: static/js/TableShape.js
+msgid "UPDATE OR INSERT"
+msgstr "EGUNERATU EDO TXERTATU"
+
+msgid "Destination"
+msgstr "Helmuga"
+
+msgid "Operation"
+msgstr "Eragiketa"
+
+msgid "Create"
+msgstr "Sortu"
+
+msgid "Drop and create"
+msgstr "Ezabatu eta sortu"
+
+msgid "Overwrite"
+msgstr "Gainidatzi"
+
+msgid "Append"
+msgstr "Gehitu"
+
+msgid "Update"
+msgstr "Eguneratu"
+
+msgid "Update or insert"
+msgstr "Eguneratu edo txertatu"
+
+msgid "Delete"
+msgstr "Ezabatu"
+
+msgid "Options"
+msgstr "Aukerak"
+
+msgid "Outputs with a lower number are written first."
+msgstr "Zenbaki txikiagoa duten irteerak lehenago idazten dira."
+
+msgid "Column that identifies each row in the target table."
+msgstr "Helmuga-taulako errenkada bakoitza identifikatzen duen zutabea."
+
+#: static/js/TableShape.js
+msgid "Updates the rows that already exist (by the match column) and inserts the new ones"
+msgstr "Lehendik dauden errenkadak eguneratzen ditu (bat datorren zutabearen bidez) eta berriak txertatzen ditu"
+
+#: static/js/TableShape.js
+msgid "Append options"
+msgstr "GEHITU aukerak"
+
+#: static/js/TableShape.js
+msgid "Does not copy ogc_fid: the target table numbers the new rows. Needed to append to the same table again and again."
+msgstr "Ez du ogc_fid kopiatzen: helmuga-taulak zenbatzen ditu errenkada berriak. Beharrezkoa taula berean behin eta berriz gehitzeko."
+
+#: static/js/TableShape.js
+msgid "Number the rows in the target table"
+msgstr "Zenbatu errenkadak helmuga-taulan"
+
+#: static/js/TableShape.js
+msgid "Keep only the last"
+msgstr "Gorde azken"
+
+#: static/js/TableShape.js
+msgid "days, by the date field"
+msgstr "egunak bakarrik, data-eremuaren arabera"
+
+#: static/js/TableShape.js
+msgid "Leave the days empty to keep all the rows."
+msgstr "Utzi egunak hutsik errenkada guztiak gordetzeko."
+
+#: static/js/TableShape.js
+msgid "Read the geometry too (GeoJSON or ArcGIS)"
+msgstr "Irakurri geometria ere (GeoJSON edo ArcGIS)"
+
+#: static/js/TableShape.js
+msgid "Saves the geometry of each element in wkb_geometry, with its coordinate system. Unchecked, only the attributes are read."
+msgstr "Elementu bakoitzaren geometria wkb_geometry-n gordetzen du, bere erreferentzia-sistemarekin. Markatu gabe, atributuak bakarrik irakurtzen dira."
+
+#: static/js/Assistant.js
+msgid "Real-time data"
+msgstr "Denbora errealeko datuak"
+
+#: static/js/Assistant.js
+msgid "Suggested template"
+msgstr "Iradokitako txantiloia"
+
+#: static/js/Assistant.js
+msgid "Process name"
+msgstr "Prozesuaren izena"
+
+#: static/js/Assistant.js
+msgid "Data source"
+msgstr "Iturria"
+
+#: static/js/Assistant.js
+msgid "Identifier field"
+msgstr "Identifikatzailea"
+
+#: static/js/Assistant.js
+msgid "Opens in a new tab. The source is tested there and nothing is created until you press Create."
+msgstr "Beste fitxa batean irekitzen da. Han iturria probatzen da, eta ez da ezer sortzen Sortu sakatu arte."
+
+#: static/js/Assistant.js
+msgid "Open template"
+msgstr "Ireki txantiloia"

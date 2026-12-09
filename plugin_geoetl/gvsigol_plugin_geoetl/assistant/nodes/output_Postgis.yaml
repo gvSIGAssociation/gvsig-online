@@ -19,22 +19,36 @@ parameters:
   summary: Tabla de destino, en minúsculas y sin espacios.
   example: cruce_zonas
 - name: match
-  summary: Columna que identifica las filas en UPDATE y DELETE.
+  summary: Columna que identifica las filas en UPDATE, UPSERT y DELETE.
   default: ''
 - name: operation
   summary: CREATE falla si la tabla ya existe. DROPANDCREATE la rehace, OVERWRITE
-    la vacía y carga, APPEND añade, UPDATE y DELETE usan match.
+    la vacía y carga, APPEND añade, UPDATE y DELETE usan match. UPSERT (actualizar o
+    insertar) actualiza las filas que ya existen por match e inserta las nuevas; la
+    tabla debe existir.
   choices:
   - CREATE
   - DROPANDCREATE
   - APPEND
   - OVERWRITE
   - UPDATE
+  - UPSERT
   - DELETE
   default: CREATE
 - name: order
 - name: preserve-fid
 - name: create-gvsigol-fields
+- name: renumber
+  summary: Solo con APPEND. No copia ogc_fid; la tabla de destino numera las filas nuevas. Necesario
+    para añadir una y otra vez a la misma tabla (p. ej. un histórico). Anula preserve-fid.
+  default: false
+- name: retention-days
+  summary: Solo con APPEND. Tras añadir, borra las filas cuyo retention-field es anterior a estos días.
+    Vacío = no borra nada.
+  default: ''
+- name: retention-field
+  summary: Campo de fecha (date o timestamp) del destino que usa retention-days.
+  default: ''
 ports:
 - direction: input
   label: Output

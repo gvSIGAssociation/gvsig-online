@@ -21,6 +21,10 @@ parameters:
     api-rest: 'true'
   summary: URL que devuelve el JSON. Solo con api-rest 'true'.
   default: ''
+- name: geometry
+  summary: true para leer también la geometría de un GeoJSON o de una consulta de ArcGIS (queda en
+    wkb_geometry con su SRID). false o vacío, solo atributos.
+  default: false
 ports:
 - direction: output
   label: Input
