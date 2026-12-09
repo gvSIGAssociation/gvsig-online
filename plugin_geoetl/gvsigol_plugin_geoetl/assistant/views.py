@@ -109,6 +109,9 @@ def _public(result):
     # Solo con ETL_ASSISTANT_NEXT_STEPS: sugerencias de siguiente paso
     if isinstance(result.get('next_steps'), list):
         public['next_steps'] = result['next_steps']
+    # Solo con ETL_ASSISTANT_TEMPLATES: tarjeta para abrir una plantilla rellena
+    if isinstance(result.get('template_suggestion'), dict):
+        public['template_suggestion'] = result['template_suggestion']
     return public
 
 

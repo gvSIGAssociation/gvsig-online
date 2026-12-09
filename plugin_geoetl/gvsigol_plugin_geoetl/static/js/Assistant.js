@@ -248,6 +248,10 @@
 				lines.push('- ' + (question.text || question.label) + (answer ? ' → ' + answer : ''));
 			});
 		}
+		if (message.templateSuggestion && message.templateSuggestion.url) {
+			lines.push('', t('Suggested template') + ': ' + templateTitle(message.templateSuggestion.template) +
+				' · ' + message.templateSuggestion.url);
+		}
 		return lines.join('\n').trim();
 	}
 
@@ -499,6 +503,9 @@
 			}
 			if (message.questions && message.questions.length) {
 				body.append(questionsCard(message));
+			}
+			if (message.templateSuggestion && safeHref(message.templateSuggestion.href)) {
+				body.append(templateCard(message.templateSuggestion));
 			}
 			if (message.actions) {
 				body.append(message.actions);
@@ -1440,6 +1447,40 @@
 		return null;
 	}
 
+	/* Plantilla sugerida (ETL_ASSISTANT_TEMPLATES): abre el listado con el modal relleno en otra pestaña.
+	   El asistente no crea nada; la fuente se prueba allí y el proceso se crea al pulsar Crear. */
+	function templateTitle(template) {
+		return template === 'realtime' ? t('Real-time data') : String(template || '');
+	}
+
+	function safeHref(href) {
+		// Solo rutas del propio servidor: la tarjeta nunca lleva a otro sitio
+		return (typeof href === 'string' && /^\/(?!\/)/.test(href)) ? href : '';
+	}
+
+	function templateCard(suggestion) {
+		var href = safeHref(suggestion.href);
+		var card = $('<div class="pl-assistant__card pl-assistant__template" data-testid="geoetl-assistant-template"></div>');
+		card.append($('<div class="pl-assistant__card-title"></div>')
+			.append($('<i class="fa fa-clock-o" aria-hidden="true"></i>'))
+			.append($('<span></span>').text(' ' + t('Suggested template') + ': ' + templateTitle(suggestion.template))));
+		var facts = $('<dl class="pl-assistant__template-facts"></dl>');
+		facts.append($('<dt></dt>').text(t('Process name'))).append($('<dd></dd>').text(suggestion.name || ''));
+		facts.append($('<dt></dt>').text(t('Data source'))).append($('<dd class="pl-assistant__template-url"></dd>')
+			.text(suggestion.url || '').attr('title', suggestion.url || ''));
+		if (suggestion.id_field) {
+			facts.append($('<dt></dt>').text(t('Identifier field'))).append($('<dd></dd>').text(suggestion.id_field));
+		}
+		card.append(facts);
+		card.append($('<p class="pl-assistant__template-note"></p>')
+			.text(t('Opens in a new tab. The source is tested there and nothing is created until you press Create.')));
+		card.append($('<a class="btn-pl-add" target="_blank" rel="noopener" data-testid="geoetl-assistant-template-open"></a>')
+			.attr('href', href)
+			.append($('<i class="fa fa-external-link" aria-hidden="true"></i>'))
+			.append($('<span></span>').text(' ' + t('Open template'))));
+		return card;
+	}
+
 	function nextStepsBar(message) {
 		var bar = $('<div class="pl-assistant__next"></div>');
 		message.nextSteps.forEach(function (step) {
@@ -1623,6 +1664,13 @@
 					item.questions = message.questions.map(function (question) {
 						return {label: question.label, text: question.text};
 					});
+				}
+				if (message.templateSuggestion) {
+					// Qué plantilla sugirió, para que no la vuelva a dibujar a mano
+					item.template_suggestion = {
+						template: message.templateSuggestion.template,
+						url: message.templateSuggestion.url
+					};
 				}
 				items.push(item);
 			}
@@ -2235,6 +2283,9 @@
 			if (response.next_steps && response.next_steps.length) {
 				stored.nextSteps = response.next_steps;
 			}
+			if (response.template_suggestion && response.template_suggestion.href) {
+				stored.templateSuggestion = response.template_suggestion;
+			}
 			if (proposal && !response.error && !response.needs_confirmation) {
 				stored.settled = 'applied';
 				stored.status = t('Applied');
@@ -2594,6 +2645,13 @@
 			focusAlias($(this).attr('data-alias'));
 		});
 		examplesEl.on('click', '.pl-assistant__example', function () {
+			var templateHref = safeHref($(this).attr('data-template-href'));
+			if (templateHref) {
+				// Plantilla: se abre el modal vacío en el listado, sin llamar al modelo
+				closeGuided();
+				window.open(templateHref, '_blank', 'noopener');
+				return;
+			}
 			if ($(this).attr('data-guided-start') && guidedEnabled()) {
 				openGuided($(this));
 				return;

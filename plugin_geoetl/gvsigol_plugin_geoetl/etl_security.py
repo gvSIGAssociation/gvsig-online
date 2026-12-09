@@ -177,3 +177,73 @@ def resolve_node_function(module, node_type):
     if not callable(func):
         raise ValueError('Tipo de nodo desconocido: %s' % node_type)
     return func
+
+
+# --- Direcciones externas (plantillas: «Probar la fuente» y crear el proceso) -------------------
+# Solo para las vistas nuevas: la entrada JSON del motor no cambia (puede leer servidores internos
+# a propósito). Evita que un usuario haga que el servidor pida direcciones de la red interna (SSRF).
+
+import ipaddress  # noqa: E402
+import socket  # noqa: E402
+from urllib.parse import urljoin, urlparse  # noqa: E402
+
+MAX_REDIRECTS = 3
+MAX_RESPONSE_BYTES = 20 * 1024 * 1024
+FETCH_TIMEOUT = (5, 30)
+
+
+class UnsafeUrl(Exception):
+    """La dirección no se puede pedir (esquema, red interna, tamaño…); el mensaje es para el usuario."""
+
+
+def check_public_url(url):
+    """Comprueba que la URL es http(s) y que su servidor solo resuelve a direcciones públicas."""
+    parsed = urlparse(str(url or '').strip())
+    if parsed.scheme not in ('http', 'https'):
+        raise UnsafeUrl('Solo se admiten direcciones http o https.')
+    host = parsed.hostname
+    if not host:
+        raise UnsafeUrl('La dirección no indica el servidor.')
+    try:
+        port = parsed.port or (443 if parsed.scheme == 'https' else 80)
+        infos = socket.getaddrinfo(host, port, proto=socket.IPPROTO_TCP)
+    except (socket.gaierror, ValueError):
+        raise UnsafeUrl('No se encuentra el servidor «%s».' % host)
+    for info in infos:
+        ip = ipaddress.ip_address(info[4][0].split('%')[0])
+        if not ip.is_global or ip.is_multicast:
+            raise UnsafeUrl('La dirección apunta a una red interna (%s): no se permite.' % host)
+    return parsed
+
+
+def fetch_public_url(url, timeout=FETCH_TIMEOUT, max_bytes=MAX_RESPONSE_BYTES):
+    """Texto de una URL pública: revisa cada redirección y corta si la respuesta es demasiado grande."""
+    import requests
+    current = str(url or '').strip()
+    for _ in range(MAX_REDIRECTS + 1):
+        check_public_url(current)
+        response = requests.get(current, timeout=timeout, stream=True, allow_redirects=False,
+                                headers={'User-Agent': 'gvSIG Online geoETL'})
+        if response.status_code in (301, 302, 303, 307, 308):
+            location = response.headers.get('Location')
+            response.close()
+            if not location:
+                raise UnsafeUrl('La fuente redirige sin indicar a dónde.')
+            current = urljoin(current, location)
+            continue
+        try:
+            response.raise_for_status()
+            chunks, size = [], 0
+            for chunk in response.iter_content(65536):
+                size += len(chunk)
+                if size > max_bytes:
+                    raise UnsafeUrl('La respuesta supera el tamaño máximo (%d MB).' % (max_bytes // (1024 * 1024)))
+                chunks.append(chunk)
+        finally:
+            response.close()
+        content = b''.join(chunks)
+        try:
+            return content.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            return content.decode(response.encoding or 'latin-1', errors='replace')
+    raise UnsafeUrl('La fuente redirige demasiadas veces.')

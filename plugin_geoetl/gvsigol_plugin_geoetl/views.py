@@ -60,6 +60,8 @@ def _ctx(extra=None):
     ctx['etl_assistant_next_steps'] = bool(getattr(settings_geoetl, 'ETL_ASSISTANT_NEXT_STEPS', False))
     # Lectura automática de las columnas de las entradas
     ctx['etl_assistant_columns'] = bool(getattr(settings_geoetl, 'ETL_ASSISTANT_COLUMNS', False))
+    # Plantillas sugeridas por el asistente (ejemplo «Datos en tiempo real» y tarjeta)
+    ctx['etl_assistant_templates'] = bool(getattr(settings_geoetl, 'ETL_ASSISTANT_TEMPLATES', False))
     # Nodos IA del canvas (texto + procesar datos): flag + GeoCopilot
     from .etl_ai import feature_enabled as etl_ai_nodes_feature_enabled
     ctx['etl_ai_nodes_enabled'] = etl_ai_nodes_feature_enabled()

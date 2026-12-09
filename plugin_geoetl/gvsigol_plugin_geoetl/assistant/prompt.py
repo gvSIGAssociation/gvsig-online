@@ -65,6 +65,15 @@ _FILES_ASK = ('Si el usuario nombra un fichero (aunque sea solo el nombre, "viaj
 _CONNECTIONS_TEXT = 'Las conexiones se citan por su nombre, el que devuelve list_connections.'
 _CONNECTIONS_ASK = ('Las conexiones se citan por su nombre, el que devuelve list_connections. Para el destino de una '
                     'tabla PostGIS no preguntes por la conexión: pregunta por el almacén (source datastores).')
+# Plantillas que el asistente sugiere con un botón (ETL_ASSISTANT_TEMPLATES)
+_TEMPLATES_ANCHOR = 'Si un mensaje mezcla intenciones'
+_TEMPLATES_RULES = ('- PLANTILLA: si el usuario quiere leer cada poco datos que cambian desde una URL JSON (GeoJSON o '
+                    'un servicio de entidades de ArcGIS) y guardar el estado actual, su histórico o verlos en el '
+                    'visor en tiempo real (sensores, bicis, tráfico, calidad del aire…), llama a suggest_template '
+                    'con template realtime, un name corto y su url. Si no ha dado la URL, pregúntasela antes. No '
+                    'construyas ese flujo con propose_workspace salvo que el usuario lo pida expresamente; si el '
+                    'canvas ya tiene nodos, dile que la plantilla crea un proceso nuevo. No digas que has creado '
+                    'nada: el proceso se crea cuando el usuario pulsa Crear en la plantilla.\n')
 _INDEX_ANCHOR = 'Índice de tareas (tipo (nombre visible): resumen):'
 _EXAMPLES = '''# 5. Ejemplos de propuestas (solo la forma; usa siempre las fichas y las columnas reales)
 Insertar un filtro entre n2 y n3, con n4 como siguiente id libre:
@@ -109,7 +118,7 @@ _AI_RULES = (
 )
 
 
-def system_prompt(catalog, language=None, questions=False, alternatives=False, columns=False):
+def system_prompt(catalog, language=None, questions=False, alternatives=False, columns=False, templates=False):
     index = '\n'.join('- ' + line.replace('%', '%%') for line in index_lines(catalog))
     language = language_name(language).replace('%', '%%')
     body = """Eres el asistente del editor ETL de gvSIG Online. Ayudas a construir, entender y revisar flujos ETL en el canvas. Respondes en """ + language + """, con frases cortas y claras; si el usuario te escribe en otro idioma, respondes en ese.
@@ -187,6 +196,10 @@ replace o patch:
         if _ASSUMPTIONS_ANCHOR not in body:
             raise ValueError('prompt: no se encuentra la regla de las suposiciones')
         body = body.replace(_ASSUMPTIONS_ANCHOR, _ASSUMPTIONS_ANCHOR + _ASSUMPTIONS_OPTIONS)
+    if templates:
+        if _TEMPLATES_ANCHOR not in body:
+            raise ValueError('prompt: no se encuentra la regla de las intenciones mezcladas')
+        body = body.replace(_TEMPLATES_ANCHOR, _TEMPLATES_RULES + _TEMPLATES_ANCHOR)
     if 'trans_AIText' in catalog or 'trans_AIAction' in catalog:
         if _AI_ANCHOR not in body:
             raise ValueError('prompt: no se encuentra la regla de lo que no se puede hacer')

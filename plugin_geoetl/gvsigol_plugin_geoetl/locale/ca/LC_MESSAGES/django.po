@@ -1524,3 +1524,171 @@ msgstr "Esquema suggerit per a la pestanya de sortida activa."
 
 msgid "Could not suggest the output schema."
 msgstr "No s'ha pogut suggerir l'esquema de sortida."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "A GeoJSON or an ArcGIS query (…/query) that returns geometry."
+msgstr "Un GeoJSON o una consulta d'ArcGIS (…/query) que retorni geometria."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "A ready-made workflow for a common case, filled in with a few details"
+msgstr "Un flux de treball ja muntat per a un cas habitual, que s'emplena amb unes poques dades"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Blank workflow"
+msgstr "Flux de treball en blanc"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Both tables are created with the reading of the test as their first reading and the workflow is saved and opened in the editor. It is not run or scheduled: you do that from the editor, as with any workflow."
+msgstr "Es creen les dues taules amb la lectura de la prova com a primera lectura, i el flux de treball es desa i s'obre a l'editor. No s'executa ni es programa: això ho fas tu des de l'editor, com amb qualsevol flux."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Choose…"
+msgstr "Tria…"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Choose the layer group where they are published."
+msgstr "Tria el grup de capes on es publiquen."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Create workflow"
+msgstr "Crear flux de treball"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Creating…"
+msgstr "Creant…"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Current table"
+msgstr "Taula actual"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "days (0 = always)"
+msgstr "dies (0 = sempre)"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "elements"
+msgstr "elements"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "fields"
+msgstr "camps"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Fields that are kept"
+msgstr "Camps que es desen"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Fill in the name, the source, the identifier and the tables."
+msgstr "Emplena el nom, la font, l'identificador i les taules."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "From template…"
+msgstr "Des de plantilla…"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "history"
+msgstr "històric"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "History table"
+msgstr "Taula històric"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Identifier of each element"
+msgstr "Identificador de cada element"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "If it already exists, it is updated; if it is new, it is added."
+msgstr "Si ja existeix, s'actualitza; si és nou, s'afegeix."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Keep the history"
+msgstr "Conservar l'històric"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Layer group"
+msgstr "Grup de capes"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Lower case letters, numbers and «_». They must not exist in the data store."
+msgstr "Minúscules, números i «_». No han d'existir al magatzem."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "More templates will come later."
+msgstr "Més plantilles, més endavant."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "New workflow from a template"
+msgstr "Nou flux de treball des de plantilla"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "now"
+msgstr "ara"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Opens the empty editor, as until now"
+msgstr "Obre l'editor buit, com fins ara"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Publish both tables as layers"
+msgstr "Publicar les dues taules com a capes"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Reading the source…"
+msgstr "Llegint la font…"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Reads a source every few minutes: the latest reading in one table and every reading, with its date, in another."
+msgstr "Llegeix una font cada pocs minuts: l'última lectura en una taula i totes les lectures, amb la seva data, en una altra."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Real-time data"
+msgstr "Dades en temps real"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Something went wrong. Try again in a moment."
+msgstr "Alguna cosa ha fallat. Torna-ho a provar d'aquí a un moment."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Source (URL)"
+msgstr "Font (URL)"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Target data store"
+msgstr "Magatzem de destinació"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Templates"
+msgstr "Plantilles"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Test"
+msgstr "Provar"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Test the source first."
+msgstr "Prova abans la font."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "The current one with «View in real time»; the history one with the time dimension, ready for the viewer time control."
+msgstr "L'actual amb «Veure en temps real»; l'històric amb la dimensió temporal, a punt per al control de temps del visor."
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "The source responds"
+msgstr "La font respon"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "used by the template"
+msgstr "la fa servir la plantilla"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Workflow name"
+msgstr "Nom del flux de treball"
+
+#: templates/etl.html
+msgid "Real-time data from a URL"
+msgstr "Dades en temps real des d'una URL"
+
+#: templates/etl.html
+msgid "Opens the template in a new tab"
+msgstr "Obri la plantilla en una altra pestanya"

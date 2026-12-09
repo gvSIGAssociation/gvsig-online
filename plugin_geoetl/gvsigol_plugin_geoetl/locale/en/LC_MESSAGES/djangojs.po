@@ -1359,3 +1359,71 @@ msgstr ""
 
 #~ msgid "Nada de nada"
 #~ msgstr "the trans"
+
+#: static/js/TableShape.js
+msgid "UPDATE OR INSERT"
+msgstr ""
+
+#: static/js/TableShape.js
+msgid "Updates the rows that already exist (by the match column) and inserts the new ones"
+msgstr ""
+
+#: static/js/TableShape.js
+msgid "Append options"
+msgstr ""
+
+#: static/js/TableShape.js
+msgid "Does not copy ogc_fid: the target table numbers the new rows. Needed to append to the same table again and again."
+msgstr ""
+
+#: static/js/TableShape.js
+msgid "Number the rows in the target table"
+msgstr ""
+
+#: static/js/TableShape.js
+msgid "Keep only the last"
+msgstr ""
+
+#: static/js/TableShape.js
+msgid "days, by the date field"
+msgstr ""
+
+#: static/js/TableShape.js
+msgid "Leave the days empty to keep all the rows."
+msgstr ""
+
+#: static/js/TableShape.js
+msgid "Read the geometry too (GeoJSON or ArcGIS)"
+msgstr ""
+
+#: static/js/TableShape.js
+msgid "Saves the geometry of each element in wkb_geometry, with its coordinate system. Unchecked, only the attributes are read."
+msgstr ""
+
+#: static/js/Assistant.js
+msgid "Real-time data"
+msgstr "Real-time data"
+
+#: static/js/Assistant.js
+msgid "Suggested template"
+msgstr "Suggested template"
+
+#: static/js/Assistant.js
+msgid "Process name"
+msgstr "Process name"
+
+#: static/js/Assistant.js
+msgid "Data source"
+msgstr "Data source"
+
+#: static/js/Assistant.js
+msgid "Identifier field"
+msgstr "Identifier field"
+
+#: static/js/Assistant.js
+msgid "Opens in a new tab. The source is tested there and nothing is created until you press Create."
+msgstr "Opens in a new tab. The source is tested there and nothing is created until you press Create."
+
+#: static/js/Assistant.js
+msgid "Open template"
+msgstr "Open template"

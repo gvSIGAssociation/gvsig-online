@@ -2938,3 +2938,71 @@ msgstr "Filtro a medida"
 
 msgid "Keep only polygon features with area greater than 1000"
 msgstr "Quédate solo con los polígonos cuya área sea mayor que 1000"
+
+#: static/js/TableShape.js
+msgid "UPDATE OR INSERT"
+msgstr "ACTUALIZAR O INSERTAR"
+
+#: static/js/TableShape.js
+msgid "Updates the rows that already exist (by the match column) and inserts the new ones"
+msgstr "Actualiza las filas que ya existen (por la columna coincidente) e inserta las nuevas"
+
+#: static/js/TableShape.js
+msgid "Append options"
+msgstr "Opciones de AÑADIR"
+
+#: static/js/TableShape.js
+msgid "Does not copy ogc_fid: the target table numbers the new rows. Needed to append to the same table again and again."
+msgstr "No copia ogc_fid: la tabla de destino numera las filas nuevas. Necesario para añadir una y otra vez a la misma tabla."
+
+#: static/js/TableShape.js
+msgid "Number the rows in the target table"
+msgstr "Numerar las filas en la tabla de destino"
+
+#: static/js/TableShape.js
+msgid "Keep only the last"
+msgstr "Conservar solo los últimos"
+
+#: static/js/TableShape.js
+msgid "days, by the date field"
+msgstr "días, según el campo de fecha"
+
+#: static/js/TableShape.js
+msgid "Leave the days empty to keep all the rows."
+msgstr "Deja los días vacíos para conservar todas las filas."
+
+#: static/js/TableShape.js
+msgid "Read the geometry too (GeoJSON or ArcGIS)"
+msgstr "Leer también la geometría (GeoJSON o ArcGIS)"
+
+#: static/js/TableShape.js
+msgid "Saves the geometry of each element in wkb_geometry, with its coordinate system. Unchecked, only the attributes are read."
+msgstr "Guarda la geometría de cada elemento en wkb_geometry, con su sistema de referencia. Sin marcar, solo se leen los atributos."
+
+#: static/js/Assistant.js
+msgid "Real-time data"
+msgstr "Datos en tiempo real"
+
+#: static/js/Assistant.js
+msgid "Suggested template"
+msgstr "Plantilla sugerida"
+
+#: static/js/Assistant.js
+msgid "Process name"
+msgstr "Nombre del proceso"
+
+#: static/js/Assistant.js
+msgid "Data source"
+msgstr "Fuente"
+
+#: static/js/Assistant.js
+msgid "Identifier field"
+msgstr "Identificador"
+
+#: static/js/Assistant.js
+msgid "Opens in a new tab. The source is tested there and nothing is created until you press Create."
+msgstr "Se abre en otra pestaña. Allí se prueba la fuente y no se crea nada hasta que pulses Crear."
+
+#: static/js/Assistant.js
+msgid "Open template"
+msgstr "Abrir plantilla"

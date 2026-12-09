@@ -172,9 +172,22 @@ table.dataTable.no-footer { border-bottom: none !important; }
 						<button id="button-upload-workspace-etl" class="btn-pl-add btn-pl-add--secondary">
 							<i class="fa fa-upload"></i> {% trans "Upload" %}
 						</button>
-						<button id="button-new-empty-canvas" class="btn-pl-add">
-							<i class="fa fa-file-o"></i> {% trans "New" %}
-						</button>
+						{# «Nuevo»: proceso en blanco (como siempre) o desde plantilla #}
+						<div class="dropdown etl-new-menu">
+							<button type="button" class="btn-pl-add dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" data-testid="geoetl-new">
+								<i class="fa fa-file-o" aria-hidden="true"></i> {% trans "New" %} <i class="fa fa-caret-down" aria-hidden="true"></i>
+							</button>
+							<ul class="dropdown-menu dropdown-menu-right etl-new-menu__list">
+								<li><a href="#" id="button-new-empty-canvas" data-testid="geoetl-new-blank">
+									<i class="fa fa-file-o" aria-hidden="true"></i>
+									<span><strong>{% trans "Blank workflow" %}</strong><small>{% trans "Opens the empty editor, as until now" %}</small></span>
+								</a></li>
+								<li><a href="#" id="button-new-from-template" data-testid="geoetl-new-template">
+									<i class="fa fa-th-large" aria-hidden="true"></i>
+									<span><strong>{% trans "From template…" %}</strong><small>{% trans "A ready-made workflow for a common case, filled in with a few details" %}</small></span>
+								</a></li>
+							</ul>
+						</div>
 					</div>
 					<div class="pl-actions-tab {% if active_tab == 'concat' %}active{% endif %}" data-tab-actions="concat">
 						<button id="button-add-concat" class="btn-pl-add btn-pl-add--secondary">
@@ -619,6 +632,130 @@ table.dataTable.no-footer { border-bottom: none !important; }
 		</div>
 	</div>
 
+	{# Nuevo proceso desde plantilla (etl_templates.py, views_templates.py, static/js/etl_templates.js) #}
+	<div id="modal-etl-template" class="modal fade etl-tpl" tabindex="-1" role="dialog" aria-labelledby="etl-tpl-title" aria-hidden="true"
+		data-testid="geoetl-template-modal"
+		data-probe-url="{% url 'etl_template_realtime_probe' %}"
+		data-create-url="{% url 'etl_template_realtime_create' %}"
+		data-targets-url="{% url 'etl_layer_publish_targets' %}"
+		data-editor-url="{% url 'etl_canvas' %}"
+		data-msg-probing="{% trans 'Reading the source…' %}"
+		data-msg-responds="{% trans 'The source responds' %}"
+		data-msg-elements="{% trans 'elements' %}"
+		data-msg-fields="{% trans 'fields' %}"
+		data-msg-reserved="{% trans 'used by the template' %}"
+		data-msg-choose="{% trans 'Choose…' %}"
+		data-msg-creating="{% trans 'Creating…' %}"
+		data-msg-create="{% trans 'Create workflow' %}"
+		data-msg-probe-first="{% trans 'Test the source first.' %}"
+		data-msg-required="{% trans 'Fill in the name, the source, the identifier and the tables.' %}"
+		data-msg-group-required="{% trans 'Choose the layer group where they are published.' %}"
+		data-msg-unexpected="{% trans 'Something went wrong. Try again in a moment.' %}"
+		data-msg-now="{% trans 'now' %}"
+		data-msg-history="{% trans 'history' %}">
+		<div class="modal-dialog modal-lg" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<button type="button" class="close" data-dismiss="modal" aria-label="{% trans 'Close' %}"><span aria-hidden="true">&times;</span></button>
+					<h4 class="modal-title" id="etl-tpl-title">{% trans "New workflow from a template" %}</h4>
+				</div>
+				<div class="modal-body etl-tpl__layout">
+					<aside class="etl-tpl__gallery" aria-label="{% trans 'Templates' %}">
+						<span class="etl-tpl__label">{% trans "Templates" %}</span>
+						<button type="button" class="etl-tpl__card" aria-pressed="true" data-testid="geoetl-template-realtime">
+							<span class="etl-tpl__card-title"><i class="fa fa-line-chart" aria-hidden="true"></i> {% trans "Real-time data" %}</span>
+							<span class="etl-tpl__card-desc">{% trans "Reads a source every few minutes: the latest reading in one table and every reading, with its date, in another." %}</span>
+						</button>
+						<span class="etl-tpl__more">{% trans "More templates will come later." %}</span>
+					</aside>
+
+					<form class="etl-tpl__form" id="etl-tpl-form" novalidate>
+						<div class="etl-tpl__grid">
+							<div>
+								<label class="etl-tpl__label" for="etl-tpl-name">{% trans "Workflow name" %} <span class="etl-tpl__req" aria-hidden="true">*</span></label>
+								<input type="text" id="etl-tpl-name" class="form-control" maxlength="150" required data-testid="geoetl-template-name">
+							</div>
+							<div>
+								<label class="etl-tpl__label" for="etl-tpl-desc">{% trans "Description" %}</label>
+								<input type="text" id="etl-tpl-desc" class="form-control" maxlength="250">
+							</div>
+						</div>
+
+						<div>
+							<label class="etl-tpl__label" for="etl-tpl-url">{% trans "Source (URL)" %} <span class="etl-tpl__req" aria-hidden="true">*</span></label>
+							<div class="etl-tpl__row">
+								<input type="url" id="etl-tpl-url" class="form-control" placeholder="https://…" required data-testid="geoetl-template-url">
+								<button type="button" id="etl-tpl-probe" class="btn-pl-add btn-pl-add--outline" data-testid="geoetl-template-probe">{% trans "Test" %}</button>
+							</div>
+							<p class="etl-tpl__hint">{% trans "A GeoJSON or an ArcGIS query (…/query) that returns geometry." %}</p>
+							<div id="etl-tpl-probe-result" class="etl-tpl__probe" role="status" aria-live="polite" hidden data-testid="geoetl-template-probe-result"></div>
+						</div>
+
+						<fieldset id="etl-tpl-after-probe" class="etl-tpl__after" disabled>
+							<div class="etl-tpl__grid">
+								<div>
+									<label class="etl-tpl__label" for="etl-tpl-id">{% trans "Identifier of each element" %} <span class="etl-tpl__req" aria-hidden="true">*</span></label>
+									<select id="etl-tpl-id" class="form-control" data-testid="geoetl-template-id"></select>
+									<p class="etl-tpl__hint">{% trans "If it already exists, it is updated; if it is new, it is added." %}</p>
+								</div>
+								<div>
+									<span class="etl-tpl__label" id="etl-tpl-fields-label">{% trans "Fields that are kept" %}</span>
+									<div id="etl-tpl-fields" class="etl-tpl__fields" role="group" aria-labelledby="etl-tpl-fields-label"></div>
+								</div>
+							</div>
+
+							<div class="etl-tpl__grid">
+								<div>
+									<label class="etl-tpl__label" for="etl-tpl-datastore">{% trans "Target data store" %} <span class="etl-tpl__req" aria-hidden="true">*</span></label>
+									<select id="etl-tpl-datastore" class="form-control" data-testid="geoetl-template-datastore"></select>
+								</div>
+								<div>
+									<label class="etl-tpl__label" for="etl-tpl-retention">{% trans "Keep the history" %}</label>
+									<div class="etl-tpl__row etl-tpl__row--narrow">
+										<input type="number" id="etl-tpl-retention" class="form-control" min="0" step="1" value="30">
+										<span>{% trans "days (0 = always)" %}</span>
+									</div>
+								</div>
+							</div>
+
+							<div class="etl-tpl__grid">
+								<div>
+									<label class="etl-tpl__label" for="etl-tpl-table-current">{% trans "Current table" %} <span class="etl-tpl__req" aria-hidden="true">*</span></label>
+									<input type="text" id="etl-tpl-table-current" class="form-control" maxlength="63" pattern="[a-z_][a-z0-9_]*">
+								</div>
+								<div>
+									<label class="etl-tpl__label" for="etl-tpl-table-history">{% trans "History table" %} <span class="etl-tpl__req" aria-hidden="true">*</span></label>
+									<input type="text" id="etl-tpl-table-history" class="form-control" maxlength="63" pattern="[a-z_][a-z0-9_]*">
+								</div>
+							</div>
+							<p class="etl-tpl__hint">{% trans "Lower case letters, numbers and «_». They must not exist in the data store." %}</p>
+
+							<div class="etl-tpl__publish">
+								<label class="etl-tpl__check">
+									<input type="checkbox" id="etl-tpl-publish" checked data-testid="geoetl-template-publish">
+									<span><strong>{% trans "Publish both tables as layers" %}</strong>
+									<small>{% trans "The current one with «View in real time»; the history one with the time dimension, ready for the viewer time control." %}</small></span>
+								</label>
+								<div class="etl-tpl__row etl-tpl__row--group">
+									<label class="etl-tpl__label" for="etl-tpl-group">{% trans "Layer group" %}</label>
+									<select id="etl-tpl-group" class="form-control" data-testid="geoetl-template-group"></select>
+								</div>
+							</div>
+						</fieldset>
+
+						<p class="etl-tpl__note"><i class="fa fa-info-circle" aria-hidden="true"></i>
+							{% trans "Both tables are created with the reading of the test as their first reading and the workflow is saved and opened in the editor. It is not run or scheduled: you do that from the editor, as with any workflow." %}</p>
+						<div id="etl-tpl-error" class="etl-tpl__error" role="alert" hidden data-testid="geoetl-template-error"></div>
+					</form>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn-pl-add btn-pl-add--outline" data-dismiss="modal">{% trans "Cancel" %}</button>
+					<button type="button" id="etl-tpl-create" class="btn-pl-add" disabled data-testid="geoetl-template-create">{% trans "Create workflow" %}</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
 	<!-- Modal para configurar TTL -->
 	<div id="ttlModal" class="modal fade" tabindex="-1" role="dialog">
 		<div class="modal-dialog" role="document">
@@ -933,6 +1070,8 @@ table.dataTable.no-footer { border-bottom: none !important; }
 {% endblock %}
 
 {% block extra-scripts %}
+{# Estilos del menú «Nuevo» y del modal de plantillas (el bloque extra-head no lo pinta la base) #}
+<link rel="stylesheet" href="{% static "css/geoetl_templates.css" %}">
 <script type="text/javascript" src="{% static "js/EtlRunError.js" %}"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/sql/sql.min.js"></script>
@@ -3030,5 +3169,6 @@ function setSqlAfterValue(val) {
 </script>
 <script type="text/javascript" src="{% static "js/lib/draw2d.js" %}"></script>
 <script type="text/javascript" src="{% static "js/TableShape.js" %}"></script>
+<script type="text/javascript" src="{% static "js/etl_templates.js" %}"></script>
 
 {% endblock %}
