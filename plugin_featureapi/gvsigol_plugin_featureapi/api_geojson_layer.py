@@ -174,6 +174,8 @@ def geojson_layer_features(request, layer, con):
       filter    – JSON filter from DataTable (filterQueries + filterOperator)
       sortfield – column name to sort by (optional)
       sortorder – 'ascend' | 'descend' (optional)
+      priority_ids – comma-separated _rowid values returned first (optional),
+                     so the rows selected on the map head the table
     """
     try:
         cur = con.cursor()
@@ -186,6 +188,12 @@ def geojson_layer_features(request, layer, con):
         filter_json = request.GET.get('filter', '')
         sortfield = request.GET.get('sortfield', '')
         sortorder = request.GET.get('sortorder', '')
+        priority_ids = []
+        for part in (request.GET.get('priority_ids') or '').split(','):
+            part = part.strip()
+            if part.lstrip('-').isdigit():
+                priority_ids.append(int(part))
+        priority_ids = priority_ids[:5000]
 
         prop_cols = _get_prop_cols(cur, table_name, schema)
         if not prop_cols:
@@ -216,11 +224,21 @@ def geojson_layer_features(request, layer, con):
 
         where_clause = sql.SQL("WHERE ") + sql.SQL(" AND ").join(where_parts) if where_parts else sql.SQL("")
 
+        order_parts, order_params = [], []
+        if priority_ids:
+            order_parts.append(sql.SQL(
+                "CASE WHEN gvsig_etl_rowid = ANY({ids}) THEN 0 ELSE 1 END"
+            ).format(ids=sql.Placeholder()))
+            order_params.append(priority_ids)
         if sortfield and sortfield in prop_cols:
             direction = sql.SQL("DESC") if sortorder == 'descend' else sql.SQL("ASC")
-            order_clause = sql.SQL("ORDER BY {col} {dir}").format(
+            order_parts.append(sql.SQL("{col} {dir}").format(
                 col=sql.Identifier(sortfield), dir=direction
-            )
+            ))
+        if order_parts:
+            # rowid last keeps the pages stable when the other keys tie
+            order_parts.append(sql.SQL("gvsig_etl_rowid"))
+            order_clause = sql.SQL("ORDER BY ") + sql.SQL(", ").join(order_parts)
         else:
             order_clause = sql.SQL("")
 
@@ -240,7 +258,7 @@ def geojson_layer_features(request, layer, con):
         data_q = sql.SQL("SELECT * FROM ({inner}) _t LIMIT {lim} OFFSET {off}").format(
             inner=inner_q, lim=sql.Literal(max_items), off=sql.Literal(page * max_items),
         )
-        cur.execute(data_q, params)
+        cur.execute(data_q, params + order_params)
         rows = cur.fetchall()
         col_names = [desc[0] for desc in cur.description]
 
