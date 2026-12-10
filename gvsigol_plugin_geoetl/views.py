@@ -65,6 +65,9 @@ def _ctx(extra=None):
     # Nodos IA del canvas (texto + procesar datos): flag + GeoCopilot
     from .etl_ai import feature_enabled as etl_ai_nodes_feature_enabled
     ctx['etl_ai_nodes_enabled'] = etl_ai_nodes_feature_enabled()
+    # Plantilla «Datos en tiempo real»: intervalo esperado solo si el flujo se puede dar de alta
+    from django.apps import apps as django_apps
+    ctx['etl_realtime_streams'] = django_apps.is_installed('gvsigol_plugin_realtime')
     if extra:
         ctx.update(extra)
     return ctx

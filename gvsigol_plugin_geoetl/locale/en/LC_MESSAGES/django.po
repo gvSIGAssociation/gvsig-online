@@ -392,7 +392,7 @@ msgstr "Run workflow"
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_menu.html:18
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_menu.html:27
 msgid "Extract, Transform & Load"
-msgstr ""
+msgstr "Extract, transform & load"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_menu.html:16
 msgid "Plugins"
@@ -1191,6 +1191,16 @@ msgstr ""
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Keep the history"
+msgstr ""
+
+msgid "Data arrives every"
+msgstr ""
+
+msgctxt "geoetl"
+msgid "minutes"
+msgstr ""
+
+msgid "The viewer shows how long ago it was updated and warns if no new data arrives for three times this interval."
 msgstr ""
 
 #: templates/dashboard_geoetl_workspaces_list.html

@@ -43,6 +43,7 @@ RESERVED_FIELDS = {'ogc_fid', GEOMETRY_FIELD, DATE_FIELD}
 IDENTIFIER = re.compile(r'^[a-z_][a-z0-9_]{0,62}$')
 DEFAULT_RETENTION_DAYS = 30
 DEFAULT_REFRESH_MS = 60000
+MIN_INTERVAL, MAX_INTERVAL = 1, 1440     # minutos entre lecturas (los mismos límites que gvsigol_plugin_realtime)
 SAMPLE_ROWS = 3
 
 TEMPLATES = {
@@ -212,7 +213,8 @@ def probe_source(url):
     fields = []
     for column in attrs.columns:
         values = attrs[column]
-        sample = next((v for v in values.tolist() if v is not None and v == v), None)
+        # dropna quita None, NaN y pd.NA (columnas enteras con vacíos); «v == v» falla con pd.NA
+        sample = next(iter(values.dropna().tolist()), None)
         fields.append({
             'name': str(column), 'type': _column_type(values.dtype),
             'unique': bool(values.notna().all() and values.is_unique),
@@ -327,7 +329,8 @@ def create_realtime_process(user, params):
     params: name, description, url, id_field, fields (lista; vacía = todos),
             datastore («workspace/nombre», como el nodo Publicar capa, o id),
             table_current, table_history, retention_days, publish (bool), layer_group (nombre o id),
-            title_current, title_history, refresh_ms.
+            title_current, title_history, refresh_ms, expected_interval (minutos entre lecturas, para el
+            flujo de gvsigol_plugin_realtime; vacío = refresco de la capa).
     Devuelve {'workspace_id', 'layers': [...], 'rows'}; TemplateError con un mensaje para el usuario.
     """
     from gvsigol_services.models import Datastore, LayerGroup
@@ -351,6 +354,15 @@ def create_realtime_process(user, params):
         raise TemplateError('Los días que se conservan deben ser un número entero.')
     if retention_days < 0:
         raise TemplateError('Los días que se conservan no pueden ser negativos.')
+    expected_interval = None
+    if str(params.get('expected_interval') or '').strip():
+        try:
+            expected_interval = int(params.get('expected_interval'))
+        except (TypeError, ValueError):
+            expected_interval = 0
+        if not MIN_INTERVAL <= expected_interval <= MAX_INTERVAL:
+            raise TemplateError('Los minutos entre lecturas deben ser un entero entre %d y %d.'
+                                % (MIN_INTERVAL, MAX_INTERVAL))
 
     value = str(params.get('datastore') or '').strip()
     datastore = Datastore.objects.filter(id=int(value)).first() if value.isdigit() else None
@@ -399,7 +411,7 @@ def create_realtime_process(user, params):
 
     schema = datastore.get_schema_name()
     con = _target_connection(datastore)
-    created_tables, published, workspace = [], [], None
+    created_tables, published, workspace, layers = [], [], None, []
     try:
         with con:
             with con.cursor() as cur:
@@ -417,7 +429,7 @@ def create_realtime_process(user, params):
                     (table_current, params.get('title_current') or table_current, False),
                     (table_history, params.get('title_history') or table_history, True)):
                 published.append(table)
-                _publish(user, datastore, layer_group, table, title, srid, history, refresh_ms)
+                layers.append(_publish(user, datastore, layer_group, table, title, srid, history, refresh_ms))
         canvas = realtime_canvas(url, datastore.connection.name, schema, fields, id_field, table_current,
                                  table_history, retention_days)
         workspace = ETLworkspaces(name=name, description=(params.get('description') or '').strip(),
@@ -441,4 +453,34 @@ def create_realtime_process(user, params):
         raise TemplateError('No se ha podido crear el proceso: %s' % exc)
     finally:
         con.close()
-    return {'workspace_id': workspace.id, 'layers': published, 'rows': rows}
+    stream_id = None
+    if len(layers) == 2:
+        if expected_interval is None:    # sin el campo: el refresco de la capa, en minutos
+            refresh_ms = int(params.get('refresh_ms') or DEFAULT_REFRESH_MS)
+            expected_interval = max(MIN_INTERVAL, int(round(refresh_ms / 60000.0)))
+        stream_id = register_realtime_stream(user, layers[0], layers[1], id_field, name, workspace.id,
+                                             expected_interval)
+    return {'workspace_id': workspace.id, 'layers': published, 'rows': rows, 'stream_id': stream_id}
+
+
+def register_realtime_stream(user, layer, history_layer, id_field, name, workspace_id, expected_interval):
+    """
+    Da de alta el flujo en gvsigol_plugin_realtime si está instalado (si no, no hace nada). No es
+    imprescindible: un fallo se registra y el proceso queda creado igual (el flujo se puede dar de alta
+    a mano en «Flujos en tiempo real»). `expected_interval`: minutos entre lecturas.
+    Devuelve el id del flujo o None.
+    """
+    from django.apps import apps
+    if not apps.is_installed('gvsigol_plugin_realtime'):
+        return None
+    try:
+        from gvsigol_plugin_realtime.services import register_stream
+        stream = register_stream(layer, history_layer, id_field, DATE_FIELD, expected_interval, name=name,
+                                 etl_workspace_id=workspace_id, user=None)
+        if not stream.created_by:
+            stream.created_by = user.username
+            stream.save(update_fields=['created_by'])
+        return stream.pk
+    except Exception:
+        LOG.exception('Plantilla de geoETL: no se ha podido dar de alta el flujo en tiempo real de «%s»', name)
+        return None

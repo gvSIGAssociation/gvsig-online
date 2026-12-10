@@ -109,6 +109,7 @@
   function reset() {
     $('#etl-tpl-form')[0].reset();
     $('#etl-tpl-retention').val(30);
+    $('#etl-tpl-interval').val(5);
     $('#etl-tpl-publish').prop('checked', true);
     tablesEdited = false;
     preferredId = '';
@@ -118,7 +119,8 @@
   }
 
   function syncPublish() {
-    $('#etl-tpl-group').prop('disabled', !$('#etl-tpl-publish').is(':checked'));
+    // El flujo en tiempo real (intervalo) solo se da de alta si se publican las capas
+    $('#etl-tpl-group, #etl-tpl-interval').prop('disabled', !$('#etl-tpl-publish').is(':checked'));
   }
 
   function updateCreate() {
@@ -201,6 +203,10 @@
       title_current: name + ' · ' + text('msgNow'),
       title_history: name + ' · ' + text('msgHistory'),
     };
+    // Solo existe con gvsigol_plugin_realtime instalado
+    if ($('#etl-tpl-interval').length && params.publish) {
+      params.expected_interval = $('#etl-tpl-interval').val();
+    }
     if (!params.name || !params.url || !params.id_field || !params.datastore || !params.table_current ||
         !params.table_history) {
       showError(text('msgRequired'));
