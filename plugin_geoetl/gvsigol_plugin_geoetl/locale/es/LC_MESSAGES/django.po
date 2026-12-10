@@ -462,7 +462,7 @@ msgstr "Ejecutar flujo de trabajo"
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_menu.html:27
 
 msgid "Extract, Transform & Load"
-msgstr "Extrae, Transforma y Carga"
+msgstr "Extrae, transforma y carga"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_menu.html:16
 
@@ -1801,6 +1801,16 @@ msgstr "Si ya existe, se actualiza; si es nuevo, se añade."
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Keep the history"
 msgstr "Conservar el histórico"
+
+msgid "Data arrives every"
+msgstr "Los datos llegan cada"
+
+msgctxt "geoetl"
+msgid "minutes"
+msgstr "minutos"
+
+msgid "The viewer shows how long ago it was updated and warns if no new data arrives for three times this interval."
+msgstr "El visor muestra hace cuánto se actualizó y avisa si pasan tres intervalos sin datos nuevos."
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Layer group"

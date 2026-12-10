@@ -1119,6 +1119,16 @@ msgstr "Wenn es bereits existiert, wird es aktualisiert; wenn es neu ist, wird e
 msgid "Keep the history"
 msgstr "Verlauf aufbewahren"
 
+msgid "Data arrives every"
+msgstr "Daten kommen alle"
+
+msgctxt "geoetl"
+msgid "minutes"
+msgstr "Minuten"
+
+msgid "The viewer shows how long ago it was updated and warns if no new data arrives for three times this interval."
+msgstr "Der Viewer zeigt, wann zuletzt aktualisiert wurde, und warnt, wenn drei Intervalle lang keine neuen Daten ankommen."
+
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Layer group"
 msgstr "Layergruppe"

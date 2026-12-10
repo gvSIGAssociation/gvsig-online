@@ -1223,6 +1223,16 @@ msgstr "Lehendik badago, eguneratu egiten da; berria bada, gehitu."
 msgid "Keep the history"
 msgstr "Gorde historikoa"
 
+msgid "Data arrives every"
+msgstr "Datuak heltzen dira"
+
+msgctxt "geoetl"
+msgid "minutes"
+msgstr "minuturo"
+
+msgid "The viewer shows how long ago it was updated and warns if no new data arrives for three times this interval."
+msgstr "Ikustaileak noiz eguneratu zen erakusten du eta abisatu egiten du hiru tartetan datu berririk iristen ez bada."
+
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Layer group"
 msgstr "Geruza-taldea"

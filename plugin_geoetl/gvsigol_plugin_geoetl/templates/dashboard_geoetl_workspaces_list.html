@@ -740,6 +740,14 @@ table.dataTable.no-footer { border-bottom: none !important; }
 									<label class="etl-tpl__label" for="etl-tpl-group">{% trans "Layer group" %}</label>
 									<select id="etl-tpl-group" class="form-control" data-testid="geoetl-template-group"></select>
 								</div>
+								{% if etl_realtime_streams %}
+								<div class="etl-tpl__row etl-tpl__row--group etl-tpl__row--narrow">
+									<label class="etl-tpl__label" for="etl-tpl-interval">{% trans "Data arrives every" %}</label>
+									<input type="number" id="etl-tpl-interval" class="form-control" min="1" max="1440" step="1" value="5" aria-describedby="etl-tpl-interval-hint" data-testid="geoetl-template-interval">
+									<span>{% trans "minutes" context "geoetl" %}</span>
+								</div>
+								<p class="etl-tpl__hint" id="etl-tpl-interval-hint">{% trans "The viewer shows how long ago it was updated and warns if no new data arrives for three times this interval." %}</p>
+								{% endif %}
 							</div>
 						</fieldset>
 
@@ -3169,6 +3177,6 @@ function setSqlAfterValue(val) {
 </script>
 <script type="text/javascript" src="{% static "js/lib/draw2d.js" %}"></script>
 <script type="text/javascript" src="{% static "js/TableShape.js" %}"></script>
-<script type="text/javascript" src="{% static "js/etl_templates.js" %}"></script>
+<script type="text/javascript" src="{% static "js/etl_templates.js" %}?v=rt-interval-1"></script>
 
 {% endblock %}

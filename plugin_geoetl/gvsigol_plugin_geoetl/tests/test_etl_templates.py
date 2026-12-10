@@ -15,7 +15,7 @@ from unittest import mock
 
 from django.test import RequestFactory, SimpleTestCase
 
-from gvsigol_plugin_geoetl import etl_security, etl_templates, views_templates
+from gvsigol_plugin_geoetl import etl_json, etl_security, etl_templates, views_templates
 
 GEOJSON = {
     'type': 'FeatureCollection',
@@ -157,6 +157,20 @@ class ProbeTest(SimpleTestCase):
         result = probe_with(ARCGIS)
         self.assertEqual((result['format'], result['srid'], result['geometry']), ('arcgis', 25830, 'POINT'))
 
+    def test_nullable_columns_with_empty_values(self):
+        # Columnas enteras con vacíos llegan como pd.NA («v == v» fallaba: «boolean value of NA is ambiguous»)
+        import pandas as pd
+        df = pd.DataFrame({'gid': pd.array([1, 2], dtype='Int64'), 'estado': pd.array([pd.NA, 3], dtype='Int64'),
+                           'vacio': pd.array([pd.NA, pd.NA], dtype='Int64'),
+                           etl_json.GEOMETRY_WKT: ['POINT (1 2)', None]})
+        df.attrs['srid'] = 4326
+        with mock.patch.object(etl_templates, 'read_source', return_value=(df, 'geojson')):
+            result = etl_templates.probe_source('https://example.com/q')
+        fields = {f['name']: f for f in result['fields']}
+        self.assertEqual((fields['estado']['sample'], fields['vacio']['sample']), ('3', None))
+        self.assertEqual(result['id_candidates'], ['gid'])
+        self.assertEqual(result['without_geometry'], 1)
+
     def test_plain_json_has_no_geometry(self):
         with self.assertRaisesRegex(etl_templates.TemplateError, 'no trae geometría'):
             probe_with([{'a': 1}])
@@ -200,6 +214,46 @@ class ViewsTest(SimpleTestCase):
 
 DATASTORE = os.environ.get('GEOETL_TEMPLATE_DATASTORE')
 USER = os.environ.get('GEOETL_TEMPLATE_USER')
+
+
+class RealtimeStreamHookTest(SimpleTestCase):
+    """Alta del flujo en gvsigol_plugin_realtime: solo si está instalado y sin romper la creación."""
+
+    USER = SimpleNamespace(username='ana')
+
+    def call(self, interval=5):
+        return etl_templates.register_realtime_stream(self.USER, 'actual', 'historico', 'number', 'Bicis', 7,
+                                                      interval)
+
+    def test_without_the_plugin_nothing_happens(self):
+        with mock.patch('django.apps.apps.is_installed', return_value=False):
+            self.assertIsNone(self.call())
+
+    @unittest.skipUnless(__import__('django.apps').apps.apps.is_installed('gvsigol_plugin_realtime'),
+                         'gvsigol_plugin_realtime no está instalado')
+    def test_registers_the_stream(self):
+        stream = mock.Mock(pk=3, created_by='')
+        with mock.patch('gvsigol_plugin_realtime.services.register_stream', return_value=stream) as register:
+            self.assertEqual(self.call(interval=15), 3)
+        register.assert_called_once_with('actual', 'historico', 'number', 'fecha_lectura', 15, name='Bicis',
+                                         etl_workspace_id=7, user=None)
+        self.assertEqual(stream.created_by, 'ana')
+
+    def test_expected_interval_is_validated_before_creating_anything(self):
+        params = {'name': 'x', 'table_current': 'a', 'table_history': 'b'}
+        with mock.patch('gvsigol_plugin_geoetl.views.name_user_exists', return_value=False), \
+                mock.patch.object(etl_templates, 'read_source') as read_source:
+            for bad in ('0', '1441', 'cinco'):
+                with self.assertRaisesRegex(etl_templates.TemplateError, 'minutos entre lecturas'):
+                    etl_templates.create_realtime_process(self.USER, dict(params, expected_interval=bad))
+            read_source.assert_not_called()
+
+    @unittest.skipUnless(__import__('django.apps').apps.apps.is_installed('gvsigol_plugin_realtime'),
+                         'gvsigol_plugin_realtime no está instalado')
+    def test_failure_does_not_break_the_process(self):
+        with mock.patch('gvsigol_plugin_realtime.services.register_stream', side_effect=RuntimeError('x')), \
+                self.assertLogs('gvsigol', 'ERROR'):
+            self.assertIsNone(self.call())
 
 
 @unittest.skipUnless(os.environ.get('GEOETL_INTEGRATION') and DATASTORE and USER,

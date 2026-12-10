@@ -433,7 +433,7 @@ msgstr "Executar fluxo de trabalho"
 #: templates/dashboard_geoetl_menu.html:27
 
 msgid "Extract, Transform & Load"
-msgstr "Extrair, Transformar e Carregar"
+msgstr "Extrair, transformar e carregar"
 
 #: templates/dashboard_geoetl_menu.html:16
 
@@ -1525,6 +1525,16 @@ msgstr "Se já existir, é atualizado; se for novo, é acrescentado."
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Keep the history"
 msgstr "Manter o histórico"
+
+msgid "Data arrives every"
+msgstr "Os dados chegam a cada"
+
+msgctxt "geoetl"
+msgid "minutes"
+msgstr "minutos"
+
+msgid "The viewer shows how long ago it was updated and warns if no new data arrives for three times this interval."
+msgstr "O visualizador mostra há quanto tempo foi atualizado e avisa se passarem três intervalos sem dados novos."
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Layer group"
