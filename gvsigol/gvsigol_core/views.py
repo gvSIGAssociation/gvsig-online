@@ -1741,7 +1741,7 @@ def project_add(request):
         zoom = request.POST.get('zoom')
         layer_group_order = request.POST.get('toc_value')
         toc_mode = request.POST.get('toc_mode')
-        tools = request.POST.get('project_tools')
+        tools = core_utils.normalize_project_tools_json(request.POST.get('project_tools'))
         expiration_date_utc = request.POST.get('expiration_date_utc')
         layer_overview = request.POST.get('selected_overview_layer')
         viewer_default_crs = request.POST.get('srs')
@@ -2005,7 +2005,7 @@ def project_update(request, pid):
         zoom = request.POST.get('zoom')
         layer_group_order = request.POST.get('toc_value')
         toc_mode = request.POST.get('toc_mode')
-        tools = request.POST.get('project_tools')
+        tools = core_utils.normalize_project_tools_json(request.POST.get('project_tools'))
         expiration_date_utc = request.POST.get('expiration_date_utc')
         layer_overview = request.POST.get('selected_overview_layer')
         viewer_default_crs = request.POST.get('srs')
@@ -2873,6 +2873,7 @@ def project_get_conf(request):
             auth_url = auth_url.replace(settings.BASE_URL, '')
         auth_urls.append(auth_url)
     project_tools = json.loads(project.tools) if project.tools else get_available_tools(True, True)
+    project_tools = core_utils.normalize_project_tools(project_tools)
 
     gvsigol_app = None
     for app in settings.INSTALLED_APPS:

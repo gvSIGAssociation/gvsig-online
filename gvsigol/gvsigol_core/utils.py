@@ -33,6 +33,7 @@ from gvsigol_services.authorization import can_use_layergroup
 from gvsigol import settings
 from gvsigol_core.settings import NEU_AXIS_ORDER_SRSS
 import json
+import re
 import psycopg2
 import os
 import importlib
@@ -983,19 +984,88 @@ def get_core_tools(enabled=True):
         'description': force_str(_('Select features from current layers'))
     }]
 
+def _hidden_project_tool_settings():
+    return set(getattr(settings, 'HIDDEN_PROJECT_TOOLS', None) or [])
+
+def is_project_tool(app_config):
+    """
+    Indica si un plugin se ofrece en la pestaña «Herramientas» del proyecto.
+    Se ocultan los de settings.HIDDEN_PROJECT_TOOLS y los que declaran
+    project_tool = False en su AppConfig (APIs, autenticación, procesos...).
+    """
+    if app_config.name in _hidden_project_tool_settings():
+        return False
+    return getattr(app_config, 'project_tool', True) is not False
+
+def get_hidden_plugin_names():
+    """Plugins instalados que no se ofrecen en el proyecto: se consideran siempre activos."""
+    return [app.name for app in apps.apps.get_app_configs()
+            if 'gvsigol_plugin_' in app.name and not is_project_tool(app)]
+
+def _plugin_tool_title(app):
+    """Título legible: verbose_name del plugin o, si no lo declara, su nombre sin prefijo."""
+    verbose_name = force_str(app.verbose_name) if app.verbose_name else ''
+    if not verbose_name or verbose_name == app.label.title():
+        name = app.name.replace('gvsigol_plugin_', '').replace('_', ' ').strip()
+        return name[:1].upper() + name[1:]
+    # «Plugin Dashboard» → «Dashboard» (no toca «Plugin de la ...» ni «Plugin for ...»)
+    return re.sub(r'^Plugin\s+(?=[A-Z])', '', verbose_name)
+
 def get_plugin_tools(enabled=False):
     project_tools = []
-    for key in apps.apps.app_configs:
-        app = apps.apps.app_configs[key]
-        if 'gvsigol_plugin_' in app.name:
+    for app in apps.apps.get_app_configs():
+        if 'gvsigol_plugin_' in app.name and is_project_tool(app):
             # AppConfig.verbose_name is often gettext_lazy (__proxy__), not JSON-serializable
             project_tools.append({
                 'name': app.name,
                 'checked': enabled,
-                'title': app.name,
-                'description': force_str(app.verbose_name) if app.verbose_name else app.name,
+                'title': _plugin_tool_title(app),
+                'description': app.name,
             })
+    project_tools.sort(key=lambda t: t['title'].casefold())
     return project_tools
+
+def normalize_project_tools(tools):
+    """
+    Devuelve una copia de la lista de herramientas de un proyecto en la que los plugins
+    ocultos instalados figuran siempre como activos (se añaden si faltan). Así los
+    formularios, que ya no los muestran, no pueden desactivarlos al guardar.
+    """
+    hidden = get_hidden_plugin_names()
+    result = []
+    seen = set()
+    for tool in tools or []:
+        if isinstance(tool, dict):
+            name = tool.get('name')
+            if name in hidden:
+                tool = dict(tool, checked=True)
+            seen.add(name)
+        result.append(tool)
+    for name in hidden:
+        if name not in seen:
+            result.append({'name': name, 'checked': True, 'title': name, 'description': name})
+    return result
+
+def normalize_project_tools_json(raw):
+    """normalize_project_tools sobre el JSON de Project.tools; si no es una lista, lo deja igual."""
+    try:
+        tools = json.loads(raw) if raw else []
+    except (TypeError, ValueError):
+        return raw
+    if not isinstance(tools, list):
+        return raw
+    return json.dumps(normalize_project_tools(tools))
+
+def get_project_tool_names(project):
+    """Nombres de las herramientas y plugins activos del proyecto, incluidos los ocultos."""
+    try:
+        tools = json.loads(project.tools) if project.tools else []
+    except (TypeError, ValueError):
+        tools = []
+    if not isinstance(tools, list):
+        tools = []
+    return [t['name'] for t in normalize_project_tools(tools)
+            if isinstance(t, dict) and t.get('checked') and t.get('name')]
 
 def get_available_tools(core_enabled=True, plugin_enabled=True):
     """
@@ -1013,4 +1083,5 @@ def get_enabled_plugins(project):
     Gets the list of plugins enabled for the provided project.
     """
     project_tools = json.loads(project.tools) if project.tools else get_plugin_tools(False)
+    project_tools = normalize_project_tools(project_tools)
     return [ p['name'] for p in project_tools if p.get('checked') and p.get('name', '').startswith('gvsigol_plugin_')]

@@ -754,6 +754,29 @@ BASEMAP_CATALOG_DISABLED = env.list('BASEMAP_CATALOG_DISABLED', default=[])
 BASEMAP_CATALOG_ENABLE = env.list('BASEMAP_CATALOG_ENABLE', default=[])
 BASEMAP_CATALOG_EXTRA_FILE = env.str('BASEMAP_CATALOG_EXTRA_FILE', default='')
 
+# Plugins que no aportan herramientas al visor (APIs, autenticación, procesos, apps de proyecto):
+# no se ofrecen en la pestaña «Herramientas» del proyecto y se consideran siempre activos.
+# GVSIGOL_HIDDEN_PROJECT_TOOLS (separada por comas) ajusta la lista en cada despliegue:
+# «gvsigol_plugin_x» oculta uno más y «-gvsigol_plugin_x» vuelve a mostrar uno de la lista por defecto.
+# Un plugin también puede ocultarse declarando project_tool = False en su AppConfig.
+DEFAULT_HIDDEN_PROJECT_TOOLS = [
+    'gvsigol_plugin_oidc_mozilla',
+    'gvsigol_plugin_baseapi',
+    'gvsigol_plugin_featureapi',
+    'gvsigol_plugin_projectapi',
+    'gvsigol_plugin_geoetl',
+    'gvsigol_plugin_vinya',
+    'gvsigol_plugin_ree',
+    'gvsigol_plugin_viveros',
+]
+_hidden_project_tools_env = env.list('GVSIGOL_HIDDEN_PROJECT_TOOLS', default=[])
+_shown_project_tools = {t[1:].strip() for t in _hidden_project_tools_env if t.strip().startswith('-')}
+HIDDEN_PROJECT_TOOLS = [
+    t for t in DEFAULT_HIDDEN_PROJECT_TOOLS + [
+        t.strip() for t in _hidden_project_tools_env if t.strip() and not t.strip().startswith('-')
+    ] if t not in _shown_project_tools
+]
+
 WMTS_MAX_VERSION = '1.0.0'
 WMS_MAX_VERSION = '1.3.0'
 BING_LAYERS = ['Road','Aerial','AerialWithLabels']

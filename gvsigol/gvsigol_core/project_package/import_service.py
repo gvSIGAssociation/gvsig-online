@@ -3863,26 +3863,28 @@ def _resolve_import_tools(raw_tools_json, report):
     * Tools present on this server but absent from the package keep their
       default state (core tools enabled, plugin tools disabled).
 
+    Hidden plugins (settings.HIDDEN_PROJECT_TOOLS) are always enabled.
+
     Returns a JSON string suitable for ``Project.tools``.
     """
-    from gvsigol_core.utils import get_available_tools
+    from gvsigol_core.utils import get_available_tools, normalize_project_tools
 
     if not raw_tools_json:
         # No tool configuration exported → use the same defaults as a new project:
         # core tools all enabled, plugin tools all disabled.
-        return _tools_to_json(get_available_tools(core_enabled=True, plugin_enabled=False))
+        return _tools_to_json(normalize_project_tools(get_available_tools(core_enabled=True, plugin_enabled=False)))
 
     try:
         exported = json.loads(raw_tools_json) if isinstance(raw_tools_json, str) else raw_tools_json
     except Exception:
-        return _tools_to_json(get_available_tools(core_enabled=True, plugin_enabled=False))
+        return _tools_to_json(normalize_project_tools(get_available_tools(core_enabled=True, plugin_enabled=False)))
     if not isinstance(exported, list):
-        return _tools_to_json(get_available_tools(core_enabled=True, plugin_enabled=False))
+        return _tools_to_json(normalize_project_tools(get_available_tools(core_enabled=True, plugin_enabled=False)))
 
     # Build two views: one with plugin tools disabled (used for "not in export" fallback)
     # and one with all tools enabled (used as metadata source for display properties).
-    available_full = get_available_tools(core_enabled=True, plugin_enabled=True)
-    available_defaults = get_available_tools(core_enabled=True, plugin_enabled=False)
+    available_full = normalize_project_tools(get_available_tools(core_enabled=True, plugin_enabled=True))
+    available_defaults = normalize_project_tools(get_available_tools(core_enabled=True, plugin_enabled=False))
     available_map = {t['name']: t for t in available_full}
     defaults_map = {t['name']: t for t in available_defaults}
     exported_map = {t['name']: t for t in exported if isinstance(t, dict) and t.get('name')}
@@ -3906,7 +3908,8 @@ def _resolve_import_tools(raw_tools_json, report):
             LOG.warning('Tool "%s" from package is not installed on this server; skipping.', name)
             report.append({'tool_not_installed': name})
 
-    return _tools_to_json(merged)
+    # Plugins ocultos (APIs, autenticación...): siempre activos aunque el paquete diga lo contrario.
+    return _tools_to_json(normalize_project_tools(merged))
 
 
 def build_imported_toc(old_toc, groups):
