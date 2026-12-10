@@ -12,6 +12,11 @@ Plantilla «Datos en tiempo real» (realtime): lee una fuente cada pocos minutos
     Entrada JSON (con geometría) → Mantener campos → Fecha de lectura ─┬→ Actualizar o insertar (actual)
                                                                       └→ Añadir (histórico)
 
+Tipo de fuente (params['source']): 'json' (por defecto: GeoJSON o consulta de ArcGIS) o una plataforma
+de sensores ('fiware', 'sensorthings', 'sentilo'). Con sensores la entrada es el nodo correspondiente
+(input_Fiware…) y params['source_params'] lleva sus parámetros con las mismas claves que su diálogo
+del editor (api, entity-type…). Los permisos de la conexión «api» los comprueba la vista.
+
 Crear el proceso (create_realtime_process):
   1. Vuelve a leer la fuente (con los controles de etl_security, no se fía de lo que mande el navegador).
   2. Crea las dos tablas vacías con los mismos nombres y tipos de columna que escribirá la entrada JSON,
@@ -32,7 +37,7 @@ import pandas as pd
 import psycopg2
 from psycopg2 import sql
 
-from . import etl_json
+from . import etl_json, etl_sensor_nodes, etl_sensors
 from .etl_security import UnsafeUrl, fetch_public_url
 
 LOG = logging.getLogger('gvsigol')
@@ -45,6 +50,15 @@ DEFAULT_RETENTION_DAYS = 30
 DEFAULT_REFRESH_MS = 60000
 MIN_INTERVAL, MAX_INTERVAL = 1, 1440     # minutos entre lecturas (los mismos límites que gvsigol_plugin_realtime)
 SAMPLE_ROWS = 3
+
+# Tipos de fuente de sensores: nodo del editor y parámetros que admite (las claves de su diálogo; «url» va aparte)
+SENSOR_SOURCES = {
+    'fiware': ('input_Fiware', ('api', 'entity-type', 'ngsi-version', 'fiware-service', 'fiware-servicepath',
+                                'query', 'geometry-attr', 'date-attr', 'ld-context')),
+    'sensorthings': ('input_SensorThings', ('api', 'sta-filter')),
+    'sentilo': ('input_Sentilo', ('api', 'provider', 'sensor-type', 'per')),
+}
+SOURCE_LABELS = {'fiware': 'FIWARE (NGSI)', 'sensorthings': 'SensorThings', 'sentilo': 'Sentilo'}
 
 TEMPLATES = {
     'realtime': {
@@ -118,16 +132,41 @@ def connection(source, target, schema):
     }
 
 
+def source_spec(params):
+    """(tipo, parámetros del nodo) de la fuente pedida: ('json', None) o un tipo de SENSOR_SOURCES."""
+    kind = str(params.get('source') or 'json').strip().lower()
+    if kind == 'json':
+        return kind, None
+    if kind not in SENSOR_SOURCES:
+        raise TemplateError('Tipo de fuente desconocido: %s' % kind)
+    raw = params.get('source_params') or {}
+    if not isinstance(raw, dict):
+        raise TemplateError('Parámetros de la fuente no válidos.')
+    keys = SENSOR_SOURCES[kind][1]
+    dicc = {k: str(raw.get(k) if raw.get(k) is not None else '').strip()[:500] for k in keys}
+    dicc['url'] = (params.get('url') or '').strip()
+    dicc['max-items'] = ''          # el máximo del servidor (ETL_SENSORS_MAX_ITEMS)
+    return kind, dicc
+
+
+def _source_node(url, source, source_params, fields):
+    if source == 'json':
+        return node('input_Json', 'Fuente', 40, 160,
+                    {'api-rest': 'true', 'url': url, 'json-file': '', 'geometry': True}, fields)
+    node_type = SENSOR_SOURCES[source][0]
+    parameters = dict(source_params, url=url)
+    return node(node_type, SOURCE_LABELS[source], 40, 160, parameters, fields)
+
+
 def realtime_canvas(url, connection_name, schema, fields, id_field, table_current, table_history,
-                    retention_days=DEFAULT_RETENTION_DAYS):
+                    retention_days=DEFAULT_RETENTION_DAYS, source='json', source_params=None):
     """Lienzo de la plantilla «Datos en tiempo real» (lista de nodos y conexiones del editor)."""
     source_fields = list(fields)
     with_date = source_fields + [DATE_FIELD]
     # Las listas get_* son las opciones del desplegable que el editor guarda junto al valor elegido
     output = {'db-option': connection_name, 'schema-name-option': schema, 'get_schema-name-option': [schema],
               'order': '0', 'preserve-fid': False, 'create-gvsigol-fields': False}
-    n_in = node('input_Json', 'Fuente', 40, 160,
-                {'api-rest': 'true', 'url': url, 'json-file': '', 'geometry': True}, source_fields)
+    n_in = _source_node(url, source, source_params, source_fields)
     n_keep = node('trans_KeepAttr', 'Mantener campos', 260, 160, {'attr': source_fields}, source_fields, source_fields)
     n_date = node('trans_CurrentDate', 'Fecha de lectura', 480, 160, {'attr': DATE_FIELD, 'checkbox': 'true'},
                   with_date, source_fields)
@@ -183,8 +222,23 @@ def _extent(wkts):
     return list(bounds) if bounds else None
 
 
-def read_source(url):
+def _read_sensors(source, source_params):
+    node_type = SENSOR_SOURCES[source][0]
+    try:
+        df = etl_sensor_nodes.read_node(node_type, source_params)
+    except (etl_sensors.SensorSourceError, UnsafeUrl) as exc:
+        raise TemplateError(str(exc))
+    except Exception as exc:
+        raise TemplateError('No se ha podido leer la fuente: %s' % exc)
+    if etl_json.GEOMETRY_WKT not in df.columns or not df[etl_json.GEOMETRY_WKT].any():
+        raise TemplateError('La fuente no devuelve ningún elemento con ubicación.')
+    return df, source
+
+
+def read_source(url, source='json', source_params=None):
     """(DataFrame con geometría, formato) de la fuente, descargada con los controles de seguridad."""
+    if source != 'json':
+        return _read_sensors(source, dict(source_params or {}, url=url))
     try:
         text = fetch_public_url(url)
     except UnsafeUrl as exc:
@@ -205,9 +259,9 @@ def read_source(url):
     return df, fmt
 
 
-def probe_source(url):
+def probe_source(url, source='json', source_params=None):
     """Lo que ve el usuario al pulsar «Probar»: formato, elementos, campos, geometría y ejemplos."""
-    df, fmt = read_source(url)
+    df, fmt = read_source(url, source, source_params)
     wkts = df[etl_json.GEOMETRY_WKT].tolist() if etl_json.GEOMETRY_WKT in df.columns else []
     attrs = df.drop(columns=[etl_json.GEOMETRY_WKT], errors='ignore')
     fields = []
@@ -227,6 +281,7 @@ def probe_source(url):
         'geometry': _geometry_kind(wkts), 'srid': df.attrs.get('srid'),
         'without_geometry': sum(1 for w in wkts if not w), 'extent': _extent(wkts),
         'id_candidates': [f['name'] for f in fields if f['unique'] and not f['reserved']],
+        'version': df.attrs.get('version'), 'truncated': bool(df.attrs.get('truncated')),
     }
 
 
@@ -330,7 +385,8 @@ def create_realtime_process(user, params):
             datastore («workspace/nombre», como el nodo Publicar capa, o id),
             table_current, table_history, retention_days, publish (bool), layer_group (nombre o id),
             title_current, title_history, refresh_ms, expected_interval (minutos entre lecturas, para el
-            flujo de gvsigol_plugin_realtime; vacío = refresco de la capa).
+            flujo de gvsigol_plugin_realtime; vacío = refresco de la capa),
+            source y source_params (tipo de fuente; ver source_spec).
     Devuelve {'workspace_id', 'layers': [...], 'rows'}; TemplateError con un mensaje para el usuario.
     """
     from gvsigol_services.models import Datastore, LayerGroup
@@ -388,7 +444,8 @@ def create_realtime_process(user, params):
             raise TemplateError(str(exc))
 
     url = (params.get('url') or '').strip()
-    df, _fmt = read_source(url)
+    source, source_params = source_spec(params)
+    df, _fmt = read_source(url, source, source_params)
     wkts = df[etl_json.GEOMETRY_WKT].tolist() if etl_json.GEOMETRY_WKT in df.columns else []
     geometry_kind = _geometry_kind(wkts)
     if not geometry_kind:
@@ -431,7 +488,7 @@ def create_realtime_process(user, params):
                 published.append(table)
                 layers.append(_publish(user, datastore, layer_group, table, title, srid, history, refresh_ms))
         canvas = realtime_canvas(url, datastore.connection.name, schema, fields, id_field, table_current,
-                                 table_history, retention_days)
+                                 table_history, retention_days, source, source_params)
         workspace = ETLworkspaces(name=name, description=(params.get('description') or '').strip(),
                                   workspace=json.dumps(canvas), username=user.username)
         workspace.save()

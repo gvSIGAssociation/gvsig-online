@@ -68,6 +68,12 @@ env_plugin_geoetl = environ.Env(
     ETL_AI_SQL_TIMEOUT=(int, 900),
     # Tiempo máximo (segundos) del análisis previo del SQL al generar o sugerir esquemas.
     ETL_AI_SQL_DRY_RUN_TIMEOUT=(int, 30),
+    # Servidores de la red interna que las plantillas y los lectores de sensores (FIWARE, SensorThings, Sentilo)
+    # pueden consultar, separados por comas: nombres («broker.ayto.local») o IP. El resto de la red interna sigue
+    # bloqueada para evitar SSRF. Vacío: solo direcciones públicas.
+    ETL_ALLOWED_INTERNAL_HOSTS=(list, []),
+    # Elementos máximos que lee un lector de sensores en cada ejecución (FIWARE, SensorThings, Sentilo).
+    ETL_SENSORS_MAX_ITEMS=(int, 10000),
     # --- Nodos predictivos / ráster (etl_raster.py). 0 = sin límite ---
     # Píxeles máximos del ráster que procesa un nodo (alto x ancho).
     ETL_RASTER_MAX_PIXELS=(int, 4000000000),
@@ -138,6 +144,8 @@ ETL_AI_TEXT_MAX_VALUES = env_plugin_geoetl('ETL_AI_TEXT_MAX_VALUES')
 ETL_AI_TEXT_BATCH_SIZE = env_plugin_geoetl('ETL_AI_TEXT_BATCH_SIZE')
 ETL_AI_SQL_TIMEOUT = env_plugin_geoetl('ETL_AI_SQL_TIMEOUT')
 ETL_AI_SQL_DRY_RUN_TIMEOUT = env_plugin_geoetl('ETL_AI_SQL_DRY_RUN_TIMEOUT')
+ETL_ALLOWED_INTERNAL_HOSTS = [h.strip().lower() for h in env_plugin_geoetl('ETL_ALLOWED_INTERNAL_HOSTS') if h.strip()]
+ETL_SENSORS_MAX_ITEMS = env_plugin_geoetl('ETL_SENSORS_MAX_ITEMS')
 
 LOGGER.info("ETL_DB_HOST= %s",GEOETL_DB['host'])
 LOGGER.info("ETL_DB_PORT= %s",GEOETL_DB['port'])

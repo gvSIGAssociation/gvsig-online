@@ -1320,3 +1320,110 @@ msgstr "Denbora errealeko datuak URL batetik"
 #: templates/etl.html
 msgid "Opens the template in a new tab"
 msgstr "Txantiloia beste fitxa batean irekitzen du"
+
+# Nodos de plataformas de sensores (FIWARE, SensorThings, Sentilo)
+msgid "Invalid parameters"
+msgstr "Parametro baliogabeak"
+
+msgid "You cannot use this connection"
+msgstr "Ezin duzu konexio hau erabili"
+
+msgid "The source could not be read"
+msgstr "Ezin izan da iturria irakurri"
+
+# Plantilla «Datos en tiempo real»: tipo de fuente (sensores)
+msgid "No credentials"
+msgstr "Kredentzialik gabe"
+
+msgid "Context Broker URL"
+msgstr "Context Brokerraren URLa"
+
+msgid "Root of Orion or Orion-LD, for example https://broker.example.org"
+msgstr "Orion edo Orion-LDren erroa, adibidez https://broker.example.org"
+
+msgid "SensorThings URL"
+msgstr "SensorThings URLa"
+
+msgid "Up to the version, for example https://example.org/FROST-Server/v1.1"
+msgstr "Bertsioraino, adibidez https://example.org/FROST-Server/v1.1"
+
+msgid "Sentilo API URL"
+msgstr "Sentilo APIaren URLa"
+
+msgid "The same server as the connection."
+msgstr "Konexioaren zerbitzari bera."
+
+msgid "Entity type"
+msgstr "Entitate mota"
+
+msgid "NGSI version"
+msgstr "NGSI bertsioa"
+
+msgid "Detect"
+msgstr "Detektatu"
+
+msgid "Tenant (Fiware-Service)"
+msgstr "Maizterra (Fiware-Service)"
+
+msgid "Filter (q)"
+msgstr "Iragazkia (q)"
+
+msgid "@context (NGSI-LD)"
+msgstr "@context (NGSI-LD)"
+
+msgid "Location attribute"
+msgstr "Kokapen-atributua"
+
+msgid "Observation date attribute"
+msgstr "Behaketa-dataren atributua"
+
+msgid "Things filter ($filter)"
+msgstr "Things iragazkia ($filter)"
+
+msgid "Provider"
+msgstr "Hornitzailea"
+
+msgid "Sensor type"
+msgstr "Sentsore mota"
+
+msgid "One row per"
+msgstr "Errenkada bat"
+
+msgid "Component (one column per sensor type)"
+msgstr "Osagai bakoitzeko (zutabe bat sentsore mota bakoitzeko)"
+
+msgid "Sensor"
+msgstr "Sentsore bakoitzeko"
+
+msgid "only the first ones (server limit)"
+msgstr "lehenengoak bakarrik (zerbitzariaren muga)"
+
+msgid "Source type"
+msgstr "Iturri mota"
+
+msgid "JSON or GeoJSON"
+msgstr "JSON edo GeoJSON"
+
+msgid "GeoJSON or ArcGIS query"
+msgstr "GeoJSON edo ArcGIS kontsulta"
+
+msgid "Orion or Orion-LD"
+msgstr "Orion edo Orion-LD"
+
+msgid "OGC SensorThings API"
+msgstr "OGC SensorThings API"
+
+msgid "Sensors of a provider"
+msgstr "Hornitzaile baten sentsoreak"
+
+msgid "Credentials"
+msgstr "Kredentzialak"
+
+msgid "A connection of type «API with key» (Connections). The key is not shown and does not reach the browser."
+msgstr "«Gakoa duen APIa» motako konexio bat (Konexioak). Gakoa ez da erakusten eta ez da nabigatzailera iristen."
+
+msgid "More options"
+msgstr "Aukera gehiago"
+
+msgid "Optional. One column per observed property, with the latest observation of each station."
+msgstr "Aukerakoa. Zutabe bat behatutako magnitude bakoitzeko, estazio bakoitzaren azken behaketarekin."

@@ -8,11 +8,17 @@
  * El asistente del editor puede sugerir la plantilla: abre esta página con
  * ?template=realtime&name=…&url=…&id_field=… y el modal se abre relleno y prueba la fuente solo.
  * No se crea nada hasta pulsar «Crear».
+ *
+ * Tipo de fuente: «JSON o GeoJSON» (la de siempre; las peticiones no cambian) o una plataforma de
+ * sensores (FIWARE, SensorThings, Sentilo). Con sensores se envían además source y source_params, con
+ * las mismas claves que el diálogo del nodo en el editor (data-param de cada campo).
  */
 (function ($) {
   'use strict';
 
   var $modal, probe = null, targetsLoaded = false, tablesEdited = false, busy = false, preferredId = '';
+  var source = 'json';
+  var FORMATS = { geojson: 'GeoJSON', arcgis: 'ArcGIS', fiware: 'FIWARE', sensorthings: 'SensorThings', sentilo: 'Sentilo' };
 
   function text(key) {
     return $modal.data(key) || '';
@@ -64,8 +70,48 @@
       (data.datastores || []).forEach(function (d) { $ds.append(option(d.value, d.text)); });
       var $group = $('#etl-tpl-group').empty().append(option('', text('msgChoose')));
       (data.layer_groups || []).forEach(function (g) { $group.append(option(g.name, g.title || g.name)); });
+      var $api = $('#etl-tpl-api');
+      $api.find('option').not('[value=""]').remove();
+      (data.api_connections || []).forEach(function (name) { $api.append(option(name, name)); });
       targetsLoaded = true;
     });
+  }
+
+  /** Cambia el tipo de fuente: tarjeta marcada, campos visibles y textos de la URL. */
+  function selectSource(kind) {
+    var $button = $('.etl-tpl__source[data-source="' + kind + '"]');
+    if (!$button.length) return;
+    source = kind;
+    $('.etl-tpl__source').attr({ 'aria-checked': 'false', tabindex: '-1' });
+    $button.attr({ 'aria-checked': 'true', tabindex: '0' });
+    var $sensor = $('#etl-tpl-sensor').prop('hidden', kind === 'json');
+    $sensor.find('[data-source]').each(function () {
+      $(this).prop('hidden', $(this).data('source') !== kind);
+    });
+    // Sentilo necesita la identity key: sin la opción «Sin credenciales»
+    $('#etl-tpl-api option[value=""]').text(kind === 'sentilo' ? text('msgChoose') : text('msgNoCredentials'));
+    $('#etl-tpl-url-label').text($button.data('urlLabel') || '');
+    $('#etl-tpl-url-hint').text($button.data('urlHint') || '');
+    if (probe) resetProbe();
+  }
+
+  /** Parámetros del nodo de sensores elegido (claves del diálogo del editor). */
+  function sourceParams() {
+    var params = { api: $('#etl-tpl-api').val() || '' };
+    $('#etl-tpl-sensor [data-source="' + source + '"] [data-param]').each(function () {
+      params[$(this).data('param')] = $.trim($(this).val() || '');
+    });
+    return params;
+  }
+
+  /** Lo que identifica la fuente en probar y crear: {url} con JSON, más source/source_params con sensores. */
+  function sourcePayload(url) {
+    var payload = { url: url };
+    if (source !== 'json') {
+      payload.source = source;
+      payload.source_params = sourceParams();
+    }
+    return payload;
   }
 
   function open() {
@@ -111,6 +157,7 @@
     $('#etl-tpl-retention').val(30);
     $('#etl-tpl-interval').val(5);
     $('#etl-tpl-publish').prop('checked', true);
+    selectSource('json');
     tablesEdited = false;
     preferredId = '';
     showError('');
@@ -130,8 +177,11 @@
   function renderProbe(data) {
     var $result = $('#etl-tpl-probe-result').empty().addClass('etl-tpl__probe--ok').prop('hidden', false);
     $result.append($('<strong>').text('✓ ' + text('msgResponds')));
-    $result.append($('<span>').text(data.format === 'arcgis' ? 'ArcGIS' : 'GeoJSON'));
-    $result.append($('<span>').text(data.count + ' ' + text('msgElements')));
+    var format = FORMATS[data.format] || 'GeoJSON';
+    if (data.format === 'fiware' && data.version) format += ' · NGSI ' + (data.version === 'ld' ? 'LD' : data.version);
+    $result.append($('<span>').text(format));
+    $result.append($('<span>').text(data.count + ' ' + text('msgElements') +
+      (data.truncated ? ' (' + text('msgTruncated') + ')' : '')));
     $result.append($('<span>').text((data.geometry || '') + (data.srid ? ' · EPSG:' + data.srid : '')));
     $result.append($('<span>').text(data.fields.length + ' ' + text('msgFields')));
 
@@ -170,7 +220,7 @@
     }
     $('#etl-tpl-probe-result').prop('hidden', false).text(text('msgProbing'));
     $('#etl-tpl-probe').prop('disabled', true);
-    postJson($modal.data('probeUrl'), { url: url }).done(function (data) {
+    postJson($modal.data('probeUrl'), sourcePayload(url)).done(function (data) {
       probe = data;
       renderProbe(data);
     }).fail(function (xhr) {
@@ -203,6 +253,9 @@
       title_current: name + ' · ' + text('msgNow'),
       title_history: name + ' · ' + text('msgHistory'),
     };
+    if (source !== 'json') {
+      $.extend(params, sourcePayload(params.url));
+    }
     // Solo existe con gvsigol_plugin_realtime instalado
     if ($('#etl-tpl-interval').length && params.publish) {
       params.expected_interval = $('#etl-tpl-interval').val();
@@ -246,6 +299,17 @@
       if (e.key === 'Enter') { e.preventDefault(); doProbe(); }
     });
     $('#etl-tpl-probe').on('click', doProbe);
+    $('.etl-tpl__source').on('click', function () { selectSource($(this).data('source')); });
+    $('.etl-tpl__sources').on('keydown', '.etl-tpl__source', function (e) {
+      var step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      var $all = $('.etl-tpl__source');
+      var $next = $all.eq(($all.index(this) + step + $all.length) % $all.length);
+      selectSource($next.data('source'));
+      $next.trigger('focus');
+    });
+    $('#etl-tpl-sensor').on('input change', '[data-param]', function () { if (probe) resetProbe(); });
     $('#etl-tpl-publish').on('change', syncPublish);
     $('#etl-tpl-create').on('click', doCreate);
     $('#etl-tpl-form').on('submit', function (e) { e.preventDefault(); });

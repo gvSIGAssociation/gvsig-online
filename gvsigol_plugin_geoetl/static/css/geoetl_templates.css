@@ -191,6 +191,70 @@
   max-width: 280px;
 }
 
+/* Tipo de fuente (JSON o plataforma de sensores) */
+.etl-tpl__sources {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.etl-tpl__source {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--etl-border);
+  border-radius: 8px;
+  background: #fff;
+  text-align: left;
+  color: var(--etl-text);
+  cursor: pointer;
+}
+
+.etl-tpl__source strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.etl-tpl__source small {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--etl-muted);
+}
+
+.etl-tpl__source[aria-checked="true"] {
+  border-color: var(--etl-accent);
+  background: color-mix(in srgb, var(--etl-accent) 8%, #fff);
+  box-shadow: inset 0 0 0 1px var(--etl-accent);
+}
+
+.etl-tpl__sensor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--etl-border);
+  border-radius: 10px;
+  background: #fbfcfd;
+}
+
+.etl-tpl__sensor[hidden],
+.etl-tpl__sensor [hidden] {
+  display: none;
+}
+
+.etl-tpl__more-options > summary {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--etl-accent-dk);
+  cursor: pointer;
+}
+
+.etl-tpl__more-options[open] > summary {
+  margin-bottom: 10px;
+}
+
 /* Resultado de «Probar» */
 .etl-tpl__probe {
   display: flex;
@@ -328,5 +392,8 @@
   }
   .etl-tpl__grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .etl-tpl__sources {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

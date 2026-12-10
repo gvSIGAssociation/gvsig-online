@@ -42,7 +42,7 @@ msgstr "O espaço de trabalho"
 #| msgid "Delete workflow"
 
 msgid "Concatenated workflows list"
-msgstr "Lista de fluxos de trabalho concatenados"
+msgstr "Lista de fluxos ETL concatenados"
 
 #: templates/dashboard_geoetl_concat_workspaces.html:31
 #: templates/dashboard_geoetl_workspaces_list.html:33
@@ -113,13 +113,13 @@ msgstr "Ver a mensagem do estado"
 #: templates/dashboard_geoetl_workspaces_list.html:989
 
 msgid "Delete workflow"
-msgstr "Eliminar fluxo de trabalho"
+msgstr "Eliminar fluxo ETL"
 
 #: templates/dashboard_geoetl_concat_workspaces.html:96
 #: templates/dashboard_geoetl_workspaces_list.html:102
 
 msgid "The ETL workflow and its parameters will be deleted"
-msgstr "O fluxo de trabalho ETL e os seus parâmetros serão eliminados"
+msgstr "O fluxo ETL e os seus parâmetros serão eliminados"
 
 #: templates/dashboard_geoetl_concat_workspaces.html:101
 #: templates/dashboard_geoetl_workspaces_list.html:107 templates/etl.html:258
@@ -142,28 +142,28 @@ msgstr "Aceitar"
 #| msgid "Update ETL Workspace"
 
 msgid "Update or Save ETL Workflow"
-msgstr "Atualizar ou guardar fluxo de trabalho ETL"
+msgstr "Atualizar ou guardar fluxo ETL"
 
 #: templates/dashboard_geoetl_concat_workspaces.html:127
 #: templates/dashboard_geoetl_workspaces_list.html:138
 #: templates/dashboard_geoetl_workspaces_list.html:356 templates/etl.html:153
 
 msgid "ETL Workflow ID"
-msgstr "ID do fluxo de trabalho ETL"
+msgstr "ID do fluxo ETL"
 
 #: templates/dashboard_geoetl_concat_workspaces.html:134
 #: templates/dashboard_geoetl_workspaces_list.html:146
 #: templates/dashboard_geoetl_workspaces_list.html:279 templates/etl.html:160
 
 msgid "ETL Workflow name"
-msgstr "Nome do fluxo de trabalho ETL"
+msgstr "Nome do fluxo ETL"
 
 #: templates/dashboard_geoetl_concat_workspaces.html:141
 #: templates/dashboard_geoetl_workspaces_list.html:154
 #: templates/dashboard_geoetl_workspaces_list.html:286 templates/etl.html:167
 
 msgid "ETL Workflow description"
-msgstr "Descrição do fluxo de trabalho ETL"
+msgstr "Descrição do fluxo ETL"
 
 #: templates/dashboard_geoetl_concat_workspaces.html:148
 #: templates/dashboard_geoetl_workspaces_list.html:162
@@ -230,7 +230,7 @@ msgstr "Cada"
 #: templates/etl.html:203
 
 msgid "Run workflow every..."
-msgstr "Executar fluxo de trabalho a cada..."
+msgstr "Executar fluxo ETL a cada..."
 
 #: templates/dashboard_geoetl_concat_workspaces.html:182
 #: templates/dashboard_geoetl_workspaces_list.html:198
@@ -268,14 +268,14 @@ msgstr "dias"
 #| msgid "Workflow"
 
 msgid "Workflows"
-msgstr "Fluxos de trabalho"
+msgstr "Fluxos ETL"
 
 #: templates/dashboard_geoetl_concat_workspaces.html:203
 #, fuzzy
 #| msgid "Workflow"
 
 msgid "Get Workflows"
-msgstr "Obter fluxos de trabalho"
+msgstr "Obter fluxos ETL"
 
 #: templates/dashboard_geoetl_concat_workspaces.html:204
 #, fuzzy
@@ -426,7 +426,7 @@ msgstr "Atualiza espaço de trabalho"
 #| msgid "Open workspace"
 
 msgid "Run workflow"
-msgstr "Executar fluxo de trabalho"
+msgstr "Executar fluxo ETL"
 
 #: templates/dashboard_geoetl_menu.html:10
 #: templates/dashboard_geoetl_menu.html:18
@@ -475,7 +475,7 @@ msgstr "Apagar espaço de trabalho"
 #| msgid "Workflow"
 
 msgid "Workflows list"
-msgstr "Lista de fluxos de trabalho"
+msgstr "Lista de fluxos ETL"
 
 #: templates/dashboard_geoetl_workspaces_list.html:123
 #: templates/dashboard_geoetl_workspaces_list.html:270
@@ -483,7 +483,7 @@ msgstr "Lista de fluxos de trabalho"
 #| msgid "Update ETL Workspace"
 
 msgid "Upload ETL Workflow"
-msgstr "Carregar fluxo de trabalho ETL"
+msgstr "Carregar fluxo ETL"
 
 #: templates/dashboard_geoetl_workspaces_list.html:230
 
@@ -496,7 +496,7 @@ msgstr "Atualizar"
 #| msgid "ETL Workflow ID"
 
 msgid "ETL Workflow JSON"
-msgstr "JSON do fluxo de trabalho ETL"
+msgstr "JSON do fluxo ETL"
 
 #: templates/dashboard_geoetl_workspaces_list.html:326
 
@@ -979,7 +979,7 @@ msgstr "Saídas"
 #: templates/etl.html:137
 
 msgid "Save ETL workflow"
-msgstr "Guardar fluxo de trabalho ETL"
+msgstr "Guardar fluxo ETL"
 
 #: templates/etl.html:236
 #, fuzzy
@@ -991,12 +991,12 @@ msgstr "Apagar espaço de trabalho"
 #: templates/etl.html:248
 
 msgid "Overwrite workflow?"
-msgstr "Substituir fluxo de trabalho?"
+msgstr "Substituir fluxo ETL?"
 
 #: templates/etl.html:253
 
 msgid "Workflow"
-msgstr "Fluxo de trabalho"
+msgstr "Fluxo ETL"
 
 #: templates/etl.html:253
 #, fuzzy
@@ -1225,10 +1225,10 @@ msgid "Concat. workflows"
 msgstr "Concat. fluxos"
 
 msgid "Update ETL Workflow"
-msgstr "Atualizar fluxo de trabalho ETL"
+msgstr "Atualizar fluxo ETL"
 
 msgid "Set parameters for workflow"
-msgstr "Definir parâmetros do fluxo de trabalho"
+msgstr "Definir parâmetros do fluxo ETL"
 
 msgid "SQL before running workflow"
 msgstr "SQL antes de executar o fluxo"
@@ -1240,19 +1240,19 @@ msgid "There are variable parameters (The workflow will be executed in a loop)"
 msgstr "Há parâmetros variáveis (o fluxo será executado em ciclo)"
 
 msgid "Download workflow"
-msgstr "Descarregar fluxo de trabalho"
+msgstr "Descarregar fluxo ETL"
 
 msgid "Update workflow"
-msgstr "Atualizar fluxo de trabalho"
+msgstr "Atualizar fluxo ETL"
 
 msgid "Open workflow"
-msgstr "Abrir fluxo de trabalho"
+msgstr "Abrir fluxo ETL"
 
 msgid "workflows"
-msgstr "fluxos de trabalho"
+msgstr "fluxos ETL"
 
 msgid "Could not update the workflow."
-msgstr "Não foi possível atualizar o fluxo de trabalho."
+msgstr "Não foi possível atualizar o fluxo ETL."
 
 msgid "Some ETL workflow is running. Are you sure you want to drop the temporary tables?"
 msgstr "Algum fluxo ETL está em execução. Tem a certeza de que quer eliminar as tabelas temporárias?"
@@ -1452,15 +1452,15 @@ msgstr "Um GeoJSON ou uma consulta do ArcGIS (…/query) que devolva geometria."
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "A ready-made workflow for a common case, filled in with a few details"
-msgstr "Um fluxo de trabalho já montado para um caso habitual, que se preenche com poucos dados"
+msgstr "Um fluxo ETL já montado para um caso habitual, que se preenche com poucos dados"
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Blank workflow"
-msgstr "Fluxo de trabalho em branco"
+msgstr "Fluxo ETL em branco"
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Both tables are created with the reading of the test as their first reading and the workflow is saved and opened in the editor. It is not run or scheduled: you do that from the editor, as with any workflow."
-msgstr "As duas tabelas são criadas com a leitura do teste como primeira leitura, e o fluxo de trabalho é guardado e aberto no editor. Não é executado nem programado: isso faz-se a partir do editor, como em qualquer fluxo."
+msgstr "As duas tabelas são criadas com a leitura do teste como primeira leitura, e o fluxo ETL é guardado e aberto no editor. Não é executado nem programado: isso faz-se a partir do editor, como em qualquer fluxo."
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Choose…"
@@ -1472,7 +1472,7 @@ msgstr "Escolha o grupo de camadas onde são publicadas."
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Create workflow"
-msgstr "Criar fluxo de trabalho"
+msgstr "Criar fluxo ETL"
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Creating…"
@@ -1550,7 +1550,7 @@ msgstr "Mais modelos, mais à frente."
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "New workflow from a template"
-msgstr "Novo fluxo de trabalho a partir de modelo"
+msgstr "Novo fluxo ETL a partir de modelo"
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "now"
@@ -1614,7 +1614,7 @@ msgstr "usado pelo modelo"
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Workflow name"
-msgstr "Nome do fluxo de trabalho"
+msgstr "Nome do fluxo ETL"
 
 #: templates/etl.html
 msgid "Real-time data from a URL"
@@ -1623,3 +1623,110 @@ msgstr "Dados em tempo real a partir de um URL"
 #: templates/etl.html
 msgid "Opens the template in a new tab"
 msgstr "Abre o modelo noutro separador"
+
+# Nodos de plataformas de sensores (FIWARE, SensorThings, Sentilo)
+msgid "Invalid parameters"
+msgstr "Parâmetros inválidos"
+
+msgid "You cannot use this connection"
+msgstr "Não pode usar esta ligação"
+
+msgid "The source could not be read"
+msgstr "Não foi possível ler a fonte"
+
+# Plantilla «Datos en tiempo real»: tipo de fuente (sensores)
+msgid "No credentials"
+msgstr "Sem credenciais"
+
+msgid "Context Broker URL"
+msgstr "URL do Context Broker"
+
+msgid "Root of Orion or Orion-LD, for example https://broker.example.org"
+msgstr "Raiz do Orion ou Orion-LD, por exemplo https://broker.example.org"
+
+msgid "SensorThings URL"
+msgstr "URL do SensorThings"
+
+msgid "Up to the version, for example https://example.org/FROST-Server/v1.1"
+msgstr "Até à versão, por exemplo https://example.org/FROST-Server/v1.1"
+
+msgid "Sentilo API URL"
+msgstr "URL da API do Sentilo"
+
+msgid "The same server as the connection."
+msgstr "O mesmo servidor da ligação."
+
+msgid "Entity type"
+msgstr "Tipo de entidade"
+
+msgid "NGSI version"
+msgstr "Versão de NGSI"
+
+msgid "Detect"
+msgstr "Detetar"
+
+msgid "Tenant (Fiware-Service)"
+msgstr "Inquilino (Fiware-Service)"
+
+msgid "Filter (q)"
+msgstr "Filtro (q)"
+
+msgid "@context (NGSI-LD)"
+msgstr "@context (NGSI-LD)"
+
+msgid "Location attribute"
+msgstr "Atributo de localização"
+
+msgid "Observation date attribute"
+msgstr "Atributo de data de observação"
+
+msgid "Things filter ($filter)"
+msgstr "Filtro de Things ($filter)"
+
+msgid "Provider"
+msgstr "Fornecedor"
+
+msgid "Sensor type"
+msgstr "Tipo de sensor"
+
+msgid "One row per"
+msgstr "Uma linha por"
+
+msgid "Component (one column per sensor type)"
+msgstr "Componente (uma coluna por tipo de sensor)"
+
+msgid "Sensor"
+msgstr "Sensor"
+
+msgid "only the first ones (server limit)"
+msgstr "apenas os primeiros (limite do servidor)"
+
+msgid "Source type"
+msgstr "Tipo de fonte"
+
+msgid "JSON or GeoJSON"
+msgstr "JSON ou GeoJSON"
+
+msgid "GeoJSON or ArcGIS query"
+msgstr "GeoJSON ou consulta ArcGIS"
+
+msgid "Orion or Orion-LD"
+msgstr "Orion ou Orion-LD"
+
+msgid "OGC SensorThings API"
+msgstr "OGC SensorThings API"
+
+msgid "Sensors of a provider"
+msgstr "Sensores de um fornecedor"
+
+msgid "Credentials"
+msgstr "Credenciais"
+
+msgid "A connection of type «API with key» (Connections). The key is not shown and does not reach the browser."
+msgstr "Uma ligação do tipo «API com chave» (Ligações). A chave não é mostrada nem chega ao navegador."
+
+msgid "More options"
+msgstr "Mais opções"
+
+msgid "Optional. One column per observed property, with the latest observation of each station."
+msgstr "Opcional. Uma coluna por grandeza observada, com a última observação de cada estação."

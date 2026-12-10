@@ -21144,3 +21144,279 @@ output_Visualizer = draw2d.shape.layout.VerticalLayout.extend({
         return this;
     }
 });
+
+
+
+//////////////////////////////////////////// PLATAFORMAS DE SENSORES ////////////////////////////////////////////
+// FIWARE (NGSI v2 y NGSI-LD), OGC SensorThings y Sentilo. Los tres nodos comparten el diálogo (etlSensorInit);
+// cada uno declara sus parámetros en PARAMS. Al aceptar se lee la fuente en el servidor (etl_schema_sensors)
+// para obtener las columnas; si falla, el error se ve en el diálogo y los parámetros quedan guardados.
+// Los auxiliares no crean puertos: el catálogo del asistente cuenta los puertos de cada bloque de nodo.
+
+function etlSensorField(key, ID, label, help, attrs) {
+    attrs = attrs || {};
+    var input;
+    if (attrs.options) {
+        input = '<select id="' + key + '-' + ID + '" class="form-control">';
+        for (var i = 0; i < attrs.options.length; i++) {
+            input += '<option value="' + attrs.options[i][0] + '">' + attrs.options[i][1] + '</option>';
+        }
+        input += '</select>';
+    } else {
+        input = '<input type="' + (attrs.type || 'text') + '" id="' + key + '-' + ID + '" class="form-control"' +
+            (attrs.placeholder ? ' placeholder="' + attrs.placeholder + '"' : '') +
+            (attrs.value !== undefined ? ' value="' + attrs.value + '"' : '') +
+            (attrs.min !== undefined ? ' min="' + attrs.min + '"' : '') + '>';
+    }
+    return '<div class="' + (attrs.col || 'col-md-12') + '" style="margin-top:8px">' +
+        '<label for="' + key + '-' + ID + '" class="col-form-label">' + label + '</label>' + input +
+        (help ? '<small class="text-muted" style="display:block">' + help + '</small>' : '') +
+        '</div>';
+}
+
+var ETL_SENSOR_FORMS = {
+    input_Fiware: {
+        label: 'FIWARE',
+        connectionRequired: false,
+        fields: function (ID) {
+            return etlSensorField('url', ID, gettext('Context Broker URL'), gettext('Root of Orion or Orion-LD, for example https://broker.example.org'), {placeholder: 'https://'}) +
+                etlSensorField('entity-type', ID, gettext('Entity type'), gettext('For example AirQualityObserved (Smart Data Models).'), {col: 'col-md-6'}) +
+                etlSensorField('ngsi-version', ID, gettext('NGSI version'), '', {col: 'col-md-6', options: [['auto', gettext('Detect')], ['v2', 'NGSI v2'], ['ld', 'NGSI-LD']]}) +
+                etlSensorField('fiware-service', ID, gettext('Tenant (Fiware-Service)'), gettext('Optional.'), {col: 'col-md-6'}) +
+                etlSensorField('fiware-servicepath', ID, 'Fiware-ServicePath', gettext('Optional. NGSI v2 only.'), {col: 'col-md-6', placeholder: '/'}) +
+                etlSensorField('query', ID, gettext('Filter (q)'), gettext('Optional. Broker query, for example NO2>100.')) +
+                etlSensorField('geometry-attr', ID, gettext('Location attribute'), '', {col: 'col-md-6', value: 'location'}) +
+                etlSensorField('date-attr', ID, gettext('Observation date attribute'), '', {col: 'col-md-6', value: 'dateObserved'}) +
+                etlSensorField('ld-context', ID, gettext('@context (NGSI-LD)'), gettext('Optional. URL of the JSON-LD context of the entity type.'));
+        }
+    },
+    input_SensorThings: {
+        label: 'SensorThings',
+        connectionRequired: false,
+        fields: function (ID) {
+            return etlSensorField('url', ID, gettext('SensorThings URL'), gettext('Up to the version, for example https://example.org/FROST-Server/v1.1'), {placeholder: 'https://'}) +
+                etlSensorField('sta-filter', ID, gettext('Things filter ($filter)'), gettext("Optional. For example startswith(name,'Station')."));
+        }
+    },
+    input_Sentilo: {
+        label: 'Sentilo',
+        connectionRequired: true,
+        fields: function (ID) {
+            return etlSensorField('url', ID, gettext('Sentilo API URL'), gettext('The same server as the connection.'), {placeholder: 'https://'}) +
+                etlSensorField('provider', ID, gettext('Provider'), '', {col: 'col-md-6'}) +
+                etlSensorField('sensor-type', ID, gettext('Sensor type'), gettext('Optional. For example noise.'), {col: 'col-md-6'}) +
+                etlSensorField('per', ID, gettext('One row per'), '', {options: [['component', gettext('Component (one column per sensor type)')], ['sensor', gettext('Sensor')]]});
+        }
+    }
+};
+
+/* Cabecera, diálogo y «Aceptar» de un nodo de sensores (se llama desde su init, tras this._super). */
+function etlSensorInit(shape, NAME, keys) {
+    var form = ETL_SENSOR_FORMS[NAME];
+    shape.classLabel = new draw2d.shape.basic.Label({
+        text: form.label,
+        stroke: 1,
+        fontColor: "#ffffff",
+        bold: true,
+        bgColor: "#83d0c9",
+        radius: shape.getRadius(),
+        padding: 10,
+        resizeable: true,
+        editor: new draw2d.ui.LabelInplaceEditor()
+    });
+    var icon = new draw2d.shape.icon.Gear({minWidth: 13, minHeight: 13, width: 13, height: 13, color: "#e2504c"});
+    shape.classLabel.add(icon, new draw2d.layout.locator.XYRelPortLocator(82, 8));
+    shape.add(shape.classLabel);
+
+    var ID = shape.id;
+    setColorIfIsOpened(jsonParams, shape.cssClass, ID, icon);
+
+    var dialogId = 'dialog-' + NAME.toLowerCase().replace('_', '-') + '-' + ID;
+    $('#canvas-parent').append('<div id="' + dialogId + '" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">' +
+        '<div class="modal-dialog modal-lg" role="document">' +
+            '<div class="modal-content">' +
+                '<div class="modal-header">' +
+                    '<button type="button" class="close" data-dismiss="modal" aria-label="' + gettext('Close') + '">' +
+                        '<span aria-hidden="true">&times;</span>' +
+                    '</button>' +
+                    '<h4 class="modal-title">' + paramsTransTpl.replace('{}', form.label) + '</h4>' +
+                '</div>' +
+                '<div class="modal-body">' +
+                    '<form class="row">' +
+                        etlSensorField('api', ID, gettext('Connection (API with key)'),
+                            form.connectionRequired ? gettext('Required: it holds the identity key.') : gettext('Only if the service asks for a key.'),
+                            {options: form.connectionRequired ? [] : [['', gettext('No credentials')]]}) +
+                        form.fields(ID) +
+                        etlSensorField('max-items', ID, gettext('Maximum elements'), gettext('Empty: the server limit.'), {col: 'col-md-6', type: 'number', min: 1}) +
+                    '</form>' +
+                    '<div id="sensors-error-' + ID + '" class="alert alert-warning" role="alert" style="display:none;margin-top:12px"></div>' +
+                '</div>' +
+                '<div class="modal-footer">' +
+                    '<button type="button" class="btn btn-default btn-sm" data-dismiss="modal">' + gettext('Close') + '</button>' +
+                    '<button type="button" class="btn btn-default btn-sm" id="input-sensors-accept-' + ID + '">' + gettext('Accept') + '</button>' +
+                '</div>' +
+            '</div>' +
+        '</div>' +
+    '</div>');
+
+    for (var i = 0; i < dbc.length; i++) {
+        if (dbc[i].type == 'api-key') {
+            $('#api-' + ID).append($('<option></option>').val(dbc[i].name).text(dbc[i].name));
+        }
+    }
+
+    icon.on("click", function () {
+        $('#sensors-error-' + ID).hide();
+        $('#' + dialogId).modal('show');
+    });
+
+    $('#input-sensors-accept-' + ID).click(function () {
+        var button = $(this);
+        var values = {};
+        for (var k = 0; k < keys.length; k++) {
+            values[keys[k]] = $.trim($('#' + keys[k] + '-' + ID).val() || '');
+        }
+        var params = {id: ID, parameters: [values]};
+        isAlreadyInCanvas(jsonParams, params, ID);
+
+        var formData = new FormData();
+        formData.append('jsonParamsSensors', JSON.stringify({type: NAME, parameters: [values]}));
+        button.prop('disabled', true);
+        $('#sensors-error-' + ID).hide();
+        $.ajax({
+            type: 'POST',
+            url: '/gvsigonline/etl/etl_schema_sensors/',
+            data: formData,
+            beforeSend: function (xhr) {
+                xhr.setRequestHeader('X-CSRFToken', Cookies.get('csrftoken'));
+            },
+            cache: false,
+            contentType: false,
+            processData: false,
+            success: function (data) {
+                params.schema = data.schema;
+                params.parameters[0].schema = data.schema;
+                isAlreadyInCanvas(jsonParams, params, ID);
+                passSchemaToEdgeConnected(ID, listLabel, data.schema, shape.canvas);
+                if (typeof propagateSchemaFrom === 'function' && shape.canvas) {
+                    propagateSchemaFrom(ID, shape.canvas, {skipStart: true});
+                }
+                icon.setColor('#1a9a6c');
+                $('#' + dialogId).modal('hide');
+            },
+            error: function (xhr) {
+                var message = (xhr.responseJSON && xhr.responseJSON.error) || gettext('The source could not be read');
+                $('#sensors-error-' + ID).text(message).show();
+            },
+            complete: function () {
+                button.prop('disabled', false);
+            }
+        });
+    });
+}
+
+/* Métodos comunes que no crean puertos. */
+var ETL_SENSOR_METHODS = {
+    removeEntity: function (index) {
+        this.remove(this.children.get(index + 1).figure);
+    },
+    getEntity: function (index) {
+        return this.children.get(index + 1).figure;
+    },
+    setName: function (name) {
+        this.classLabel.setText(name);
+        return this;
+    },
+    getPersistentAttributes: getPerAttr
+};
+
+function etlSensorRestore(shape, memento) {
+    shape.setName(memento.name);
+    if (typeof memento.entities !== "undefined") {
+        $.each(memento.entities, function (i, e) {
+            var entity = shape.addEntity(e.text);
+            entity.id = e.id;
+            entity.getOutputPort(0).setName("output_" + e.id);
+        });
+    }
+    return shape;
+}
+
+input_Fiware = draw2d.shape.layout.VerticalLayout.extend({
+    NAME: "input_Fiware",
+    PARAMS: ['api', 'url', 'entity-type', 'ngsi-version', 'fiware-service', 'fiware-servicepath', 'query',
+             'geometry-attr', 'date-attr', 'ld-context', 'max-items'],
+    init: function (attr) {
+        this._super($.extend({bgColor: "#dbddde", color: "#d7d7d7", stroke: 1, radius: 3}, attr));
+        etlSensorInit(this, this.NAME, this.PARAMS);
+    },
+    addEntity: function (optionalIndex) {
+        var label = new draw2d.shape.basic.Label({text: gettext("Input"), stroke: 0.2, radius: 0, bgColor: "#ffffff",
+            padding: {left: 40, top: 3, right: 10, bottom: 5}, fontColor: "#111111", resizeable: true});
+        var output = label.createPort("output");
+        output.setName("output_" + label.id);
+        if ($.isNumeric(optionalIndex)) { this.add(label, null, optionalIndex + 1); } else { this.add(label); }
+        listLabel.push([this.id, [], [output.name]]);
+        return label;
+    },
+    removeEntity: ETL_SENSOR_METHODS.removeEntity,
+    getEntity: ETL_SENSOR_METHODS.getEntity,
+    setName: ETL_SENSOR_METHODS.setName,
+    getPersistentAttributes: ETL_SENSOR_METHODS.getPersistentAttributes,
+    setPersistentAttributes: function (memento) {
+        this._super(memento);
+        return etlSensorRestore(this, memento);
+    }
+});
+
+input_SensorThings = draw2d.shape.layout.VerticalLayout.extend({
+    NAME: "input_SensorThings",
+    PARAMS: ['api', 'url', 'sta-filter', 'max-items'],
+    init: function (attr) {
+        this._super($.extend({bgColor: "#dbddde", color: "#d7d7d7", stroke: 1, radius: 3}, attr));
+        etlSensorInit(this, this.NAME, this.PARAMS);
+    },
+    addEntity: function (optionalIndex) {
+        var label = new draw2d.shape.basic.Label({text: gettext("Input"), stroke: 0.2, radius: 0, bgColor: "#ffffff",
+            padding: {left: 40, top: 3, right: 10, bottom: 5}, fontColor: "#111111", resizeable: true});
+        var output = label.createPort("output");
+        output.setName("output_" + label.id);
+        if ($.isNumeric(optionalIndex)) { this.add(label, null, optionalIndex + 1); } else { this.add(label); }
+        listLabel.push([this.id, [], [output.name]]);
+        return label;
+    },
+    removeEntity: ETL_SENSOR_METHODS.removeEntity,
+    getEntity: ETL_SENSOR_METHODS.getEntity,
+    setName: ETL_SENSOR_METHODS.setName,
+    getPersistentAttributes: ETL_SENSOR_METHODS.getPersistentAttributes,
+    setPersistentAttributes: function (memento) {
+        this._super(memento);
+        return etlSensorRestore(this, memento);
+    }
+});
+
+input_Sentilo = draw2d.shape.layout.VerticalLayout.extend({
+    NAME: "input_Sentilo",
+    PARAMS: ['api', 'url', 'provider', 'sensor-type', 'per', 'max-items'],
+    init: function (attr) {
+        this._super($.extend({bgColor: "#dbddde", color: "#d7d7d7", stroke: 1, radius: 3}, attr));
+        etlSensorInit(this, this.NAME, this.PARAMS);
+    },
+    addEntity: function (optionalIndex) {
+        var label = new draw2d.shape.basic.Label({text: gettext("Input"), stroke: 0.2, radius: 0, bgColor: "#ffffff",
+            padding: {left: 40, top: 3, right: 10, bottom: 5}, fontColor: "#111111", resizeable: true});
+        var output = label.createPort("output");
+        output.setName("output_" + label.id);
+        if ($.isNumeric(optionalIndex)) { this.add(label, null, optionalIndex + 1); } else { this.add(label); }
+        listLabel.push([this.id, [], [output.name]]);
+        return label;
+    },
+    removeEntity: ETL_SENSOR_METHODS.removeEntity,
+    getEntity: ETL_SENSOR_METHODS.getEntity,
+    setName: ETL_SENSOR_METHODS.setName,
+    getPersistentAttributes: ETL_SENSOR_METHODS.getPersistentAttributes,
+    setPersistentAttributes: function (memento) {
+        this._super(memento);
+        return etlSensorRestore(this, memento);
+    }
+});

@@ -82,6 +82,7 @@ urlpatterns = [
     path('etl/etl_types_segex/', views.etl_types_segex, name='etl_types_segex'),
     path('etl/etl_enterapi_last_download/', views.etl_enterapi_last_download, name='etl_enterapi_last_download'),
     path('etl/etl_schema_json/', views.etl_schema_json, name='etl_schema_json'),
+    path('etl/etl_schema_sensors/', views.etl_schema_sensors, name='etl_schema_sensors'),
     path('etl/etl_schema_padron_alba/', views.etl_schema_padron_alba, name='etl_schema_padron_alba'),
     path('etl/etl_xml_tags/', views.etl_xml_tags, name='etl_xml_tags'),
     path('etl/etl_workspaces_roles/', views.etl_workspaces_roles, name='etl_workspaces_roles'),

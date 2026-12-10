@@ -212,6 +212,95 @@ class ViewsTest(SimpleTestCase):
         self.assertEqual(views_templates.etl_template_realtime_probe(request).status_code, 405)
 
 
+def sensor_frame():
+    """DataFrame como el de etl_sensors: atributos, fecha de observación y la columna WKT."""
+    import pandas as pd
+    df = pd.DataFrame({'thing_id': [1, 2], 'nombre': ['A', 'B'], 'no2': [41.0, 28.0],
+                       'fecha_observacion': pd.to_datetime(['2026-12-10 12:00', '2026-12-10 12:05'])})
+    df[etl_json.GEOMETRY_WKT] = ['POINT (-0.37 39.47)', None]
+    df.attrs.update(srid=4326, truncated=True)
+    return df
+
+
+class SensorSourceTest(SimpleTestCase):
+    """Tipo de fuente de sensores en la plantilla: parámetros, lectura, lienzo y permisos de la conexión."""
+
+    def test_source_spec(self):
+        self.assertEqual(etl_templates.source_spec({'url': 'https://x'}), ('json', None))
+        kind, dicc = etl_templates.source_spec({
+            'url': ' https://sta.example/v1.1 ', 'source': 'sensorthings',
+            'source_params': {'api': ' conn ', 'sta-filter': "name eq 'A'", 'otra': 'fuera', 'url': 'https://otra'}})
+        self.assertEqual(kind, 'sensorthings')
+        self.assertEqual(dicc, {'api': 'conn', 'sta-filter': "name eq 'A'", 'url': 'https://sta.example/v1.1',
+                                'max-items': ''})
+        for bad in ({'source': 'mqtt'}, {'source': 'fiware', 'source_params': 'x'}):
+            with self.assertRaises(etl_templates.TemplateError, msg=bad):
+                etl_templates.source_spec(bad)
+
+    def test_probe_sensors(self):
+        with mock.patch.object(etl_templates.etl_sensor_nodes, 'read_node', return_value=sensor_frame()) as read:
+            result = etl_templates.probe_source('https://sta.example/v1.1', 'sensorthings',
+                                                {'api': '', 'sta-filter': ''})
+        self.assertEqual(read.call_args[0][0], 'input_SensorThings')
+        self.assertEqual(read.call_args[0][1]['url'], 'https://sta.example/v1.1')
+        self.assertEqual((result['format'], result['count'], result['geometry'], result['srid']),
+                         ('sensorthings', 2, 'POINT', 4326))
+        self.assertEqual((result['without_geometry'], result['truncated']), (1, True))
+        types = {f['name']: f['type'] for f in result['fields']}
+        self.assertEqual(types['fecha_observacion'], 'timestamp')
+        self.assertIn('thing_id', result['id_candidates'])
+
+    def test_probe_sensor_errors_are_shown(self):
+        from gvsigol_plugin_geoetl import etl_sensors
+        with mock.patch.object(etl_templates.etl_sensor_nodes, 'read_node',
+                               side_effect=etl_sensors.SensorSourceError('Credenciales no válidas')):
+            with self.assertRaisesRegex(etl_templates.TemplateError, 'Credenciales'):
+                etl_templates.probe_source('https://x', 'sentilo', {'api': 'c'})
+        empty = sensor_frame()
+        empty[etl_json.GEOMETRY_WKT] = None
+        with mock.patch.object(etl_templates.etl_sensor_nodes, 'read_node', return_value=empty):
+            with self.assertRaisesRegex(etl_templates.TemplateError, 'ubicación'):
+                etl_templates.probe_source('https://x', 'fiware', {})
+
+    def test_canvas_with_sensor_node(self):
+        dicc = {'api': 'conn', 'entity-type': 'AirQualityObserved', 'url': 'https://b', 'max-items': ''}
+        canvas = etl_templates.realtime_canvas('https://broker.example', 'conexion', 'esquema', ['id', 'no2'], 'id',
+                                               'a_actual', 'a_historico', 7, 'fiware', dicc)
+        source = canvas[0]
+        self.assertEqual((source['type'], source['name']), ('input_Fiware', 'FIWARE (NGSI)'))
+        params = source['entities'][0]['parameters'][0]
+        self.assertEqual(params['url'], 'https://broker.example')
+        self.assertEqual((params['api'], params['entity-type']), ('conn', 'AirQualityObserved'))
+        self.assertEqual([p['name'][:6] for p in source['ports']], ['output'])
+        self.assertEqual(sum(1 for n in canvas if n['type'] == 'draw2d.Connection'), 4)
+
+    def request(self, data):
+        request = RequestFactory().post('/x/', data=json.dumps(data), content_type='application/json')
+        request.user = SimpleNamespace(is_authenticated=True, is_staff=True, is_superuser=False, username='u')
+        return request
+
+    def allowed(self, names):
+        qs = mock.Mock()
+        qs.filter.side_effect = lambda name: mock.Mock(exists=lambda: name in names)
+        return mock.patch('gvsigol_plugin_geoetl.views.get_etl_connections', return_value=qs)
+
+    def test_views_check_the_connection(self):
+        payload = {'url': 'https://s', 'source': 'sentilo', 'source_params': {'api': 'ajena', 'provider': 'p'}}
+        with self.allowed({'mia'}), mock.patch.object(etl_templates, 'probe_source') as probe,                 mock.patch.object(etl_templates, 'create_realtime_process') as create:
+            self.assertEqual(views_templates.etl_template_realtime_probe(self.request(payload)).status_code, 403)
+            self.assertEqual(views_templates.etl_template_realtime_create(self.request(payload)).status_code, 403)
+        probe.assert_not_called()
+        create.assert_not_called()
+
+    def test_views_pass_the_source(self):
+        payload = {'url': 'https://s', 'source': 'sentilo', 'source_params': {'api': 'mia', 'provider': 'p'}}
+        with self.allowed({'mia'}), mock.patch.object(etl_templates, 'probe_source', return_value={'count': 1}) as probe:
+            response = views_templates.etl_template_realtime_probe(self.request(payload))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(probe.call_args[0][:2], ('https://s', 'sentilo'))
+        self.assertEqual(probe.call_args[0][2]['provider'], 'p')
+
+
 DATASTORE = os.environ.get('GEOETL_TEMPLATE_DATASTORE')
 USER = os.environ.get('GEOETL_TEMPLATE_USER')
 

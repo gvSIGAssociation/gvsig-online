@@ -48,7 +48,7 @@ msgstr "Espais de treball"
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:25
 
 msgid "Concatenated workflows list"
-msgstr "Llista de fluxos de treball concatenats"
+msgstr "Llista de fluxos ETL concatenats"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:31
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:33
@@ -294,12 +294,12 @@ msgstr "dies"
 #: gvsigol_plugin_geoetl/templates/etl.html:11
 
 msgid "Workflows"
-msgstr "Fluxos de treball"
+msgstr "Fluxos ETL"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:210
 
 msgid "Get Workflows"
-msgstr "Obtenir fluxos de treball"
+msgstr "Obtenir fluxos ETL"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:211
 
@@ -497,7 +497,7 @@ msgstr "Concatenar espais de treball"
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:27
 
 msgid "Workflows list"
-msgstr "Llista de fluxos de treball"
+msgstr "Llista de fluxos ETL"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:130
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:277
@@ -1008,7 +1008,7 @@ msgstr "Divideix Atribut"
 #: gvsigol_plugin_geoetl/templates/etl.html:113
 
 msgid "Workflows Transformers"
-msgstr "Transformadors del fluxos de treball"
+msgstr "Transformadors dels fluxos ETL"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:116
 
@@ -1325,7 +1325,7 @@ msgid "Open workflow"
 msgstr "Obrir flux de treball"
 
 msgid "workflows"
-msgstr "fluxos de treball"
+msgstr "fluxos ETL"
 
 msgid "Could not update the workflow."
 msgstr "No s’ha pogut actualitzar el flux de treball."
@@ -1702,3 +1702,110 @@ msgstr "Dades en temps real des d'una URL"
 #: templates/etl.html
 msgid "Opens the template in a new tab"
 msgstr "Obri la plantilla en una altra pestanya"
+
+# Nodos de plataformas de sensores (FIWARE, SensorThings, Sentilo)
+msgid "Invalid parameters"
+msgstr "Paràmetres no vàlids"
+
+msgid "You cannot use this connection"
+msgstr "No pots fer servir aquesta connexió"
+
+msgid "The source could not be read"
+msgstr "No s'ha pogut llegir la font"
+
+# Plantilla «Datos en tiempo real»: tipo de fuente (sensores)
+msgid "No credentials"
+msgstr "Sense credencials"
+
+msgid "Context Broker URL"
+msgstr "URL del Context Broker"
+
+msgid "Root of Orion or Orion-LD, for example https://broker.example.org"
+msgstr "Arrel d'Orion o Orion-LD, per exemple https://broker.example.org"
+
+msgid "SensorThings URL"
+msgstr "URL de SensorThings"
+
+msgid "Up to the version, for example https://example.org/FROST-Server/v1.1"
+msgstr "Fins a la versió, per exemple https://example.org/FROST-Server/v1.1"
+
+msgid "Sentilo API URL"
+msgstr "URL de l'API de Sentilo"
+
+msgid "The same server as the connection."
+msgstr "El mateix servidor que la connexió."
+
+msgid "Entity type"
+msgstr "Tipus d'entitat"
+
+msgid "NGSI version"
+msgstr "Versió de NGSI"
+
+msgid "Detect"
+msgstr "Detectar"
+
+msgid "Tenant (Fiware-Service)"
+msgstr "Inquilí (Fiware-Service)"
+
+msgid "Filter (q)"
+msgstr "Filtre (q)"
+
+msgid "@context (NGSI-LD)"
+msgstr "@context (NGSI-LD)"
+
+msgid "Location attribute"
+msgstr "Atribut d'ubicació"
+
+msgid "Observation date attribute"
+msgstr "Atribut de data d'observació"
+
+msgid "Things filter ($filter)"
+msgstr "Filtre de Things ($filter)"
+
+msgid "Provider"
+msgstr "Proveïdor"
+
+msgid "Sensor type"
+msgstr "Tipus de sensor"
+
+msgid "One row per"
+msgstr "Una fila per"
+
+msgid "Component (one column per sensor type)"
+msgstr "Component (una columna per tipus de sensor)"
+
+msgid "Sensor"
+msgstr "Sensor"
+
+msgid "only the first ones (server limit)"
+msgstr "només els primers (límit del servidor)"
+
+msgid "Source type"
+msgstr "Tipus de font"
+
+msgid "JSON or GeoJSON"
+msgstr "JSON o GeoJSON"
+
+msgid "GeoJSON or ArcGIS query"
+msgstr "GeoJSON o consulta d'ArcGIS"
+
+msgid "Orion or Orion-LD"
+msgstr "Orion o Orion-LD"
+
+msgid "OGC SensorThings API"
+msgstr "OGC SensorThings API"
+
+msgid "Sensors of a provider"
+msgstr "Sensors d'un proveïdor"
+
+msgid "Credentials"
+msgstr "Credencials"
+
+msgid "A connection of type «API with key» (Connections). The key is not shown and does not reach the browser."
+msgstr "Una connexió de tipus «API amb clau» (Connexions). La clau no es mostra ni arriba al navegador."
+
+msgid "More options"
+msgstr "Més opcions"
+
+msgid "Optional. One column per observed property, with the latest observation of each station."
+msgstr "Opcional. Una columna per magnitud observada, amb l'última observació de cada estació."
