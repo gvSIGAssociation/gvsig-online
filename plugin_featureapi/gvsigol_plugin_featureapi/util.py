@@ -472,6 +472,13 @@ def _get_properties_names(con, schema, tablename, exclude_cols=[]):
     return sqlbuilder.SQL(", ").join(colnames)
 
 def get_plugins(project):
+    try:
+        # Incluye los plugins ocultos del proyecto (APIs...), que siempre están activos
+        from gvsigol_core.utils import get_project_tool_names
+    except ImportError:
+        get_project_tool_names = None
+    if get_project_tool_names is not None:
+        return get_project_tool_names(project)
     plugins = []
     tools = json.loads(project.tools)
     for tool in tools:
