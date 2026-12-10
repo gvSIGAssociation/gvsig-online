@@ -189,6 +189,9 @@ class Connection(models.Model):
         ('padron-atm', 'Padrón ATM'),
         ('sgarexws', 'SgaRexWS'),
         ('gestiona', 'Gestiona'),
+        # Servicio REST genérico con una clave en una cabecera (FIWARE, Sentilo, SensorThings…). La clave solo
+        # se envía al servidor de su URL: quien puede usar la conexión no puede mandarla a otro sitio.
+        ('api-key', 'API con clave'),
     )
     
     # Todos los tipos combinados para el campo del modelo
@@ -196,7 +199,7 @@ class Connection(models.Model):
     
     # Listas para validación rápida
     DATABASE_TYPES = ('PostGIS', 'Oracle', 'SQLServer')
-    API_TYPES = ('indenova', 'segex', 'sharepoint', 'padron-atm', 'sgarexws', 'gestiona')
+    API_TYPES = ('indenova', 'segex', 'sharepoint', 'padron-atm', 'sgarexws', 'gestiona', 'api-key')
     
     name = models.CharField(max_length=250, unique=True)
     description = models.TextField(null=True, blank=True)

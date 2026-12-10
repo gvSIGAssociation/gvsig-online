@@ -8180,6 +8180,11 @@ def connection_update(request, connection_id):
             initial_data.update({
                 'gestiona_url': params.get('url', ''),
             })
+        elif conn_type == 'api-key':
+            initial_data.update({
+                'apikey_url': params.get('url', ''),
+                'apikey_header': params.get('header', ''),
+            })
         
         form = ConnectionUpdateForm(instance=connection, initial=initial_data)
         
@@ -8535,6 +8540,39 @@ def connection_test(request):
             except Exception as e:
                 return JsonResponse({'success': False, 'error': str(e)})
         
+        elif conn_type == 'api-key':
+            # Una petición GET a la URL con la clave en su cabecera. Muchos servicios responden 404 en la raíz:
+            # solo 401/403 indican que la clave no vale.
+            try:
+                import requests as req
+                url = (request.POST.get('url', '') or '').strip()
+                header = (request.POST.get('header', '') or '').strip()
+                key = request.POST.get('key', '') or ''
+                connection_id = request.POST.get('connection_id')
+                if not key and connection_id:
+                    try:
+                        conn_obj = Connection.objects.get(pk=int(connection_id))
+                        if conn_obj.type == 'api-key':
+                            key = json.loads(conn_obj.connection_params or '{}').get('key') or ''
+                    except (ValueError, Connection.DoesNotExist, json.JSONDecodeError, TypeError):
+                        key = ''
+                if not url or not header or not key:
+                    return JsonResponse({'success': False, 'error': _('URL, header name and key are required')})
+                if not url.lower().startswith(('http://', 'https://')):
+                    return JsonResponse({'success': False, 'error': _('The URL must start with http:// or https://')})
+                response = req.get(url, headers={'User-Agent': 'gvSIG Online', 'Accept': 'application/json',
+                                                 header: key},
+                                   timeout=15, allow_redirects=False)
+                if response.status_code in (401, 403):
+                    return JsonResponse({'success': False,
+                                         'error': _('The service rejects the key (HTTP %(status)s)')
+                                         % {'status': response.status_code}})
+                if response.status_code >= 500:
+                    return JsonResponse({'success': False, 'error': 'HTTP %s' % response.status_code})
+                return JsonResponse({'success': True, 'message': _('Connection successful')})
+            except Exception as e:
+                return JsonResponse({'success': False, 'error': str(e)})
+
         else:
             return JsonResponse({'success': False, 'error': _('Connection type not supported for testing')})
     

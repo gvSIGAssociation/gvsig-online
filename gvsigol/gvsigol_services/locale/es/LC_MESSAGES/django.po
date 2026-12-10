@@ -6240,3 +6240,36 @@ msgstr "Debe introducir un nombre para la enumeración"
 #: gvsigol_services/templates/layer_update.html:226
 msgid "Update interval (seconds, minimum 30)"
 msgstr "Intervalo de actualización (segundos, mínimo 30)"
+
+# Conexiones: tipo «API con clave»
+msgid "Service URL"
+msgstr "URL del servicio"
+
+msgid "The key is only sent to this server."
+msgstr "La clave solo se envía a este servidor."
+
+msgid "Header name"
+msgstr "Nombre de la cabecera"
+
+msgid "For example IDENTITY_KEY (Sentilo), X-Auth-Token (FIWARE) or apikey."
+msgstr "Por ejemplo IDENTITY_KEY (Sentilo), X-Auth-Token (FIWARE) o apikey."
+
+msgid "Key"
+msgstr "Clave"
+
+msgid "Only letters, numbers, \"-\" and \"_\" are allowed"
+msgstr "Solo se admiten letras, números, «-» y «_»"
+
+msgid "URL, header name and key are required"
+msgstr "La URL, el nombre de la cabecera y la clave son obligatorios"
+
+msgid "The URL must start with http:// or https://"
+msgstr "La URL debe empezar por http:// o https://"
+
+#, python-format
+msgid "The service rejects the key (HTTP %(status)s)"
+msgstr "El servicio rechaza la clave (HTTP %(status)s)"
+
+msgid "API with key"
+msgstr "API con clave"
+

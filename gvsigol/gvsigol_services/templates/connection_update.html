@@ -368,6 +368,27 @@
 									</div>
 								</div>
 								{% endif %}
+
+								<!-- ==================== API CON CLAVE ==================== -->
+								{% if connection.type == 'api-key' %}
+								<div id="params-api-key">
+									<div class="form-group">
+										<label for="id_apikey_url">{{ form.apikey_url.label }}</label>
+										{{ form.apikey_url }}
+										<small class="text-muted">{{ form.apikey_url.help_text }}</small>
+									</div>
+									<div class="form-group">
+										<label for="id_apikey_header">{{ form.apikey_header.label }}</label>
+										{{ form.apikey_header }}
+										<small class="text-muted">{{ form.apikey_header.help_text }}</small>
+									</div>
+									<div class="form-group">
+										<label for="id_apikey_value">{{ form.apikey_value.label }}</label>
+										{{ form.apikey_value }}
+										<small class="text-muted">{% trans "Leave empty to keep current password" %}</small>
+									</div>
+								</div>
+								{% endif %}
 								
 								<div id="connection-test-result" class="alert" style="display: none; margin-top: 15px;"></div>
 							</div>
@@ -497,6 +518,11 @@ $(document).ready(function() {
 		} else if (connType === 'gestiona') {
 			postData.url = $('#id_gestiona_url').val();
 			postData['access-token'] = $('#id_gestiona_access_token').val();
+			postData.connection_id = '{{ connection.id }}';
+		} else if (connType === 'api-key') {
+			postData.url = $('#id_apikey_url').val();
+			postData.header = $('#id_apikey_header').val();
+			postData.key = $('#id_apikey_value').val();
 			postData.connection_id = '{{ connection.id }}';
 		}
 		

@@ -29,6 +29,7 @@ from django.db import models as db_models
 import string
 import random
 import json
+import re
 from django.conf import settings as django_settings
 from gvsigol.settings import EXTERNAL_LAYER_SUPPORTED_TYPES
 from django.core.exceptions import ValidationError
@@ -627,6 +628,16 @@ API_TYPE_LIST = Connection.API_TYPES
 
 
 
+APIKEY_HEADER_RE = re.compile(r'^[A-Za-z0-9_-]{1,100}$')
+
+
+def _check_apikey_header(form, cleaned_data):
+    """El nombre de la cabecera de «API con clave» solo admite letras, números, «-» y «_»."""
+    header = (cleaned_data.get('apikey_header') or '').strip()
+    if header and not APIKEY_HEADER_RE.match(header):
+        form.add_error('apikey_header', _('Only letters, numbers, "-" and "_" are allowed'))
+
+
 class ConnectionForm(forms.ModelForm):
     """
     Formulario para crear conexiones.
@@ -946,6 +957,30 @@ class ConnectionForm(forms.ModelForm):
         widget=forms.PasswordInput(attrs={'class': 'form-control api-gestiona-field'})
     )
 
+    # ==================== CAMPOS PARA API CON CLAVE ====================
+    apikey_url = forms.URLField(
+        label=_('Service URL'),
+        required=False,
+        max_length=500,
+        help_text=_('The key is only sent to this server.'),
+        widget=forms.URLInput(attrs={
+            'class': 'form-control api-apikey-field',
+            'placeholder': 'https://api.sentilo.example.org'
+        }),
+    )
+    apikey_header = forms.CharField(
+        label=_('Header name'),
+        required=False,
+        max_length=100,
+        help_text=_('For example IDENTITY_KEY (Sentilo), X-Auth-Token (FIWARE) or apikey.'),
+        widget=forms.TextInput(attrs={'class': 'form-control api-apikey-field', 'placeholder': 'IDENTITY_KEY'})
+    )
+    apikey_value = forms.CharField(
+        label=_('Key'),
+        required=False,
+        widget=forms.PasswordInput(attrs={'class': 'form-control api-apikey-field'})
+    )
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         # Pre-rellenar con valores por defecto de la BBDD de la aplicación
@@ -1031,6 +1066,12 @@ class ConnectionForm(forms.ModelForm):
             for field, label in required.items():
                 if not cleaned_data.get(field):
                     self.add_error(field, _('This field is required'))
+
+        elif conn_type == 'api-key':
+            for field in ('apikey_url', 'apikey_header', 'apikey_value'):
+                if not (cleaned_data.get(field) or '').strip():
+                    self.add_error(field, _('This field is required'))
+            _check_apikey_header(self, cleaned_data)
         
         return cleaned_data
 
@@ -1125,6 +1166,13 @@ class ConnectionForm(forms.ModelForm):
             return json.dumps({
                 'url': url_val,
                 'access-token': self.cleaned_data.get('gestiona_access_token', ''),
+            })
+
+        elif conn_type == 'api-key':
+            return json.dumps({
+                'url': (self.cleaned_data.get('apikey_url') or '').strip(),
+                'header': (self.cleaned_data.get('apikey_header') or '').strip(),
+                'key': self.cleaned_data.get('apikey_value', ''),
             })
         
         return '{}'
@@ -1472,6 +1520,31 @@ class ConnectionUpdateForm(forms.ModelForm):
         })
     )
 
+    # ==================== CAMPOS PARA API CON CLAVE ====================
+    apikey_url = forms.URLField(
+        label=_('Service URL'),
+        required=False,
+        max_length=500,
+        help_text=_('The key is only sent to this server.'),
+        widget=forms.URLInput(attrs={
+            'class': 'form-control api-apikey-field',
+            'placeholder': 'https://api.sentilo.example.org'
+        }),
+    )
+    apikey_header = forms.CharField(
+        label=_('Header name'),
+        required=False,
+        max_length=100,
+        help_text=_('For example IDENTITY_KEY (Sentilo), X-Auth-Token (FIWARE) or apikey.'),
+        widget=forms.TextInput(attrs={'class': 'form-control api-apikey-field', 'placeholder': 'IDENTITY_KEY'})
+    )
+    apikey_value = forms.CharField(
+        label=_('Key'),
+        required=False,
+        widget=forms.PasswordInput(attrs={'class': 'form-control api-apikey-field',
+                                                   'placeholder': _('Leave empty to keep current password')})
+    )
+
     def clean_extra_params(self):
         """Valida que extra_params sea un JSON válido."""
         extra_params = self.cleaned_data.get('extra_params', '')
@@ -1493,6 +1566,12 @@ class ConnectionUpdateForm(forms.ModelForm):
         elif conn_type == 'gestiona':
             if not (cleaned_data.get('gestiona_url') or '').strip():
                 self.add_error('gestiona_url', _('This field is required'))
+        elif conn_type == 'api-key':
+            # La clave puede quedar vacía: se conserva la guardada
+            for field in ('apikey_url', 'apikey_header'):
+                if not (cleaned_data.get(field) or '').strip():
+                    self.add_error(field, _('This field is required'))
+            _check_apikey_header(self, cleaned_data)
         return cleaned_data
 
     def get_connection_params(self, current_params=None):
@@ -1613,6 +1692,16 @@ class ConnectionUpdateForm(forms.ModelForm):
             return json.dumps({
                 'url': url_val,
                 'access-token': access_token,
+            })
+
+        elif conn_type == 'api-key':
+            key = self.cleaned_data.get('apikey_value', '')
+            if not key and current_params:
+                key = current_params.get('key', '')
+            return json.dumps({
+                'url': (self.cleaned_data.get('apikey_url') or '').strip(),
+                'header': (self.cleaned_data.get('apikey_header') or '').strip(),
+                'key': key,
             })
         
         return '{}'

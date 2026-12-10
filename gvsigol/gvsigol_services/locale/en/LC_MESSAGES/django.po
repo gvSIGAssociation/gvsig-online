@@ -5157,3 +5157,36 @@ msgstr "Too many redirections."
 #: gvsigol_services/templates/layer_update.html:226
 msgid "Update interval (seconds, minimum 30)"
 msgstr ""
+
+# Conexiones: tipo «API con clave»
+msgid "Service URL"
+msgstr "Service URL"
+
+msgid "The key is only sent to this server."
+msgstr "The key is only sent to this server."
+
+msgid "Header name"
+msgstr "Header name"
+
+msgid "For example IDENTITY_KEY (Sentilo), X-Auth-Token (FIWARE) or apikey."
+msgstr "For example IDENTITY_KEY (Sentilo), X-Auth-Token (FIWARE) or apikey."
+
+msgid "Key"
+msgstr "Key"
+
+msgid "Only letters, numbers, \"-\" and \"_\" are allowed"
+msgstr "Only letters, numbers, \"-\" and \"_\" are allowed"
+
+msgid "URL, header name and key are required"
+msgstr "URL, header name and key are required"
+
+msgid "The URL must start with http:// or https://"
+msgstr "The URL must start with http:// or https://"
+
+#, python-format
+msgid "The service rejects the key (HTTP %(status)s)"
+msgstr "The service rejects the key (HTTP %(status)s)"
+
+msgid "API with key"
+msgstr "API with key"
+

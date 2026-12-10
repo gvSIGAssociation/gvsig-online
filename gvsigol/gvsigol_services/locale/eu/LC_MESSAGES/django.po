@@ -3907,3 +3907,36 @@ msgstr "Birbideratze gehiegi."
 #: gvsigol_services/templates/layer_update.html:226
 msgid "Update interval (seconds, minimum 30)"
 msgstr ""
+
+# Conexiones: tipo «API con clave»
+msgid "Service URL"
+msgstr "Zerbitzuaren URLa"
+
+msgid "The key is only sent to this server."
+msgstr "Gakoa zerbitzari honi bakarrik bidaltzen zaio."
+
+msgid "Header name"
+msgstr "Goiburuaren izena"
+
+msgid "For example IDENTITY_KEY (Sentilo), X-Auth-Token (FIWARE) or apikey."
+msgstr "Adibidez IDENTITY_KEY (Sentilo), X-Auth-Token (FIWARE) edo apikey."
+
+msgid "Key"
+msgstr "Gakoa"
+
+msgid "Only letters, numbers, \"-\" and \"_\" are allowed"
+msgstr "Letrak, zenbakiak, «-» eta «_» bakarrik onartzen dira"
+
+msgid "URL, header name and key are required"
+msgstr "URLa, goiburuaren izena eta gakoa derrigorrezkoak dira"
+
+msgid "The URL must start with http:// or https://"
+msgstr "URLak http:// edo https:// hasiera izan behar du"
+
+#, python-format
+msgid "The service rejects the key (HTTP %(status)s)"
+msgstr "Zerbitzuak gakoa baztertzen du (HTTP %(status)s)"
+
+msgid "API with key"
+msgstr "Gakodun APIa"
+
