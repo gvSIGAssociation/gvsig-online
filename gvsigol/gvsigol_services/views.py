@@ -10790,10 +10790,9 @@ def download_layer_resources(request, workspace_name, layer_name):
         if not utils.can_read_layer(request, layer):
             return JsonResponse({"status": "error", "Error": "You are not allowed to read this layer"}, status=403)
         readable_ids = authz.get_readable_feature_ids(request, layer)
-        if readable_ids is None:
-            layer_resources = LayerResource.objects.all()
-        else:
-            layer_resources = LayerResource.objects.filter(feature__in=readable_ids)
+        layer_resources = LayerResource.objects.filter(layer=layer)
+        if readable_ids is not None:
+            layer_resources = layer_resources.filter(feature__in=readable_ids)
         paths = []
         for resource in layer_resources:
             localpath = resource.get_abspath()
