@@ -1582,10 +1582,13 @@ def etl_layer_publish_targets(request):
     from .assistant.context import usable_datastores
     from .assistant.questions import publish_datastore_options
 
-    datastores = publish_datastore_options(usable_datastores(request, get_etl_connections_list(request)))
+    connections = get_etl_connections_list(request)
+    datastores = publish_datastore_options(usable_datastores(request, connections))
     return JsonResponse({
         'datastores': [{'value': item['value'], 'text': item['label']} for item in datastores],
         'layer_groups': etl_raster_publish.publish_targets(request.user)['layer_groups'],
+        # Conexiones «API con clave» para las fuentes de sensores de la plantilla «Datos en tiempo real»
+        'api_connections': [c['name'] for c in connections if c['type'] == 'api-key'],
     })
 
 
@@ -2116,6 +2119,40 @@ def etl_schema_json(request):
             response = json.dumps(listSchema)
 
             return HttpResponse(response, content_type="application/json")
+
+SENSOR_NODE_TYPES = ('input_Fiware', 'input_SensorThings', 'input_Sentilo')
+
+
+@login_required()
+@staff_required
+def etl_schema_sensors(request):
+    """Columnas de un nodo de sensores (FIWARE, SensorThings, Sentilo) leyendo la fuente de verdad.
+
+    Responde {"schema": [...]} o, si la fuente falla, {"error": "..."} con estado 400 para enseñarlo en el diálogo.
+    """
+    from . import etl_sensor_nodes, etl_sensors
+    if request.method != 'POST':
+        return HttpResponse(status=405)
+    try:
+        payload = json.loads(request.POST.get('jsonParamsSensors') or '{}')
+        node_type = payload.get('type')
+        params = (payload.get('parameters') or [{}])[0] or {}
+    except (ValueError, TypeError, IndexError, AttributeError):
+        return JsonResponse({'error': _('Invalid parameters')}, status=400)
+    if node_type not in SENSOR_NODE_TYPES:
+        return JsonResponse({'error': _('Invalid parameters')}, status=400)
+    connection_name = str(params.get('api') or '').strip()
+    if connection_name and not get_etl_connections(request).filter(name=connection_name).exists():
+        return JsonResponse({'error': _('You cannot use this connection')}, status=403)
+    try:
+        columns = etl_sensor_nodes.schema_columns(node_type, params)
+    except etl_sensors.SensorSourceError as exc:
+        return JsonResponse({'error': str(exc)}, status=400)
+    except Exception:
+        logger.exception('Esquema del nodo %s', node_type)
+        return JsonResponse({'error': _('The source could not be read')}, status=400)
+    return JsonResponse({'schema': columns})
+
 
 @login_required()
 @staff_required

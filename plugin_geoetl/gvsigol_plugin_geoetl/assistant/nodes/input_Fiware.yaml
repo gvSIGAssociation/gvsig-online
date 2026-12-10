@@ -1,0 +1,49 @@
+type: input_Fiware
+label: FIWARE (NGSI)
+family: input
+summary: Lee entidades de un Context Broker FIWARE (Orion NGSI v2 u Orion-LD NGSI-LD) con su última lectura y
+  su ubicación (wkb_geometry en EPSG:4326). Una fila por entidad; fecha_observacion con la fecha de la lectura.
+parameters:
+- name: api
+  summary: Nombre de una conexión «API con clave» del mismo servidor. Vacío si el broker no pide clave.
+  default: ''
+- name: url
+  required: true
+  summary: Raíz del broker (https://broker.ejemplo.es). También vale acabada en /v2 o /ngsi-ld/v1.
+- name: entity-type
+  required: true
+  summary: Tipo de entidad, p. ej. AirQualityObserved.
+- name: ngsi-version
+  choices:
+  - auto
+  - v2
+  - ld
+  default: auto
+- name: fiware-service
+  summary: Tenant (cabecera Fiware-Service o NGSILD-Tenant). Opcional.
+  default: ''
+- name: fiware-servicepath
+  summary: Fiware-ServicePath (solo NGSI v2). Opcional.
+  default: ''
+- name: query
+  summary: Filtro q del broker, p. ej. NO2>100. Opcional.
+  default: ''
+- name: geometry-attr
+  summary: Atributo con la ubicación.
+  default: location
+- name: date-attr
+  summary: Atributo con la fecha de observación.
+  default: dateObserved
+- name: ld-context
+  summary: URL del @context JSON-LD (solo NGSI-LD). Opcional.
+  default: ''
+- name: max-items
+  summary: Máximo de entidades. Vacío, el límite del servidor.
+  default: ''
+ports:
+- direction: output
+  label: Input
+connection_types:
+- api-key
+connection_parameter: api
+sql_parameters: []

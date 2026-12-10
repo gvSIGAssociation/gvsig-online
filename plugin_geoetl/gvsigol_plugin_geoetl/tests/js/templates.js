@@ -49,7 +49,8 @@ function setup(responses = {}, url = 'https://x/') {
     $.getJSON = (url) => {
         calls.push(['GET', url]);
         return $.Deferred().resolve({ datastores: [{ value: 'ws_valencia/ds_valencia', text: 'Valencia' }],
-                                      layer_groups: [{ id: 3, name: 'movilidad', title: 'Movilidad' }] }).promise();
+                                      layer_groups: [{ id: 3, name: 'movilidad', title: 'Movilidad' }],
+                                      api_connections: ['Sentilo BCN'] }).promise();
     };
     $.ajax = (opts) => {
         calls.push(['POST', opts.url, JSON.parse(opts.data), opts.headers]);
@@ -240,6 +241,54 @@ const val = ($, sel, v) => $(sel).val(v).trigger('input');
         $('#etl-tpl-probe').trigger('click');
         await tick();
         assert.strictEqual($('#etl-tpl-id').val(), 'number');
+    });
+
+    await test('tipo de fuente: JSON por defecto, campos de cada plataforma y conexiones', async () => {
+        const { $ } = setup();
+        await tick();
+        $('#button-new-from-template').trigger('click');
+        assert.strictEqual($('.etl-tpl__source[aria-checked="true"]').data('source'), 'json');
+        assert.ok($('#etl-tpl-sensor').prop('hidden'));
+        $('[data-testid="geoetl-template-source-sentilo"]').trigger('click');
+        assert.ok(!$('#etl-tpl-sensor').prop('hidden'));
+        assert.ok(!$('#etl-tpl-sensor [data-source="sentilo"]').prop('hidden'));
+        assert.ok($('#etl-tpl-sensor [data-source="fiware"]').first().prop('hidden'));
+        assert.strictEqual($('#etl-tpl-url-label').text(), 'Sentilo API URL');
+        assert.strictEqual($('#etl-tpl-api option[value=""]').text(), 'Choose…');      // sin «Sin credenciales»
+        assert.strictEqual($('#etl-tpl-api option[value="Sentilo BCN"]').length, 1);
+        $('[data-testid="geoetl-template-source-fiware"]').trigger('click');
+        assert.strictEqual($('#etl-tpl-api option[value=""]').text(), 'No credentials');
+        $('#button-new-from-template').trigger('click');                               // reabrir: vuelve a JSON
+        assert.strictEqual($('.etl-tpl__source[aria-checked="true"]').data('source'), 'json');
+    });
+
+    await test('fuente Sentilo: probar y crear envían source y source_params', async () => {
+        const { $, calls } = setup({ '/u/etl_template_realtime_probe/': Object.assign({}, PROBE, { format: 'sentilo' }),
+                                     '/u/etl_template_realtime_create/': { ok: true, workspace_id: 5 } });
+        await tick();
+        $('#button-new-from-template').trigger('click');
+        $('[data-testid="geoetl-template-source-sentilo"]').trigger('click');
+        val($, '#etl-tpl-name', 'Ruido');
+        val($, '#etl-tpl-url', 'https://api.sentilo.example');
+        $('#etl-tpl-api').val('Sentilo BCN');
+        val($, '#etl-tpl-p-provider', 'ajuntament');
+        $('#etl-tpl-probe').trigger('click');
+        await tick();
+        const post = calls.find((c) => c[0] === 'POST');
+        assert.deepStrictEqual(post[2], { url: 'https://api.sentilo.example', source: 'sentilo',
+            source_params: { api: 'Sentilo BCN', provider: 'ajuntament', 'sensor-type': '', per: 'component' } });
+        assert.ok(/Sentilo/.test($('#etl-tpl-probe-result').text()));
+        val($, '#etl-tpl-p-sensor-type', 'noise');                                     // cambiar un campo obliga a probar
+        assert.ok($('#etl-tpl-create').prop('disabled'));
+        $('#etl-tpl-probe').trigger('click');
+        await tick();
+        $('#etl-tpl-datastore').val('ws_valencia/ds_valencia');
+        $('#etl-tpl-publish').prop('checked', false).trigger('change');
+        $('#etl-tpl-create').trigger('click');
+        await tick();
+        const sent = calls.filter((c) => c[1] === '/u/etl_template_realtime_create/')[0][2];
+        assert.strictEqual(sent.source, 'sentilo');
+        assert.strictEqual(sent.source_params['sensor-type'], 'noise');
     });
 
     console.log(`\n${passed} ok, ${failed} fallidos`);

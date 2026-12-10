@@ -346,7 +346,8 @@ var PARAM_SCHEMA_SOURCE = {
     var inputs = [
         'input_Indenova', 'input_Segex', 'input_Csv', 'input_Json', 'input_PadronAlbacete',
         'input_PadronAtm', 'input_Excel', 'input_Sharepoint', 'input_Xml', 'input_Shp', 'input_Gpkg',
-        'input_Oracle', 'input_SqlServer', 'input_Postgis', 'input_Kml', 'crea_Grid'
+        'input_Oracle', 'input_SqlServer', 'input_Postgis', 'input_Kml', 'crea_Grid',
+        'input_Fiware', 'input_SensorThings', 'input_Sentilo'
     ];
     for (var i = 0; i < inputs.length; i++) {
         SCHEMA_HANDLERS[inputs[i]] = sourceHandler();

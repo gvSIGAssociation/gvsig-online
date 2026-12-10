@@ -1216,3 +1216,110 @@ msgstr "Echtzeitdaten von einer URL"
 #: templates/etl.html
 msgid "Opens the template in a new tab"
 msgstr "Öffnet die Vorlage in einem neuen Tab"
+
+# Nodos de plataformas de sensores (FIWARE, SensorThings, Sentilo)
+msgid "Invalid parameters"
+msgstr "Ungültige Parameter"
+
+msgid "You cannot use this connection"
+msgstr "Sie können diese Verbindung nicht verwenden"
+
+msgid "The source could not be read"
+msgstr "Die Quelle konnte nicht gelesen werden"
+
+# Plantilla «Datos en tiempo real»: tipo de fuente (sensores)
+msgid "No credentials"
+msgstr "Ohne Zugangsdaten"
+
+msgid "Context Broker URL"
+msgstr "URL des Context Brokers"
+
+msgid "Root of Orion or Orion-LD, for example https://broker.example.org"
+msgstr "Stamm-URL von Orion oder Orion-LD, zum Beispiel https://broker.example.org"
+
+msgid "SensorThings URL"
+msgstr "SensorThings-URL"
+
+msgid "Up to the version, for example https://example.org/FROST-Server/v1.1"
+msgstr "Bis zur Version, zum Beispiel https://example.org/FROST-Server/v1.1"
+
+msgid "Sentilo API URL"
+msgstr "Sentilo-API-URL"
+
+msgid "The same server as the connection."
+msgstr "Derselbe Server wie die Verbindung."
+
+msgid "Entity type"
+msgstr "Entitätstyp"
+
+msgid "NGSI version"
+msgstr "NGSI-Version"
+
+msgid "Detect"
+msgstr "Erkennen"
+
+msgid "Tenant (Fiware-Service)"
+msgstr "Mandant (Fiware-Service)"
+
+msgid "Filter (q)"
+msgstr "Filter (q)"
+
+msgid "@context (NGSI-LD)"
+msgstr "@context (NGSI-LD)"
+
+msgid "Location attribute"
+msgstr "Standortattribut"
+
+msgid "Observation date attribute"
+msgstr "Attribut des Beobachtungsdatums"
+
+msgid "Things filter ($filter)"
+msgstr "Things-Filter ($filter)"
+
+msgid "Provider"
+msgstr "Anbieter"
+
+msgid "Sensor type"
+msgstr "Sensortyp"
+
+msgid "One row per"
+msgstr "Eine Zeile pro"
+
+msgid "Component (one column per sensor type)"
+msgstr "Komponente (eine Spalte pro Sensortyp)"
+
+msgid "Sensor"
+msgstr "Sensor"
+
+msgid "only the first ones (server limit)"
+msgstr "nur die ersten (Serverlimit)"
+
+msgid "Source type"
+msgstr "Quelltyp"
+
+msgid "JSON or GeoJSON"
+msgstr "JSON oder GeoJSON"
+
+msgid "GeoJSON or ArcGIS query"
+msgstr "GeoJSON oder ArcGIS-Abfrage"
+
+msgid "Orion or Orion-LD"
+msgstr "Orion oder Orion-LD"
+
+msgid "OGC SensorThings API"
+msgstr "OGC SensorThings API"
+
+msgid "Sensors of a provider"
+msgstr "Sensoren eines Anbieters"
+
+msgid "Credentials"
+msgstr "Zugangsdaten"
+
+msgid "A connection of type «API with key» (Connections). The key is not shown and does not reach the browser."
+msgstr "Eine Verbindung vom Typ «API mit Schlüssel» (Verbindungen). Der Schlüssel wird nicht angezeigt und erreicht den Browser nicht."
+
+msgid "More options"
+msgstr "Weitere Optionen"
+
+msgid "Optional. One column per observed property, with the latest observation of each station."
+msgstr "Optional. Eine Spalte pro beobachteter Größe, mit der letzten Beobachtung jeder Station."

@@ -196,14 +196,28 @@ class UnsafeUrl(Exception):
     """La dirección no se puede pedir (esquema, red interna, tamaño…); el mensaje es para el usuario."""
 
 
+def allowed_internal_hosts():
+    """Servidores internos que el administrador permite (ETL_ALLOWED_INTERNAL_HOSTS), en minúsculas."""
+    try:
+        from gvsigol_plugin_geoetl import settings as settings_geoetl
+        return set(getattr(settings_geoetl, 'ETL_ALLOWED_INTERNAL_HOSTS', None) or [])
+    except Exception:
+        return set()
+
+
 def check_public_url(url):
-    """Comprueba que la URL es http(s) y que su servidor solo resuelve a direcciones públicas."""
+    """Comprueba que la URL es http(s) y que su servidor solo resuelve a direcciones públicas.
+
+    Los servidores de ETL_ALLOWED_INTERNAL_HOSTS (por nombre o IP) se admiten aunque sean internos.
+    """
     parsed = urlparse(str(url or '').strip())
     if parsed.scheme not in ('http', 'https'):
         raise UnsafeUrl('Solo se admiten direcciones http o https.')
     host = parsed.hostname
     if not host:
         raise UnsafeUrl('La dirección no indica el servidor.')
+    if host.lower() in allowed_internal_hosts():
+        return parsed
     try:
         port = parsed.port or (443 if parsed.scheme == 'https' else 80)
         infos = socket.getaddrinfo(host, port, proto=socket.IPPROTO_TCP)
@@ -212,18 +226,32 @@ def check_public_url(url):
     for info in infos:
         ip = ipaddress.ip_address(info[4][0].split('%')[0])
         if not ip.is_global or ip.is_multicast:
-            raise UnsafeUrl('La dirección apunta a una red interna (%s): no se permite.' % host)
+            raise UnsafeUrl('La dirección apunta a una red interna (%s): no se permite. Si es un servidor de '
+                            'confianza, el administrador puede añadirlo a ETL_ALLOWED_INTERNAL_HOSTS.' % host)
     return parsed
 
 
-def fetch_public_url(url, timeout=FETCH_TIMEOUT, max_bytes=MAX_RESPONSE_BYTES):
-    """Texto de una URL pública: revisa cada redirección y corta si la respuesta es demasiado grande."""
+def _origin(url):
+    parsed = urlparse(url)
+    return (parsed.scheme, (parsed.hostname or '').lower(), parsed.port or (443 if parsed.scheme == 'https' else 80))
+
+
+def fetch_public_url(url, timeout=FETCH_TIMEOUT, max_bytes=MAX_RESPONSE_BYTES, headers=None, secret_headers=None):
+    """Texto de una URL pública: revisa cada redirección y corta si la respuesta es demasiado grande.
+
+    headers: cabeceras normales (Accept, Fiware-Service…). secret_headers: credenciales (IDENTITY_KEY,
+    X-Auth-Token…); solo se envían al servidor de la URL pedida: si redirige a otro, no se reenvían.
+    """
     import requests
     current = str(url or '').strip()
+    origin = _origin(current)
     for _ in range(MAX_REDIRECTS + 1):
         check_public_url(current)
-        response = requests.get(current, timeout=timeout, stream=True, allow_redirects=False,
-                                headers={'User-Agent': 'gvSIG Online geoETL'})
+        sent = {'User-Agent': 'gvSIG Online geoETL'}
+        sent.update(headers or {})
+        if secret_headers and _origin(current) == origin:
+            sent.update(secret_headers)
+        response = requests.get(current, timeout=timeout, stream=True, allow_redirects=False, headers=sent)
         if response.status_code in (301, 302, 303, 307, 308):
             location = response.headers.get('Location')
             response.close()

@@ -1699,3 +1699,107 @@ msgstr "S'obri en una altra pestanya. Allí es prova la font i no es crea res fi
 #: static/js/Assistant.js
 msgid "Open template"
 msgstr "Obrir plantilla"
+
+# Nodos de plataformas de sensores (FIWARE, SensorThings, Sentilo)
+msgid "Context Broker URL"
+msgstr "URL del Context Broker"
+
+msgid "Root of Orion or Orion-LD, for example https://broker.example.org"
+msgstr "Arrel d'Orion o Orion-LD, per exemple https://broker.example.org"
+
+msgid "Entity type"
+msgstr "Tipus d'entitat"
+
+msgid "For example AirQualityObserved (Smart Data Models)."
+msgstr "Per exemple AirQualityObserved (Smart Data Models)."
+
+msgid "NGSI version"
+msgstr "Versió de NGSI"
+
+msgid "Detect"
+msgstr "Detectar"
+
+msgid "Tenant (Fiware-Service)"
+msgstr "Inquilí (Fiware-Service)"
+
+msgid "Optional."
+msgstr "Opcional."
+
+msgid "Optional. NGSI v2 only."
+msgstr "Opcional. Només NGSI v2."
+
+msgid "Filter (q)"
+msgstr "Filtre (q)"
+
+msgid "Optional. Broker query, for example NO2>100."
+msgstr "Opcional. Consulta del broker, per exemple NO2>100."
+
+msgid "Location attribute"
+msgstr "Atribut d'ubicació"
+
+msgid "Observation date attribute"
+msgstr "Atribut de data d'observació"
+
+msgid "@context (NGSI-LD)"
+msgstr "@context (NGSI-LD)"
+
+msgid "Optional. URL of the JSON-LD context of the entity type."
+msgstr "Opcional. URL del context JSON-LD del tipus d'entitat."
+
+msgid "SensorThings URL"
+msgstr "URL de SensorThings"
+
+msgid "Up to the version, for example https://example.org/FROST-Server/v1.1"
+msgstr "Fins a la versió, per exemple https://example.org/FROST-Server/v1.1"
+
+msgid "Things filter ($filter)"
+msgstr "Filtre de Things ($filter)"
+
+msgid "Optional. For example startswith(name,'Station')."
+msgstr "Opcional. Per exemple startswith(name,'Station')."
+
+msgid "Sentilo API URL"
+msgstr "URL de l'API de Sentilo"
+
+msgid "The same server as the connection."
+msgstr "El mateix servidor que la connexió."
+
+msgid "Provider"
+msgstr "Proveïdor"
+
+msgid "Sensor type"
+msgstr "Tipus de sensor"
+
+msgid "Optional. For example noise."
+msgstr "Opcional. Per exemple noise."
+
+msgid "One row per"
+msgstr "Una fila per"
+
+msgid "Component (one column per sensor type)"
+msgstr "Component (una columna per tipus de sensor)"
+
+msgid "Sensor"
+msgstr "Sensor"
+
+msgid "Connection (API with key)"
+msgstr "Connexió (API amb clau)"
+
+msgid "Required: it holds the identity key."
+msgstr "Obligatòria: guarda la identity key."
+
+msgid "Only if the service asks for a key."
+msgstr "Només si el servei demana una clau."
+
+msgid "No credentials"
+msgstr "Sense credencials"
+
+msgid "Maximum elements"
+msgstr "Màxim d'elements"
+
+msgid "Empty: the server limit."
+msgstr "Buit: el límit del servidor."
+
+msgid "The source could not be read"
+msgstr "No s'ha pogut llegir la font"
+

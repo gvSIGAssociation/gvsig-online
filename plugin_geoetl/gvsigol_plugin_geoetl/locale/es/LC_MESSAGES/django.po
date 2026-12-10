@@ -52,7 +52,7 @@ msgstr "Espacios de trabajo"
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:25
 
 msgid "Concatenated workflows list"
-msgstr "Lista de flujos de trabajo concatenados"
+msgstr "Lista de flujos ETL concatenados"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:31
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:33
@@ -124,13 +124,13 @@ msgstr "Ver mensaje de estado"
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:1034
 
 msgid "Delete workflow"
-msgstr "Eliminar flujo de trabajo"
+msgstr "Eliminar flujo ETL"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:103
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:109
 
 msgid "The ETL workflow and its parameters will be deleted"
-msgstr "Se eliminarán el flujo de trabajo ETL y sus parámetros"
+msgstr "Se eliminarán el flujo ETL y sus parámetros"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:108
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:114
@@ -156,7 +156,7 @@ msgstr "Aceptar"
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:125
 
 msgid "Update or Save ETL Workflow"
-msgstr "Actualizar o guardar el flujo de trabajo ETL"
+msgstr "Actualizar o guardar el flujo ETL"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:134
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:145
@@ -164,7 +164,7 @@ msgstr "Actualizar o guardar el flujo de trabajo ETL"
 #: gvsigol_plugin_geoetl/templates/etl.html:161
 
 msgid "ETL Workflow ID"
-msgstr "ID del flujo de trabajo ETL"
+msgstr "ID del flujo ETL"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:141
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:153
@@ -172,7 +172,7 @@ msgstr "ID del flujo de trabajo ETL"
 #: gvsigol_plugin_geoetl/templates/etl.html:168
 
 msgid "ETL Workflow name"
-msgstr "Nombre del flujo de trabajo ETL"
+msgstr "Nombre del flujo ETL"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:148
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:161
@@ -180,7 +180,7 @@ msgstr "Nombre del flujo de trabajo ETL"
 #: gvsigol_plugin_geoetl/templates/etl.html:175
 
 msgid "ETL Workflow description"
-msgstr "Descripción del flujo de trabajo ETL"
+msgstr "Descripción del flujo ETL"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:155
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:169
@@ -257,7 +257,7 @@ msgstr "Cada"
 #: gvsigol_plugin_geoetl/templates/etl.html:211
 
 msgid "Run workflow every..."
-msgstr "Ejecutar flujo de trabajo cada..."
+msgstr "Ejecutar flujo ETL cada..."
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:189
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:205
@@ -298,12 +298,12 @@ msgstr "días"
 #: gvsigol_plugin_geoetl/templates/etl.html:11
 
 msgid "Workflows"
-msgstr "Flujos de trabajo"
+msgstr "Flujos ETL"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:210
 
 msgid "Get Workflows"
-msgstr "Obtener flujos de trabajo"
+msgstr "Obtener flujos ETL"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:211
 
@@ -455,7 +455,7 @@ msgstr "Actualizar espacio de trabajo"
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:1082
 
 msgid "Run workflow"
-msgstr "Ejecutar flujo de trabajo"
+msgstr "Ejecutar flujo ETL"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_menu.html:10
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_menu.html:18
@@ -501,13 +501,13 @@ msgstr "Espacio de trabajo concat."
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:27
 
 msgid "Workflows list"
-msgstr "Lista de flujos de trabajo"
+msgstr "Lista de flujos ETL"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:130
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:277
 
 msgid "Upload ETL Workflow"
-msgstr "Subir flujo de trabajo ETL"
+msgstr "Subir flujo ETL"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:237
 
@@ -518,7 +518,7 @@ msgstr "Actualizar"
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:303
 
 msgid "ETL Workflow JSON"
-msgstr "JSON del flujo de trabajo ETL"
+msgstr "JSON del flujo ETL"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:324
 
@@ -1003,7 +1003,7 @@ msgstr "Parte Atributo"
 #: gvsigol_plugin_geoetl/templates/etl.html:113
 
 msgid "Workflows Transformers"
-msgstr "Transformadores de Flujos de Trabajo"
+msgstr "Transformadores de flujos ETL"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:116
 
@@ -1018,7 +1018,7 @@ msgstr "Salidas"
 #: gvsigol_plugin_geoetl/templates/etl.html:145
 
 msgid "Save ETL workflow"
-msgstr "Guardar flujo de trabajo ETL"
+msgstr "Guardar flujo ETL"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:244
 
@@ -1028,12 +1028,12 @@ msgstr "Configura los parámetros de todas las tareas antes de guardar"
 #: gvsigol_plugin_geoetl/templates/etl.html:256
 
 msgid "Overwrite workflow?"
-msgstr "¿Sobrescribir flujo de trabajo?"
+msgstr "¿Sobrescribir flujo ETL?"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:261
 
 msgid "Workflow"
-msgstr "Flujo de trabajo"
+msgstr "Flujo ETL"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:261
 
@@ -1459,10 +1459,10 @@ msgid "Concat. workflows"
 msgstr "Concat. flujos"
 
 msgid "Update ETL Workflow"
-msgstr "Actualizar flujo de trabajo ETL"
+msgstr "Actualizar flujo ETL"
 
 msgid "Set parameters for workflow"
-msgstr "Establecer parámetros del flujo de trabajo"
+msgstr "Establecer parámetros del flujo ETL"
 
 msgid "SQL before running workflow"
 msgstr "SQL antes de ejecutar el flujo"
@@ -1474,19 +1474,19 @@ msgid "There are variable parameters (The workflow will be executed in a loop)"
 msgstr "Hay parámetros variables (el flujo se ejecutará en bucle)"
 
 msgid "Download workflow"
-msgstr "Descargar flujo de trabajo"
+msgstr "Descargar flujo ETL"
 
 msgid "Update workflow"
-msgstr "Actualizar flujo de trabajo"
+msgstr "Actualizar flujo ETL"
 
 msgid "Open workflow"
-msgstr "Abrir flujo de trabajo"
+msgstr "Abrir flujo ETL"
 
 msgid "workflows"
-msgstr "flujos de trabajo"
+msgstr "flujos ETL"
 
 msgid "Could not update the workflow."
-msgstr "No se pudo actualizar el flujo de trabajo."
+msgstr "No se pudo actualizar el flujo ETL."
 
 msgid "Some ETL workflow is running. Are you sure you want to drop the temporary tables?"
 msgstr "Algún flujo ETL está en ejecución. ¿Seguro que quieres borrar las tablas temporales?"
@@ -1728,15 +1728,15 @@ msgstr "Un GeoJSON o una consulta de ArcGIS (…/query) que devuelva geometría.
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "A ready-made workflow for a common case, filled in with a few details"
-msgstr "Un flujo de trabajo ya montado para un caso habitual, que se rellena con unos pocos datos"
+msgstr "Un flujo ETL ya montado para un caso habitual, que se rellena con unos pocos datos"
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Blank workflow"
-msgstr "Flujo de trabajo en blanco"
+msgstr "Flujo ETL en blanco"
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Both tables are created with the reading of the test as their first reading and the workflow is saved and opened in the editor. It is not run or scheduled: you do that from the editor, as with any workflow."
-msgstr "Se crean las dos tablas con la lectura de la prueba como primera lectura, y el flujo de trabajo se guarda y se abre en el editor. No se ejecuta ni se programa: eso lo haces tú desde el editor, como con cualquier flujo."
+msgstr "Se crean las dos tablas con la lectura de la prueba como primera lectura, y el flujo ETL se guarda y se abre en el editor. No se ejecuta ni se programa: eso lo haces tú desde el editor, como con cualquier flujo."
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Choose…"
@@ -1748,7 +1748,7 @@ msgstr "Elige el grupo de capas donde se publican."
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Create workflow"
-msgstr "Crear flujo de trabajo"
+msgstr "Crear flujo ETL"
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Creating…"
@@ -1826,7 +1826,7 @@ msgstr "Más plantillas, más adelante."
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "New workflow from a template"
-msgstr "Nuevo flujo de trabajo desde plantilla"
+msgstr "Nuevo flujo ETL desde plantilla"
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "now"
@@ -1890,7 +1890,7 @@ msgstr "lo usa la plantilla"
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Workflow name"
-msgstr "Nombre del flujo de trabajo"
+msgstr "Nombre del flujo ETL"
 
 #: templates/etl.html
 msgid "Real-time data from a URL"
@@ -1899,3 +1899,110 @@ msgstr "Datos en tiempo real desde una URL"
 #: templates/etl.html
 msgid "Opens the template in a new tab"
 msgstr "Abre la plantilla en otra pestaña"
+
+# Nodos de plataformas de sensores (FIWARE, SensorThings, Sentilo)
+msgid "Invalid parameters"
+msgstr "Parámetros no válidos"
+
+msgid "You cannot use this connection"
+msgstr "No puedes usar esta conexión"
+
+msgid "The source could not be read"
+msgstr "No se ha podido leer la fuente"
+
+# Plantilla «Datos en tiempo real»: tipo de fuente (sensores)
+msgid "No credentials"
+msgstr "Sin credenciales"
+
+msgid "Context Broker URL"
+msgstr "URL del Context Broker"
+
+msgid "Root of Orion or Orion-LD, for example https://broker.example.org"
+msgstr "Raíz de Orion u Orion-LD, por ejemplo https://broker.example.org"
+
+msgid "SensorThings URL"
+msgstr "URL de SensorThings"
+
+msgid "Up to the version, for example https://example.org/FROST-Server/v1.1"
+msgstr "Hasta la versión, por ejemplo https://example.org/FROST-Server/v1.1"
+
+msgid "Sentilo API URL"
+msgstr "URL de la API de Sentilo"
+
+msgid "The same server as the connection."
+msgstr "El mismo servidor que la conexión."
+
+msgid "Entity type"
+msgstr "Tipo de entidad"
+
+msgid "NGSI version"
+msgstr "Versión de NGSI"
+
+msgid "Detect"
+msgstr "Detectar"
+
+msgid "Tenant (Fiware-Service)"
+msgstr "Inquilino (Fiware-Service)"
+
+msgid "Filter (q)"
+msgstr "Filtro (q)"
+
+msgid "@context (NGSI-LD)"
+msgstr "@context (NGSI-LD)"
+
+msgid "Location attribute"
+msgstr "Atributo de ubicación"
+
+msgid "Observation date attribute"
+msgstr "Atributo de fecha de observación"
+
+msgid "Things filter ($filter)"
+msgstr "Filtro de Things ($filter)"
+
+msgid "Provider"
+msgstr "Proveedor"
+
+msgid "Sensor type"
+msgstr "Tipo de sensor"
+
+msgid "One row per"
+msgstr "Una fila por"
+
+msgid "Component (one column per sensor type)"
+msgstr "Componente (una columna por tipo de sensor)"
+
+msgid "Sensor"
+msgstr "Sensor"
+
+msgid "only the first ones (server limit)"
+msgstr "solo los primeros (límite del servidor)"
+
+msgid "Source type"
+msgstr "Tipo de fuente"
+
+msgid "JSON or GeoJSON"
+msgstr "JSON o GeoJSON"
+
+msgid "GeoJSON or ArcGIS query"
+msgstr "GeoJSON o consulta de ArcGIS"
+
+msgid "Orion or Orion-LD"
+msgstr "Orion u Orion-LD"
+
+msgid "OGC SensorThings API"
+msgstr "OGC SensorThings API"
+
+msgid "Sensors of a provider"
+msgstr "Sensores de un proveedor"
+
+msgid "Credentials"
+msgstr "Credenciales"
+
+msgid "A connection of type «API with key» (Connections). The key is not shown and does not reach the browser."
+msgstr "Una conexión de tipo «API con clave» (Conexiones). La clave no se muestra ni llega al navegador."
+
+msgid "More options"
+msgstr "Más opciones"
+
+msgid "Optional. One column per observed property, with the latest observation of each station."
+msgstr "Opcional. Una columna por magnitud observada, con la última observación de cada estación."

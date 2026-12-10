@@ -1290,3 +1290,110 @@ msgstr "Real-time data from a URL"
 #: templates/etl.html
 msgid "Opens the template in a new tab"
 msgstr "Opens the template in a new tab"
+
+# Nodos de plataformas de sensores (FIWARE, SensorThings, Sentilo)
+msgid "Invalid parameters"
+msgstr "Invalid parameters"
+
+msgid "You cannot use this connection"
+msgstr "You cannot use this connection"
+
+msgid "The source could not be read"
+msgstr "The source could not be read"
+
+# Plantilla «Datos en tiempo real»: tipo de fuente (sensores)
+msgid "No credentials"
+msgstr "No credentials"
+
+msgid "Context Broker URL"
+msgstr "Context Broker URL"
+
+msgid "Root of Orion or Orion-LD, for example https://broker.example.org"
+msgstr "Root of Orion or Orion-LD, for example https://broker.example.org"
+
+msgid "SensorThings URL"
+msgstr "SensorThings URL"
+
+msgid "Up to the version, for example https://example.org/FROST-Server/v1.1"
+msgstr "Up to the version, for example https://example.org/FROST-Server/v1.1"
+
+msgid "Sentilo API URL"
+msgstr "Sentilo API URL"
+
+msgid "The same server as the connection."
+msgstr "The same server as the connection."
+
+msgid "Entity type"
+msgstr "Entity type"
+
+msgid "NGSI version"
+msgstr "NGSI version"
+
+msgid "Detect"
+msgstr "Detect"
+
+msgid "Tenant (Fiware-Service)"
+msgstr "Tenant (Fiware-Service)"
+
+msgid "Filter (q)"
+msgstr "Filter (q)"
+
+msgid "@context (NGSI-LD)"
+msgstr "@context (NGSI-LD)"
+
+msgid "Location attribute"
+msgstr "Location attribute"
+
+msgid "Observation date attribute"
+msgstr "Observation date attribute"
+
+msgid "Things filter ($filter)"
+msgstr "Things filter ($filter)"
+
+msgid "Provider"
+msgstr "Provider"
+
+msgid "Sensor type"
+msgstr "Sensor type"
+
+msgid "One row per"
+msgstr "One row per"
+
+msgid "Component (one column per sensor type)"
+msgstr "Component (one column per sensor type)"
+
+msgid "Sensor"
+msgstr "Sensor"
+
+msgid "only the first ones (server limit)"
+msgstr "only the first ones (server limit)"
+
+msgid "Source type"
+msgstr "Source type"
+
+msgid "JSON or GeoJSON"
+msgstr "JSON or GeoJSON"
+
+msgid "GeoJSON or ArcGIS query"
+msgstr "GeoJSON or ArcGIS query"
+
+msgid "Orion or Orion-LD"
+msgstr "Orion or Orion-LD"
+
+msgid "OGC SensorThings API"
+msgstr "OGC SensorThings API"
+
+msgid "Sensors of a provider"
+msgstr "Sensors of a provider"
+
+msgid "Credentials"
+msgstr "Credentials"
+
+msgid "A connection of type «API with key» (Connections). The key is not shown and does not reach the browser."
+msgstr "A connection of type «API with key» (Connections). The key is not shown and does not reach the browser."
+
+msgid "More options"
+msgstr "More options"
+
+msgid "Optional. One column per observed property, with the latest observation of each station."
+msgstr "Optional. One column per observed property, with the latest observation of each station."

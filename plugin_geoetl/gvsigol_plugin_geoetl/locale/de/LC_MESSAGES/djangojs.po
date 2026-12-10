@@ -1304,3 +1304,107 @@ msgstr "Öffnet sich in einem neuen Tab. Dort wird die Quelle geprüft; erst mit
 #: static/js/Assistant.js
 msgid "Open template"
 msgstr "Vorlage öffnen"
+
+# Nodos de plataformas de sensores (FIWARE, SensorThings, Sentilo)
+msgid "Context Broker URL"
+msgstr "URL des Context Brokers"
+
+msgid "Root of Orion or Orion-LD, for example https://broker.example.org"
+msgstr "Stamm-URL von Orion oder Orion-LD, zum Beispiel https://broker.example.org"
+
+msgid "Entity type"
+msgstr "Entitätstyp"
+
+msgid "For example AirQualityObserved (Smart Data Models)."
+msgstr "Zum Beispiel AirQualityObserved (Smart Data Models)."
+
+msgid "NGSI version"
+msgstr "NGSI-Version"
+
+msgid "Detect"
+msgstr "Erkennen"
+
+msgid "Tenant (Fiware-Service)"
+msgstr "Mandant (Fiware-Service)"
+
+msgid "Optional."
+msgstr "Optional."
+
+msgid "Optional. NGSI v2 only."
+msgstr "Optional. Nur NGSI v2."
+
+msgid "Filter (q)"
+msgstr "Filter (q)"
+
+msgid "Optional. Broker query, for example NO2>100."
+msgstr "Optional. Broker-Abfrage, zum Beispiel NO2>100."
+
+msgid "Location attribute"
+msgstr "Standortattribut"
+
+msgid "Observation date attribute"
+msgstr "Attribut des Beobachtungsdatums"
+
+msgid "@context (NGSI-LD)"
+msgstr "@context (NGSI-LD)"
+
+msgid "Optional. URL of the JSON-LD context of the entity type."
+msgstr "Optional. URL des JSON-LD-Kontexts des Entitätstyps."
+
+msgid "SensorThings URL"
+msgstr "SensorThings-URL"
+
+msgid "Up to the version, for example https://example.org/FROST-Server/v1.1"
+msgstr "Bis zur Version, zum Beispiel https://example.org/FROST-Server/v1.1"
+
+msgid "Things filter ($filter)"
+msgstr "Things-Filter ($filter)"
+
+msgid "Optional. For example startswith(name,'Station')."
+msgstr "Optional. Zum Beispiel startswith(name,'Station')."
+
+msgid "Sentilo API URL"
+msgstr "Sentilo-API-URL"
+
+msgid "The same server as the connection."
+msgstr "Derselbe Server wie die Verbindung."
+
+msgid "Provider"
+msgstr "Anbieter"
+
+msgid "Sensor type"
+msgstr "Sensortyp"
+
+msgid "Optional. For example noise."
+msgstr "Optional. Zum Beispiel noise."
+
+msgid "One row per"
+msgstr "Eine Zeile pro"
+
+msgid "Component (one column per sensor type)"
+msgstr "Komponente (eine Spalte pro Sensortyp)"
+
+msgid "Sensor"
+msgstr "Sensor"
+
+msgid "Connection (API with key)"
+msgstr "Verbindung (API mit Schlüssel)"
+
+msgid "Required: it holds the identity key."
+msgstr "Erforderlich: Sie enthält den Identity Key."
+
+msgid "Only if the service asks for a key."
+msgstr "Nur wenn der Dienst einen Schlüssel verlangt."
+
+msgid "No credentials"
+msgstr "Ohne Zugangsdaten"
+
+msgid "Maximum elements"
+msgstr "Maximale Elemente"
+
+msgid "Empty: the server limit."
+msgstr "Leer: das Serverlimit."
+
+msgid "The source could not be read"
+msgstr "Die Quelle konnte nicht gelesen werden"
+

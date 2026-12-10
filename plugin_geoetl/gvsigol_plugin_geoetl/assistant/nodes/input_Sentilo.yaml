@@ -1,0 +1,34 @@
+type: input_Sentilo
+label: Sentilo
+family: input
+summary: Lee los sensores de un proveedor de Sentilo (catálogo y últimas observaciones) con su ubicación
+  (wkb_geometry en EPSG:4326) y fecha_observacion. Necesita una conexión «API con clave» con la identity key.
+parameters:
+- name: api
+  required: true
+  summary: Nombre de la conexión «API con clave» (cabecera IDENTITY_KEY) del mismo servidor que url.
+- name: url
+  required: true
+  summary: URL de la API de Sentilo.
+- name: provider
+  required: true
+  summary: Proveedor cuyos sensores se leen.
+- name: sensor-type
+  summary: Tipo de sensor para filtrar el catálogo, p. ej. noise. Opcional.
+  default: ''
+- name: per
+  choices:
+  - component
+  - sensor
+  summary: component, una fila por componente con una columna por tipo de sensor; sensor, una fila por sensor.
+  default: component
+- name: max-items
+  summary: Máximo de filas. Vacío, el límite del servidor.
+  default: ''
+ports:
+- direction: output
+  label: Input
+connection_types:
+- api-key
+connection_parameter: api
+sql_parameters: []
