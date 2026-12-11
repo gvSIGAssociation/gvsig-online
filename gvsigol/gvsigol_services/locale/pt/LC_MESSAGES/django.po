@@ -4790,6 +4790,110 @@ msgstr "Tem de indicar um nome para a enumeração"
 msgid "Update interval (seconds, minimum 30)"
 msgstr "Intervalo de atualização (segundos, mínimo 30)"
 
+msgid "Change history"
+msgstr "Histórico de alterações"
+
+msgid "Change history (system)"
+msgstr "Histórico de alterações (sistema)"
+
+msgid "Change history can only be enabled on tables (not on views)"
+msgstr "O histórico de alterações só pode ser ativado em tabelas (não em vistas)"
+
+msgid "Change history disabled successfully"
+msgstr "Histórico de alterações desativado"
+
+msgid "Change history enabled successfully"
+msgstr "Histórico de alterações ativado"
+
+msgid "Change history is only supported for PostGIS connections"
+msgstr "O histórico de alterações só está disponível em ligações PostGIS"
+
+msgid "Change history requires a single-column primary key"
+msgstr "O histórico de alterações precisa de uma chave primária de uma só coluna"
+
+msgid "Change history trigger. Assign it to a layer (or tick «Enable change history» in the layer properties) to keep its change history."
+msgstr "Disparador do histórico de alterações. Atribua-o a uma camada (ou marque «Ativar o histórico de alterações» nas propriedades da camada) para guardar o seu histórico."
+
+msgid "Change history trigger: it always runs AFTER insert, update and delete, once per statement (three triggers on the table). The code is the PL/pgSQL function that writes the history."
+msgstr "Disparador do histórico de alterações: é executado sempre DEPOIS de inserir, modificar e eliminar, uma vez por instrução (três disparadores na tabela). O código é a função PL/pgSQL que escreve o histórico."
+
+#, python-format
+msgid "Change history: %(error)s"
+msgstr "Histórico de alterações: %(error)s"
+
+msgid "Days the change history is kept (empty: no limit)"
+msgstr "Dias que o histórico de alterações é guardado (vazio: sem limite)"
+
+msgid "Edit trigger"
+msgstr "Editar disparador"
+
+msgid "View trigger"
+msgstr "Ver disparador"
+
+msgid "View code (read only)"
+msgstr "Ver o código (só leitura)"
+
+msgid "Enable change history"
+msgstr "Ativar o histórico de alterações"
+
+msgid "History table"
+msgstr "Tabela de histórico"
+
+msgid "Keep (days)"
+msgstr "Guardar (dias)"
+
+msgid "Keeps the previous version of every change so it can be recovered from the viewer."
+msgstr "Guarda a versão anterior de cada alteração para a poder recuperar a partir do visualizador."
+
+msgid "Read only: it can be viewed and duplicated to another connection, but not edited or deleted."
+msgstr "Só leitura: pode ser visto e duplicado para outra ligação, mas não editado nem eliminado."
+
+msgid "Save the retention and remove older changes"
+msgstr "Guardar a retenção e eliminar as alterações mais antigas"
+
+msgid "Some features were modified after this operation; undoing it would overwrite those changes"
+msgstr "Alguns registos foram modificados depois desta operação; desfazê-la substituiria essas alterações"
+
+msgid "Statement-level trigger: use the transition tables new_rows (INSERT/UPDATE) and old_rows (UPDATE/DELETE). Arguments: TG_ARGV[0] history table, TG_ARGV[1] primary key, TG_ARGV[2] geometry columns."
+msgstr "Disparador por instrução: usa as tabelas de transição new_rows (INSERT/UPDATE) e old_rows (UPDATE/DELETE). Argumentos: TG_ARGV[0] tabela de histórico, TG_ARGV[1] chave primária, TG_ARGV[2] colunas geométricas."
+
+msgid "The change history trigger cannot be deleted"
+msgstr "O disparador do histórico de alterações não pode ser eliminado"
+
+msgid "The change history trigger cannot be edited"
+msgstr "O disparador do histórico de alterações não pode ser editado"
+
+msgid "The change history trigger is assigned but disabled (see the layer configuration)."
+msgstr "O disparador do histórico de alterações está atribuído mas desativado (ver a configuração da camada)."
+
+#, python-format
+msgid "The layer already has another change history trigger: %(name)s"
+msgstr "A camada já tem outro disparador de histórico de alterações: %(name)s"
+
+msgid "The layer has no change history"
+msgstr "A camada não tem histórico de alterações"
+
+msgid "This connection has no change history trigger. Copy it from the system connection in the connection configuration."
+msgstr "Esta ligação não tem disparador de histórico de alterações. Copie-o a partir da ligação do sistema na configuração da ligação."
+
+msgid "This trigger is not a change history trigger"
+msgstr "Este disparador não é de histórico de alterações"
+
+msgid "changes"
+msgstr "alterações"
+
+msgid "since"
+msgstr "desde"
+
+#: gvsigol_services/layer_history.py
+msgid "Delete field: {0}"
+msgstr "Excluir campo: {0}"
+
+#: gvsigol_services/layer_history.py
+msgid "Column changes made outside gvSIG Online"
+msgstr "Alterações de colunas feitas fora do gvSIG Online"
+
+
 # Conexiones: tipo «API con clave»
 msgid "Service URL"
 msgstr "URL do serviço"
@@ -4822,3 +4926,6 @@ msgstr "O serviço rejeita a chave (HTTP %(status)s)"
 msgid "API with key"
 msgstr "API com chave"
 
+# Pestaña de propiedades de la capa (layer_add, layer_update, layer_create)
+msgid "Layer properties"
+msgstr "Propriedades da camada"

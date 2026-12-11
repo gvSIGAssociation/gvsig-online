@@ -153,7 +153,7 @@ msgstr "Nome do campo duplicado: {0}"
 #: backend_geoserver.py:1463
 #, python-brace-format
 msgid "Invalid field name. '{0}' is a reserved word"
-msgstr "Nome de campo inválido. {0}' é uma palavra reservada"
+msgstr "O nome de campo \"{0}\" é um nome reservado"
 
 #: backend_geoserver.py:1473 backend_geoserver.py:1508
 #: backend_geoserver.py:1509 backend_geoserver.py:1510
@@ -2586,7 +2586,7 @@ msgstr "O campo de controle \"{0}\" não pode ser renomeado"
 #: views.py:5804 views.py:5859
 #, python-brace-format
 msgid "The field name \"{0}\" is a reserved name"
-msgstr "Nome de campo inválido. {0}' é uma palavra reservada"
+msgstr "O nome de campo \"{0}\" é um nome reservado"
 
 #: views.py:5872
 msgid "Field type not supported"
@@ -4990,6 +4990,452 @@ msgstr "Você deve informar um nome para a enumeração"
 msgid "Update interval (seconds, minimum 30)"
 msgstr "Intervalo de atualização (segundos, mínimo 30)"
 
+msgid "Change history"
+msgstr "Histórico de alterações"
+
+msgid "Change history (system)"
+msgstr "Histórico de alterações (sistema)"
+
+msgid "Change history can only be enabled on tables (not on views)"
+msgstr "O histórico de alterações só pode ser ativado em tabelas (não em vistas)"
+
+msgid "Change history disabled successfully"
+msgstr "Histórico de alterações desativado"
+
+msgid "Change history enabled successfully"
+msgstr "Histórico de alterações ativado"
+
+msgid "Change history is only supported for PostGIS connections"
+msgstr "O histórico de alterações só está disponível em conexões PostGIS"
+
+msgid "Change history requires a single-column primary key"
+msgstr "O histórico de alterações precisa de uma chave primária de uma só coluna"
+
+msgid "Change history trigger. Assign it to a layer (or tick «Enable change history» in the layer properties) to keep its change history."
+msgstr "Disparador do histórico de alterações. Atribua-o a uma camada (ou marque «Ativar o histórico de alterações» nas propriedades da camada) para guardar o seu histórico."
+
+msgid "Change history trigger: it always runs AFTER insert, update and delete, once per statement (three triggers on the table). The code is the PL/pgSQL function that writes the history."
+msgstr "Disparador do histórico de alterações: é executado sempre DEPOIS de inserir, modificar e eliminar, uma vez por instrução (três disparadores na tabela). O código é a função PL/pgSQL que escreve o histórico."
+
+#, python-format
+msgid "Change history: %(error)s"
+msgstr "Histórico de alterações: %(error)s"
+
+msgid "Days the change history is kept (empty: no limit)"
+msgstr "Dias que o histórico de alterações é guardado (vazio: sem limite)"
+
+msgid "Edit trigger"
+msgstr "Editar disparador"
+
+msgid "View trigger"
+msgstr "Ver disparador"
+
+msgid "View code (read only)"
+msgstr "Ver o código (só leitura)"
+
+msgid "Enable change history"
+msgstr "Ativar o histórico de alterações"
+
+msgid "History table"
+msgstr "Tabela de histórico"
+
+msgid "Keep (days)"
+msgstr "Guardar (dias)"
+
+msgid "Keeps the previous version of every change so it can be recovered from the viewer."
+msgstr "Guarda a versão anterior de cada alteração para a poder recuperar a partir do visualizador."
+
+msgid "Read only: it can be viewed and duplicated to another connection, but not edited or deleted."
+msgstr "Só leitura: pode ser visto e duplicado para outra conexão, mas não editado nem eliminado."
+
+msgid "Save the retention and remove older changes"
+msgstr "Guardar a retenção e eliminar as alterações mais antigas"
+
+msgid "Some features were modified after this operation; undoing it would overwrite those changes"
+msgstr "Alguns registros foram modificados depois desta operação; desfazê-la substituiria essas alterações"
+
+msgid "Statement-level trigger: use the transition tables new_rows (INSERT/UPDATE) and old_rows (UPDATE/DELETE). Arguments: TG_ARGV[0] history table, TG_ARGV[1] primary key, TG_ARGV[2] geometry columns."
+msgstr "Disparador por instrução: usa as tabelas de transição new_rows (INSERT/UPDATE) e old_rows (UPDATE/DELETE). Argumentos: TG_ARGV[0] tabela de histórico, TG_ARGV[1] chave primária, TG_ARGV[2] colunas geométricas."
+
+msgid "The change history trigger cannot be deleted"
+msgstr "O disparador do histórico de alterações não pode ser eliminado"
+
+msgid "The change history trigger cannot be edited"
+msgstr "O disparador do histórico de alterações não pode ser editado"
+
+msgid "The change history trigger is assigned but disabled (see the layer configuration)."
+msgstr "O disparador do histórico de alterações está atribuído mas desativado (ver a configuração da camada)."
+
+#, python-format
+msgid "The layer already has another change history trigger: %(name)s"
+msgstr "A camada já tem outro disparador de histórico de alterações: %(name)s"
+
+msgid "The layer has no change history"
+msgstr "A camada não tem histórico de alterações"
+
+msgid "This connection has no change history trigger. Copy it from the system connection in the connection configuration."
+msgstr "Esta conexão não tem disparador de histórico de alterações. Copie-o da conexão do sistema na configuração da conexão."
+
+msgid "This trigger is not a change history trigger"
+msgstr "Este disparador não é de histórico de alterações"
+
+msgid "changes"
+msgstr "alterações"
+
+msgid "since"
+msgstr "desde"
+
+#: gvsigol_services/layer_history.py
+msgid "Delete field: {0}"
+msgstr "Excluir campo: {0}"
+
+#: gvsigol_services/layer_history.py
+msgid "Column changes made outside gvSIG Online"
+msgstr "Alterações de colunas feitas fora do gvSIG Online"
+
+# Calculadora de atributos
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Unknown unit: {0}"
+msgstr "Unidade desconhecida: {0}"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Incompatible units for addition or subtraction: \"{0}\" vs \"{1}\""
+msgstr "Unidades incompatíveis para adição ou subtração: \"{0}\" vs \"{1}\""
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Result unit \"{0}\" does not match the formula dimension \"{1}\""
+msgstr "A unidade resultante \"{0}\" não corresponde à dimensão da fórmula \"{1}\""
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Invalid identifier: {0}"
+msgstr "Identificador inválido: {0}"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "The exponent must be dimensionless"
+msgstr "O expoente deve ser adimensional"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "The exponent must be a numeric literal when the base has units"
+msgstr "O expoente deve ser um valor numérico literal quando a base possui unidades"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Empty formula"
+msgstr "A fórmula está vazia"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Formula is too long"
+msgstr "A fórmula é longa demais"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Invalid formula syntax: {0}"
+msgstr "Sintaxe da fórmula inválida: {0}"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Operator not allowed"
+msgstr "Operador não permitido"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Division by zero is not allowed"
+msgstr "A divisão por zero não é permitida"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Unary operator not allowed"
+msgstr "Operador unário não permitido"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Invalid function call"
+msgstr "Chamada de função inválida"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Function not allowed: {0}"
+msgstr "Função não permitida: {0}"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Function arguments must be positional"
+msgstr "Os argumentos da função devem ser posicionais"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Wrong number of arguments for \"{0}\""
+msgstr "Número de argumentos incorreto para \"{0}\""
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Invalid field reference"
+msgstr "Referência de campo inválida"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Aggregation arguments must be a single field reference (e.g. sum(t2.attribute))"
+msgstr "O argumento de uma agregação deve ser uma única referência de campo (ex.: sum(t2.atributo))"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Nested aggregations are not allowed"
+msgstr "Agregações aninhadas não são permitidas"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Aggregations ({0}) can only be used with a JOIN"
+msgstr "As agregações ({0}) só podem ser utilizadas com um JOIN"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Unknown or disallowed field: {0}"
+msgstr "Campo desconhecido ou não permitido: {0}"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Aggregations must target a field from a joined layer (e.g. {0}(t2.campo))"
+msgstr "As agregações devem ser aplicadas a um campo de uma camada do JOIN (ex.: {0}(t2.campo))"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Aggregations must target a field from a joined layer, not {0}"
+msgstr "As agregações devem ser aplicadas a um campo de uma camada do JOIN, não a {0}"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Unknown join alias in aggregation: {0}"
+msgstr "Alias de JOIN desconhecido na agregação: {0}"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "The number of decimals must be a non-negative integer literal"
+msgstr "O número de casas decimais deve ser um número inteiro literal não negativo"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "\"{0}\" requires a dimensionless argument, got \"{1}\""
+msgstr "\"{0}\" requer um argumento adimensional, mas recebeu \"{1}\""
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Field \"{0}\" comes from a one-to-many join; wrap it in sum(), avg(), min(), max() or count()"
+msgstr "O campo \"{0}\" provém de um JOIN de um para muitos; utilize-o dentro de sum(), avg(), min(), max() ou count()"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Only numeric literals are allowed"
+msgstr "Somente valores numéricos literais são permitidos"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Unsupported expression element: {0}"
+msgstr "Elemento de expressão não suportado: {0}"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Invalid JSON body"
+msgstr "Corpo JSON inválido"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Invalid or missing project"
+msgstr "Projeto inválido ou não informado"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "All participating layers must belong to the current project"
+msgstr "Todas as camadas participantes devem pertencer ao projeto atual"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Not authorized"
+msgstr "Não autorizado"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Only PostGIS layers support calculated attributes"
+msgstr "Somente camadas PostGIS suportam atributos calculados"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Calculated attributes are not enabled for this layer"
+msgstr "Os atributos calculados não estão habilitados para esta camada"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Calculated attributes cannot target SQL views"
+msgstr "Os atributos calculados não podem ser aplicados a views SQL"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Only internal PostGIS layers can be used in a JOIN"
+msgstr "Somente camadas PostGIS internas podem ser utilizadas em um JOIN"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "All layers must share the same database connection"
+msgstr "Todas as camadas devem compartilhar a mesma conexão de banco de dados"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Not authorized to read related layer"
+msgstr "Não autorizado a ler a camada relacionada"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "JOIN aliases must be unique and cannot use reserved names"
+msgstr "Os aliases do JOIN devem ser únicos e não podem usar nomes reservados"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Unknown JOIN field"
+msgstr "Campo de JOIN desconhecido"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Unknown field in the applied filter: {0}"
+msgstr "Campo desconhecido no filtro aplicado: {0}"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Join field \"{0}\" on \"{1}\" is not unique; ambiguous joins are not allowed"
+msgstr "O campo de ligação \"{0}\" em \"{1}\" não é único; JOINs ambíguos não são permitidos"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Invalid calculator mode"
+msgstr "Modo da calculadora inválido"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Invalid field name: {0}"
+msgstr "Nome de campo inválido: {0}"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Existing attributes can only be updated on the current layer"
+msgstr "Atributos existentes só podem ser atualizados na camada atual"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "The result can only be stored in a participating layer"
+msgstr "O resultado só pode ser gravado em uma camada participante"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "A destination layer is required"
+msgstr "É necessário indicar uma camada de destino"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "The destination layer must be one of the explicitly joined layers"
+msgstr "A camada de destino deve ser uma das camadas incluídas explicitamente no JOIN"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Target layer must share the same database connection"
+msgstr "A camada de destino deve compartilhar a mesma conexão de banco de dados"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Unknown field: {0}"
+msgstr "Campo desconhecido: {0}"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Aggregations can only be used when the result is stored on the current layer"
+msgstr "As agregações só podem ser utilizadas quando o resultado é gravado na camada atual"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Field already exists: {0}"
+msgstr "O campo já existe: {0}"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Field does not exist: {0}"
+msgstr "O campo não existe: {0}"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Cannot update the primary key"
+msgstr "Não é possível atualizar a chave primária"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Cannot update a geometry column"
+msgstr "Não é possível atualizar uma coluna de geometria"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "Only numeric fields can be updated: {0}"
+msgstr "Somente campos numéricos podem ser atualizados: {0}"
+
+#: gvsigol_services/calculated_fields.py
+#, python-brace-format
+msgid "The destination layer must occur exactly once in the JOIN"
+msgstr "A camada de destino deve aparecer exatamente uma vez no JOIN"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "length"
+msgstr "comprimento"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "area"
+msgstr "área"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "volume"
+msgstr "volume"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "population"
+msgstr "população"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "density"
+msgstr "densidade"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "mass"
+msgstr "massa"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "time"
+msgstr "tempo"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "percent"
+msgstr "percentual"
+
+#: gvsigol_services/unit_catalog.py
+#, python-brace-format
+msgctxt "unit dimension"
+msgid "currency ({0})"
+msgstr "moeda ({0})"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit"
+msgid "persons"
+msgstr "pessoas"
+
+
 # Conexiones: tipo «API con clave»
 msgid "Service URL"
 msgstr "URL do serviço"
@@ -5022,3 +5468,6 @@ msgstr "O serviço rejeita a chave (HTTP %(status)s)"
 msgid "API with key"
 msgstr "API com chave"
 
+# Pestaña de propiedades de la capa (layer_add, layer_update, layer_create)
+msgid "Layer properties"
+msgstr "Propriedades da camada"

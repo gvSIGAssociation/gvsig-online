@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 from django.test import SimpleTestCase
+from django.utils import translation
 
 from gvsigol_services.formula_utils import FormulaError, compile_formula, preview_units
+from gvsigol_services.unit_catalog import dimension_label
 
 
 def _resolver(name):
@@ -371,3 +373,17 @@ class FormulaUtilsTests(SimpleTestCase):
         self.assertIn('NULLIF', result['sql'])
         self.assertEqual(len(result['divisor_sqls']), 1)
         self.assertIn('"b"', result['divisor_sqls'][0])
+
+    def test_dimension_label_keeps_composite_structure(self):
+        with translation.override('en'):
+            self.assertEqual(dimension_label('area*area'), 'area*area')
+            self.assertEqual(dimension_label('sqrt(volume)'), 'sqrt(volume)')
+            self.assertEqual(dimension_label('currency_BRL'), 'currency (BRL)')
+            self.assertEqual(dimension_label('length^4'), 'length^4')
+        self.assertIsNone(dimension_label(None))
+
+    def test_incompatible_addition_reports_dimension_labels(self):
+        with translation.override('en'):
+            with self.assertRaisesMessage(FormulaError, '"population" vs "area"'):
+                compile_formula('p + a', {'p', 'a'}, _resolver,
+                                field_units={'p': 'hab', 'a': 'ha'})

@@ -5,12 +5,14 @@ API for one-shot calculated attributes on PostGIS layers.
 from __future__ import unicode_literals
 
 import ast
+import functools
 import json
 import logging
 import re
 
 from django.db import transaction
 from django.http import HttpResponseForbidden, JsonResponse
+from django.utils import translation
 from django.utils.translation import gettext as _
 from psycopg2 import sql as sqlbuilder
 from rest_framework.decorators import api_view, permission_classes
@@ -23,7 +25,8 @@ from gvsigol_services.backend_geoserver import _valid_sql_name_regex
 from gvsigol_services.formula_utils import (
     FormulaError, compile_formula, preview_units, validate_identifier)
 from gvsigol_services.models import Layer
-from gvsigol_services.unit_catalog import find_unit_code, suggest_result_unit
+from gvsigol_services.unit_catalog import (
+    dimension_label, find_unit_code, suggest_result_unit)
 
 logger = logging.getLogger(__name__)
 
@@ -31,6 +34,27 @@ _NUMERIC_TYPES = {
     'smallint', 'integer', 'bigint', 'decimal', 'numeric',
     'real', 'double precision', 'float4', 'float8', 'int2', 'int4', 'int8',
 }
+
+
+def _ui_language(view):
+    """
+    Answer in the language chosen in the viewer. The SPA sends it as the
+    first Accept-Language entry; it must win over the django_language cookie
+    (set from the admin panel), which LocaleMiddleware would otherwise prefer.
+    """
+    @functools.wraps(view)
+    def wrapper(request, *args, **kwargs):
+        header = request.META.get('HTTP_ACCEPT_LANGUAGE', '')
+        lang = header.split(',')[0].split(';')[0].strip()
+        try:
+            lang = translation.get_supported_language_variant(lang) if lang else None
+        except LookupError:
+            lang = None
+        if not lang:
+            return view(request, *args, **kwargs)
+        with translation.override(lang):
+            return view(request, *args, **kwargs)
+    return wrapper
 
 
 def _json_error(message, status=400, extra=None):
@@ -461,13 +485,18 @@ class _PostgisTransaction(object):
     mode. Whatever is not committed is rolled back when the block is left.
     """
 
-    def __init__(self, con):
+    def __init__(self, con, history_label=None):
         self.con = con
         self.open = False
+        self.history_label = history_label
 
     def __enter__(self):
         self.con.set_transaction()
         self.open = True
+        if self.history_label:
+            # Etiqueta las filas que el histórico de la capa guarde en esta transacción
+            from gvsigol_services.layer_history import set_operation_label
+            set_operation_label(self.con.cursor, self.history_label)
         return self
 
     def commit(self):
@@ -653,6 +682,7 @@ def _safe_quote_ident(name):
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
+@_ui_language
 def calculated_field_joinable_layers(request):
     """List PostGIS layers on the same DB connection that the user can read/manage."""
     try:
@@ -720,6 +750,7 @@ _FORMULA_REF_RE = re.compile(r'\b([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
+@_ui_language
 def calculated_field_suggest_unit(request):
     """
     Result unit implied by the units of the fields in the formula. Only unit
@@ -742,12 +773,14 @@ def calculated_field_suggest_unit(request):
     return JsonResponse({
         'status': 'ok',
         'dimension': dimension,
+        'dimension_label': dimension_label(dimension),
         'unit': suggest_result_unit(dimension, input_units),
     })
 
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
+@_ui_language
 def calculated_field_join_cardinality(request):
     """
     Tell whether a join is 1:1 or 1:N as soon as the layer and both join fields
@@ -802,6 +835,7 @@ def calculated_field_join_cardinality(request):
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
+@_ui_language
 def calculated_field_validate(request):
     """Validate formula and optionally units; return compiled info / preview sample."""
     join_sources = None
@@ -958,6 +992,7 @@ def calculated_field_validate(request):
             'status': 'ok',
             'referenced_fields': compiled['referenced_fields'],
             'result_dimension': compiled['result_dimension'],
+            'result_dimension_label': dimension_label(compiled['result_dimension']),
             'preview': preview_rows,
             'filtered': where is not None,
             'row_count': row_count,
@@ -977,6 +1012,7 @@ def calculated_field_validate(request):
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
+@_ui_language
 def calculated_field_create(request):
     """
     Create or update a double column and fill it once.
@@ -1051,7 +1087,8 @@ def calculated_field_create(request):
 
         # ADD COLUMN, UPDATE and control fields form a single PostGIS
         # transaction: any error rolls the table back to its previous state
-        with iconn as con, _PostgisTransaction(con) as tx:
+        history_label = 'Calculadora: campo {0}'.format(field_name)
+        with iconn as con, _PostgisTransaction(con, history_label) as tx:
             # Build allowed fields and aliases
             numeric, info = _get_numeric_fields(con, schema, source_name)
             allowed = set()
@@ -1314,6 +1351,7 @@ def calculated_field_create(request):
             'layer_name': target_layer.name,
             'destination_mode': destination_mode,
             'result_dimension': compiled.get('result_dimension'),
+            'result_dimension_label': dimension_label(compiled.get('result_dimension')),
             'one_to_many_aliases': [
                 alias for alias, meta in (join_sources or {}).items()
                 if meta.get('is_many')

@@ -234,22 +234,8 @@ class SqlViewSelectFieldsTests(SimpleTestCase):
         names = [(f.table_alias, f.field) for f in result if f.expression is None]
         self.assertEqual(names, [('t1', 'nome'), ('t2', 'nome')])
         expr = build_generated_pk_expression([('t1', 'ogc_fid'), ('t2', 'ogc_fid')])
-        text = expr.as_string(None) if hasattr(expr, 'as_string') else str(expr)
-        # Fallback flatten for Composed without connection
-        if 'ROW_NUMBER' not in text:
-            def _flatten(obj, acc=None):
-                acc = acc if acc is not None else []
-                if isinstance(obj, sqlbuilder.Composed):
-                    for part in obj:
-                        _flatten(part, acc)
-                elif isinstance(obj, sqlbuilder.SQL):
-                    acc.append(getattr(obj, 'string', None) or str(obj))
-                elif isinstance(obj, sqlbuilder.Identifier):
-                    acc.append('.'.join('"%s"' % s for s in obj.strings))
-                else:
-                    acc.append(str(obj))
-                return ''.join(acc)
-            text = _flatten(expr)
+        # Sin conexión, as_string() no puede escapar identificadores: se aplana a texto
+        text = _sql_text(expr)
         self.assertIn('ROW_NUMBER()', text)
         self.assertIn('ORDER BY', text)
         self.assertIn('"t1"."ogc_fid"', text)

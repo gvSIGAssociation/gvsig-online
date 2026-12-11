@@ -2430,12 +2430,50 @@ class Introspect:
                 res[r[0]] = True
         return res
 
-    def delete_column(self, schema, table_name, column_name):
+    def _columns_ddl(self, schema, table_name, query, before=None):
+        """
+        Ejecuta un cambio de columnas de gvSIG Online. Si la tabla tiene histórico de
+        cambios, antes anota como no controlado lo que se haya cambiado por fuera y
+        después anota la nueva estructura como controlada, todo en una transacción
+        (la de la llamada, si ya hay una abierta). ``before``: función a ejecutar antes
+        del cambio con el cursor (p. ej. guardar los valores de una columna).
+        """
+        from gvsigol_services import layer_history
+        own_tx = (self.conn.autocommit and
+                  self.conn.get_transaction_status() == psycopg2.extensions.TRANSACTION_STATUS_IDLE)
+        if own_tx:
+            self.cursor.execute('BEGIN')
+        try:
+            layer_history.before_columns_change(self.cursor, schema, table_name)
+            if before:
+                before(self.cursor)
+            self.cursor.execute(query, [])
+            layer_history.after_columns_change(self.cursor, schema, table_name)
+            if own_tx:
+                self.cursor.execute('COMMIT')
+        except Exception:
+            if own_tx:
+                self.cursor.execute('ROLLBACK')
+            raise
+
+    def delete_column(self, schema, table_name, column_name, username=None, history_label=None,
+                      field_conf=None, enumeration=None):
+        """
+        Borra una columna. Si la tabla tiene histórico de cambios activo, antes guarda
+        sus valores en el histórico (en la misma transacción), para poder recuperar la
+        columna con sus datos al restaurar o al deshacer el borrado. ``username`` y
+        ``history_label`` identifican la operación en el historial; ``field_conf`` y
+        ``enumeration`` (configuración del campo en la capa) se guardan con la definición
+        de la columna para recuperarla igual.
+        """
+        from gvsigol_services import layer_history
         query = sqlbuilder.SQL("ALTER TABLE {schema}.{table} DROP COLUMN {column}").format(
             schema=sqlbuilder.Identifier(schema),
             table=sqlbuilder.Identifier(table_name),
             column=sqlbuilder.Identifier(column_name))
-        self.cursor.execute(query,  [])
+        self._columns_ddl(schema, table_name, query, before=lambda cur: layer_history.before_drop_column(
+            cur, schema, table_name, column_name, username=username, label=history_label,
+            field_conf=field_conf, enumeration=enumeration))
 
     def rename_column(self, schema, table_name, column_name, new_column_name):
         query = sqlbuilder.SQL("ALTER TABLE {schema}.{table} RENAME COLUMN {column_name} TO {new_column_name}").format(
@@ -2443,7 +2481,7 @@ class Introspect:
             table=sqlbuilder.Identifier(table_name),
             column_name=sqlbuilder.Identifier(column_name),
             new_column_name=sqlbuilder.Identifier(new_column_name))
-        self.cursor.execute(query,  [])
+        self._columns_ddl(schema, table_name, query)
 
     def add_column(self, schema, table_name, column_name, sql_type, nullable=True, default=None):
         """
@@ -2468,7 +2506,7 @@ class Introspect:
             sql_type=sqlbuilder.SQL(data_type),
             nullable=nullable_query,
             default=default_query)
-        self.cursor.execute(query,  [])
+        self._columns_ddl(schema, table_name, query)
 
     def alter_column_to_text(self, schema, table_name, column_name):
         """
@@ -2484,7 +2522,7 @@ class Introspect:
             table=sqlbuilder.Identifier(table_name),
             column=sqlbuilder.Identifier(column_name),
         )
-        self.cursor.execute(query, [])
+        self._columns_ddl(schema, table_name, query)
 
     """
     def allowed_conversion(self, new_type, old_type):

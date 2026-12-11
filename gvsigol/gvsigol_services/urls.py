@@ -123,6 +123,7 @@ urlpatterns = [
     path('api/layer_trigger/assign/', services_views.layer_trigger_assign, name='layer_trigger_assign'),
     path('api/layer_trigger/remove/', services_views.layer_trigger_remove, name='layer_trigger_remove'),
     path('api/layer_trigger/toggle/', services_views.layer_trigger_toggle, name='layer_trigger_toggle'),
+    path('api/layer_trigger/history_config/', services_views.layer_trigger_history_config, name='layer_trigger_history_config'),
     path('api/field_add_with_trigger/', services_views.field_add_with_trigger, name='field_add_with_trigger'),
     
     # Connection Trigger utilities

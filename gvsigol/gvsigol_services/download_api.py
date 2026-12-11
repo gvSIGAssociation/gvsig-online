@@ -14,7 +14,8 @@ from gvsigol_core import utils as core_utils
 from gvsigol_core.models import ProjectLayerGroup
 from gvsigol_services.models import Layer, DownloadClipLayer
 from gvsigol_services.download_clip import cached_polygon_layer_ids, polygon_layer_ids
-from gvsigol_services.utils import get_layerread_by_user, get_public_layers_query
+from gvsigol_services.utils import (
+    get_layerread_by_user, get_public_layers_query, localized_layer_abstract)
 
 
 def _is_vector_layer(layer):
@@ -84,7 +85,8 @@ def _serialize_layer(layer, request=None, projects_map=None, polygon_ids=None):
         'id': layer.id,
         'name': layer.name,
         'title': layer.title,
-        'abstract': layer.abstract or '',
+        'abstract': localized_layer_abstract(
+            layer, getattr(request, 'query_params', {}).get('lang')),
         'type': layer.type,
         'kind': kind,
         'public': layer.public,

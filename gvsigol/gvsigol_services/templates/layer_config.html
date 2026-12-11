@@ -617,6 +617,9 @@
 												<td>
 													<strong>{{ lct.trigger.name }}</strong>
 													<span class="label label-default">{{ lct.trigger.timing }}</span>
+													{% if lct.trigger.is_history %}
+													<span class="label label-success"><i class="fa fa-history"></i> {% trans "Change history" %}</span>
+													{% endif %}
 												</td>
 												<td>
 													{% for evt in lct.trigger.get_events_list %}
@@ -624,7 +627,28 @@
 													{% endfor %}
 												</td>
 												<td>
-													{% if lct.field_name %}
+													{% if lct.trigger.is_history and lct.history_table %}
+														<code title="{% trans 'History table' %}">gvsigol_history.{{ lct.history_table }}</code>
+														{% if lct.history_stats %}
+														<div class="text-muted small history-stats" data-id="{{ lct.id }}">
+															<span class="history-rows">{{ lct.history_stats.rows }}</span> {% trans "changes" %} ·
+															<span class="history-size">{{ lct.history_stats.size|filesizeformat }}</span>
+															{% if lct.history_stats.oldest %} · {% trans "since" %} {{ lct.history_stats.oldest|date:"d/m/Y H:i" }}{% endif %}
+														</div>
+														{% endif %}
+														{% if lct.can_manage %}
+														<div class="form-inline" style="margin-top: 4px;">
+															<label class="small" for="history-retention-{{ lct.id }}">{% trans "Keep (days)" %}</label>
+															<input type="number" min="1" class="form-control input-sm history-retention-input" style="width: 90px;"
+																id="history-retention-{{ lct.id }}" data-id="{{ lct.id }}"
+																value="{{ lct.retention_days|default_if_none:'' }}" placeholder="{% trans 'No limit' %}">
+															<button type="button" class="btn btn-xs btn-default btn-history-retention" data-id="{{ lct.id }}"
+																title="{% trans 'Save the retention and remove older changes' %}">
+																<i class="fa fa-save"></i>
+															</button>
+														</div>
+														{% endif %}
+													{% elif lct.field_name %}
 														<code>{{ lct.field_name }}</code>
 													{% else %}
 														<span class="text-muted">-</span>
@@ -2247,6 +2271,33 @@
 			$('#my-modal-dialog').modal('show');
 		});
 		
+		// Retención del histórico de cambios
+		$(document).on('click', '.btn-history-retention', function() {
+			var id = $(this).data('id');
+			var value = $('#history-retention-' + id).val();
+			if (value && !confirm(gettext('Changes older than the retention will be removed from the history and cannot be restored. Continue?'))) {
+				return;
+			}
+			$.ajax({
+				type: 'POST',
+				url: '/gvsigonline/services/api/layer_trigger/history_config/',
+				beforeSend: function(xhr) {
+					xhr.setRequestHeader('X-CSRFToken', Cookies.get('csrftoken'));
+				},
+				data: {'id': id, 'retention_days': value, 'purge': 'true'},
+				success: function(response) {
+					var $stats = $('.history-stats[data-id="' + id + '"]');
+					$stats.find('.history-rows').text(response.rows);
+					messageBox.show('info', gettext('Retention saved') + (response.purged ? ' (' + response.purged + ' ' + gettext('changes removed') + ')' : ''));
+				},
+				error: function(jqXHR) {
+					var error = gettext('Error saving the retention');
+					try { error = JSON.parse(jqXHR.responseText).error || error; } catch (e) {}
+					messageBox.show('error', error);
+				}
+			});
+		});
+
 		// Confirmar eliminación de trigger
 		$(document).on('click', '#btn-confirm-remove-trigger', function() {
 			var id = $(this).data('id');

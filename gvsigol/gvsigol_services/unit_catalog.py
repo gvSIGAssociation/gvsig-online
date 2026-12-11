@@ -9,7 +9,9 @@ dimensions match.
 """
 from __future__ import unicode_literals
 
-from django.utils.translation import gettext as _
+import re
+
+from django.utils.translation import gettext as _, pgettext
 
 
 def _formula_error(message):
@@ -75,12 +77,62 @@ _DIM_POWER = {
 }
 
 
+_DIMENSION_TOKEN = re.compile(r'[A-Za-z_]+')
+
+
+def _dimension_name(name):
+    # Literal msgids so makemessages picks them up; the context keeps them
+    # apart from other "area", "time"... strings of the project.
+    labels = {
+        'length': pgettext('unit dimension', 'length'),
+        'area': pgettext('unit dimension', 'area'),
+        'volume': pgettext('unit dimension', 'volume'),
+        'population': pgettext('unit dimension', 'population'),
+        'density': pgettext('unit dimension', 'density'),
+        'mass': pgettext('unit dimension', 'mass'),
+        'time': pgettext('unit dimension', 'time'),
+        'percent': pgettext('unit dimension', 'percent'),
+    }
+    if name in labels:
+        return labels[name]
+    if name.startswith('currency_'):
+        return pgettext('unit dimension', 'currency ({0})').format(name[len('currency_'):])
+    return name
+
+
+def dimension_label(dimension):
+    """
+    Translated, human readable form of a dimension key, including composite
+    ones built by the formula compiler (area*area, 1/area, sqrt(area),
+    length^4...). Operators and numbers are kept as they are.
+    """
+    if not dimension:
+        return dimension
+    return _DIMENSION_TOKEN.sub(
+        lambda m: m.group(0) if m.group(0) == 'sqrt' else _dimension_name(m.group(0)),
+        str(dimension))
+
+
+def unit_label(code):
+    """
+    Label of a catalogue unit in the active language. Symbols (m², ha...) are
+    universal; only the units written as words are translated. The stored
+    code and the catalogue label used for matching stay unchanged.
+    """
+    meta = UNIT_CATALOG.get(code)
+    if meta is None:
+        return code
+    if code == 'personas':
+        return pgettext('unit', 'persons')
+    return meta['label']
+
+
 def list_units():
     """Return units ready for UI select options."""
     return [
         {
             'value': code,
-            'label': meta['label'],
+            'label': unit_label(code),
             'dimension': meta['dimension'],
         }
         for code, meta in UNIT_CATALOG.items()
@@ -181,7 +233,7 @@ def combine_dimensions(left_dim, right_dim, op_kind):
         if left_dim != right_dim:
             raise _formula_error(
                 _('Incompatible units for addition or subtraction: "{0}" vs "{1}"').format(
-                    left_dim, right_dim))
+                    dimension_label(left_dim), dimension_label(right_dim)))
         return left_dim
     if op_kind == 'product':
         if left_dim is None:
@@ -236,7 +288,7 @@ def apply_result_unit(sql, result_dimension, result_unit):
     if target['dimension'] != result_dimension:
         raise _formula_error(
             _('Result unit "{0}" does not match the formula dimension "{1}"').format(
-                target['label'], result_dimension))
+                unit_label(target['code']), dimension_label(result_dimension)))
     if target['factor'] != 1.0:
         sql = '(({0}) / {1})'.format(sql, repr(target['factor']))
     return sql, result_dimension, target['code']

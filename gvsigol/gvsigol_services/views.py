@@ -101,6 +101,7 @@ from lxml import html
 from django.contrib import messages
 from gvsigol_services import download_clip
 from gvsigol_services import unit_catalog
+from gvsigol_services import layer_history
 
 
 from . import tasks
@@ -1512,14 +1513,7 @@ def layer_add(request):
     return layer_add_with_group(request, None)
 
 def _get_default_abstract(layer_type, title):
-    if layer_type:
-        if layer_type.startswith('v_'):
-            return _('Vector layer containing information on {}').format(title)
-        elif layer_type.startswith('c_'):
-            return _('Raster layer containing information on {}').format(title)
-        elif layer_type.startswith('e_'):
-            return _('External layer providing information on {}').format(title)
-    return _('Layer containing information on {}').format(title)
+    return utils.default_layer_abstract(layer_type, title)
 
 
 @login_required()
@@ -2142,6 +2136,17 @@ def layer_update(request, layer_id):
             if not download_clip.save_layer_clip_config(layer, request.POST, allow_download, is_public):
                 messages.warning(request, _('Only Polygon / MultiPolygon layers can be used as download clip layers.'))
 
+            # Histórico de cambios: activa/desactiva el disparador de histórico de la capa
+            if ds.type == 'v_PostGIS' and 'layer_history_field' in request.POST:
+                from gvsigol_services import layer_history
+                wanted = 'layer_history' in request.POST
+                if wanted != layer_history.is_history_configured(layer):
+                    ok_hist, msg_hist = layer_history.set_layer_history(layer, wanted, request.user.username)
+                    if ok_hist and msg_hist:
+                        messages.success(request, msg_hist)
+                    elif not ok_hist:
+                        messages.error(request, _('Change history: %(error)s') % {'error': msg_hist})
+
             if layer.cached:
                 # Ensure GWC tile layer exists before WMTS options (sync; async task refreshes options)
                 try:
@@ -2168,6 +2173,26 @@ def layer_update(request, layer_id):
         form = LayerUpdateForm(request, layergroup_id=layergroup_id, instance=layer)
         return render(request, 'layer_update.html', _layer_update_build_render_context(
             request, layer, layer_id, layergroup_id, project_id, from_redirect, redirect_to_layergroup, form))
+
+def _layer_history_context(layer, is_view=False):
+    """Estado de la casilla «Activar el historial de cambios» de las propiedades de la capa."""
+    if layer.datastore.type != 'v_PostGIS' or is_view:
+        return None
+    try:
+        from gvsigol_services import layer_history
+        lct = LayerConnectionTrigger.objects.filter(
+            layer=layer, trigger__kind=ConnectionTrigger.KIND_HISTORY).select_related('trigger').first()
+        available = lct is not None or layer_history.history_trigger_for_layer(layer) is not None
+        return {
+            'enabled': bool(lct and lct.is_enabled and lct.is_installed),
+            'configured': lct is not None,
+            'available': available,
+            'trigger_name': lct.trigger.name if lct else None,
+        }
+    except Exception:
+        logger.exception('Error reading layer history state')
+        return None
+
 
 def _layer_update_build_render_context(request, layer, layer_id, layergroup_id, project_id, from_redirect, redirect_to_layergroup, form):
     datastore = Datastore.objects.get(id=layer.datastore.id)
@@ -2243,6 +2268,7 @@ def _layer_update_build_render_context(request, layer, layer_id, layergroup_id, 
         'resource_is_public': layer.public,
         'clip': _layer_clip_context(layer),
         'is_view': is_view,
+        'history': _layer_history_context(layer, is_view),
         'redirect_to_layergroup': redirect_to_layergroup,
         'layergroup_id': layergroup_id,
         'project_id': project_id,
@@ -3309,40 +3335,7 @@ def _force_uninstall_layer_trigger(layer_trigger):
     ignorando la bandera is_installed. Útil para limpieza al eliminar capas.
     """
     try:
-        if layer_trigger.layer.datastore.connection is None:
-            return False, 'Layer datastore has no associated connection'
-        
-        schema, table = layer_trigger.get_schema_and_table()
-        
-        i, params = layer_trigger.layer.datastore.connection.get_db_connection()
-        
-        if i is None:
-            return False, 'Could not connect to database'
-        
-        try:
-            drop_trigger_sql = layer_trigger.trigger.generate_drop_trigger_sql(schema, table)
-            drop_function_sql = layer_trigger.trigger.generate_drop_function_sql(schema, table)
-            
-            logger.debug(f"Ejecutando: {drop_trigger_sql}")
-            i.cursor.execute(drop_trigger_sql)
-            
-            logger.debug(f"Ejecutando: {drop_function_sql}")
-            i.cursor.execute(drop_function_sql)
-            
-            i.conn.commit()
-            i.close()
-            
-            return True, 'Trigger uninstalled successfully'
-            
-        except Exception as e:
-            logger.error(f"Error ejecutando SQL de desinstalación: {e}")
-            try:
-                i.conn.rollback()
-                i.close()
-            except:
-                pass
-            return False, str(e)
-            
+        return layer_trigger.force_uninstall()
     except Exception as e:
         logger.error(f"Error en _force_uninstall_layer_trigger: {e}")
         return False, str(e)
@@ -3753,6 +3746,7 @@ def layer_config(request, layer_id):
         if layer.datastore and layer.datastore.connection:
             connection = layer.datastore.connection
             datastore_schema = layer.datastore.get_schema_name()
+            ConnectionTrigger.ensure_history_trigger(connection, request.user.username)
             
             # Obtener todos los triggers de la conexión
             available_triggers = ConnectionTrigger.objects.filter(
@@ -3778,6 +3772,13 @@ def layer_config(request, layer_id):
             layer_connection_triggers = []
             for lt in layer_connection_triggers_raw:
                 lt.can_manage = lt.trigger.can_use(request.user)
+                lt.history_stats = None
+                if lt.trigger.is_history and lt.history_table:
+                    try:
+                        from gvsigol_services import layer_history
+                        lt.history_stats = layer_history.history_stats(lt)
+                    except Exception:
+                        logger.exception("Error reading layer history stats")
                 layer_connection_triggers.append(lt)
         
         # Obtener campos ya usados por triggers calculados (para filtrar en el selector)
@@ -8598,8 +8599,13 @@ def connection_config(request, connection_id):
             messages.error(request, _('Configuration is only available for PostGIS connections'))
             return HttpResponseRedirect(reverse('connection_list'))
         
+        # El trigger de sistema "Histórico de cambios" siempre está disponible
+        ConnectionTrigger.ensure_history_trigger(connection, request.user.username)
+
         # Obtener triggers de esta conexión
-        triggers = ConnectionTrigger.objects.filter(connection=connection).order_by('name')
+        triggers = list(ConnectionTrigger.objects.filter(connection=connection).order_by('name'))
+        for trigger in triggers:
+            trigger.deletable = trigger.can_be_deleted_by(request.user)
         
         # Obtener otras conexiones PostGIS para la opción de duplicar triggers
         # Excluir la conexión actual
@@ -8751,6 +8757,11 @@ def connection_trigger_update(request, connection_id, trigger_id):
         available_schemas = list(Datastore.objects.filter(connection=connection).values_list('name', flat=True).distinct())
         selected_schemas = trigger.get_schemas_list()
         
+        if request.method == 'POST' and trigger.is_history:
+            # El disparador de histórico es de solo lectura: se puede ver y duplicar
+            messages.error(request, _('The change history trigger cannot be edited'))
+            return HttpResponseRedirect(reverse('connection_trigger_update', args=[connection.id, trigger.id]))
+
         if request.method == 'POST':
             name = request.POST.get('name', '').strip()
             description = request.POST.get('description', '').strip()
@@ -8765,6 +8776,11 @@ def connection_trigger_update(request, connection_id, trigger_id):
             except:
                 schemas = []
             is_calculated_field = request.POST.get('is_calculated_field') == '1'
+            if trigger.is_history:
+                # El histórico siempre va en los tres eventos, después y por sentencia
+                timing = ConnectionTrigger.TIMING_AFTER
+                events = ['INSERT', 'UPDATE', 'DELETE']
+                is_calculated_field = False
             
             # Validaciones
             if not name:
@@ -8954,6 +8970,7 @@ def connection_triggers_api(request, connection_id, trigger_id=None):
                     'timing': trigger.timing,
                     'sql_code': trigger.sql_code,
                     'is_calculated_field': trigger.is_calculated_field,
+                    'kind': trigger.kind,
                     'created_by': trigger.created_by,
                     'created_at': trigger.created_at.isoformat(),
                     'updated_at': trigger.updated_at.isoformat(),
@@ -8969,6 +8986,7 @@ def connection_triggers_api(request, connection_id, trigger_id=None):
                         'event': t.event,
                         'timing': t.timing,
                         'is_calculated_field': t.is_calculated_field,
+                        'kind': t.kind,
                     } for t in triggers]
                 })
         
@@ -9007,6 +9025,8 @@ def connection_triggers_api(request, connection_id, trigger_id=None):
             data = json.loads(request.body)
             
             trigger = ConnectionTrigger.objects.get(id=trigger_id, connection=connection)
+            if trigger.is_history:
+                return JsonResponse({'error': _('The change history trigger cannot be edited')}, status=403)
             
             # Validar nombre único si cambió
             if data['name'] != trigger.name and ConnectionTrigger.objects.filter(connection=connection, name=data['name']).exists():
@@ -9031,6 +9051,10 @@ def connection_triggers_api(request, connection_id, trigger_id=None):
                 return JsonResponse({'error': _('Trigger ID is required')}, status=400)
             
             trigger = ConnectionTrigger.objects.get(id=trigger_id, connection=connection)
+            if not trigger.can_be_deleted_by(request.user):
+                # El de la conexión del sistema no se borra; las copias en BD externas,
+                # solo un superusuario (se quita de sus capas; las tablas se conservan)
+                return JsonResponse({'error': _('The change history trigger cannot be deleted')}, status=403)
             
             # Desinstalar de todas las capas donde está aplicado
             layer_triggers = LayerConnectionTrigger.objects.filter(trigger=trigger)
@@ -9044,6 +9068,10 @@ def connection_triggers_api(request, connection_id, trigger_id=None):
                 # Eliminar la asignación
                 layer_trigger.delete()
             
+            if trigger.is_history:
+                # La función del histórico de esta copia (las tablas se conservan)
+                layer_history.drop_function(trigger)
+
             # Eliminar el trigger de la conexión
             trigger.delete()
             
@@ -9151,6 +9179,7 @@ def connection_trigger_duplicate(request):
             is_calculated_field=source_trigger.is_calculated_field,
             sql_code=source_trigger.sql_code,
             allow_all=source_trigger.allow_all,
+            kind=source_trigger.kind,
             created_by=request.user.username,
         )
         
@@ -9320,6 +9349,53 @@ def layer_trigger_remove(request):
 @login_required()
 @require_POST
 @staff_required
+def layer_trigger_history_config(request):
+    """
+    Guarda la retención (días) del histórico de cambios de una capa. Vacío = sin límite.
+    Con purge=true aplica la retención en el momento.
+    """
+    from gvsigol_services import layer_history
+    try:
+        layer_trigger = LayerConnectionTrigger.objects.select_related('layer', 'trigger').get(
+            id=int(request.POST.get('id')))
+    except (TypeError, ValueError, LayerConnectionTrigger.DoesNotExist):
+        return JsonResponse({'error': _('Assignment not found')}, status=404)
+    if not layer_trigger.trigger.is_history:
+        return JsonResponse({'error': _('This trigger is not a change history trigger')}, status=400)
+    if not utils.can_manage_layer(request, layer_trigger.layer):
+        return JsonResponse({'error': _('Permission denied')}, status=403)
+    raw = (request.POST.get('retention_days') or '').strip()
+    if raw == '':
+        retention = None
+    else:
+        try:
+            retention = int(raw)
+            if retention < 1:
+                raise ValueError()
+        except ValueError:
+            return JsonResponse({'error': _('Retention must be a positive number of days')}, status=400)
+    layer_trigger.retention_days = retention
+    layer_trigger.save(update_fields=['retention_days'])
+    purged = 0
+    try:
+        if retention and request.POST.get('purge', 'false').lower() == 'true':
+            purged = layer_history.purge(layer_trigger)
+        stats = layer_history.history_stats(layer_trigger)
+    except Exception as e:
+        logger.exception("Error applying history retention")
+        return JsonResponse({'error': str(e)}, status=500)
+    return JsonResponse({
+        'success': True,
+        'retention_days': retention,
+        'purged': purged,
+        'rows': stats['rows'] if stats else 0,
+        'size': stats['size'] if stats else 0,
+    })
+
+
+@login_required()
+@require_POST
+@staff_required
 def layer_trigger_toggle(request):
     """
     Habilita o deshabilita un trigger asignado a una capa.
@@ -9458,6 +9534,7 @@ def field_add_with_trigger(request):
             i.add_column(schema, table, field_name, db_type)
             i.conn.commit()
             i.close()
+            layer_history.log_layer_columns(layer)
             
         except Exception as e:
             logger.exception("Error creating field")
@@ -9840,7 +9917,10 @@ def db_field_delete(request):
             params = json.loads(layer.datastore.connection_params)
             con = Introspect(database=params['database'], host=params['host'], port=params['port'], user=params['user'], password=params['passwd'])
             schema = params.get('schema', 'public')
-            con.delete_column(schema, layer.source_name, field)
+            field_conf, field_enum = layer_history.layer_field_meta(layer, field)
+            con.delete_column(schema, layer.source_name, field, username=request.user.username,
+                              history_label=_('Delete field: {0}').format(field),
+                              field_conf=field_conf, enumeration=field_enum)
             con.close()
 
             layer_conf = ast.literal_eval(layer.conf) if layer.conf else {}
@@ -9865,6 +9945,7 @@ def db_field_delete(request):
             layer_conn_triggers.delete()
 
 
+            layer_history.log_layer_columns(layer)
             gs = geographic_servers.get_instance().get_server_by_id(layer.datastore.workspace.server.id)
             gs.reload_featuretype(layer, nativeBoundingBox=False, latLonBoundingBox=False)
             gs.reload_nodes()
@@ -9927,6 +10008,7 @@ def db_field_rename(request):
                 triggerDef.save()
                 triggerDef.install()
 
+            layer_history.log_layer_columns(layer)
             gs = geographic_servers.get_instance().get_server_by_id(layer.datastore.workspace.server.id)
             gs.reload_featuretype(layer, nativeBoundingBox=False, latLonBoundingBox=False)
             gs.reload_nodes()
@@ -10236,6 +10318,7 @@ def db_add_field(request):
                     logger.exception("Error creating trigger for calculated field")
                     raise
 
+            layer_history.log_layer_columns(layer)
             expose_pks = gs.datastore_check_exposed_pks(layer.datastore)
             gs.reload_featuretype(layer, nativeBoundingBox=False, latLonBoundingBox=False)
             gs.reload_nodes()

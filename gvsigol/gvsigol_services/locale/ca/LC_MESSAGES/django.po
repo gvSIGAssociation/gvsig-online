@@ -4909,7 +4909,7 @@ msgstr "Capa vectorial que conté informació sobre {}"
 
 #: gvsigol_services/views.py:1429
 msgid "Raster layer containing information on {}"
-msgstr "Capa més ràpida que conté informació sobre {}"
+msgstr "Capa ràster que conté informació sobre {}"
 
 #: gvsigol_services/views.py:1431
 msgid "External layer providing information on {}"
@@ -6222,6 +6222,110 @@ msgstr "Ha d'introduir un nom per a l'enumeració"
 msgid "Update interval (seconds, minimum 30)"
 msgstr "Interval d'actualització (segons, mínim 30)"
 
+msgid "Change history"
+msgstr "Historial de canvis"
+
+msgid "Change history (system)"
+msgstr "Historial de canvis (sistema)"
+
+msgid "Change history can only be enabled on tables (not on views)"
+msgstr "L'historial de canvis només es pot activar en taules (no en vistes)"
+
+msgid "Change history disabled successfully"
+msgstr "Historial de canvis desactivat"
+
+msgid "Change history enabled successfully"
+msgstr "Historial de canvis activat"
+
+msgid "Change history is only supported for PostGIS connections"
+msgstr "L'historial de canvis només està disponible en connexions PostGIS"
+
+msgid "Change history requires a single-column primary key"
+msgstr "L'historial de canvis necessita una clau primària d'una sola columna"
+
+msgid "Change history trigger. Assign it to a layer (or tick «Enable change history» in the layer properties) to keep its change history."
+msgstr "Disparador de l'historial de canvis. Assigna'l a una capa (o marca «Activar l'historial de canvis» a les propietats de la capa) per a guardar-ne l'historial."
+
+msgid "Change history trigger: it always runs AFTER insert, update and delete, once per statement (three triggers on the table). The code is the PL/pgSQL function that writes the history."
+msgstr "Disparador de l'historial de canvis: s'executa sempre DESPRÉS d'inserir, modificar i esborrar, una vegada per sentència (tres disparadors a la taula). El codi és la funció PL/pgSQL que escriu l'historial."
+
+#, python-format
+msgid "Change history: %(error)s"
+msgstr "Historial de canvis: %(error)s"
+
+msgid "Days the change history is kept (empty: no limit)"
+msgstr "Dies que es guarda l'historial de canvis (buit: sense límit)"
+
+msgid "Edit trigger"
+msgstr "Editar disparador"
+
+msgid "View trigger"
+msgstr "Veure disparador"
+
+msgid "View code (read only)"
+msgstr "Veure el codi (només lectura)"
+
+msgid "Enable change history"
+msgstr "Activar l'historial de canvis"
+
+msgid "History table"
+msgstr "Taula d'historial"
+
+msgid "Keep (days)"
+msgstr "Guardar (dies)"
+
+msgid "Keeps the previous version of every change so it can be recovered from the viewer."
+msgstr "Guarda la versió anterior de cada canvi per a poder recuperar-la des del visor."
+
+msgid "Read only: it can be viewed and duplicated to another connection, but not edited or deleted."
+msgstr "Només lectura: es pot veure i duplicar a una altra connexió, però no editar ni eliminar."
+
+msgid "Save the retention and remove older changes"
+msgstr "Guardar la retenció i eliminar els canvis més antics"
+
+msgid "Some features were modified after this operation; undoing it would overwrite those changes"
+msgstr "Alguns registres es van modificar després d'aquesta operació; desfer-la sobreescriuria aquests canvis"
+
+msgid "Statement-level trigger: use the transition tables new_rows (INSERT/UPDATE) and old_rows (UPDATE/DELETE). Arguments: TG_ARGV[0] history table, TG_ARGV[1] primary key, TG_ARGV[2] geometry columns."
+msgstr "Disparador per sentència: usa les taules de transició new_rows (INSERT/UPDATE) i old_rows (UPDATE/DELETE). Arguments: TG_ARGV[0] taula d'historial, TG_ARGV[1] clau primària, TG_ARGV[2] columnes geomètriques."
+
+msgid "The change history trigger cannot be deleted"
+msgstr "El disparador de l'historial de canvis no es pot eliminar"
+
+msgid "The change history trigger cannot be edited"
+msgstr "El disparador de l'historial de canvis no es pot editar"
+
+msgid "The change history trigger is assigned but disabled (see the layer configuration)."
+msgstr "El disparador de l'historial de canvis està assignat però desactivat (vegeu la configuració de la capa)."
+
+#, python-format
+msgid "The layer already has another change history trigger: %(name)s"
+msgstr "La capa ja té un altre disparador d'historial de canvis: %(name)s"
+
+msgid "The layer has no change history"
+msgstr "La capa no té historial de canvis"
+
+msgid "This connection has no change history trigger. Copy it from the system connection in the connection configuration."
+msgstr "Aquesta connexió no té disparador d'historial de canvis. Copia'l des de la connexió del sistema a la configuració de la connexió."
+
+msgid "This trigger is not a change history trigger"
+msgstr "Aquest disparador no és d'historial de canvis"
+
+msgid "changes"
+msgstr "canvis"
+
+msgid "since"
+msgstr "des de"
+
+#: gvsigol_services/layer_history.py
+msgid "Delete field: {0}"
+msgstr "Esborrar camp: {0}"
+
+#: gvsigol_services/layer_history.py
+msgid "Column changes made outside gvSIG Online"
+msgstr "Canvis de columnes fets fora de gvSIG Online"
+
+
 # Conexiones: tipo «API con clave»
 msgid "Service URL"
 msgstr "URL del servei"
@@ -6254,3 +6358,6 @@ msgstr "El servei rebutja la clau (HTTP %(status)s)"
 msgid "API with key"
 msgstr "API amb clau"
 
+# Pestaña de propiedades de la capa (layer_add, layer_update, layer_create)
+msgid "Layer properties"
+msgstr "Propietats de capa"

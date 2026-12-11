@@ -21,6 +21,7 @@ from django.utils.translation import gettext as _
 from gvsigol_services.unit_catalog import (
     apply_result_unit,
     combine_dimensions,
+    dimension_label,
     power_dimension,
     resolve_unit_meta,
 )
@@ -342,7 +343,7 @@ class _FormulaCompiler(ast.NodeVisitor):
             if first_dim is not None:
                 raise FormulaError(
                     _('"{0}" requires a dimensionless argument, got "{1}"').format(
-                        name, first_dim))
+                        name, dimension_label(first_dim)))
             if name == 'exp':
                 return '(exp({0}))'.format(value), None
             # ln/log10 are undefined for values <= 0

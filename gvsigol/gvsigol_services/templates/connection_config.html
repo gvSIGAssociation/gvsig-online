@@ -90,6 +90,11 @@
 												<i class="fa fa-calculator"></i>
 											</span>
 										{% endif %}
+										{% if trigger.is_history %}
+											<span class="label label-success" title="{% trans 'Change history trigger. Assign it to a layer (or tick «Enable change history» in the layer properties) to keep its change history.' %}">
+												<i class="fa fa-history"></i> {% trans "Change history" %}
+											</span>
+										{% endif %}
 									</td>
 									<td>{{ trigger.description|default:"-"|truncatechars:60 }}</td>
 									<td>
@@ -108,10 +113,16 @@
 										{% endif %}
 									</td>
 									<td class="pl-col-actions pl-col-actions--first">
+										{% if trigger.is_history %}
+										<a href="{% url 'connection_trigger_update' connection.id trigger.id %}" class="btn btn-success" title="{% trans 'View code (read only)' %}">
+											<i class="fa fa-eye"></i>
+										</a>
+										{% else %}
 										<a href="{% url 'connection_trigger_update' connection.id trigger.id %}" 
 											class="btn btn-success" title="{% trans 'Edit' %}">
 											<i class="fa fa-edit"></i>
 										</a>
+										{% endif %}
 									</td>
 									<td class="pl-col-actions">
 										<button type="button" class="btn btn-info btn-duplicate-trigger" 
@@ -121,11 +132,17 @@
 										</button>
 									</td>
 									<td class="pl-col-actions pl-col-actions--last">
+										{% if not trigger.deletable %}
+										<button type="button" class="btn btn-danger" disabled title="{% trans 'The change history trigger cannot be deleted' %}">
+											<i class="fa fa-trash"></i>
+										</button>
+										{% else %}
 										<button type="button" class="btn btn-danger btn-delete-trigger" 
 											data-id="{{ trigger.id }}" data-name="{{ trigger.name }}"
 											title="{% trans 'Delete' %}">
 											<i class="fa fa-trash"></i>
 										</button>
+										{% endif %}
 									</td>
 								</tr>
 								{% endfor %}

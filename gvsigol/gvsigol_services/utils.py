@@ -141,6 +141,44 @@ page_param: str = "page",page_size_param: str = "page_size",):
 _VALENCIAN_TITLE_LEGACY_KEYS = ('title-va', 'title-ca-es@valencia')
 
 
+def default_layer_abstract(layer_type, title):
+    """Resumen que se guarda cuando la capa se da de alta sin él (en el idioma activo)."""
+    if layer_type:
+        if layer_type.startswith('v_'):
+            return _('Vector layer containing information on {}').format(title)
+        elif layer_type.startswith('c_'):
+            return _('Raster layer containing information on {}').format(title)
+        elif layer_type.startswith('e_'):
+            return _('External layer providing information on {}').format(title)
+    return _('Layer containing information on {}').format(title)
+
+
+def localized_layer_abstract(layer, lang):
+    """
+    El resumen por defecto se guarda en el idioma de quien dio de alta la capa. Si el de la
+    capa es ese texto (en cualquier idioma), se devuelve en `lang`; si no, el escrito a mano.
+    """
+    from django.conf import settings
+    from django.utils import translation
+
+    abstract = layer.abstract or ''
+    if not abstract or not lang:
+        return abstract
+    langs = {'es', 'en', 'ca', 'ca-es-valencia', 'pt', 'pt-br', 'de', 'eu'}
+    langs.update(code for code, _name in settings.LANGUAGES)
+    titles = {layer.title, layer.name}
+    is_default = False
+    for code in langs:
+        with translation.override(code):
+            if any(abstract == default_layer_abstract(layer.type, t) for t in titles if t):
+                is_default = True
+                break
+    if not is_default:
+        return abstract
+    with translation.override(lang):
+        return default_layer_abstract(layer.type, layer.title or layer.name)
+
+
 def get_field_title_for_lang(field_conf, lang_id, default_name=None):
     """
     Resuelve el título de un campo para un idioma, con compatibilidad hacia atrás
@@ -1679,20 +1717,11 @@ def _cleanup_layer_database_triggers(layer):
             try:
                 # Forzar desinstalación del trigger de la base de datos
                 if lt.layer.datastore and lt.layer.datastore.connection:
-                    schema, table = lt.get_schema_and_table()
-                    i, params = lt.layer.datastore.connection.get_db_connection()
-                    if i:
-                        try:
-                            drop_trigger_sql = lt.trigger.generate_drop_trigger_sql(schema, table)
-                            drop_function_sql = lt.trigger.generate_drop_function_sql(schema, table)
-                            i.cursor.execute(drop_trigger_sql)
-                            i.cursor.execute(drop_function_sql)
-                            i.conn.commit()
-                            logger.info(f"Trigger {lt.trigger.name} desinstalado de capa {layer.name}")
-                        except Exception as e:
-                            logger.warning(f"Error ejecutando SQL de desinstalación para {lt.trigger.name}: {e}")
-                        finally:
-                            i.close()
+                    ok, msg = lt.force_uninstall()
+                    if ok:
+                        logger.info(f"Trigger {lt.trigger.name} desinstalado de capa {layer.name}")
+                    else:
+                        logger.warning(f"Error ejecutando SQL de desinstalación para {lt.trigger.name}: {msg}")
             except Exception as e:
                 logger.warning(f"Error desinstalando trigger {lt.trigger.name} de capa {layer.name}: {e}")
     except Exception as e:

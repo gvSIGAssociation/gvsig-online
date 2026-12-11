@@ -59,12 +59,18 @@
 						<li>{% trans "Services" %}</li>
 						<li><a href="{% url 'connection_list' %}">{% trans "Connections" %}</a></li>
 						<li><a href="{% url 'connection_config' connection.id %}">{{ connection.name }}</a></li>
-						<li aria-current="page">{% trans "Add trigger" %}</li>
+						<li aria-current="page">{% if trigger.is_history %}{% trans "View trigger" %}{% elif trigger %}{% trans "Edit trigger" %}{% else %}{% trans "Add trigger" %}{% endif %}</li>
 					</ol>
 				</nav>
-				<h1 class="gol-pg-title"><span class="gol-pg-icon" aria-hidden="true"><i class="fa fa-bolt"></i></span>{% trans "Add trigger" %}<span class="gol-pg-chip" title="{% trans 'Connection' %}"><i class="fa fa-plug" aria-hidden="true"></i> {{ connection.name }}</span></h1>
+				<h1 class="gol-pg-title"><span class="gol-pg-icon" aria-hidden="true"><i class="fa fa-{% if trigger.is_history %}history{% else %}bolt{% endif %}"></i></span>{% if trigger.is_history %}{% trans "View trigger" %}{% elif trigger %}{% trans "Edit trigger" %}{% else %}{% trans "Add trigger" %}{% endif %}<span class="gol-pg-chip" title="{% trans 'Connection' %}"><i class="fa fa-plug" aria-hidden="true"></i> {{ connection.name }}</span></h1>
 				<p class="gol-pg-lead">{% trans "SQL that the database runs on its own when rows of the chosen tables are inserted, updated or deleted." context "services" %}</p>
 			</div>
+
+			{% for message in messages %}
+			<div class="pf-error-msg" style="display: block;" role="alert">
+				<i class="fa fa-exclamation-circle"></i> {{ message }}
+			</div>
+			{% endfor %}
 
 			{% if error_message %}
 			<div class="pf-error-msg" style="display: block;" role="alert">
@@ -109,7 +115,7 @@
 										<div class="col-md-6">
 											<div class="form-group">
 												<label>{% trans "Timing" %} <span class="text-danger">*</span></label>
-												<select class="form-control" id="timing" name="timing" required>
+												<select class="form-control" id="timing" name="timing" required {% if trigger.is_history %}disabled{% endif %}>
 													<option value="BEFORE" {% if trigger.timing == 'BEFORE' %}selected{% endif %}>{% trans "Before" %}</option>
 													<option value="AFTER" {% if trigger.timing == 'AFTER' or not trigger %}selected{% endif %}>{% trans "After" %}</option>
 												</select>
@@ -121,23 +127,31 @@
 												<div class="tr-events">
 													<label class="checkbox-inline">
 														<input type="checkbox" name="events" value="INSERT"
-															{% if 'INSERT' in trigger_events %}checked{% endif %}>
+															{% if 'INSERT' in trigger_events %}checked{% endif %} {% if trigger.is_history %}disabled{% endif %}>
 														{% trans "Insert" %}
 													</label>
 													<label class="checkbox-inline">
 														<input type="checkbox" name="events" value="UPDATE"
-															{% if 'UPDATE' in trigger_events %}checked{% endif %}>
+															{% if 'UPDATE' in trigger_events %}checked{% endif %} {% if trigger.is_history %}disabled{% endif %}>
 														{% trans "Update" %}
 													</label>
 													<label class="checkbox-inline">
 														<input type="checkbox" name="events" value="DELETE"
-															{% if 'DELETE' in trigger_events %}checked{% endif %}>
+															{% if 'DELETE' in trigger_events %}checked{% endif %} {% if trigger.is_history %}disabled{% endif %}>
 														{% trans "Delete" %}
 													</label>
 												</div>
 											</div>
 										</div>
 									</div>
+
+									{% if trigger.is_history %}
+									<div class="alert alert-info" style="padding: 8px 12px;">
+										<i class="fa fa-history"></i>
+										{% trans "Change history trigger: it always runs AFTER insert, update and delete, once per statement (three triggers on the table). The code is the PL/pgSQL function that writes the history." %}
+										<br><strong>{% trans "Read only: it can be viewed and duplicated to another connection, but not edited or deleted." %}</strong>
+									</div>
+									{% endif %}
 
 									<h4 class="tr-section-title">{% trans "Scope" %}</h4>
 
@@ -163,7 +177,7 @@
 
 									<h4 class="tr-section-title">{% trans "Options" %}</h4>
 
-									<div class="form-group">
+									<div class="form-group" {% if trigger.is_history %}style="display: none;"{% endif %}>
 										<div class="checkbox">
 											<label>
 												<input type="checkbox" id="is_calculated_field" name="is_calculated_field" value="1"
@@ -195,6 +209,15 @@ BEGIN
     RETURN NEW;  -- Use RETURN OLD; for DELETE-only triggers
 END;{% endif %}</textarea>
 										<div class="help-block tr-sql-help">
+											{% if trigger.is_history %}
+											<p class="text-muted">
+												{% trans "Statement-level trigger: use the transition tables new_rows (INSERT/UPDATE) and old_rows (UPDATE/DELETE). Arguments: TG_ARGV[0] history table, TG_ARGV[1] primary key, TG_ARGV[2] geometry columns." %}
+											</p>
+											<p>
+												<strong>{% trans "Template variables" %}:</strong>
+												<code>{history_schema}</code>, <code>{st_asewkb}</code>, <code>{control_fields}</code>
+											</p>
+											{% else %}
 											<p class="text-muted">
 												{% trans "Use NEW to reference the new row (INSERT/UPDATE) and OLD for the old row (UPDATE/DELETE)." %}
 											</p>
@@ -214,6 +237,7 @@ END;{% endif %}</textarea>
 													<i class="fa fa-question-circle"></i>
 												</a>
 											</p>
+											{% endif %}
 										</div>
 									</div>
 								</div>
@@ -276,8 +300,12 @@ END;{% endif %}</textarea>
 						<!-- Fin Tab Permisos -->
 					</div>
 					<div class="gol-pg-footer gol-pg-footer--sticky">
+						{% if trigger.is_history %}
+						<a href="{% url 'connection_config' connection.id %}" class="btn-pf-secondary">{% trans "Back" %}</a>
+						{% else %}
 						<a href="{% url 'connection_config' connection.id %}" class="btn-pf-secondary">{% trans "Cancel" %}</a>
 						<button type="submit" class="btn-pf-save"><i class="fa fa-floppy-o"></i> {% trans "Save trigger" %}</button>
+						{% endif %}
 					</div>
 				</div>
 		</form>
@@ -332,6 +360,8 @@ $(document).ready(function() {
 <script>
 $(document).ready(function() {
 	var connectionId = {{ connection.id }};
+	// Disparador de histórico: solo lectura (el servidor también rechaza los cambios)
+	var READ_ONLY = {% if trigger.is_history %}true{% else %}false{% endif %};
 	
 	// Inicializar tooltips
 	$('[data-toggle="tooltip"]').tooltip({ container: 'body' });
@@ -345,7 +375,8 @@ $(document).ready(function() {
 		smartIndent: true,
 		matchBrackets: true,
 		autofocus: false,
-		autoRefresh: true
+		autoRefresh: true,
+		readOnly: READ_ONLY
 	});
 	
 	// Igualar la columna del SQL (etiqueta + editor + ayuda) a la altura del formulario
@@ -440,6 +471,12 @@ $(document).ready(function() {
 	
 	// Actualizar al cargar
 	updateCompatibleDatastores();
+
+	if (READ_ONLY) {
+		$('#trigger-form').find('input, textarea, select').not('[type="hidden"]').prop('disabled', true);
+		$('#schemas-input').prop('disabled', true).trigger('change.select2');
+		$('#trigger-form').on('submit', function(e) { e.preventDefault(); return false; });
+	}
 	
 	// Antes de enviar, sincronizar CodeMirror y guardar los esquemas
 	$('#trigger-form').on('submit', function(e) {

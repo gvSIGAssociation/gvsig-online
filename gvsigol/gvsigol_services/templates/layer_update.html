@@ -54,7 +54,7 @@
 		<div class="gol-pg-card gol-pg-card--full gol-pg-card--aside gol-pg-card--keep-fields">
 		<ul class="nav nav-tabs">
           	<li class="active"><a href="#tab-layer-general" data-toggle="tab"><i class="fa fa-cog tab-icon"></i> {% trans "General" %}</a></li>
-          	<li><a href="#tab-layer-properties" data-toggle="tab"><i class="fa fa-eye tab-icon"></i> {% trans "Display properties" %}</a></li>
+          	<li><a href="#tab-layer-properties" data-toggle="tab"><i class="fa fa-eye tab-icon"></i> {% trans "Layer properties" %}</a></li>
 			{% if MANAGE_PERMISSION_UI or user.is_superuser %} <li><a href="#tab-layer-permissions" data-toggle="tab"><i class="fa fa-lock tab-icon"></i> {% trans "Permissions" %}</a></li> {% endif %}
           	{% if datastore_type|slice:":9" == "v_PostGIS" %}<li><a href="#tab-layer-clip" data-toggle="tab"><i class="fa fa-crop tab-icon"></i> {% trans "Clip" context "download" %}</a></li>{% endif %}
           	<li><a href="#tab-layer-metadata" data-toggle="tab"><i class="fa fa-info-circle tab-icon"></i> {% trans "Metadata" %}</a></li>
@@ -203,6 +203,15 @@
 										<input type="checkbox" name="allow_calculated_fields"  id="allow_calculated_fields"/>
 										{% endif %}
 										<label for="allow_calculated_fields">{% trans "Allow calculated attributes" %}</label>
+									</div>
+									{% endif %}
+									{% if history %}
+									<div class="col-md-4 form-group">
+										<input type="hidden" name="layer_history_field" value="1"/>
+										<input type="checkbox" name="layer_history" id="layer_history"
+											{% if history.configured %}checked{% endif %}
+											{% if not history.available %}disabled{% endif %}/>
+										<label for="layer_history"{% if not history.available %} title="{% trans 'This connection has no change history trigger. Copy it from the system connection in the connection configuration.' %}"{% elif history.configured and not history.enabled %} title="{% trans 'The change history trigger is assigned but disabled (see the layer configuration).' %}"{% endif %}>{% trans "Enable change history" %}</label>
 									</div>
 									{% endif %}
 								</div>

@@ -169,6 +169,29 @@ def setup_periodic_tasks(sender, **kwargs):
         defaults={'crontab': schedule}
     )
 
+    # Retención del histórico de cambios de las capas (gvsigol_services.layer_history)
+    purge_task_name = 'gvsigol_services.tasks.purge_layer_history'
+    purge_schedule, _ = CrontabSchedule.objects.get_or_create(
+        minute='45',
+        hour='3',
+        day_of_week='*',
+        day_of_month='*',
+        month_of_year='*'
+    )
+    PeriodicTask.objects.get_or_create(
+        name=purge_task_name,
+        task=purge_task_name,
+        defaults={'crontab': purge_schedule}
+    )
+
+
+@celery_app.task(bind=True)
+def purge_layer_history(self):
+    from gvsigol_services import layer_history
+    result = layer_history.purge_all()
+    logger.info('Layer history purged: %s', result)
+    return result
+
 def do_layer_cache_clear(layer, server):
     server.clearCache(layer.datastore.workspace.name, layer)
     layer_group = LayerGroup.objects.get(id=layer.layer_group_id)
