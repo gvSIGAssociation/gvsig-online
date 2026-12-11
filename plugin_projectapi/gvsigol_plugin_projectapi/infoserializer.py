@@ -59,6 +59,7 @@ class LayerSerializer(serializers.ModelSerializer):
     can_use_calculated_fields = serializers.SerializerMethodField('can_use_calculated_fields_')
     can_edit_style = serializers.SerializerMethodField('can_edit_style_')
     is_view = serializers.SerializerMethodField('get_is_view')
+    has_history = serializers.SerializerMethodField('get_has_history')
     public = serializers.SerializerMethodField('is_public')
     service_version = serializers.SerializerMethodField('get_external_service_version')
     description = serializers.SerializerMethodField('get_description_')
@@ -299,6 +300,19 @@ class LayerSerializer(serializers.ModelSerializer):
                 return services_utils.can_write_layer(self.context['request'], obj, user_profile=self.context.get('user_profile'))
             else:
                 return False
+        except Exception:
+            return False
+
+    def get_has_history(self, obj):
+        """
+        La capa tiene activo el histórico de cambios (gvsigol_services.layer_history).
+        El visor solo ofrece «Historial» si además la capa es editable para el usuario.
+        """
+        try:
+            if obj.type != 'v_PostGIS':
+                return False
+            from gvsigol_services.layer_history import is_history_active
+            return is_history_active(obj)
         except Exception:
             return False
 
@@ -667,7 +681,7 @@ class LayerSerializer(serializers.ModelSerializer):
         
     class Meta:
         model = Layer
-        fields = ['id', 'name', 'title', 'abstract', 'type', 'visible', 'queryable', 'cached', 'single_image', 'real_time', 'update_interval', 'vector_tile', 'created_by', 'thumbnail', 'layer_group_id', 'icon', 'last_change', 'latlong_extent', 'native_extent', 'native_srs', 'external_layers', 'external_url', 'external_tilematrixset', 'workspace', 'image_type', 'writable', 'is_view', 'has_geometry', 'public', 'external', 'service_version', 'description', 'wms_url', 'wfs_url', 'cache_url', 'tms_url', 'legend_url', 'styles', 'baselayer', 'default_baselayer', 'order', 'external_params', 'featureapi_endpoint', 'time_enabled', 'allow_download', 'allow_calculated_fields', 'can_use_calculated_fields', 'can_edit_style', 'detailed_info_button_title' ,'detailed_info_enabled' ,'detailed_info_html', 'metadata', 'metadata_url']
+        fields = ['id', 'name', 'title', 'abstract', 'type', 'visible', 'queryable', 'cached', 'single_image', 'real_time', 'update_interval', 'vector_tile', 'created_by', 'thumbnail', 'layer_group_id', 'icon', 'last_change', 'latlong_extent', 'native_extent', 'native_srs', 'external_layers', 'external_url', 'external_tilematrixset', 'workspace', 'image_type', 'writable', 'is_view', 'has_history', 'has_geometry', 'public', 'external', 'service_version', 'description', 'wms_url', 'wfs_url', 'cache_url', 'tms_url', 'legend_url', 'styles', 'baselayer', 'default_baselayer', 'order', 'external_params', 'featureapi_endpoint', 'time_enabled', 'allow_download', 'allow_calculated_fields', 'can_use_calculated_fields', 'can_edit_style', 'detailed_info_button_title' ,'detailed_info_enabled' ,'detailed_info_html', 'metadata', 'metadata_url']
 
 
 def _compute_allows_getmap(layers_qs):
