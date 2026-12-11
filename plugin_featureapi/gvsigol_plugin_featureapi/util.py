@@ -188,6 +188,23 @@ def update_feat_version(con, schema, table, featid):
 #     return url
         
         
+# Operaciones sobre registros que, con el histórico de capa activo, guarda el trigger
+# de base de datos (gvsigol_services.layer_history). Los adjuntos (4 y 5) siguen aquí.
+HISTORY_TRIGGER_OPERATIONS = (1, 2, 3)
+
+
+def handled_by_layer_history(lyr_id, operation):
+    """True si el cambio ya lo registra el histórico de la capa y no hay que duplicarlo."""
+    if operation not in HISTORY_TRIGGER_OPERATIONS:
+        return False
+    try:
+        from gvsigol_services.layer_history import is_history_active
+        return is_history_active(lyr_id)
+    except Exception:
+        logger.exception("Error checking layer history")
+        return False
+
+
 def save_version_history(con, schema, table, lyr_id, feat_id, usr, operation, resource = None):
     """
     Cuando se edita una geometria se guarda antes en el historial. El tipo de operacion es:
@@ -198,7 +215,18 @@ def save_version_history(con, schema, table, lyr_id, feat_id, usr, operation, re
     4-Anyadir recurso, 
     5-Borrar recurso
     """
-    properties = []
+    if handled_by_layer_history(lyr_id, operation):
+        return
+    for r in select_feature_state(con, schema, table, feat_id):
+        save_feature_version(lyr_id, r[1], r[0], r[3], r[2], timezone.now(), usr, operation, resource)
+
+
+def select_feature_state(con, schema, table, feat_id, lock=False):
+    """
+    Estado actual de un registro en el formato que guarda FeatureVersions:
+    filas (geometría, id, versión, propiedades, fecha). Con ``lock`` bloquea la
+    fila (FOR UPDATE) para leer el estado anterior justo antes de modificarla.
+    """
     pks = con.get_pk_columns(table, schema=schema)
     geom_cols = con.get_geometry_columns(table, schema=schema)
     exclude_cols = pks + geom_cols + [settings.VERSION_FIELD]
@@ -206,6 +234,8 @@ def save_version_history(con, schema, table, lyr_id, feat_id, usr, operation, re
     idfield = pks[0] if len(pks)>0 else 'ogc_fid'
     geom_column = geom_cols[0]
     sql = "SELECT {geom_column}, {idfield}, {feat_version_gvol}, row_to_json((SELECT d FROM (SELECT {properties}) d)) as props, {feat_date_gvol} FROM {schema}.{table} WHERE {idfield}= %s"
+    if lock:
+        sql += " FOR UPDATE"
     query = sqlbuilder.SQL(sql).format(
         geom_column=sqlbuilder.Identifier(geom_column),
         idfield=sqlbuilder.Identifier(idfield),
@@ -215,8 +245,7 @@ def save_version_history(con, schema, table, lyr_id, feat_id, usr, operation, re
         schema=sqlbuilder.Identifier(schema),
         table=sqlbuilder.Identifier(table))
     con.cursor.execute(query, [feat_id])
-    for r in con.cursor.fetchall():
-        save_feature_version(lyr_id, r[1], r[0], r[3], r[2], timezone.now(), usr, operation, resource)
+    return con.cursor.fetchall()
 
 def save_feature_version(lyr_id, feat_id, wkb_geom, properties, version, date, usr, operation, resource = None):
     """
@@ -228,6 +257,8 @@ def save_feature_version(lyr_id, feat_id, wkb_geom, properties, version, date, u
     4-Anyadir recurso, 
     5-Borrar recurso
     """
+    if handled_by_layer_history(lyr_id, operation):
+        return
     change = FeatureVersions()
     change.version = version
     if wkb_geom is None:

@@ -31,6 +31,7 @@ from gvsigol_plugin_featureapi import api_stats
 from gvsigol_plugin_featureapi import api_area_aggregation
 from gvsigol_plugin_featureapi import api_multiscale
 from gvsigol_plugin_featureapi import api_topology
+from gvsigol_plugin_featureapi import api_history
 from gvsigol import settings
 import gvsigol_plugin_featureapi.settings as settings_local
 from gvsigol_plugin_featureapi import views
@@ -64,6 +65,13 @@ urlpatterns = [
     path('api/v1/layers/<int:lyr_id>/fieldoptions/', api_layer.LayerFieldOptions.as_view(), name='get_layer_field_options'),
     path('api/v1/layers/<int:lyr_id>/fieldoptions-paginated/', api_layer.LayerFieldOptionsPaginated.as_view(), name='get_layer_field_options_paginated'),
 
+    path('api/v1/layers/<int:lyr_id>/history/status/', api_history.LayerHistoryStatusView.as_view(), name='layer_history_status'),
+    path('api/v1/layers/<int:lyr_id>/history/', api_history.LayerHistoryView.as_view(), name='layer_history'),
+    path('api/v1/layers/<int:lyr_id>/history/operations/<int:txid>/', api_history.LayerHistoryOperationView.as_view(), name='layer_history_operation'),
+    path('api/v1/layers/<int:lyr_id>/history/features/<str:feat_id>/', api_history.LayerHistoryFeatureView.as_view(), name='layer_history_feature'),
+    path('api/v1/layers/<int:lyr_id>/history/deleted/', api_history.LayerHistoryDeletedView.as_view(), name='layer_history_deleted'),
+    path('api/v1/layers/<int:lyr_id>/history/restore/', api_history.LayerHistoryRestoreView.as_view(), name='layer_history_restore'),
+    path('api/v1/layers/<int:lyr_id>/history/undo/', api_history.LayerHistoryUndoView.as_view(), name='layer_history_undo'),
     path('api/v1/layers/<int:lyr_id>/deletedfeatures/', api_feature.FeatureVersionsDeleted.as_view(), name='get_deleted_features'),
     path('api/v1/layers/<int:lyr_id>/updatedfeatures/', api_feature.FeatureVersionsUpdated.as_view(), name='get_updated_features'),
     path('api/v1/layers/<int:lyr_id>/createdfeatures/', api_feature.FeatureVersionsCreated.as_view(), name='get_created_features'),

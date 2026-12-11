@@ -1536,23 +1536,29 @@ class FeatureSerializer(serializers.Serializer):
                 normalized_props = self._normalize_properties_for_db(
                     data['properties'], table_info)
                 sql, values = self._get_sql_update(con, table, schema, normalized_props, feat_id, geom, table_info, idfield, return_crs, use_versions=use_versions)
+                # FeatureVersions guarda el estado ANTERIOR a la modificación (para poder
+                # volver a él); el actual ya está en la tabla. Se lee en la misma
+                # transacción y con la fila bloqueada, justo antes del UPDATE.
+                previous = []
+                if use_versions and not util.handled_by_layer_history(lyr_id, 2):
+                    previous = util.select_feature_state(con, schema, table, feat_id, lock=True)
                 con.cursor.execute(sql, values)
                 rows = con.cursor.fetchall()
                 con.conn.commit()
                 con.conn.set_session(autocommit=False)
-                if use_versions:
+                if use_versions and rows:
                     try:
-                        for r in rows:
+                        for r in previous:
                             util.save_feature_version(
                                 lyr_id=lyr_id,
-                                feat_id=r[0],
-                                wkb_geom=r[5],
-                                properties=r[6],
-                                version=r[7],
-                                date=r[8],
+                                feat_id=r[1],
+                                wkb_geom=r[0],
+                                properties=r[3],
+                                version=r[2],
+                                date=timezone.now(),
                                 usr=validation.usr,
                                 operation=2)
-                    except:
+                    except Exception as e:
                         raise HttpException(400, "Feature change cannot be inserted in database history. Unexpected error: " + format(e))
                 try:
                     return self._process_query_result_for_get_operation(rows, return_crs)

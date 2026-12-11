@@ -1156,6 +1156,30 @@ class FeatureGetView(RetrieveDestroyAPIView):
             return e.get_exception()                          
 
 
+def _layer_history_changes(lyr_id, operations, date_=None, feat_id=None):
+    """
+    Si la capa tiene el histórico de base de datos activo, devuelve sus cambios en el
+    formato de FeatureChangeSerializer; si no, None (se usa FeatureVersions).
+    """
+    from gvsigol_services import layer_history
+    if not layer_history.is_history_active(lyr_id):
+        return None
+    changes = layer_history.legacy_feature_changes(
+        lyr_id, feat_id=feat_id, operations=operations, since=date_)
+    from rest_framework.fields import DateTimeField
+    date_field = DateTimeField()
+    for c in changes:
+        c['date'] = date_field.to_representation(c['date']) if c['date'] else None
+    return changes
+
+
+def _changes_response(request, content):
+    return JsonResponse({
+        "content": content,
+        "links": [{"rel": "self", "href": request.build_absolute_uri()}]
+    }, safe=False)
+
+
 #--------------------------------------------------
 #                FeatureVersionsView
 #--------------------------------------------------
@@ -1171,6 +1195,13 @@ class FeatureVersionsView(ListAPIView):
         validation = Validation(request)
         try:
             validation.check_get_feature(lyr_id, feat_id)
+            history = _layer_history_changes(lyr_id, (1, 2, 3), feat_id=feat_id)
+            if history is not None:
+                # Altas/modificaciones/borrados del histórico de la capa + adjuntos (4, 5)
+                resources = FeatureChangeSerializer(FeatureVersions.objects.filter(
+                    feat_id=feat_id, layer_id=lyr_id, operation__in=[4, 5]), many=True).data
+                content = sorted(history + list(resources), key=lambda c: c.get('date') or '')
+                return _changes_response(self.request, content)
             feat_changes = FeatureVersions.objects.filter(feat_id = feat_id, layer_id=lyr_id)
             serializer = FeatureChangeSerializer(feat_changes, many=True)
         
@@ -1203,6 +1234,9 @@ class FeatureVersionsDeleted(ListAPIView):
         try:
             validation.check_get_layer_features(lyr_id)
             date_ = util.get_param_date(request)
+            history = _layer_history_changes(lyr_id, (3,), date_=date_)
+            if history is not None:
+                return _changes_response(self.request, history)
             if date_ is None:
                 feat_changes = FeatureVersions.objects.filter(layer_id=lyr_id, operation=3)
             else:
@@ -1238,6 +1272,9 @@ class FeatureVersionsCreated(ListAPIView):
         try:
             validation.check_get_layer_features(lyr_id)
             date_ = util.get_param_date(request)
+            history = _layer_history_changes(lyr_id, (1,), date_=date_)
+            if history is not None:
+                return _changes_response(self.request, history)
             if date_ is None:
                 feat_changes = FeatureVersions.objects.filter(layer_id=lyr_id, operation=1)
             else:
@@ -1273,6 +1310,9 @@ class FeatureVersionsUpdated(ListAPIView):
         try:
             validation.check_get_layer_features(lyr_id)
             date_ = util.get_param_date(request)
+            history = _layer_history_changes(lyr_id, (2,), date_=date_)
+            if history is not None:
+                return _changes_response(self.request, history)
             if date_ is None:
                 feat_changes = FeatureVersions.objects.filter(layer_id=lyr_id, operation=2)
             else:
