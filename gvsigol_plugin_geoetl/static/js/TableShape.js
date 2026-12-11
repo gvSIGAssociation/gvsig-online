@@ -21187,7 +21187,8 @@ var ETL_SENSOR_FORMS = {
                 etlSensorField('query', ID, gettext('Filter (q)'), gettext('Optional. Broker query, for example NO2>100.')) +
                 etlSensorField('geometry-attr', ID, gettext('Location attribute'), '', {col: 'col-md-6', value: 'location'}) +
                 etlSensorField('date-attr', ID, gettext('Observation date attribute'), '', {col: 'col-md-6', value: 'dateObserved'}) +
-                etlSensorField('ld-context', ID, gettext('@context (NGSI-LD)'), gettext('Optional. URL of the JSON-LD context of the entity type.'));
+                etlSensorField('ld-context', ID, gettext('@context (NGSI-LD)'), gettext('Optional. URL of the JSON-LD context of the entity type.')) +
+                etlSensorField('group-by', ID, gettext('Group by attribute'), gettext('Optional. One row per value of this attribute, for example component: all the sensors of a station in one row.'));
         }
     },
     input_SensorThings: {
@@ -21345,7 +21346,7 @@ function etlSensorRestore(shape, memento) {
 input_Fiware = draw2d.shape.layout.VerticalLayout.extend({
     NAME: "input_Fiware",
     PARAMS: ['api', 'url', 'entity-type', 'ngsi-version', 'fiware-service', 'fiware-servicepath', 'query',
-             'geometry-attr', 'date-attr', 'ld-context', 'max-items'],
+             'geometry-attr', 'date-attr', 'ld-context', 'group-by', 'max-items'],
     init: function (attr) {
         this._super($.extend({bgColor: "#dbddde", color: "#d7d7d7", stroke: 1, radius: 3}, attr));
         etlSensorInit(this, this.NAME, this.PARAMS);

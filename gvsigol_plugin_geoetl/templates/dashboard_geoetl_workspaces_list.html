@@ -755,6 +755,11 @@ table.dataTable.no-footer { border-bottom: none !important; }
 										<label class="etl-tpl__label" for="etl-tpl-p-date-attr">{% trans "Observation date attribute" %}</label>
 										<input type="text" id="etl-tpl-p-date-attr" class="form-control" data-param="date-attr" value="dateObserved">
 									</div>
+									<div>
+										<label class="etl-tpl__label" for="etl-tpl-p-group-by">{% trans "Group by attribute" %}</label>
+										<input type="text" id="etl-tpl-p-group-by" class="form-control" data-param="group-by" placeholder="component" aria-describedby="etl-tpl-p-group-by-hint" data-testid="geoetl-template-group-by">
+										<p class="etl-tpl__hint" id="etl-tpl-p-group-by-hint">{% trans "Optional. One row per value of this attribute, for example component: all the sensors of a station in one row." %}</p>
+									</div>
 								</div>
 							</details>
 							<div data-source="sensorthings" hidden>
@@ -3277,6 +3282,6 @@ function setSqlAfterValue(val) {
 </script>
 <script type="text/javascript" src="{% static "js/lib/draw2d.js" %}"></script>
 <script type="text/javascript" src="{% static "js/TableShape.js" %}"></script>
-<script type="text/javascript" src="{% static "js/etl_templates.js" %}?v=rt-sources-1"></script>
+<script type="text/javascript" src="{% static "js/etl_templates.js" %}?v=rt-sources-2"></script>
 
 {% endblock %}

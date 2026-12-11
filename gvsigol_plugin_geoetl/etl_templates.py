@@ -54,7 +54,7 @@ SAMPLE_ROWS = 3
 # Tipos de fuente de sensores: nodo del editor y parámetros que admite (las claves de su diálogo; «url» va aparte)
 SENSOR_SOURCES = {
     'fiware': ('input_Fiware', ('api', 'entity-type', 'ngsi-version', 'fiware-service', 'fiware-servicepath',
-                                'query', 'geometry-attr', 'date-attr', 'ld-context')),
+                                'query', 'geometry-attr', 'date-attr', 'ld-context', 'group-by')),
     'sensorthings': ('input_SensorThings', ('api', 'sta-filter')),
     'sentilo': ('input_Sentilo', ('api', 'provider', 'sensor-type', 'per')),
 }

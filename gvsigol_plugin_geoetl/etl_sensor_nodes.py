@@ -43,7 +43,8 @@ def reader_params(node_type, dicc, cap=None):
                               query=_text(dicc, 'query'),
                               geometry_attr=_text(dicc, 'geometry-attr', 'location') or 'location',
                               date_attr=_text(dicc, 'date-attr', 'dateObserved'),
-                              context=_text(dicc, 'ld-context'))
+                              context=_text(dicc, 'ld-context'),
+                              group_attr=_text(dicc, 'group-by'))
     if node_type == 'input_SensorThings':
         return 'sensorthings', dict(common, filter_text=_text(dicc, 'sta-filter'))
     if node_type == 'input_Sentilo':

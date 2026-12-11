@@ -1377,6 +1377,14 @@ msgstr "Kokapen-atributua"
 msgid "Observation date attribute"
 msgstr "Behaketa-dataren atributua"
 
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Group by attribute"
+msgstr "Taldekatu atributuaren arabera"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Optional. One row per value of this attribute, for example component: all the sensors of a station in one row."
+msgstr "Aukerakoa. Errenkada bat atributu honen balio bakoitzeko, adibidez component: estazio bateko sentsore guztiak errenkada batean."
+
 msgid "Things filter ($filter)"
 msgstr "Things iragazkia ($filter)"
 
