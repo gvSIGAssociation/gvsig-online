@@ -817,6 +817,18 @@ class PublicLayerGroupSerializer(serializers.ModelSerializer):
         fields = ['id', 'name', 'title', 'cached', 'created_by', 'visible', 'server_id', 'layers', 'order', 'allows_getmap', 'selectable', 'wms_url', 'wfs_url', 'cache_url']
 
 
+def _hidden_drawer_tabs(project):
+    """
+    Pestañas del panel lateral del visor ocultas en el proyecto (lista, p. ej. ["details"]).
+    Con un core sin el campo (versiones anteriores) se devuelve [] = todas visibles.
+    """
+    try:
+        from gvsigol_core.utils import get_hidden_drawer_tabs
+    except ImportError:
+        return []
+    return get_hidden_drawer_tabs(project)
+
+
 class InfoSerializer(serializers.ModelSerializer):
     #line1 = serializers.CharField(help_text='Field documentation!')
     image = serializers.SerializerMethodField('get_project_image')
@@ -826,6 +838,7 @@ class InfoSerializer(serializers.ModelSerializer):
     default_baselayer = serializers.SerializerMethodField('get_default_baselayer_')
     gs_instances = serializers.SerializerMethodField('get_geoserver_instances')
     plugins = serializers.SerializerMethodField('get_plugins_')
+    hidden_drawer_tabs = serializers.SerializerMethodField('get_hidden_drawer_tabs_')
     supported_crs = serializers.SerializerMethodField('get_supported_crs_')
     extent_array = serializers.SerializerMethodField('_get_extent')
 
@@ -881,6 +894,9 @@ class InfoSerializer(serializers.ModelSerializer):
         project_plugins = util.get_plugins(obj)
         return project_plugins
 
+    def get_hidden_drawer_tabs_(self, obj):
+        return _hidden_drawer_tabs(obj)
+
     def get_supported_crs_ (self, obj):
         supp_crs = coreutils.get_supported_crs()
         return supp_crs
@@ -897,7 +913,7 @@ class InfoSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Project
-        fields = ['id', 'name', 'title', 'description', 'image', 'relative_image', 'center_lat', 'center_lon', 'zoom', 'extent', "extent_array", 'toc_mode', 'toc_order', 'created_by', 'is_public', 'baselayer_version', 'base_layer_groups', 'layer_groups', 'default_baselayer', 'gs_instances', 'plugins', 'supported_crs', 'expiration_date', 'viewer_default_crs', 'custom_overview', 'layer_overview', 'selectable_groups']
+        fields = ['id', 'name', 'title', 'description', 'image', 'relative_image', 'center_lat', 'center_lon', 'zoom', 'extent', "extent_array", 'toc_mode', 'toc_order', 'created_by', 'is_public', 'baselayer_version', 'base_layer_groups', 'layer_groups', 'default_baselayer', 'gs_instances', 'plugins', 'supported_crs', 'expiration_date', 'viewer_default_crs', 'custom_overview', 'layer_overview', 'selectable_groups', 'hidden_drawer_tabs']
         #fields = '__all__'
 
 
@@ -910,6 +926,7 @@ class PublicInfoSerializer(serializers.ModelSerializer):
     default_baselayer = serializers.SerializerMethodField('get_default_baselayer_')
     gs_instances = serializers.SerializerMethodField('get_geoserver_instances')
     plugins = serializers.SerializerMethodField('get_plugins_')
+    hidden_drawer_tabs = serializers.SerializerMethodField('get_hidden_drawer_tabs_')
     supported_crs = serializers.SerializerMethodField('get_supported_crs_')
 
     def get_project_layer_groups(self, obj):
@@ -958,13 +975,16 @@ class PublicInfoSerializer(serializers.ModelSerializer):
         project_plugins = util.get_plugins(obj)
         return project_plugins
 
+    def get_hidden_drawer_tabs_(self, obj):
+        return _hidden_drawer_tabs(obj)
+
     def get_supported_crs_ (self, obj):
         supp_crs = coreutils.get_supported_crs()
         return supp_crs
 
     class Meta:
         model = Project
-        fields = ['id', 'name', 'title', 'description', 'image', 'relative_image', 'center_lat', 'center_lon', 'zoom', 'extent', 'toc_mode', 'toc_order', 'created_by', 'is_public', 'baselayer_version', 'base_layer_groups', 'layer_groups', 'default_baselayer', 'gs_instances', 'plugins', 'supported_crs', 'expiration_date', 'viewer_default_crs', 'selectable_groups']
+        fields = ['id', 'name', 'title', 'description', 'image', 'relative_image', 'center_lat', 'center_lon', 'zoom', 'extent', 'toc_mode', 'toc_order', 'created_by', 'is_public', 'baselayer_version', 'base_layer_groups', 'layer_groups', 'default_baselayer', 'gs_instances', 'plugins', 'supported_crs', 'expiration_date', 'viewer_default_crs', 'selectable_groups', 'hidden_drawer_tabs']
         #fields = '__all__'
 
 class AppInfoSerializer(serializers.ModelSerializer):
