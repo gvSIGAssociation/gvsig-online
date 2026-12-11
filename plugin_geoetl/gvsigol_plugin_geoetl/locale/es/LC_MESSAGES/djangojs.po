@@ -3083,6 +3083,14 @@ msgstr "Atributo de ubicación"
 msgid "Observation date attribute"
 msgstr "Atributo de fecha de observación"
 
+#: static/js/TableShape.js
+msgid "Group by attribute"
+msgstr "Agrupar por atributo"
+
+#: static/js/TableShape.js
+msgid "Optional. One row per value of this attribute, for example component: all the sensors of a station in one row."
+msgstr "Opcional. Una fila por cada valor de este atributo, por ejemplo component: todos los sensores de una estación en una fila."
+
 msgid "@context (NGSI-LD)"
 msgstr "@context (NGSI-LD)"
 

@@ -1469,6 +1469,14 @@ msgstr "Kokapen-atributua"
 msgid "Observation date attribute"
 msgstr "Behaketa-dataren atributua"
 
+#: static/js/TableShape.js
+msgid "Group by attribute"
+msgstr "Taldekatu atributuaren arabera"
+
+#: static/js/TableShape.js
+msgid "Optional. One row per value of this attribute, for example component: all the sensors of a station in one row."
+msgstr "Aukerakoa. Errenkada bat atributu honen balio bakoitzeko, adibidez component: estazio bateko sentsore guztiak errenkada batean."
+
 msgid "@context (NGSI-LD)"
 msgstr "@context (NGSI-LD)"
 

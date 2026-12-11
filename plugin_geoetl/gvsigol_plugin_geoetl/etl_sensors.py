@@ -82,10 +82,27 @@ def _lat_lon_text(text):
     return {'type': 'Point', 'coordinates': [lon, lat]}
 
 
+LON_KEYS = ('lng', 'lon', 'long', 'longitude')
+
+
+def _lat_lon_object(value):
+    """Punto a partir de un objeto {lat, lng} (o lon, long, longitude; p. ej. Connecta de la DIVAL)."""
+    lat = value.get('lat', value.get('latitude'))
+    lon = next((value[k] for k in LON_KEYS if k in value), None)
+    try:
+        lat, lon = float(lat), float(lon)
+    except (TypeError, ValueError):
+        return None
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        return None
+    return {'type': 'Point', 'coordinates': [lon, lat]}
+
+
 def geometry_wkt(value):
     """WKT de una ubicación en cualquiera de las formas habituales, o None.
 
-    GeoJSON (geometría o Feature), un atributo normalizado {'value': …} de FIWARE o texto «lat lon».
+    GeoJSON (geometría o Feature), un atributo normalizado {'value': …} de FIWARE, un objeto {lat, lng} o
+    texto «lat lon».
     """
     if isinstance(value, str):
         text = value.strip()
@@ -104,6 +121,8 @@ def geometry_wkt(value):
         return geometry_wkt(features[0]) if features else None
     if 'coordinates' in value:
         return etl_json._wkt(value)
+    if ('lat' in value or 'latitude' in value) and any(k in value for k in LON_KEYS):
+        return etl_json._wkt(_lat_lon_object(value))
     if 'value' in value:
         return geometry_wkt(value['value'])
     return None
@@ -241,6 +260,50 @@ def _fiware_rows(entities, geometry_attr, date_attr, max_items):
     return rows, geometries
 
 
+def _is_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _fiware_group(entities, group_attr, geometry_attr, date_attr):
+    """Une en una las entidades con el mismo valor de group_attr (p. ej. los sensores de una estación en
+    Connecta, uno por magnitud, con «component» en común). La entidad unida lleva ese valor como id; la
+    fecha y la ubicación son las de la lectura más reciente. Un atributo con el mismo valor en todo el
+    grupo se conserva; si difiere, los números toman el de la lectura más reciente y el resto (descripción,
+    unidad…) se quita porque no describe al grupo. Sin ese atributo, la entidad queda sola.
+    """
+    groups, order = {}, []
+    for entity in entities:
+        if not isinstance(entity, dict):
+            continue
+        key = _fiware_value(entity.get(group_attr))
+        if key is None or key == '' or isinstance(key, (dict, list)):
+            key = entity.get('id')
+        key = str(key)
+        if key not in groups:
+            groups[key] = []
+            order.append(key)
+        groups[key].append(entity)
+    merged = []
+    for key in order:
+        # La más reciente primero (las que no tienen fecha, al final y en su orden)
+        members = sorted(groups[key], key=lambda e: parse_time(_fiware_value(e.get(date_attr))) or datetime.min,
+                         reverse=True)
+        values = {}
+        for member in members:
+            for name, raw in member.items():
+                if name not in ('id', '@context'):
+                    values.setdefault(name, []).append(raw)
+        entity = {'id': key}
+        for name, raws in values.items():
+            plain = [_fiware_value(r) for r in raws]
+            if name == geometry_attr:
+                entity[name] = next((r for r in raws if geometry_wkt(r)), raws[0])
+            elif name == date_attr or all(v == plain[0] for v in plain[1:]) or _is_number(plain[0]):
+                entity[name] = raws[0]
+        merged.append(entity)
+    return merged
+
+
 def _fiware_headers(version, service, service_path, context):
     headers = {'Accept': 'application/json'}
     if version == 'v2':
@@ -257,41 +320,52 @@ def _fiware_headers(version, service, service_path, context):
 
 
 def _fiware_paths(base):
-    """(raíz del broker, versión forzada por la URL o None)."""
+    """(raíz del broker, versión forzada por la URL o None, True si la URL ya es la consulta de entidades).
+
+    Las rutas estándar (/v2, /ngsi-ld/v1, con o sin /entities) se quitan para añadir después la de la versión.
+    Otra ruta que termine en /entities (una pasarela como …/apidata/ngsi/v4/entities) se usa tal cual.
+    """
     path = urlparse(base).path.rstrip('/')
     for suffix, version in (('/ngsi-ld/v1/entities', 'ld'), ('/ngsi-ld/v1', 'ld'),
                             ('/v2/entities', 'v2'), ('/v2', 'v2')):
         if path.endswith(suffix):
-            return base[:len(base) - len(suffix)], version
-    return base, None
+            return base[:len(base) - len(suffix)], version, False
+    if path.endswith('/entities'):
+        return base.rstrip('/'), None, True
+    return base, None, False
 
 
 def read_fiware(url, entity_type, version='auto', service='', service_path='', query='',
                 geometry_attr='location', date_attr='dateObserved', context='', secret_headers=None,
-                max_items=None):
+                max_items=None, group_attr=''):
     """Entidades de un Context Broker (Orion u Orion-LD) con su última lectura.
 
     version: 'v2', 'ld' o 'auto' (por la URL; si no lo dice, prueba NGSI v2 y luego NGSI-LD).
     query: filtro «q» del broker (p. ej. NO2>100). La ubicación sale de geometry_attr y la fecha de date_attr.
+    group_attr: si se indica, una fila por cada valor de ese atributo (_fiware_group).
     """
-    root, forced = _fiware_paths(_base(url))
+    root, forced, direct = _fiware_paths(_base(url))
     entity_type = str(entity_type or '').strip()
     if not entity_type:
         raise SensorSourceError('Indica el tipo de entidad (p. ej. AirQualityObserved).')
     max_items = int(max_items or max_items_default())
     version = forced or (version if version in ('v2', 'ld') else 'auto')
     if version == 'auto':
+        options = dict(entity_type=entity_type, service=service, service_path=service_path, query=query,
+                       geometry_attr=geometry_attr, date_attr=date_attr, context=context,
+                       secret_headers=secret_headers, max_items=max_items, group_attr=group_attr)
         try:
-            return read_fiware(root, entity_type, 'v2', service, service_path, query, geometry_attr, date_attr,
-                               context, secret_headers, max_items)
+            return read_fiware(root, version='v2', **options)
         except SensorSourceError as exc:
             if 'HTTP 404' not in str(exc) and 'HTTP 400' not in str(exc):
                 raise
-        return read_fiware(root, entity_type, 'ld', service, service_path, query, geometry_attr, date_attr,
-                           context, secret_headers, max_items)
+        return read_fiware(root, version='ld', **options)
 
     headers = _fiware_headers(version, service, service_path, context)
-    endpoint = root + ('/v2/entities' if version == 'v2' else '/ngsi-ld/v1/entities')
+    if direct:
+        endpoint = root
+    else:
+        endpoint = root + ('/v2/entities' if version == 'v2' else '/ngsi-ld/v1/entities')
     entities, offset, truncated = [], 0, False
     for _ in range(MAX_PAGES):
         params = {'type': entity_type, 'limit': PAGE_SIZE, 'offset': offset, 'q': query or None}
@@ -309,7 +383,11 @@ def read_fiware(url, entity_type, version='auto', service='', service_path='', q
         if len(page) < PAGE_SIZE:
             break
         offset += PAGE_SIZE
-    rows, geometries = _fiware_rows(entities, geometry_attr or 'location', date_attr, max_items)
+    geometry_attr = geometry_attr or 'location'
+    group_attr = str(group_attr or '').strip()
+    if group_attr:
+        entities = _fiware_group(entities[:max_items], group_attr, geometry_attr, date_attr)
+    rows, geometries = _fiware_rows(entities, geometry_attr, date_attr, max_items)
     df = _frame(rows, geometries, truncated=truncated)
     df.attrs['version'] = version
     return df

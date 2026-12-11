@@ -1680,6 +1680,14 @@ msgstr "Atributo de localização"
 msgid "Observation date attribute"
 msgstr "Atributo de data de observação"
 
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Group by attribute"
+msgstr "Agrupar por atributo"
+
+#: templates/dashboard_geoetl_workspaces_list.html
+msgid "Optional. One row per value of this attribute, for example component: all the sensors of a station in one row."
+msgstr "Opcional. Uma linha por cada valor deste atributo, por exemplo component: todos os sensores de uma estação numa linha."
+
 msgid "Things filter ($filter)"
 msgstr "Filtro de Things ($filter)"
 

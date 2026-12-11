@@ -97,6 +97,26 @@ NGSI_LD_NORMALIZED = [
      'location': {'type': 'GeoProperty', 'value': {'type': 'Point', 'coordinates': [-3.7, 40.4]}}},
 ]
 
+# Connecta (DIVAL, pasarela WSO2 con NGSI v2 en …/apidata/ngsi/v4/entities, 11/12/2026): un sensor por
+# entidad, agrupados por «component»; ubicación {lat, lng} y fecha en «timestamp». Recortado.
+def _connecta(sensor, magnitude, value, when, component='AirQualityObservedCUACTMC02', lat=39.15968, lng=-0.259723):
+    entity = {'id': 'AirQualityObserved%s' % sensor, 'type': 'AirQualityObserved', magnitude: value,
+              'description': magnitude, 'uom': 'ug/m3', 'timestamp': when, 'manufacturer': 'cellnextelecom',
+              'council_data': {'municipality': 'cullera'}, 'location': {'lat': lat, 'lng': lng}}
+    if component:
+        entity['component'] = component
+    return entity
+
+
+CONNECTA = [
+    _connecta('CUACTMC02S05', 'PM1_0', 2.51, '2024-04-04T08:22:02.000Z'),
+    _connecta('CUACTMC02S01', 'NO2', 23, '2025-12-28T13:52:02.000Z'),
+    _connecta('CUACTMC02S04', 'PM10', 5.5, '2025-12-28T13:52:03.000Z'),
+    _connecta('CUACTMC03S01', 'NO2', 222, '2026-12-11T09:30:46.000Z', 'AirQualityObservedCUACTMC03', 39.163997, -0.25844),
+    _connecta('CUACTMC03S02', 'O3', 172.1, '2026-12-11T09:30:46.000Z', 'AirQualityObservedCUACTMC03', 39.163997, -0.25844),
+    _connecta('CUACTMC03S05', 'PM1_0', 12.2, '2024-01-23T18:01:38.000Z', None, 39.172757, -0.260127),
+]
+
 SENTILO_CATALOG = {'providers': [
     {'provider': 'otro', 'permission': 'READ', 'sensors': [
         {'sensor': 'X1', 'dataType': 'NUMBER', 'type': 'noise', 'component': 'c', 'componentType': 'generic',
@@ -123,6 +143,12 @@ SENTILO_DATA = {'sensors': [
 
 
 # ------------------------------------------------------------------ utilidades
+def _blank(value):
+    """None si la celda está vacía (None, NaN o pd.NA); si no, el valor."""
+    import pandas as pd
+    return None if value is None or pd.isna(value) else value
+
+
 class HelpersTest(SimpleTestCase):
 
     def test_column_names(self):
@@ -138,9 +164,13 @@ class HelpersTest(SimpleTestCase):
                       {'type': 'Feature', 'geometry': {'type': 'Point', 'coordinates': [-0.3763, 39.4699]}},
                       {'type': 'geo:json', 'value': {'type': 'Point', 'coordinates': [-0.3763, 39.4699]}},
                       '39.4699 -0.3763', '39.4699, -0.3763', '39.4699 -0.3763,39.5 -0.4',
-                      '{"type": "Point", "coordinates": [-0.3763, 39.4699]}'):
+                      '{"type": "Point", "coordinates": [-0.3763, 39.4699]}',
+                      {'lat': 39.4699, 'lng': -0.3763}, {'lng': '-0.3763', 'lat': '39.4699'},
+                      {'latitude': 39.4699, 'longitude': -0.3763},
+                      {'type': 'StructuredValue', 'value': {'lat': 39.4699, 'lon': -0.3763}}):
             self.assertEqual(etl_sensors.geometry_wkt(value), point, value)
-        for value in (None, '', 'calle Colón', '200 10', {'foo': 1}, 7):
+        for value in (None, '', 'calle Colón', '200 10', {'foo': 1}, 7, {'lat': 100, 'lng': 0},
+                      {'lat': 'norte', 'lng': 1}):
             self.assertIsNone(etl_sensors.geometry_wkt(value), value)
 
     def test_times_are_utc_without_zone(self):
@@ -256,6 +286,55 @@ class FiwareTest(SimpleTestCase):
         df, fake = self.read([('https://broker.example/v2/entities?', page)], entity_type='T', version='v2',
                              max_items=1500)
         self.assertEqual((len(df), len(fake.calls), df.attrs['truncated']), (1500, 2, True))
+
+    def test_gateway_path_ending_in_entities(self):
+        url = 'https://connecta.example/apidata/ngsi/v4/entities'
+        df, fake = self.read([(url + '?', CONNECTA)], url=url + '/', date_attr='timestamp')
+        self.assertEqual(len(fake.calls), 1)
+        self.assertTrue(fake.calls[0]['url'].startswith(url + '?type=AirQualityObserved&'))
+        self.assertIn('options=keyValues', fake.calls[0]['url'])
+        self.assertEqual(df.attrs['version'], 'v2')
+        self.assertEqual(len(df), 6)                                  # sin agrupar: una fila por sensor
+        self.assertEqual(df[WKT][0], 'POINT (-0.259723 39.15968)')     # ubicación {lat, lng}
+        self.assertEqual(df[etl_sensors.FECHA_OBS][1].to_pydatetime(), datetime(2025, 12, 28, 13, 52, 2))
+
+    def test_gateway_ld_fallback_keeps_the_path(self):
+        url = 'https://gw.example/api/ngsi/entities'
+        df, fake = self.read([(url + '?', lambda u: NGSI_LD if 'format=simplified' in u else (_ for _ in ()).throw(
+            http_error(400)))], url=url, entity_type='TemperatureSensor')
+        self.assertEqual(df.attrs['version'], 'ld')
+        self.assertTrue(all(c['url'].startswith(url + '?') for c in fake.calls))
+
+    def test_group_by_component(self):
+        url = 'https://connecta.example/apidata/ngsi/v4/entities'
+        df, _ = self.read([(url + '?', CONNECTA)], url=url, date_attr='timestamp', group_attr=' component ')
+        self.assertEqual(list(df['id']), ['AirQualityObservedCUACTMC02', 'AirQualityObservedCUACTMC03',
+                                          'AirQualityObservedCUACTMC03S05'])
+        station = df.iloc[0]
+        # Cada magnitud en su columna de la misma fila; la fecha, la de la lectura más reciente
+        self.assertEqual((station['no2'], station['pm10'], station['pm1_0']), (23, 5.5, 2.51))
+        self.assertEqual(station[etl_sensors.FECHA_OBS].to_pydatetime(), datetime(2025, 12, 28, 13, 52, 3))
+        self.assertEqual(station[WKT], 'POINT (-0.259723 39.15968)')
+        self.assertEqual(station['component'], 'AirQualityObservedCUACTMC02')
+        self.assertEqual(station['manufacturer'], 'cellnextelecom')   # igual en todo el grupo: se conserva
+        self.assertIsNone(_blank(station['description']))             # distinta en cada sensor: se quita
+        self.assertEqual((df.iloc[1]['no2'], df.iloc[1]['o3']), (222, 172.1))
+        self.assertTrue(_blank(df.iloc[1]['pm1_0']) is None)
+        # El sensor sin «component» queda solo, con su id y sus datos
+        alone = df.iloc[2]
+        self.assertEqual((alone['pm1_0'], alone['description']), (12.2, 'PM1_0'))
+        self.assertEqual(alone[WKT], 'POINT (-0.260127 39.172757)')
+
+    def test_group_numbers_take_the_latest_reading(self):
+        entities = [{'id': 'a', 'type': 'T', 'st': 'E1', 'v': 1, 'f': '2026-12-10T10:00:00Z', 'location': None},
+                    {'id': 'b', 'type': 'T', 'st': 'E1', 'v': 2, 'f': '2026-12-10T11:00:00Z',
+                     'location': {'lat': 39.0, 'lng': -0.5}},
+                    {'id': 'c', 'type': 'T', 'st': 'E1', 'v': 3, 'f': None}]
+        df, _ = self.read([('https://broker.example/v2/entities?', entities)], entity_type='T', version='v2',
+                          date_attr='f', group_attr='st')
+        self.assertEqual(len(df), 1)
+        self.assertEqual(df['v'][0], 2)
+        self.assertEqual(df[WKT][0], 'POINT (-0.5 39)')
 
     def test_errors_for_the_user(self):
         with self.assertRaisesRegex(etl_sensors.SensorSourceError, 'tipo de entidad'):
@@ -394,8 +473,9 @@ class SensorNodesTest(SimpleTestCase):
         from gvsigol_plugin_geoetl import etl_sensor_nodes as nodes
         kind, params = nodes.reader_params('input_Fiware', {
             'url': ' https://b ', 'entity-type': 'T', 'ngsi-version': '', 'fiware-service': 's',
-            'geometry-attr': '', 'date-attr': 'fecha', 'max-items': '50'})
+            'geometry-attr': '', 'date-attr': 'fecha', 'max-items': '50', 'group-by': ' component '})
         self.assertEqual(kind, 'fiware')
+        self.assertEqual(params['group_attr'], 'component')
         self.assertEqual((params['url'], params['version'], params['geometry_attr'], params['date_attr'],
                           params['max_items']), ('https://b', 'auto', 'location', 'fecha', 50))
         kind, params = nodes.reader_params('input_SensorThings', {'url': 'u', 'sta-filter': 'f', 'max-items': 'x'})
