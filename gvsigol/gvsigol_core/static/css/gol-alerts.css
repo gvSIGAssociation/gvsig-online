@@ -31,15 +31,22 @@
 .pl-flash .alert:last-child,
 .pl-cache-messages .alert:last-child { margin-bottom: 0; }
 
+/* gvsigOL.css (AdminLTE) pinta .alert-* con fondo y texto macizos y !important: sin !important aquí
+   ganaba siempre AdminLTE y el aviso salía como un bloque de color. */
 .pf-flash .alert-success,
 .pl-flash .alert-success,
-.pl-cache-messages .alert-success { border-left-color: #27ae60; background: #f0faf4; color: #1e7e46; }
+.pl-cache-messages .alert-success { border-left-color: #27ae60; background: #f0faf4 !important; color: #1e7e46 !important; }
 .pf-flash .alert-warning,
 .pl-flash .alert-warning,
-.pl-cache-messages .alert-warning { border-left-color: #d08b00; background: #fef9ec; color: #9a6800; }
+.pl-cache-messages .alert-warning { border-left-color: #d08b00; background: #fef9ec !important; color: #9a6800 !important; }
 .pf-flash .alert-danger,
 .pl-flash .alert-danger,
-.pl-cache-messages .alert-danger { border-left-color: #e74c3c; background: #fff5f5; color: #c0392b; }
+.pl-cache-messages .alert-danger { border-left-color: #e74c3c; background: #fff5f5 !important; color: #c0392b !important; }
 .pf-flash .alert-info,
 .pl-flash .alert-info,
-.pl-cache-messages .alert-info { border-left-color: var(--pl-accent); background: #f0f6fb; color: var(--pl-accent-dk); }
+.pl-cache-messages .alert-info { border-left-color: var(--pl-accent); background: #f0f6fb !important; color: var(--pl-accent-dk) !important; }
+
+/* AdminLTE pone los enlaces de .alert en blanco */
+.pf-flash .alert a,
+.pl-flash .alert a,
+.pl-cache-messages .alert a { color: inherit; }
