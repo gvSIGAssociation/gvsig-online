@@ -11,6 +11,10 @@
 #    reiniciar desde aquí: lo hace en cada nodo el vigilante del plugin (OTP_WATCH_ROUTERS)
 # $7 directorio lucene
 #
+# Variables de entorno:
+#   OTP_BUILD_XMX  heap máximo de java para generar el grafo (por defecto 4G). El plugin
+#                  la pasa desde su setting OTP_BUILD_XMX.
+#
 # Sale con código distinto de 0 si algo falla, para que el plugin lo muestre como error.
 
 if [ -z "$1" ]; then
@@ -49,6 +53,7 @@ JAR=$4
 ROUTER=$5
 DELAY=$6
 LUCENE=$7
+BUILD_XMX=${OTP_BUILD_XMX:-4G}
 GRAPH_DIR="$BASE/graphs/$ROUTER"
 LOG_DIR="$BASE/logs"
 
@@ -92,8 +97,8 @@ else
         esac
     done
 
-    echo "INFO: START OTP graph process ($ROUTER) on $HOSTNAME $(date)"
-    java -Xmx4G -jar "$JAR" --build "$BUILD_DIR"
+    echo "INFO: START OTP graph process ($ROUTER) on $HOSTNAME $(date) (-Xmx$BUILD_XMX)"
+    java -Xmx"$BUILD_XMX" -jar "$JAR" --build "$BUILD_DIR"
     RC=$?
     if [ $RC -ne 0 ] || [ ! -s "$BUILD_DIR/Graph.obj" ]; then
         echo "ERROR: la generación del grafo ha fallado en $HOSTNAME (código $RC)"

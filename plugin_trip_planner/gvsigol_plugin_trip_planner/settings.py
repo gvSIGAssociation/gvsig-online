@@ -32,6 +32,7 @@ env_trip_planner = environ.Env(
     GTFS_SCRIPT=(str, 'rm -f /var/otp/graphs/vlc/*.zip; cp "$GTFS_DIR"/*.zip /var/otp/graphs/vlc/; java -Xmx2G -jar /var/otp/otp-1.4.0-shaded.jar --build /var/otp/graphs/vlc; sudo service otp restart')
 ,
     GTFS_SCRIPT_TIMEOUT=(int, 1800),
+    OTP_BUILD_XMX=(str, '4G'),
     OTP_WATCH_ROUTERS=(list, []),
     OTP_RESTART_SCRIPT=(str, ''),
     OTP_WATCH_INTERVAL=(int, 60),
@@ -43,6 +44,8 @@ GTFS_CRONTAB = env_trip_planner('GTFS_CRONTAB')
 GTFS_SCRIPT  = env_trip_planner('GTFS_SCRIPT')
 # seconds; GTFS_SCRIPT is killed after that and the update shown as failed
 GTFS_SCRIPT_TIMEOUT = env_trip_planner('GTFS_SCRIPT_TIMEOUT')
+# java heap for the graph build in gtfs_script.sh (passed as $OTP_BUILD_XMX), e.g. 3G, 6G, 3500m
+OTP_BUILD_XMX = env_trip_planner('OTP_BUILD_XMX')
 
 # Multi-node installs (see otp_watch.py): every node restarts its own OTP when the shared
 # graph changes, wherever the rebuild task ran.

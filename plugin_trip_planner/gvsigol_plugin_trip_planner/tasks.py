@@ -11,7 +11,7 @@ from django_celery_beat.models import CrontabSchedule, PeriodicTask
 
 from gvsigol import settings
 from gvsigol.celery import app as celery_app
-from gvsigol_plugin_trip_planner.settings import GTFS_SCRIPT, GTFS_SCRIPT_TIMEOUT
+from gvsigol_plugin_trip_planner.settings import GTFS_SCRIPT, GTFS_SCRIPT_TIMEOUT, OTP_BUILD_XMX
 
 from . import gtfs_files
 from .models import GTFSProvider, GTFSstatus
@@ -182,6 +182,8 @@ def _execute_script(cmd):
     try:
         logger.info('Executing GTFS script: %s', cmd)
         env = dict(os.environ, GTFS_DIR=gtfs_dir())
+        if OTP_BUILD_XMX:
+            env['OTP_BUILD_XMX'] = OTP_BUILD_XMX
         # own process group, so the whole script (java included) can be killed on timeout
         proc = subprocess.Popen(['bash', '-e', '-c', cmd], stdout=subprocess.PIPE,
                                 stderr=subprocess.PIPE, text=True, env=env, start_new_session=True)
