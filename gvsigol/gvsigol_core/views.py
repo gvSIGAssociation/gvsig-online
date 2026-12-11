@@ -1747,6 +1747,7 @@ def project_add(request):
         viewer_default_crs = request.POST.get('srs')
         viewer_preferred_ui = request.POST.get('viewer_preferred_ui', settings.DEFAULT_VIEWER_UI)
         overview_options = _overview_options_from_post(request)
+        hidden_drawer_tabs = core_utils.hidden_drawer_tabs_from_post(request.POST)
 
 
         is_public = False
@@ -1878,7 +1879,8 @@ def project_add(request):
             layer_overview = layer_overview,
             viewer_default_crs = viewer_default_crs,
             viewer_preferred_ui = viewer_preferred_ui,
-            overview_options = overview_options
+            overview_options = overview_options,
+            hidden_drawer_tabs = hidden_drawer_tabs
         )
         if expiration_date_utc is not None and expiration_date_utc != '':
             try:
@@ -2011,6 +2013,7 @@ def project_update(request, pid):
         viewer_default_crs = request.POST.get('srs')
         viewer_preferred_ui = request.POST.get('viewer_preferred_ui', settings.FALLBACK_VIEWER_UI)
         overview_options = _overview_options_from_post(request)
+        hidden_drawer_tabs = core_utils.hidden_drawer_tabs_from_post(request.POST)
 
         is_public = False
         if 'is_public' in request.POST:
@@ -2105,6 +2108,7 @@ def project_update(request, pid):
         project.layer_overview = layer_overview
         project.viewer_default_crs = viewer_default_crs
         project.viewer_preferred_ui = viewer_preferred_ui
+        project.hidden_drawer_tabs = hidden_drawer_tabs
         if overview_options is not None:
             project.overview_options = overview_options
 
@@ -2278,6 +2282,7 @@ def project_update(request, pid):
                                                        'has_geocoding_plugin': has_geocoding_plugin, 
                                                        'toc': ordered_toc, 
                                                        'label_list': labels,
+                                                       'hidden_drawer_tabs': core_utils.get_hidden_drawer_tabs(project),
                                                        'form': form,
                                                        'REACT_SPA_UI': Project.REACT_SPA_UI if Project.REACT_SPA_UI in settings.VIEWER_UI_CHOICES else None,
                                                        'BOOTSTRAP_UI': Project.BOOTSTRAP_UI if Project.BOOTSTRAP_UI in settings.VIEWER_UI_CHOICES else None

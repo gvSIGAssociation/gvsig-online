@@ -4462,6 +4462,8 @@ def _commit_job_body(job: ProjectPackageImportJob, username, progress_cb=None):
             ),
             viewer_default_crs=pdata.get('viewer_default_crs') or 'EPSG:3857',
             viewer_preferred_ui=pdata.get('viewer_preferred_ui') or '',
+            # Paquetes antiguos sin el campo = todas las pestañas visibles
+            hidden_drawer_tabs=core_utils.normalize_hidden_drawer_tabs_json(pdata.get('hidden_drawer_tabs')),
         )
         project.save()
         record('project', id=project.id)

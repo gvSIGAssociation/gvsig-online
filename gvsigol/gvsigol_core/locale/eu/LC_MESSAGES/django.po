@@ -1528,3 +1528,32 @@ msgstr "Ez dago elementu ezkuturik."
 msgctxt "home"
 msgid "Projects and applications whose name starts with «%(prefix)s» are kept out of the list and only appear here."
 msgstr "Izena «%(prefix)s»-rekin hasten duten proiektuak eta aplikazioak ez dira zerrendan agertzen, hemen bakarrik."
+
+# Pestañas del panel lateral del visor (formulario de proyecto)
+msgctxt "core"
+msgid "Side panel tabs"
+msgstr "Alboko paneleko fitxak"
+
+msgctxt "core"
+msgid "{n} of 4 tabs"
+msgstr "{n} / 4 fitxa"
+
+msgctxt "drawer tab"
+msgid "Layers"
+msgstr "Geruzak"
+
+msgctxt "drawer tab"
+msgid "Legend"
+msgstr "Legenda"
+
+msgctxt "drawer tab"
+msgid "Details"
+msgstr "Xehetasunak"
+
+msgctxt "drawer tab"
+msgid "Markers"
+msgstr "Markatzaileak"
+
+msgctxt "core"
+msgid "Tabs of the viewer side panel. Without «Layers», layers can only be switched on and off from «Legend». Without «Details», the feature popup has no details or resources buttons."
+msgstr "Bisorearen alboko paneleko fitxak. «Geruzak» gabe, geruzak «Legenda»tik bakarrik piztu eta itzal daitezke. «Xehetasunak» gabe, elementuaren fitxak ez ditu xehetasun- eta baliabide-botoiak erakusten."

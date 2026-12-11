@@ -51,6 +51,14 @@
 }
 .pf-switch input[type="checkbox"]:checked { background: var(--pf-accent); }
 .pf-switch input[type="checkbox"]:checked::after { left: 20px; }
+.pf-switch input[type="checkbox"]:focus-visible { box-shadow: 0 0 0 2px var(--pf-white), 0 0 0 4px var(--pf-accent); }
+/* Varios interruptores en una fila (pestañas del panel lateral) */
+.pf-switch-group {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px 24px;
+	padding-top: 4px;
+}
 
 /* ---- Barra de búsqueda ---- */
 .pf-search-bar {

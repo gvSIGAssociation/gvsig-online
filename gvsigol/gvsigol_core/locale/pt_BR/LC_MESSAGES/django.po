@@ -2625,3 +2625,32 @@ msgstr "Não há itens ocultos."
 msgctxt "home"
 msgid "Projects and applications whose name starts with «%(prefix)s» are kept out of the list and only appear here."
 msgstr "Os projetos e aplicativos cujo nome começa com «%(prefix)s» não aparecem na lista, só aqui."
+
+# Pestañas del panel lateral del visor (formulario de proyecto)
+msgctxt "core"
+msgid "Side panel tabs"
+msgstr "Abas do painel lateral"
+
+msgctxt "core"
+msgid "{n} of 4 tabs"
+msgstr "{n} de 4 abas"
+
+msgctxt "drawer tab"
+msgid "Layers"
+msgstr "Camadas"
+
+msgctxt "drawer tab"
+msgid "Legend"
+msgstr "Legenda"
+
+msgctxt "drawer tab"
+msgid "Details"
+msgstr "Detalhes"
+
+msgctxt "drawer tab"
+msgid "Markers"
+msgstr "Marcadores"
+
+msgctxt "core"
+msgid "Tabs of the viewer side panel. Without «Layers», layers can only be switched on and off from «Legend». Without «Details», the feature popup has no details or resources buttons."
+msgstr "Abas do painel lateral do visualizador. Sem «Camadas», as camadas só podem ser ligadas e desligadas em «Legenda». Sem «Detalhes», a ficha do elemento não mostra os botões de detalhes nem de recursos."

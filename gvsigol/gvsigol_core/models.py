@@ -104,6 +104,9 @@ class Project(models.Model):
     # Opciones del mapa guía del visor (JSON). Vacío = comportamiento por defecto.
     # TextField y no JSONField para mantener la compatibilidad con Django 2.2.
     overview_options = models.TextField(null=True, blank=True, default=None)
+    # Pestañas del panel lateral del visor ocultas (JSON, p. ej. ["details", "markers"]); claves en
+    # gvsigol_core.utils.DRAWER_TABS. Vacío = todas visibles. TextField por compatibilidad con Django 2.2.
+    hidden_drawer_tabs = models.TextField(null=True, blank=True, default=None)
 
     OVERVIEW_SOURCE_LAYER = 'layer'          # capa base marcada como «Overview» (o OSM si no hay)
     OVERVIEW_SOURCE_ACTIVE_BASE = 'active_base'  # sigue a la capa base activa del visor

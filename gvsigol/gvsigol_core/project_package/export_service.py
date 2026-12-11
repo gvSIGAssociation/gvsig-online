@@ -464,6 +464,7 @@ def _project_scalar(project: Project, include_tools=True):
         'custom_overview': project.custom_overview,
         'layer_overview': project.layer_overview,
         'overview_options': project.overview_options,
+        'hidden_drawer_tabs': project.hidden_drawer_tabs,
         'viewer_default_crs': project.viewer_default_crs,
         'viewer_preferred_ui': project.viewer_preferred_ui,
     })

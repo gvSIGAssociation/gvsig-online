@@ -4091,3 +4091,32 @@ msgstr "Importación terminada"
 msgctxt "package report"
 msgid "Search"
 msgstr "Buscar"
+
+# Pestañas del panel lateral del visor (formulario de proyecto)
+msgctxt "core"
+msgid "Side panel tabs"
+msgstr "Pestañas del panel lateral"
+
+msgctxt "core"
+msgid "{n} of 4 tabs"
+msgstr "{n} de 4 pestañas"
+
+msgctxt "drawer tab"
+msgid "Layers"
+msgstr "Capas"
+
+msgctxt "drawer tab"
+msgid "Legend"
+msgstr "Leyenda"
+
+msgctxt "drawer tab"
+msgid "Details"
+msgstr "Detalles"
+
+msgctxt "drawer tab"
+msgid "Markers"
+msgstr "Marcadores"
+
+msgctxt "core"
+msgid "Tabs of the viewer side panel. Without «Layers», layers can only be switched on and off from «Legend». Without «Details», the feature popup has no details or resources buttons."
+msgstr "Pestañas del panel lateral del visor. Sin «Capas», las capas solo se encienden y apagan desde «Leyenda». Sin «Detalles», la ficha del elemento no muestra los botones de detalles ni de recursos."

@@ -4080,3 +4080,32 @@ msgstr "Importació acabada"
 msgctxt "package report"
 msgid "Search"
 msgstr "Cercar"
+
+# Pestañas del panel lateral del visor (formulario de proyecto)
+msgctxt "core"
+msgid "Side panel tabs"
+msgstr "Pestanyes del panell lateral"
+
+msgctxt "core"
+msgid "{n} of 4 tabs"
+msgstr "{n} de 4 pestanyes"
+
+msgctxt "drawer tab"
+msgid "Layers"
+msgstr "Capes"
+
+msgctxt "drawer tab"
+msgid "Legend"
+msgstr "Llegenda"
+
+msgctxt "drawer tab"
+msgid "Details"
+msgstr "Detalls"
+
+msgctxt "drawer tab"
+msgid "Markers"
+msgstr "Marcadors"
+
+msgctxt "core"
+msgid "Tabs of the viewer side panel. Without «Layers», layers can only be switched on and off from «Legend». Without «Details», the feature popup has no details or resources buttons."
+msgstr "Pestanyes del panell lateral del visor. Sense «Capes», les capes només s'encenen i s'apaguen des de «Llegenda». Sense «Detalls», la fitxa de l'element no mostra els botons de detalls ni de recursos."

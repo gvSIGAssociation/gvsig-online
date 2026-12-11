@@ -1652,3 +1652,32 @@ msgstr "Es gibt keine ausgeblendeten Elemente."
 msgctxt "home"
 msgid "Projects and applications whose name starts with «%(prefix)s» are kept out of the list and only appear here."
 msgstr "Projekte und Anwendungen, deren Name mit «%(prefix)s» beginnt, erscheinen nicht in der Liste, sondern nur hier."
+
+# Pestañas del panel lateral del visor (formulario de proyecto)
+msgctxt "core"
+msgid "Side panel tabs"
+msgstr "Registerkarten der Seitenleiste"
+
+msgctxt "core"
+msgid "{n} of 4 tabs"
+msgstr "{n} von 4 Registerkarten"
+
+msgctxt "drawer tab"
+msgid "Layers"
+msgstr "Ebenen"
+
+msgctxt "drawer tab"
+msgid "Legend"
+msgstr "Legende"
+
+msgctxt "drawer tab"
+msgid "Details"
+msgstr "Details"
+
+msgctxt "drawer tab"
+msgid "Markers"
+msgstr "Markierungen"
+
+msgctxt "core"
+msgid "Tabs of the viewer side panel. Without «Layers», layers can only be switched on and off from «Legend». Without «Details», the feature popup has no details or resources buttons."
+msgstr "Registerkarten der Seitenleiste des Viewers. Ohne «Ebenen» lassen sich Ebenen nur über «Legende» ein- und ausschalten. Ohne «Details» zeigt das Objekt-Popup keine Schaltflächen für Details und Ressourcen."

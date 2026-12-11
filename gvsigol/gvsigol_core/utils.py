@@ -1073,6 +1073,44 @@ def get_project_tool_names(project):
     return [t['name'] for t in normalize_project_tools(tools)
             if isinstance(t, dict) and t.get('checked') and t.get('name')]
 
+# Pestañas del panel lateral del visor que se pueden ocultar por proyecto (Project.hidden_drawer_tabs).
+# Las claves son las que entiende la SPA; las de los plugins dependen de que el plugin esté activo.
+DRAWER_TABS = ('layers', 'legend', 'details', 'markers')
+
+def parse_hidden_drawer_tabs(raw):
+    """
+    Lista de pestañas ocultas, en el orden de DRAWER_TABS, a partir del JSON guardado (o de una
+    lista, p. ej. de un paquete de proyecto). Vacío, inválido o claves desconocidas = se ignoran.
+    """
+    if not raw:
+        return []
+    tabs = raw
+    if isinstance(raw, str):
+        try:
+            tabs = json.loads(raw)
+        except ValueError:
+            return []
+    if not isinstance(tabs, list):
+        return []
+    return [t for t in DRAWER_TABS if t in tabs]
+
+def normalize_hidden_drawer_tabs_json(raw):
+    """JSON normalizado para Project.hidden_drawer_tabs, o None si se ven todas."""
+    tabs = parse_hidden_drawer_tabs(raw)
+    return json.dumps(tabs) if tabs else None
+
+def get_hidden_drawer_tabs(project):
+    """Pestañas ocultas del proyecto, en el orden de DRAWER_TABS. Vacío o inválido = todas visibles."""
+    return parse_hidden_drawer_tabs(getattr(project, 'hidden_drawer_tabs', None))
+
+def hidden_drawer_tabs_from_post(post):
+    """
+    JSON de las pestañas ocultas a partir de los interruptores drawer_tab_<clave> del formulario,
+    o None si se ven todas (así los proyectos sin tocar no guardan nada).
+    """
+    hidden = [t for t in DRAWER_TABS if ('drawer_tab_' + t) not in post]
+    return json.dumps(hidden) if hidden else None
+
 def get_available_tools(core_enabled=True, plugin_enabled=True):
     """
     Gets the definition of available tools

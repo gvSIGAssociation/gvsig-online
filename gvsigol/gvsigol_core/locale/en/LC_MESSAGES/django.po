@@ -1827,3 +1827,32 @@ msgstr "There are no hidden items."
 msgctxt "home"
 msgid "Projects and applications whose name starts with «%(prefix)s» are kept out of the list and only appear here."
 msgstr "Projects and applications whose name starts with «%(prefix)s» are kept out of the list and only appear here."
+
+# Pestañas del panel lateral del visor (formulario de proyecto)
+msgctxt "core"
+msgid "Side panel tabs"
+msgstr "Side panel tabs"
+
+msgctxt "core"
+msgid "{n} of 4 tabs"
+msgstr "{n} of 4 tabs"
+
+msgctxt "drawer tab"
+msgid "Layers"
+msgstr "Layers"
+
+msgctxt "drawer tab"
+msgid "Legend"
+msgstr "Legend"
+
+msgctxt "drawer tab"
+msgid "Details"
+msgstr "Details"
+
+msgctxt "drawer tab"
+msgid "Markers"
+msgstr "Markers"
+
+msgctxt "core"
+msgid "Tabs of the viewer side panel. Without «Layers», layers can only be switched on and off from «Legend». Without «Details», the feature popup has no details or resources buttons."
+msgstr "Tabs of the viewer side panel. Without «Layers», layers can only be switched on and off from «Legend». Without «Details», the feature popup has no details or resources buttons."

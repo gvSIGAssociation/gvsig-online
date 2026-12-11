@@ -92,7 +92,7 @@
 									</div>
 								</div>
 
-								<details class="gol-pg-section" data-gol-section="toc" data-gol-section-persist data-gol-meta-fields="#id_toc_mode, #id_expiration_date">
+								<details class="gol-pg-section" data-gol-section="toc" data-gol-section-persist data-gol-meta-fields="#id_toc_mode, #id_expiration_date" data-gol-meta-count=".drawer-tab-switch input:checked" data-gol-meta-count-label="{% trans "{n} of 4 tabs" context "core" %}">
 									<summary><span class="gol-pg-section__title"><i class="fa fa-sliders" aria-hidden="true"></i> {% trans "Table of contents and access" context "core" %}</span><span class="gol-pg-section__meta" aria-hidden="true"></span></summary>
 									<div class="gol-pg-section__body">
 
@@ -116,6 +116,30 @@
 										<p class="help-block text-muted small" style="margin-top:8px;margin-bottom:6px;">{% trans "expiration_date_hint" %}</p>
 										<button type="button" class="btn btn-default btn-sm" id="expiration_date_clear_btn">{% trans "expiration_date_clear" %}</button>
 										<input type="text" name="expiration_date_utc" id="expiration_date_utc" class="form-control hide" value="{{ expiration_date_utc_value|default:'' }}" />
+									</div>
+								</div>
+								<div class="row">
+									<div class="col-md-12 form-group" role="group" aria-labelledby="drawer-tabs-label">
+										<label id="drawer-tabs-label">{% trans "Side panel tabs" context "core" %}</label>
+										<div class="pf-switch-group" data-testid="project-drawer-tabs">
+											<label class="pf-switch drawer-tab-switch" for="drawer_tab_layers">
+												<input type="checkbox" name="drawer_tab_layers" id="drawer_tab_layers" data-testid="project-drawer-tab-layers"{% if 'layers' not in hidden_drawer_tabs|default:'' %} checked{% endif %}/>
+												<span>{% trans "Layers" context "drawer tab" %}</span>
+											</label>
+											<label class="pf-switch drawer-tab-switch" for="drawer_tab_legend">
+												<input type="checkbox" name="drawer_tab_legend" id="drawer_tab_legend" data-testid="project-drawer-tab-legend"{% if 'legend' not in hidden_drawer_tabs|default:'' %} checked{% endif %}/>
+												<span>{% trans "Legend" context "drawer tab" %}</span>
+											</label>
+											<label class="pf-switch drawer-tab-switch" for="drawer_tab_details">
+												<input type="checkbox" name="drawer_tab_details" id="drawer_tab_details" data-testid="project-drawer-tab-details"{% if 'details' not in hidden_drawer_tabs|default:'' %} checked{% endif %}/>
+												<span>{% trans "Details" context "drawer tab" %}</span>
+											</label>
+											<label class="pf-switch drawer-tab-switch" for="drawer_tab_markers">
+												<input type="checkbox" name="drawer_tab_markers" id="drawer_tab_markers" data-testid="project-drawer-tab-markers"{% if 'markers' not in hidden_drawer_tabs|default:'' %} checked{% endif %}/>
+												<span>{% trans "Markers" context "drawer tab" %}</span>
+											</label>
+										</div>
+										<p class="gol-pg-hint"><i class="fa fa-info-circle" aria-hidden="true"></i>{% trans "Tabs of the viewer side panel. Without «Layers», layers can only be switched on and off from «Legend». Without «Details», the feature popup has no details or resources buttons." context "core" %}</p>
 									</div>
 								</div>
 									</div>
