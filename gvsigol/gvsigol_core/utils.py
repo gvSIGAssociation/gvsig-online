@@ -1057,9 +1057,15 @@ def normalize_project_tools_json(raw):
     return json.dumps(normalize_project_tools(tools))
 
 def get_project_tool_names(project):
-    """Nombres de las herramientas y plugins activos del proyecto, incluidos los ocultos."""
+    """
+    Nombres de las herramientas y plugins activos del proyecto, incluidos los ocultos.
+    Un proyecto sin herramientas guardadas (proyectos antiguos) tiene activas todas las del
+    core y ningún plugin visible, como en el visor clásico y en get_enabled_plugins.
+    """
+    if not project.tools:
+        return [t['name'] for t in normalize_project_tools(get_core_tools(True)) if t.get('checked')]
     try:
-        tools = json.loads(project.tools) if project.tools else []
+        tools = json.loads(project.tools)
     except (TypeError, ValueError):
         tools = []
     if not isinstance(tools, list):

@@ -85,3 +85,14 @@ class ProjectToolsTests(SimpleTestCase):
                          ['gvsigol_plugin_declarado', 'gvsigol_plugin_projectapi'])
         self.assertEqual(utils.get_project_tool_names(SimpleNamespace(tools='roto')),
                          ['gvsigol_plugin_projectapi', 'gvsigol_plugin_declarado'])
+
+    def test_proyecto_sin_herramientas_guardadas(self):
+        # Proyectos antiguos (tools vacío): todas las herramientas del core activas, como el visor clásico
+        core = [t['name'] for t in utils.get_core_tools(True)]
+        for tools in (None, ''):
+            self.assertEqual(utils.get_project_tool_names(SimpleNamespace(tools=tools)),
+                             core + ['gvsigol_plugin_projectapi', 'gvsigol_plugin_declarado'])
+        # Con todas las del core desmarcadas no se activa ninguna
+        project = SimpleNamespace(tools=json.dumps([{'name': n, 'checked': False} for n in core]))
+        self.assertEqual(utils.get_project_tool_names(project),
+                         ['gvsigol_plugin_projectapi', 'gvsigol_plugin_declarado'])
