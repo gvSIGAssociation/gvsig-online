@@ -92,6 +92,28 @@
 						<pre class="tp-script">{{ gtfs_script }}</pre>
 						<p class="gol-pg-hint">{% blocktrans with dir=gtfs_dir %}Defined by the GTFS_SCRIPT environment variable. GTFS files are downloaded to {{ dir }} (available to the script as $GTFS_DIR).{% endblocktrans %}</p>
 
+						{% if otp_watch_enabled %}
+						<p class="gol-pg-section-title">{% trans "OTP restart on each node" %}</p>
+						<p class="gol-pg-hint">{% trans "Every node restarts its own OTP when the shared graph changes, wherever the rebuild ran." %}</p>
+						{% if otp_nodes %}
+						<table class="pl-table tp-nodes">
+							<thead><tr><th>{% trans "Node" %}</th><th>{% trans "Last check" %}</th><th>{% trans "Last restart" %}</th><th>{% trans "Result" %}</th></tr></thead>
+							<tbody>
+							{% for n in otp_nodes %}
+							<tr>
+								<td>{{ n.host }}</td>
+								<td>{{ n.checked|default:n.since }}</td>
+								<td>{{ n.last_restart|default:"-" }}</td>
+								<td>{% if n.last_restart %}<details><summary>{% if n.last_ok %}<i class="fa fa-check"></i> {% trans "OK" %}{% else %}<i class="fa fa-exclamation-triangle"></i> {% trans "Error" %}{% endif %}</summary><pre class="tp-log">{{ n.last_output }}</pre></details>{% else %}-{% endif %}</td>
+							</tr>
+							{% endfor %}
+							</tbody>
+						</table>
+						{% else %}
+						<p class="gol-pg-hint">{% trans "No node has started the watcher yet." %}</p>
+						{% endif %}
+						{% endif %}
+
 						<p class="gol-pg-section-title">{% trans "Schedule" %}</p>
 						<div class="gol-pg-options tp-options">
 							<label class="gol-pg-option" for="repeat_periodically">

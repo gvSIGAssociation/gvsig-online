@@ -458,3 +458,27 @@ msgstr "No és un feed GTFS. Falten els fitxers: %(files)s"
 
 msgid "The GTFS file could not be saved on the server: %(error)s"
 msgstr "No s'ha pogut guardar el fitxer GTFS en el servidor: %(error)s"
+
+msgid "OTP restart on each node"
+msgstr "Reinici d'OTP en cada node"
+
+msgid "Every node restarts its own OTP when the shared graph changes, wherever the rebuild ran."
+msgstr "Cada node reinicia el seu propi OTP quan canvia el graf compartit, independentment d'on s'haja generat."
+
+msgid "Node"
+msgstr "Node"
+
+msgid "Last check"
+msgstr "Última comprovació"
+
+msgid "Last restart"
+msgstr "Últim reinici"
+
+msgid "Result"
+msgstr "Resultat"
+
+msgid "OK"
+msgstr "Correcte"
+
+msgid "No node has started the watcher yet."
+msgstr "Encara no s'ha iniciat el vigilant en cap node."

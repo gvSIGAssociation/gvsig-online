@@ -34,7 +34,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 from django_celery_beat.models import CrontabSchedule, IntervalSchedule, PeriodicTask
 
 from gvsigol_auth.utils import superuser_required
-from gvsigol_plugin_trip_planner import gtfs_files, tasks
+from gvsigol_plugin_trip_planner import gtfs_files, otp_watch, tasks
 from gvsigol_plugin_trip_planner.settings import GTFS_SCRIPT
 
 from .forms_services import APPMobileConfigUpdateForm, GtfsProviderForm
@@ -96,6 +96,8 @@ def gtfs_provider_list(request):
         'schedule_enabled': False,
         'gtfs_script': GTFS_SCRIPT,
         'gtfs_dir': tasks.gtfs_dir(),
+        'otp_watch_enabled': otp_watch.enabled(),
+        'otp_nodes': otp_watch.read_states() if otp_watch.enabled() else [],
     }
 
     periodicTask = PeriodicTask.objects.filter(name=tasks.REFRESH_TASK_NAME).first()

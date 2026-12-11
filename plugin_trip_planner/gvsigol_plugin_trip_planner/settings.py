@@ -30,7 +30,23 @@ logging.getLogger(__name__).info('Loading plugin_trip_planner.')
 env_trip_planner = environ.Env(
     GTFS_CRONTAB=(str, '2 0 * * *'),
     GTFS_SCRIPT=(str, 'rm -f /var/otp/graphs/vlc/*.zip; cp "$GTFS_DIR"/*.zip /var/otp/graphs/vlc/; java -Xmx2G -jar /var/otp/otp-1.4.0-shaded.jar --build /var/otp/graphs/vlc; sudo service otp restart')
+,
+    OTP_WATCH_ROUTERS=(list, []),
+    OTP_RESTART_SCRIPT=(str, ''),
+    OTP_WATCH_INTERVAL=(int, 60),
+    OTP_WATCH_SETTLE=(int, 120),
+    OTP_RESTART_TIMEOUT=(int, 600),
 )
 
 GTFS_CRONTAB = env_trip_planner('GTFS_CRONTAB')
 GTFS_SCRIPT  = env_trip_planner('GTFS_SCRIPT')
+
+# Multi-node installs (see otp_watch.py): every node restarts its own OTP when the shared
+# graph changes, wherever the rebuild task ran.
+#   OTP_WATCH_ROUTERS   routers (<base>/graphs/<router>/Graph.obj) or Graph.obj paths, comma separated
+#   OTP_RESTART_SCRIPT  command run (bash, cwd = parent of the plugin) on the node when one changes
+OTP_WATCH_ROUTERS = env_trip_planner('OTP_WATCH_ROUTERS')
+OTP_RESTART_SCRIPT = env_trip_planner('OTP_RESTART_SCRIPT')
+OTP_WATCH_INTERVAL = max(env_trip_planner('OTP_WATCH_INTERVAL'), 10)
+OTP_WATCH_SETTLE = env_trip_planner('OTP_WATCH_SETTLE')
+OTP_RESTART_TIMEOUT = env_trip_planner('OTP_RESTART_TIMEOUT')

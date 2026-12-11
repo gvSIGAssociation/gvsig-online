@@ -460,3 +460,27 @@ msgstr "No es un feed GTFS. Faltan los ficheros: %(files)s"
 
 msgid "The GTFS file could not be saved on the server: %(error)s"
 msgstr "No se ha podido guardar el fichero GTFS en el servidor: %(error)s"
+
+msgid "OTP restart on each node"
+msgstr "Reinicio de OTP en cada nodo"
+
+msgid "Every node restarts its own OTP when the shared graph changes, wherever the rebuild ran."
+msgstr "Cada nodo reinicia su propio OTP cuando cambia el grafo compartido, se haya generado donde se haya generado."
+
+msgid "Node"
+msgstr "Nodo"
+
+msgid "Last check"
+msgstr "Última comprobación"
+
+msgid "Last restart"
+msgstr "Último reinicio"
+
+msgid "Result"
+msgstr "Resultado"
+
+msgid "OK"
+msgstr "Correcto"
+
+msgid "No node has started the watcher yet."
+msgstr "Todavía no ha arrancado el vigilante en ningún nodo."
