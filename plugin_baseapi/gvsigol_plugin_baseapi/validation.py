@@ -273,7 +273,7 @@ class Validation():
         """
         try:
             return Layer.objects.get(id=lyr_id)
-        except Layer.DoesNotExists:
+        except (Layer.DoesNotExist, ValueError, TypeError):
             raise HttpException(404, "Layer NOT found")
 
     def layer_type_postgis(self, layer):
