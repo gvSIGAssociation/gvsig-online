@@ -1,13 +1,17 @@
 import logging
 import os
+import signal
+import socket
 import subprocess
+import time
+from datetime import timedelta
 
 from django.utils import timezone
 from django_celery_beat.models import CrontabSchedule, PeriodicTask
 
 from gvsigol import settings
 from gvsigol.celery import app as celery_app
-from gvsigol_plugin_trip_planner.settings import GTFS_SCRIPT
+from gvsigol_plugin_trip_planner.settings import GTFS_SCRIPT, GTFS_SCRIPT_TIMEOUT
 
 from . import gtfs_files
 from .models import GTFSProvider, GTFSstatus
@@ -46,6 +50,35 @@ def setup_periodic_tasks(sender, **kwargs):
         )
 
 
+HEARTBEAT = 60  # seconds between "still running" marks while the update runs
+
+
+def stale_after():
+    """A 'Running' status without heartbeat for this long belongs to a dead run
+    (worker restarted, node rebooted...)."""
+    return timedelta(seconds=10 * 60)
+
+
+def heartbeat():
+    GTFSstatus.objects.filter(name='update', status=ST_RUNNING).update(updated=timezone.now())
+
+
+def claim_run():
+    """Atomically mark the update as running. Returns False if another run (maybe on
+    another node) is still in progress, so two nodes never update at the same time."""
+    now = timezone.now()
+    GTFSstatus.objects.get_or_create(name='update')
+    running = GTFSstatus.objects.filter(name='update', status=ST_RUNNING,
+                                        updated__gt=now - stale_after())
+    if running.exists():
+        return False
+    return GTFSstatus.objects.filter(name='update').exclude(
+        status=ST_RUNNING, updated__gt=now - stale_after()).update(
+        status=ST_RUNNING, updated=now,
+        message='Node: {0}\nStarted: {1}'.format(
+            socket.gethostname(), timezone.localtime(now).strftime('%Y-%m-%d %H:%M:%S'))) > 0
+
+
 def set_status(status, message=''):
     statusModel, _ = GTFSstatus.objects.get_or_create(name='update')
     statusModel.status = status
@@ -64,7 +97,9 @@ def cron_trip_planner_refresh(id, force=False):
     """Refresh the GTFS of the active providers and rebuild the graph (GTFS_SCRIPT) when
     the set of active GTFS files changed since the last successful build.
     force=True (manual "Update now") runs GTFS_SCRIPT anyway."""
-    set_status(ST_RUNNING)
+    if not claim_run():
+        logger.warning('Trip planner update already running, skipped on %s', socket.gethostname())
+        return {'refresh': False, 'status': ST_RUNNING, 'skipped': True}
     logger.info('Actualizando Trip-Planner (force=%s)', force)
 
     try:
@@ -74,7 +109,7 @@ def cron_trip_planner_refresh(id, force=False):
             set_status(ST_NO_PROVIDERS)
             return {'refresh': False, 'status': ST_NO_PROVIDERS}
 
-        log = []
+        log = ['Node: ' + socket.gethostname()]
         downloaded = []
         failed = []
         for p in providers:
@@ -93,6 +128,7 @@ def cron_trip_planner_refresh(id, force=False):
                 ok = download_file(p.url, src)
                 if not ok:
                     failed.append('{0} ({1})'.format(p.name, p.url))
+            heartbeat()
             if ok:
                 downloaded.append(p.name)
                 GTFSProvider.objects.filter(pk=p.pk).update(last_update=timezone.now())
@@ -146,12 +182,29 @@ def _execute_script(cmd):
     try:
         logger.info('Executing GTFS script: %s', cmd)
         env = dict(os.environ, GTFS_DIR=gtfs_dir())
-        proc = subprocess.run(['bash', '-e', '-c', cmd], capture_output=True, text=True, env=env)
-        output = (proc.stdout or '') + (proc.stderr or '')
-        if proc.stdout:
-            logger.info(proc.stdout)
-        if proc.stderr:
-            logger.warning(proc.stderr)
+        # own process group, so the whole script (java included) can be killed on timeout
+        proc = subprocess.Popen(['bash', '-e', '-c', cmd], stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, text=True, env=env, start_new_session=True)
+        deadline = time.monotonic() + GTFS_SCRIPT_TIMEOUT
+        while True:
+            try:
+                stdout, stderr = proc.communicate(timeout=HEARTBEAT)
+                break
+            except subprocess.TimeoutExpired:
+                heartbeat()  # keeps the page showing "Running" (see stale_after)
+                if time.monotonic() > deadline:
+                    try:
+                        os.killpg(proc.pid, signal.SIGKILL)
+                    except OSError:
+                        pass
+                    stdout, stderr = proc.communicate()
+                    return {'success': False, 'output': ((stdout or '') + (stderr or '')).strip(),
+                            'error': 'GTFS script killed after {0} s (GTFS_SCRIPT_TIMEOUT)'.format(GTFS_SCRIPT_TIMEOUT)}
+        output = (stdout or '') + (stderr or '')
+        if stdout:
+            logger.info(stdout)
+        if stderr:
+            logger.warning(stderr)
         if proc.returncode != 0:
             return {'success': False, 'output': output.strip(),
                     'error': 'GTFS script exit code {0}'.format(proc.returncode)}

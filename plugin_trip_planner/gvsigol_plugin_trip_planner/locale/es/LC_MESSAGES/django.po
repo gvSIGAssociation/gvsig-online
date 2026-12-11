@@ -484,3 +484,12 @@ msgstr "Correcto"
 
 msgid "No node has started the watcher yet."
 msgstr "Todavía no ha arrancado el vigilante en ningún nodo."
+
+msgid "Interrupted"
+msgstr "Interrumpida"
+
+msgid "The last update did not finish (the process was stopped). You can run it again."
+msgstr "La última actualización no terminó (el proceso se detuvo). Puedes volver a lanzarla."
+
+msgid "Last activity"
+msgstr "Última actividad"

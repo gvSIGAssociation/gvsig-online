@@ -60,7 +60,7 @@
 }
 .tp-status[data-status="Running"] { color: var(--gol-accent); border-color: var(--gol-accent); background: var(--gol-accent-lt); }
 .tp-status[data-status="Success"] { color: #2e7d4f; border-color: #b7dfc7; background: #eef8f2; }
-.tp-status[data-status="Error"]   { color: #a93226; border-color: #f1c4c0; background: #fdf3f2; }
+.tp-status[data-status="Error"], .tp-status[data-status="Interrupted"] { color: #a93226; border-color: #f1c4c0; background: #fdf3f2; }
 .btn-pl-outline:disabled { opacity: 0.55; cursor: not-allowed; }
 
 /* ---- Configuración de la app móvil ---- */
@@ -141,8 +141,8 @@
 .tp-last-run[data-status="Success"] .tp-last-run__icon { color: #2e7d4f; }
 .tp-last-run[data-status="NoProviders"] { border-color: #f3dfb0; border-left-color: #c98a12; background: #fdf8ec; }
 .tp-last-run[data-status="NoProviders"] .tp-last-run__icon { color: #c98a12; }
-.tp-last-run[data-status="Error"] { border-color: #f1c4c0; border-left-color: #c0392b; background: #fdf3f2; color: #8e2a20; }
-.tp-last-run[data-status="Error"] .tp-last-run__icon { color: #c0392b; }
+.tp-last-run[data-status="Error"], .tp-last-run[data-status="Interrupted"] { border-color: #f1c4c0; border-left-color: #c0392b; background: #fdf3f2; color: #8e2a20; }
+.tp-last-run[data-status="Error"] .tp-last-run__icon, .tp-last-run[data-status="Interrupted"] .tp-last-run__icon { color: #c0392b; }
 .tp-status[data-status="NoProviders"] { color: #a66f08; border-color: #f3dfb0; background: #fdf8ec; }
 .tp-last-run__details { margin-top: 8px; }
 .tp-last-run__details summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--gol-accent); }

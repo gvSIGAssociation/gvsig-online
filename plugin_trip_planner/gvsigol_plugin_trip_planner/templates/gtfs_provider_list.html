@@ -293,6 +293,8 @@ $(document).ready(function() {
 		                desc: '{% trans "No GTFS feed has changed, so the graph was not rebuilt."|escapejs %}'},
 		'NoProviders': {icon: 'fa-exclamation-triangle', text: '{% trans "No providers"|escapejs %}',
 		                desc: '{% trans "There are no active GTFS providers. Add one above to build the graph; the rebuild script was not run."|escapejs %}'},
+		'Interrupted': {icon: 'fa-exclamation-circle', text: '{% trans "Interrupted"|escapejs %}',
+		                desc: '{% trans "The last update did not finish (the process was stopped). You can run it again."|escapejs %}'},
 		'Error':       {icon: 'fa-exclamation-circle', text: '{% trans "Error"|escapejs %}',
 		                desc: '{% trans "The last update failed. Check the details."|escapejs %}'}
 	};
@@ -311,7 +313,8 @@ $(document).ready(function() {
 		$r.attr('data-status', status).toggle(!!conf.desc);
 		$r.find('.tp-last-run__icon').attr('class', 'fa tp-last-run__icon ' + conf.icon);
 		$r.find('.tp-last-run__text').text(conf.desc);
-		$r.find('.tp-last-run__when').text(data.updated ? '{% trans "Last run"|escapejs %}: ' + data.updated : '');
+		var when = status == 'Running' ? '{% trans "Last activity"|escapejs %}' : '{% trans "Last run"|escapejs %}';
+		$r.find('.tp-last-run__when').text(data.updated ? when + ': ' + data.updated : '');
 		var $d = $r.find('.tp-last-run__details');
 		$d.toggle(!!data.message);
 		$d.find('.tp-log').text(data.message || '');

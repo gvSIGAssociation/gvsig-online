@@ -119,8 +119,11 @@ def gtfs_provider_list(request):
 def gtfs_update_status(request):
     statusModel = GTFSstatus.objects.filter(name='update').first()
     updated = statusModel.updated if statusModel else None
+    status = (statusModel.status or '') if statusModel else ''
+    if status == tasks.ST_RUNNING and (not updated or timezone.now() - updated > tasks.stale_after()):
+        status = 'Interrupted'  # the run died (worker restarted...) without saving its result
     response = {
-        'status': (statusModel.status or '') if statusModel else '',
+        'status': status,
         'message': (statusModel.message or '') if statusModel else '',
         'updated': date_format(timezone.localtime(updated), 'SHORT_DATETIME_FORMAT') if updated else '',
     }

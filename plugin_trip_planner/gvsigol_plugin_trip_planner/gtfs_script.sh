@@ -74,7 +74,7 @@ else
     # Un solo build a la vez entre todos los nodos (el directorio está en NFS)
     exec 9>"$BASE/graphs/.build.lock" || exit 1
     if command -v flock >/dev/null 2>&1; then
-        flock -w 7200 9 || { echo "ERROR: otro nodo está generando el grafo"; exit 1; }
+        flock -w 1800 9 || { echo "ERROR: otro nodo está generando el grafo"; exit 1; }
     fi
 
     # Se genera en un directorio aparte y el Graph.obj se sustituye con un rename atómico,
@@ -105,6 +105,9 @@ else
     mv "$BUILD_DIR"/*.zip "$GRAPH_DIR"/
     rm -rf "$BUILD_DIR"
     echo "INFO: STOP OTP graph process ($ROUTER) on $HOSTNAME $(date)"
+    # Se suelta el cerrojo ya: si no, lo heredaría el reinicio diferido (nohup + sleep)
+    # y el siguiente router esperaría a que acabase ese sleep
+    exec 9>&-
 fi
 
 # Reinicio diferido de OTP (borrando el índice lucene). Se desacopla por completo
