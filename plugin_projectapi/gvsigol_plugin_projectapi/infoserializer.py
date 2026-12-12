@@ -35,6 +35,7 @@ from gvsigol import settings
 from datetime import datetime
 import time
 from gvsigol_services import utils as services_utils
+from gvsigol_services import detailed_info as detailed_info_utils
 from django.utils import timezone
 from psycopg2 import sql as sqlbuilder
 from pyproj import Proj, transform
@@ -77,6 +78,25 @@ class LayerSerializer(serializers.ModelSerializer):
     has_geometry = serializers.SerializerMethodField('get_has_geometry')
     metadata = serializers.SerializerMethodField('get_metadata_')
     metadata_url = serializers.SerializerMethodField('get_metadata_url_')
+    # Información detallada: solo activada si tiene contenido real, HTML limpio y ficha estructurada
+    detailed_info_enabled = serializers.SerializerMethodField('get_detailed_info_enabled_')
+    detailed_info_html = serializers.SerializerMethodField('get_detailed_info_html_')
+    detailed_info = serializers.SerializerMethodField('get_detailed_info_')
+
+    def _detailed_info(self, obj):
+        cache = self.__dict__.setdefault('_detailed_info_cache', {})
+        if obj.pk not in cache:
+            cache[obj.pk] = detailed_info_utils.viewer_payload(obj, self.context.get('lang'))
+        return cache[obj.pk]
+
+    def get_detailed_info_enabled_(self, obj):
+        return self._detailed_info(obj)['enabled']
+
+    def get_detailed_info_html_(self, obj):
+        return self._detailed_info(obj)['html']
+
+    def get_detailed_info_(self, obj):
+        return self._detailed_info(obj)['sheet']
 
     def get_metadata_(self, obj):
         from gvsigol_core import utils as core_utils
@@ -681,7 +701,7 @@ class LayerSerializer(serializers.ModelSerializer):
         
     class Meta:
         model = Layer
-        fields = ['id', 'name', 'title', 'abstract', 'type', 'visible', 'queryable', 'cached', 'single_image', 'real_time', 'update_interval', 'vector_tile', 'created_by', 'thumbnail', 'layer_group_id', 'icon', 'last_change', 'latlong_extent', 'native_extent', 'native_srs', 'external_layers', 'external_url', 'external_tilematrixset', 'workspace', 'image_type', 'writable', 'is_view', 'has_history', 'has_geometry', 'public', 'external', 'service_version', 'description', 'wms_url', 'wfs_url', 'cache_url', 'tms_url', 'legend_url', 'styles', 'baselayer', 'default_baselayer', 'order', 'external_params', 'featureapi_endpoint', 'time_enabled', 'allow_download', 'allow_calculated_fields', 'can_use_calculated_fields', 'can_edit_style', 'detailed_info_button_title' ,'detailed_info_enabled' ,'detailed_info_html', 'metadata', 'metadata_url']
+        fields = ['id', 'name', 'title', 'abstract', 'type', 'visible', 'queryable', 'cached', 'single_image', 'real_time', 'update_interval', 'vector_tile', 'created_by', 'thumbnail', 'layer_group_id', 'icon', 'last_change', 'latlong_extent', 'native_extent', 'native_srs', 'external_layers', 'external_url', 'external_tilematrixset', 'workspace', 'image_type', 'writable', 'is_view', 'has_history', 'has_geometry', 'public', 'external', 'service_version', 'description', 'wms_url', 'wfs_url', 'cache_url', 'tms_url', 'legend_url', 'styles', 'baselayer', 'default_baselayer', 'order', 'external_params', 'featureapi_endpoint', 'time_enabled', 'allow_download', 'allow_calculated_fields', 'can_use_calculated_fields', 'can_edit_style', 'detailed_info_button_title' ,'detailed_info_enabled' ,'detailed_info_html', 'detailed_info', 'metadata', 'metadata_url']
 
 
 def _compute_allows_getmap(layers_qs):
@@ -744,7 +764,7 @@ class LayerGroupSerializer(serializers.ModelSerializer):
         username = self.context.get('user')
         lang = self.context['lang']
         projectid = self.context['projectid']
-        queryset = self._get_readable_layers_queryset(obj).order_by("-order", "-id")
+        queryset = self._get_readable_layers_queryset(obj).select_related('detailed_info_sheet').order_by("-order", "-id")
         context={'request': request, 'user': username, 'lang': lang, 'projectid': projectid, 'user_profile': self.context.get('user_profile')}
         serializer = LayerSerializer(queryset, many=True, context=context)
         return serializer.data
@@ -788,7 +808,7 @@ class PublicLayerGroupSerializer(serializers.ModelSerializer):
     def get_layers_(self, obj):
         lang = self.context['lang']
         projectid = self.context['projectid']
-        queryset = self._get_readable_layers_queryset(obj).order_by("-order", "-id")
+        queryset = self._get_readable_layers_queryset(obj).select_related('detailed_info_sheet').order_by("-order", "-id")
         serializer = LayerSerializer(queryset, many=True, context={'lang': lang, 'projectid': projectid})
         return serializer.data
 
