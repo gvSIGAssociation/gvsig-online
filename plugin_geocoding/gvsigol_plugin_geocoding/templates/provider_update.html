@@ -304,6 +304,9 @@
 	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
 }
 #project-selector { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; align-items: start; margin-bottom: 16px; }
+#include-new-projects { display: flex; gap: 8px; align-items: center; margin: 0 0 16px; font-weight: normal; cursor: pointer; }
+#include-new-projects.hidden { display: none !important; }
+#include-new-projects input { margin: 0; accent-color: var(--pf-accent); }
 #project-selector.hidden { display: none !important; }
 #project-selector > .pf-sub-card { grid-column: 1 / -1; }
 .buttons-container { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -687,6 +690,11 @@
 									<input type="radio" name="project_mode" value="by_project"> {% trans "By project" %}
 								</label>
 							</div>
+							{% if type != 'postgres' and type != 'user' %}
+							<label id="include-new-projects">
+								<input type="checkbox" name="include_new_projects"{% if include_new_projects %} checked{% endif %} data-testid="geocoding-include-new-projects"> {% trans "Also add it to projects created from now on" %}
+							</label>
+							{% endif %}
 							<div id="project-selector" class="hidden">
 								{{ form.projects }}
 								<div class="buttons-container">
@@ -1035,6 +1043,7 @@
 		} else {
 			$('input[name="project_mode"][value="by_project"]').prop('checked', true);
 			$('#project-selector').removeClass('hidden');
+			$('#include-new-projects').addClass('hidden');
 			providerProjects.forEach(function(project) {
 				var projectHtml = '<div id="selected-project-' + project.id + '" class="selected-project" data-id="' + project.id + '">' +
 					'<div class="project-item"><span class="project-name">' + project.name + ' - ' + project.description + '</span>' +
@@ -1055,6 +1064,7 @@
 		$('input[name="project_mode"]').change(function() {
 			if ($(this).val() === 'by_project') { $('#project-selector').removeClass('hidden'); }
 			else { $('#project-selector').addClass('hidden'); }
+			$('#include-new-projects').toggleClass('hidden', $(this).val() !== 'all');
 		});
 
 		$('#provider-form').submit(function(e) {

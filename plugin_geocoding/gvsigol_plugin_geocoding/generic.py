@@ -16,139 +16,69 @@
     You should have received a copy of the GNU Affero General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 '''
-import os
-from . import settings
+import json
 
-from django.utils.translation import gettext as _
-from geopy.util import logger
-from gvsigol import settings as core_settings
-import urllib.request, urllib.error, urllib.parse
-import json, requests, ast
-from .limits import HTTP_TIMEOUT
-from urllib.parse import urlparse
-    
-class GenericAPI():
-    
+from .base import BaseGeocoder, text
+
+
+class GenericAPI(BaseGeocoder):
+    """Servicio con la API del geocodificador de IDE Uruguay; sus URL se configuran en el proveedor."""
+    type = 'generic'
+    place_fields = ('municipio', 'provincia')       # datos del lugar que se envían al pedir el detalle
+    street_field, crossing_field = 'idCalle', 'idCalleEsq'
+    has_buildings = True                            # admite inmuebles, y manzana y solar
+
     def __init__(self, provider):
-        # self.urls = settings.GEOCODING_PROVIDER['ide_uy']
-        params = json.loads(provider.params)
-        self.urls = params
-        
-        self.postal_codes = self.urls['filter']  # not used
-        self.providers=[]
-        self.append(provider)
-        self.category = provider.category
-        
-    
-    def is_unique_instance(self):
-        return True
-    
-    def get_type(self):
-        return 'generic'
-        
-        
-    def append(self, provider):
-        self.providers.append(provider)
-        
-    # Search for candidates
-    def geocode(self, query, exactly_one):
+        self.urls = json.loads(provider.params)
+        super().__init__(provider)
+
+    def geocode(self, query, exactly_one=False):
+        rows = self.get_json_from_url(self.urls['candidates_url'], {'q': query, 'limit': self.urls['max_results']})
+        for row in rows:
+            row['category'] = self.providers[0].category
+            self.adapt(row)
+        return rows
+
+    def adapt(self, row):
+        if row['address'] is None:
+            row['address'] = ''
+
+    def find_fields(self, fields):
         params = {
-            'q': query,
-            'limit': self.urls['max_results']
+            'type': fields['type'],
+            'id': fields['id'],
+            'idcalle': fields[self.street_field],
+            'idcalleEsq': fields[self.crossing_field],
+            'nomvia': fields['nomVia'],
+            'source': self.type,
         }
+        for name in self.place_fields:
+            params[name] = fields[name]
+        if text(fields['portalNumber']) != '0':
+            params['portal'] = fields['portalNumber']
+        if text(fields['letra']):
+            params['letra'] = fields['letra']
+        if text(fields['km']) != '0':
+            params['km'] = fields['km']
+        if self.has_buildings:
+            params['inmueble'] = text(fields['inmueble'])
+            if params['inmueble']:
+                params['type'] = 'inmueble'
+            if text(fields['manzana']):
+                params['manzana'] = fields['manzana']
+                params['solar'] = fields['solar']
+        # Puede haber varios resultados (portales repetidos, por ejemplo)
+        found = self.get_json_from_url(self.urls['find_url'], params)
+        if not isinstance(found, list):
+            return []
+        for row in found:
+            row['source'] = self.type
+            row['srs'] = self.srs
+        return found
 
-        json_results = []
-        if self.providers.__len__() > 0 :
-            provider = self.providers[0]
-            json_results = self.get_json_from_url(self.urls['candidates_url'], params)
-            for json_result in json_results:
-                if (json_result['address'] == None):
-                    json_result['address'] = ''
-                json_result['category'] = provider.category
-            
-        return json_results
-    
-    # Used when use selects one item in the combo box
-    def find(self, address_str, exactly_one):
-        address = json.loads(address_str)
-        print((str(address)))
-        typeSearch = address['address[type]']
-        inmueble = address['address[inmueble]'] 
-        if (inmueble != ''):
-            typeSearch = "inmueble"
-        
-        
-        
-        params = {}
-        params = {
-            'type': typeSearch,
-            'id': address['address[id]'],
-            'idcalle': address['address[idCalle]'],
-            'idcalleEsq': address['address[idCalleEsq]'],
-            'nomvia': address['address[nomVia]'],
-            'source': 'generic',
-            'municipio': address['address[municipio]'],
-            'provincia': address['address[provincia]'],
-            'inmueble': inmueble
-        }
-        if ('0' != address['address[portalNumber]']):
-            params['portal'] = address['address[portalNumber]']
-        if ('' != address['address[letra]']):
-            params['letra'] = address['address[letra]']
-            
-
-        if ('' != address['address[manzana]']):
-            params['manzana'] = address['address[manzana]']
-            params['solar'] = address['address[solar]']
-
-        if ('0' != address['address[km]']):
-            params['km'] = address['address[km]']
-
-        # Podemos devolver varios resultados (para el caso en que hay portales repetidos, por ejemplo)
-        json_result =  self.get_json_from_url(self.urls['find_url'], params)
-        if isinstance(json_result, list):
-            for r in json_result:
-                r['source'] = self.get_type()
-                r['srs'] = 'EPSG:4326'
-            return json_result
-        
-        return []
-        
-        
-
-    def reverse(self, coordinate, exactly_one, language): 
-        params = {
-            'latitud': coordinate[1],
-            'longitud': coordinate[0]
-        }
-        
-        json_result =  self.get_json_from_url(self.urls['reverse_url'], params)
-        if isinstance(json_result, list):
-            firstAddress = json_result[0]
-            firstAddress['source'] = self.get_type()
-                
-            return firstAddress
-        
-        parse_result = {
-                    'address': _('Not found'),
-                    'lat': coordinate[1], 
-                    'lng': coordinate[0],
-                    'srs': 'EPSG:4326'
-                }
-        return parse_result
-    
-    
-    @staticmethod   
-    def get_json_from_url(url, params):
-        response = requests.get(url=url, params=params, timeout=HTTP_TIMEOUT, verify = True)
-        if response.status_code == 200:
-            respuesta = response.content
-            data = json.loads(respuesta)
-            if data:
-                if 'address' in params:
-                    data['address'] = params['address']
-                                            
-                return data
-        return []
-        
-        
+    def lookup(self, lon, lat, temas=None):
+        found = self.get_json_from_url(self.urls['reverse_url'], {'latitud': lat, 'longitud': lon})
+        if not isinstance(found, list) or not found:
+            return None
+        found[0]['source'] = self.type
+        return found[0]

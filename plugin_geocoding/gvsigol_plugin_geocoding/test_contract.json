@@ -1,0 +1,2215 @@
+{
+ "cartociudad down": {
+  "buscar": {
+   "peticiones": [
+    [
+     "http://localhost:8090/geocodersolr/api/geocoder/candidatesJsonp",
+     {
+      "autocancel": true,
+      "countrycodes": "es",
+      "filter_ine_mun": "",
+      "limit": 10,
+      "priority": "{\"cartociudad-1\": 0.5, \"user-2\": 0.5}",
+      "q": "calle colon"
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": []
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "http://localhost:8090/geocodersolr/api/geocoder/reverseGeocode",
+     {
+      "lat": "39.4699",
+      "lon": "-0.3763",
+      "schema": "s",
+      "srs": "EPSG:4258"
+     }
+    ]
+   ],
+   "respuesta": "EXCEPCIÓN ConnectionError"
+  }
+ },
+ "cartociudad empty": {
+  "buscar": {
+   "peticiones": [
+    [
+     "http://localhost:8090/geocodersolr/api/geocoder/candidatesJsonp",
+     {
+      "autocancel": true,
+      "countrycodes": "es",
+      "filter_ine_mun": "",
+      "limit": 10,
+      "priority": "{\"cartociudad-1\": 0.5, \"user-2\": 0.5}",
+      "q": "calle colon"
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": []
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "http://localhost:8090/geocodersolr/api/geocoder/reverseGeocode",
+     {
+      "lat": "39.4699",
+      "lon": "-0.3763",
+      "schema": "s",
+      "srs": "EPSG:4258"
+     }
+    ],
+    [
+     "http://localhost:8090/geocodersolr/api/geocoder/configureSourceJsonp",
+     {
+      "schema": "s"
+     }
+    ],
+    [
+     "http://localhost:8090/geocodersolr/api/geocoder/reverseGeocode",
+     {
+      "lat": "39.4699",
+      "lon": "-0.3763",
+      "schema": "s",
+      "srs": "EPSG:4258"
+     }
+    ]
+   ],
+   "respuesta": []
+  }
+ },
+ "cartociudad error": {
+  "buscar": {
+   "peticiones": [
+    [
+     "http://localhost:8090/geocodersolr/api/geocoder/candidatesJsonp",
+     {
+      "autocancel": true,
+      "countrycodes": "es",
+      "filter_ine_mun": "",
+      "limit": 10,
+      "priority": "{\"cartociudad-1\": 0.5, \"user-2\": 0.5}",
+      "q": "calle colon"
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": []
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "http://localhost:8090/geocodersolr/api/geocoder/reverseGeocode",
+     {
+      "lat": "39.4699",
+      "lon": "-0.3763",
+      "schema": "s",
+      "srs": "EPSG:4258"
+     }
+    ],
+    [
+     "http://localhost:8090/geocodersolr/api/geocoder/configureSourceJsonp",
+     {
+      "schema": "s"
+     }
+    ]
+   ],
+   "respuesta": []
+  }
+ },
+ "cartociudad ok": {
+  "buscar": {
+   "peticiones": [
+    [
+     "http://localhost:8090/geocodersolr/api/geocoder/candidatesJsonp",
+     {
+      "autocancel": true,
+      "countrycodes": "es",
+      "filter_ine_mun": "",
+      "limit": 10,
+      "priority": "{\"cartociudad-1\": 0.5, \"user-2\": 0.5}",
+      "q": "calle colon"
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": [
+     {
+      "address": "Colón",
+      "id": "1",
+      "lat": 0,
+      "lng": 0,
+      "portalNumber": null,
+      "resource": "cartociudad-1",
+      "source": "cartociudad",
+      "tip_via": "CALLE",
+      "type": "callejero"
+     },
+     {
+      "address": "Colegio",
+      "id": "2",
+      "image": "j.png",
+      "lat": 39.4,
+      "lng": -0.3,
+      "resource": "user-2",
+      "source": "user",
+      "type": "user-2"
+     }
+    ]
+   }
+  },
+  "elegir 0": {
+   "peticiones": [
+    [
+     "http://localhost:8090/geocodersolr/api/geocoder/findJsonp",
+     {
+      "address": "Colón",
+      "filter_ine_mun": "",
+      "id": "1",
+      "portal": "",
+      "source": "cartociudad",
+      "tip_via": "CALLE",
+      "type": "callejero"
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": {
+     "address": "Colón",
+     "id": "1",
+     "lat": 39.4,
+     "lng": -0.3,
+     "portalNumber": null,
+     "resource": "cartociudad-1",
+     "source": "cartociudad",
+     "tip_via": "CALLE",
+     "type": "callejero"
+    }
+   }
+  },
+  "elegir 1": {
+   "peticiones": [],
+   "respuesta": {
+    "address": {
+     "address": "Colegio",
+     "id": "2",
+     "lat": "39.4",
+     "lng": "-0.3",
+     "source": "user",
+     "srs": "EPSG:4258",
+     "type": "user-2"
+    }
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "http://localhost:8090/geocodersolr/api/geocoder/reverseGeocode",
+     {
+      "lat": "39.4699",
+      "lon": "-0.3763",
+      "schema": "s",
+      "srs": "EPSG:4258"
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": "Colón",
+    "id": "1",
+    "lat": 39.4,
+    "lng": -0.3,
+    "portalNumber": null,
+    "resource": "cartociudad-1",
+    "source": "cartociudad",
+    "tip_via": "CALLE",
+    "type": "callejero"
+   }
+  }
+ },
+ "generic down": {
+  "buscar": {
+   "peticiones": [
+    [
+     "http://api/candidates",
+     {
+      "limit": 10,
+      "q": "calle colon"
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": []
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "http://api/reverse",
+     {
+      "latitud": "39.4699",
+      "longitud": "-0.3763"
+     }
+    ]
+   ],
+   "respuesta": "EXCEPCIÓN ConnectionError"
+  }
+ },
+ "generic empty": {
+  "buscar": {
+   "peticiones": [
+    [
+     "http://api/candidates",
+     {
+      "limit": 10,
+      "q": "calle colon"
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": []
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "http://api/reverse",
+     {
+      "latitud": "39.4699",
+      "longitud": "-0.3763"
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": "Not found",
+    "lat": "39.4699",
+    "lng": "-0.3763",
+    "srs": "EPSG:4326"
+   }
+  }
+ },
+ "generic error": {
+  "buscar": {
+   "peticiones": [
+    [
+     "http://api/candidates",
+     {
+      "limit": 10,
+      "q": "calle colon"
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": []
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "http://api/reverse",
+     {
+      "latitud": "39.4699",
+      "longitud": "-0.3763"
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": "Not found",
+    "lat": "39.4699",
+    "lng": "-0.3763",
+    "srs": "EPSG:4326"
+   }
+  }
+ },
+ "generic ok": {
+  "buscar": {
+   "peticiones": [
+    [
+     "http://api/candidates",
+     {
+      "limit": 10,
+      "q": "calle colon"
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": [
+     {
+      "address": "YAGUARON 1200, MONTEVIDEO",
+      "category": "Cat",
+      "departamento": "MONTEVIDEO",
+      "geom": "POINT(-56.18 -34.9)",
+      "id": 7,
+      "idCalle": 70,
+      "idCalleEsq": 0,
+      "idViaEsq": 0,
+      "inmueble": null,
+      "km": 0,
+      "lat": -34.9,
+      "letra": null,
+      "lng": -56.18,
+      "localidad": "MONTEVIDEO",
+      "manzana": null,
+      "municipio": "M",
+      "nomVia": "YAGUARON",
+      "portalNumber": 1200,
+      "provincia": "P",
+      "solar": null,
+      "source": "generic",
+      "type": "CALLEyPORTAL",
+      "via_circulacion_id": 70
+     },
+     {
+      "address": "",
+      "category": "Cat",
+      "departamento": "D",
+      "id": 8,
+      "idCalle": 71,
+      "idCalleEsq": 0,
+      "idViaEsq": 0,
+      "inmueble": "HOSPITAL",
+      "km": 12,
+      "lat": 0,
+      "letra": "B",
+      "lng": 0,
+      "localidad": "L",
+      "manzana": "A",
+      "municipio": "M",
+      "nomVia": null,
+      "portalNumber": 0,
+      "provincia": "P",
+      "solar": "3",
+      "source": "generic",
+      "type": "CALLE",
+      "via_circulacion_id": 71
+     },
+     {
+      "address": "SIN NUMERO",
+      "category": "Cat",
+      "departamento": "D",
+      "id": 9,
+      "idCalle": 72,
+      "idCalleEsq": 0,
+      "idViaEsq": 0,
+      "inmueble": null,
+      "km": null,
+      "lat": 0,
+      "letra": null,
+      "lng": 0,
+      "localidad": "L",
+      "manzana": null,
+      "municipio": "M",
+      "nomVia": "SIN NUMERO",
+      "portalNumber": null,
+      "provincia": "P",
+      "solar": null,
+      "source": "generic",
+      "type": "CALLE",
+      "via_circulacion_id": 72
+     }
+    ]
+   }
+  },
+  "elegir 0": {
+   "peticiones": [
+    [
+     "http://api/find",
+     {
+      "id": "7",
+      "idcalle": "70",
+      "idcalleEsq": "0",
+      "inmueble": "",
+      "municipio": "M",
+      "nomvia": "YAGUARON",
+      "portal": "1200",
+      "provincia": "P",
+      "source": "generic",
+      "type": "CALLEyPORTAL"
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": [
+     {
+      "address": "YAGUARON 1200, MONTEVIDEO",
+      "departamento": "MONTEVIDEO",
+      "geom": "POINT(-56.18 -34.9)",
+      "id": 7,
+      "idCalle": 70,
+      "idCalleEsq": 0,
+      "idViaEsq": 0,
+      "inmueble": null,
+      "km": 0,
+      "lat": -34.9,
+      "letra": null,
+      "lng": -56.18,
+      "localidad": "MONTEVIDEO",
+      "manzana": null,
+      "municipio": "M",
+      "nomVia": "YAGUARON",
+      "portalNumber": 1200,
+      "provincia": "P",
+      "solar": null,
+      "source": "generic",
+      "srs": "EPSG:4326",
+      "type": "CALLEyPORTAL",
+      "via_circulacion_id": 70
+     }
+    ]
+   }
+  },
+  "elegir 1": {
+   "peticiones": [
+    [
+     "http://api/find",
+     {
+      "id": "8",
+      "idcalle": "71",
+      "idcalleEsq": "0",
+      "inmueble": "HOSPITAL",
+      "km": "12",
+      "letra": "B",
+      "manzana": "A",
+      "municipio": "M",
+      "nomvia": "",
+      "provincia": "P",
+      "solar": "3",
+      "source": "generic",
+      "type": "inmueble"
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": [
+     {
+      "address": "YAGUARON 1200, MONTEVIDEO",
+      "departamento": "MONTEVIDEO",
+      "geom": "POINT(-56.18 -34.9)",
+      "id": 7,
+      "idCalle": 70,
+      "idCalleEsq": 0,
+      "idViaEsq": 0,
+      "inmueble": null,
+      "km": 0,
+      "lat": -34.9,
+      "letra": null,
+      "lng": -56.18,
+      "localidad": "MONTEVIDEO",
+      "manzana": null,
+      "municipio": "M",
+      "nomVia": "YAGUARON",
+      "portalNumber": 1200,
+      "provincia": "P",
+      "solar": null,
+      "source": "generic",
+      "srs": "EPSG:4326",
+      "type": "CALLEyPORTAL",
+      "via_circulacion_id": 70
+     }
+    ]
+   }
+  },
+  "elegir 2": {
+   "peticiones": [
+    [
+     "http://api/find",
+     {
+      "id": "9",
+      "idcalle": "72",
+      "idcalleEsq": "0",
+      "inmueble": "",
+      "km": "",
+      "municipio": "M",
+      "nomvia": "SIN NUMERO",
+      "portal": "",
+      "provincia": "P",
+      "source": "generic",
+      "type": "CALLE"
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": [
+     {
+      "address": "YAGUARON 1200, MONTEVIDEO",
+      "departamento": "MONTEVIDEO",
+      "geom": "POINT(-56.18 -34.9)",
+      "id": 7,
+      "idCalle": 70,
+      "idCalleEsq": 0,
+      "idViaEsq": 0,
+      "inmueble": null,
+      "km": 0,
+      "lat": -34.9,
+      "letra": null,
+      "lng": -56.18,
+      "localidad": "MONTEVIDEO",
+      "manzana": null,
+      "municipio": "M",
+      "nomVia": "YAGUARON",
+      "portalNumber": 1200,
+      "provincia": "P",
+      "solar": null,
+      "source": "generic",
+      "srs": "EPSG:4326",
+      "type": "CALLEyPORTAL",
+      "via_circulacion_id": 70
+     }
+    ]
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "http://api/reverse",
+     {
+      "latitud": "39.4699",
+      "longitud": "-0.3763"
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": "YAGUARON 1200, MONTEVIDEO",
+    "departamento": "MONTEVIDEO",
+    "geom": "POINT(-56.18 -34.9)",
+    "id": 7,
+    "idCalle": 70,
+    "idCalleEsq": 0,
+    "idViaEsq": 0,
+    "inmueble": null,
+    "km": 0,
+    "lat": -34.9,
+    "letra": null,
+    "lng": -56.18,
+    "localidad": "MONTEVIDEO",
+    "manzana": null,
+    "municipio": "M",
+    "nomVia": "YAGUARON",
+    "portalNumber": 1200,
+    "provincia": "P",
+    "solar": null,
+    "source": "generic",
+    "type": "CALLEyPORTAL",
+    "via_circulacion_id": 70
+   }
+  }
+ },
+ "googlemaps down": {
+  "buscar": {
+   "peticiones": [
+    [
+     "http://api/candidates",
+     {
+      "input": "calle colon",
+      "key": "k"
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": []
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "http://api/reverse",
+     {
+      "key": "k",
+      "latlng": "39.4699,-0.3763"
+     }
+    ]
+   ],
+   "respuesta": "EXCEPCIÓN ConnectionError"
+  }
+ },
+ "googlemaps empty": {
+  "buscar": {
+   "peticiones": [
+    [
+     "http://api/candidates",
+     {
+      "input": "calle colon",
+      "key": "k"
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": []
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "http://api/reverse",
+     {
+      "key": "k",
+      "latlng": "39.4699,-0.3763"
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": "Not founded",
+    "lat": "39.4699",
+    "lng": "-0.3763",
+    "srs": "EPSG:4326"
+   }
+  }
+ },
+ "googlemaps error": {
+  "buscar": {
+   "peticiones": [
+    [
+     "http://api/candidates",
+     {
+      "input": "calle colon",
+      "key": "k"
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": []
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "http://api/reverse",
+     {
+      "key": "k",
+      "latlng": "39.4699,-0.3763"
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": "Not founded",
+    "lat": "39.4699",
+    "lng": "-0.3763",
+    "srs": "EPSG:4326"
+   }
+  }
+ },
+ "googlemaps ok": {
+  "buscar": {
+   "peticiones": [
+    [
+     "http://api/candidates",
+     {
+      "input": "calle colon",
+      "key": "k"
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": [
+     {
+      "address": "Carrer de Colón, València",
+      "category": "Cat",
+      "data": {
+       "description": "Carrer de Colón, València",
+       "place_id": "abc",
+       "types": [
+        "route",
+        "geocode",
+        "x"
+       ]
+      },
+      "image": "i.png",
+      "source": "googlemaps",
+      "type": "googlemaps"
+     }
+    ]
+   }
+  },
+  "elegir 0": {
+   "peticiones": [
+    [
+     "http://api/find",
+     {
+      "address": "Carrer de Colón, València",
+      "key": "k"
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": {
+     "address": "Carrer de Colón, València",
+     "lat": 39.46,
+     "lng": -0.37,
+     "srs": "EPSG:4326"
+    }
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "http://api/reverse",
+     {
+      "key": "k",
+      "latlng": "39.4699,-0.3763"
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": "Carrer de Colón, València",
+    "lat": 39.46,
+    "lng": -0.37,
+    "srs": "EPSG:4326"
+   }
+  }
+ },
+ "icv down": {
+  "buscar": {
+   "peticiones": [
+    [
+     "https://descargas.icv.gva.es/00/buscador",
+     {
+      "consulta": "calle colon",
+      "inicio": 0,
+      "limite": 10
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": []
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "https://descargas.icv.gva.es/00/geoprocesos/geocodificador-inverso/",
+     {
+      "epsg": 25830,
+      "tema": "callejero,municipios,catastro,forestal,espacios-protegidos",
+      "x": 725695.71,
+      "y": 4372210.14
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": "",
+    "clasificacion": "",
+    "cod_ine": "",
+    "cod_postal": "",
+    "codigo_ine": "",
+    "lat": "",
+    "lng": "",
+    "municipio": "",
+    "nombre": "",
+    "source": "icv",
+    "srs": "EPSG:4326",
+    "type": "icv",
+    "x": "",
+    "y": ""
+   }
+  }
+ },
+ "icv empty": {
+  "buscar": {
+   "peticiones": [
+    [
+     "https://descargas.icv.gva.es/00/buscador",
+     {
+      "consulta": "calle colon",
+      "inicio": 0,
+      "limite": 10
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": []
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "https://descargas.icv.gva.es/00/geoprocesos/geocodificador-inverso/",
+     {
+      "epsg": 25830,
+      "tema": "callejero,municipios,catastro,forestal,espacios-protegidos",
+      "x": 725695.71,
+      "y": 4372210.14
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": "",
+    "clasificacion": "",
+    "cod_ine": "",
+    "cod_postal": "",
+    "codigo_ine": "",
+    "lat": "",
+    "lng": "",
+    "municipio": "",
+    "nombre": "",
+    "source": "icv",
+    "srs": "EPSG:4326",
+    "type": "icv",
+    "x": "",
+    "y": ""
+   }
+  }
+ },
+ "icv error": {
+  "buscar": {
+   "peticiones": [
+    [
+     "https://descargas.icv.gva.es/00/buscador",
+     {
+      "consulta": "calle colon",
+      "inicio": 0,
+      "limite": 10
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": []
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "https://descargas.icv.gva.es/00/geoprocesos/geocodificador-inverso/",
+     {
+      "epsg": 25830,
+      "tema": "callejero,municipios,catastro,forestal,espacios-protegidos",
+      "x": 725695.71,
+      "y": 4372210.14
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": "",
+    "clasificacion": "",
+    "cod_ine": "",
+    "cod_postal": "",
+    "codigo_ine": "",
+    "lat": "",
+    "lng": "",
+    "municipio": "",
+    "nombre": "",
+    "source": "icv",
+    "srs": "EPSG:4326",
+    "type": "icv",
+    "x": "",
+    "y": ""
+   }
+  }
+ },
+ "icv ok": {
+  "buscar": {
+   "peticiones": [
+    [
+     "https://descargas.icv.gva.es/00/buscador",
+     {
+      "consulta": "calle colon",
+      "inicio": 0,
+      "limite": 10
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": [
+     {
+      "address": "Carrer COLÓN (València)",
+      "category": "Cat",
+      "clasificacion": "Vial",
+      "cod_ine": "46250",
+      "cod_postal": "46004",
+      "id": "c1",
+      "lat": 39.470602743188884,
+      "lng": -0.37157429693600075,
+      "municipio": "València",
+      "nombre": "Carrer COLÓN (València)",
+      "score": 12.5,
+      "source": "icv",
+      "srs": "EPSG:4326",
+      "type": "icv",
+      "x": "726100.0",
+      "y": "4372300.0"
+     }
+    ]
+   }
+  },
+  "elegir 0": {
+   "peticiones": [],
+   "respuesta": {
+    "address": {
+     "address": "Carrer COLÓN (València)",
+     "category": "Cat",
+     "clasificacion": "Vial",
+     "cod_ine": "46250",
+     "cod_postal": "46004",
+     "id": "c1",
+     "lat": "39.470602743188884",
+     "lng": "-0.37157429693600075",
+     "municipio": "València",
+     "nombre": "Carrer COLÓN (València)",
+     "score": "12.5",
+     "source": "icv",
+     "srs": "EPSG:4326",
+     "type": "icv",
+     "x": "726100.0",
+     "y": "4372300.0"
+    }
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "https://descargas.icv.gva.es/00/geoprocesos/geocodificador-inverso/",
+     {
+      "epsg": 25830,
+      "tema": "callejero,municipios,catastro,forestal,espacios-protegidos",
+      "x": 725695.71,
+      "y": 4372210.14
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": "Plaça MARIÀ BENLLIURE, 8 (València)",
+    "clasificacion": "Portal",
+    "cod_ine": "46250",
+    "cod_postal": "46002",
+    "codigo_catastro": "46900",
+    "codigo_ine": "46250",
+    "comarca": "València",
+    "distancia_limite_m": "2650.986",
+    "distancia_m": "2.826",
+    "lat": "39.47249158249733",
+    "linea_limite": "Mislata#València",
+    "lng": "-0.37617722024179",
+    "municipio": "València",
+    "nombre": "Plaça MARIÀ BENLLIURE, 8 (València)",
+    "provincia": "València/Valencia",
+    "source": "icv",
+    "srs": "EPSG:4326",
+    "type": "icv",
+    "x": "725697.89",
+    "y": "4372498.12"
+   }
+  }
+ },
+ "ide_uy down": {
+  "buscar": {
+   "peticiones": [
+    [
+     "http://api/candidates",
+     {
+      "limit": 10,
+      "q": "calle colon"
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": []
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "http://api/reverse",
+     {
+      "latitud": "39.4699",
+      "longitud": "-0.3763"
+     }
+    ]
+   ],
+   "respuesta": "EXCEPCIÓN ConnectionError"
+  }
+ },
+ "ide_uy empty": {
+  "buscar": {
+   "peticiones": [
+    [
+     "http://api/candidates",
+     {
+      "limit": 10,
+      "q": "calle colon"
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": []
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "http://api/reverse",
+     {
+      "latitud": "39.4699",
+      "longitud": "-0.3763"
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": "Not found",
+    "lat": "39.4699",
+    "lng": "-0.3763",
+    "srs": "EPSG:4326"
+   }
+  }
+ },
+ "ide_uy error": {
+  "buscar": {
+   "peticiones": [
+    [
+     "http://api/candidates",
+     {
+      "limit": 10,
+      "q": "calle colon"
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": []
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "http://api/reverse",
+     {
+      "latitud": "39.4699",
+      "longitud": "-0.3763"
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": "Not found",
+    "lat": "39.4699",
+    "lng": "-0.3763",
+    "srs": "EPSG:4326"
+   }
+  }
+ },
+ "ide_uy ok": {
+  "buscar": {
+   "peticiones": [
+    [
+     "http://api/candidates",
+     {
+      "limit": 10,
+      "q": "calle colon"
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": [
+     {
+      "address": "YAGUARON 1200, MONTEVIDEO",
+      "category": "Cat",
+      "departamento": "MONTEVIDEO",
+      "geom": "POINT(-56.18 -34.9)",
+      "id": 7,
+      "idCalle": 70,
+      "idCalleEsq": 0,
+      "idViaEsq": 0,
+      "inmueble": null,
+      "km": 0,
+      "lat": -34.9,
+      "letra": null,
+      "lng": -56.18,
+      "localidad": "MONTEVIDEO",
+      "manzana": null,
+      "municipio": "M",
+      "nomVia": "YAGUARON",
+      "portalNumber": 1200,
+      "provincia": "P",
+      "solar": null,
+      "source": "ide_uy",
+      "type": "CALLEyPORTAL",
+      "via_circulacion_id": 70
+     },
+     {
+      "address": "",
+      "category": "Cat",
+      "departamento": "D",
+      "id": 8,
+      "idCalle": 71,
+      "idCalleEsq": 0,
+      "idViaEsq": 0,
+      "inmueble": "HOSPITAL",
+      "km": 12,
+      "lat": 0,
+      "letra": "B",
+      "lng": 0,
+      "localidad": "L",
+      "manzana": "A",
+      "municipio": "M",
+      "nomVia": null,
+      "portalNumber": 0,
+      "provincia": "P",
+      "solar": "3",
+      "source": "ide_uy",
+      "type": "CALLE",
+      "via_circulacion_id": 71
+     },
+     {
+      "address": "SIN NUMERO",
+      "category": "Cat",
+      "departamento": "D",
+      "id": 9,
+      "idCalle": 72,
+      "idCalleEsq": 0,
+      "idViaEsq": 0,
+      "inmueble": null,
+      "km": null,
+      "lat": 0,
+      "letra": null,
+      "lng": 0,
+      "localidad": "L",
+      "manzana": null,
+      "municipio": "M",
+      "nomVia": "SIN NUMERO",
+      "portalNumber": null,
+      "provincia": "P",
+      "solar": null,
+      "source": "ide_uy",
+      "type": "CALLE",
+      "via_circulacion_id": 72
+     }
+    ]
+   }
+  },
+  "elegir 0": {
+   "peticiones": [
+    [
+     "http://api/find",
+     {
+      "departamento": "MONTEVIDEO",
+      "id": "7",
+      "idcalle": "70",
+      "idcalleEsq": "0",
+      "inmueble": "",
+      "localidad": "MONTEVIDEO",
+      "nomvia": "YAGUARON",
+      "portal": "1200",
+      "source": "ide_uy",
+      "type": "CALLEyPORTAL"
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": [
+     {
+      "address": "YAGUARON 1200, MONTEVIDEO",
+      "departamento": "MONTEVIDEO",
+      "geom": "POINT(-56.18 -34.9)",
+      "id": 7,
+      "idCalle": 70,
+      "idCalleEsq": 0,
+      "idViaEsq": 0,
+      "inmueble": null,
+      "km": 0,
+      "lat": -34.9,
+      "letra": null,
+      "lng": -56.18,
+      "localidad": "MONTEVIDEO",
+      "manzana": null,
+      "municipio": "M",
+      "nomVia": "YAGUARON",
+      "portalNumber": 1200,
+      "provincia": "P",
+      "solar": null,
+      "source": "ide_uy",
+      "srs": "EPSG:4326",
+      "type": "CALLEyPORTAL",
+      "via_circulacion_id": 70
+     }
+    ]
+   }
+  },
+  "elegir 1": {
+   "peticiones": [
+    [
+     "http://api/find",
+     {
+      "departamento": "D",
+      "id": "8",
+      "idcalle": "71",
+      "idcalleEsq": "0",
+      "inmueble": "HOSPITAL",
+      "km": "12",
+      "letra": "B",
+      "localidad": "L",
+      "manzana": "A",
+      "nomvia": "",
+      "solar": "3",
+      "source": "ide_uy",
+      "type": "inmueble"
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": [
+     {
+      "address": "YAGUARON 1200, MONTEVIDEO",
+      "departamento": "MONTEVIDEO",
+      "geom": "POINT(-56.18 -34.9)",
+      "id": 7,
+      "idCalle": 70,
+      "idCalleEsq": 0,
+      "idViaEsq": 0,
+      "inmueble": null,
+      "km": 0,
+      "lat": -34.9,
+      "letra": null,
+      "lng": -56.18,
+      "localidad": "MONTEVIDEO",
+      "manzana": null,
+      "municipio": "M",
+      "nomVia": "YAGUARON",
+      "portalNumber": 1200,
+      "provincia": "P",
+      "solar": null,
+      "source": "ide_uy",
+      "srs": "EPSG:4326",
+      "type": "CALLEyPORTAL",
+      "via_circulacion_id": 70
+     }
+    ]
+   }
+  },
+  "elegir 2": {
+   "peticiones": [
+    [
+     "http://api/find",
+     {
+      "departamento": "D",
+      "id": "9",
+      "idcalle": "72",
+      "idcalleEsq": "0",
+      "inmueble": "",
+      "km": "",
+      "localidad": "L",
+      "nomvia": "SIN NUMERO",
+      "portal": "",
+      "source": "ide_uy",
+      "type": "CALLE"
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": [
+     {
+      "address": "YAGUARON 1200, MONTEVIDEO",
+      "departamento": "MONTEVIDEO",
+      "geom": "POINT(-56.18 -34.9)",
+      "id": 7,
+      "idCalle": 70,
+      "idCalleEsq": 0,
+      "idViaEsq": 0,
+      "inmueble": null,
+      "km": 0,
+      "lat": -34.9,
+      "letra": null,
+      "lng": -56.18,
+      "localidad": "MONTEVIDEO",
+      "manzana": null,
+      "municipio": "M",
+      "nomVia": "YAGUARON",
+      "portalNumber": 1200,
+      "provincia": "P",
+      "solar": null,
+      "source": "ide_uy",
+      "srs": "EPSG:4326",
+      "type": "CALLEyPORTAL",
+      "via_circulacion_id": 70
+     }
+    ]
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "http://api/reverse",
+     {
+      "latitud": "39.4699",
+      "longitud": "-0.3763"
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": "YAGUARON 1200, MONTEVIDEO",
+    "departamento": "MONTEVIDEO",
+    "geom": "POINT(-56.18 -34.9)",
+    "id": 7,
+    "idCalle": 70,
+    "idCalleEsq": 0,
+    "idViaEsq": 0,
+    "inmueble": null,
+    "km": 0,
+    "lat": -34.9,
+    "letra": null,
+    "lng": -56.18,
+    "localidad": "MONTEVIDEO",
+    "manzana": null,
+    "municipio": "M",
+    "nomVia": "YAGUARON",
+    "portalNumber": 1200,
+    "provincia": "P",
+    "solar": null,
+    "source": "ide_uy",
+    "type": "CALLEyPORTAL",
+    "via_circulacion_id": 70
+   }
+  }
+ },
+ "new_cartociudad down": {
+  "buscar": {
+   "peticiones": [
+    [
+     "https://www.cartociudad.es/geocoder/api/geocoder/candidatesJsonp",
+     {
+      "autocancel": true,
+      "cod_postal_filter": "",
+      "limit": 10,
+      "municipio_filter": "València",
+      "q": "calle colon"
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": []
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "https://www.cartociudad.es/geocoder/api/geocoder/reverseGeocode",
+     {
+      "lat": "39.4699",
+      "lon": "-0.3763"
+     }
+    ]
+   ],
+   "respuesta": "EXCEPCIÓN ConnectionError"
+  }
+ },
+ "new_cartociudad empty": {
+  "buscar": {
+   "peticiones": [
+    [
+     "https://www.cartociudad.es/geocoder/api/geocoder/candidatesJsonp",
+     {
+      "autocancel": true,
+      "cod_postal_filter": "",
+      "limit": 10,
+      "municipio_filter": "València",
+      "q": "calle colon"
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": []
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "https://www.cartociudad.es/geocoder/api/geocoder/reverseGeocode",
+     {
+      "lat": "39.4699",
+      "lon": "-0.3763"
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": "Not founded",
+    "lat": "39.4699",
+    "lng": "-0.3763",
+    "srs": "EPSG:4258"
+   }
+  }
+ },
+ "new_cartociudad error": {
+  "buscar": {
+   "peticiones": [
+    [
+     "https://www.cartociudad.es/geocoder/api/geocoder/candidatesJsonp",
+     {
+      "autocancel": true,
+      "cod_postal_filter": "",
+      "limit": 10,
+      "municipio_filter": "València",
+      "q": "calle colon"
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": []
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "https://www.cartociudad.es/geocoder/api/geocoder/reverseGeocode",
+     {
+      "lat": "39.4699",
+      "lon": "-0.3763"
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": "Not founded",
+    "lat": "39.4699",
+    "lng": "-0.3763",
+    "srs": "EPSG:4258"
+   }
+  }
+ },
+ "new_cartociudad ok": {
+  "buscar": {
+   "peticiones": [
+    [
+     "https://www.cartociudad.es/geocoder/api/geocoder/candidatesJsonp",
+     {
+      "autocancel": true,
+      "cod_postal_filter": "",
+      "limit": 10,
+      "municipio_filter": "València",
+      "q": "calle colon"
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": [
+     {
+      "address": "CALLE COLÓN, València",
+      "category": "Cat",
+      "geom": null,
+      "id": "462500000579",
+      "image": "i.png",
+      "lat": 0.0,
+      "lng": 0.0,
+      "muni": "València",
+      "muniCode": "46250",
+      "noNumber": null,
+      "portalNumber": null,
+      "postalCode": "46004",
+      "province": "València/Valencia",
+      "refCatastral": null,
+      "srs": "EPSG:4258",
+      "state": 0,
+      "stateMsg": "",
+      "tip_via": "CALLE",
+      "type": "callejero"
+     },
+     {
+      "address": "CALLE COLON 5, Valencia",
+      "category": "Cat",
+      "geom": null,
+      "id": "11.06.G06_1",
+      "image": "i.png",
+      "lat": 38.404,
+      "lng": -6.003,
+      "muni": "València",
+      "muniCode": "46250",
+      "noNumber": false,
+      "portalNumber": 5,
+      "postalCode": "46004",
+      "province": "València/Valencia",
+      "refCatastral": "1851012QC6515S",
+      "srs": "EPSG:4258",
+      "state": 0,
+      "stateMsg": "",
+      "tip_via": "CALLE",
+      "type": "portal"
+     }
+    ]
+   }
+  },
+  "elegir 0": {
+   "peticiones": [
+    [
+     "https://www.cartociudad.es/geocoder/api/geocoder/findJsonp",
+     {
+      "address": "CALLE COLÓN, València",
+      "cod_postal_filter": "",
+      "id": "462500000579",
+      "portal": "",
+      "source": "new_cartociudad",
+      "tip_via": "CALLE",
+      "type": "callejero"
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": {
+     "address": "CALLE COLÓN, València",
+     "geom": "LINESTRING(-0.3686 39.4718,-0.3736 39.4679)",
+     "id": "462500000579",
+     "lat": 39.4697,
+     "lng": -0.3711,
+     "muni": "València",
+     "muniCode": "46250",
+     "noNumber": null,
+     "portalNumber": null,
+     "postalCode": "46004",
+     "province": "València/Valencia",
+     "refCatastral": null,
+     "state": 0,
+     "stateMsg": "",
+     "tip_via": "CALLE",
+     "type": "callejero"
+    }
+   }
+  },
+  "elegir 1": {
+   "peticiones": [
+    [
+     "https://www.cartociudad.es/geocoder/api/geocoder/findJsonp",
+     {
+      "address": "CALLE COLON 5, Valencia",
+      "cod_postal_filter": "",
+      "id": "11.06.G06_1",
+      "portal": "5",
+      "source": "new_cartociudad",
+      "tip_via": "CALLE",
+      "type": "portal"
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": {
+     "address": "CALLE COLON 5, Valencia",
+     "geom": "LINESTRING(-0.3686 39.4718,-0.3736 39.4679)",
+     "id": "462500000579",
+     "lat": 39.4697,
+     "lng": -0.3711,
+     "muni": "València",
+     "muniCode": "46250",
+     "noNumber": null,
+     "portalNumber": null,
+     "postalCode": "46004",
+     "province": "València/Valencia",
+     "refCatastral": null,
+     "state": 0,
+     "stateMsg": "",
+     "tip_via": "CALLE",
+     "type": "callejero"
+    }
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "https://www.cartociudad.es/geocoder/api/geocoder/reverseGeocode",
+     {
+      "lat": "39.4699",
+      "lon": "-0.3763"
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": "AJUNTAMENT",
+    "geom": "POINT(-0.3757 39.4699)",
+    "id": "11.06.G06_1",
+    "lat": 39.4699,
+    "lng": -0.3757,
+    "muni": "València",
+    "muniCode": "46250",
+    "noNumber": false,
+    "portalNumber": 23,
+    "postalCode": "46004",
+    "province": "València/Valencia",
+    "refCatastral": "1851012QC6515S",
+    "source": "new_cartociudad",
+    "srs": "EPSG:4258",
+    "state": 0,
+    "stateMsg": "",
+    "tip_via": "PLAZA",
+    "type": "portal"
+   }
+  }
+ },
+ "nominatim down": {
+  "buscar": {
+   "peticiones": [
+    [
+     "nominatim search",
+     {
+      "addressdetails": true,
+      "country_codes": "es",
+      "domain": "nominatim.openstreetmap.org",
+      "exactly_one": false,
+      "language": "es",
+      "limit": 10,
+      "query": "calle colon"
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": []
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "nominatim reverse",
+     {
+      "domain": "nominatim.openstreetmap.org",
+      "exactly_one": true,
+      "language": "es",
+      "query": [
+       "39.4699",
+       "-0.3763"
+      ]
+     }
+    ]
+   ],
+   "respuesta": "EXCEPCIÓN ValueError"
+  }
+ },
+ "nominatim empty": {
+  "buscar": {
+   "peticiones": [
+    [
+     "nominatim search",
+     {
+      "addressdetails": true,
+      "country_codes": "es",
+      "domain": "nominatim.openstreetmap.org",
+      "exactly_one": false,
+      "language": "es",
+      "limit": 10,
+      "query": "calle colon"
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": []
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "nominatim reverse",
+     {
+      "domain": "nominatim.openstreetmap.org",
+      "exactly_one": true,
+      "language": "es",
+      "query": [
+       "39.4699",
+       "-0.3763"
+      ]
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": "Not found",
+    "lat": "39.4699",
+    "lng": "-0.3763",
+    "srs": "EPSG:4326"
+   }
+  }
+ },
+ "nominatim error": {
+  "buscar": {
+   "peticiones": [
+    [
+     "nominatim search",
+     {
+      "addressdetails": true,
+      "country_codes": "es",
+      "domain": "nominatim.openstreetmap.org",
+      "exactly_one": false,
+      "language": "es",
+      "limit": 10,
+      "query": "calle colon"
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": []
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "nominatim reverse",
+     {
+      "domain": "nominatim.openstreetmap.org",
+      "exactly_one": true,
+      "language": "es",
+      "query": [
+       "39.4699",
+       "-0.3763"
+      ]
+     }
+    ]
+   ],
+   "respuesta": "EXCEPCIÓN ValueError"
+  }
+ },
+ "nominatim ok": {
+  "buscar": {
+   "peticiones": [
+    [
+     "nominatim search",
+     {
+      "addressdetails": true,
+      "country_codes": "es",
+      "domain": "nominatim.openstreetmap.org",
+      "exactly_one": false,
+      "language": "es",
+      "limit": 10,
+      "query": "calle colon"
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": [
+     {
+      "address": "Carrer de Colón, València",
+      "category": "Cat",
+      "id": "Carrer de Colón, València",
+      "image": "i.png",
+      "lat": "39.46",
+      "lng": "-0.37",
+      "source": "nominatim",
+      "type": "nominatim-1"
+     }
+    ]
+   }
+  },
+  "elegir 0": {
+   "peticiones": [],
+   "respuesta": {
+    "address": {
+     "address": "Carrer de Colón, València",
+     "id": "Carrer de Colón, València",
+     "lat": "39.46",
+     "lng": "-0.37",
+     "source": "nominatim",
+     "srs": "EPSG:4326",
+     "type": "nominatim-1"
+    }
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "nominatim reverse",
+     {
+      "domain": "nominatim.openstreetmap.org",
+      "exactly_one": true,
+      "language": "es",
+      "query": [
+       "39.4699",
+       "-0.3763"
+      ]
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": "Carrer de Colón, València",
+    "id": "Carrer de Colón, València",
+    "lat": "39.46",
+    "lng": "-0.37",
+    "source": "nominatim",
+    "srs": "EPSG:4326",
+    "type": "nominatim"
+   }
+  }
+ },
+ "uy_sudir down": {
+  "buscar": {
+   "peticiones": [
+    [
+     "http://api/candidates",
+     {
+      "limit": 10,
+      "q": "calle colon"
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": []
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "http://api/reverse",
+     {
+      "latitud": "39.4699",
+      "longitud": "-0.3763"
+     }
+    ]
+   ],
+   "respuesta": "EXCEPCIÓN ConnectionError"
+  }
+ },
+ "uy_sudir empty": {
+  "buscar": {
+   "peticiones": [
+    [
+     "http://api/candidates",
+     {
+      "limit": 10,
+      "q": "calle colon"
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": []
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "http://api/reverse",
+     {
+      "latitud": "39.4699",
+      "longitud": "-0.3763"
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": "Not found",
+    "lat": "39.4699",
+    "lng": "-0.3763",
+    "srs": "EPSG:4326"
+   }
+  }
+ },
+ "uy_sudir error": {
+  "buscar": {
+   "peticiones": [
+    [
+     "http://api/candidates",
+     {
+      "limit": 10,
+      "q": "calle colon"
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": []
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "http://api/reverse",
+     {
+      "latitud": "39.4699",
+      "longitud": "-0.3763"
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": "Not found",
+    "lat": "39.4699",
+    "lng": "-0.3763",
+    "srs": "EPSG:4326"
+   }
+  }
+ },
+ "uy_sudir ok": {
+  "buscar": {
+   "peticiones": [
+    [
+     "http://api/candidates",
+     {
+      "limit": 10,
+      "q": "calle colon"
+     }
+    ]
+   ],
+   "respuesta": {
+    "query": "calle colon",
+    "suggestions": [
+     {
+      "address": "YAGUARON 1200, MONTEVIDEO",
+      "category": "Cat",
+      "departamento": "MONTEVIDEO",
+      "geom": "POINT(-56.18 -34.9)",
+      "id": 7,
+      "idCalle": 70,
+      "idCalleEsq": 0,
+      "idViaEsq": 0,
+      "inmueble": null,
+      "km": 0,
+      "lat": -34.9,
+      "letra": null,
+      "lng": -56.18,
+      "localidad": "MONTEVIDEO",
+      "manzana": null,
+      "municipio": "M",
+      "nomVia": "YAGUARON",
+      "portalNumber": 1200,
+      "provincia": "P",
+      "solar": null,
+      "source": "uy_sudir",
+      "type": "CALLEyPORTAL",
+      "via_circulacion_id": 70
+     },
+     {
+      "address": null,
+      "category": "Cat",
+      "departamento": "D",
+      "id": 8,
+      "idCalle": 71,
+      "idCalleEsq": 0,
+      "idViaEsq": 0,
+      "inmueble": "HOSPITAL",
+      "km": 12,
+      "lat": 0,
+      "letra": "B",
+      "lng": 0,
+      "localidad": "L",
+      "manzana": "A",
+      "municipio": "M",
+      "nomVia": null,
+      "portalNumber": 0,
+      "provincia": "P",
+      "solar": "3",
+      "source": "uy_sudir",
+      "type": "CALLE",
+      "via_circulacion_id": 71
+     },
+     {
+      "address": "SIN NUMERO",
+      "category": "Cat",
+      "departamento": "D",
+      "id": 9,
+      "idCalle": 72,
+      "idCalleEsq": 0,
+      "idViaEsq": 0,
+      "inmueble": null,
+      "km": null,
+      "lat": 0,
+      "letra": null,
+      "lng": 0,
+      "localidad": "L",
+      "manzana": null,
+      "municipio": "M",
+      "nomVia": "SIN NUMERO",
+      "portalNumber": null,
+      "provincia": "P",
+      "solar": null,
+      "source": "uy_sudir",
+      "type": "CALLE",
+      "via_circulacion_id": 72
+     }
+    ]
+   }
+  },
+  "elegir 0": {
+   "peticiones": [
+    [
+     "http://api/find",
+     {
+      "departamento": "MONTEVIDEO",
+      "id": "7",
+      "idcalle": "70",
+      "idcalleEsq": "0",
+      "localidad": "MONTEVIDEO",
+      "nomvia": "YAGUARON",
+      "portal": "1200",
+      "source": "uy_sudir",
+      "type": "CALLEyPORTAL"
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": [
+     {
+      "address": "YAGUARON 1200, MONTEVIDEO",
+      "departamento": "MONTEVIDEO",
+      "geom": "POINT(-56.18 -34.9)",
+      "id": 7,
+      "idCalle": 70,
+      "idCalleEsq": 0,
+      "idViaEsq": 0,
+      "inmueble": null,
+      "km": 0,
+      "lat": -34.9,
+      "letra": null,
+      "lng": -56.18,
+      "localidad": "MONTEVIDEO",
+      "manzana": null,
+      "municipio": "M",
+      "nomVia": "YAGUARON",
+      "portalNumber": 1200,
+      "provincia": "P",
+      "solar": null,
+      "source": "uy_sudir",
+      "srs": "EPSG:4326",
+      "type": "CALLEyPORTAL",
+      "via_circulacion_id": 70
+     }
+    ]
+   }
+  },
+  "elegir 1": {
+   "peticiones": [
+    [
+     "http://api/find",
+     {
+      "departamento": "D",
+      "id": "8",
+      "idcalle": "71",
+      "idcalleEsq": "0",
+      "km": "12",
+      "letra": "B",
+      "localidad": "L",
+      "nomvia": "",
+      "source": "uy_sudir",
+      "type": "CALLE"
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": [
+     {
+      "address": "YAGUARON 1200, MONTEVIDEO",
+      "departamento": "MONTEVIDEO",
+      "geom": "POINT(-56.18 -34.9)",
+      "id": 7,
+      "idCalle": 70,
+      "idCalleEsq": 0,
+      "idViaEsq": 0,
+      "inmueble": null,
+      "km": 0,
+      "lat": -34.9,
+      "letra": null,
+      "lng": -56.18,
+      "localidad": "MONTEVIDEO",
+      "manzana": null,
+      "municipio": "M",
+      "nomVia": "YAGUARON",
+      "portalNumber": 1200,
+      "provincia": "P",
+      "solar": null,
+      "source": "uy_sudir",
+      "srs": "EPSG:4326",
+      "type": "CALLEyPORTAL",
+      "via_circulacion_id": 70
+     }
+    ]
+   }
+  },
+  "elegir 2": {
+   "peticiones": [
+    [
+     "http://api/find",
+     {
+      "departamento": "D",
+      "id": "9",
+      "idcalle": "72",
+      "idcalleEsq": "0",
+      "km": "",
+      "localidad": "L",
+      "nomvia": "SIN NUMERO",
+      "portal": "",
+      "source": "uy_sudir",
+      "type": "CALLE"
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": [
+     {
+      "address": "YAGUARON 1200, MONTEVIDEO",
+      "departamento": "MONTEVIDEO",
+      "geom": "POINT(-56.18 -34.9)",
+      "id": 7,
+      "idCalle": 70,
+      "idCalleEsq": 0,
+      "idViaEsq": 0,
+      "inmueble": null,
+      "km": 0,
+      "lat": -34.9,
+      "letra": null,
+      "lng": -56.18,
+      "localidad": "MONTEVIDEO",
+      "manzana": null,
+      "municipio": "M",
+      "nomVia": "YAGUARON",
+      "portalNumber": 1200,
+      "provincia": "P",
+      "solar": null,
+      "source": "uy_sudir",
+      "srs": "EPSG:4326",
+      "type": "CALLEyPORTAL",
+      "via_circulacion_id": 70
+     }
+    ]
+   }
+  },
+  "inverso": {
+   "peticiones": [
+    [
+     "http://api/reverse",
+     {
+      "latitud": "39.4699",
+      "longitud": "-0.3763"
+     }
+    ]
+   ],
+   "respuesta": {
+    "address": "YAGUARON 1200, MONTEVIDEO",
+    "departamento": "MONTEVIDEO",
+    "geom": "POINT(-56.18 -34.9)",
+    "id": 7,
+    "idCalle": 70,
+    "idCalleEsq": 0,
+    "idViaEsq": 0,
+    "inmueble": null,
+    "km": 0,
+    "lat": -34.9,
+    "letra": null,
+    "lng": -56.18,
+    "localidad": "MONTEVIDEO",
+    "manzana": null,
+    "municipio": "M",
+    "nomVia": "YAGUARON",
+    "portalNumber": 1200,
+    "provincia": "P",
+    "solar": null,
+    "source": "uy_sudir",
+    "type": "CALLEyPORTAL",
+    "via_circulacion_id": 70
+   }
+  }
+ }
+}

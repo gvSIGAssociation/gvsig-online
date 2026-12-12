@@ -20,39 +20,27 @@ from builtins import RuntimeError
 '''
 @author: Jose Badia <jbadia@scolab.es>
 '''
-from django.utils.translation import gettext as _
-from geopy.util import logger
-from geopy.geocoders import Nominatim as Nominatim_geocoder
-import json, requests, ast
-from .limits import HTTP_TIMEOUT
-import urllib.request, urllib.error, urllib.parse
-from urllib.parse import urlparse
-from gvsigol import settings
-from . import settings
+import logging
+
+import requests
 from pyproj import Proj, transform
 
-class icv():
-    
+from . import settings
+from .base import BaseGeocoder
+from .limits import HTTP_TIMEOUT
+
+logger = logging.getLogger('gvsigol')
+
+
+class icv(BaseGeocoder):
+    type = 'icv'
+
     def __init__(self, provider):
         self.urls = settings.GEOCODING_PROVIDER['icv']
-        self.providers=[]
-        self.append(provider)
-        self.category = provider.category
-        
-        
-    def is_unique_instance(self):
-        return True  
-    
-        
-    def get_type(self):
-        return 'icv'
-    
-    
-    def append(self, provider):
-        self.providers.append(provider)
-        
-        
-    def geocode(self, query, exactly_one):
+        super().__init__(provider)
+
+
+    def geocode(self, query, exactly_one=False):
         suggestions = []
         params = {
             'consulta': query,
@@ -82,7 +70,7 @@ class icv():
                 lng, lat = transform(in_proj, out_proj, coord_x, coord_y)
                 suggestion = {
                     'source': 'icv',
-                    'category': self.category,
+                    'category': self.providers[0].category,
                     'type': 'icv',
                     'address': result.get('nombre', ''),
                     'nombre': result.get('nombre', ''),
@@ -99,40 +87,31 @@ class icv():
                         suggestion[key] = val
                 suggestions.append(suggestion)
         except Exception as e:
-            print('Error al obtener candidatos de geocodificación:', e)
+            logger.warning('geocoding: falla la búsqueda del ICV: %s', e)
         return suggestions
     
     
-    def find(self, address_str, exactly_one):
+    def find_fields(self, fields):
         """Devuelve la sugerencia seleccionada con todos los campos (igual que los candidatos del buscador)."""
-        data = json.loads(address_str)
-        suggestion = {}
-        for key, value in data.items():
-            if key.startswith('address[') and key.endswith(']'):
-                field = key[8:-1]  # quitar "address[" y "]"
-                suggestion[field] = value if value is not None else ''
-            elif not key.startswith('address['):
-                suggestion[key] = value if value is not None else ''
+        suggestion = {key: '' if value is None else value for key, value in fields.items()}
         suggestion.setdefault('source', 'icv')
         suggestion.setdefault('type', 'icv')
-        suggestion.setdefault('srs', 'EPSG:4326')
-        if 'address' not in suggestion:
-            suggestion['address'] = data.get('address[address]', data.get('address', ''))
+        suggestion.setdefault('srs', self.srs)
+        suggestion.setdefault('address', '')
         return suggestion
-    
-        
-        
+
+
     DEFAULT_REVERSE_TEMAS = 'callejero,municipios,catastro,forestal,espacios-protegidos'
 
-    def reverse(self, coordinate, exactly_one, language, temas=None):
+    def lookup(self, lon, lat, temas=None):
         """
         Geocodificador inverso ICV (API actual):
         https://descargas.icv.gva.es/00/geoprocesos/geocodificador-inverso/
         Params: tema (varios), x, y, epsg
         temas: opcional, string o lista; si no se indica, usa settings.reverse_temas
         """
-        lon_wgs = float(coordinate[0])
-        lat_wgs = float(coordinate[1])
+        lon_wgs = float(lon)
+        lat_wgs = float(lat)
         in_proj = Proj(init='epsg:4326')
         out_proj = Proj(init='epsg:25830')
         x_25830, y_25830 = transform(in_proj, out_proj, lon_wgs, lat_wgs)
@@ -149,13 +128,13 @@ class icv():
             json_res.raise_for_status()
             json_results = json_res.json()
         except Exception as e:
-            print('Error en geocodificación inversa ICV:', e)
-            return self._empty_reverse_suggestion()
+            logger.warning('geocoding: falla el inverso del ICV: %s', e)
+            return None
 
-        if not json_results.get('success'):
-            return self._empty_reverse_suggestion()
+        if not json_results or not json_results.get('success'):
+            return None
 
-        return self.suggestion_from_reverse_json(
+        found = self.suggestion_from_reverse_json(
             json_results,
             lon_wgs=lon_wgs,
             lat_wgs=lat_wgs,
@@ -163,6 +142,10 @@ class icv():
             y_25830=y_25830,
             temas=temas_param,
         )
+        return found if found.get('address') or found.get('lat') else None
+
+    def not_found(self, coordinate):
+        return self._empty_reverse_suggestion()
 
     def _reverse_temas_param(self, override=None):
         allowed = set(t.strip() for t in self.DEFAULT_REVERSE_TEMAS.split(',') if t.strip())
@@ -447,23 +430,3 @@ class icv():
         if extras:
             return ('%s | %s' % (address, ' | '.join(extras))).strip(' |')
         return address
-    
-    @staticmethod
-    def get_json_from_url(url, params):
-        try:
-            response = requests.get(url=url, params=params, timeout=HTTP_TIMEOUT)
-            response.raise_for_status()
-
-            content = response.content.decode('utf-8')[1:-1]
-
-            json_data = json.loads(content)
-            return json_data
-        except requests.exceptions.RequestException as e:
-            print('Error en la solicitud HTTP:', e)
-            return {}
-        except json.JSONDecodeError as je:
-            print('Error al decodificar JSON:', je)
-            print('Contenido de la respuesta:', content)
-            return {}   
-
-

@@ -1,5 +1,5 @@
 from django.urls import path
-from . import views
+from . import api, views
 
 urlpatterns = [
     path('geocoding/get_conf/', views.get_conf, name='geocoding_get_conf'),
@@ -23,5 +23,9 @@ urlpatterns = [
     path('geocoding/get_providers_activated/', views.get_providers_activated, name='get_providers_activated'),
     path('geocoding/get_providers_activated_by_project/<int:project_id>/', views.get_providers_activated_by_project, name='get_providers_activated_by_project'),
 
+    path('api/v1/geocoding/providers/', api.ProvidersView.as_view(), name='geocoding_api_providers'),
+    path('api/v1/geocoding/search/', api.SearchView.as_view(), name='geocoding_api_search'),
+    path('api/v1/geocoding/resolve/', api.ResolveView.as_view(), name='geocoding_api_resolve'),
+    path('api/v1/geocoding/reverse/', api.ReverseView.as_view(), name='geocoding_api_reverse'),
 ]
 

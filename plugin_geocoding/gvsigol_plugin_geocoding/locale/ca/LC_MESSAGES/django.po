@@ -521,3 +521,6 @@ msgstr "Proveïdors"
 msgctxt "geocoding"
 msgid "A search service that the viewer uses to find addresses and places: Nominatim, Google Maps, CartoCiudad or your own data."
 msgstr "Un servei de cerca que fa servir el visor per trobar adreces i llocs: Nominatim, Google Maps, CartoCiudad o les teves pròpies dades."
+
+msgid "Also add it to projects created from now on"
+msgstr "Afegir-lo també als projectes que es creïn a partir d'ara"

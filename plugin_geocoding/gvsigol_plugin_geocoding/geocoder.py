@@ -15,147 +15,151 @@
     You should have received a copy of the GNU Affero General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 '''
-from sqlalchemy import null
-from gvsigol_plugin_geocoding.googlemaps import GoogleMaps
-'''
-@author: Javier Rodrigo <jrodrigo@scolab.es>
-'''
 
-from django.core.exceptions import ImproperlyConfigured
-from urllib.parse import urlparse
-from . import settings
-from .cartociudad2 import CartoCiudad2
-from .cartociudad import Cartociudad
-from .nominatim import Nominatim 
-from .geocoder_postgres import GeocoderPostgres
-from .ide_uy import IdeUY
-from .icv import icv
-from .uy_sudir import UY_SuDIR
-from .generic import GenericAPI
-from django.db import connections
-from concurrent.futures import ThreadPoolExecutor, wait
-import json, ast
+"""
+@author: Javier Rodrigo <jrodrigo@scolab.es>
+"""
+import json
 import logging
+from concurrent.futures import ThreadPoolExecutor, wait
+
+from django.db import connections
+
+from .base import read_address
+from .cartociudad import Cartociudad
+from .cartociudad2 import CartoCiudad2
+from .generic import GenericAPI
+from .geocoder_postgres import GeocoderPostgres
+from .googlemaps import GoogleMaps
+from .icv import icv
+from .ide_uy import IdeUY
 from .limits import SEARCH_TIMEOUT
 from .models import Provider
+from .nominatim import Nominatim
+from .uy_sudir import UY_SuDIR
 
 logger = logging.getLogger(__name__)
 
+PROVIDER_CLASSES = {c.type: c for c in (
+    CartoCiudad2, Nominatim, icv, GoogleMaps, IdeUY, GenericAPI, GeocoderPostgres, Cartociudad, UY_SuDIR)}
+
+
+def geocoder_key(provider_type):
+    """Los proveedores 'user' comparten geocodificador con 'cartociudad' (el índice de Solr)."""
+    return 'cartociudad' if provider_type == 'user' else provider_type
+
+
 class Geocoder():
-    
+    """Conjunto de proveedores con los formatos de respuesta de siempre.
+
+    El código nuevo debe usar service.py, que da un formato único y limita los proveedores a los que
+    puede consultar cada usuario.
+    """
+
     def __init__(self):
-        self.geocoders=[]#
-        
+        self.geocoders = []  # [{tipo: geocodificador}], en el orden de los proveedores
+
     def add_provider(self, provider):
-        for geocoder in self.geocoders:
-            type = provider.type
-            if type == 'user':
-                type = 'cartociudad'
-            if type in geocoder:
-                geocoder[type].append(provider)
-                return
-        
-        geocoder = {}
-        
-        if provider.type == 'new_cartociudad':
-            geocoder[provider.type] = CartoCiudad2(provider)
-            self.geocoders.append(geocoder)
-           
-        if provider.type == 'nominatim':
-            geocoder[provider.type] = Nominatim(provider)
-            self.geocoders.append(geocoder)
-            
-        if provider.type == 'icv':
-            geocoder[provider.type] = icv(provider)
-            self.geocoders.append(geocoder)
-            
-        if provider.type == 'googlemaps':
-            geocoder[provider.type] = GoogleMaps(provider)
-            self.geocoders.append(geocoder)
+        key = geocoder_key(provider.type)
+        geocoder = self.get(key)
+        if geocoder:
+            geocoder.append(provider)
+        elif key in PROVIDER_CLASSES:
+            self.geocoders.append({key: PROVIDER_CLASSES[key](provider)})
 
-        if provider.type == 'ide_uy':
-            geocoder[provider.type] = IdeUY(provider)
-            self.geocoders.append(geocoder)
+    def items(self):
+        return [item for geocoder_types in self.geocoders for item in geocoder_types.items()]
 
-        if provider.type == 'generic':
-            geocoder[provider.type] = GenericAPI(provider)
-            self.geocoders.append(geocoder)
+    def get(self, geocoder_type):
+        return next((geocoder for key, geocoder in self.items() if key == geocoder_type), None)
 
-        if provider.type == 'postgres':
-            geocoder[provider.type] = GeocoderPostgres(provider)
-            self.geocoders.append(geocoder)
-            
-        if provider.type == 'cartociudad' or provider.type == 'user':
-            geocoder['cartociudad'] = Cartociudad(provider, provider.type)
-            self.geocoders.append(geocoder)
-
-        if provider.type == 'uy_sudir':
-            geocoder[provider.type] = UY_SuDIR(provider)
-            self.geocoders.append(geocoder)
-        
-          
     def subset(self, provider_ids, types=None):
-        """Copia en la que los proveedores de tablas propias se limitan a esos ids (ver access.py).
-
-        Con `types`, solo quedan los proveedores de esos tipos.
-        """
+        """Copia limitada a esos proveedores (ver access.visible_provider_ids) y, si se indican, a esos tipos."""
         other = Geocoder()
-        for geocoder_types in self.geocoders:
-            limited = {}
-            for geocoder_type, geocoder in geocoder_types.items():
-                # los proveedores 'user' comparten geocodificador con 'cartociudad'
-                if types is not None and geocoder_type not in types and not (
-                        geocoder_type == 'cartociudad' and 'user' in types):
-                    continue
-                if hasattr(geocoder, 'subset'):
-                    geocoder = geocoder.subset(provider_ids, types)
-                if geocoder is not None:
-                    limited[geocoder_type] = geocoder
-            if limited:
-                other.geocoders.append(limited)
+        for key, geocoder in self.items():
+            geocoder = geocoder.subset(provider_ids, types)
+            if geocoder is not None:
+                other.geocoders.append({key: geocoder})
         return other
 
+    def run(self, operation):
+        """[(geocodificador, resultado de operation(geocodificador))], en el orden de los proveedores.
 
-    def _geocode(self, geocoder_type, geocoder, query):
+        Se consultan a la vez, así que uno lento no suma su espera a la de los demás. Los que fallan o no
+        llegan antes de SEARCH_TIMEOUT se anotan en el log y quedan fuera.
+        """
+        items = self.items()
+        if len(items) == 1:
+            outcomes = [self._attempt(operation, *items[0])]
+        elif items:
+            executor = ThreadPoolExecutor(max_workers=len(items))
+            futures = [executor.submit(self._attempt_in_thread, operation, *item) for item in items]
+            wait(futures, timeout=SEARCH_TIMEOUT)
+            executor.shutdown(wait=False)
+            outcomes = [future.result() if future.done() else None for future in futures]
+            for (key, _geocoder), future in zip(items, futures):
+                if not future.done():
+                    logger.warning("Geocoder %s no ha respondido en %s s", key, SEARCH_TIMEOUT)
+        else:
+            outcomes = []
+        return [(geocoder, outcome) for (_key, geocoder), outcome in zip(items, outcomes) if outcome]
+
+    def _attempt(self, operation, key, geocoder):
         try:
-            return geocoder.geocode(query, exactly_one=False) or []
+            return operation(geocoder)
         except Exception:
-            logger.exception("Geocoder %s failed for query %s", geocoder_type, query)
-            return []
+            logger.exception("Geocoder %s failed", key)
+            return None
 
-
-    def _geocode_in_thread(self, geocoder_type, geocoder, query):
+    def _attempt_in_thread(self, operation, key, geocoder):
         try:
-            return self._geocode(geocoder_type, geocoder, query)
+            return self._attempt(operation, key, geocoder)
         finally:
             connections.close_all()  # las de este hilo, si el proveedor ha usado el ORM
 
-
     def search_candidates(self, query):
-        """Sugerencias de todos los proveedores, en su orden. Se consultan a la vez, así que uno lento
-        no suma su espera a la de los demás y, si supera SEARCH_TIMEOUT, se responde sin él."""
-        tasks = [(geocoder_type, geocoder) for geocoder_types in self.geocoders
-                 for geocoder_type, geocoder in geocoder_types.items()]
-        suggestions = []
-        if len(tasks) == 1:
-            suggestions = list(self._geocode(tasks[0][0], tasks[0][1], query))
-        elif tasks:
-            executor = ThreadPoolExecutor(max_workers=len(tasks))
-            futures = [executor.submit(self._geocode_in_thread, geocoder_type, geocoder, query)
-                       for geocoder_type, geocoder in tasks]
-            wait(futures, timeout=SEARCH_TIMEOUT)
-            executor.shutdown(wait=False)
-            for (geocoder_type, _geocoder), future in zip(tasks, futures):
-                if future.done():
-                    suggestions.extend(future.result())
-                else:
-                    logger.warning("Geocoder %s no ha respondido en %s s", geocoder_type, SEARCH_TIMEOUT)
-
-        response = {
+        found = self.run(lambda geocoder: geocoder.geocode(query, exactly_one=False))
+        return {
             "query": query,
-            "suggestions": suggestions
+            "suggestions": [suggestion for _geocoder, suggestions in found for suggestion in suggestions],
         }
-        return response
+
+    def find_candidate(self, address):
+        """Detalle de una sugerencia; `address` es su JSON, con las claves «address[campo]» o sin ellas."""
+        fields = read_address(address)
+        geocoder = self.get(geocoder_key(fields.get('source') or 'new_cartociudad'))
+        return {
+            "address": geocoder.find(fields) if geocoder else {}
+        }
+
+    def get_location_address(self, query, type, temas=None):
+        geocoder = self.get(type)
+        return geocoder.reverse(query.split(',')[:2], temas=temas) if geocoder else {}
+
+    # ---- GeoETL
+
+    def geocoding_direct_from_etl(self, query, geocoder_type):
+        self.add_provider(Provider.objects.get(type=geocoder_type))
+        try:
+            suggestions = self.get(geocoder_type).geocode(query, exactly_one=False)
+        except Exception:
+            logger.exception("Geocoder %s failed", geocoder_type)
+            return {}
+        # La primera de las más parecidas al texto buscado
+        suggestion = min(suggestions, key=lambda s: self.damerau_levenshtein_distance(query, s['address'] or ''))
+        return self.find_candidate(json.dumps(suggestion))
+
+    def geocoding_reverse_from_etl(self, x, y, geocoder_type):
+        self.add_provider(Provider.objects.get(type=geocoder_type))
+        geocoder = self.get(geocoder_type)
+        if geocoder_type in ('generic', 'ide_uy', 'uy_sudir', 'nominatim'):
+            # Sin resultado, GeoETL deja vacía la dirección si hay una excepción; con reverse()
+            # escribiría «Not found» en los datos
+            found = geocoder.lookup(x, y)
+            if not found:
+                raise LookupError('%s: no address at %s, %s' % (geocoder_type, x, y))
+            return found
+        return geocoder.reverse([x, y])
 
     def damerau_levenshtein_distance(self, string1, string2):
 
@@ -189,125 +193,3 @@ class Geocoder():
         dDL= d[lenstr1-1,lenstr2-1]
 
         return dDL
-
-    def geocoding_direct_from_etl(self, query, geocoder_type):
-
-        provider = Provider.objects.get(type = geocoder_type)
-
-        self.add_provider(provider)
-
-        for geocoder_t in self.geocoders:
-            if  geocoder_type in geocoder_t:
-                geocoder = geocoder_t[geocoder_type]
-                break
-        try:
-            sugges= geocoder.geocode(query, exactly_one=False)
-            print(sugges)
-        except:
-            response = {}
-            
-            return response
-
-        if geocoder_type == 'generic':
-            suggestions = []
-            for s in sugges:
-                sg = {"address[" + str(key)+"]": val for key, val in s.items()}
-                for key, val in sg.items():
-                    if val is None:
-                        sg[key] = ''
-                    if val == 0:
-                        sg[key] = '0'
-                suggestions.append(sg)
-        else:
-            suggestions = sugges
-        
-        distance = 99999999
-        suggestion = suggestions[0]
-        
-        for sug in suggestions:
-
-            if geocoder_type == 'generic':
-
-                dld = self.damerau_levenshtein_distance(query, sug['address[address]'])
-
-            else:
-                dld = self.damerau_levenshtein_distance(query, sug['address'])
-
-            if dld < distance:
-                distance = dld
-                suggestion = sug
-        
-        response = self.find_candidate(json.dumps(suggestion))
-
-        return response
-
-    def geocoding_reverse_from_etl(self, x, y, geocoder_type):
-        coordinate = [x, y]
-        loc = {}
-
-        provider = Provider.objects.get(type = geocoder_type)
-
-        self.add_provider(provider)
-
-        for geocoder_t in self.geocoders:
-            if  geocoder_type in geocoder_t:
-                geocoder = geocoder_t[geocoder_type]
-                break
-        
-        loc = geocoder.reverse(coordinate,exactly_one=True,language='es')
-
-        return loc
-
-    
-    def find_candidate(self, address):
-        location = {}
-        address_json = json.loads(address)
-        type = 'new_cartociudad'
-        if "address[source]" in address_json:
-            type = address_json["address[source]"]
-        if "source" in address_json:
-            type = address_json["source"]
-        if type == 'user':
-            type = 'cartociudad'
-                
-        for geocoder_types in self.geocoders:
-            for geocoder_type in geocoder_types:
-                geocoder = geocoder_types[geocoder_type]
-                if geocoder.get_type() == type:
-                    location = geocoder.find(address,exactly_one=True)
-                 
-        response = {
-            "address": location
-        }
-   
-        return response
-            
-    def get_location_address(self, query, type, temas=None):
-        point = query.split(',')
-        coordinate = [point[0], point[1]]
-        loc = {}
-        
-        for geocoder_types in self.geocoders:
-            geocoder = geocoder_types.get(type)
-            if geocoder:
-                if type == 'icv' and temas:
-                    loc = geocoder.reverse(coordinate, exactly_one=True, language='es', temas=temas)
-                else:
-                    loc = geocoder.reverse(coordinate, exactly_one=True, language='es')
-
-        return loc
-    
-    
-    def get_reverse_location(self, lat, lon):
-        coordinate = [lat, lon]
-        loc = self.geolocator.reverse(coordinate,exactly_one=True,language='es')
-        location = {
-            'title': loc.address,
-            'address': loc._raw['address'],
-            'latitude': loc.latitude,
-            'longitude': loc.longitude
-        }
-        
-        return location
-        
-

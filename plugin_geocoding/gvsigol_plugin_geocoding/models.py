@@ -33,6 +33,9 @@ from gvsigol_core.models import Project
 # Se migran con el comando migrate_solr_providers.
 OBSOLETE_TYPES = ('cartociudad', 'user')
 DATASTORE_TYPES = ('cartociudad', 'user', 'postgres')
+# Consultan tablas propias: solo responden a quien puede ver alguno de sus proyectos (access.py) y no se
+# asignan solos a los proyectos nuevos
+OWN_DATA_TYPES = ('postgres', 'user')
 
 def get_default_provider_icon():
     return settings.BASE_URL + '/static/img/geocoding/toponimo.png'
@@ -54,6 +57,7 @@ class Provider(models.Model):
     last_update = models.DateTimeField(auto_now_add=False, null=True, blank=True) 
 
     projects = models.ManyToManyField(Project, related_name='providers', blank=True)
+    include_new_projects = models.BooleanField(default=False, null=True, blank=True)
     
     @property
     def is_obsolete(self):
@@ -88,6 +92,13 @@ class Provider(models.Model):
             cadena = cadena + ')'
         
         return  cadena
+
+
+class CachedResponse(models.Model):
+    """Respuesta de un servicio externo (ver cache.py)."""
+    key = models.CharField(max_length=64, primary_key=True)
+    value = models.TextField()
+    expires = models.DateTimeField(db_index=True)
 
 
 def translations_placeholder():

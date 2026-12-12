@@ -19,151 +19,77 @@
 '''
 @author: Jose Badia <jbadia@scolab.es>
 '''
+import json
+
 from django.utils.translation import gettext as _
+
 from . import settings
-from gvsigol import settings as core_settings
-import json, requests
-from .limits import HTTP_TIMEOUT
-from .models import Provider
-    
-class CartoCiudad2():
-    
+from .base import BaseGeocoder, text
+
+
+class CartoCiudad2(BaseGeocoder):
+    """Servicio web de CartoCiudad (IGN)."""
+    type = 'new_cartociudad'
+    srs = 'EPSG:4258'
+    filters = ('poblacion_filter', 'municipio_filter', 'provincia_filter', 'comunidad_autonoma_filter')
+
     def __init__(self, provider):
         self.urls = settings.GEOCODING_PROVIDER['new_cartociudad']
-        provider_params = json.loads(provider.params)
-        self.postal_codes = provider_params.get('cod_postal_filter', '')
-        self.poblacion_filter = provider_params.get('poblacion_filter')
-        self.municipio_filter = provider_params.get('municipio_filter')
-        self.provincia_filter = provider_params.get('provincia_filter')
-        self.comunidad_autonoma_filter = provider_params.get('comunidad_autonoma_filter')
-        
-        self.limit = provider_params.get('max_results')
-        self.providers=[
-            provider
-        ]
-        self.category = provider.category
-        
-    
-    def is_unique_instance(self):
-        return True
-    
-    def get_type(self):
-        return 'new_cartociudad'
-        
-        
-    def append(self, provider):
-        self.providers.append(provider)
-        
-    
-    def geocode(self, query, exactly_one):
+        self.params = json.loads(provider.params)
+        super().__init__(provider)
+
+    def geocode(self, query, exactly_one=False):
         '''
-        www.cartociudad.es/geocoder/api/geocoder/candidatesJsonp?q=blasco ibañez&limit=10        
+        www.cartociudad.es/geocoder/api/geocoder/candidatesJsonp?q=blasco ibañez&limit=10
         '''
         params = {
             'q': query,
             'autocancel': True,
-            'limit': self.limit,
-            'cod_postal_filter': self.postal_codes
+            'limit': self.params.get('max_results'),
+            'cod_postal_filter': self.params.get('cod_postal_filter', ''),
         }
-        if self.poblacion_filter:
-            params['poblacion_filter'] = self.poblacion_filter
-        if self.municipio_filter:
-            params['municipio_filter'] = self.municipio_filter
-        if self.provincia_filter:
-            params['provincia_filter'] = self.provincia_filter
-        if self.comunidad_autonoma_filter:
-            params['comunidad_autonoma_filter'] = self.comunidad_autonoma_filter
+        for name in self.filters:
+            if self.params.get(name):
+                params[name] = self.params[name]
+        provider = self.providers[0]
+        rows = self.get_json_from_url(self.urls['candidates_url'], params)
+        for row in rows:
+            row['category'] = provider.category
+            row['image'] = str(provider.image)
+            row['srs'] = self.srs
+        return rows
 
-        if self.providers.__len__() > 0 :
-            provider = self.providers[0]
-            json_results = self.get_json_from_url(self.urls['candidates_url'], params)
-            for json_result in json_results:
-                json_result['category'] = provider.category
-                json_result['image'] = str(provider.image)
-                json_result['srs'] = 'EPSG:4258'
-
-        return json_results
-    
-    
-    def find(self, address_str, exactly_one):
+    def find_fields(self, fields):
         '''
-        http://www.cartociudad.es/geocoder/api/geocoder/findJsonp?q=blasco ibañez   
+        http://www.cartociudad.es/geocoder/api/geocoder/findJsonp?q=blasco ibañez
         '''
-        address = json.loads(address_str)
-        
-        params = {}
-        if 'address[id]' in address:
-           params = {
-                'id': address['address[id]'],
-                'address': address['address[address]'],
-                'source': 'new_cartociudad',
-                'type': address['address[type]'],
-                'tip_via': address['address[tip_via]'],
-                'portal': address['address[portalNumber]'],
-                'cod_postal_filter': settings.CARTOCIUDAD_INE_MUN_FILTER
-            } 
-        else:
-            params = {
-                'id': address['id'],
-                'address': address['address'],
-                'source': 'new_cartociudad',
-                'type': address['type'],
-                'tip_via': address['tip_via'],
-                'portal': address['portalNumber'],
-                'cod_postal_filter': settings.CARTOCIUDAD_INE_MUN_FILTER
-            }
+        found = self.get_json_from_url(self.urls['find_url'], {
+            'id': fields['id'],
+            'address': fields['address'],
+            'source': self.type,
+            'type': fields['type'],
+            'tip_via': fields['tip_via'],
+            'portal': fields['portalNumber'],
+            'cod_postal_filter': settings.CARTOCIUDAD_INE_MUN_FILTER,
+        })
+        if isinstance(found, dict):
+            found['address'] = fields['address']  # el detalle solo trae el nombre de la vía
+        return found
 
-        #url = "?".join((self.urls['candidates_url'], urlencode(params)))
-        json_result =  self.get_json_from_url(self.urls['find_url'], params)
-        if not json_result:
-            updated_data = False
-            for provider in self.providers:
-                if provider.type == 'cartociudad':
-                    updated_data = self.set_database_config(provider)    
-            if updated_data:
-                json_result = self.get_json_from_url(self.urls['find_url'], params)
-                
-        return json_result
-        
-        
-
-    def reverse(self, coordinate, exactly_one, language): 
+    def lookup(self, lon, lat, temas=None):
         '''
         http://www.cartociudad.es/geocoder/api/geocoder/reverseGeocode?lon=-4.702148&lat=39.727469
         '''
-        params = {
-            'lat': coordinate[1],
-            'lon': coordinate[0]
-        }
-        
-        json_result =  self.get_json_from_url(self.urls['reverse_url'], params)
-        if isinstance(json_result, dict):
-            json_result['source'] = self.get_type()
-            json_result['srs'] = 'EPSG:4258'            
-            return json_result
-        
-        parse_result = {
-                    'address': _('Not founded'),
-                    'lat': coordinate[1], 
-                    'lng': coordinate[0],
-                    'srs': 'EPSG:4258'
-                }
-        return parse_result
-    
-    
-    @staticmethod   
-    def get_json_from_url(url, params):
-        response = requests.get(url=url, params=params, timeout=HTTP_TIMEOUT)
-        if response.status_code == 200:
-            respuesta = response.text
-            if respuesta.startswith('callback('):
-                respuesta = respuesta['callback('.__len__():-1]
-    
-            data = json.loads(respuesta)
-            if data:
-                if 'address' in params:
-                    data['address'] = params['address']
-                return data
-        return []
-        
-        
+        found = self.get_json_from_url(self.urls['reverse_url'], {'lat': lat, 'lon': lon})
+        if not isinstance(found, dict):
+            return None
+        found['source'] = self.type
+        found['srs'] = self.srs
+        return found
+
+    def not_found(self, coordinate):
+        return dict(super().not_found(coordinate), address=_('Not founded'))
+
+    def reverse_label(self, raw):
+        street = ' '.join(p for p in (text(raw.get('tip_via')), text(raw.get('address'))) if p)
+        return ', '.join(p for p in (street, text(raw.get('portalNumber')), text(raw.get('muni'))) if p)

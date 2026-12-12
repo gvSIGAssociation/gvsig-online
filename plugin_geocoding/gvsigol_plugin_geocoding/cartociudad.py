@@ -19,42 +19,26 @@
 '''
 @author: Jose Badia <jbadia@scolab.es>
 '''
-from gvsigol_services.models import Datastore
-from geopy.util import logger
-from gvsigol import settings as core_settings
-from . import settings
-import urllib.request, urllib.error, urllib.parse
-import copy
-import json, requests
-from .limits import HTTP_TIMEOUT
+import json
 import logging
 
-class Cartociudad():
+import requests
 
-    def __init__(self, provider, type):
+from gvsigol_services.models import Datastore
+from . import settings
+from .base import BaseGeocoder
+
+logger = logging.getLogger('gvsigol')
+
+
+class Cartociudad(BaseGeocoder):
+    """Obsoleto: proveedores 'cartociudad' y 'user', que comparten un índice de Solr."""
+    type = 'cartociudad'
+    srs = 'EPSG:4258'
+
+    def __init__(self, provider):
         self.urls = settings.GEOCODING_PROVIDER['cartociudad']
-        self.providers=[]
-        self.providers.append(provider)
-
-
-
-    def get_type(self):
-        return 'cartociudad'
-
-
-    def subset(self, provider_ids, types=None):
-        """Limita los proveedores 'user' a esos ids ('cartociudad' es cartografía pública). None si no queda ninguno."""
-        providers = [p for p in self.providers if (p.type != 'user' or p.pk in provider_ids)
-                     and (types is None or p.type in types)]
-        if not providers:
-            return None
-        other = copy.copy(self)
-        other.providers = providers
-        return other
-
-
-    def is_unique_instance(self):
-        return False
+        self.providers = [provider]
 
 
     def set_database_config(self,provider):
@@ -78,7 +62,7 @@ class Cartociudad():
             self.set_database_config(provider)
 
 
-    def geocode(self, query, exactly_one):
+    def geocode(self, query, exactly_one=False):
         '''
         http://localhost:8090/geocodersolr/api/geocoder/candidatesJsonp?q=casas&autocancel=true&limit=20&countrycodes=es
         '''
@@ -95,31 +79,30 @@ class Cartociudad():
         #url = "?".join((self.urls['candidates_url'], urlencode(params)))
         return self.get_json_from_url(self.urls['candidates_url'], params)
 
-    def find(self, address_str, exactly_one):
+    def find_fields(self, fields):
         '''
         http://localhost:8090/geocodersolr/api/geocoder/candidatesJsonp?q=casas&autocancel=true&limit=20&countrycodes=es
         '''
 
-        address = json.loads(address_str)
-        if address['address[source]'] == 'user':
+        if fields['source'] == 'user':
             params = {
-                'id': address['address[id]'],
-                'address': address['address[address]'],
-                'source': address['address[source]'],
-                'type': address['address[type]'],
-                'lat': address['address[lat]'],
-                'lng': address['address[lng]'],
+                'id': fields['id'],
+                'address': fields['address'],
+                'source': fields['source'],
+                'type': fields['type'],
+                'lat': fields['lat'],
+                'lng': fields['lng'],
                 'srs' : 'EPSG:4258'
             }
             return params
 
         params = {
-            'id': address['address[id]'],
-            'address': address['address[address]'],
-            'source': address['address[source]'],
-            'type': address['address[type]'],
-            'tip_via': address['address[tip_via]'],
-            'portal': address['address[portalNumber]'],
+            'id': fields['id'],
+            'address': fields['address'],
+            'source': fields['source'],
+            'type': fields['type'],
+            'tip_via': fields['tip_via'],
+            'portal': fields['portalNumber'],
             'filter_ine_mun': settings.CARTOCIUDAD_INE_MUN_FILTER
         }
 
@@ -132,14 +115,15 @@ class Cartociudad():
                     updated_data = self.set_database_config(provider)
             if updated_data:
                 json_result = self.get_json_from_url(self.urls['find_url'], params)
-                json_result['srs'] = 'EPSG:4258'
+                if json_result:
+                    json_result['srs'] = self.srs
 
         return json_result
 
 
 
 
-    def reverse(self, coordinate, exactly_one, language):
+    def lookup(self, lon, lat, temas=None):
         '''
         http://localhost:8090/geocodersolr/api/geocoder/candidatesJsonp?q=casas&autocancel=true&limit=20&countrycodes=es
         '''
@@ -156,8 +140,8 @@ class Cartociudad():
                     schema = connection_params['schema']
 
         params = {
-            'lat': coordinate[1],
-            'lon': coordinate[0],
+            'lat': lat,
+            'lon': lon,
             'schema': schema,
             'srs' : 'EPSG:4258'
         }
@@ -175,32 +159,26 @@ class Cartociudad():
 
 
     def get_json_from_url(self, url, params):
-        response = requests.get(url=url, params=params, timeout=HTTP_TIMEOUT)
-        if response.status_code == 200:
-            respuesta = response.content.decode('utf-8')
-            if respuesta.startswith('callback('):
-                respuesta = respuesta['callback('.__len__():-1]
+        data = super().get_json_from_url(url, params)
+        providers = {'%s-%s' % (p.type, p.pk): p for p in self.providers}
+        if isinstance(data, list):
+            # El índice de Solr es común: fuera los resultados de proveedores que no están en esta búsqueda
+            data = [row for row in data if row['source'] != 'user' or row['resource'] in providers]
+        for row in data if isinstance(data, list) else [data]:
+            if row['source'] == 'user' and row.get('resource') in providers:
+                row['image'] = str(providers[row['resource']].image)
+        return data
 
-            data = json.loads(respuesta)
-            if isinstance(data, list):
-                # El índice de Solr es común: fuera los resultados de proveedores que no están en esta búsqueda
-                resources = [p.type+'-'+str(p.pk) for p in self.providers]
-                data = [d for d in data if d['source'] != 'user' or d['resource'] in resources]
-                for datum in data:
-                    if datum['source'] == 'user':
-                        for provider in self.providers:
-                            table_name = provider.type+'-'+str(provider.pk)
-                            if datum['resource'] == table_name:
-                                datum['image'] = str(provider.image)
-                return data
-            else:
-                if data['source'] == 'user':
-                    for provider in self.providers:
-                        table_name = provider.type+'-'+str(provider.pk)
-                        if data['resource'] == table_name:
-                            data['image'] = str(provider.image)
-                return data
+
+    def not_found(self, coordinate):
         return []
+
+
+    def provider_of(self, raw):
+        for provider in self.providers:
+            if '%s-%s' % (provider.type, provider.pk) in (raw.get('resource'), raw.get('type')):
+                return provider
+        return next((p for p in self.providers if p.type == raw.get('source')), self.providers[0])
 
 
     def get_provider_priority(self):

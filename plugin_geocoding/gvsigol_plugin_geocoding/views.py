@@ -24,16 +24,15 @@
 
 from django.shortcuts import render, redirect
 from django.http import HttpResponseRedirect, HttpResponseBadRequest, HttpResponseNotFound, HttpResponse, JsonResponse
-from .geocoder import Geocoder
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_http_methods, require_safe,require_POST, require_GET
-from gvsigol_plugin_geocoding.models import DATASTORE_TYPES, OBSOLETE_TYPES, Provider
+from gvsigol_plugin_geocoding.models import OBSOLETE_TYPES, OWN_DATA_TYPES, Provider
 from django.utils.translation import gettext as _
 from gvsigol_auth.utils import superuser_required, staff_required
-from .access import allowed_provider_ids, provider_id_from_token, sign_suggestions
+from .access import provider_id_from_token, sign_suggestions, visible_provider_ids
 from .forms_services import ProviderForm, ProviderUpdateForm
-from .geocoder_postgres import datastore_params
 from .postgres_index import create_search_index, search_status
+from .service import get_geocoder
 from gvsigol_plugin_geocoding.utils import *
 from gvsigol_plugin_geocoding import settings as geocoding_setting
 from gvsigol import settings as core_settings
@@ -53,8 +52,6 @@ import logging
 logger = logging.getLogger("gvsigol")
 
 
-# (configuración de los proveedores, geocodificador creado con ella): ver get_geocoder
-_cached_geocoder = (None, None)
 
 @login_required()
 @staff_required
@@ -161,6 +158,7 @@ def provider_add(request):
                 if request.FILES.get('image'):
                     newProvider.image = request.FILES.get('image')  
 
+                newProvider.include_new_projects = includes_new_projects(request, type)
                 newProvider.save()  
 
                 project_mode = request.POST.get('project_mode')
@@ -193,6 +191,12 @@ def provider_add(request):
             
             
     return render(request,'provider_add.html',{'form': form, 'settings': json.dumps(geocoding_setting.GEOCODING_PROVIDER) })
+
+
+def includes_new_projects(request, provider_type):
+    """Casilla «Añadirlo también a los proyectos nuevos», que solo se ofrece con «Todos los proyectos»."""
+    return (request.POST.get('include_new_projects') == 'on' and request.POST.get('project_mode') == 'all'
+            and provider_type not in OWN_DATA_TYPES)
 
 
 def isValidCartociudadDB(datastore):
@@ -335,6 +339,7 @@ def provider_update(request, provider_id):
                 
         if not has_errors:       
             provider.params = json.dumps(params)
+            provider.include_new_projects = includes_new_projects(request, provider.type)
                 
             provider.save()
 
@@ -400,6 +405,7 @@ def provider_update(request, provider_id):
         'workspace_name' : workspace,
         'datastore' : datastore,
         'resource' : resource,
+        'include_new_projects': provider.include_new_projects,
         'provider_projects': json.dumps(list(provider.projects.values('id', 'name', 'description'))),
         'all_projects': json.dumps(list(Project.objects.values('id', 'name', 'description')))
     }
@@ -527,7 +533,7 @@ def find_first_candidate(request):
     suggestion = {}
     if request.method == 'GET':
         query = request.GET.get('q')  
-        geocoder = get_geocoder().subset(allowed_provider_ids(request))
+        geocoder = get_geocoder().subset(visible_provider_ids(request))
         results = geocoder.search_candidates(query)
         
         if results['suggestions'].__len__() > 0:
@@ -544,10 +550,8 @@ def search_candidates(request):
         q = request.GET.get('q', '')
         # limit = request.GET.get('limit', 10)
         providers = request.GET.get('providers', '').split(',')
-        allowed = allowed_provider_ids(request)
-        
         types = [p for p in providers if p] or None
-        result = get_geocoder().subset(allowed, types).search_candidates(q)
+        result = get_geocoder().subset(visible_provider_ids(request), types).search_candidates(q)
 
         suggestions = sign_suggestions(result.get('suggestions', []))
 
@@ -574,7 +578,7 @@ def find_candidate(request):
         address = json.dumps(request.POST)
         # La firma que acompaña a la sugerencia vale aunque el cliente no envíe aquí su sesión o token
         signed_id = provider_id_from_token(request.POST.get('address[token]'), request.POST.get('address[address]'))
-        allowed = {signed_id} if signed_id else allowed_provider_ids(request)
+        allowed = visible_provider_ids() | {signed_id} if signed_id else visible_provider_ids(request)
         suggestion = get_geocoder().subset(allowed).find_candidate(address)
             
     return HttpResponse(json.dumps(suggestion, indent=4), content_type='application/json')
@@ -587,7 +591,7 @@ def get_location_address(request):
         temas = request.POST.get('temas') or None
         if not is_valid_coord(coord):
             return JsonResponse({'error': 'Invalid coordinates'}, status=400)
-        geocoder = get_geocoder().subset(allowed_provider_ids(request))
+        geocoder = get_geocoder().subset(visible_provider_ids(request))
         location = geocoder.get_location_address(str(coord), type, temas=temas)
         
         return HttpResponse(json.dumps(location, indent=4), content_type='application/json')
@@ -601,46 +605,6 @@ def is_valid_coord(coord):
     except ValueError:
         return False
 
-
-def add_provider_safely(geocoder, provider):
-    """Un proveedor mal configurado no deja sin servicio a los demás."""
-    try:
-        geocoder.add_provider(provider)
-    except Exception:
-        logger.exception('geocoding: no se puede cargar el proveedor %s (%s)', provider.pk, provider.type)
-
-
-def _providers_config():
-    """Todo lo que, si cambia, obliga a crear de nuevo el geocodificador."""
-    providers = list(Provider.objects.filter(is_active=True).order_by('order', 'id').values_list(
-        'id', 'type', 'category', 'params', 'image', 'order'))
-    datastores = set()
-    for _id, type, _category, params, _image, _order in providers:
-        if type in DATASTORE_TYPES:
-            try:
-                datastores.add(int(json.loads(params)['datastore_id']))
-            except (KeyError, TypeError, ValueError):
-                pass
-    if datastores:
-        datastores = [(d.pk, datastore_params(d)) for d in Datastore.objects.filter(id__in=datastores).order_by('id')]
-    return providers, datastores
-
-
-def get_geocoder():
-    """Geocodificador con los proveedores activos, compartido por las peticiones de este proceso.
-
-    Se compara con la base de datos en cada uso: los cambios hechos desde otro proceso del servidor
-    se aplican sin reiniciar.
-    """
-    global _cached_geocoder
-    config = _providers_config()
-    cached_config, geocoder = _cached_geocoder
-    if geocoder is None or config != cached_config:
-        geocoder = Geocoder()
-        for provider in Provider.objects.filter(is_active=True).order_by('order', 'id'):
-            add_provider_safely(geocoder, provider)
-        _cached_geocoder = (config, geocoder)
-    return geocoder
 
 @csrf_exempt
 def get_providers_activated(request):

@@ -21,7 +21,6 @@
 
 «Simple geocoder»: busca en una tabla PostGIS de un almacén de datos.
 """
-import copy
 import json
 import logging
 import math
@@ -33,6 +32,7 @@ from psycopg2 import sql
 
 from gvsigol_services.models import Datastore
 from . import settings
+from .base import BaseGeocoder
 from .limits import DB_CONNECT_TIMEOUT, DB_MAX_IDLE, DB_STATEMENT_TIMEOUT
 
 logger = logging.getLogger('gvsigol')
@@ -110,33 +110,18 @@ class ConnectionPool():
             connection.close()
 
 
-class GeocoderPostgres():
+class GeocoderPostgres(BaseGeocoder):
+    type = 'postgres'
 
     def __init__(self, provider):
         self.urls = settings.GEOCODING_PROVIDER['postgres']
-        self.providers = []
         self.pool = ConnectionPool()
-        self.append(provider)
-
-    def get_type(self):
-        return 'postgres'
-
-    def is_unique_instance(self):
-        return False
-
-    def subset(self, provider_ids, types=None):
-        """Este geocodificador limitado a esos proveedores, o None si no queda ninguno."""
-        providers = [p for p in self.providers if p.pk in provider_ids]
-        if not providers:
-            return None
-        other = copy.copy(self)  # comparte las conexiones con el original
-        other.providers = providers
-        return other
+        super().__init__(provider)
 
     def append(self, provider):
         # Primero la configuración: si falla, el proveedor no entra en la lista y los demás siguen funcionando
         self.set_database_config(provider)
-        self.providers.append(provider)
+        super().append(provider)
 
     def set_database_config(self, provider):
         params = json.loads(provider.params)
@@ -195,7 +180,7 @@ class GeocoderPostgres():
             result.update({'lng': row[2], 'lat': row[3], 'geom': row[4]})
         return result
 
-    def geocode(self, query, exactly_one):
+    def geocode(self, query, exactly_one=False):
         query = (query or '').strip()
         if not query:
             return []
@@ -204,18 +189,17 @@ class GeocoderPostgres():
         return [self._result(provider, row) for provider in self.providers
                 for row in self._fetch(provider, provider.search_query if len(query) >= 3 else provider.similar_query, args)]
 
-    def find(self, address_str, exactly_one):
-        """Posición y geometría de la sugerencia elegida (claves «address[campo]», como las envía el visor)."""
-        address = json.loads(address_str)
-        text = address['address[address]']
-        provider_id = address.get('address[provider_id]')
-        row_id = address.get('address[id]')
+    def find_fields(self, fields):
+        """Posición y geometría de la sugerencia elegida."""
+        text = fields['address']
+        provider_id = fields.get('provider_id')
+        row_id = fields.get('id')
         for provider in self.providers:
             # Los clientes que no reenvían el proveedor se siguen resolviendo por la categoría
             if provider_id:
                 if str(provider_id) != str(provider.pk):
                     continue
-            elif (address.get('address[category]') or '') != (provider.category or ''):
+            elif (fields.get('category') or '') != (provider.category or ''):
                 continue
             if row_id in (None, '', 'null', 'undefined', 'None'):
                 rows = self._fetch(provider, provider.find_by_text_query, (text,))
@@ -226,10 +210,16 @@ class GeocoderPostgres():
                 return self._result(provider, rows[0])
         return {}
 
-    def reverse(self, coordinate, exactly_one, language):
+    def lookup(self, lon, lat, temas=None):
         # Las coordenadas llegan de la petición: siempre como números y como parámetros de la consulta
-        lng, lat = float(coordinate[0]), float(coordinate[1])
+        lng, lat = float(lon), float(lat)
         if not (math.isfinite(lat) and math.isfinite(lng)):
             raise ValueError('Invalid coordinates')
         return [self._result(provider, row) for provider in self.providers
                 for row in self._fetch(provider, provider.reverse_query, (lng, lat))]
+
+    def not_found(self, coordinate):
+        return []
+
+    def provider_of(self, raw):
+        return next((p for p in self.providers if p.pk == raw.get('provider_id')), self.providers[0])

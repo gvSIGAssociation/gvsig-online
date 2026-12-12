@@ -20,7 +20,6 @@ from builtins import RuntimeError
 '''
 @author: Jose Badia <jbadia@scolab.es>
 '''
-from django.utils.translation import gettext as _
 from geopy.geocoders import Nominatim as Nominatim_geocoder
 from geopy.exc import GeocoderServiceError, GeocoderTimedOut, GeocoderUnavailable
 import json
@@ -29,24 +28,21 @@ import threading
 import time
 from urllib.parse import urlparse
 from gvsigol import settings
+from .base import BaseGeocoder
+from .cache import cached
 
 logger = logging.getLogger('gvsigol')
 
-class Nominatim():
+PUBLIC_HOST = 'nominatim.openstreetmap.org'
+
+class Nominatim(BaseGeocoder):
+    type = 'nominatim'
     _rate_lock = threading.Lock()
     _last_request = 0.0
     
     def __init__(self, provider):
-        self.geolocators = []
-        self.append(provider)
-        
-        
-    def is_unique_instance(self):
-        return True  
-    
-        
-    def get_type(self):
-        return 'nominatim'
+        self.geolocators = {}  # por id de proveedor
+        super().__init__(provider)
 
 
     def _endpoint(self, url):
@@ -58,7 +54,7 @@ class Nominatim():
         if path.endswith('/search'):
             path = path[:-len('/search')].rstrip('/')
         # El servicio público solo responde en HTTPS; el HTTP devuelve 301.
-        if host == 'nominatim.openstreetmap.org':
+        if host == PUBLIC_HOST:
             scheme = 'https'
         return scheme, host + path
 
@@ -79,11 +75,13 @@ class Nominatim():
         app_name = getattr(settings, 'GVSIGOL_NAME', None) or 'gvSIG Online'
         app_version = getattr(settings, 'GVSIGOL_VERSION', None) or ''
         user_agent = (app_name + ' ' + app_version).strip()
-        self.geolocators.append({
+        self.geolocators[provider.pk] = {
             'geocoder': Nominatim_geocoder(scheme=scheme, domain=domain, user_agent=user_agent, timeout=10), 
             'provider': provider,
-            'country_code': country_code
-        })
+            'country_code': country_code,
+            'domain': domain
+        }
+        super().append(provider)
 
 
     def _query_locations(self, geolocator, query):
@@ -101,30 +99,44 @@ class Nominatim():
         self._respect_rate_limit()
         try:
             return geocoder.geocode(query, **kwargs)
-        except GeocoderTimedOut:
-            raise  # ya ha esperado el tiempo máximo: repetir lo doblaría
-        except (GeocoderServiceError, GeocoderUnavailable) as exc:
+        except (GeocoderServiceError, GeocoderTimedOut, GeocoderUnavailable) as exc:
             logger.warning('Nominatim rechazó la búsqueda %r (%s). Reintento.', query, exc)
             self._respect_rate_limit()
             return geocoder.geocode(query, **kwargs)
         
         
-    def geocode(self, query, exactly_one):
+    def _cached(self, geolocator, key, load):
+        # La política del servidor público obliga a guardar los resultados. Con uno propio se
+        # pregunta siempre, para ver los cambios de sus datos al momento.
+        if geolocator['domain'] != PUBLIC_HOST:
+            return load()
+        return cached(['nominatim'] + key, load)
+
+
+    def _search(self, geolocator, query):
+        """[[dirección, lat, lon]]"""
+        def load():
+            rows = []
+            for location in self._query_locations(geolocator, query) or []:
+                raw = getattr(location, 'raw', None) or {}
+                rows.append([location.address or raw.get('display_name'), raw.get('lat'), raw.get('lon')])
+            return rows
+        key = ['search', ' '.join(str(query).split()).lower(), geolocator['country_code'].lower()]
+        return self._cached(geolocator, key, load)
+
+
+    def geocode(self, query, exactly_one=False):
         suggestions = []
         if not query or not str(query).strip():
             return suggestions
 
-        for geolocator in self.geolocators:
+        for geolocator in [self.geolocators[p.pk] for p in self.providers]:
             try:
-                locations = self._query_locations(geolocator, query)
+                rows = self._search(geolocator, query)
             except Exception:
                 logger.exception('Error al geocodificar %r con Nominatim', query)
                 continue
-            for location in locations or []:
-                raw = getattr(location, 'raw', None) or {}
-                lat = raw.get('lat')
-                lon = raw.get('lon')
-                address = location.address or raw.get('display_name')
+            for address, lat, lon in rows:
                 if not address or lat is None or lon is None:
                     continue
                 category = geolocator['provider'].category or 'Nominatim'
@@ -142,43 +154,42 @@ class Nominatim():
         return suggestions
     
     
-    def find(self, address_str, exactly_one):
-        locations = json.loads(address_str)
-        suggestion = {}
-        suggestion['source'] = locations['address[source]']
-        suggestion['type'] = locations['address[type]']
-        suggestion['address'] = locations['address[address]']
-        suggestion['id'] = locations['address[address]']
-        suggestion['lat'] = locations['address[lat]']
-        suggestion['lng'] = locations['address[lng]']
-        suggestion['srs'] = 'EPSG:4326'
+    def find_fields(self, fields):
+        return {
+            'source': self.type,
+            'type': fields['type'],
+            'address': fields['address'],
+            'id': fields['address'],
+            'lat': fields['lat'],
+            'lng': fields['lng'],
+            'srs': self.srs,
+        }
 
-        return suggestion
-        
-        
-    def reverse(self, coordinate, exactly_one, language): 
-        #point = query.split(',')
-        coordinate2 = [coordinate[1], coordinate[0]]
-        suggestion = {}
-        for geolocator in self.geolocators:
-            l = geolocator['geocoder'].reverse(coordinate2,exactly_one=True,language='es')
-            if l.address:
-                suggestion = {}
-                suggestion['source'] = 'nominatim'
-                suggestion['type'] = 'nominatim'
-                suggestion['address'] = l.address
-                suggestion['id'] = l.address
-                suggestion['lat'] = l._raw['lat']
-                suggestion['lng'] = l._raw['lon'] 
-                suggestion['srs'] = 'EPSG:4326'
-                return suggestion
-        
-        suggestion = {}
-        suggestion['source'] = 'nominatim'
-        suggestion['type'] = 'nominatim'
-        suggestion['address'] = _('Not founded')
-        suggestion['lat'] = coordinate[1]
-        suggestion['lng'] = coordinate[0]
-        suggestion['srs'] = 'EPSG:3857'
-        return suggestion
-        
+
+    def lookup(self, lon, lat, temas=None):
+        for provider in self.providers:
+            geolocator = self.geolocators[provider.pk]
+
+            def load():
+                found = geolocator['geocoder'].reverse([lat, lon], exactly_one=True, language='es')
+                return [found.address, found.raw['lat'], found.raw['lon']] if found and found.address else []
+
+            found = self._cached(geolocator, ['reverse', str(lat), str(lon)], load)
+            if found:
+                return {
+                    'source': self.type,
+                    'type': self.type,
+                    'address': found[0],
+                    'id': found[0],
+                    'lat': found[1],
+                    'lng': found[2],
+                    'srs': self.srs,
+                }
+        return None
+
+
+    def provider_of(self, raw):
+        for provider in self.providers:
+            if raw.get('type') == 'nominatim-' + str(provider.pk):
+                return provider
+        return self.providers[0]

@@ -540,3 +540,6 @@ msgstr "Índice de busca pronto"
 
 #~ msgid "Error: provider could not be published"
 #~ msgstr "Erro: o provedor não pôde ser publicado"
+
+msgid "Also add it to projects created from now on"
+msgstr "Adicioná-lo também aos projetos criados a partir de agora"
