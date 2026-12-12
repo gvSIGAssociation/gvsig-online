@@ -29,11 +29,11 @@ msgstr ""
 
 #: gvsigol_services/static/js/gvsigollibs/layers/newFieldUi.js:63 gvsigol_services/static/js/lib/_trans.gvsigol.js:47
 msgid "Select enumeration"
-msgstr "Seleccionar enumeració"
+msgstr "Seleccionar llista de valors"
 
 #: gvsigol_services/static/js/gvsigollibs/layers/newFieldUi.js:77
 msgid "Select multiple enumeration"
-msgstr "Seleccionar enumeració multiple"
+msgstr "Seleccionar llista de valors múltiple"
 
 #: gvsigol_services/static/js/gvsigollibs/layers/newFieldUi.js:90
 msgid "Select form"
@@ -42,6 +42,76 @@ msgstr "Seleccionar formulari"
 #: gvsigol_services/static/js/gvsigollibs/layers/newFieldUi.js:138
 msgid "Select type"
 msgstr "Seleccionar tipus"
+
+#: static/js/gvsigollibs/layers/newFieldUi.js
+msgctxt "field type"
+msgid "Text"
+msgstr "Text"
+
+#: static/js/gvsigollibs/layers/newFieldUi.js
+msgctxt "field type"
+msgid "Integer"
+msgstr "Enter"
+
+#: static/js/gvsigollibs/layers/newFieldUi.js
+msgctxt "field type"
+msgid "Double"
+msgstr "Decimal (doble precisió)"
+
+#: static/js/gvsigollibs/layers/newFieldUi.js
+msgctxt "field type"
+msgid "Boolean"
+msgstr "Booleà"
+
+#: static/js/gvsigollibs/layers/newFieldUi.js
+msgctxt "field type"
+msgid "Date"
+msgstr "Data"
+
+#: static/js/gvsigollibs/layers/newFieldUi.js
+msgctxt "field type"
+msgid "Time"
+msgstr "Hora"
+
+#: static/js/gvsigollibs/layers/newFieldUi.js
+msgctxt "field type"
+msgid "Timestamp"
+msgstr "Data i hora"
+
+#: static/js/gvsigollibs/layers/newFieldUi.js
+msgctxt "field type"
+msgid "BigInt"
+msgstr "Enter llarg (BigInt)"
+
+#: static/js/gvsigollibs/layers/newFieldUi.js
+msgctxt "field type"
+msgid "SmallInt"
+msgstr "Enter curt (SmallInt)"
+
+#: static/js/gvsigollibs/layers/newFieldUi.js
+msgctxt "field type"
+msgid "Complex type: JSON"
+msgstr "Tipus complex: JSON"
+
+#: static/js/gvsigollibs/layers/newFieldUi.js
+msgctxt "field type"
+msgid "Link"
+msgstr "Enllaç"
+
+#: static/js/gvsigollibs/layers/newFieldUi.js
+msgctxt "field type"
+msgid "Enumeration"
+msgstr "Llista de valors"
+
+#: static/js/gvsigollibs/layers/newFieldUi.js
+msgctxt "field type"
+msgid "Multiple enumeration"
+msgstr "Llista de valors múltiple"
+
+#: static/js/gvsigollibs/layers/newFieldUi.js
+msgctxt "field type"
+msgid "Form"
+msgstr "Formulari"
 
 #: gvsigol_services/static/js/gvsigollibs/layers/newFieldUi.js:153 gvsigol_services/static/js/lib/_trans.gvsigol.js:56
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:64
@@ -118,7 +188,7 @@ msgstr "S'ha connectat correctament"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:14 gvsigol_services/static/js/lib/_trans.gvsigol.js:105
 msgid "Enumeration cannot contain point-colon"
-msgstr "Els valors no poden contenir valors (;)"
+msgstr "Els valors no poden contenir punt i coma (;)"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:15 gvsigol_services/static/js/lib/_trans.gvsigol.js:106
 msgid "Insert item name"
@@ -213,7 +283,7 @@ msgstr ""
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:46
 #| msgid "Convert ok"
 msgid "Convert to enum"
-msgstr "Convertir a enumerat"
+msgstr "Convertir a llista de valors"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:49
 msgid "Convert"
@@ -225,11 +295,11 @@ msgstr "Autogenerar"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:51
 msgid "Convert ok"
-msgstr "S'ha assignat el camp enumerat correctament"
+msgstr "S'ha assignat la llista de valors al camp correctament"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:52
 msgid "Autogen ok"
-msgstr "Generació correcta del camp enumerat"
+msgstr "S'ha generat correctament la llista de valors del camp"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:53
 #| msgid "Delete"
@@ -452,3 +522,18 @@ msgstr "Hi ha un conflicte entre el tipus de camp i el disparador seleccionat."
 
 #~ msgid "False"
 #~ msgstr "Fals"
+
+msgid "Change enumeration"
+msgstr "Canviar llista de valors"
+
+msgid "Enumeration updated"
+msgstr "S'ha actualitzat la llista de valors del camp correctament"
+
+msgid "Converting a numeric field to enumeration will change the database column type to text. Existing values will be kept as text."
+msgstr "Convertir un camp numèric a llista de valors canviarà el tipus de la columna en base de dades a text. Els valors existents es conservaran com a text."
+
+msgid "Converting a numeric field to enumeration will change the database column type to text. Existing values will be kept as text. Do you want to continue?"
+msgstr "Convertir un camp numèric a llista de valors canviarà el tipus de la columna en base de dades a text. Els valors existents es conservaran com a text. Voleu continuar?"
+
+msgid "This field is already enumerated. You can select another enumeration or the same one. If the database column is still numeric, it will be converted to text."
+msgstr "Aquest camp ja fa servir una llista de valors. Podeu seleccionar-ne una altra o la mateixa. Si la columna en base de dades continua sent numèrica, es convertirà a text."

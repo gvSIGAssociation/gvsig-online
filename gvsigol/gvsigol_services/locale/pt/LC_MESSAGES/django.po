@@ -1139,7 +1139,7 @@ msgstr "Papéis de armazém de dados"
 #: models.py:1158
 #, python-brace-format
 msgid "enumerated ({0})"
-msgstr "enumerado ({0})"
+msgstr "lista de valores ({0})"
 
 #: models.py:1379
 msgid ""
@@ -2036,6 +2036,10 @@ msgstr "Pode escrever para pesquisar por código ou nome."
 msgid "Services"
 msgstr "Serviços"
 
+#: templates/dashboard_services_menu.html
+msgid "Services and data"
+msgstr "Serviços e dados"
+
 #: templates/dashboard_services_menu.html:7
 msgid "Servers"
 msgstr "Servidores"
@@ -2070,7 +2074,7 @@ msgstr "Tipos de dados"
 
 #: templates/dashboard_services_menu.html:24
 msgid "Enumerations"
-msgstr "Enumerações"
+msgstr "Listas de valores"
 
 #: templates/datastore_add.html:55 templates/datastore_update.html:56
 #: templates/geoserver/layer_upload_imagemosaic.html:41
@@ -2187,7 +2191,7 @@ msgstr "Mostrar primeiro valor por defeito"
 
 #: templates/enumeration_add.html:68 templates/enumeration_update.html:80
 msgid "Enumeration items"
-msgstr "Itens de enumeração"
+msgstr "Itens da lista de valores"
 
 #: templates/enumeration_add.html:74 templates/enumeration_update.html:114
 msgid "Add item"
@@ -2195,23 +2199,23 @@ msgstr "Adicionar item"
 
 #: templates/enumeration_list.html:11
 msgid "Add enumeration"
-msgstr "Adicionar enumeração"
+msgstr "Adicionar lista de valores"
 
 #: templates/enumeration_list.html:53 templates/enumeration_list.html:101
 msgid "Delete enumeration"
-msgstr "Excluir enumeração"
+msgstr "Excluir lista de valores"
 
 #: templates/enumeration_list.html:56
 msgid "The enumeration will be removed, Do you want continue?"
-msgstr "A enumeração será removida. Você quer continuar?"
+msgstr "A lista de valores será removida. Deseja continuar?"
 
 #: templates/enumeration_list.html:105
 msgid "Update enumeration"
-msgstr "Atualizar enumeração"
+msgstr "Atualizar lista de valores"
 
 #: templates/enumeration_update.html:99
 msgid "Enumeration cannot contain point-colon"
-msgstr "Enumeração não pode conter ponto-colon"
+msgstr "Os valores não podem conter ponto e vírgula (;)"
 
 #: templates/enumeration_update.html:99
 msgid "Insert item name"
@@ -2908,7 +2912,7 @@ msgstr "Tipo de modificação"
 
 #: templates/layer_config.html:160
 msgid "Convert to enumerate"
-msgstr "Converter para enumeração"
+msgstr "Converter em lista de valores"
 
 #: templates/layer_config.html:167
 msgid "Reserved field"
@@ -3790,7 +3794,7 @@ msgstr ""
 
 #: views.py:4521
 msgid "You must enter a title for enumeration"
-msgstr "É necessário entrar um título para enumeração"
+msgstr "É necessário indicar um título para a lista de valores"
 
 #: views.py:4531
 msgid "Name already taken"
@@ -3802,7 +3806,7 @@ msgstr "Nome e título são obrigatórios"
 
 #: views.py:4666
 msgid "Error updating enumeration: "
-msgstr "Erro ao atualizar enumeração: "
+msgstr "Erro ao atualizar a lista de valores: "
 
 #: views.py:5957
 msgid "Error: ExternalLayer could not be published"
@@ -4760,7 +4764,7 @@ msgstr "Definição"
 
 msgctxt "services"
 msgid "Unique internal identifier of the enumeration."
-msgstr "Identificador interno único da enumeração."
+msgstr "Identificador interno único da lista de valores."
 
 msgctxt "services"
 msgid "It cannot be changed once created."
@@ -4783,7 +4787,7 @@ msgid "New item, press Enter to add it"
 msgstr "Novo item; prima Enter para o adicionar"
 
 msgid "You must enter a name for the enumeration"
-msgstr "Tem de indicar um nome para a enumeração"
+msgstr "Tem de indicar um nome para a lista de valores"
 
 #: gvsigol_services/templates/layer_add.html:163
 #: gvsigol_services/templates/layer_update.html:226
@@ -4929,6 +4933,18 @@ msgstr "API com chave"
 # Pestaña de propiedades de la capa (layer_add, layer_update, layer_create)
 msgid "Layer properties"
 msgstr "Propriedades da camada"
+
+msgid "Enumerations list"
+msgstr "Listas de valores"
+
+msgid "Change enumeration"
+msgstr "Alterar lista de valores"
+
+msgid "Converting a numeric field to enumeration will change the database column type to text. Confirm to continue."
+msgstr "Converter um campo numérico em lista de valores mudará o tipo da coluna na base de dados para texto. Confirme para continuar."
+
+msgid "Error checking field type before converting to enumeration"
+msgstr "Erro ao verificar o tipo de campo antes de convertê-lo em lista de valores"
 
 # Información detallada de las capas (gvsigol_services.detailed_info, layer_detailed_info_fields.html)
 msgctxt "detailed info"

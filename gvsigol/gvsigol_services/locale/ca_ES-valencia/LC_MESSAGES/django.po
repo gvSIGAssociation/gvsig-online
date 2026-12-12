@@ -1457,7 +1457,7 @@ msgstr "Magatzems de dades"
 #: gvsigol_services/models.py:1179
 #, python-brace-format
 msgid "enumerated ({0})"
-msgstr "enumerat ({0})"
+msgstr "llista de valors ({0})"
 
 #: gvsigol_services/models.py:1400
 msgid ""
@@ -2642,6 +2642,10 @@ msgstr ""
 msgid "Services"
 msgstr "Serveis"
 
+#: templates/dashboard_services_menu.html
+msgid "Services and data"
+msgstr "Serveis i dades"
+
 #: gvsigol_services/templates/dashboard_services_menu.html:7
 msgid "Servers"
 msgstr "Servidors"
@@ -2676,7 +2680,7 @@ msgstr "Tipus de dades"
 
 #: gvsigol_services/templates/dashboard_services_menu.html:24
 msgid "Enumerations"
-msgstr "Enumeracions"
+msgstr "Llistes de valors"
 
 #: gvsigol_services/templates/datastore_add.html:179
 #: gvsigol_services/templates/datastore_update.html:179
@@ -2826,7 +2830,7 @@ msgstr "Mostrar primer element per defecte"
 #: gvsigol_services/templates/enumeration_add.html:110
 #: gvsigol_services/templates/enumeration_update.html:126
 msgid "Enumeration items"
-msgstr "Elements de l'enumeració"
+msgstr "Elements de la llista de valors"
 
 #: gvsigol_services/templates/enumeration_add.html:114
 #: gvsigol_services/templates/enumeration_update.html:159
@@ -2835,28 +2839,28 @@ msgstr "Afegir element"
 
 #: gvsigol_services/templates/enumeration_list.html:93
 msgid "Enumerations list"
-msgstr "Llistat d'enumeracions"
+msgstr "Llistes de valors"
 
 #: gvsigol_services/templates/enumeration_list.html:95
 msgid "Add enumeration"
-msgstr "Afegir enumeració"
+msgstr "Afegir llista de valors"
 
 #: gvsigol_services/templates/enumeration_list.html:136
 #: gvsigol_services/templates/enumeration_list.html:184
 msgid "Delete enumeration"
-msgstr "Eliminar enumeració"
+msgstr "Eliminar llista de valors"
 
 #: gvsigol_services/templates/enumeration_list.html:139
 msgid "The enumeration will be removed, Do you want continue?"
-msgstr "L'enumeració serà eliminada, desitja continuar?"
+msgstr "La llista de valors serà eliminada. Desitja continuar?"
 
 #: gvsigol_services/templates/enumeration_list.html:188
 msgid "Update enumeration"
-msgstr "Actualitzar enumeració"
+msgstr "Actualitzar llista de valors"
 
 #: gvsigol_services/templates/enumeration_update.html:144
 msgid "Enumeration cannot contain point-colon"
-msgstr "L'enumeració no pot contenir dos punts"
+msgstr "Els valors no poden contenir punt i coma (;)"
 
 #: gvsigol_services/templates/enumeration_update.html:144
 msgid "Insert item name"
@@ -3670,11 +3674,11 @@ msgstr "Canviar tipus"
 
 #: gvsigol_services/templates/layer_config.html:198
 msgid "Convert to enumerate"
-msgstr "Convertir a enumerat"
+msgstr "Convertir a llista de valors"
 
 #: gvsigol_services/templates/layer_config.html
 msgid "Change enumeration"
-msgstr "Canviar enumeració"
+msgstr "Canviar llista de valors"
 
 #: gvsigol_services/templates/layer_config.html:205
 msgid "Reserved field"
@@ -4723,7 +4727,7 @@ msgstr ""
 
 #: gvsigol_services/views.py:4610
 msgid "You must enter a title for enumeration"
-msgstr "Ha d'introduir un títol per l'enumeració"
+msgstr "Ha d'introduir un títol per a la llista de valors"
 
 #: gvsigol_services/views.py:4620
 msgid "Name already taken"
@@ -4735,7 +4739,7 @@ msgstr "El nom i el títol són requerits"
 
 #: gvsigol_services/views.py:4755
 msgid "Error updating enumeration: "
-msgstr "Error en actualitzar l'enumeració: "
+msgstr "Error en actualitzar la llista de valors: "
 
 #: gvsigol_services/views.py:6063
 msgid "Error: ExternalLayer could not be published"
@@ -5137,9 +5141,7 @@ msgstr "Error suprimint la vista: {0}"
 msgid ""
 "Converting a numeric field to enumeration will change the database column "
 "type to text. Confirm to continue."
-msgstr ""
-"Convertir un camp numèric a enumeració canviarà el tipus de la columna en "
-"base de dades a text. Confirme per a continuar."
+msgstr "Convertir un camp numèric a llista de valors canviarà el tipus de la columna en base de dades a text. Confirme per a continuar."
 
 #: gvsigol_services/views.py
 msgid "Error converting field to text: {0}"
@@ -5147,8 +5149,7 @@ msgstr "Error en convertir el camp a text: {0}"
 
 #: gvsigol_services/views.py
 msgid "Error checking field type before converting to enumeration"
-msgstr ""
-"Error en comprovar el tipus de camp abans de convertir-lo a enumeració"
+msgstr "Error en comprovar el tipus de camp abans de convertir-lo a llista de valors"
 
 #: gvsigol_services/views.py
 msgid ""
@@ -6145,7 +6146,7 @@ msgstr "Definició"
 
 msgctxt "services"
 msgid "Unique internal identifier of the enumeration."
-msgstr "Identificador intern únic de l'enumeració."
+msgstr "Identificador intern únic de la llista de valors."
 
 msgctxt "services"
 msgid "It cannot be changed once created."
@@ -6168,7 +6169,7 @@ msgid "New item, press Enter to add it"
 msgstr "Element nou; prem Intro per a afegir-lo"
 
 msgid "You must enter a name for the enumeration"
-msgstr "Ha d'introduir un nom per a l'enumeració"
+msgstr "Ha d'introduir un nom per a la llista de valors"
 
 #: gvsigol_services/templates/layer_add.html:163
 #: gvsigol_services/templates/layer_update.html:226

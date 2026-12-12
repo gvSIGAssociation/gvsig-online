@@ -56,7 +56,7 @@
 			<div class="gol-pg-header">
 				<nav aria-label="{% trans "Breadcrumb" context "services" %}">
 					<ol class="gol-pg-crumbs">
-						<li>{% trans "Services" %}</li>
+						<li>{% trans "Services and data" %}</li>
 						<li><a href="{% url 'connection_list' %}">{% trans "Connections" %}</a></li>
 						<li><a href="{% url 'connection_config' connection.id %}">{{ connection.name }}</a></li>
 						<li aria-current="page">{% if trigger.is_history %}{% trans "View trigger" %}{% elif trigger %}{% trans "Edit trigger" %}{% else %}{% trans "Add trigger" %}{% endif %}</li>

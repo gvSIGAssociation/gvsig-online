@@ -7,6 +7,10 @@
 	<ul class="treeview-menu">
 		<li id="submenu-projects"><a href="/gvsigonline/core/project_list/"><i class="fa fa-cubes"></i>{% trans "Projects" %}</a></li>
 		<li id="submenu-views"><a href="/gvsigonline/core/shared_view_list/"><i class="fa fa-share-alt"></i>{% trans "Shared views" %}</a></li>
+		{% if user.is_superuser %}
+		{# Antes en «Servicios»: las atribuciones se aplican a proyectos (AttributionConfig) #}
+		<li id="submenu-attributions"><a href="/gvsigonline/services/attributions_list/"><i class="fa fa-info-circle"></i>{% trans "Attributions" %}</a></li>
+		{% endif %}
 	</ul>
 </li>
 <li id="menu-manage-applications" class="treeview">

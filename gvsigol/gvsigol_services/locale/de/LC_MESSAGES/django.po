@@ -1098,7 +1098,7 @@ msgstr "Verdadero si usa connection_params directamente, Falso si usa referencia
 #: models.py:1048
 #, python-brace-format
 msgid "enumerated ({0})"
-msgstr "enumerado ({0})"
+msgstr "Werteliste ({0})"
 
 #: models.py:1256
 msgid ""
@@ -1896,6 +1896,10 @@ msgstr "Puede escribir para buscar por código o nombre."
 msgid "Services"
 msgstr "Servicios"
 
+#: templates/dashboard_services_menu.html
+msgid "Services and data"
+msgstr "Dienste und Daten"
+
 #: templates/dashboard_services_menu.html:7
 msgid "Servers"
 msgstr "Servidores"
@@ -1930,7 +1934,7 @@ msgstr "Tipos de datos"
 
 #: templates/dashboard_services_menu.html:24
 msgid "Enumerations"
-msgstr "Enumeraciones"
+msgstr "Wertelisten"
 
 #: templates/datastore_add.html:46 templates/datastore_update.html:47
 #: templates/geoserver/layer_upload_imagemosaic.html:41
@@ -2035,7 +2039,7 @@ msgstr "Mostrar primer elemento por defecto"
 
 #: templates/enumeration_add.html:68 templates/enumeration_update.html:80
 msgid "Enumeration items"
-msgstr "Elementos de la enumeración"
+msgstr "Einträge der Werteliste"
 
 #: templates/enumeration_add.html:74 templates/enumeration_update.html:114
 msgid "Add item"
@@ -2043,23 +2047,23 @@ msgstr "Añadir elemento"
 
 #: templates/enumeration_list.html:11
 msgid "Add enumeration"
-msgstr "Añadir enumeración"
+msgstr "Werteliste hinzufügen"
 
 #: templates/enumeration_list.html:53 templates/enumeration_list.html:101
 msgid "Delete enumeration"
-msgstr "Eliminar enumeración"
+msgstr "Werteliste löschen"
 
 #: templates/enumeration_list.html:56
 msgid "The enumeration will be removed, Do you want continue?"
-msgstr "La enumeración será eliminada, ¿Desea continuar?"
+msgstr "Die Werteliste wird gelöscht. Möchten Sie fortfahren?"
 
 #: templates/enumeration_list.html:105
 msgid "Update enumeration"
-msgstr "Actualizar enumeración"
+msgstr "Werteliste aktualisieren"
 
 #: templates/enumeration_update.html:99
 msgid "Enumeration cannot contain point-colon"
-msgstr "Los valores no pueden contener valores (;)"
+msgstr "Die Werte dürfen kein Semikolon (;) enthalten"
 
 #: templates/enumeration_update.html:99
 msgid "Insert item name"
@@ -2758,7 +2762,7 @@ msgstr "Cambiar tipo"
 
 #: templates/layer_config.html:160
 msgid "Convert to enumerate"
-msgstr "Convertir a enumerado"
+msgstr "In Werteliste umwandeln"
 
 #: templates/layer_config.html:167
 msgid "Reserved field"
@@ -3559,7 +3563,7 @@ msgstr ""
 
 #: views.py:4149
 msgid "You must enter a title for enumeration"
-msgstr "Debe introducir un título para la enumeración"
+msgstr "Sie müssen einen Titel für die Werteliste angeben"
 
 #: views.py:4159
 msgid "Name already taken"
@@ -3571,7 +3575,7 @@ msgstr "El nombre y el título son obligatorios"
 
 #: views.py:4294
 msgid "Error updating enumeration: "
-msgstr "Error al actualizar la enumeración: "
+msgstr "Fehler beim Aktualisieren der Werteliste: "
 
 #: views.py:5585
 msgid "Error: ExternalLayer could not be published"
@@ -4331,7 +4335,7 @@ msgstr "Definition"
 
 msgctxt "services"
 msgid "Unique internal identifier of the enumeration."
-msgstr "Eindeutige interne Kennung der Aufzählung."
+msgstr "Eindeutige interne Kennung der Werteliste."
 
 msgctxt "services"
 msgid "It cannot be changed once created."
@@ -4354,7 +4358,7 @@ msgid "New item, press Enter to add it"
 msgstr "Neuer Eintrag, mit Enter hinzufügen"
 
 msgid "You must enter a name for the enumeration"
-msgstr "Sie müssen einen Namen für die Aufzählung angeben"
+msgstr "Sie müssen einen Namen für die Werteliste angeben"
 
 #: gvsigol_services/templates/layer_add.html:163
 #: gvsigol_services/templates/layer_update.html:226
@@ -4392,6 +4396,19 @@ msgstr "Der Dienst lehnt den Schlüssel ab (HTTP %(status)s)"
 
 msgid "API with key"
 msgstr "API mit Schlüssel"
+
+
+msgid "Enumerations list"
+msgstr "Wertelisten"
+
+msgid "Change enumeration"
+msgstr "Werteliste ändern"
+
+msgid "Converting a numeric field to enumeration will change the database column type to text. Confirm to continue."
+msgstr "Wenn ein numerisches Feld in eine Werteliste umgewandelt wird, ändert sich der Typ der Datenbankspalte in Text. Bestätigen Sie, um fortzufahren."
+
+msgid "Error checking field type before converting to enumeration"
+msgstr "Fehler beim Prüfen des Feldtyps vor der Umwandlung in eine Werteliste"
 
 # Información detallada de las capas (gvsigol_services.detailed_info, layer_detailed_info_fields.html)
 msgctxt "detailed info"
@@ -4565,6 +4582,10 @@ msgstr "Unregelmäßig"
 msgctxt "update frequency"
 msgid "Not planned"
 msgstr "Nicht geplant"
+
+# Pestaña de propiedades de la capa (layer_add, layer_update, layer_create)
+msgid "Layer properties"
+msgstr "Ebeneneigenschaften"
 
 # Asistente de IA de la información detallada
 msgctxt "detailed info"

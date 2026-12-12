@@ -1876,6 +1876,10 @@ msgstr ""
 msgid "Services"
 msgstr ""
 
+#: templates/dashboard_services_menu.html
+msgid "Services and data"
+msgstr "Zerbitzuak eta datuak"
+
 #: templates/dashboard_services_menu.html:7
 msgid "Servers"
 msgstr ""
@@ -3940,6 +3944,7 @@ msgstr "Zerbitzuak gakoa baztertzen du (HTTP %(status)s)"
 msgid "API with key"
 msgstr "Gakodun APIa"
 
+
 # Información detallada de las capas (gvsigol_services.detailed_info, layer_detailed_info_fields.html)
 msgctxt "detailed info"
 msgid "Advanced HTML"
@@ -4112,6 +4117,10 @@ msgstr "Irregularra"
 msgctxt "update frequency"
 msgid "Not planned"
 msgstr "Aurreikusi gabe"
+
+# Pestaña de propiedades de la capa (layer_add, layer_update, layer_create)
+msgid "Layer properties"
+msgstr "Geruzaren propietateak"
 
 # Asistente de IA de la información detallada
 msgctxt "detailed info"

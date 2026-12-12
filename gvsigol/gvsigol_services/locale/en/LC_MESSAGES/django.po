@@ -1634,7 +1634,7 @@ msgstr ""
 #: gvsigol_services/models.py:1179
 #, python-brace-format
 msgid "enumerated ({0})"
-msgstr ""
+msgstr "value list ({0})"
 
 #: gvsigol_services/models.py:1400
 msgid ""
@@ -2722,6 +2722,10 @@ msgstr ""
 msgid "Services"
 msgstr ""
 
+#: templates/dashboard_services_menu.html
+msgid "Services and data"
+msgstr ""
+
 #: gvsigol_services/templates/dashboard_services_menu.html:7
 msgid "Servers"
 msgstr ""
@@ -2756,7 +2760,7 @@ msgstr ""
 
 #: gvsigol_services/templates/dashboard_services_menu.html:24
 msgid "Enumerations"
-msgstr ""
+msgstr "Value lists"
 
 #: gvsigol_services/templates/datastore_add.html:179
 #: gvsigol_services/templates/datastore_update.html:179
@@ -2896,7 +2900,7 @@ msgstr "Show first item by default"
 #: gvsigol_services/templates/enumeration_add.html:110
 #: gvsigol_services/templates/enumeration_update.html:126
 msgid "Enumeration items"
-msgstr ""
+msgstr "Value list items"
 
 #: gvsigol_services/templates/enumeration_add.html:114
 #: gvsigol_services/templates/enumeration_update.html:159
@@ -2905,28 +2909,28 @@ msgstr ""
 
 #: gvsigol_services/templates/enumeration_list.html:93
 msgid "Enumerations list"
-msgstr ""
+msgstr "Value lists"
 
 #: gvsigol_services/templates/enumeration_list.html:95
 msgid "Add enumeration"
-msgstr ""
+msgstr "Add value list"
 
 #: gvsigol_services/templates/enumeration_list.html:136
 #: gvsigol_services/templates/enumeration_list.html:184
 msgid "Delete enumeration"
-msgstr ""
+msgstr "Delete value list"
 
 #: gvsigol_services/templates/enumeration_list.html:139
 msgid "The enumeration will be removed, Do you want continue?"
-msgstr ""
+msgstr "The value list will be removed. Do you want to continue?"
 
 #: gvsigol_services/templates/enumeration_list.html:188
 msgid "Update enumeration"
-msgstr ""
+msgstr "Update value list"
 
 #: gvsigol_services/templates/enumeration_update.html:144
 msgid "Enumeration cannot contain point-colon"
-msgstr ""
+msgstr "Values cannot contain a semicolon (;)"
 
 #: gvsigol_services/templates/enumeration_update.html:144
 msgid "Insert item name"
@@ -3726,11 +3730,11 @@ msgstr ""
 
 #: gvsigol_services/templates/layer_config.html:198
 msgid "Convert to enumerate"
-msgstr ""
+msgstr "Convert to value list"
 
 #: gvsigol_services/templates/layer_config.html
 msgid "Change enumeration"
-msgstr "Change enumeration"
+msgstr "Change value list"
 
 #: gvsigol_services/templates/layer_config.html:205
 msgid "Reserved field"
@@ -4703,7 +4707,7 @@ msgstr ""
 
 #: gvsigol_services/views.py:4610
 msgid "You must enter a title for enumeration"
-msgstr ""
+msgstr "You must enter a title for the value list"
 
 #: gvsigol_services/views.py:4620
 msgid "Name already taken"
@@ -4715,7 +4719,7 @@ msgstr ""
 
 #: gvsigol_services/views.py:4755
 msgid "Error updating enumeration: "
-msgstr ""
+msgstr "Error updating value list: "
 
 #: gvsigol_services/views.py:6063
 msgid "Error: ExternalLayer could not be published"
@@ -5072,7 +5076,7 @@ msgstr ""
 
 #: gvsigol_services/views.py
 msgid "Converting a numeric field to enumeration will change the database column type to text. Confirm to continue."
-msgstr "Converting a numeric field to enumeration will change the database column type to text. Confirm to continue."
+msgstr "Converting a numeric field to a value list will change the database column type to text. Confirm to continue."
 
 #: gvsigol_services/views.py
 msgid "Error converting field to text: {0}"
@@ -5080,7 +5084,7 @@ msgstr "Error converting field to text: {0}"
 
 #: gvsigol_services/views.py
 msgid "Error checking field type before converting to enumeration"
-msgstr "Error checking field type before converting to enumeration"
+msgstr "Error checking field type before converting to a value list"
 
 #: gvsigol_services/views.py
 msgid "Cannot convert a numeric column to text on a SQL view. Change the type on the base table first."
@@ -5189,6 +5193,14 @@ msgstr "The service rejects the key (HTTP %(status)s)"
 
 msgid "API with key"
 msgstr "API with key"
+
+
+msgctxt "services"
+msgid "Unique internal identifier of the enumeration."
+msgstr "Unique internal identifier of the value list."
+
+msgid "You must enter a name for the enumeration"
+msgstr "You must enter a name for the value list"
 
 # Información detallada de las capas (gvsigol_services.detailed_info, layer_detailed_info_fields.html)
 msgctxt "detailed info"

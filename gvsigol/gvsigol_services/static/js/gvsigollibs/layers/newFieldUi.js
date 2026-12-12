@@ -103,64 +103,64 @@ function getFieldTypes(enableEnums, enableForms) {
   var fieldTypes = [
     {
       key: "character_varying",
-      value: "Text",
+      value: pgettext("field type", "Text"),
     },
     {
       key: "integer",
-      value: "Integer",
+      value: pgettext("field type", "Integer"),
     },
     {
       key: "double",
-      value: "Double",
+      value: pgettext("field type", "Double"),
     },
     {
       key: "boolean",
-      value: "Boolean",
+      value: pgettext("field type", "Boolean"),
     },
     {
       key: "date",
-      value: "Date",
+      value: pgettext("field type", "Date"),
     },
     {
       key: "time",
-      value: "Time",
+      value: pgettext("field type", "Time"),
     },
     {
       key: "timestamp",
-      value: "Timestamp",
+      value: pgettext("field type", "Timestamp"),
     },
     {
       key: "bigint",
-      value: "BigInt",
+      value: pgettext("field type", "BigInt"),
     },
     {
       key: "smallint",
-      value: "SmallInt",
+      value: pgettext("field type", "SmallInt"),
     },
     {
       key: "cd_json",
-      value: "Complex type: JSON",
+      value: pgettext("field type", "Complex type: JSON"),
     },
     {
       key: "link",
-      value: "Link",
+      value: pgettext("field type", "Link"),
     },
   ];
   if (enableEnums) {
     fieldTypes.push({
       key: "enumeration",
-      value: "Enumeration",
+      value: pgettext("field type", "Enumeration"),
     });
 
     fieldTypes.push({
       key: "multiple_enumeration",
-      value: "Multiple enumeration ",
+      value: pgettext("field type", "Multiple enumeration"),
     });
   }
   if (enableForms) {
     fieldTypes.push({
       key: "form",
-      value: "Form",
+      value: pgettext("field type", "Form"),
     });
   }
   return fieldTypes;
