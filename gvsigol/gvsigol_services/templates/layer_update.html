@@ -352,56 +352,7 @@
           	</div>
 
           	<div class="tab-pane" id="tab-layer-detailedinfo">
-          		<div class="row">
-					<div class="col-md-12">
-						<div class="box">
-          					<div class="box-body">
-          						<div class="row">
-	          						<div class="col-md-6 form-group">
-	          							{% if layer.detailed_info_enabled %}
-	          							<input type="checkbox" name="detailed_info_enabled" id="detailed_info_enabled" checked/>
-	          							{% else %}
-	          							<input type="checkbox" name="detailed_info_enabled" id="detailed_info_enabled"/>
-	          							{% endif %}
-										<label for="detailed_info_enabled">{% trans "Enable detailed information" %}</label>
-									</div>
-								</div>
-								{% if layer.detailed_info_enabled %}
-	          					<div class="row" id="detailed_info_button_title-row">
-	          					{% else %}
-	          					<div style="display: none;" class="row" id="detailed_info_button_title-row">
-	          					{% endif %}
-									<div class="col-md-12 form-group">
-										<label for="detailed_info_button_title">{% trans "Button title in the TOC" %}</label>
-										<input value="{{layer.detailed_info_button_title}}" placeholder="{% trans 'Button title' %}" name="detailed_info_button_title" id="detailed_info_button_title" value="{% trans "Detailed info" %}" type="text" class="form-control">
-									</div>
-								</div>
-								{% if layer.detailed_info_enabled %}
-								<div class="row" id="detailed_info_html-row">
-								{% else %}
-								<div style="display: none;" class="row" id="detailed_info_html-row">
-								{% endif %}
-									<div class="col-md-12 form-group">
-										<label for="detailed_info_html">{% trans "HTML" %}</label>
-										{% if layer.detailed_info_html != None %}
-										<textarea class="form-control" name="detailed_info_html" id="detailed_info_html" rows="15">{{layer.detailed_info_html}}</textarea>
-										{% else %}
-										<textarea class="form-control" name="detailed_info_html" id="detailed_info_html" rows="15"></textarea>
-										{% endif %}
-										<p class="help-block">
-											<button type="button" class="btn btn-success btn-sm" id="generate-enriched-metadata-btn" onclick="generateEnrichedMetadata({{layer.id}})">
-												<i class="fa fa-magic"></i> {% trans "Generar Metadatos Enriquecidos con Campos" %}
-											</button>
-											<small style="margin-left: 10px;">
-												<i class="fa fa-info-circle"></i> {% trans "Este botón generará automáticamente una estructura con descripción y lista de campos de la base de datos" %}
-											</small>
-										</p>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
+				{% include "layer_detailed_info_fields.html" with detailed_info_enabled=layer.detailed_info_enabled detailed_info_button_title=layer.detailed_info_button_title detailed_info_html=layer.detailed_info_html %}
           	</div>
 
           	{% if 'gvsigol_plugin_geocopilot' in INSTALLED_APPS %}
@@ -833,42 +784,7 @@ $('#submenu-layers').addClass("active");
 			return false;
 		});
 
-		var detailedInfoHTML = document.getElementById('detailed_info_html');
-		if ('False' == '{{html|safe}}') {
-			if (fileExists(HTML_PATH + 'detailed_info.html')) {
-				detailedInfoHTML.innerHTML = '<iframe width="800" height="600" src="'+ HTML_PATH +'detailed_info.html" frameborder="0"></iframe>';
-
-			} else {
-				var aux = '';
-				aux += '<div class="col-md-12"> \n';
-				aux += '\t <h2>{% filter escapejs %}{% trans "Layer title" %}{% endfilter %}</h2> \n';
-				aux += '\t <p>{% filter escapejs %}{% trans "Layer description" %}{% endfilter %}</p> \n';
-				aux += '</div> \n';
-				detailedInfoHTML.innerHTML = aux;
-			}
-		}
-
-		// Hacer codemirror global para poder acceder desde generateEnrichedMetadata
-		window.detailedInfoCodeMirror = CodeMirror.fromTextArea(detailedInfoHTML, {
-			mode: "text/html",
-	        extraKeys: {"Ctrl-Space": "autocomplete"},
-	        autoRefresh:true,
-			theme: "xq-dark",
-			lineNumbers: true
-		});
-		var codemirror = window.detailedInfoCodeMirror; // Mantener referencia local para compatibilidad
-
-		$('#detailed_info_enabled').click(function(){
-			if ($('#detailed_info_enabled').is(":checked")) {
-				$('#detailed_info_button_title-row').css('display', 'block');
-				$('#detailed_info_html-row').css('display', 'block');
-				codemirror.refresh();
-
-			} else {
-				$('#detailed_info_button_title-row').css('display', 'none');
-				$('#detailed_info_html-row').css('display', 'none');
-			}
-		});
+		// Información detallada: golDetailedInfoForm.js (layer_detailed_info_fields.html)
 
 		var date_fields = {{ date_fields|safe }};
 		var time_enabled_field = "{{ layer.time_enabled_field|default_if_none:'' }}";
@@ -964,73 +880,6 @@ $('#submenu-layers').addClass("active");
 		{% endif %}
 		handleIsPublicResourceCheckbox(searcheableReadList);
 	});
-	
-	// Función para generar metadatos enriquecidos (GeoCopilot)
-	function generateEnrichedMetadata(layerId) {
-		var btn = $('#generate-enriched-metadata-btn');
-		var originalText = btn.html();
-		
-		// Deshabilitar botón y mostrar loading
-		btn.prop('disabled', true);
-		btn.html('<i class="fa fa-spinner fa-spin"></i> {% filter escapejs %}{% trans "Generando..." %}{% endfilter %}');
-		
-		// Construir URL correctamente
-		var baseUrl = window.location.origin;
-		var url = baseUrl + '/gvsigonline/geocopilot/admin/layer/' + layerId + '/generate-enriched-metadata/';
-		
-		
-		// Llamar a la API de GeoCopilot
-		$.ajax({
-			url: url,
-			type: 'POST',
-			headers: {'X-CSRFToken': Cookies.get('csrftoken')},
-			success: function(response) {
-				if (response.success) {					
-					// Actualizar el CodeMirror con los metadatos generados
-					if (window.detailedInfoCodeMirror) {
-						window.detailedInfoCodeMirror.setValue(response.metadata);
-						window.detailedInfoCodeMirror.refresh();
-					} else {
-						// Fallback: actualizar el textarea directamente
-						$('#detailed_info_html').val(response.metadata);
-						console.warn('CodeMirror no encontrado, actualizado textarea directamente');
-					}
-					
-					// Mostrar mensaje de éxito
-					alert('{% filter escapejs %}{% trans "Metadatos enriquecidos generados correctamente. Puedes editarlos antes de guardar la capa." %}{% endfilter %}');
-				} else {
-					alert('{% filter escapejs %}{% trans "Error:" %}{% endfilter %} ' + response.message);
-				}
-			},
-			error: function(xhr, status, error) {
-				console.error('Error en la petición:', {
-					status: xhr.status,
-					statusText: xhr.statusText,
-					responseText: xhr.responseText,
-					error: error
-				});
-				
-				var errorMsg = '{% filter escapejs %}{% trans "Error al generar metadatos enriquecidos" %}{% endfilter %}';
-				
-				if (xhr.status === 404) {
-					errorMsg = '{% filter escapejs %}{% trans "Error 404: La URL no fue encontrada. Asegúrate de que el plugin GeoCopilot está instalado y el servidor está reiniciado." %}{% endfilter %}';
-				} else if (xhr.status === 403) {
-					errorMsg = '{% filter escapejs %}{% trans "Error 403: No tienes permisos para realizar esta acción." %}{% endfilter %}';
-				} else if (xhr.status === 500) {
-					errorMsg = '{% filter escapejs %}{% trans "Error 500: Error interno del servidor." %}{% endfilter %}';
-				} else if (xhr.responseJSON && xhr.responseJSON.message) {
-					errorMsg = xhr.responseJSON.message;
-				}
-				
-				alert(errorMsg);
-			},
-			complete: function() {
-				// Rehabilitar botón
-				btn.prop('disabled', false);
-				btn.html(originalText);
-			}
-		});
-	}
 	
 	// Controlar las opciones de formato según el tipo de datastore
 	$(document).ready(function() {

@@ -9,6 +9,7 @@ un asistente disponible para una función y un objeto concretos.
 Funciones conocidas:
 - FIELD_TITLES: «Generar títulos con IA» en la pestaña de títulos de campo de una capa.
 - STYLE_SUGGESTION: «Sugerir estilo con IA» en la simbología de una capa.
+- LAYER_DESCRIPTION: «Sugerir textos con IA» en la información detallada de una capa.
 
 Garantías:
 - Sin plugin registrado, todo responde «no disponible».
@@ -22,7 +23,8 @@ logger = logging.getLogger(__name__)
 
 FIELD_TITLES = 'field_titles'
 STYLE_SUGGESTION = 'style_suggestion'
-FEATURES = (FIELD_TITLES, STYLE_SUGGESTION)
+LAYER_DESCRIPTION = 'layer_description'
+FEATURES = (FIELD_TITLES, STYLE_SUGGESTION, LAYER_DESCRIPTION)
 
 _lock = threading.Lock()
 _providers = {}

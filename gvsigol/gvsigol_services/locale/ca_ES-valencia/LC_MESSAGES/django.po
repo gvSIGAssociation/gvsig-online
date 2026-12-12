@@ -6455,3 +6455,217 @@ msgstr "API amb clau"
 # Pestaña de propiedades de la capa (layer_add, layer_update, layer_create)
 msgid "Layer properties"
 msgstr "Propietats de capa"
+
+# Información detallada de las capas (gvsigol_services.detailed_info, layer_detailed_info_fields.html)
+msgctxt "detailed info"
+msgid "Advanced HTML"
+msgstr "HTML avançat"
+
+msgctxt "detailed info"
+msgid "Contact"
+msgstr "Contacte"
+
+msgctxt "detailed info"
+msgid "Copy the layer abstract"
+msgstr "Copiar el resum de la capa"
+
+msgctxt "detailed info"
+msgid "Description"
+msgstr "Descripció"
+
+msgctxt "detailed info"
+msgid "Description of the field %s"
+msgstr "Descripció del camp %s"
+
+msgctxt "detailed info"
+msgid "Disabled: the viewer will not show the information button."
+msgstr "Desactivada: el visor no mostrarà el botó d'informació."
+
+msgctxt "detailed info"
+msgid "Editing mode"
+msgstr "Mode d'edició"
+
+msgctxt "detailed info"
+msgid "Field"
+msgstr "Camp"
+
+msgctxt "detailed info"
+msgid "Fields"
+msgstr "Camps"
+
+msgctxt "detailed info"
+msgid "Fields explained in the viewer"
+msgstr "Camps que s'expliquen en el visor"
+
+msgctxt "detailed info"
+msgid "Guided sheet"
+msgstr "Fitxa guiada"
+
+msgctxt "detailed info"
+msgid "In «Advanced HTML» the preview shows the HTML without scripts."
+msgstr "En «HTML avançat» la vista prèvia mostra l'HTML sense scripts."
+
+msgctxt "detailed info"
+msgid "Last updated"
+msgstr "Última actualització"
+
+msgctxt "detailed info"
+msgid "License"
+msgstr "Llicència"
+
+msgctxt "detailed info"
+msgid "More information"
+msgstr "Més informació"
+
+msgctxt "detailed info"
+msgid "More information (link)"
+msgstr "Més informació (enllaç)"
+
+msgctxt "detailed info"
+msgid "Nothing to show yet: the viewer will not show the information button."
+msgstr "Encara no hi ha res a mostrar: el visor no mostrarà el botó d'informació."
+
+msgctxt "detailed info"
+msgid "Not indicated"
+msgstr "Sense indicar"
+
+msgctxt "detailed info"
+msgid "Preview in the viewer"
+msgstr "Vista prèvia en el visor"
+
+msgctxt "detailed info"
+msgid "Scripts and event attributes are removed when saving. Saving in «Guided sheet» replaces this HTML with the one generated from the sheet."
+msgstr "En guardar es lleven els scripts i els atributs d'esdeveniments. Si es guarda en «Fitxa guiada», este HTML se substituïx pel que es genera a partir de la fitxa."
+
+msgctxt "detailed info"
+msgid "Show"
+msgstr "Mostrar"
+
+msgctxt "detailed info"
+msgid "Show the field %s"
+msgstr "Mostrar el camp %s"
+
+msgctxt "detailed info"
+msgid "Show the layer information in the viewer"
+msgstr "Mostrar la informació de la capa en el visor"
+
+msgctxt "detailed info"
+msgid "Source"
+msgstr "Font"
+
+msgctxt "detailed info"
+msgid "Source or organisation"
+msgstr "Font o organisme"
+
+msgctxt "detailed info"
+msgid "The fields can be described once the layer has been created."
+msgstr "Els camps es podran descriure quan la capa estiga creada."
+
+msgctxt "detailed info"
+msgid "The titles are the ones in «Layer properties». Fields without a description show only their title."
+msgstr "Els títols són els de «Propietats de capa». Els camps sense descripció mostren només el títol."
+
+msgctxt "detailed info"
+msgid "The viewer only shows the information button when there is something to show."
+msgstr "El visor només mostra el botó d'informació quan hi ha alguna cosa a mostrar."
+
+msgctxt "detailed info"
+msgid "Title in the viewer"
+msgstr "Títol en el visor"
+
+msgctxt "detailed info"
+msgid "Updated as you type."
+msgstr "S'actualitza mentre escrius."
+
+msgctxt "detailed info"
+msgid "Updated"
+msgstr "Actualitzada"
+
+msgctxt "detailed info"
+msgid "Update frequency"
+msgstr "Freqüència d'actualització"
+
+msgctxt "detailed info"
+msgid "What the layer contains and what it is for. Leave a blank line between paragraphs; links are detected automatically."
+msgstr "Què conté la capa i per a què servix. Deixa una línia en blanc entre paràgrafs; els enllaços es detecten automàticament."
+
+msgctxt "update frequency"
+msgid "Continual"
+msgstr "Contínua"
+
+msgctxt "update frequency"
+msgid "Daily"
+msgstr "Diària"
+
+msgctxt "update frequency"
+msgid "Weekly"
+msgstr "Setmanal"
+
+msgctxt "update frequency"
+msgid "Monthly"
+msgstr "Mensual"
+
+msgctxt "update frequency"
+msgid "Quarterly"
+msgstr "Trimestral"
+
+msgctxt "update frequency"
+msgid "Twice a year"
+msgstr "Semestral"
+
+msgctxt "update frequency"
+msgid "Yearly"
+msgstr "Anual"
+
+msgctxt "update frequency"
+msgid "As needed"
+msgstr "Quan calga"
+
+msgctxt "update frequency"
+msgid "Irregular"
+msgstr "Irregular"
+
+msgctxt "update frequency"
+msgid "Not planned"
+msgstr "No prevista"
+
+# Asistente de IA de la información detallada
+msgctxt "detailed info"
+msgid "Suggest texts with AI"
+msgstr "Suggerir textos amb IA"
+
+msgctxt "detailed info"
+msgid "Replace what is already written"
+msgstr "Reemplaçar el que ja està escrit"
+
+msgctxt "detailed info"
+msgid "Writes the description of the layer and of the fields marked «Show». Nothing is saved until you click Save."
+msgstr "Escriu la descripció de la capa i la dels camps marcats en «Mostrar». No es guarda res fins que polses Guardar."
+
+msgctxt "detailed info"
+msgid "Writing suggestions..."
+msgstr "Escrivint suggeriments..."
+
+msgctxt "detailed info"
+msgid "Texts suggested: {count}. Review them and click Save to keep them."
+msgstr "Textos suggerits: {count}. Revisa'ls i polsa Guardar per a conservar-los."
+
+msgctxt "detailed info"
+msgid "The AI did not suggest any new text."
+msgstr "La IA no ha suggerit cap text nou."
+
+msgctxt "detailed info"
+msgid "Everything already has a text. Check «Replace what is already written» to generate it again."
+msgstr "Tot té ja un text. Marca «Reemplaçar el que ja està escrit» per a generar-lo de nou."
+
+msgctxt "detailed info"
+msgid "The AI assistant did not respond. Try again later."
+msgstr "L'assistent d'IA no ha respost. Torna-ho a provar més tard."
+
+msgctxt "detailed info"
+msgid "Your session has expired or you do not have permission. Reload the page and try again."
+msgstr "La sessió ha caducat o no tens permís. Recarrega la pàgina i torna-ho a provar."
+
+msgctxt "detailed info"
+msgid "Suggested by AI"
+msgstr "Suggerit per la IA"

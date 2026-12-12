@@ -12,6 +12,7 @@ from io import BytesIO
 from django.conf import settings
 
 from gvsigol_core.models import Project, SharedView
+from gvsigol_services import detailed_info as detailed_info_utils
 from gvsigol_services.models import (
     Category,
     Datastore,
@@ -252,6 +253,8 @@ def _serialize_layer(layer: Layer, datastore):
         'detailed_info_enabled': layer.detailed_info_enabled,
         'detailed_info_button_title': layer.detailed_info_button_title,
         'detailed_info_html': layer.detailed_info_html,
+        # Ficha guiada (JSON) o None; los importadores anteriores la ignoran
+        'detailed_info': detailed_info_utils.get_data(layer),
         'timeout': layer.timeout,
         'native_srs': layer.native_srs,
         'native_extent': layer.native_extent,

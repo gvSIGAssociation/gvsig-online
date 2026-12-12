@@ -49,6 +49,7 @@ from gvsigol import settings
 from django.conf import settings as django_settings
 import gvsigol_services.utils as services_utils
 from gvsigol_services import basemap_catalog
+from gvsigol_services import detailed_info as detailed_info_utils
 from operator import itemgetter
 from django.core.mail import send_mail
 from owslib.wmts import WebMapTileService
@@ -2563,9 +2564,11 @@ def project_get_conf(request):
                         layer['queryable'] = l.queryable
                         layer['allow_download'] = l.allow_download
                         layer['allow_calculated_fields'] = l.allow_calculated_fields
-                        layer['detailed_info_enabled'] = l.detailed_info_enabled
+                        # Información detallada: solo si tiene contenido real, con el HTML limpio
+                        detailed_info = detailed_info_utils.viewer_payload(l)
+                        layer['detailed_info_enabled'] = detailed_info['enabled']
                         layer['detailed_info_button_title'] = l.detailed_info_button_title
-                        layer['detailed_info_html'] = l.detailed_info_html
+                        layer['detailed_info_html'] = detailed_info['html']
                         layer['real_time'] = l.real_time
                         layer['update_interval'] = l.update_interval
                         layer['time_enabled'] = l.time_enabled
@@ -2791,9 +2794,11 @@ def project_get_conf(request):
                 layer['queryable'] = l.queryable
                 layer['cached'] = l.cached
                 layer['type'] = l.type
-                layer['detailed_info_enabled'] = l.detailed_info_enabled
+                # Información detallada: solo si tiene contenido real, con el HTML limpio
+                detailed_info = detailed_info_utils.viewer_payload(l)
+                layer['detailed_info_enabled'] = detailed_info['enabled']
                 layer['detailed_info_button_title'] = l.detailed_info_button_title
-                layer['detailed_info_html'] = l.detailed_info_html
+                layer['detailed_info_html'] = detailed_info['html']
                 layer['metadata'] = core_utils.get_layer_metadata_uuid(l)
                 layer['metadata_url'] = core_utils.get_catalog_url_from_uuid(request, layer['metadata'], lang=language.part2b)
 

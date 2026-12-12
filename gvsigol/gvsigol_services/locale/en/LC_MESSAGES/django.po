@@ -5190,3 +5190,216 @@ msgstr "The service rejects the key (HTTP %(status)s)"
 msgid "API with key"
 msgstr "API with key"
 
+# Información detallada de las capas (gvsigol_services.detailed_info, layer_detailed_info_fields.html)
+msgctxt "detailed info"
+msgid "Advanced HTML"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Contact"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Copy the layer abstract"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Description"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Description of the field %s"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Disabled: the viewer will not show the information button."
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Editing mode"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Field"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Fields"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Fields explained in the viewer"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Guided sheet"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "In «Advanced HTML» the preview shows the HTML without scripts."
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Last updated"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "License"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "More information"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "More information (link)"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Nothing to show yet: the viewer will not show the information button."
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Not indicated"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Preview in the viewer"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Scripts and event attributes are removed when saving. Saving in «Guided sheet» replaces this HTML with the one generated from the sheet."
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Show"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Show the field %s"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Show the layer information in the viewer"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Source"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Source or organisation"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "The fields can be described once the layer has been created."
+msgstr ""
+
+msgctxt "detailed info"
+msgid "The titles are the ones in «Layer properties». Fields without a description show only their title."
+msgstr ""
+
+msgctxt "detailed info"
+msgid "The viewer only shows the information button when there is something to show."
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Title in the viewer"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Updated as you type."
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Updated"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Update frequency"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "What the layer contains and what it is for. Leave a blank line between paragraphs; links are detected automatically."
+msgstr ""
+
+msgctxt "update frequency"
+msgid "Continual"
+msgstr ""
+
+msgctxt "update frequency"
+msgid "Daily"
+msgstr ""
+
+msgctxt "update frequency"
+msgid "Weekly"
+msgstr ""
+
+msgctxt "update frequency"
+msgid "Monthly"
+msgstr ""
+
+msgctxt "update frequency"
+msgid "Quarterly"
+msgstr ""
+
+msgctxt "update frequency"
+msgid "Twice a year"
+msgstr ""
+
+msgctxt "update frequency"
+msgid "Yearly"
+msgstr ""
+
+msgctxt "update frequency"
+msgid "As needed"
+msgstr ""
+
+msgctxt "update frequency"
+msgid "Irregular"
+msgstr ""
+
+msgctxt "update frequency"
+msgid "Not planned"
+msgstr ""
+
+# Asistente de IA de la información detallada
+msgctxt "detailed info"
+msgid "Suggest texts with AI"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Replace what is already written"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Writes the description of the layer and of the fields marked «Show». Nothing is saved until you click Save."
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Writing suggestions..."
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Texts suggested: {count}. Review them and click Save to keep them."
+msgstr ""
+
+msgctxt "detailed info"
+msgid "The AI did not suggest any new text."
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Everything already has a text. Check «Replace what is already written» to generate it again."
+msgstr ""
+
+msgctxt "detailed info"
+msgid "The AI assistant did not respond. Try again later."
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Your session has expired or you do not have permission. Reload the page and try again."
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Suggested by AI"
+msgstr ""

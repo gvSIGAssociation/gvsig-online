@@ -24,6 +24,7 @@ from gvsigol_core import utils as core_utils
 from gvsigol_core.models import Project, ProjectLayerGroup, ProjectRole, SharedView
 from gvsigol_services import geographic_servers
 from gvsigol_services import utils as services_utils
+from gvsigol_services import detailed_info as detailed_info_utils
 from gvsigol_services.models import (
     Category,
     Connection,
@@ -1076,6 +1077,16 @@ def _sanitize_snapshot_html(snapshot):
                 ld['detailed_info_html'] = clean
                 changed.append(ld.get('name') or entry.get('export_id'))
     return changed
+
+
+def _normalize_snapshot_detailed_info(snapshot):
+    """Valida la ficha guiada de información detallada de cada capa (descarta lo desconocido)."""
+    for group in snapshot.get('layer_groups') or []:
+        for entry in group.get('layers') or []:
+            ld = entry.get('layer') or {}
+            if 'detailed_info' in ld:
+                data = detailed_info_utils.normalize(ld.get('detailed_info'))
+                ld['detailed_info'] = detailed_info_utils.to_json(data) if data else None
 
 
 def preflight_job(job: ProjectPackageImportJob):
@@ -2509,6 +2520,7 @@ def _import_vector_layer(
         featureapi_endpoint=ld.get('featureapi_endpoint') or '/api/v1',
     )
     lyr.save()
+    detailed_info_utils.save_data(lyr, ld.get('detailed_info'))
     record('layer', id=lyr.id)
 
     admin_role = auth_backend.get_admin_role()
@@ -2855,6 +2867,7 @@ def _import_postgis_definition_layer(
         featureapi_endpoint=ld.get('featureapi_endpoint') or '/api/v1',
     )
     lyr.save()
+    detailed_info_utils.save_data(lyr, ld.get('detailed_info'))
     record('layer', id=lyr.id)
 
     admin_role = auth_backend.get_admin_role()
@@ -3384,6 +3397,7 @@ def _import_wms_cascading_layer(
             featureapi_endpoint=ld.get('featureapi_endpoint') or '/api/v1',
         )
         lyr.save()
+        detailed_info_utils.save_data(lyr, ld.get('detailed_info'))
         record('layer', id=lyr.id)
 
         try:
@@ -3493,6 +3507,7 @@ def _import_external_layer(layer_entry, layer_group, username, id_map, report):
         featureapi_endpoint=ld.get('featureapi_endpoint') or '/api/v1',
     )
     lyr.save()
+    detailed_info_utils.save_data(lyr, ld.get('detailed_info'))
     record('layer', id=lyr.id)
     id_map[layer_entry['export_id']] = lyr.id
     report.append({'imported': 'external', 'layer': lyr.name})
@@ -3758,6 +3773,7 @@ def _import_raster_layer(
         latlong_extent=ld.get('latlong_extent'),
     )
     lyr.save()
+    detailed_info_utils.save_data(lyr, ld.get('detailed_info'))
     record('layer', id=lyr.id)
 
     # Always set GeoServer ACL rules so the layer's public flag is respected.
@@ -4314,6 +4330,7 @@ def _commit_job_body(job: ProjectPackageImportJob, username, progress_cb=None):
         raise PackageSecurityError(', '.join(path_errs))
     _note_packaged_relations(snapshot)
     sanitized_html_layers = _sanitize_snapshot_html(snapshot)
+    _normalize_snapshot_detailed_info(snapshot)
     if sanitized_html_layers:
         report.append({
             'warning': _(

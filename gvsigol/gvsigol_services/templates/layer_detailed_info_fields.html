@@ -1,0 +1,150 @@
+{% load i18n static %}{% comment %}
+Información detallada de una capa (gvsigol_services.detailed_info): bloque común de layer_add,
+layer_create y layer_update.
+
+Variables: detailed_info_form (detailed_info.form_context()), detailed_info_enabled,
+detailed_info_button_title y detailed_info_html (valores actuales). ai_layer_description (opcional,
+solo layer_update): {url} del asistente de IA que aporta un plugin; sin él no se pinta su barra.
+
+Contrato con la vista: detailed_info_enabled, detailed_info_button_title y detailed_info_html
+como siempre, más el campo oculto detailed_info (ficha en JSON) que rellena golDetailedInfoForm.js.
+Si el script no llega a ejecutarse, detailed_info va vacío y la vista se comporta como antes
+(guarda el HTML y conserva la ficha que hubiera).
+{% endcomment %}
+<link rel="stylesheet" href="{% static "css/gol-detailed-info-form.css" %}">
+<section class="gol-di" id="detailed-info-form" data-testid="layer-detailed-info"
+		 data-mode="{{ detailed_info_form.initial.mode }}">
+	<input type="hidden" name="detailed_info" id="detailed_info" value="">
+	{{ detailed_info_form.initial|json_script:"detailed-info-initial" }}
+
+	<div class="gol-di__head">
+		<label class="gol-di__switch" for="detailed_info_enabled">
+			<input type="checkbox" name="detailed_info_enabled" id="detailed_info_enabled"{% if detailed_info_enabled %} checked{% endif %}>
+			<span>{% trans "Show the layer information in the viewer" context "detailed info" %}</span>
+		</label>
+		<div class="gol-di__modes" role="group" aria-label="{% trans "Editing mode" context "detailed info" %}">
+			<button type="button" class="gol-di__mode" data-mode="guided" data-testid="layer-detailed-info-mode-guided">{% trans "Guided sheet" context "detailed info" %}</button>
+			<button type="button" class="gol-di__mode" data-mode="html" data-testid="layer-detailed-info-mode-html">{% trans "Advanced HTML" context "detailed info" %}</button>
+		</div>
+	</div>
+	<p class="gol-pg-hint gol-di__lead">{% trans "The viewer only shows the information button when there is something to show." context "detailed info" %}</p>
+
+	<div class="gol-di__body">
+		<div class="gol-di__main">
+			<div class="gol-di__row">
+				<label for="detailed_info_button_title">{% trans "Button title in the TOC" %}</label>
+				<input type="text" class="form-control" name="detailed_info_button_title" id="detailed_info_button_title"
+					   maxlength="150" value="{% if detailed_info_button_title %}{{ detailed_info_button_title }}{% else %}{% trans "Detailed info" %}{% endif %}">
+			</div>
+
+			<!-- Ficha guiada -->
+			<div class="gol-di__guided">
+				{% if ai_layer_description %}
+				<div class="gol-di__ai" id="detailed-info-ai" data-url="{{ ai_layer_description.url }}" data-testid="layer-detailed-info-ai">
+					<button type="button" class="btn-pf-secondary" id="detailed-info-ai-btn" data-testid="layer-detailed-info-ai-btn"><i class="fa fa-magic" aria-hidden="true"></i> <span>{% trans "Suggest texts with AI" context "detailed info" %}</span></button>
+					<label class="gol-di__ai-check" for="detailed-info-ai-overwrite"><input type="checkbox" id="detailed-info-ai-overwrite"> {% trans "Replace what is already written" context "detailed info" %}</label>
+					<p class="gol-pg-hint gol-di__ai-status" id="detailed-info-ai-status" role="status" aria-live="polite">{% trans "Writes the description of the layer and of the fields marked «Show». Nothing is saved until you click Save." context "detailed info" %}</p>
+				</div>
+				{% endif %}
+				<div class="gol-di__row">
+					<div class="gol-di__label-row">
+						<label for="detailed-info-description">{% trans "Description" context "detailed info" %}</label>
+						<button type="button" class="gol-di__link" id="detailed-info-copy-abstract"
+								data-abstract="{{ detailed_info_form.abstract }}">{% trans "Copy the layer abstract" context "detailed info" %}</button>
+					</div>
+					<textarea class="form-control" id="detailed-info-description" rows="5" maxlength="{{ detailed_info_form.max_description }}"
+							  placeholder="{% trans "What the layer contains and what it is for. Leave a blank line between paragraphs; links are detected automatically." context "detailed info" %}"></textarea>
+				</div>
+
+				<div class="gol-di__grid">
+					<div class="gol-di__row">
+						<label for="detailed-info-source">{% trans "Source or organisation" context "detailed info" %}</label>
+						<input type="text" class="form-control" id="detailed-info-source" maxlength="300">
+					</div>
+					<div class="gol-di__row">
+						<label for="detailed-info-license">{% trans "License" context "detailed info" %}</label>
+						<input type="text" class="form-control" id="detailed-info-license" maxlength="100" list="detailed-info-licenses">
+						<datalist id="detailed-info-licenses">{% for l in detailed_info_form.licenses %}<option value="{{ l }}">{% endfor %}</datalist>
+					</div>
+					<div class="gol-di__row">
+						<label for="detailed-info-updated">{% trans "Last updated" context "detailed info" %}</label>
+						<input type="date" class="form-control" id="detailed-info-updated">
+					</div>
+					<div class="gol-di__row">
+						<label for="detailed-info-frequency">{% trans "Update frequency" context "detailed info" %}</label>
+						<select class="form-control" id="detailed-info-frequency">
+							<option value="">{% trans "Not indicated" context "detailed info" %}</option>
+							{% for code, label in detailed_info_form.frequencies %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+						</select>
+					</div>
+					<div class="gol-di__row">
+						<label for="detailed-info-contact">{% trans "Contact" context "detailed info" %}</label>
+						<input type="text" class="form-control" id="detailed-info-contact" maxlength="200">
+					</div>
+					<div class="gol-di__row">
+						<label for="detailed-info-url">{% trans "More information (link)" context "detailed info" %}</label>
+						<input type="url" class="form-control" id="detailed-info-url" maxlength="300" placeholder="https://">
+					</div>
+				</div>
+
+				<div class="gol-di__row">
+					<div class="gol-di__label-row">
+						<span class="gol-di__label">{% trans "Fields explained in the viewer" context "detailed info" %}</span>
+					</div>
+					{% if detailed_info_form.has_layer_fields %}
+					<div class="gol-di__table-wrap">
+						<table class="gol-di__fields" data-testid="layer-detailed-info-fields">
+							<thead>
+								<tr>
+									<th scope="col">{% trans "Field" context "detailed info" %}</th>
+									<th scope="col">{% trans "Title in the viewer" context "detailed info" %}</th>
+									<th scope="col">{% trans "Description" context "detailed info" %}</th>
+									<th scope="col" class="gol-di__show">{% trans "Show" context "detailed info" %}</th>
+								</tr>
+							</thead>
+							<tbody id="detailed-info-fields"></tbody>
+						</table>
+					</div>
+					<p class="gol-pg-hint">{% trans "The titles are the ones in «Layer properties». Fields without a description show only their title." context "detailed info" %}</p>
+					{% else %}
+					<p class="gol-pg-hint gol-di__empty">{% trans "The fields can be described once the layer has been created." context "detailed info" %}</p>
+					{% endif %}
+				</div>
+			</div>
+
+			<!-- HTML avanzado -->
+			<div class="gol-di__html">
+				<label for="detailed_info_html">{% trans "HTML" %}</label>
+				<textarea class="form-control" name="detailed_info_html" id="detailed_info_html" rows="15">{% if detailed_info_html %}{{ detailed_info_html }}{% endif %}</textarea>
+				<p class="gol-pg-hint">{% trans "Scripts and event attributes are removed when saving. Saving in «Guided sheet» replaces this HTML with the one generated from the sheet." context "detailed info" %}</p>
+			</div>
+		</div>
+
+		<aside class="gol-di__preview" aria-labelledby="detailed-info-preview-title">
+			<span class="gol-di__preview-title" id="detailed-info-preview-title">{% trans "Preview in the viewer" context "detailed info" %}</span>
+			<div class="gol-di__card" id="detailed-info-preview" data-testid="layer-detailed-info-preview" aria-live="polite"></div>
+			<p class="gol-pg-hint">{% trans "Updated as you type." context "detailed info" %}</p>
+		</aside>
+	</div>
+</section>
+<script type="text/template" id="detailed-info-i18n">{
+	"source": "{% filter escapejs %}{% trans "Source" context "detailed info" %}{% endfilter %}",
+	"license": "{% filter escapejs %}{% trans "License" context "detailed info" %}{% endfilter %}",
+	"updated": "{% filter escapejs %}{% trans "Updated" context "detailed info" %}{% endfilter %}",
+	"contact": "{% filter escapejs %}{% trans "Contact" context "detailed info" %}{% endfilter %}",
+	"more": "{% filter escapejs %}{% trans "More information" context "detailed info" %}{% endfilter %}",
+	"fields": "{% filter escapejs %}{% trans "Fields" context "detailed info" %}{% endfilter %}",
+	"empty": "{% filter escapejs %}{% trans "Nothing to show yet: the viewer will not show the information button." context "detailed info" %}{% endfilter %}",
+	"disabled": "{% filter escapejs %}{% trans "Disabled: the viewer will not show the information button." context "detailed info" %}{% endfilter %}",
+	"html_preview": "{% filter escapejs %}{% trans "In «Advanced HTML» the preview shows the HTML without scripts." context "detailed info" %}{% endfilter %}",
+	"show_field": "{% filter escapejs %}{% trans "Show the field %s" context "detailed info" %}{% endfilter %}",
+	"field_description": "{% filter escapejs %}{% trans "Description of the field %s" context "detailed info" %}{% endfilter %}",
+	"ai_busy": "{% filter escapejs %}{% trans "Writing suggestions..." context "detailed info" %}{% endfilter %}",
+	"ai_done": "{% filter escapejs %}{% trans "Texts suggested: {count}. Review them and click Save to keep them." context "detailed info" %}{% endfilter %}",
+	"ai_none": "{% filter escapejs %}{% trans "The AI did not suggest any new text." context "detailed info" %}{% endfilter %}",
+	"ai_full": "{% filter escapejs %}{% trans "Everything already has a text. Check «Replace what is already written» to generate it again." context "detailed info" %}{% endfilter %}",
+	"ai_error": "{% filter escapejs %}{% trans "The AI assistant did not respond. Try again later." context "detailed info" %}{% endfilter %}",
+	"ai_session": "{% filter escapejs %}{% trans "Your session has expired or you do not have permission. Reload the page and try again." context "detailed info" %}{% endfilter %}",
+	"ai_suggested": "{% filter escapejs %}{% trans "Suggested by AI" context "detailed info" %}{% endfilter %}"
+}</script>
+<script src="{% static "js/golDetailedInfoForm.js" %}"></script>

@@ -22,6 +22,8 @@ from urllib.parse import unquote
 from django.conf import settings
 from django.forms.models import model_to_dict
 
+from gvsigol_services import detailed_info as detailed_info_utils
+
 LOG = logging.getLogger('gvsigol')
 
 FINGERPRINT_VERSION = 1
@@ -229,6 +231,11 @@ def _layer_fingerprint(layer, with_counts=True):
             'manage': sorted(LayerManageRole.objects.filter(layer=layer).values_list('role', flat=True)),
         },
     }
+    # Ficha guiada de la información detallada: solo si la hay, para que la huella de las
+    # capas sin ficha no cambie respecto a paquetes anteriores
+    sheet = detailed_info_utils.normalize(detailed_info_utils.get_data(layer))
+    if sheet:
+        fp['detailed_info'] = sheet
     if with_counts:
         fp['feature_count'] = _feature_count(layer)
     return fp

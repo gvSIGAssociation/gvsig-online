@@ -1375,7 +1375,9 @@ class Layer(models.Model):
     thumbnail = models.ImageField(
         upload_to='thumbnails', default=get_default_layer_thumbnail, null=True, blank=True)
     conf = models.TextField(null=True, blank=True)
-    detailed_info_enabled = models.BooleanField(default=True)
+    # Información detallada (gvsigol_services.detailed_info). Desactivada por defecto en las capas
+    # nuevas; el visor solo la ofrece si tiene contenido real.
+    detailed_info_enabled = models.BooleanField(default=False)
     detailed_info_button_title = models.CharField(
         max_length=150, null=True, blank=True, default='Detailed info')
     detailed_info_html = models.TextField(null=True, blank=True)
@@ -1876,6 +1878,18 @@ class LayerLock(models.Model):
 
     def __str__(self):
         return self.layer.name
+
+
+class LayerDetailedInfo(models.Model):
+    """Ficha guiada de la información detallada de una capa (gvsigol_services.detailed_info).
+
+    Con ella, Layer.detailed_info_html se genera a partir de sus datos. Va en una tabla aparte y
+    no como columna de Layer para no alterar la tabla de capas (hay migraciones de datos que
+    consultan Layer con el modelo real). TextField y no JSONField por compatibilidad con Django 2.2.
+    """
+    layer = models.OneToOneField(Layer, on_delete=models.CASCADE, related_name='detailed_info_sheet')
+    data = models.TextField()
+    updated = models.DateTimeField(auto_now=True)
 
 
 class LayerResource(models.Model):

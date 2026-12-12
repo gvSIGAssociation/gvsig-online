@@ -89,6 +89,7 @@ from . import utils
 from . import url_safety
 from . import basemap_catalog
 from . import layer_effects
+from . import detailed_info as detailed_info_utils
 import psycopg2
 from psycopg2 import sql
 
@@ -1583,13 +1584,9 @@ def layer_add_with_group(request, layergroup_id):
         except:
             maxFeatures = 0
 
-        detailed_info_enabled = False
-        detailed_info_button_title = request.POST.get('detailed_info_button_title')
-        detailed_info_html = request.POST.get('detailed_info_html')
-        if 'detailed_info_enabled' in request.POST:
-            detailed_info_enabled = True
-            detailed_info_button_title = request.POST.get('detailed_info_button_title')
-            detailed_info_html = request.POST.get('detailed_info_html')
+        # Información detallada: HTML limpio si trae algo peligroso; ficha guiada si se envía
+        (detailed_info_enabled, detailed_info_button_title, detailed_info_html,
+         detailed_info_data) = detailed_info_utils.from_post(request.POST)
 
         time_enabled = False
         time_field=''
@@ -1734,6 +1731,7 @@ def layer_add_with_group(request, layergroup_id):
                 newRecord.external_params = json.dumps(params)
 
                 newRecord.save()
+                detailed_info_utils.save_data(newRecord, detailed_info_data)
 
                 featuretype = {
                     'max_features': maxFeatures
@@ -1799,8 +1797,14 @@ def layer_add_with_group(request, layergroup_id):
     datastore_types = {}
     for datastore in Datastore.objects.all():
         datastore_types[datastore.id] = datastore.type
+    posted_detailed_info = request.method == 'POST'
     return render(request, 'layer_add.html', {
             'form': form,
+            'detailed_info_form': detailed_info_utils.form_context(
+                None, request.POST.get('detailed_info') if posted_detailed_info else None),
+            'detailed_info_enabled': posted_detailed_info and request.POST.get('detailed_info_enabled') is not None,
+            'detailed_info_button_title': request.POST.get('detailed_info_button_title') if posted_detailed_info else None,
+            'detailed_info_html': request.POST.get('detailed_info_html') if posted_detailed_info else None,
             'clip': _posted_clip_context(request) if request.method == 'POST' else _layer_clip_context(),
             'datastore_types': json.dumps(datastore_types),
             'roles': roles,
@@ -1945,9 +1949,9 @@ def layer_update(request, layer_id):
             layerConf['featuretype'] = layerConf.get('featuretype', {})
             layerConf['featuretype']['max_features'] = maxFeatures
 
-        detailed_info_enabled = (request.POST.get('detailed_info_enabled') is not None)
-        detailed_info_button_title = request.POST.get('detailed_info_button_title')
-        detailed_info_html = request.POST.get('detailed_info_html')
+        # Información detallada: HTML limpio si trae algo peligroso; ficha guiada si se envía
+        (detailed_info_enabled, detailed_info_button_title, detailed_info_html,
+         detailed_info_data) = detailed_info_utils.from_post(request.POST, layer)
 
         time_enabled = False
         time_field=''
@@ -2048,6 +2052,7 @@ def layer_update(request, layer_id):
             layer.external_params = json.dumps(params)
             layer.conf = layerConf
             layer.save()
+            detailed_info_utils.save_data(layer, detailed_info_data)
 
             geocopilot_config_raw = request.POST.get('geocopilot_config', '').strip()
             if geocopilot_config_raw and 'gvsigol_plugin_geocopilot' in settings.INSTALLED_APPS:
@@ -2254,6 +2259,9 @@ def _layer_update_build_render_context(request, layer, layer_id, layergroup_id, 
     roles = utils.get_all_user_roles_checked_by_layer(layer)
     return {
         'html': html, 'layer': layer,
+        'detailed_info_form': detailed_info_utils.form_context(
+            layer, request.POST.get('detailed_info') if request.method == 'POST' else None),
+        'ai_layer_description': ai_assist.get(ai_assist.LAYER_DESCRIPTION, request, layer),
         'workspace': workspace,
         'form': form,
         'layer_id': layer_id,
@@ -4642,9 +4650,9 @@ def layer_create_with_group(request, layergroup_id):
         if 'allow_calculated_fields' in request.POST:
             allow_calculated_fields = True
 
-        detailed_info_enabled = (request.POST.get('detailed_info_enabled') is not None)
-        detailed_info_button_title = request.POST.get('detailed_info_button_title')
-        detailed_info_html = request.POST.get('detailed_info_html')
+        # Información detallada: HTML limpio si trae algo peligroso; ficha guiada si se envía
+        (detailed_info_enabled, detailed_info_button_title, detailed_info_html,
+         detailed_info_data) = detailed_info_utils.from_post(request.POST)
 
         assigned_read_roles = []
         assigned_write_roles = []
@@ -4791,6 +4799,7 @@ def layer_create_with_group(request, layergroup_id):
                     
                     newRecord.conf = initial_conf
                     newRecord.save()
+                    detailed_info_utils.save_data(newRecord, detailed_info_data)
 
                     for i in form.cleaned_data['fields']:
                         if 'enumkey' in i:
@@ -4870,6 +4879,7 @@ def layer_create_with_group(request, layergroup_id):
                 'detailed_info_html': detailed_info_html,
                 'back_url': back_url
             }
+            data['detailed_info_form'] = detailed_info_utils.form_context(None, request.POST.get('detailed_info'))
             return render(request, "layer_create.html", data)
 
         else:
@@ -4897,6 +4907,7 @@ def layer_create_with_group(request, layergroup_id):
                 'detailed_info_html': detailed_info_html,
                 'back_url': back_url
             }
+            data['detailed_info_form'] = detailed_info_utils.form_context(None, request.POST.get('detailed_info'))
             return render(request, "layer_create.html", data)
 
     else:
@@ -4924,6 +4935,7 @@ def layer_create_with_group(request, layergroup_id):
             'from_redirect': from_redirect,
             'back_url': back_url
         }
+        data['detailed_info_form'] = detailed_info_utils.form_context(None, request.POST.get('detailed_info') if request.method == 'POST' else None)
         return render(request, "layer_create.html", data)
 
     return HttpResponseBadRequest()
@@ -6414,7 +6426,8 @@ def external_layer_add(request):
 
             detailed_info_enabled = (request.POST.get('detailed_info_enabled') is not None)
             detailed_info_button_title = request.POST.get('detailed_info_button_title')
-            detailed_info_html = request.POST.get('detailed_info_html')
+            # Capas externas: solo HTML, limpio si trae algo peligroso
+            detailed_info_html, _changed = detailed_info_utils.sanitize_html(request.POST.get('detailed_info_html'))
 
             crs_list = []
             for key in request.POST:
@@ -6687,7 +6700,8 @@ def external_layer_update(request, external_layer_id):
 
             detailed_info_enabled = (request.POST.get('detailed_info_enabled') is not None)
             detailed_info_button_title = request.POST.get('detailed_info_button_title')
-            detailed_info_html = request.POST.get('detailed_info_html')
+            # Capas externas: solo HTML, limpio si trae algo peligroso
+            detailed_info_html, _changed = detailed_info_utils.sanitize_html(request.POST.get('detailed_info_html'))
 
             crs_list = []
             for key in request.POST:

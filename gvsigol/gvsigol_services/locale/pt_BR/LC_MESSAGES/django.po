@@ -5471,3 +5471,217 @@ msgstr "API com chave"
 # Pestaña de propiedades de la capa (layer_add, layer_update, layer_create)
 msgid "Layer properties"
 msgstr "Propriedades da camada"
+
+# Información detallada de las capas (gvsigol_services.detailed_info, layer_detailed_info_fields.html)
+msgctxt "detailed info"
+msgid "Advanced HTML"
+msgstr "HTML avançado"
+
+msgctxt "detailed info"
+msgid "Contact"
+msgstr "Contato"
+
+msgctxt "detailed info"
+msgid "Copy the layer abstract"
+msgstr "Copiar o resumo da camada"
+
+msgctxt "detailed info"
+msgid "Description"
+msgstr "Descrição"
+
+msgctxt "detailed info"
+msgid "Description of the field %s"
+msgstr "Descrição do campo %s"
+
+msgctxt "detailed info"
+msgid "Disabled: the viewer will not show the information button."
+msgstr "Desativada: o visualizador não mostrará o botão de informação."
+
+msgctxt "detailed info"
+msgid "Editing mode"
+msgstr "Modo de edição"
+
+msgctxt "detailed info"
+msgid "Field"
+msgstr "Campo"
+
+msgctxt "detailed info"
+msgid "Fields"
+msgstr "Campos"
+
+msgctxt "detailed info"
+msgid "Fields explained in the viewer"
+msgstr "Campos explicados no visualizador"
+
+msgctxt "detailed info"
+msgid "Guided sheet"
+msgstr "Ficha guiada"
+
+msgctxt "detailed info"
+msgid "In «Advanced HTML» the preview shows the HTML without scripts."
+msgstr "Em «HTML avançado» a pré-visualização mostra o HTML sem scripts."
+
+msgctxt "detailed info"
+msgid "Last updated"
+msgstr "Última atualização"
+
+msgctxt "detailed info"
+msgid "License"
+msgstr "Licença"
+
+msgctxt "detailed info"
+msgid "More information"
+msgstr "Mais informações"
+
+msgctxt "detailed info"
+msgid "More information (link)"
+msgstr "Mais informações (link)"
+
+msgctxt "detailed info"
+msgid "Nothing to show yet: the viewer will not show the information button."
+msgstr "Ainda não há nada para mostrar: o visualizador não mostrará o botão de informação."
+
+msgctxt "detailed info"
+msgid "Not indicated"
+msgstr "Não informada"
+
+msgctxt "detailed info"
+msgid "Preview in the viewer"
+msgstr "Pré-visualização no visualizador"
+
+msgctxt "detailed info"
+msgid "Scripts and event attributes are removed when saving. Saving in «Guided sheet» replaces this HTML with the one generated from the sheet."
+msgstr "Ao salvar, os scripts e os atributos de eventos são removidos. Se salvar em «Ficha guiada», este HTML é substituído pelo gerado a partir da ficha."
+
+msgctxt "detailed info"
+msgid "Show"
+msgstr "Mostrar"
+
+msgctxt "detailed info"
+msgid "Show the field %s"
+msgstr "Mostrar o campo %s"
+
+msgctxt "detailed info"
+msgid "Show the layer information in the viewer"
+msgstr "Mostrar as informações da camada no visualizador"
+
+msgctxt "detailed info"
+msgid "Source"
+msgstr "Fonte"
+
+msgctxt "detailed info"
+msgid "Source or organisation"
+msgstr "Fonte ou órgão"
+
+msgctxt "detailed info"
+msgid "The fields can be described once the layer has been created."
+msgstr "Os campos poderão ser descritos depois que a camada for criada."
+
+msgctxt "detailed info"
+msgid "The titles are the ones in «Layer properties». Fields without a description show only their title."
+msgstr "Os títulos são os de «Propriedades da camada». Os campos sem descrição mostram apenas o título."
+
+msgctxt "detailed info"
+msgid "The viewer only shows the information button when there is something to show."
+msgstr "O visualizador só mostra o botão de informação quando há algo para mostrar."
+
+msgctxt "detailed info"
+msgid "Title in the viewer"
+msgstr "Título no visualizador"
+
+msgctxt "detailed info"
+msgid "Updated as you type."
+msgstr "Atualiza enquanto você digita."
+
+msgctxt "detailed info"
+msgid "Updated"
+msgstr "Atualizada"
+
+msgctxt "detailed info"
+msgid "Update frequency"
+msgstr "Frequência de atualização"
+
+msgctxt "detailed info"
+msgid "What the layer contains and what it is for. Leave a blank line between paragraphs; links are detected automatically."
+msgstr "O que a camada contém e para que serve. Deixe uma linha em branco entre parágrafos; os links são detectados automaticamente."
+
+msgctxt "update frequency"
+msgid "Continual"
+msgstr "Contínua"
+
+msgctxt "update frequency"
+msgid "Daily"
+msgstr "Diária"
+
+msgctxt "update frequency"
+msgid "Weekly"
+msgstr "Semanal"
+
+msgctxt "update frequency"
+msgid "Monthly"
+msgstr "Mensal"
+
+msgctxt "update frequency"
+msgid "Quarterly"
+msgstr "Trimestral"
+
+msgctxt "update frequency"
+msgid "Twice a year"
+msgstr "Semestral"
+
+msgctxt "update frequency"
+msgid "Yearly"
+msgstr "Anual"
+
+msgctxt "update frequency"
+msgid "As needed"
+msgstr "Quando necessário"
+
+msgctxt "update frequency"
+msgid "Irregular"
+msgstr "Irregular"
+
+msgctxt "update frequency"
+msgid "Not planned"
+msgstr "Não prevista"
+
+# Asistente de IA de la información detallada
+msgctxt "detailed info"
+msgid "Suggest texts with AI"
+msgstr "Sugerir textos com IA"
+
+msgctxt "detailed info"
+msgid "Replace what is already written"
+msgstr "Substituir o que já está escrito"
+
+msgctxt "detailed info"
+msgid "Writes the description of the layer and of the fields marked «Show». Nothing is saved until you click Save."
+msgstr "Escreve a descrição da camada e dos campos marcados em «Mostrar». Nada é salvo até você clicar em Salvar."
+
+msgctxt "detailed info"
+msgid "Writing suggestions..."
+msgstr "Escrevendo sugestões..."
+
+msgctxt "detailed info"
+msgid "Texts suggested: {count}. Review them and click Save to keep them."
+msgstr "Textos sugeridos: {count}. Revise-os e clique em Salvar para mantê-los."
+
+msgctxt "detailed info"
+msgid "The AI did not suggest any new text."
+msgstr "A IA não sugeriu nenhum texto novo."
+
+msgctxt "detailed info"
+msgid "Everything already has a text. Check «Replace what is already written» to generate it again."
+msgstr "Tudo já tem um texto. Marque «Substituir o que já está escrito» para gerá-lo novamente."
+
+msgctxt "detailed info"
+msgid "The AI assistant did not respond. Try again later."
+msgstr "O assistente de IA não respondeu. Tente mais tarde."
+
+msgctxt "detailed info"
+msgid "Your session has expired or you do not have permission. Reload the page and try again."
+msgstr "A sessão expirou ou você não tem permissão. Recarregue a página e tente novamente."
+
+msgctxt "detailed info"
+msgid "Suggested by AI"
+msgstr "Sugerido pela IA"

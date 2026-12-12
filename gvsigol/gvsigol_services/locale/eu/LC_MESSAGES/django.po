@@ -3940,3 +3940,216 @@ msgstr "Zerbitzuak gakoa baztertzen du (HTTP %(status)s)"
 msgid "API with key"
 msgstr "Gakodun APIa"
 
+# Información detallada de las capas (gvsigol_services.detailed_info, layer_detailed_info_fields.html)
+msgctxt "detailed info"
+msgid "Advanced HTML"
+msgstr "HTML aurreratua"
+
+msgctxt "detailed info"
+msgid "Contact"
+msgstr "Harremana"
+
+msgctxt "detailed info"
+msgid "Copy the layer abstract"
+msgstr "Kopiatu geruzaren laburpena"
+
+msgctxt "detailed info"
+msgid "Description"
+msgstr "Deskribapena"
+
+msgctxt "detailed info"
+msgid "Description of the field %s"
+msgstr "%s eremuaren deskribapena"
+
+msgctxt "detailed info"
+msgid "Disabled: the viewer will not show the information button."
+msgstr "Desgaituta: bisoreak ez du informazio-botoia erakutsiko."
+
+msgctxt "detailed info"
+msgid "Editing mode"
+msgstr "Edizio modua"
+
+msgctxt "detailed info"
+msgid "Field"
+msgstr "Eremua"
+
+msgctxt "detailed info"
+msgid "Fields"
+msgstr "Eremuak"
+
+msgctxt "detailed info"
+msgid "Fields explained in the viewer"
+msgstr "Bisorean azaltzen diren eremuak"
+
+msgctxt "detailed info"
+msgid "Guided sheet"
+msgstr "Fitxa gidatua"
+
+msgctxt "detailed info"
+msgid "In «Advanced HTML» the preview shows the HTML without scripts."
+msgstr "«HTML aurreratua» moduan, aurrebistak scriptik gabeko HTMLa erakusten du."
+
+msgctxt "detailed info"
+msgid "Last updated"
+msgstr "Azken eguneratzea"
+
+msgctxt "detailed info"
+msgid "License"
+msgstr "Lizentzia"
+
+msgctxt "detailed info"
+msgid "More information"
+msgstr "Informazio gehiago"
+
+msgctxt "detailed info"
+msgid "More information (link)"
+msgstr "Informazio gehiago (esteka)"
+
+msgctxt "detailed info"
+msgid "Nothing to show yet: the viewer will not show the information button."
+msgstr "Oraindik ez dago ezer erakusteko: bisoreak ez du informazio-botoia erakutsiko."
+
+msgctxt "detailed info"
+msgid "Not indicated"
+msgstr "Adierazi gabe"
+
+msgctxt "detailed info"
+msgid "Preview in the viewer"
+msgstr "Aurrebista bisorean"
+
+msgctxt "detailed info"
+msgid "Scripts and event attributes are removed when saving. Saving in «Guided sheet» replaces this HTML with the one generated from the sheet."
+msgstr "Gordetzean, scriptak eta gertaera-atributuak kentzen dira. «Fitxa gidatua» moduan gordetzen bada, HTML hau fitxatik sortutakoarekin ordezkatzen da."
+
+msgctxt "detailed info"
+msgid "Show"
+msgstr "Erakutsi"
+
+msgctxt "detailed info"
+msgid "Show the field %s"
+msgstr "Erakutsi %s eremua"
+
+msgctxt "detailed info"
+msgid "Show the layer information in the viewer"
+msgstr "Erakutsi geruzaren informazioa bisorean"
+
+msgctxt "detailed info"
+msgid "Source"
+msgstr "Iturria"
+
+msgctxt "detailed info"
+msgid "Source or organisation"
+msgstr "Iturria edo erakundea"
+
+msgctxt "detailed info"
+msgid "The fields can be described once the layer has been created."
+msgstr "Eremuak geruza sortu ondoren deskribatu ahal izango dira."
+
+msgctxt "detailed info"
+msgid "The titles are the ones in «Layer properties». Fields without a description show only their title."
+msgstr "Izenburuak «Geruzaren propietateak» atalekoak dira. Deskribapenik gabeko eremuek izenburua soilik erakusten dute."
+
+msgctxt "detailed info"
+msgid "The viewer only shows the information button when there is something to show."
+msgstr "Bisoreak erakusteko zerbait dagoenean soilik erakusten du informazio-botoia."
+
+msgctxt "detailed info"
+msgid "Title in the viewer"
+msgstr "Izenburua bisorean"
+
+msgctxt "detailed info"
+msgid "Updated as you type."
+msgstr "Idatzi ahala eguneratzen da."
+
+msgctxt "detailed info"
+msgid "Updated"
+msgstr "Eguneratua"
+
+msgctxt "detailed info"
+msgid "Update frequency"
+msgstr "Eguneratze-maiztasuna"
+
+msgctxt "detailed info"
+msgid "What the layer contains and what it is for. Leave a blank line between paragraphs; links are detected automatically."
+msgstr "Zer duen geruzak eta zertarako den. Utzi lerro huts bat paragrafoen artean; estekak automatikoki detektatzen dira."
+
+msgctxt "update frequency"
+msgid "Continual"
+msgstr "Etengabea"
+
+msgctxt "update frequency"
+msgid "Daily"
+msgstr "Egunerokoa"
+
+msgctxt "update frequency"
+msgid "Weekly"
+msgstr "Astekoa"
+
+msgctxt "update frequency"
+msgid "Monthly"
+msgstr "Hilekoa"
+
+msgctxt "update frequency"
+msgid "Quarterly"
+msgstr "Hiruhilekoa"
+
+msgctxt "update frequency"
+msgid "Twice a year"
+msgstr "Seihilekoa"
+
+msgctxt "update frequency"
+msgid "Yearly"
+msgstr "Urtekoa"
+
+msgctxt "update frequency"
+msgid "As needed"
+msgstr "Behar denean"
+
+msgctxt "update frequency"
+msgid "Irregular"
+msgstr "Irregularra"
+
+msgctxt "update frequency"
+msgid "Not planned"
+msgstr "Aurreikusi gabe"
+
+# Asistente de IA de la información detallada
+msgctxt "detailed info"
+msgid "Suggest texts with AI"
+msgstr "Iradoki testuak AArekin"
+
+msgctxt "detailed info"
+msgid "Replace what is already written"
+msgstr "Ordeztu lehendik idatzitakoa"
+
+msgctxt "detailed info"
+msgid "Writes the description of the layer and of the fields marked «Show». Nothing is saved until you click Save."
+msgstr "Geruzaren eta «Erakutsi» markatutako eremuen deskribapena idazten du. Ez da ezer gordetzen Gorde sakatu arte."
+
+msgctxt "detailed info"
+msgid "Writing suggestions..."
+msgstr "Iradokizunak idazten..."
+
+msgctxt "detailed info"
+msgid "Texts suggested: {count}. Review them and click Save to keep them."
+msgstr "Iradokitako testuak: {count}. Berrikusi eta sakatu Gorde mantentzeko."
+
+msgctxt "detailed info"
+msgid "The AI did not suggest any new text."
+msgstr "AAk ez du testu berririk iradoki."
+
+msgctxt "detailed info"
+msgid "Everything already has a text. Check «Replace what is already written» to generate it again."
+msgstr "Denak du testua dagoeneko. Markatu «Ordeztu lehendik idatzitakoa» berriro sortzeko."
+
+msgctxt "detailed info"
+msgid "The AI assistant did not respond. Try again later."
+msgstr "AA laguntzaileak ez du erantzun. Saiatu berriro geroago."
+
+msgctxt "detailed info"
+msgid "Your session has expired or you do not have permission. Reload the page and try again."
+msgstr "Saioa iraungi da edo ez duzu baimenik. Kargatu orria berriro eta saiatu berriz."
+
+msgctxt "detailed info"
+msgid "Suggested by AI"
+msgstr "AAk iradokia"
