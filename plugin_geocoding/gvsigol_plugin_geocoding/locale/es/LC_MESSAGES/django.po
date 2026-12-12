@@ -438,6 +438,31 @@ msgstr "5 segundos"
 msgid "Please select at least one project or choose 'All projects' mode"
 msgstr "Por favor, seleccione al menos un proyecto o elija el modo 'Todos los proyectos'"
 
+msgid "The data store of this provider no longer exists. Delete the provider and create it again."
+msgstr "El almacén de datos de este proveedor ya no existe. Borre el proveedor y vuelva a crearlo."
+
+msgid "Data store not found"
+msgstr "Almacén de datos no encontrado"
+
+msgid "This type of provider depends on Solr and can no longer be added"
+msgstr "Este tipo de proveedor depende de Solr y ya no se puede añadir"
+
+msgid "Obsolete (Solr)"
+msgstr "Obsoleto (Solr)"
+
+msgid "Could not connect to the data store"
+msgstr "No se puede conectar con el almacén de datos"
+
+msgid "The search index has not been created yet. Create it before saving."
+msgstr "El índice de búsqueda aún no está creado. Créalo antes de guardar."
+
+#, python-format
+msgid "Could not create the search index: %(error)s"
+msgstr "No se ha podido crear el índice de búsqueda: %(error)s"
+
+msgid "Search index ready"
+msgstr "Índice de búsqueda listo"
+
 #~ msgid "Error: provider could not be published"
 #~ msgstr "Error: el proveedor no se pudo publicar"
 

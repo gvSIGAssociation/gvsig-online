@@ -24,7 +24,9 @@ from geopy.util import logger
 from gvsigol import settings as core_settings
 from . import settings
 import urllib.request, urllib.error, urllib.parse
+import copy
 import json, requests
+from .limits import HTTP_TIMEOUT
 import logging
 
 class Cartociudad():
@@ -38,6 +40,17 @@ class Cartociudad():
 
     def get_type(self):
         return 'cartociudad'
+
+
+    def subset(self, provider_ids, types=None):
+        """Limita los proveedores 'user' a esos ids ('cartociudad' es cartografía pública). None si no queda ninguno."""
+        providers = [p for p in self.providers if (p.type != 'user' or p.pk in provider_ids)
+                     and (types is None or p.type in types)]
+        if not providers:
+            return None
+        other = copy.copy(self)
+        other.providers = providers
+        return other
 
 
     def is_unique_instance(self):
@@ -162,14 +175,17 @@ class Cartociudad():
 
 
     def get_json_from_url(self, url, params):
-        response = requests.get(url=url, params=params)
+        response = requests.get(url=url, params=params, timeout=HTTP_TIMEOUT)
         if response.status_code == 200:
-            respuesta = response.content
+            respuesta = response.content.decode('utf-8')
             if respuesta.startswith('callback('):
                 respuesta = respuesta['callback('.__len__():-1]
 
             data = json.loads(respuesta)
             if isinstance(data, list):
+                # El índice de Solr es común: fuera los resultados de proveedores que no están en esta búsqueda
+                resources = [p.type+'-'+str(p.pk) for p in self.providers]
+                data = [d for d in data if d['source'] != 'user' or d['resource'] in resources]
                 for datum in data:
                     if datum['source'] == 'user':
                         for provider in self.providers:

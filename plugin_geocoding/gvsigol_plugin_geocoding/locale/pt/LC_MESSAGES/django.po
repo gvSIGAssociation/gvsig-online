@@ -435,6 +435,31 @@ msgstr "Provedor não encontrado"
 msgid "5 segs"
 msgstr ""
 
+msgid "The data store of this provider no longer exists. Delete the provider and create it again."
+msgstr "O armazém de dados deste fornecedor já não existe. Elimine o fornecedor e volte a criá-lo."
+
+msgid "Data store not found"
+msgstr "Armazém de dados não encontrado"
+
+msgid "This type of provider depends on Solr and can no longer be added"
+msgstr "Este tipo de fornecedor depende do Solr e já não pode ser adicionado"
+
+msgid "Obsolete (Solr)"
+msgstr "Obsoleto (Solr)"
+
+msgid "Could not connect to the data store"
+msgstr "Não é possível ligar ao armazém de dados"
+
+msgid "The search index has not been created yet. Create it before saving."
+msgstr "O índice de pesquisa ainda não foi criado. Crie-o antes de guardar."
+
+#, python-format
+msgid "Could not create the search index: %(error)s"
+msgstr "Não foi possível criar o índice de pesquisa: %(error)s"
+
+msgid "Search index ready"
+msgstr "Índice de pesquisa pronto"
+
 #~ msgid "Error: provider could not be published"
 #~ msgstr "Erro: o fornecedor não pôde ser publicado"
 

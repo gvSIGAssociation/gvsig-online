@@ -23,6 +23,7 @@ from django.utils.translation import gettext as _
 from . import settings
 from gvsigol import settings as core_settings
 import json, requests
+from .limits import HTTP_TIMEOUT
 from .models import Provider
     
 class CartoCiudad2():
@@ -71,7 +72,7 @@ class CartoCiudad2():
         if self.provincia_filter:
             params['provincia_filter'] = self.provincia_filter
         if self.comunidad_autonoma_filter:
-            params['provincia_filter'] = self.comunidad_autonoma_filter
+            params['comunidad_autonoma_filter'] = self.comunidad_autonoma_filter
 
         if self.providers.__len__() > 0 :
             provider = self.providers[0]
@@ -152,7 +153,7 @@ class CartoCiudad2():
     
     @staticmethod   
     def get_json_from_url(url, params):
-        response = requests.get(url=url, params=params)
+        response = requests.get(url=url, params=params, timeout=HTTP_TIMEOUT)
         if response.status_code == 200:
             respuesta = response.text
             if respuesta.startswith('callback('):

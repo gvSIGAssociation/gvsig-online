@@ -32,8 +32,11 @@ from .ide_uy import IdeUY
 from .icv import icv
 from .uy_sudir import UY_SuDIR
 from .generic import GenericAPI
+from django.db import connections
+from concurrent.futures import ThreadPoolExecutor, wait
 import json, ast
 import logging
+from .limits import SEARCH_TIMEOUT
 from .models import Provider
 
 logger = logging.getLogger(__name__)
@@ -91,18 +94,63 @@ class Geocoder():
             self.geocoders.append(geocoder)
         
           
-    def search_candidates(self, query):
-        suggestions = []
+    def subset(self, provider_ids, types=None):
+        """Copia en la que los proveedores de tablas propias se limitan a esos ids (ver access.py).
+
+        Con `types`, solo quedan los proveedores de esos tipos.
+        """
+        other = Geocoder()
         for geocoder_types in self.geocoders:
-            for geocoder_type in geocoder_types:
-                geocoder = geocoder_types[geocoder_type]
-                try:
-                    found = geocoder.geocode(query, exactly_one=False) or []
-                except Exception:
-                    logger.exception("Geocoder %s failed for query %s", geocoder_type, query)
+            limited = {}
+            for geocoder_type, geocoder in geocoder_types.items():
+                # los proveedores 'user' comparten geocodificador con 'cartociudad'
+                if types is not None and geocoder_type not in types and not (
+                        geocoder_type == 'cartociudad' and 'user' in types):
                     continue
-                suggestions = suggestions + found
-                 
+                if hasattr(geocoder, 'subset'):
+                    geocoder = geocoder.subset(provider_ids, types)
+                if geocoder is not None:
+                    limited[geocoder_type] = geocoder
+            if limited:
+                other.geocoders.append(limited)
+        return other
+
+
+    def _geocode(self, geocoder_type, geocoder, query):
+        try:
+            return geocoder.geocode(query, exactly_one=False) or []
+        except Exception:
+            logger.exception("Geocoder %s failed for query %s", geocoder_type, query)
+            return []
+
+
+    def _geocode_in_thread(self, geocoder_type, geocoder, query):
+        try:
+            return self._geocode(geocoder_type, geocoder, query)
+        finally:
+            connections.close_all()  # las de este hilo, si el proveedor ha usado el ORM
+
+
+    def search_candidates(self, query):
+        """Sugerencias de todos los proveedores, en su orden. Se consultan a la vez, así que uno lento
+        no suma su espera a la de los demás y, si supera SEARCH_TIMEOUT, se responde sin él."""
+        tasks = [(geocoder_type, geocoder) for geocoder_types in self.geocoders
+                 for geocoder_type, geocoder in geocoder_types.items()]
+        suggestions = []
+        if len(tasks) == 1:
+            suggestions = list(self._geocode(tasks[0][0], tasks[0][1], query))
+        elif tasks:
+            executor = ThreadPoolExecutor(max_workers=len(tasks))
+            futures = [executor.submit(self._geocode_in_thread, geocoder_type, geocoder, query)
+                       for geocoder_type, geocoder in tasks]
+            wait(futures, timeout=SEARCH_TIMEOUT)
+            executor.shutdown(wait=False)
+            for (geocoder_type, _geocoder), future in zip(tasks, futures):
+                if future.done():
+                    suggestions.extend(future.result())
+                else:
+                    logger.warning("Geocoder %s no ha respondido en %s s", geocoder_type, SEARCH_TIMEOUT)
+
         response = {
             "query": query,
             "suggestions": suggestions

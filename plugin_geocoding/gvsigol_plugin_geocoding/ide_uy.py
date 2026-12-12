@@ -26,6 +26,7 @@ from geopy.util import logger
 from gvsigol import settings as core_settings
 import urllib.request, urllib.error, urllib.parse
 import json, requests, ast
+from .limits import HTTP_TIMEOUT
 from urllib.parse import urlparse
     
 class IdeUY():
@@ -164,7 +165,7 @@ class IdeUY():
     @staticmethod   
     def get_json_from_url(url, params):
         print(url)
-        response = requests.get(url=url, params=params)
+        response = requests.get(url=url, params=params, timeout=HTTP_TIMEOUT)
         if response.status_code == 200:
             respuesta = response.content
             data = json.loads(respuesta)

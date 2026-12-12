@@ -21,7 +21,7 @@
 @author: José Badía <jbadia@scolab.es>
 '''
 from gvsigol_services.models import Workspace, Datastore
-from .models import Provider
+from .models import OBSOLETE_TYPES, Provider
 from django.utils.translation import gettext as _
 from django import forms
 import json
@@ -34,7 +34,7 @@ class ProviderForm(forms.ModelForm):
         model = Provider
         fields = ['type', 'workspace', 'datastore', 'resource', 'params', 'projects']
     
-    type = forms.ChoiceField(label=_('Type'), choices=settings.GEOCODING_SUPPORTED_TYPES, required=True, widget=forms.Select(attrs={'class' : 'form-control'}))
+    type = forms.ChoiceField(label=_('Type'), choices=[t for t in settings.GEOCODING_SUPPORTED_TYPES if t[0] not in OBSOLETE_TYPES], required=True, widget=forms.Select(attrs={'class' : 'form-control'}))
    
     workspace = forms.ModelChoiceField(label=_('Workspace'), required=False, queryset=Workspace.objects.all(), widget=forms.Select(attrs={'class' : 'form-control js-example-basic-single'}))
     datastore = forms.ModelChoiceField(label=_('Datastore'), required=False, queryset=Datastore.objects.none(), widget=forms.Select(attrs={'class' : 'form-control js-example-basic-single'}))

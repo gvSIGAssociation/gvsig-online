@@ -27,15 +27,19 @@ from django.http import HttpResponseRedirect, HttpResponseBadRequest, HttpRespon
 from .geocoder import Geocoder
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_http_methods, require_safe,require_POST, require_GET
-from gvsigol_plugin_geocoding.models import Provider
+from gvsigol_plugin_geocoding.models import DATASTORE_TYPES, OBSOLETE_TYPES, Provider
 from django.utils.translation import gettext as _
 from gvsigol_auth.utils import superuser_required, staff_required
+from .access import allowed_provider_ids, provider_id_from_token, sign_suggestions
 from .forms_services import ProviderForm, ProviderUpdateForm
+from .geocoder_postgres import datastore_params
+from .postgres_index import create_search_index, search_status
 from gvsigol_plugin_geocoding.utils import *
 from gvsigol_plugin_geocoding import settings as geocoding_setting
 from gvsigol import settings as core_settings
 import json
 import ast
+import math
 from gvsigol_services.models import Workspace, Datastore
 from gvsigol_services.views import backend_resource_list_available,\
     backend_resource_list
@@ -49,30 +53,17 @@ import logging
 logger = logging.getLogger("gvsigol")
 
 
-providers_order = []
-geocoder = None
+# (configuración de los proveedores, geocodificador creado con ella): ver get_geocoder
+_cached_geocoder = (None, None)
 
 @login_required()
 @staff_required
 def provider_list(request):
-    ls = []
-    
-    providers = None
+    # Los proveedores sin almacén de datos se muestran marcados (Provider.is_broken): consultar
+    # el listado no borra nada
+    providers = Provider.objects.none()
     if request.user.is_superuser:
         providers = Provider.objects.order_by('order')
-    
-    for provider in providers:
-        if provider.type == 'cartociudad' or provider.type == 'user' or provider.type == 'postgres':
-            params = json.loads(provider.params)
-            if 'datastore_id' in params:
-                datastore = Datastore.objects.filter(id=params['datastore_id'])
-                if not datastore:
-                    provider_delete(request, provider.id)
-                    providers = Provider.objects.order_by('order')
-            else:
-                #Something wrong happend. Remove this provider, is not well configured
-                provider_delete(request, provider.id)
-                providers = Provider.objects.order_by('order')
     
     response = {
         'providers': providers
@@ -92,6 +83,9 @@ def provider_add(request):
 
             type = request.POST.get('type')
             newProvider.type = type
+            if type in OBSOLETE_TYPES:
+                form.add_error(None, _('This type of provider depends on Solr and can no longer be added'))
+                has_errors = True
             newProvider.category = request.POST.get('category')
             
             params = {}
@@ -178,9 +172,6 @@ def provider_add(request):
                         selected_projects = list(dict.fromkeys(selected_projects))
                         newProvider.projects.set(selected_projects)
                 
-                #set_providers_actives()
-                set_providers_to_geocoder()
-
                 if newProvider.type == 'nominatim' or newProvider.type == 'googlemaps' or newProvider.type == 'icv' or newProvider.type == 'new_cartociudad':
                     return redirect('provider_list')
 
@@ -250,7 +241,7 @@ def isValidCartociudadDB(datastore):
 
 @login_required()
 @require_http_methods(["GET", "POST", "HEAD"])
-@staff_required
+@superuser_required
 def provider_update(request, provider_id):
     provider = Provider.objects.get(id=provider_id)
     workspace_id = ''
@@ -260,6 +251,10 @@ def provider_update(request, provider_id):
     
     if provider==None:
         return HttpResponseNotFound(_('Provider not found'))
+
+    if provider.is_broken:
+        messages.error(request, _('The data store of this provider no longer exists. Delete the provider and create it again.'))
+        return redirect('provider_list')
 
     if request.method == 'POST':
         form = ProviderUpdateForm(request.POST)
@@ -322,10 +317,16 @@ def provider_update(request, provider_id):
                     'datastore_id': ds.id,
                 }
             if type=='postgres':
-                is_valid = check_postgres_config_is_ok(provider)
-                if not is_valid:
-                    messages.error( request, "Error: Bad Postgres config. Check your permission to create extensions and functions")
+                try:
+                    searchable, indexed = search_status(provider)
+                except Exception:
+                    logger.exception('geocoding: no se puede consultar el almacén del proveedor %s', provider.pk)
+                    messages.error(request, _('Could not connect to the data store'))
                     has_errors = True
+                else:
+                    if not searchable:
+                        messages.error(request, _('The search index has not been created yet. Create it before saving.'))
+                        has_errors = True
             
         if type == 'googlemaps':
             if not 'key' in params or params['key'] == '':
@@ -346,7 +347,6 @@ def provider_update(request, provider_id):
                     selected_projects = list(dict.fromkeys(selected_projects))
                     provider.projects.set(selected_projects)
 
-            set_providers_to_geocoder()
             return redirect('provider_list')
     else:
         form = ProviderUpdateForm(instance=provider)
@@ -409,21 +409,19 @@ def provider_update(request, provider_id):
 
 @login_required()
 @require_http_methods(["GET", "POST", "HEAD"])
-@staff_required
+@superuser_required
 def provider_update_order(request, provider_id, order):
     provider = Provider.objects.get(id=provider_id)
     if provider!=None and request.method == 'POST':
         provider.order = order
         provider.save()
-        #set_providers_actives()
-        set_providers_to_geocoder()
-        
         return HttpResponse(status=200)
         
     return HttpResponse(status=500)
  
 @login_required()
-@staff_required
+@require_POST
+@superuser_required
 def provider_delete(request, provider_id):
     try:
         provider = Provider.objects.get(pk=provider_id)
@@ -432,29 +430,30 @@ def provider_delete(request, provider_id):
             remove_solr_config(provider)
             reload_solr_config()
         provider.delete()
-        #set_providers_actives()
-        set_providers_to_geocoder()
-        
     except Exception as e:
         return HttpResponse('Error deleting provider: ' + str(e), status=500)
     
     return redirect('provider_list')
 
 @login_required()
-@staff_required
+@require_POST
+@superuser_required
 def provider_full_import(request, provider_id):
     provider = Provider.objects.get(pk=provider_id)
+    if provider.type == 'postgres':
+        try:
+            create_search_index(provider)
+        except Exception as e:
+            logger.exception('geocoding: no se puede crear el índice del proveedor %s', provider.pk)
+            return HttpResponse(_('Could not create the search index: %(error)s') % {'error': e},
+                                status=500, content_type='text/plain; charset=utf-8')
+        return HttpResponse(status=204)
+
     has_config = False
     correct_conf = configure_datastore(provider)
     if provider.type == 'cartociudad':
         has_config = create_cartociudad_config(provider, correct_conf)
-    if provider.type == 'postgres':
-        has_config = create_postgres_config(provider, correct_conf)
-        if (not has_config):
-            messages.error(request, 'Error creating provider: ' + provider.type)        
-        return redirect('provider_list')
-    else:
-        has_config = create_XML_config(provider, correct_conf)
+    has_config = create_XML_config(provider, correct_conf)
     if has_config and provider.type == 'user':
         add_solr_config(provider)
         reload_solr_config()
@@ -463,24 +462,20 @@ def provider_full_import(request, provider_id):
     return redirect('provider_list')
 
 @login_required()
-@staff_required
+@superuser_required
 def provider_import_status(request, provider_id):
     provider = Provider.objects.get(pk=provider_id)
-    if (provider.type == 'postgres'):
-#         status = {
-#             "statusMessages": {
-#                     "Postgres Index Created": _("Postgres Index Created")
-#                 }
-#             }
-#         }
-        status = {
-            "statusMessages": {
-                    "Time taken": _("5 segs")
-                },
-            "status": "idle"
-        }
-
-        return HttpResponse(json.dumps(status, indent=4), content_type='application/json')
+    if provider.type == 'postgres':
+        # Estados que entiende provider_update.html: none, complete y error
+        try:
+            searchable, indexed = search_status(provider)
+            status = {'status': 'none'}
+            if indexed:
+                status = {'status': 'complete', 'statusMessages': {'': _('Search index ready')}}
+        except Exception:
+            logger.exception('geocoding: no se puede consultar el almacén del proveedor %s', provider.pk)
+            status = {'status': 'error', 'responseText': _('Could not connect to the data store')}
+        return JsonResponse(status)
 
     response = status_solr_import(provider)
     
@@ -488,7 +483,8 @@ def provider_import_status(request, provider_id):
     
 
 @login_required()
-@staff_required
+@require_POST
+@superuser_required
 def provider_delta_import(request, provider_id):
     provider = Provider.objects.get(pk=provider_id)
     if create_XML_config(provider):
@@ -510,7 +506,7 @@ def get_conf(request):
 
 
 @login_required()
-@staff_required    
+@superuser_required
 def upload_shp_cartociudad(request, provider_id):
     provider = Provider.objects.get(pk=provider_id)
     create_cartociudad_config(provider)
@@ -518,7 +514,7 @@ def upload_shp_cartociudad(request, provider_id):
     return HttpResponse('OK ', status=200)
 
 @login_required()
-@staff_required 
+@superuser_required
 def upload_shp_cartociudad_status(request):
     status = {}
     # if request.method == 'GET':
@@ -531,11 +527,12 @@ def find_first_candidate(request):
     suggestion = {}
     if request.method == 'GET':
         query = request.GET.get('q')  
-        results = get_geocoder().search_candidates(query)
+        geocoder = get_geocoder().subset(allowed_provider_ids(request))
+        results = geocoder.search_candidates(query)
         
         if results['suggestions'].__len__() > 0:
             address = json.dumps(results['suggestions'][0], indent=4)
-            suggestion = get_geocoder().find_candidate(address)
+            suggestion = geocoder.find_candidate(address)
             
     return HttpResponse(json.dumps(suggestion, indent=4), content_type='application/json')
 
@@ -547,22 +544,12 @@ def search_candidates(request):
         q = request.GET.get('q', '')
         # limit = request.GET.get('limit', 10)
         providers = request.GET.get('providers', '').split(',')
+        allowed = allowed_provider_ids(request)
         
-        if not providers or not providers[0]:
-            geocoder = get_geocoder()
-            result = geocoder.search_candidates(q)
-        else:
-            providers_list = Provider.objects.filter(is_active=True)            
-            providers_list = providers_list.filter(type__in=providers)
-            
-            geocoder = Geocoder()
-            
-            for provider in providers_list:
-                geocoder.add_provider(provider)
-            
-            result = geocoder.search_candidates(q)
+        types = [p for p in providers if p] or None
+        result = get_geocoder().subset(allowed, types).search_candidates(q)
 
-        suggestions = result.get('suggestions', [])
+        suggestions = sign_suggestions(result.get('suggestions', []))
 
         t2 = time()  # Tiempo después de obtener todas las sugerencias
         response = JsonResponse({
@@ -585,7 +572,10 @@ def find_candidate(request):
     suggestion = {}
     if request.method == 'POST':
         address = json.dumps(request.POST)
-        suggestion = get_geocoder().find_candidate(address)
+        # La firma que acompaña a la sugerencia vale aunque el cliente no envíe aquí su sesión o token
+        signed_id = provider_id_from_token(request.POST.get('address[token]'), request.POST.get('address[address]'))
+        allowed = {signed_id} if signed_id else allowed_provider_ids(request)
+        suggestion = get_geocoder().subset(allowed).find_candidate(address)
             
     return HttpResponse(json.dumps(suggestion, indent=4), content_type='application/json')
 
@@ -595,28 +585,66 @@ def get_location_address(request):
         coord = request.POST.get('coord')
         type = request.POST.get('type')
         temas = request.POST.get('temas') or None
-        location = get_geocoder().get_location_address(str(coord), type, temas=temas)
+        if not is_valid_coord(coord):
+            return JsonResponse({'error': 'Invalid coordinates'}, status=400)
+        geocoder = get_geocoder().subset(allowed_provider_ids(request))
+        location = geocoder.get_location_address(str(coord), type, temas=temas)
         
         return HttpResponse(json.dumps(location, indent=4), content_type='application/json')
 
 
-def set_providers_to_geocoder():
-    providers = Provider.objects.order_by('order')
-    global geocoder
-    geocoder = Geocoder()
-    for provider in providers:
+def is_valid_coord(coord):
+    """«lon,lat» con dos números finitos."""
+    try:
+        lon, lat = str(coord).split(',')[:2]
+        return math.isfinite(float(lon)) and math.isfinite(float(lat))
+    except ValueError:
+        return False
+
+
+def add_provider_safely(geocoder, provider):
+    """Un proveedor mal configurado no deja sin servicio a los demás."""
+    try:
         geocoder.add_provider(provider)
-        
+    except Exception:
+        logger.exception('geocoding: no se puede cargar el proveedor %s (%s)', provider.pk, provider.type)
+
+
+def _providers_config():
+    """Todo lo que, si cambia, obliga a crear de nuevo el geocodificador."""
+    providers = list(Provider.objects.filter(is_active=True).order_by('order', 'id').values_list(
+        'id', 'type', 'category', 'params', 'image', 'order'))
+    datastores = set()
+    for _id, type, _category, params, _image, _order in providers:
+        if type in DATASTORE_TYPES:
+            try:
+                datastores.add(int(json.loads(params)['datastore_id']))
+            except (KeyError, TypeError, ValueError):
+                pass
+    if datastores:
+        datastores = [(d.pk, datastore_params(d)) for d in Datastore.objects.filter(id__in=datastores).order_by('id')]
+    return providers, datastores
+
+
 def get_geocoder():
-    global geocoder
-    if not geocoder:
-        set_providers_to_geocoder()
-    
+    """Geocodificador con los proveedores activos, compartido por las peticiones de este proceso.
+
+    Se compara con la base de datos en cada uso: los cambios hechos desde otro proceso del servidor
+    se aplican sin reiniciar.
+    """
+    global _cached_geocoder
+    config = _providers_config()
+    cached_config, geocoder = _cached_geocoder
+    if geocoder is None or config != cached_config:
+        geocoder = Geocoder()
+        for provider in Provider.objects.filter(is_active=True).order_by('order', 'id'):
+            add_provider_safely(geocoder, provider)
+        _cached_geocoder = (config, geocoder)
     return geocoder
 
 @csrf_exempt
 def get_providers_activated(request):
-    providers = Provider.objects.all()    
+    providers = Provider.objects.filter(is_active=True)
     types = []
     for provider in providers:
         types.append(provider.type)
@@ -625,7 +653,7 @@ def get_providers_activated(request):
     
 @csrf_exempt
 def get_providers_activated_by_project(request, project_id):
-    providers = Provider.objects.filter(projects__id=project_id)        
+    providers = Provider.objects.filter(is_active=True, projects__id=project_id)        
     types = []
     for provider in providers:
         types.append(provider.type)
@@ -635,7 +663,7 @@ def get_providers_activated_by_project(request, project_id):
     
 
 @login_required()
-@staff_required
+@superuser_required
 def get_geocoding_resource_list_available(request):
     """
     Lists the resources existing on a data store, retrieving the information

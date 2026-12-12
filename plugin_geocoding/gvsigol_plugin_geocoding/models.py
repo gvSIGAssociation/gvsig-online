@@ -29,6 +29,11 @@ from django.utils.translation import gettext as _
 import json
 from gvsigol_core.models import Project
 
+# Dependen de Solr: los que ya existen siguen funcionando, pero no se pueden dar de alta.
+# Se migran con el comando migrate_solr_providers.
+OBSOLETE_TYPES = ('cartociudad', 'user')
+DATASTORE_TYPES = ('cartociudad', 'user', 'postgres')
+
 def get_default_provider_icon():
     return settings.BASE_URL + '/static/img/geocoding/toponimo.png'
     #return '/gvsigonline/static/img/geocoding/toponimo.png'
@@ -50,6 +55,21 @@ class Provider(models.Model):
 
     projects = models.ManyToManyField(Project, related_name='providers', blank=True)
     
+    @property
+    def is_obsolete(self):
+        return self.type in OBSOLETE_TYPES
+
+    @property
+    def is_broken(self):
+        """El proveedor usa un almacén de datos que ya no existe o no lo tiene indicado."""
+        if self.type not in DATASTORE_TYPES:
+            return False
+        try:
+            datastore_id = json.loads(self.params).get('datastore_id')
+        except (ValueError, AttributeError):
+            return True
+        return not datastore_id or not Datastore.objects.filter(id=datastore_id).exists()
+
     def __str__(self):
         values = dict(geocoding_setting.GEOCODING_SUPPORTED_TYPES).get(self.type)
         cadena = str(values)
@@ -59,7 +79,9 @@ class Provider(models.Model):
         
         params = json.loads(self.params)
         if 'datastore_id' in params:
-            datastore = Datastore.objects.get(id=params['datastore_id'])
+            datastore = Datastore.objects.filter(id=params['datastore_id']).first()
+            if datastore is None:
+                return cadena
             cadena = cadena + '  (' + str(datastore.name)
             if self.type == 'user' or self.type == 'postgres':
                 cadena = cadena + ' - ' + params['resource'] #+ ' (' + params['id_field'] + ', ' + params['text_field'] + ', ' + params['geom_field'] + ')'           

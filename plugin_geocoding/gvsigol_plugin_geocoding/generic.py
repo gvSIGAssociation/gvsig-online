@@ -24,6 +24,7 @@ from geopy.util import logger
 from gvsigol import settings as core_settings
 import urllib.request, urllib.error, urllib.parse
 import json, requests, ast
+from .limits import HTTP_TIMEOUT
 from urllib.parse import urlparse
     
 class GenericAPI():
@@ -139,7 +140,7 @@ class GenericAPI():
     
     @staticmethod   
     def get_json_from_url(url, params):
-        response = requests.get(url=url, params=params, verify = True)
+        response = requests.get(url=url, params=params, timeout=HTTP_TIMEOUT, verify = True)
         if response.status_code == 200:
             respuesta = response.content
             data = json.loads(respuesta)

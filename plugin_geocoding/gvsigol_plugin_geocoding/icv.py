@@ -24,6 +24,7 @@ from django.utils.translation import gettext as _
 from geopy.util import logger
 from geopy.geocoders import Nominatim as Nominatim_geocoder
 import json, requests, ast
+from .limits import HTTP_TIMEOUT
 import urllib.request, urllib.error, urllib.parse
 from urllib.parse import urlparse
 from gvsigol import settings
@@ -60,7 +61,7 @@ class icv():
         }
         url = self.urls['candidates_url']
         try:
-            response = requests.get(url=url, params=params)
+            response = requests.get(url=url, params=params, timeout=HTTP_TIMEOUT)
             response.raise_for_status()
             json_data = response.json()
             resp = json_data.get('response', json_data)
@@ -144,7 +145,7 @@ class icv():
         }
         url = self.urls['reverse_url']
         try:
-            json_res = requests.get(url=url, params=params)
+            json_res = requests.get(url=url, params=params, timeout=HTTP_TIMEOUT)
             json_res.raise_for_status()
             json_results = json_res.json()
         except Exception as e:
@@ -450,7 +451,7 @@ class icv():
     @staticmethod
     def get_json_from_url(url, params):
         try:
-            response = requests.get(url=url, params=params)
+            response = requests.get(url=url, params=params, timeout=HTTP_TIMEOUT)
             response.raise_for_status()
 
             content = response.content.decode('utf-8')[1:-1]

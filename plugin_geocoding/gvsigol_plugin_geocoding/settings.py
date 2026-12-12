@@ -77,7 +77,7 @@ GEOCODING_PROVIDER = {
         "candidates_url": "https://maps.googleapis.com/maps/api/place/autocomplete/json?language=es&components=country:es",
         'find_url': 'https://maps.googleapis.com/maps/api/geocode/json',
         'reverse_url': 'https://maps.googleapis.com/maps/api/geocode/json',
-        'key': 'AIzaSyDRJwLAQS6t8LP-rnv0IBhkp6fT4lHjV1w'
+        'key': ''
     },
     'user':{
         'candidates_url': 'http://localhost:8090/geocodersolr/api/geocoder/candidatesJsonp',

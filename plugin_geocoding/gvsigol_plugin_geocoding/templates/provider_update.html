@@ -953,6 +953,27 @@
 		return false;
 	});
 	
+	{% if type == 'postgres' %}
+	// «Simple geocoder»: una sola petición crea el índice y responde al terminar (o con el error)
+	$('.full-import-button').click( function() {
+		var button = $(this).prop('disabled', true);
+		$(".indexing-during label").text('');
+		$("#process-resume").removeClass().addClass("busy");
+		$.ajax({
+        	type: 'POST', async: true,
+		  	url: '/gvsigonline/geocoding/provider_full_import/{{provider_id}}/',
+		  	beforeSend:function(xhr){ xhr.setRequestHeader('X-CSRFToken', Cookies.get('csrftoken')); },
+		  	success: function(){ getImportProcessStatus(); },
+		  	error: function(response){
+		  		$("#process-resume").removeClass().addClass("error");
+		  		$(".error-message .error-details").text(response.status == 500 ? response.responseText : '');
+		  	},
+		  	complete: function(){ button.prop('disabled', false); }
+		});
+		return false;
+	});
+	$(document).ready(function() { getImportProcessStatus(); });
+	{% else %}
 	$('.full-import-button').click( function() {
 		startImportProcessStatus();
 		$.ajax({
@@ -964,6 +985,7 @@
 		});
 		return false;
 	});
+	{% endif %}
 	
 	function readURL(input) {
 		if (input.files && input.files[0]) {

@@ -26,6 +26,7 @@ from geopy.geocoders import Nominatim as Nominatim_geocoder
 from . import settings
 import urllib.request, urllib.error, urllib.parse
 import json, requests, ast
+from .limits import HTTP_TIMEOUT
 from urllib.parse import urlparse
 
 class GoogleMaps():
@@ -54,7 +55,7 @@ class GoogleMaps():
 
     def geocode(self, query, exactly_one):
         '''
-        https://maps.googleapis.com/maps/api/place/autocomplete/xml?input=blasco&key=AIzaSyDRJwLAQS6t8LP-rnv0IBhkp6fT4lHjV1w
+        https://maps.googleapis.com/maps/api/place/autocomplete/xml?input=blasco&key=<API key>
         '''
         params = {
             'input': query,
@@ -151,7 +152,7 @@ class GoogleMaps():
 
     @staticmethod
     def get_json_from_url(url, params):
-        response = requests.get(url=url, params=params)
+        response = requests.get(url=url, params=params, timeout=HTTP_TIMEOUT)
         if response.status_code == 200:
             respuesta = response.text
             if respuesta.startswith('callback('):

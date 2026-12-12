@@ -32,6 +32,7 @@ import codecs
 import os
 import urllib.request, urllib.error, urllib.parse
 from . import settings
+from .limits import SOLR_ADMIN_TIMEOUT
 import zipfile
 import datetime
 import tempfile
@@ -50,7 +51,7 @@ http://localhost:8983/solr/cartociudad/dataimport2?_=1487864250477&command=statu
 def status_solr_import(provider):
     url = geocoding_settings.URL_SOLR+'/'+geocoding_settings.SOLR_CORE_NAME+"/dataimport-"+str(provider.pk)+"?command=status&indent=on&wt=json"
     #url = geocoding_settings.URL_SOLR+'/'+geocoding_settings.SOLR_CORE_NAME+"/dataimport2?command=status&indent=on&wt=json"
-    req = urllib.request.urlopen(url)
+    req = urllib.request.urlopen(url, timeout=SOLR_ADMIN_TIMEOUT)
     if req.code != 200:
         return None
     data = json.load(req)   
@@ -62,7 +63,7 @@ http://localhost:8983/solr/admin/cores?action=RELOAD&core=<core_name>
 '''
 def reload_solr_config():
     url = geocoding_settings.URL_SOLR+"/admin/cores?action=RELOAD&core="+geocoding_settings.SOLR_CORE_NAME
-    req = urllib.request.urlopen(url)
+    req = urllib.request.urlopen(url, timeout=SOLR_ADMIN_TIMEOUT)
     if req.code != 200:
         return False
     return True
@@ -75,7 +76,7 @@ def remove_solr_data(provider):
     #resource = provider.type+"-"+str(provider.pk)
     resource = str(provider.pk)
     url = geocoding_settings.URL_SOLR+'/'+geocoding_settings.SOLR_CORE_NAME+"/update?stream.body=<delete><query>resource:*"+resource+"</query></delete>&commit=true"
-    req = urllib.request.urlopen(url)
+    req = urllib.request.urlopen(url, timeout=SOLR_ADMIN_TIMEOUT)
     if req.code != 200:
         return False
     return True
@@ -86,7 +87,7 @@ http://localhost:8983/solr/<core_name>/dataimport-<dataStoreID>?command=full-imp
 ''' 
 def full_import_solr_data(provider):
     url = geocoding_settings.URL_SOLR+'/'+geocoding_settings.SOLR_CORE_NAME+"/dataimport-"+str(provider.pk)+"?command=full-import&clean=false"
-    req = urllib.request.urlopen(url)
+    req = urllib.request.urlopen(url, timeout=SOLR_ADMIN_TIMEOUT)
     if req.code != 200:
         return False
     return True
@@ -94,7 +95,7 @@ def full_import_solr_data(provider):
 
 def delta_import_solr_data(provider):
     url = geocoding_settings.URL_SOLR+'/'+geocoding_settings.SOLR_CORE_NAME+"/dataimport-"+str(provider.pk)+"?command=delta-import"
-    req = urllib.request.urlopen(url)
+    req = urllib.request.urlopen(url, timeout=SOLR_ADMIN_TIMEOUT)
     if req.code != 200:
         return False
     return True
@@ -620,138 +621,6 @@ def create_cartociudad_config(provider, has_soundex):
         return False
 
     return True
-
-def check_postgres_config_is_ok(provider):
-    params = json.loads(provider.params)
-    datastore_id = params["datastore_id"]
-    datastore = Datastore.objects.get(id=datastore_id)
-    datastore_params = json.loads(datastore.connection_params)
-    
-    dbhost = datastore_params['host']
-    dbport = datastore_params['port']
-    dbname = datastore_params['database']
-    dbuser = datastore_params['user']
-    dbpassword = datastore_params['passwd']
-    dbschema = datastore.name
-    
-    provider.dbschema = dbschema
-            
-    #connection = get_connection(dbhost, dbport, dbname, dbuser, dbpassword)
-    try:
-        connection = psycopg2.connect("host=" + dbhost +" port=" + dbport +" dbname=" + dbname +" user=" + dbuser +" password="+ dbpassword);
-        connection.set_isolation_level(psycopg2.extensions.ISOLATION_LEVEL_AUTOCOMMIT)
-        print("Connect ... ")
-    
-    except Exception as e:
-        print("Failed to connect!", e)
-        return False
-    cursor = connection.cursor()
-    
-    try:        
-        test_ext_exists = "SELECT * FROM pg_extension WHERE extname ilike 'pg_trgm';"
-        test_func_exists = "select 'immutable_unaccent'::regproc;"
-        cursor.execute(test_ext_exists)
-        if (cursor.rowcount == 0):
-            print("NO existe la extensión pg_trgm en la base de datos. Intentamos crearla.")
-            return False
-        
-        cursor.execute(test_func_exists)
-        if (cursor.rowcount == 0):
-            print("NO existe la función immmutable_unaccent en la base de datos. Intentamos crearla.")
-            return False
-    except Exception as e:
-        return False
-    return True
-            
-            
-
-def create_postgres_config(provider, has_soundex):
-    params = json.loads(provider.params)
-    datastore_id = params["datastore_id"]
-    datastore = Datastore.objects.get(id=datastore_id)
-    try:
-        datastore_params = json.loads(datastore.connection_params)
-        
-        dbhost = datastore_params['host']
-        dbport = datastore_params['port']
-        dbname = datastore_params['database']
-        dbuser = datastore_params['user']
-        dbpassword = datastore_params['passwd']
-        dbtable = params['resource']
-        dbfield = params['text_field']
-        dbfieldGeom = params['geom_field']
-        dbschema = datastore_params['schema']
-        
-        provider.dbschema = dbschema
-                
-        #connection = get_connection(dbhost, dbport, dbname, dbuser, dbpassword)
-        try:
-            connection = psycopg2.connect("host=" + dbhost +" port=" + dbport +" dbname=" + dbname +" user=" + dbuser +" password="+ dbpassword);
-            connection.set_isolation_level(psycopg2.extensions.ISOLATION_LEVEL_AUTOCOMMIT)
-            print("Connect ... ")
-        
-        except Exception as e:
-            print("Failed to connect!", e)
-            return False
-        cursor = connection.cursor()
-        
-        try:        
-            test_ext_exists = "SELECT * FROM pg_extension WHERE extname ilike 'pg_trgm';"
-            test_func_exists = "select 'immutable_unaccent'::regproc;"
-            cursor.execute(test_ext_exists)
-            if (cursor.rowcount == 0):
-                print("NO existe la extensión pg_trgm en la base de datos. Intentamos crearla.")
-                create_extension = "CREATE EXTENSION IF NOT EXISTS pg_trgm;"
-                
-                create_function = ("CREATE OR REPLACE FUNCTION immutable_unaccent(text) \n"
-                    "RETURNS text AS \n" 
-                    "$func$ \n"
-                    "SELECT unaccent('unaccent', $1)  -- schema-qualify function and dictionary \n"
-                    "$func$  LANGUAGE sql IMMUTABLE;")
-           
-                cursor.execute(create_extension)
-
-                create_extension = "CREATE EXTENSION IF NOT EXISTS unaccent"
-                try:
-                    cursor.execute(create_extension)
-                except:
-                    pass
-            
-            cursor.execute(test_func_exists)
-            if (cursor.rowcount == 0):
-                print("NO existe la función immmutable_unaccent en la base de datos. Intentamos crearla.")
-                cursor.execute(create_function)
-                
-            
-            # Trigram index
-            index_name = "index_" + dbtable + "_on_" + dbfield + "_trigram" 
-            create_index = ("CREATE INDEX IF NOT EXISTS " + 
-                index_name + " ON " + dbschema + "." + dbtable + " USING gin (immutable_unaccent(" + 
-                dbfield + ") gin_trgm_ops);")       
-            cursor.execute(create_index)
-
-            # Spatial index in srs 4326
-            index_name = "index_" + dbtable + "_on_" + dbfieldGeom + "_spatial"
-            create_spatial_index = ("CREATE INDEX IF NOT EXISTS " + index_name + " ON " +
-                 dbschema + "." + dbtable + " USING GIST(st_transform(" + dbfieldGeom + ", 4326));")
-            cursor.execute(create_spatial_index)
-            #rows = cursor.fetchall()
-    
-        except Exception as e:
-            print("SQL Error", e)
-            cursor.close();
-            connection.close();
-            return False;
-
-        
-    except Exception as e:
-        #self.add_error('connection_params', _("Error: Invalid JSON format"))
-        return False
-
-    provider.connection = connection
-    return True
-
-
 
 def delete_XML_config(provider):
     file_path = geocoding_settings.DIR_SOLR_CONFIG + str(provider.pk)+"-"+geocoding_settings.FILE_DATE_CONFIG

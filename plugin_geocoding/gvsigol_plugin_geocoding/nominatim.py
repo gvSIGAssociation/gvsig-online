@@ -101,7 +101,9 @@ class Nominatim():
         self._respect_rate_limit()
         try:
             return geocoder.geocode(query, **kwargs)
-        except (GeocoderServiceError, GeocoderTimedOut, GeocoderUnavailable) as exc:
+        except GeocoderTimedOut:
+            raise  # ya ha esperado el tiempo máximo: repetir lo doblaría
+        except (GeocoderServiceError, GeocoderUnavailable) as exc:
             logger.warning('Nominatim rechazó la búsqueda %r (%s). Reintento.', query, exc)
             self._respect_rate_limit()
             return geocoder.geocode(query, **kwargs)

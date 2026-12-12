@@ -433,6 +433,31 @@ msgstr "No s’ha trobat el proveïdor"
 msgid "5 segs"
 msgstr "5 segons"
 
+msgid "The data store of this provider no longer exists. Delete the provider and create it again."
+msgstr "El magatzem de dades d'este proveïdor ja no existix. Esborreu el proveïdor i torneu-lo a crear."
+
+msgid "Data store not found"
+msgstr "Magatzem de dades no trobat"
+
+msgid "This type of provider depends on Solr and can no longer be added"
+msgstr "Aquest tipus de proveïdor depén de Solr i ja no es pot afegir"
+
+msgid "Obsolete (Solr)"
+msgstr "Obsolet (Solr)"
+
+msgid "Could not connect to the data store"
+msgstr "No es pot connectar amb el magatzem de dades"
+
+msgid "The search index has not been created yet. Create it before saving."
+msgstr "L'índex de cerca encara no està creat. Crea'l abans de guardar."
+
+#, python-format
+msgid "Could not create the search index: %(error)s"
+msgstr "No s'ha pogut crear l'índex de cerca: %(error)s"
+
+msgid "Search index ready"
+msgstr "Índex de cerca preparat"
+
 #~ msgid "Error: provider could not be published"
 #~ msgstr "Error: el proveïdor no s'ha pogut publicar"
 
