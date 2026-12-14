@@ -64,6 +64,7 @@ class LayerSerializer(serializers.ModelSerializer):
     description = serializers.SerializerMethodField('get_description_')
     wms_url = serializers.SerializerMethodField('get_wms_url_')
     wfs_url = serializers.SerializerMethodField('get_wfs_url_')
+    wcs_url = serializers.SerializerMethodField('get_wcs_url_')
     cache_url = serializers.SerializerMethodField('get_cache_url_')
     tms_url = serializers.SerializerMethodField('get_tms_url_')
     legend_url = serializers.SerializerMethodField('get_legend_url_')
@@ -479,6 +480,18 @@ class LayerSerializer(serializers.ModelSerializer):
         except Exception:
             pass
 
+    def get_wcs_url_(self, obj):
+        # Only coverages (c_*) are served through WCS; the viewer needs it to offer GeoTIFF download.
+        try:
+            if not (obj.type or '').startswith('c_'):
+                return None
+            workspace = obj.datastore.workspace
+            if not workspace.wcs_endpoint:
+                return None
+            return workspace.wcs_endpoint.replace(settings.BASE_URL, '')
+        except Exception:
+            return None
+
     def get_legend_url_(self, obj):
         try:
             for stllyr in StyleLayer.objects.filter(layer_id=obj.id).select_related('style'):
@@ -667,7 +680,7 @@ class LayerSerializer(serializers.ModelSerializer):
         
     class Meta:
         model = Layer
-        fields = ['id', 'name', 'title', 'abstract', 'type', 'visible', 'queryable', 'cached', 'single_image', 'real_time', 'update_interval', 'vector_tile', 'created_by', 'thumbnail', 'layer_group_id', 'icon', 'last_change', 'latlong_extent', 'native_extent', 'native_srs', 'external_layers', 'external_url', 'external_tilematrixset', 'workspace', 'image_type', 'writable', 'is_view', 'has_geometry', 'public', 'external', 'service_version', 'description', 'wms_url', 'wfs_url', 'cache_url', 'tms_url', 'legend_url', 'styles', 'baselayer', 'default_baselayer', 'order', 'external_params', 'featureapi_endpoint', 'time_enabled', 'allow_download', 'allow_calculated_fields', 'can_use_calculated_fields', 'can_edit_style', 'detailed_info_button_title' ,'detailed_info_enabled' ,'detailed_info_html', 'metadata', 'metadata_url']
+        fields = ['id', 'name', 'title', 'abstract', 'type', 'visible', 'queryable', 'cached', 'single_image', 'real_time', 'update_interval', 'vector_tile', 'created_by', 'thumbnail', 'layer_group_id', 'icon', 'last_change', 'latlong_extent', 'native_extent', 'native_srs', 'external_layers', 'external_url', 'external_tilematrixset', 'workspace', 'image_type', 'writable', 'is_view', 'has_geometry', 'public', 'external', 'service_version', 'description', 'wms_url', 'wfs_url', 'wcs_url', 'cache_url', 'tms_url', 'legend_url', 'styles', 'baselayer', 'default_baselayer', 'order', 'external_params', 'featureapi_endpoint', 'time_enabled', 'allow_download', 'allow_calculated_fields', 'can_use_calculated_fields', 'can_edit_style', 'detailed_info_button_title' ,'detailed_info_enabled' ,'detailed_info_html', 'metadata', 'metadata_url']
 
 
 def _compute_allows_getmap(layers_qs):
