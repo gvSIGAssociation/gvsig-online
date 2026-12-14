@@ -133,8 +133,10 @@ def _restart(changed):
     cwd = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # parent of the plugin package
     logger.info('OTP graph changed (%s), running OTP_RESTART_SCRIPT', ', '.join(changed))
     try:
-        proc = subprocess.run(['bash', '-c', s.OTP_RESTART_SCRIPT], cwd=cwd, capture_output=True,
-                              text=True, timeout=s.OTP_RESTART_TIMEOUT)
+        # stdout/stderr=PIPE + universal_newlines instead of capture_output/text (Python 3.6)
+        proc = subprocess.run(['bash', '-c', s.OTP_RESTART_SCRIPT], cwd=cwd, stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE, universal_newlines=True,
+                              timeout=s.OTP_RESTART_TIMEOUT)
         output = ((proc.stdout or '') + (proc.stderr or '')).strip()
         ok = proc.returncode == 0
         if not ok:

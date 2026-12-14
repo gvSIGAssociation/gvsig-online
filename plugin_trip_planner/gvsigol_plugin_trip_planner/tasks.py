@@ -243,7 +243,8 @@ def _execute_script(cmd):
             env['OTP_BUILD_XMX'] = OTP_BUILD_XMX
         # own process group, so the whole script (java included) can be killed on timeout
         proc = subprocess.Popen(['bash', '-e', '-c', cmd], stdout=subprocess.PIPE,
-                                stderr=subprocess.PIPE, text=True, env=env, start_new_session=True)
+                                stderr=subprocess.PIPE, universal_newlines=True, env=env,
+                                start_new_session=True)
         deadline = time.monotonic() + GTFS_SCRIPT_TIMEOUT
         while True:
             try:
