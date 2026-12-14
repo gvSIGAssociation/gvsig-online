@@ -322,6 +322,51 @@ table.dataTable.no-footer { border-bottom: none !important; }
 .pl-table .bg-purple:hover,
 .pl-table .btn-configure:hover { background: #f5f0fb; border-color: #7b5ea7; }
 
+/* Botón de fila en código nuevo: mismo aspecto que .btn-success (editar y demás
+   acciones) y .btn-danger (borrar) de arriba, sin clases de Bootstrap. Sirve para
+   <a> y <button>. Iconos por acción: docs/claude/GUIA_ESTILO.md, 3.3. */
+.pl-row-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	margin: 0;
+	padding: 4px 10px;
+	border: 1px solid var(--pl-border);
+	border-radius: 5px;
+	background: transparent;
+	font-size: 12px;
+	line-height: 1.42857143;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background var(--pl-transition), border-color var(--pl-transition);
+}
+.pl-row-btn,
+.pl-row-btn:hover,
+.pl-row-btn:focus,
+.pl-row-btn:active { color: var(--pl-accent); text-decoration: none; }
+.pl-row-btn:hover { background: #f0f6fb; border-color: var(--pl-accent); }
+.pl-row-btn:focus-visible { outline: 2px solid var(--pl-accent); outline-offset: 1px; }
+.pl-row-btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+.pl-row-btn--danger { border-color: #e8bebe; }
+.pl-row-btn--danger,
+.pl-row-btn--danger:hover,
+.pl-row-btn--danger:focus,
+.pl-row-btn--danger:active { color: #c0392b; }
+.pl-row-btn--danger:hover { background: #fde8e8; border-color: #c0392b; }
+.pl-row-btn--danger:focus-visible { outline-color: #c0392b; }
+@media (prefers-reduced-motion: reduce) { .pl-row-btn { transition: none; } }
+
+/* Todos los botones de la fila en una sola celda: <td><div class="pl-row-actions">… */
+.pl-row-actions {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+	white-space: nowrap;
+}
+.pl-row-actions form { display: flex; margin: 0; }
+
 /* Los modales de confirmación se estilan en gol-form-modal.css, que los
    listados con modal enlazan antes de esta hoja. */
 

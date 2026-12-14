@@ -162,10 +162,30 @@ Pantallas antiguas que aún las usan (migrar cuando se toquen): `toc_update`, `o
 | Volver / cancelar | `btn-pf-back` | — |
 | Terciaria | — | `btn-pl-ghost` |
 | Probar conexión | `btn-pf-test` | — |
-| Destructiva | **[objetivo]** `btn-pf-danger` / `btn-pl-danger` | en filas: hoy `.pl-table .btn-danger` |
+| Destructiva | **[objetivo]** `btn-pf-danger` / `btn-pl-danger` | en filas: `pl-row-btn pl-row-btn--danger` |
+| Acción de una fila | — | `pl-row-btn` (solo icono) |
 
-- **Prohibido en código nuevo**: `btn btn-default`, `btn btn-primary`, `btn btn-danger` sueltos de Bootstrap
-  (excepción temporal: el botón de borrar en filas de `pl-table`, que ya está reestilado).
+- **Prohibido en código nuevo**: `btn btn-default`, `btn btn-primary`, `btn btn-danger` sueltos de Bootstrap.
+  Los listados antiguos los usan en las filas de `pl-table`, reestilados en `gol-list-page.css`: se ven igual que
+  `pl-row-btn` y no hace falta cambiarlos.
+- **Botones de fila**: no definir estilos propios en cada plugin. Todos en una celda, en este orden: los propios
+  de la pantalla, editar y borrar.
+  ```html
+  <td><div class="pl-row-actions">
+    <a class="pl-row-btn" href="…" title="{% trans "Edit" %}" aria-label="{% trans "Edit" %}"><i class="fa fa-edit" aria-hidden="true"></i></a>
+    <form method="post" action="…">{% csrf_token %}<button type="submit" class="pl-row-btn pl-row-btn--danger" title="{% trans "Delete" %}" aria-label="{% trans "Delete" %}"><i class="fa fa-times" aria-hidden="true"></i></button></form>
+  </div></td>
+  ```
+  | Acción en la fila | Icono |
+  |---|---|
+  | Editar | `fa-edit` (no `fa-pencil`) |
+  | Borrar, quitar | `fa-times` en rojo (no `fa-trash`) |
+  | Configurar | `fa-cogs` |
+  | Recalcular, actualizar | `fa-refresh` |
+  | Detener un proceso | `fa-stop` |
+  | Descargar | `fa-download` |
+
+  `fa-times` en una fila significa siempre borrar o quitar: para cancelar, descartar o revocar, otro icono.
 - Una sola acción principal por pantalla o diálogo. Orden en el pie: secundaria(s) a la izquierda de la principal.
 
 ### 3.4 Otros componentes
