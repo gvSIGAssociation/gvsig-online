@@ -29,13 +29,14 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
+from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods, require_POST
 from django_celery_beat.models import CrontabSchedule, IntervalSchedule, PeriodicTask
 
 from gvsigol_auth.utils import superuser_required
 from gvsigol_plugin_trip_planner import gtfs_files, otp_watch, tasks
-from gvsigol_plugin_trip_planner.settings import GTFS_SCRIPT
+from gvsigol_plugin_trip_planner.settings import GTFS_SCRIPT, GTFS_SCRIPT_TIMEOUT, OTP_BUILD_XMX
 
 from .forms_services import APPMobileConfigUpdateForm, GtfsProviderForm
 from .models import APPMobileConfig, GTFSProvider, GTFSstatus
@@ -91,10 +92,15 @@ def _save_provider(form):
 def gtfs_provider_list(request):
     GTFSstatus.objects.get_or_create(name='update', defaults={'message': '', 'status': ''})
 
+    providers = list(GTFSProvider.objects.order_by('name'))
+    for prov in providers:
+        prov.validity = _validity_info(prov.id)
     response = {
-        'providers': GTFSProvider.objects.order_by('name'),
+        'providers': providers,
         'schedule_enabled': False,
         'gtfs_script': GTFS_SCRIPT,
+        'otp_build_xmx': OTP_BUILD_XMX,
+        'gtfs_script_timeout_min': GTFS_SCRIPT_TIMEOUT // 60,
         'gtfs_dir': tasks.gtfs_dir(),
         'otp_watch_enabled': otp_watch.enabled(),
         'otp_nodes': otp_watch.read_states() if otp_watch.enabled() else [],
@@ -114,6 +120,33 @@ def gtfs_provider_list(request):
     return render(request, 'gtfs_provider_list.html', response)
 
 
+VALIDITY_WARNING_DAYS = 15
+
+
+def _validity_info(provider_id):
+    """Validity of a provider's GTFS for the list: dates and state
+    (expired | expiring | future | ok | unknown | missing)."""
+    data = gtfs_files.validity(provider_id)
+    if data is None:
+        return {'state': 'missing' if not gtfs_files.has_source(provider_id) else 'unknown'}
+    start = datetime.strptime(data['start'], '%Y-%m-%d').date() if data.get('start') else None
+    end = datetime.strptime(data['end'], '%Y-%m-%d').date() if data.get('end') else None
+    today = timezone.localdate()
+    if not end:
+        state = 'unknown'
+    elif end < today:
+        state = 'expired'
+    elif start and start > today:
+        state = 'future'
+    elif (end - today).days <= VALIDITY_WARNING_DAYS:
+        state = 'expiring'
+    else:
+        state = 'ok'
+    return {'state': state, 'start': start, 'end': end,
+            'days_left': (end - today).days if end else None}
+
+
+@never_cache
 @login_required()
 @superuser_required
 def gtfs_update_status(request):
@@ -249,7 +282,11 @@ def gtfs_update_now(request):
     try:
         tasks.mark_queued()
         # manual update: rebuild the graph even if no GTFS feed changed
-        tasks.cron_trip_planner_refresh.apply_async(args=[0], kwargs={'force': True})
+        # expires: if no worker takes it in time ("Not started" in the page) it is discarded,
+        # so it does not run by surprise when the worker comes back (e.g. after a deploy)
+        tasks.cron_trip_planner_refresh.apply_async(
+            args=[0], kwargs={'force': True, 'trigger': 'manual'},
+            expires=int(tasks.QUEUED_TIMEOUT.total_seconds()))
     except Exception as e:
         logger.exception('Error launching trip planner refresh')
         tasks.set_status(tasks.ST_ERROR, 'Error sending the task to Celery: {0}'.format(e))

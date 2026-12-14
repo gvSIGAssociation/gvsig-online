@@ -78,7 +78,7 @@ def mark_queued():
         message='Queued on node: {0}'.format(socket.gethostname()))
 
 
-def claim_run():
+def claim_run(trigger='scheduled'):
     """Atomically mark the update as running. Returns False if another run (maybe on
     another node) is still in progress, so two nodes never update at the same time."""
     now = timezone.now()
@@ -90,8 +90,8 @@ def claim_run():
     return GTFSstatus.objects.filter(name='update').exclude(
         status=ST_RUNNING, updated__gt=now - stale_after()).update(
         status=ST_RUNNING, updated=now,
-        message='Node: {0}\nStarted: {1}'.format(
-            socket.gethostname(), timezone.localtime(now).strftime('%Y-%m-%d %H:%M:%S'))) > 0
+        message='Node: {0}\nTrigger: {1}\nStarted: {2}'.format(
+            socket.gethostname(), trigger, timezone.localtime(now).strftime('%Y-%m-%d %H:%M:%S'))) > 0
 
 
 def set_status(status, message=''):
@@ -108,11 +108,12 @@ def gtfs_dir():
 
 
 @celery_app.task
-def cron_trip_planner_refresh(id, force=False):
+def cron_trip_planner_refresh(id, force=False, trigger='scheduled'):
     """Refresh the GTFS of the active providers and rebuild the graph (GTFS_SCRIPT) when
     the set of active GTFS files changed since the last successful build.
-    force=True (manual "Update now") runs GTFS_SCRIPT anyway."""
-    if not claim_run():
+    force=True (manual "Update now") runs GTFS_SCRIPT anyway.
+    trigger: 'scheduled' (celery beat) or 'manual' ("Update now"), shown in the page."""
+    if not claim_run(trigger):
         logger.warning('Trip planner update already running, skipped on %s', socket.gethostname())
         return {'refresh': False, 'status': ST_RUNNING, 'skipped': True}
     logger.info('Actualizando Trip-Planner (force=%s)', force)
@@ -124,7 +125,7 @@ def cron_trip_planner_refresh(id, force=False):
             set_status(ST_NO_PROVIDERS)
             return {'refresh': False, 'status': ST_NO_PROVIDERS}
 
-        log = ['Node: ' + socket.gethostname()]
+        log = ['Node: ' + socket.gethostname(), 'Trigger: ' + trigger]
         downloaded = []
         failed = []
         for p in providers:

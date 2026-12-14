@@ -8,8 +8,12 @@ GTFS file handling for the trip planner.
                                   ACTIVE providers only. GTFS_SCRIPT reads it
                                   ($GTFS_DIR, or <base>/GTFS in gtfs_script.sh).
 """
+import csv
+import datetime
 import glob
 import hashlib
+import io
+import json
 import logging
 import os
 import shutil
@@ -79,7 +83,7 @@ def save_uploaded(provider_id, uploaded_file):
 
 
 def delete_source(provider_id):
-    for path in (source_path(provider_id),
+    for path in (source_path(provider_id), _validity_cache_path(provider_id),
                  os.path.join(staging_dir(), '{0}.zip'.format(int(provider_id)))):
         try:
             os.remove(path)
@@ -123,3 +127,92 @@ def signature(provider_ids):
             st = os.stat(source_path(pid))
             h.update('{0}:{1}:{2};'.format(pid, st.st_size, st.st_mtime_ns).encode())
     return h.hexdigest()
+
+
+# ---- Validity period of a GTFS feed -------------------------------------------------
+
+def _gtfs_date(value):
+    try:
+        return datetime.datetime.strptime((value or '').strip(), '%Y%m%d').date()
+    except ValueError:
+        return None
+
+
+def _rows(zf, name):
+    """Rows (dicts) of a GTFS table inside the zip (also in a subfolder), or nothing."""
+    member = next((n for n in zf.namelist() if os.path.basename(n) == name), None)
+    if not member:
+        return
+    with zf.open(member) as raw:
+        reader = csv.DictReader(io.TextIOWrapper(raw, encoding='utf-8-sig', errors='replace'))
+        for row in reader:
+            yield {(k or '').strip(): (v or '').strip() for k, v in row.items()}
+
+
+def compute_validity(path):
+    """Service period of a GTFS zip: {'start': 'YYYY-MM-DD', 'end': ..., 'source': ...}.
+    Uses calendar.txt (start/end_date) and calendar_dates.txt (dates with service added);
+    feed_info.txt (feed_start/end_date) only if those give nothing."""
+    start = end = None
+    source = None
+    with zipfile.ZipFile(path) as zf:
+        for row in _rows(zf, 'calendar.txt'):
+            s, e = _gtfs_date(row.get('start_date')), _gtfs_date(row.get('end_date'))
+            if s and (start is None or s < start):
+                start = s
+            if e and (end is None or e > end):
+                end = e
+        for row in _rows(zf, 'calendar_dates.txt'):
+            if row.get('exception_type') != '1':
+                continue
+            d = _gtfs_date(row.get('date'))
+            if d:
+                start = d if start is None or d < start else start
+                end = d if end is None or d > end else end
+        if start or end:
+            source = 'calendar'
+        else:
+            for row in _rows(zf, 'feed_info.txt'):
+                start = _gtfs_date(row.get('feed_start_date'))
+                end = _gtfs_date(row.get('feed_end_date'))
+                source = 'feed_info' if (start or end) else None
+                break
+    return {'start': start.isoformat() if start else None,
+            'end': end.isoformat() if end else None,
+            'source': source}
+
+
+def _validity_cache_path(provider_id):
+    return os.path.join(sources_dir(), '{0}.validity.json'.format(int(provider_id)))
+
+
+def validity(provider_id):
+    """compute_validity of the provider's source, cached next to it until the file changes.
+    None if there is no source file or it cannot be read."""
+    src = source_path(provider_id)
+    try:
+        st = os.stat(src)
+    except OSError:
+        return None
+    key = '{0}:{1}'.format(st.st_size, st.st_mtime_ns)
+    cache = _validity_cache_path(provider_id)
+    try:
+        with open(cache) as f:
+            data = json.load(f)
+        if data.get('key') == key:
+            return data
+    except (OSError, ValueError):
+        pass
+    try:
+        data = compute_validity(src)
+    except Exception:
+        logger.exception('Cannot read the validity of %s', src)
+        return None
+    data['key'] = key
+    try:
+        with open(cache + '.tmp', 'w') as f:
+            json.dump(data, f)
+        os.replace(cache + '.tmp', cache)
+    except OSError:
+        logger.warning('Cannot cache the validity of %s', src)
+    return data

@@ -506,3 +506,34 @@ msgstr "Cap worker de Celery ha iniciat l'actualització en 5 minuts. Comprova q
 
 msgid "An update is already running."
 msgstr "Ja hi ha una actualització en curs."
+
+msgid "Memory for the graph build"
+msgstr "Memòria per a generar el graf"
+
+msgid "Maximum script time"
+msgstr "Temps màxim de l'script"
+
+msgid "Validity"
+msgstr "Validesa"
+
+msgid "No file yet"
+msgstr "Sense fitxer"
+
+msgid "No service dates found in calendar.txt, calendar_dates.txt or feed_info.txt"
+msgstr "No hi ha dates de servei a calendar.txt, calendar_dates.txt ni feed_info.txt"
+
+msgid "Unknown"
+msgstr "Desconeguda"
+
+msgid "Expired"
+msgstr "Caducat"
+
+#, python-format
+msgid "Expires in %(days)s d"
+msgstr "Caduca en %(days)s d"
+
+msgid "Not yet valid"
+msgstr "Encara no vigent"
+
+msgid "Valid"
+msgstr "Vigent"

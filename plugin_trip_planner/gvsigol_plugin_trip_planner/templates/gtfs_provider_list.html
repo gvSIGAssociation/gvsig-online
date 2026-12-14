@@ -34,6 +34,7 @@
 							<th>{% trans "Name" %}</th>
 							<th>{% trans "Description" %}</th>
 							<th>{% trans "Source" %}</th>
+							<th>{% trans "Validity" %}</th>
 							<th>{% trans "Active" %}</th>
 							<th></th>
 							<th></th>
@@ -46,6 +47,21 @@
 							<td>{{ prov.name }}</td>
 							<td>{{ prov.description|default_if_none:"" }}</td>
 							<td class="tp-url">{% if prov.is_file %}<span class="tp-file-badge"><i class="fa fa-upload" aria-hidden="true"></i> {% trans "Uploaded file" %}{% if prov.last_update %} · {{ prov.last_update|date:"SHORT_DATETIME_FORMAT" }}{% endif %}</span>{% else %}{{ prov.url }}{% endif %}</td>
+							{% with v=prov.validity %}
+							<td data-order="{{ v.end|date:'Y-m-d'|default:'0' }}">
+								{% if v.state == 'missing' %}<span class="tp-validity" data-state="missing">{% trans "No file yet" %}</span>
+								{% elif v.state == 'unknown' and not v.end %}<span class="tp-validity" data-state="unknown" title="{% trans 'No service dates found in calendar.txt, calendar_dates.txt or feed_info.txt' %}"><i class="fa fa-question-circle" aria-hidden="true"></i> {% trans "Unknown" %}</span>
+								{% else %}
+								<span class="tp-validity" data-state="{{ v.state }}">
+									{% if v.state == 'expired' %}<i class="fa fa-exclamation-circle" aria-hidden="true"></i> {% trans "Expired" %}
+									{% elif v.state == 'expiring' %}<i class="fa fa-exclamation-triangle" aria-hidden="true"></i> {% blocktrans with days=v.days_left %}Expires in {{ days }} d{% endblocktrans %}
+									{% elif v.state == 'future' %}<i class="fa fa-clock-o" aria-hidden="true"></i> {% trans "Not yet valid" %}
+									{% else %}<i class="fa fa-check" aria-hidden="true"></i> {% trans "Valid" %}{% endif %}
+								</span>
+								<span class="tp-validity__dates">{{ v.start|date:"SHORT_DATE_FORMAT"|default:"?" }} – {{ v.end|date:"SHORT_DATE_FORMAT" }}</span>
+								{% endif %}
+							</td>
+							{% endwith %}
 							<td><input disabled type="checkbox"{% if prov.is_active %} checked{% endif %}/></td>
 							<td></td>
 							<td></td>
@@ -91,6 +107,16 @@
 						<p class="gol-pg-section-title">{% trans "Rebuild script" %}</p>
 						<pre class="tp-script">{{ gtfs_script }}</pre>
 						<p class="gol-pg-hint">{% blocktrans with dir=gtfs_dir %}Defined by the GTFS_SCRIPT environment variable. GTFS files are downloaded to {{ dir }} (available to the script as $GTFS_DIR).{% endblocktrans %}</p>
+						<dl class="tp-params">
+							<div>
+								<dt>{% trans "Memory for the graph build" %}</dt>
+								<dd><code>{{ otp_build_xmx|default:"4G" }}</code> <span class="gol-pg-hint">(OTP_BUILD_XMX)</span></dd>
+							</div>
+							<div>
+								<dt>{% trans "Maximum script time" %}</dt>
+								<dd><code>{{ gtfs_script_timeout_min }} min</code> <span class="gol-pg-hint">(GTFS_SCRIPT_TIMEOUT)</span></dd>
+							</div>
+						</dl>
 
 						{% if otp_watch_enabled %}
 						<p class="gol-pg-section-title">{% trans "OTP restart on each node" %}</p>
@@ -329,6 +355,7 @@ $(document).ready(function() {
 		$.ajax({
 			type: 'GET',
 			url: '{% url "gtfs_update_status" %}',
+			cache: false,
 			success: showStatus
 		});
 	}

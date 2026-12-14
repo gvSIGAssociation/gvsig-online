@@ -508,3 +508,34 @@ msgstr "Ningún worker de Celery ha iniciado la actualización en 5 minutos. Com
 
 msgid "An update is already running."
 msgstr "Ya hay una actualización en curso."
+
+msgid "Memory for the graph build"
+msgstr "Memoria para generar el grafo"
+
+msgid "Maximum script time"
+msgstr "Tiempo máximo del script"
+
+msgid "Validity"
+msgstr "Validez"
+
+msgid "No file yet"
+msgstr "Sin fichero"
+
+msgid "No service dates found in calendar.txt, calendar_dates.txt or feed_info.txt"
+msgstr "No hay fechas de servicio en calendar.txt, calendar_dates.txt ni feed_info.txt"
+
+msgid "Unknown"
+msgstr "Desconocida"
+
+msgid "Expired"
+msgstr "Caducado"
+
+#, python-format
+msgid "Expires in %(days)s d"
+msgstr "Caduca en %(days)s d"
+
+msgid "Not yet valid"
+msgstr "Aún no vigente"
+
+msgid "Valid"
+msgstr "Vigente"

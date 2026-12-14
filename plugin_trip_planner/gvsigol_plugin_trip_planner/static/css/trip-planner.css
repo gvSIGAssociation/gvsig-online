@@ -194,3 +194,29 @@
 .tp-nodes { margin-bottom: 16px; }
 .tp-nodes details summary { cursor: pointer; }
 .tp-nodes .tp-log { margin-top: 6px; max-height: 200px; }
+
+/* Build parameters */
+.tp-params { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 4px 0 20px; }
+.tp-params dt { font-weight: 600; color: var(--gol-text, #333); margin: 0; }
+.tp-params dd { margin: 2px 0 0; }
+.tp-params .gol-pg-hint { display: inline; margin: 0; }
+
+/* GTFS validity column */
+.tp-validity {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 2px 10px;
+	border-radius: 12px;
+	font-size: 12px;
+	font-weight: 600;
+	white-space: nowrap;
+	background: #eef7ee;
+	color: #2e7d32;
+}
+.tp-validity[data-state="expired"]  { background: #fdf3f2; color: #a93226; }
+.tp-validity[data-state="expiring"] { background: #fff6e5; color: #9a6700; }
+.tp-validity[data-state="future"]   { background: var(--gol-accent-lt); color: var(--gol-accent); }
+.tp-validity[data-state="unknown"],
+.tp-validity[data-state="missing"]  { background: #f2f2f2; color: #666; }
+.tp-validity__dates { display: block; margin-top: 3px; font-size: 12px; color: #777; white-space: nowrap; }
