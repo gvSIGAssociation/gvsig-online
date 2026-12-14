@@ -20,6 +20,7 @@ import json
 import logging
 import re
 
+from django.utils.html import strip_tags
 from django.utils.translation import gettext as _
 
 from gvsigol_core.project_package.ledger import record
@@ -96,6 +97,10 @@ def serialize_project_extras(project, eid_by_layer_pk):
             {'internal_path': a.internal_path, 'public_url': a.public_url,
              'description': a.description, 'order': a.order}
             for a in specific.attachments.all()
+        ]
+        data['links'] = [
+            {'url': lk.url, 'description': lk.description, 'order': lk.order}
+            for lk in specific.links.all()
         ]
         attributions['project_specific'] = data
     generic = sorted(set(
@@ -408,6 +413,7 @@ def _apply_attributions(data, project, username, report):
     from gvsigol_services.models import (
         AttributionAttachment,
         AttributionConfig,
+        AttributionLink,
         AttributionProjectMembership,
     )
 
@@ -443,6 +449,19 @@ def _apply_attributions(data, project, username, report):
                     description=_str_or_none(att.get('description'), 500),
                     order=order if isinstance(order, int) and not isinstance(order, bool) else 0,
                 )
+        for lk in spec.get('links') or []:
+            if not isinstance(lk, dict) or not isinstance(lk.get('url'), str):
+                continue
+            url = strip_tags(lk['url']).strip()
+            if not url:
+                continue
+            desc = lk.get('description')
+            desc = strip_tags(desc).strip() if isinstance(desc, str) else None
+            order = lk.get('order')
+            AttributionLink.objects.create(
+                config=cfg, url=url[:1024], description=(desc or None) and desc[:500],
+                order=order if isinstance(order, int) and not isinstance(order, bool) else 0,
+            )
         report.append({'attributions_restored': {'kind': 'project_specific'}})
         if fields.get('logo_internal_path') or spec.get('attachments'):
             report.append({
