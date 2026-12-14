@@ -491,3 +491,18 @@ msgstr "L'última actualització no va acabar (el procés es va aturar). Pots to
 
 msgid "Last activity"
 msgstr "Última activitat"
+
+msgid "Queued"
+msgstr "En cua"
+
+msgid "Waiting for a Celery worker to start the update..."
+msgstr "Esperant que un worker de Celery iniciï l'actualització..."
+
+msgid "Not started"
+msgstr "No iniciada"
+
+msgid "No Celery worker has started the update after 5 minutes. Check that Celery is running on the node shown in the details, then try again."
+msgstr "Cap worker de Celery ha iniciat l'actualització en 5 minuts. Comprova que Celery està en marxa al node indicat als detalls i torna-ho a provar."
+
+msgid "An update is already running."
+msgstr "Ja hi ha una actualització en curs."

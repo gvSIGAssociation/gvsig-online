@@ -29,6 +29,8 @@ ST_REBUILT = 'Success'
 ST_UNCHANGED = 'Unchanged'
 ST_NO_PROVIDERS = 'NoProviders'
 ST_ERROR = 'Error'
+ST_QUEUED = 'Queued'  # "Update now" pressed, waiting for a Celery worker
+QUEUED_TIMEOUT = timedelta(minutes=5)  # after that the page warns that no worker took it
 
 
 @celery_app.on_after_finalize.connect
@@ -61,6 +63,19 @@ def stale_after():
 
 def heartbeat():
     GTFSstatus.objects.filter(name='update', status=ST_RUNNING).update(updated=timezone.now())
+
+
+def run_in_progress():
+    return GTFSstatus.objects.filter(name='update', status=ST_RUNNING,
+                                     updated__gt=timezone.now() - stale_after()).exists()
+
+
+def mark_queued():
+    """Called by "Update now" when the task is sent, so the page shows it at once."""
+    GTFSstatus.objects.get_or_create(name='update')
+    GTFSstatus.objects.filter(name='update').update(
+        status=ST_QUEUED, updated=timezone.now(),
+        message='Queued on node: {0}'.format(socket.gethostname()))
 
 
 def claim_run():

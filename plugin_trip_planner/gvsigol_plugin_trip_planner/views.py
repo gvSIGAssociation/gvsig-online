@@ -122,6 +122,8 @@ def gtfs_update_status(request):
     status = (statusModel.status or '') if statusModel else ''
     if status == tasks.ST_RUNNING and (not updated or timezone.now() - updated > tasks.stale_after()):
         status = 'Interrupted'  # the run died (worker restarted...) without saving its result
+    elif status == tasks.ST_QUEUED and (not updated or timezone.now() - updated > tasks.QUEUED_TIMEOUT):
+        status = 'NotStarted'  # no Celery worker of that node took the task
     response = {
         'status': status,
         'message': (statusModel.message or '') if statusModel else '',
@@ -242,11 +244,15 @@ def gtfs_crontab_update(request):
 @require_POST
 @superuser_required
 def gtfs_update_now(request):
+    if tasks.run_in_progress():
+        return JsonResponse({'success': False, 'error': _('An update is already running.')}, status=409)
     try:
+        tasks.mark_queued()
         # manual update: rebuild the graph even if no GTFS feed changed
         tasks.cron_trip_planner_refresh.apply_async(args=[0], kwargs={'force': True})
     except Exception as e:
         logger.exception('Error launching trip planner refresh')
+        tasks.set_status(tasks.ST_ERROR, 'Error sending the task to Celery: {0}'.format(e))
         return JsonResponse({'success': False, 'error': str(e)}, status=500)
     return JsonResponse({'success': True})
 

@@ -285,6 +285,10 @@ $(document).ready(function() {
 	var STATUS = {
 		'':            {icon: 'fa-circle-o',           text: '{% trans "Not run yet"|escapejs %}',
 		                desc: ''},
+		'Queued':      {icon: 'fa-clock-o',            text: '{% trans "Queued"|escapejs %}',
+		                desc: '{% trans "Waiting for a Celery worker to start the update..."|escapejs %}'},
+		'NotStarted':  {icon: 'fa-exclamation-circle', text: '{% trans "Not started"|escapejs %}',
+		                desc: '{% trans "No Celery worker has started the update after 5 minutes. Check that Celery is running on the node shown in the details, then try again."|escapejs %}'},
 		'Running':     {icon: 'fa-spinner fa-spin',    text: '{% trans "Running"|escapejs %}',
 		                desc: '{% trans "Downloading GTFS feeds and rebuilding the graph..."|escapejs %}'},
 		'Success':     {icon: 'fa-check',              text: '{% trans "Graph rebuilt"|escapejs %}',
@@ -307,7 +311,7 @@ $(document).ready(function() {
 		$s.attr('data-status', status);
 		$s.find('.tp-status__icon').attr('class', 'fa tp-status__icon ' + conf.icon);
 		$s.find('.tp-status__text').text(conf.text);
-		$('#button-update-now').prop('disabled', status == 'Running');
+		$('#button-update-now').prop('disabled', status == 'Running' || status == 'Queued');
 
 		var $r = $('#last-run');
 		$r.attr('data-status', status).toggle(!!conf.desc);
@@ -330,7 +334,7 @@ $(document).ready(function() {
 	}
 
 	$('#button-update-now').on('click', function() {
-		showStatus({status: 'Running'});
+		showStatus({status: 'Queued'});
 		$.ajax({
 			type: 'POST',
 			url: '{% url "gtfs_update_now" %}',
@@ -339,6 +343,7 @@ $(document).ready(function() {
 			},
 			success: pollStatus,
 			error: function(xhr) {
+				if (xhr.status == 409) { pollStatus(); return; }  // already running
 				showStatus({status: 'Error', message: (xhr.responseJSON && xhr.responseJSON.error) || ''});
 			}
 		});

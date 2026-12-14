@@ -493,3 +493,18 @@ msgstr "La última actualización no terminó (el proceso se detuvo). Puedes vol
 
 msgid "Last activity"
 msgstr "Última actividad"
+
+msgid "Queued"
+msgstr "En cola"
+
+msgid "Waiting for a Celery worker to start the update..."
+msgstr "Esperando a que un worker de Celery inicie la actualización..."
+
+msgid "Not started"
+msgstr "No iniciada"
+
+msgid "No Celery worker has started the update after 5 minutes. Check that Celery is running on the node shown in the details, then try again."
+msgstr "Ningún worker de Celery ha iniciado la actualización en 5 minutos. Comprueba que Celery está en marcha en el nodo indicado en los detalles y vuelve a intentarlo."
+
+msgid "An update is already running."
+msgstr "Ya hay una actualización en curso."
