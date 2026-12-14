@@ -100,6 +100,7 @@
 								<details class="tp-last-run__details" style="display:none">
 									<summary>{% trans "Show details" %}</summary>
 									<pre class="tp-log"></pre>
+									<a class="tp-log-download" href="{% url 'gtfs_update_log' %}" style="display:none"><i class="fa fa-download" aria-hidden="true"></i> {% trans "Download full log" %}</a>
 								</details>
 							</div>
 						</div>
@@ -348,6 +349,7 @@ $(document).ready(function() {
 		var $d = $r.find('.tp-last-run__details');
 		$d.toggle(!!data.message);
 		$d.find('.tp-log').text(data.message || '');
+		$d.find('.tp-log-download').toggle(!!data.has_log && status != 'Running' && status != 'Queued');
 		if (status == 'Error' && data.message) { $d.prop('open', true); }
 	}
 

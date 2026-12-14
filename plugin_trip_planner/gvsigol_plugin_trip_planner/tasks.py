@@ -94,10 +94,51 @@ def claim_run(trigger='scheduled'):
             socket.gethostname(), trigger, timezone.localtime(now).strftime('%Y-%m-%d %H:%M:%S'))) > 0
 
 
+LOG_HEAD = 2500   # characters kept from the start of a long log
+LOG_TAIL = 6000   # and from the end
+LOG_FILE = 'last_update.log'  # full log of the last update, in <base>/logs (downloadable)
+
+
+def log_path():
+    return os.path.join(gtfs_files.base_dir(), 'logs', LOG_FILE)
+
+
+def summarize_log(message):
+    """Short version of a long log for the page: the start, the script's own lines
+    (INFO:/WARNING:/ERROR:, one block per router) from the middle, and the end."""
+    if len(message) <= MAX_LOG:
+        return message
+    # cut on line boundaries
+    h = message.rfind('\n', 0, LOG_HEAD)
+    h = h + 1 if h > 0 else LOG_HEAD
+    t = message.find('\n', len(message) - LOG_TAIL)
+    t = t + 1 if 0 <= t < len(message) - 1 else len(message) - LOG_TAIL
+    head, middle, tail = message[:h], message[h:t], message[t:]
+    key = [l for l in middle.splitlines() if l.startswith(('INFO:', 'WARNING:', 'ERROR:'))]
+    parts = [head.rstrip(), '[...]']
+    if key:
+        parts += key + ['[...]']
+    parts.append(tail.lstrip())
+    return '\n'.join(parts)
+
+
+def _save_log(message):
+    try:
+        os.makedirs(os.path.dirname(log_path()), exist_ok=True)
+        tmp = log_path() + '.tmp'
+        with open(tmp, 'w') as f:
+            f.write(message)
+        os.replace(tmp, log_path())
+    except OSError:
+        logger.warning('Cannot write %s', log_path())
+
+
 def set_status(status, message=''):
     statusModel, _ = GTFSstatus.objects.get_or_create(name='update')
     statusModel.status = status
-    statusModel.message = (message or '')[-MAX_LOG:]
+    if message:
+        _save_log(message)
+    statusModel.message = summarize_log(message or '')
     statusModel.updated = timezone.now()
     statusModel.save()
 

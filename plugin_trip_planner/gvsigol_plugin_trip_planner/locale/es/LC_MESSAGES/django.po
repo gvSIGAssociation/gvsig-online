@@ -539,3 +539,6 @@ msgstr "Aún no vigente"
 
 msgid "Valid"
 msgstr "Vigente"
+
+msgid "Download full log"
+msgstr "Descargar el log completo"

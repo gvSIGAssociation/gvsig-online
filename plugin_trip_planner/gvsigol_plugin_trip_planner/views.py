@@ -20,11 +20,12 @@
 
 import json
 import logging
+import os
 from datetime import datetime
 
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
-from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
+from django.http import FileResponse, Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.formats import date_format
@@ -149,6 +150,18 @@ def _validity_info(provider_id):
 @never_cache
 @login_required()
 @superuser_required
+def gtfs_update_log(request):
+    """Full log of the last graph update (the page shows a summary)."""
+    path = tasks.log_path()
+    if not os.path.exists(path):
+        raise Http404
+    return FileResponse(open(path, 'rb'), content_type='text/plain; charset=utf-8',
+                        as_attachment=True, filename='gtfs_update.log')
+
+
+@never_cache
+@login_required()
+@superuser_required
 def gtfs_update_status(request):
     statusModel = GTFSstatus.objects.filter(name='update').first()
     updated = statusModel.updated if statusModel else None
@@ -158,6 +171,7 @@ def gtfs_update_status(request):
     elif status == tasks.ST_QUEUED and (not updated or timezone.now() - updated > tasks.QUEUED_TIMEOUT):
         status = 'NotStarted'  # no Celery worker of that node took the task
     response = {
+        'has_log': os.path.exists(tasks.log_path()),
         'status': status,
         'message': (statusModel.message or '') if statusModel else '',
         'updated': date_format(timezone.localtime(updated), 'SHORT_DATETIME_FORMAT') if updated else '',
