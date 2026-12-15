@@ -267,6 +267,7 @@ if GVSIGOL_AUTH_BACKEND != 'gvsigol_auth':
     import_settings(GVSIGOL_AUTH_BACKEND+".settings", globals())
 GVSIGOL_AUTH_MIDDLEWARE = '##GVSIGOL_AUTH_MIDDLEWARE##'
 AUTH_DASHBOARD_UI = ("##AUTH_DASHBOARD_UI##" != 'False')
+STATISTICS_DASHBOARD_UI = ("##STATISTICS_DASHBOARD_UI##" != 'False')
 AUTH_READONLY_USERS = ("##AUTH_READONLY_USERS##" != 'False')
 if GVSIGOL_AUTH_BACKEND == 'gvsigol_plugin_oidc_mozilla' :
     _insert_at = MIDDLEWARE.index('django.contrib.auth.middleware.AuthenticationMiddleware') + 1

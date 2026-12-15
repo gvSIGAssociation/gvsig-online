@@ -360,6 +360,11 @@ function configure() {
 		AUTH_DASHBOARD_UI="True"
 	fi
 	grep -rl "##AUTH_DASHBOARD_UI##"  | xargs sed -i "s/##AUTH_DASHBOARD_UI##/$AUTH_DASHBOARD_UI/g"
+	if [ -z $STATISTICS_DASHBOARD_UI ]; then
+		echo "WARNING: STATISTICS_DASHBOARD_UI is not defined, using 'True'"
+		STATISTICS_DASHBOARD_UI="True"
+	fi
+	grep -rl "##STATISTICS_DASHBOARD_UI##"  | xargs sed -i "s/##STATISTICS_DASHBOARD_UI##/$STATISTICS_DASHBOARD_UI/g"
 	if [ -z $AUTH_READONLY_USERS ]; then
 		echo "WARNING: AUTH_READONLY_USERS is not defined, using 'False'"
 		AUTH_READONLY_USERS="False"

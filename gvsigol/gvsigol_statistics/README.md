@@ -107,6 +107,10 @@ omite los accesos en los que coinciden el id del usuario y el del objeto. El pan
 
 ## Despliegue
 
+Opcional: `STATISTICS_DASHBOARD_UI=False` (variable de entorno, o en `configure.sh` en despliegues tradicionales)
+oculta la entrada «Estadísticas» del menú de administración. Por defecto, o si no se define, se muestra. No afecta
+al registro de eventos, a la API ni a las vistas (siguen accesibles por URL para los superusuarios).
+
 1. `python manage.py migrate gvsigol_statistics`: crea el índice `gol_stats_action_verb_ts` sobre
    `actstream_action (verb, timestamp)` con `CREATE INDEX CONCURRENTLY` (no bloquea la tabla).
 2. `collectstatic` (ficheros nuevos en `static/gvsigol_statistics/`).
