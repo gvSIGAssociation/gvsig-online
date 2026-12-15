@@ -10,7 +10,7 @@ from urllib.parse import quote
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
-from django.http import FileResponse, Http404, HttpResponse
+from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.translation import pgettext
@@ -94,18 +94,26 @@ def documentation_manual(request, app, manual):
     return redirect(dc.page_url(found, pages[0]))
 
 
+def feedback_email() -> str:
+    """DOCS_FEEDBACK_EMAIL si está definida y es una dirección válida; si no, cadena vacía."""
+    email = str(getattr(settings, 'DOCS_FEEDBACK_EMAIL', '') or '').strip()
+    if not email:
+        return ''
+    try:
+        validate_email(email)
+    except ValidationError:
+        logger.warning('DOCS_FEEDBACK_EMAIL no es una dirección de correo válida: no se muestra el botón de comentarios')
+        return ''
+    return email
+
+
 def _feedback(request, subject: str):
     """Enlace para enviar un comentario sobre la página (T33), o None sin DOCS_FEEDBACK_EMAIL.
 
     Solo un mailto: el correo lo envía el usuario desde su programa; gvSIG Online no envía ni guarda
     nada."""
-    email = getattr(settings, 'DOCS_FEEDBACK_EMAIL', '') or ''
+    email = feedback_email()
     if not email:
-        return None
-    try:
-        validate_email(email)
-    except ValidationError:
-        logger.warning('DOCS_FEEDBACK_EMAIL no es una dirección de correo válida: no se muestra el botón de comentarios')
         return None
     body = pgettext('documentation', 'Page: {url}').format(url=request.build_absolute_uri()) + '\n\n'
     return {
@@ -257,4 +265,19 @@ def _file_response(handle, name, as_attachment):
     # Un SVG no puede ejecutar código aunque se abra directamente
     response['Content-Security-Policy'] = "default-src 'none'; style-src 'unsafe-inline'; img-src data:"
     response['Cache-Control'] = 'private, max-age=300'
+    return response
+
+
+@require_safe
+def documentation_feedback_info(request):
+    """Dirección para comentarios (DOCS_FEEDBACK_EMAIL) y nombre de la plataforma, para la SPA.
+
+    Pública (sin sesión), como el resto de la configuración que necesita el visor: la tarjeta de
+    usuario ofrece «Enviar un comentario» también a quien no ha iniciado sesión. Sin la variable,
+    email es null y la SPA no muestra la opción."""
+    response = JsonResponse({
+        'email': feedback_email() or None,
+        'name': getattr(settings, 'GVSIGOL_NAME', '') or 'gvSIG Online',
+    })
+    response['Cache-Control'] = 'no-cache'
     return response

@@ -20,6 +20,8 @@ urlpatterns = [
     path('select_public_mobile_project/', core_views.select_public_mobile_project, name='select_public_mobile_project'),
     path('documentation/', core_views.documentation, name='documentation'),
     path('documentation/faq/', views_docs.documentation_faq, name='documentation_faq'),
+    # Dirección de comentarios para la SPA. «_feedback» no puede ser el nombre de una app
+    path('documentation/_feedback/', views_docs.documentation_feedback_info, name='documentation_feedback_info'),
     # Manuales en Markdown de cada app (<paquete>/docs/): recursos, manual y página
     path('documentation/<str:app>/_files/<path:path>', views_docs.documentation_file, name='documentation_file'),
     # PDF de las tarjetas del docs.yml de una app. Antes que el manual: «_cards» no puede ser su nombre
