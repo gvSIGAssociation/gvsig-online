@@ -189,7 +189,7 @@ msgstr "Cargando..."
 #: gvsigol_auth/templates/user_list.html:103
 #: gvsigol_auth/templates/user_list.html:104
 msgid "No records available"
-msgstr "No hay registros dispnibles"
+msgstr "No hay registros disponibles"
 
 #: gvsigol_auth/templates/group_list.html:87
 #: gvsigol_auth/templates/role_list.html:87
@@ -276,9 +276,7 @@ msgstr "Contacte con el administrador del sistema"
 
 #: gvsigol_auth/templates/password_reset_success.html:40
 msgid "We've sent an email to your account with a link to set the new password"
-msgstr ""
-"Hemos enviado un correo a su cuenta con un enlace para restituir su nueva "
-"constraseña"
+msgstr "Hemos enviado un correo a su cuenta con un enlace para establecer su nueva contraseña"
 
 #: gvsigol_auth/templates/password_reset_success.html:41
 msgid "Return"

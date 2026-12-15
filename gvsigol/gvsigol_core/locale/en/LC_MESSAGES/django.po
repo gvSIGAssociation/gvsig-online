@@ -34,7 +34,7 @@ msgstr ""
 msgid ""
 "must start by a lower case alphanumeric and contain lower case alphanumerics "
 "or underscores"
-msgstr ""
+msgstr "must start with a lowercase alphanumeric character and contain only lowercase alphanumeric characters or underscores"
 
 #: gvsigol_core/forms.py:33 gvsigol_core/templates/project_list.html:611
 msgid "New project name"
@@ -271,7 +271,7 @@ msgstr ""
 
 #: templates/application_list.html:374
 msgid "Application will be removed, Do you want continue?"
-msgstr ""
+msgstr "The application will be removed. Do you want to continue?"
 
 #: gvsigol_core/templates/application_list.html:377
 #: gvsigol_core/templates/project_add.html:853
@@ -463,17 +463,17 @@ msgstr ""
 
 #: gvsigol_core/templates/documentation.html:263
 msgid "User Manual - Classic Map Viewer"
-msgstr ""
+msgstr "User manual - Classic map viewer"
 
 #: gvsigol_core/templates/documentation.html:264
 msgid ""
 "Comprehensive guide to explore and use the functionalities of the JQuery-"
 "based map viewer."
-msgstr ""
+msgstr "Comprehensive guide to explore and use the functionalities of the jQuery-based map viewer."
 
 #: gvsigol_core/templates/documentation.html:272
 msgid "User Manual - New Front Map Viewer"
-msgstr ""
+msgstr "User manual - New map viewer"
 
 #: gvsigol_core/templates/documentation.html:273
 msgid ""
@@ -483,7 +483,7 @@ msgstr ""
 
 #: gvsigol_core/templates/documentation.html:283
 msgid "Administration Guide"
-msgstr ""
+msgstr "Administration guide"
 
 #: gvsigol_core/templates/documentation.html:284
 msgid ""
@@ -527,7 +527,7 @@ msgstr ""
 
 #: gvsigol_core/templates/home.html:849
 msgid "Passwords doesn't match"
-msgstr ""
+msgstr "Passwords don't match"
 
 #: gvsigol_core/templates/home.html:852
 msgid "Password updated successfully. You will be signed out."
@@ -551,7 +551,7 @@ msgstr ""
 
 #: gvsigol_core/templates/home.html:876 gvsigol_core/templates/home.html:1072
 msgid "Projects & Applications"
-msgstr ""
+msgstr "Projects & applications"
 
 msgid "Projects, panels & applications"
 msgstr "Projects, dashboards & applications"
@@ -642,10 +642,8 @@ msgstr ""
 
 #: gvsigol_core/templates/home.html:959 gvsigol_core/templates/home.html:1024
 #: gvsigol_core/templates/home.html:1453
-#, fuzzy
-#| msgid "application.Is public?"
 msgid "Application"
-msgstr "Is public?"
+msgstr "Application"
 
 #: gvsigol_core/templates/home.html:967 gvsigol_core/templates/home.html:1030
 #: gvsigol_core/templates/home.html:1456
@@ -838,25 +836,25 @@ msgstr ""
 #: gvsigol_core/templates/project_update.html:500
 #: gvsigol_core/templates/project_update.html:504
 msgid "Toc panel presentation"
-msgstr ""
+msgstr "TOC panel presentation"
 
 #: gvsigol_core/templates/project_add.html:504
 #: gvsigol_core/templates/project_update.html:507
 #: gvsigol_core/templates/project_update.html:509
 msgid "Toc hidden"
-msgstr ""
+msgstr "TOC hidden"
 
 #: gvsigol_core/templates/project_add.html:505
 #: gvsigol_core/templates/project_update.html:512
 #: gvsigol_core/templates/project_update.html:514
 msgid "Show toc and groups"
-msgstr ""
+msgstr "Show TOC and groups"
 
 #: gvsigol_core/templates/project_add.html:506
 #: gvsigol_core/templates/project_update.html:517
 #: gvsigol_core/templates/project_update.html:519
 msgid "Show toc, groups and layers"
-msgstr ""
+msgstr "Show TOC, groups and layers"
 
 #: gvsigol_core/templates/project_add.html:512
 #: gvsigol_core/templates/project_update.html:530
@@ -957,7 +955,7 @@ msgstr ""
 #: gvsigol_core/templates/project_update.html:721
 #: gvsigol_core/templates/project_update.html:723
 msgid "Base by default"
-msgstr ""
+msgstr "Default base group"
 
 #: gvsigol_core/templates/project_add.html:684
 #: gvsigol_core/templates/project_update.html:726
@@ -1011,7 +1009,7 @@ msgstr ""
 #: gvsigol_core/templates/project_add.html:850
 #: gvsigol_core/templates/project_update.html:1019
 msgid "The project has to be saved first, Do you want continue?"
-msgstr ""
+msgstr "The project has to be saved first. Do you want to continue?"
 
 #: gvsigol_core/templates/project_add.html:867
 #: gvsigol_core/templates/project_update.html:1036
@@ -1037,7 +1035,7 @@ msgstr ""
 msgid ""
 "This action will operate on layers, layer groups and user groups currently "
 "selected, even if they have been not saved."
-msgstr ""
+msgstr "This action will operate on layers, layer groups and user groups currently selected, even if they have not been saved."
 
 #: gvsigol_core/templates/project_add.html:874
 #: gvsigol_core/templates/project_update.html:1043
@@ -1135,7 +1133,7 @@ msgstr ""
 
 #: gvsigol_core/templates/project_list.html:580
 msgid "The project will be removed, Do you want continue?"
-msgstr ""
+msgstr "The project will be removed. Do you want to continue?"
 
 #: gvsigol_core/templates/project_list.html:599
 #: gvsigol_core/templates/project_list.html:698
@@ -1300,7 +1298,7 @@ msgstr ""
 
 #: gvsigol_core/templates/shared_view_list.html:308
 msgid "The view will be removed, Do you want continue?"
-msgstr ""
+msgstr "The view will be removed. Do you want to continue?"
 
 #: gvsigol_core/templates/shared_view_list.html:353
 msgid "Delete shared view"
@@ -1321,7 +1319,7 @@ msgstr ""
 
 #: templates/viewer.html:126 templates/viewer_compress.html:128
 msgid "View 2D"
-msgstr ""
+msgstr "2D view"
 
 #: templates/viewer.html:209 templates/viewer_compress.html:211
 msgid "Layer tree"
@@ -1338,15 +1336,15 @@ msgstr ""
 #: gvsigol_core/templates/viewer.html:213
 #: gvsigol_core/templates/viewer_compress.html:215
 msgid "Temporary"
-msgstr ""
+msgstr "Temporal"
 
 #: templates/viewer.html:285 templates/viewer_compress.html:288
 msgid "End edition"
-msgstr ""
+msgstr "Finish editing"
 
 #: templates/viewer.html:288 templates/viewer_compress.html:291
 msgid "Changes don't saved will be missed. Continue?"
-msgstr ""
+msgstr "Unsaved changes will be lost. Continue?"
 
 #: templates/viewer.html:308 templates/viewer_compress.html:311
 msgid "Error loading layers"
@@ -1410,7 +1408,7 @@ msgstr ""
 
 #: gvsigol_core/utils.py:818
 msgid "It allows to measure areas and distances"
-msgstr ""
+msgstr "It allows you to measure areas and distances"
 
 #: gvsigol_core/utils.py:822
 msgid "Search coordinates"
@@ -1454,7 +1452,7 @@ msgstr ""
 
 #: gvsigol_core/views.py:482
 msgid "You must enter an project name"
-msgstr ""
+msgstr "You must enter a project name"
 
 #: gvsigol_core/views.py:496
 #, python-brace-format
@@ -1856,3 +1854,91 @@ msgstr "Markers"
 msgctxt "core"
 msgid "Tabs of the viewer side panel. Without «Layers», layers can only be switched on and off from «Legend». Without «Details», the feature popup has no details or resources buttons."
 msgstr "Tabs of the viewer side panel. Without «Layers», layers can only be switched on and off from «Legend». Without «Details», the feature popup has no details or resources buttons."
+
+
+#: templates/documentation_page.html
+msgctxt "documentation"
+msgid "Is something missing or unclear?"
+msgstr ""
+
+#: templates/documentation_page.html
+msgctxt "documentation"
+msgid "Send a comment"
+msgstr ""
+
+#: templates/documentation_page.html
+msgctxt "documentation"
+msgid "Or write to:"
+msgstr ""
+
+#: templates/documentation_page.html
+msgctxt "documentation"
+msgid "Copy address"
+msgstr ""
+
+#: templates/documentation_page.html
+msgctxt "documentation"
+msgid "Address copied"
+msgstr ""
+
+#: views_docs.py
+msgctxt "documentation"
+msgid "Comment on the manual «{manual}»: {page}"
+msgstr ""
+
+#: views_docs.py
+msgctxt "documentation"
+msgid "Page: {url}"
+msgstr ""
+
+#: views_docs.py
+msgctxt "documentation"
+msgid "Frequently asked questions"
+msgstr "Frequently asked questions"
+
+#: views_docs.py
+msgctxt "documentation"
+msgid "Comment on the frequently asked questions"
+msgstr "Comment on the frequently asked questions"
+
+#: templates/documentation_faq.html
+msgctxt "documentation"
+msgid "Short answers to the most common questions, with a link to the manual that explains each one in detail."
+msgstr "Short answers to the most common questions, with a link to the manual that explains each one in detail."
+
+#: templates/documentation_faq.html
+msgctxt "documentation"
+msgid "Search the questions"
+msgstr "Search the questions"
+
+#: templates/documentation_faq.html
+msgctxt "documentation"
+msgid "Topics"
+msgstr "Topics"
+
+#: templates/documentation_faq.html
+msgctxt "documentation"
+msgid "All topics"
+msgstr "All topics"
+
+#: templates/documentation_faq.html
+msgctxt "documentation"
+msgid "No question matches your search."
+msgstr "No question matches your search."
+
+#: gvsigol_core/templates/project_package_import_result.html:15
+msgid "cancelled"
+msgstr "canceled"
+
+msgid "Import cancelled by the user."
+msgstr "Import canceled by the user."
+
+msgid "Import cancelled by the user. Everything it had created has been undone."
+msgstr "Import canceled by the user. Everything it had created has been undone."
+
+msgid "Cancelled by the user. Nothing was left half done."
+msgstr "Canceled by the user. Nothing was left half done."
+
+msgctxt "package report"
+msgid "Cancelled"
+msgstr "Canceled"

@@ -91,10 +91,8 @@ msgid "Default"
 msgstr "Por defecto"
 
 #: gvsigol_filemanager/templates/browser/export_to_database.html:228
-#, fuzzy
-#| msgid "Data store"
 msgid "Data store is empty"
-msgstr "Almacén de datos"
+msgstr "El almacén de datos está vacío"
 
 #: gvsigol_filemanager/templates/browser/export_to_database.html:246
 msgid "Choose table"

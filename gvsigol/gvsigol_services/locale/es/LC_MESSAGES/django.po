@@ -3541,20 +3541,14 @@ msgstr "Un nuevo almacén será automáticamente creado"
 msgid ""
 "Regular expression for date (empty to disable). Example: "
 "%(sample_regex_pattern)s"
-msgstr ""
-"Expresión regular para fecha (vacío para deshabilitar). Ejemplo: "
-"%(sample_regex_pattern)sExpresión regular para la fecha (vacío para "
-"deshabilitar). Ejemplo: %(sample_regex_pattern)s"
+msgstr "Expresión regular para fecha (vacío para deshabilitar). Ejemplo: %(sample_regex_pattern)s"
 
 #: gvsigol_services/templates/geoserver/layer_upload_imagemosaic.html:101
 #, python-format
 msgid ""
 "Regular expression for elevation (empty to disable). Example: "
 "%(sample_regex_pattern)s"
-msgstr ""
-"Expresión regular para elevación (vacío para deshabilitar). Ejemplo: "
-"%(sample_regex_pattern)sExpresión regular para la elevación (vacío para "
-"deshabilitar). Ejemplo: %(sample_regex_pattern)s"
+msgstr "Expresión regular para elevación (vacío para deshabilitar). Ejemplo: %(sample_regex_pattern)s"
 
 #: gvsigol_services/templates/geoserver/layer_upload_postgis.html:26
 #: gvsigol_services/templates/geoserver/layer_upload_vector.html:42
@@ -4290,10 +4284,8 @@ msgid "Describe brevemente qué datos contiene esta capa..."
 msgstr ""
 
 #: gvsigol_services/templates/layer_update.html:419
-#, fuzzy
-#| msgid "Configure cache options"
 msgid "Configuración de campos"
-msgstr "Configurar opciones de cache"
+msgstr "Configuración de campos"
 
 #: gvsigol_services/templates/layer_update.html:421
 msgid ""
@@ -4319,10 +4311,8 @@ msgid "Descripción para el LLM"
 msgstr ""
 
 #: gvsigol_services/templates/layer_update.html:432
-#, fuzzy
-#| msgid "Visible"
 msgid "Sensible"
-msgstr "Visible"
+msgstr "Sensible"
 
 #: gvsigol_services/templates/layer_update.html:433
 msgid "Relación FK"
@@ -4520,10 +4510,7 @@ msgstr "Es pública"
 msgid ""
 "Non editable permissions since they have been set by a specific permission "
 "tool"
-msgstr ""
-"Permisos no editables ya que han sido establecidos por una herramienta de "
-"permisos específicaPermisos no editables porque han sido aplicados por una "
-"herramienta específica de gestión de permisos"
+msgstr "Permisos no editables ya que han sido establecidos por una herramienta de permisos específica"
 
 #: gvsigol_services/templates/select_layer_permissions.html:108
 msgid "Generic user role image"
@@ -4612,10 +4599,7 @@ msgstr "Eliminar servidor"
 msgid ""
 "The server and all associated elements will be deleted, Do you want to "
 "continue?"
-msgstr ""
-"El servidor y todos los elementos asociados serán eliminados, ¿Desea "
-"continuar?El servidor y todos sus elementos asociados serán eliminados, "
-"¿Desea continuar?"
+msgstr "El servidor y todos los elementos asociados serán eliminados. ¿Desea continuar?"
 
 #: gvsigol_services/templates/server_list.html:193
 msgid "Update server"
@@ -4752,10 +4736,7 @@ msgstr "Eliminar espacio de trabajo"
 #: gvsigol_services/templates/workspace_list.html:184
 msgid ""
 "The workspace and its registered data stores and resources will be deleted"
-msgstr ""
-"El espacio de trabajo y sus almacenes de datos y recursos registrados serán "
-"eliminadosEl espacio de trabajo y los recursos asignados al mismo serán "
-"eliminados"
+msgstr "El espacio de trabajo y sus almacenes de datos y recursos registrados serán eliminados"
 
 #: gvsigol_services/templates/workspace_list.html:239
 msgid "Update workspace"
@@ -4838,10 +4819,7 @@ msgstr ""
 #: gvsigol_services/views.py:600
 #, python-brace-format
 msgid "Invalid datastore name: '{value}'. Identifiers must be in lowercase."
-msgstr ""
-"Nombre de almacén de datos no válido: '{value}'. Los identificadores deben "
-"estar en minúsculas.Nombre de almacén no válido: '{value}'. Los "
-"identificadores deben escribirse en minúsculas."
+msgstr "Nombre de almacén de datos no válido: '{value}'. Los identificadores deben estar en minúsculas."
 
 #: gvsigol_services/views.py:611
 msgid "Schema name is required"

@@ -26,7 +26,7 @@ msgstr "Catalão"
 
 #: gvsigol/basetypes.py:33 gvsigol/settings.py:66
 msgid "German"
-msgstr ""
+msgstr "Alemão"
 
 #: gvsigol/basetypes.py:34 gvsigol/settings.py:64
 msgid "English"
@@ -37,14 +37,10 @@ msgid "Spanish"
 msgstr "Espanhol"
 
 #: gvsigol/basetypes.py:36 gvsigol/settings.py:65
-#, fuzzy
-#| msgid "Portuguese"
 msgid "Portuguese"
 msgstr "Português"
 
 #: gvsigol/basetypes.py:37 gvsigol/settings.py:67
-#, fuzzy
-#| msgid "Portuguese"
 msgid "Brazilian Portuguese"
 msgstr "Português do Brasil"
 
@@ -54,4 +50,4 @@ msgstr "Valenciano"
 
 #: gvsigol/settings.py:68
 msgid "Basque"
-msgstr ""
+msgstr "Basco"

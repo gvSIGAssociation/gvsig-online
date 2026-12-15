@@ -23,21 +23,21 @@ msgstr "Nome"
 
 #: gvsigol_core/static/js/lib/_trans.gvsigol.js:3
 msgid "Workspace"
-msgstr ""
+msgstr "Espaço de trabalho"
 
 #: gvsigol_core/static/js/lib/_trans.gvsigol.js:4
 msgid "Datastore"
-msgstr ""
+msgstr "Armazém de dados"
 
 #: gvsigol_core/static/js/lib/_trans.gvsigol.js:5
 #: gvsigol_core/static/js/lib/_trans.gvsigol.js:36
 msgid "Version"
-msgstr "Version"
+msgstr "Versão"
 
 #: gvsigol_core/static/js/lib/_trans.gvsigol.js:6
 #: gvsigol_core/static/js/lib/_trans.gvsigol.js:37
 msgid "Summary"
-msgstr "Sumário"
+msgstr "Resumo"
 
 #: gvsigol_core/static/js/lib/_trans.gvsigol.js:7
 #: gvsigol_core/static/js/lib/_trans.gvsigol.js:38
@@ -49,7 +49,7 @@ msgstr "Solicitações"
 #: gvsigol_core/static/js/lib/_trans.gvsigol.js:39
 #: gvsigol_core/static/js/lib/_trans.gvsigol.js:47
 msgid "Supported CRS"
-msgstr "CRS Suportado"
+msgstr "CRS suportados"
 
 #: gvsigol_core/static/js/lib/_trans.gvsigol.js:9
 #: gvsigol_core/static/js/lib/_trans.gvsigol.js:40
@@ -149,30 +149,30 @@ msgstr "Data de impressão"
 
 #: gvsigol_core/static/js/lib/_trans.gvsigol.js:27
 msgid "Printing message"
-msgstr "Impressão da mensagem"
+msgstr "Mensagem de impressão"
 
 #: gvsigol_core/static/js/lib/_trans.gvsigol.js:28
 #: gvsigol_core/static/js/lib/_trans.gvsigol.js:35
 msgid "Draw rectangle"
-msgstr ""
+msgstr "Desenhar retângulo"
 
 #: gvsigol_core/static/js/lib/_trans.gvsigol.js:29
 #: gvsigol_core/static/js/lib/_trans.gvsigol.js:32
 msgid "Parar proceso"
-msgstr ""
+msgstr "Parar processo"
 
 #: gvsigol_core/static/js/lib/_trans.gvsigol.js:30
 msgid "too_many_tiles"
-msgstr ""
+msgstr "Número excessivo de tiles"
 
 #: gvsigol_core/static/js/lib/_trans.gvsigol.js:31
 #: gvsigol_core/static/js/lib/_trans.gvsigol.js:33
 msgid "tile process ended"
-msgstr ""
+msgstr "O processo de geração de tiles da camada base terminou"
 
 #: gvsigol_core/static/js/lib/_trans.gvsigol.js:34
 msgid "Parando"
-msgstr ""
+msgstr "Parando"
 
 #: gvsigol_core/static/js/lib/tools/CloseMeasureControl.js:35
 msgid "Close measure tools"
@@ -212,12 +212,12 @@ msgstr "Clique para iniciar a medição"
 #: gvsigol_core/static/js/lib/tools/MeasureAngleControl.js:282
 #: gvsigol_core/static/js/lib/tools/measureAngle.js:362
 msgid "Interior angle"
-msgstr ""
+msgstr "Ângulo interior"
 
 #: gvsigol_core/static/js/lib/tools/MeasureAngleControl.js:283
 #: gvsigol_core/static/js/lib/tools/measureAngle.js:363
 msgid "Exterior angle"
-msgstr ""
+msgstr "Ângulo exterior"
 
 #: gvsigol_core/static/js/lib/tools/MeasureAreaControl.js:126
 msgid "Measure area and perimeter"
@@ -226,12 +226,12 @@ msgstr "Medir área e perímetro"
 #: gvsigol_core/static/js/lib/tools/MeasureAreaControl.js:245
 #: gvsigol_core/static/js/lib/tools/measureArea.js:325
 msgid "Area"
-msgstr ""
+msgstr "Área"
 
 #: gvsigol_core/static/js/lib/tools/MeasureAreaControl.js:246
 #: gvsigol_core/static/js/lib/tools/measureArea.js:326
 msgid "Perimeter"
-msgstr ""
+msgstr "Perímetro"
 
 # measureLength.js
 #: gvsigol_core/static/js/lib/tools/MeasureLengthControl.js:126
@@ -246,7 +246,7 @@ msgstr "Mostrar ferramentas de medida"
 
 #: gvsigol_core/static/js/lib/tools/SelectBoxControl.js:88
 msgid "Select features"
-msgstr "Selecione vários recursos"
+msgstr "Selecionar elementos"
 
 #: gvsigol_core/static/js/lib/tools/SelectByBufferControl.js:58
 msgid "Select by buffer"
@@ -255,7 +255,7 @@ msgstr "Selecionar por buffer"
 #: gvsigol_core/static/js/lib/tools/SelectByBufferControl.js:130
 #: gvsigol_core/static/js/lib/tools/selectFeatureByBuffer.js:176
 msgid "Select buffer radius (meters)"
-msgstr ""
+msgstr "Selecione o raio do buffer (metros)"
 
 #: gvsigol_core/static/js/lib/tools/SelectByBufferControl.js:132
 #: gvsigol_core/static/js/lib/tools/SelectionTable.js:267
@@ -266,7 +266,7 @@ msgstr "Pesquisar"
 
 #: gvsigol_core/static/js/lib/tools/SelectFeatureControl.js:42
 msgid "Select feature"
-msgstr "Selecione um recurso"
+msgstr "Selecionar elemento"
 
 #: gvsigol_core/static/js/lib/tools/SelectToolBar.js:42
 msgid "Show selection tools"
@@ -281,7 +281,7 @@ msgstr "Processando solicitação"
 #: gvsigol_core/static/js/lib/tools/SelectionTable.js:268
 #: gvsigol_core/static/js/lib/tools/attributeTable.js:341
 msgid "Showing"
-msgstr "Exibição"
+msgstr "Mostrando"
 
 #: gvsigol_core/static/js/lib/tools/SelectionTable.js:268
 #: gvsigol_core/static/js/lib/tools/SelectionTable.js:269
@@ -292,14 +292,14 @@ msgstr "Exibição"
 #: gvsigol_core/static/js/lib/tools/attributeTable.js:343
 #: gvsigol_core/static/js/lib/tools/attributeTable.js:344
 msgid "registers"
-msgstr "Cadastros"
+msgstr "registros"
 
 #: gvsigol_core/static/js/lib/tools/SelectionTable.js:269
 #: gvsigol_core/static/js/lib/tools/SelectionTable.js:270
 #: gvsigol_core/static/js/lib/tools/attributeTable.js:342
 #: gvsigol_core/static/js/lib/tools/attributeTable.js:343
 msgid "Showing from"
-msgstr "Exibição de"
+msgstr "Mostrando de"
 
 #: gvsigol_core/static/js/lib/tools/SelectionTable.js:269
 #: gvsigol_core/static/js/lib/tools/SelectionTable.js:270
@@ -310,10 +310,8 @@ msgstr "a"
 
 #: gvsigol_core/static/js/lib/tools/SelectionTable.js:269
 #: gvsigol_core/static/js/lib/tools/attributeTable.js:342
-#, fuzzy
-#| msgid "of"
 msgid " of"
-msgstr "de"
+msgstr " de"
 
 #: gvsigol_core/static/js/lib/tools/SelectionTable.js:270
 #: gvsigol_core/static/js/lib/tools/attributeTable.js:343
@@ -323,7 +321,7 @@ msgstr "de"
 #: gvsigol_core/static/js/lib/tools/SelectionTable.js:271
 #: gvsigol_core/static/js/lib/tools/attributeTable.js:344
 msgid "Filtering"
-msgstr "Filtro"
+msgstr "Filtrando"
 
 #: gvsigol_core/static/js/lib/tools/SelectionTable.js:273
 #: gvsigol_core/static/js/lib/tools/attributeTable.js:346
@@ -377,11 +375,11 @@ msgstr "Identificador inválido. Não é possível obter a geometria solicitada"
 
 #: gvsigol_core/static/js/lib/tools/ShowMeasureToolbar.js:37
 msgid "Herramientas de medida"
-msgstr ""
+msgstr "Ferramentas de medida"
 
 #: gvsigol_core/static/js/lib/tools/attributeTable.js:274
 msgid "Print selection"
-msgstr "Seleção de impressão"
+msgstr "Imprimir seleção"
 
 #: gvsigol_core/static/js/lib/tools/attributeTable.js:283
 #: gvsigol_core/static/js/lib/tools/attributeTable.js:297
@@ -403,7 +401,7 @@ msgstr "Limpar seleção"
 
 #: gvsigol_core/static/js/lib/tools/attributeTable.js:312
 msgid "PDF Report"
-msgstr ""
+msgstr "Relatório PDF"
 
 #: gvsigol_core/static/js/lib/tools/attributeTable.js:565
 msgid "Advanced filter"
@@ -437,7 +435,7 @@ msgstr "Limpar filtro"
 
 #: gvsigol_core/static/js/lib/tools/attributeTable.js:1169
 msgid "Item"
-msgstr ""
+msgstr "Item"
 
 #: gvsigol_core/static/js/lib/tools/attributeTable.js:1232
 msgid "Report title"
@@ -482,15 +480,13 @@ msgstr "Gerar PDF"
 
 #: gvsigol_core/static/js/lib/tools/attributeTable.js:1353
 msgid "El número máximo de campos a mostrar en la impresión es 8"
-msgstr ""
+msgstr "O número máximo de campos a mostrar na impressão é 8"
 
 #: gvsigol_core/static/js/lib/tools/cleanMap.js:36
 msgid "Clean map"
 msgstr "Limpar mapa"
 
 #: gvsigol_core/static/js/lib/tools/coordinateCalculator.js:38
-#, fuzzy
-#| msgid "Coordinates"
 msgid "Coordinate calculator"
 msgstr "Coordenadas"
 
@@ -535,7 +531,7 @@ msgstr "Graus, minutos e segundos"
 #: gvsigol_core/static/js/lib/tools/coordinateCalculator.js:160
 #: gvsigol_core/static/js/lib/tools/coordinateCalculator.js:338
 msgid "X/Y"
-msgstr ""
+msgstr "X/Y"
 
 #: gvsigol_core/static/js/lib/tools/coordinateCalculator.js:171
 #: gvsigol_core/static/js/lib/tools/coordinateCalculator.js:220
@@ -586,7 +582,7 @@ msgstr "Algum valor está fora da faixa"
 
 #: gvsigol_core/static/js/lib/tools/exportToPDF.js:36
 msgid "Export to PDF"
-msgstr ""
+msgstr "Exportar para PDF"
 
 # exportToPDF.js
 #: gvsigol_core/static/js/lib/tools/exportToPDF.js:77
@@ -596,7 +592,7 @@ msgstr "Título do mapa"
 
 #: gvsigol_core/static/js/lib/tools/exportToPDF.js:91
 msgid "Exportar a PDF"
-msgstr ""
+msgstr "Exportar para PDF"
 
 # geolocation.js
 #: gvsigol_core/static/js/lib/tools/geolocation.js:35
@@ -610,7 +606,7 @@ msgstr "Informação do ponto"
 
 #: gvsigol_core/static/js/lib/tools/getFeatureInfo.js:502
 msgid "Elevation"
-msgstr ""
+msgstr "Elevação"
 
 #: gvsigol_core/static/js/lib/tools/getFeatureInfo.js:508
 msgid "Coordinates"
@@ -623,7 +619,7 @@ msgstr "Mais informações sobre o elemento"
 #: gvsigol_core/static/js/lib/tools/getFeatureInfo.js:607
 #: gvsigol_core/static/js/lib/tools/getFeatureInfo.js:1043
 msgid "Multimedia resources"
-msgstr "Recursos multimédia"
+msgstr "Recursos multimídia"
 
 #: gvsigol_core/static/js/lib/tools/getFeatureInfo.js:617
 #: gvsigol_core/static/js/lib/tools/getFeatureInfo.js:753
@@ -646,18 +642,16 @@ msgid "Feature info"
 msgstr "Informação"
 
 #: gvsigol_core/static/js/lib/tools/measureArea.js:36
-#, fuzzy
-#| msgid "Measure angle"
 msgid "Measure area"
-msgstr "Medir ângulo"
+msgstr "Medir área"
 
 #: gvsigol_core/static/js/lib/tools/navigationHistory.js:43
 msgid "Next view"
-msgstr "Vista seguinte"
+msgstr "Próxima visualização"
 
 #: gvsigol_core/static/js/lib/tools/navigationHistory.js:53
 msgid "Last view"
-msgstr "Vista anterior"
+msgstr "Visualização anterior"
 
 #: gvsigol_core/static/js/lib/tools/projectZoom.js:37
 msgid "Project zoom"
@@ -677,21 +671,15 @@ msgid "Find"
 msgstr "Buscar"
 
 #: gvsigol_core/static/js/lib/tools/selectFeature.js:43
-#, fuzzy
-#| msgid "Select feature"
 msgid "Select Feature"
-msgstr "Selecione um recurso"
+msgstr "Selecionar elemento"
 
 #: gvsigol_core/static/js/lib/tools/selectFeature.js:135
 #: gvsigol_core/static/js/lib/tools/selectFeatureByBuffer.js:159
-#, fuzzy
-#| msgid "No layers available"
 msgid "No layers available."
-msgstr "Não há camadas disponíveis"
+msgstr "Nenhuma camada disponível."
 
 #: gvsigol_core/static/js/lib/tools/selectFeatureByBuffer.js:44
-#, fuzzy
-#| msgid "Select by buffer"
 msgid "Select Feature By Buffer"
 msgstr "Selecionar por buffer"
 
@@ -701,15 +689,15 @@ msgstr "Compartilhar visualização"
 
 #: gvsigol_core/static/js/lib/tools/shareView.js:108
 msgid "Marque para que la URL no expire"
-msgstr ""
+msgstr "Marque para que a URL não expire"
 
 #: gvsigol_core/static/js/lib/tools/shareView.js:117
 msgid "Guardar URL"
-msgstr ""
+msgstr "Salvar URL"
 
 #: gvsigol_core/static/js/lib/tools/shareView.js:118
 msgid "Copiar URL"
-msgstr ""
+msgstr "Copiar URL"
 
 # viewer.js
 #: gvsigol_core/static/js/lib/viewer.js:154
@@ -719,11 +707,9 @@ msgstr "Em branco"
 #: gvsigol_core/static/js/lib/widgets/downloadManagerClientBase.js:59
 #: gvsigol_core/static/js/lib/widgets/downloadManagerClientBase.js:83
 msgid "Download links"
-msgstr "Links para baixar "
+msgstr "Links de download"
 
 #: gvsigol_core/static/js/lib/widgets/downloadManagerClientBase.js:64
-#, fuzzy
-#| msgid "Download shapefile"
 msgid "Download ShapeFile"
 msgstr "Baixar shapefile"
 
@@ -736,24 +722,22 @@ msgid "Download GML"
 msgstr "Baixar GML"
 
 #: gvsigol_core/static/js/lib/widgets/downloadManagerClientBase.js:88
-#, fuzzy
-#| msgid "Downloads"
 msgid "Download raster data"
-msgstr "Baixar"
+msgstr "Baixar dados raster"
 
 #: gvsigol_core/static/js/lib/widgets/gvsigolResourceManager.js:100
 msgid "Some files could not be uploaded:"
-msgstr ""
+msgstr "Alguns arquivos não puderam ser enviados:"
 
 #: gvsigol_core/static/js/lib/widgets/gvsigolResourceManager.js:211
 msgid ""
 "Version conflict: the feature was edited concurrently. Restart your editing "
 "session to get the last version."
-msgstr ""
+msgstr "Conflito de versões: o elemento foi editado simultaneamente. Reinicie sua sessão de edição para obter a última versão."
 
 #: gvsigol_core/static/js/lib/widgets/gvsigolResourceManager.js:215
 msgid "Error deleting resource"
-msgstr ""
+msgstr "Erro ao excluir recurso"
 
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:266
 msgid "Find layer"
@@ -806,12 +790,12 @@ msgstr "segundo(s)"
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:610
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:660
 msgid "Clear"
-msgstr ""
+msgstr "Limpar"
 
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:613
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:663
 msgid "apply relative date"
-msgstr "aplicar data de referência"
+msgstr "aplicar data relativa"
 
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:668
 msgid "From"
@@ -819,7 +803,7 @@ msgstr "Desde"
 
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:669
 msgid "To"
-msgstr "a"
+msgstr "Até"
 
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:670
 msgid "Step"
@@ -842,9 +826,7 @@ msgstr "Camadas temporárias"
 msgid ""
 "Only relative intervals can be defined if the other field is PRESENT or a "
 "concrete date."
-msgstr ""
-"Apenas intervalos relativos podem ser definidos se o outro campo for "
-"PRESENTE ou uma data concreta"
+msgstr "Somente intervalos relativos podem ser definidos se o outro campo for PRESENTE ou uma data concreta."
 
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:802
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:814
@@ -852,9 +834,7 @@ msgstr ""
 msgid ""
 "Only PRESENT is available in Instant mode. You need to define a RANGE to use "
 "relative intervals"
-msgstr ""
-"Somente a opção PRESENT está disponível no modo Instantâneo. Você precisa "
-"definir uma escala para usar intervalos relativos"
+msgstr "Somente PRESENTE está disponível no modo Instantâneo. Você precisa definir um INTERVALO para usar intervalos relativos"
 
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:1809
 msgid "No layer"
@@ -862,11 +842,11 @@ msgstr "Nenhuma camada"
 
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:1853
 msgid "temporary_field"
-msgstr "Parâmetro temporal"
+msgstr "Campo temporal"
 
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:1862
 msgid "temporary_endfield"
-msgstr " Campo tempo (intervalo final)"
+msgstr "Campo temporal final"
 
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:1866
 msgid "Image Mosaic"
@@ -878,7 +858,7 @@ msgstr "Tabela de atributos"
 
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:1954
 msgid "Downloads"
-msgstr "Baixar"
+msgstr "Downloads"
 
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:1960
 msgid "Metadata"
@@ -890,11 +870,11 @@ msgstr "Zoom para camada"
 
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:1976
 msgid "Crear GML Catastro"
-msgstr ""
+msgstr "Criar GML Catastro"
 
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:1980
 msgid "Descarga de GML de Catastro"
-msgstr ""
+msgstr "Download de GML do Catastro"
 
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:2003
 msgid "Opacity"
@@ -902,11 +882,11 @@ msgstr "Opacidade"
 
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:2005
 msgid "Swipe"
-msgstr ""
+msgstr "Swipe"
 
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:2077
 msgid "Parcelas catastrales no validas"
-msgstr ""
+msgstr "Parcelas cadastrais inválidas"
 
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:2138
 msgid "Show in geonetwork"
@@ -963,12 +943,12 @@ msgstr "Selecionar operador"
 #: gvsigol_core/static/js/lib/widgets/rawFilter.js:182
 #: gvsigol_core/static/js/lib/widgets/rawFilter.js:187
 msgid "Equal to"
-msgstr "É o mesmo que"
+msgstr "É igual a"
 
 #: gvsigol_core/static/js/lib/widgets/rawFilter.js:89
 #: gvsigol_core/static/js/lib/widgets/rawFilter.js:183
 msgid "Smaller than"
-msgstr "É menos que"
+msgstr "É menor que"
 
 #: gvsigol_core/static/js/lib/widgets/rawFilter.js:90
 #: gvsigol_core/static/js/lib/widgets/rawFilter.js:184
@@ -1140,3 +1120,18 @@ msgstr "Você deve preencher todos os campos"
 #~ msgstr ""
 #~ "A camada não existe ou a sessão do Geoserver expirou. Deve sair do gvSIG "
 #~ "Online e entrar novamente para reiniciar a sessão"
+
+msgid "Download Layer Resources"
+msgstr "Baixar recursos da camada"
+
+#: gvsigol_core/static/js/lib/viewer.js
+msgid "Error loading the layer"
+msgstr "Erro ao carregar a camada"
+
+#: gvsigol_core/static/js/lib/viewer.js
+msgid ""
+"The layer '%(layer)s' is defined in %(tileProj)s but the map is in %(mapProj)s. "
+"Reprojection between metric and geographic systems is computationally very "
+"expensive and could freeze the browser. The layer will not be displayed in "
+"this projection."
+msgstr "A camada '%(layer)s' está definida em %(tileProj)s, mas o mapa está em %(mapProj)s. A reprojeção entre sistemas métricos e geográficos é computacionalmente muito custosa e pode travar o navegador. A camada não será exibida nesta projeção."

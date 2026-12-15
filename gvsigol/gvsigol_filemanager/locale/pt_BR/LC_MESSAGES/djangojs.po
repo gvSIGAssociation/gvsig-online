@@ -61,4 +61,4 @@ msgstr "Você deve selecionar um arquivo"
 
 #: gvsigol_filemanager/static/js/lib/_trans.gvsigol.js:3
 msgid "Try again"
-msgstr ""
+msgstr "Tentar novamente"

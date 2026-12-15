@@ -1,0 +1,13 @@
+{% load i18n %}{# Bloque «Enviar un comentario» del lector y de las preguntas frecuentes (solo con DOCS_FEEDBACK_EMAIL; T33). Recibe «feedback». #}
+{% if feedback %}
+<aside class="doc-feedback" data-testid="documentation-feedback">
+	<p class="doc-feedback__question">{% trans "Is something missing or unclear?" context "documentation" %}</p>
+	<a class="doc-action" href="{{ feedback.mailto }}" data-testid="documentation-feedback-send"><i class="fa fa-envelope-o" aria-hidden="true"></i> {% trans "Send a comment" context "documentation" %}</a>
+	<span class="doc-feedback__address">{% trans "Or write to:" context "documentation" %} <code id="doc-feedback-email">{{ feedback.email }}</code>
+		<button type="button" class="doc-action doc-feedback__copy" id="doc-feedback-copy" data-testid="documentation-feedback-copy"
+			aria-label="{% trans "Copy address" context "documentation" %}" title="{% trans "Copy address" context "documentation" %}"
+			data-copied="{% trans "Address copied" context "documentation" %}"><i class="fa fa-clipboard" aria-hidden="true"></i></button>
+		<span class="doc-feedback__copied" id="doc-feedback-copied" role="status" aria-live="polite"></span>
+	</span>
+</aside>
+{% endif %}

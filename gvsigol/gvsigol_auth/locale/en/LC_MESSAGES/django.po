@@ -120,7 +120,7 @@ msgstr ""
 
 #: gvsigol_auth/templates/group_list.html:55
 msgid "The group will be removed, Do you want continue?"
-msgstr ""
+msgstr "The group will be deleted. Do you want to continue?"
 
 #: gvsigol_auth/templates/group_list.html:58
 #: gvsigol_auth/templates/role_list.html:58
@@ -248,7 +248,7 @@ msgstr ""
 
 #: gvsigol_auth/templates/login.html:56
 msgid "Sign In"
-msgstr ""
+msgstr "Sign in"
 
 #: gvsigol_auth/templates/login.html:61
 msgid "I forgot my password"
@@ -260,7 +260,7 @@ msgstr ""
 
 #: gvsigol_auth/templates/password_reset.html:47
 msgid "Insert your username"
-msgstr ""
+msgstr "Enter your username"
 
 #: gvsigol_auth/templates/password_reset.html:52
 #: gvsigol_auth/templates/registration/password_reset_confirm.html:61
@@ -281,11 +281,11 @@ msgstr ""
 
 #: gvsigol_auth/templates/registration/password_reset_confirm.html:41
 msgid "Enter new your password"
-msgstr ""
+msgstr "Enter your new password"
 
 #: gvsigol_auth/templates/registration/password_reset_confirm.html:52
 msgid "Insert new password"
-msgstr ""
+msgstr "Enter new password"
 
 #: gvsigol_auth/templates/registration/password_reset_confirm.html:56
 msgid "Confirm new password"
@@ -301,7 +301,7 @@ msgstr ""
 
 #: gvsigol_auth/templates/registration/password_reset_confirm.html:96
 msgid "Password has contain at least 8 characters"
-msgstr ""
+msgstr "Password must contain at least 8 characters"
 
 #: gvsigol_auth/templates/role_list.html:11
 msgid "Add role"
@@ -314,7 +314,7 @@ msgstr ""
 
 #: gvsigol_auth/templates/role_list.html:55
 msgid "The role will be removed, Do you want continue?"
-msgstr ""
+msgstr "The role will be deleted. Do you want to continue?"
 
 #: gvsigol_auth/templates/user_add.html:39
 #: gvsigol_auth/templates/user_update.html:25
@@ -323,7 +323,7 @@ msgstr ""
 
 #: gvsigol_auth/templates/user_add.html:54
 msgid "First Name"
-msgstr ""
+msgstr "First name"
 
 #: gvsigol_auth/templates/user_add.html:95
 #: gvsigol_auth/templates/user_update.html:65
@@ -370,11 +370,11 @@ msgstr ""
 
 #: gvsigol_auth/templates/user_list.html:27
 msgid "is superuser"
-msgstr ""
+msgstr "Is superuser"
 
 #: gvsigol_auth/templates/user_list.html:28
 msgid "is staff"
-msgstr ""
+msgstr "Manages projects"
 
 #: gvsigol_auth/templates/user_list.html:65
 #: gvsigol_auth/templates/user_list.html:159
@@ -383,7 +383,7 @@ msgstr ""
 
 #: gvsigol_auth/templates/user_list.html:68
 msgid "The user will be removed, Do you want continue?"
-msgstr ""
+msgstr "The user will be deleted. Do you want to continue?"
 
 #: gvsigol_auth/templates/user_list.html:166
 msgid "Update user"
@@ -409,7 +409,7 @@ msgstr ""
 
 #: gvsigol_auth/utils.py:123
 msgid "You can reset your password by clicking the link bellow"
-msgstr ""
+msgstr "You can reset your password by clicking the link below"
 
 #: gvsigol_auth/utils.py:125
 msgid ""

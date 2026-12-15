@@ -3214,7 +3214,7 @@ def documentation(request):
         
     # Manuales en Markdown: el core según su público (visores o administración) y el resto con
     # los plugins. El mismo reparto se usa en el índice y en el lateral del lector.
-    md_cards = {'viewer': [], 'admin': [], 'plugins': []}
+    md_cards = {'viewer': [], 'admin': [], 'plugins': [], 'mobile': []}
     admin_core = docs_center.STAFF_CORE_APPS | docs_center.SUPERUSER_CORE_APPS
 
     # Tarjetas PDF del entorno (docs.yml de su app). Un override ocupa el sitio del manual que sustituye.
@@ -3239,14 +3239,26 @@ def documentation(request):
         viewer_ui = docs_center.VIEWER_UI_MANUALS.get(key)
         if viewer_ui and viewer_ui not in available_viewers:
             continue
-        if manual.is_core:
+        if key in docs_center.MOBILE_MANUALS:
+            group = 'mobile'
+        elif manual.is_core:
             group = 'admin' if manual.audience in ('staff', 'superuser') or manual.app in admin_core else 'viewer'
         else:
             group = 'plugins'
         override = overrides.pop(key, None)
         entry = pdf_card(override) if override else None
         if entry:
-            md_cards[override.group].append(entry)
+            # El PDF del entorno (p. ej. su manual de gvSIG Mapps) en el sitio del manual que sustituye
+            md_cards['mobile' if group == 'mobile' else override.group].append(entry)
+        elif manual.external:
+            # Se lee en la web pública, en el idioma del usuario (T35)
+            md_cards[group].append({
+                'url': docs_center.public_url(manual, lang=lang),
+                'title': docs_center.text_for(manual.title, lang),
+                'desc': docs_center.text_for(manual.description, lang),
+                'icon': manual.icon,
+                'external': True,
+            })
         else:
             shown_lang = manual.shown_lang(lang)
             md_cards[group].append({
@@ -3285,6 +3297,8 @@ def documentation(request):
         'md_viewer_manuals': md_cards['viewer'],
         'md_admin_manuals': md_cards['admin'],
         'md_plugin_manuals': md_cards['plugins'],
+        'md_mobile_manuals': md_cards['mobile'],
+        'faq_url': reverse('documentation_faq') if docs_center.visible_faq(request.user) else None,
     }
     
     if admin:

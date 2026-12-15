@@ -17,7 +17,7 @@ Objetivo: que una pantalla nueva o retocada se vea igual venga del módulo que v
 1. **Los colores de interfaz salen del tema**, nunca de un hex fijo:
    administración `var(--gol-accent)` / `--gol-accent-dk` / `--gol-accent-lt`; SPA, el tema de `@scolab/common`.
 2. **No cambiar la paleta** de los skins ni los colores de datos (leyendas, estados de negocio, simbología).
-3. **Los PDF no se tocan** (`gvsigol_core/templates/documentation_pdf.css`, plantillas `@page` de plugins,
+3. **Los PDF no se tocan** (plantilla de los manuales en `gvsig_doc/gvSIG/pdf/`, plantillas `@page` de plugins,
    impresión MapFish): colores y fuentes fijos a propósito.
 4. **Textos de interfaz siempre traducibles** (Django `{% trans %}`, SPA `t()`), en tipo frase.
 5. **No renombrar clases, ids, `data-testid` ni textos que usan los E2E** (`gvsigol-e2e`) sin actualizar los tests.

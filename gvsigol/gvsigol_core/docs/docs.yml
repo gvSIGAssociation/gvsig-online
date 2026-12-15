@@ -16,7 +16,8 @@
 #   (el primero de LANGUAGES) y, si tampoco existe, en «es» (idioma de origen), marcada como tal.
 # - El título de cada página es su primer encabezado «# ...».
 # - Enlaces: relativos dentro del mismo manual (otra.md#ancla, img/x.png, ../assets/y.sld);
-#   a otro manual, doc:<paquete>/<página>.md#ancla (p. ej. doc:gvsigol_plugin_viewer3d/index.md).
+#   a otro manual, doc:<paquete>/<página>.md#ancla (p. ej. doc:gvsigol_plugin_viewer3d/index.md), o
+#   doc:<paquete>/<manual>/<página>.md si el nombre de la página se repite en varios manuales.
 # - audience: public (cualquiera, también sin iniciar sesión) | user (con sesión) |
 #   staff (personal y superusuarios) | superuser. Una página puede restringirse más que su manual.
 #   En un plugin o app de proyecto el manual solo aparece si está instalado. Con audience public o
@@ -46,5 +47,44 @@
 #   Los PDF se sirven en /gvsigonline/documentation/<app>/_cards/<slug>/ con la misma comprobación
 #   de audiencia. Si la tarjeta o el override sustituyen a un PDF antiguo del core (guía de
 #   administración, manuales de los visores), ese PDF deja de mostrarse.
+#
+# Personalización de la instalación (solo en la app de proyecto y solo si el cliente la pide; la
+# prepara Scolab antes de desplegar, decisiones T22–T24 y T38 del centro de documentación):
+#
+#   <app de proyecto>/docs/personalizacion/
+#     marca.yml                     marca del PDF de los manuales (todas las claves opcionales):
+#                                     nombre: Geoportal do Tocantins          portada y pie (por defecto GVSIGOL_NAME)
+#                                     subtitulo: {pt-br: ..., es: ...}         bajo el nombre, en la portada
+#                                     logo: logo.png                           portada (y cabecera si no hay logo_cabecera)
+#                                     logo_cabecera: logo-horizontal.svg       cabecera de cada página
+#                                     colores: {principal: '#1d6b3a', oscuro: '#124a27'}   oscuro, opcional
+#     logo.png                      con calidad de impresión: SVG, o PNG/JPG de 530 px de ancho o más
+#                                   (380 px el de la cabecera)
+#     paginas/<idioma>/*.md         opcional: páginas tras la portada del PDF (créditos, contrato…), en
+#                                   orden de nombre (10-creditos.md, 20-contrato.md) y en todos los manuales;
+#     paginas/<idioma>/<ruta>/*.md  las de la carpeta de un manual (su path en manuales.yml, p. ej.
+#                                   gvSIGOnline/visor) solo en él, y sustituyen a la común del mismo nombre.
+#                                   Idioma: el del PDF, si no el principal y si no «es». Solo en el PDF.
+#     capturas/<idioma>/<ruta>      sustituye a la imagen gvSIG/docs/<idioma>/<ruta> de los manuales
+#                                   centrales, en el lector y en el PDF; las del idioma principal y
+#                                   las de capturas/es/ valen también para los demás idiomas. La lista
+#                                   de capturas de cada manual: gvsig_doc/scripts/capturas.py
+#     faq.yml                       preguntas frecuentes de la instalación (opcional, T27):
+#                                     ocultar: [guardar-vista]            ids de preguntas centrales
+#                                     temas: {geoportal: {pt-br: Geoportal, es: Geoportal}}   temas nuevos
+#                                     preguntas:                          las propias, tras las centrales
+#                                       - id: acesso-geoportal            distinto de los centrales
+#                                         pregunta: {pt-br: "Como acesso o geoportal?"}
+#                                         respuesta: {pt-br: "Markdown, con enlaces doc: como los manuales"}
+#                                         temas: [geoportal, visor]
+#                                         audiencia: user                 public (por defecto) | user | staff | superuser
+#                                   Para cambiar una central: ocultarla y añadir la propia con otro id.
+#
+# - Sin esta carpeta, o sin logo en marca.yml, el PDF lleva la marca de gvSIG Online: la del cliente
+#   solo aparece cuando se decide expresamente. El lector no cambia: ya usa el logo, el skin y el
+#   nombre de la instalación (los colores de marca.yml son solo para el PDF).
+# - Lo que no es válido (clave desconocida, color mal escrito, logo inexistente o pequeño) se
+#   ignora con un aviso en el log del backend.
+# - Va con la app: un cambio se ve al desplegarla. Los PDF guardados se regeneran solos.
 
 manuals: []

@@ -19,15 +19,15 @@ msgstr ""
 
 #: gvsigol_statistics/templates/dashboard_statistics.html:11
 msgid "Petitions from date"
-msgstr "Petições de"
+msgstr "Requisições desde"
 
 #: gvsigol_statistics/templates/dashboard_statistics.html:16
 msgid "Petitions to date"
-msgstr "Petições até"
+msgstr "Requisições até"
 
 #: gvsigol_statistics/templates/dashboard_statistics.html:21
 msgid "Petitions done by"
-msgstr "Petições feitas por"
+msgstr "Requisições feitas por"
 
 #: gvsigol_statistics/templates/dashboard_statistics.html:24
 msgid "Anonymous"
@@ -55,7 +55,7 @@ msgstr "Dia"
 
 #: gvsigol_statistics/templates/dashboard_statistics.html:47
 msgid "Total petitions"
-msgstr "Total petições"
+msgstr "Total de requisições"
 
 #: gvsigol_statistics/templates/dashboard_statistics.html:58
 msgid "Interval"
@@ -63,7 +63,7 @@ msgstr "Intervalo"
 
 #: gvsigol_statistics/templates/dashboard_statistics.html:60
 msgid "Num petitions"
-msgstr "Num. petições"
+msgstr "Núm. requisições"
 
 #: gvsigol_statistics/templates/dashboard_statistics_menu.html:5
 #: gvsigol_statistics/templates/dashboard_statistics_menu.html:7

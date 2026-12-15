@@ -1,0 +1,149 @@
+{% extends "documentation_page.html" %}
+{% load i18n %}
+{# Preguntas frecuentes (T26–T28): las centrales de gvsig_doc (gvSIG/faq/) y las de la personalización de la instalación, #}
+{# con un filtro por texto y por tema en el navegador. Cada pregunta tiene su dirección: #faq-<id>. #}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block layout_class %} doc-layout--wide{% endblock %}
+
+{% block extra_style %}
+	.doc-layout--wide { grid-template-columns: 260px minmax(0, 1fr); }
+	.doc-faq { max-width: 860px; }
+	.doc-faq__title { margin: 0 0 8px; font-size: 32px; font-weight: 700; line-height: 1.2; color: var(--pl-text); }
+	.doc-faq__lead { margin: 0 0 24px; max-width: 70ch; font-size: 15px; line-height: 1.55; color: var(--pl-muted); }
+	.doc-faq__search { position: relative; margin-bottom: 14px; }
+	.doc-faq__search .fa { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--pl-muted); pointer-events: none; }
+	.doc-faq__search input {
+		width: 100%; padding: 9px 12px 9px 36px; border: 1px solid var(--pl-border); border-radius: 8px;
+		background: var(--pl-white); font-size: 15px; color: var(--pl-text);
+	}
+	.doc-faq__search input:focus { outline: none; border-color: var(--pl-accent); box-shadow: 0 0 0 3px var(--gol-accent-lt, rgba(0, 0, 0, .06)); }
+	.doc-faq__topics { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; }
+	.doc-faq__topic {
+		padding: 4px 12px; border: 1px solid var(--pl-border); border-radius: 999px; background: var(--pl-white);
+		font-size: 13px; color: var(--pl-text); cursor: pointer;
+	}
+	.doc-faq__topic:hover { border-color: var(--pl-accent); color: var(--pl-accent); }
+	.doc-faq__topic[aria-pressed="true"] { border-color: var(--pl-accent); background: var(--pl-accent); color: #fff; }
+	.doc-faq__list { display: flex; flex-direction: column; gap: 10px; }
+	.doc-faq__item { border: 1px solid var(--pl-border); border-radius: 8px; background: var(--pl-white); scroll-margin-top: 74px; }
+	.doc-faq__item[hidden] { display: none; }
+	.doc-faq__item > summary {
+		display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px; list-style: none; cursor: pointer;
+		font-size: 16px; font-weight: 600; color: var(--pl-text);
+	}
+	.doc-faq__item > summary::-webkit-details-marker { display: none; }
+	.doc-faq__item > summary .fa { margin-top: 4px; color: var(--pl-accent); transition: transform .15s; }
+	.doc-faq__item[open] > summary .fa { transform: rotate(90deg); }
+	.doc-faq__item > summary:hover { color: var(--pl-accent); }
+	.doc-faq__item:target, .doc-faq__item[open] { border-color: var(--pl-accent); }
+	.doc-faq__answer { padding: 0 16px 14px 40px; }
+	.doc-faq__answer.doc-body { font-size: 15px; }
+	.doc-faq__answer.doc-body p:last-child { margin-bottom: 0; }
+	.doc-faq__chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 14px 40px; }
+	.doc-faq__chip { padding: 1px 8px; border-radius: 999px; background: var(--pl-bg); font-size: 12px; color: var(--pl-muted); }
+	.doc-faq__empty { margin: 8px 0 0; color: var(--pl-muted); }
+	@media (max-width: 1199px) { .doc-layout--wide { grid-template-columns: 240px minmax(0, 1fr); } }
+	@media (max-width: 767px) { .doc-layout--wide { grid-template-columns: minmax(0, 1fr); } .doc-faq__title { font-size: 26px; } }
+	@media print {
+		.doc-faq__search, .doc-faq__topics { display: none !important; }
+		.doc-faq__item { break-inside: avoid; }
+		.doc-faq__item[hidden] { display: block; }
+	}
+{% endblock %}
+
+{% block main %}
+<div class="doc-faq" data-testid="documentation-faq">
+	<ol class="doc-breadcrumb">
+		<li><a href="{% url 'documentation' %}">{% trans "Documentation" context "documentation" %}</a></li>
+		<li>{{ title }}</li>
+	</ol>
+	<h1 class="doc-faq__title">{{ title }}</h1>
+	<p class="doc-faq__lead">{% trans "Short answers to the most common questions, with a link to the manual that explains each one in detail." context "documentation" %}</p>
+
+	<div class="doc-faq__search">
+		<i class="fa fa-search" aria-hidden="true"></i>
+		<input type="search" id="doc-faq-search" autocomplete="off" data-testid="documentation-faq-search"
+			placeholder="{% trans "Search the questions" context "documentation" %}" aria-label="{% trans "Search the questions" context "documentation" %}">
+	</div>
+	{% if topics|length > 1 %}
+	<div class="doc-faq__topics" role="group" aria-label="{% trans "Topics" context "documentation" %}">
+		<button type="button" class="doc-faq__topic" data-topic="" aria-pressed="true" data-testid="documentation-faq-topic-all">{% trans "All topics" context "documentation" %}</button>
+		{% for topic in topics %}
+		<button type="button" class="doc-faq__topic" data-topic="{{ topic.id }}" aria-pressed="false" data-testid="documentation-faq-topic">{{ topic.label }}</button>
+		{% endfor %}
+	</div>
+	{% endif %}
+
+	<div class="doc-faq__list">
+		{% for entry in entries %}
+		<details class="doc-faq__item" id="faq-{{ entry.id }}" data-topics="{% for t in entry.topics %}{{ t.id }} {% endfor %}" data-testid="documentation-faq-item">
+			<summary><i class="fa fa-chevron-right" aria-hidden="true"></i><span>{{ entry.question }}</span></summary>
+			<div class="doc-faq__answer doc-body" lang="{{ entry.lang }}">{{ entry.answer|safe }}</div>
+			{% if entry.topics %}<div class="doc-faq__chips">{% for t in entry.topics %}<span class="doc-faq__chip">{{ t.label }}</span>{% endfor %}</div>{% endif %}
+		</details>
+		{% endfor %}
+	</div>
+	<p class="doc-faq__empty" id="doc-faq-empty" role="status" aria-live="polite" data-empty="{% trans "No question matches your search." context "documentation" %}"></p>
+
+	{% include "documentation_feedback.html" %}
+</div>
+{% endblock %}
+
+{% block aside %}{% endblock %}
+
+{% block extra_script %}
+<script>
+	// Filtro de las preguntas frecuentes: texto (sin distinguir mayúsculas ni tildes) y tema.
+	// La dirección #faq-<id> abre esa pregunta; al abrir una, la dirección pasa a ser la suya.
+	(function () {
+		var items = Array.prototype.slice.call(document.querySelectorAll('.doc-faq__item'));
+		var input = document.getElementById('doc-faq-search');
+		var empty = document.getElementById('doc-faq-empty');
+		var buttons = Array.prototype.slice.call(document.querySelectorAll('.doc-faq__topic'));
+		var topic = '';
+		var plain = function (text) {
+			text = (text || '').toLowerCase();
+			return text.normalize ? text.normalize('NFD').replace(/[̀-ͯ]/g, '') : text;
+		};
+		items.forEach(function (item) { item._text = plain(item.textContent); });
+
+		var apply = function () {
+			var words = plain(input.value).split(/\s+/).filter(Boolean);
+			var shown = 0;
+			items.forEach(function (item) {
+				var ok = (!topic || (' ' + item.getAttribute('data-topics')).indexOf(' ' + topic + ' ') >= 0)
+					&& words.every(function (w) { return item._text.indexOf(w) >= 0; });
+				item.hidden = !ok;
+				if (ok) { shown++; }
+			});
+			empty.textContent = shown ? '' : empty.getAttribute('data-empty');
+		};
+		input.addEventListener('input', apply);
+		buttons.forEach(function (button) {
+			button.addEventListener('click', function () {
+				topic = button.getAttribute('data-topic');
+				buttons.forEach(function (b) { b.setAttribute('aria-pressed', b === button ? 'true' : 'false'); });
+				apply();
+			});
+		});
+
+		var openHash = function () {
+			var target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+			if (target && target.classList.contains('doc-faq__item')) {
+				target.hidden = false;
+				target.open = true;
+				target.scrollIntoView();
+			}
+		};
+		items.forEach(function (item) {
+			item.addEventListener('toggle', function () {
+				if (item.open && history.replaceState) { history.replaceState(null, '', '#' + item.id); }
+			});
+		});
+		window.addEventListener('hashchange', openHash);
+		openHash();
+	})();
+</script>
+{% endblock %}

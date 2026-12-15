@@ -31,7 +31,7 @@ msgstr ""
 
 #: gvsigol_symbology/models.py:34
 msgid "star"
-msgstr ""
+msgstr "Star"
 
 #: gvsigol_symbology/models.py:35
 msgid "Cross"
@@ -514,7 +514,7 @@ msgstr ""
 
 #: gvsigol_symbology/templates/color_ramp_folder_add.html:12
 msgid "Add Ramp category"
-msgstr ""
+msgstr "Add ramp category"
 
 #: gvsigol_symbology/templates/color_ramp_folder_add.html:47
 #: gvsigol_symbology/templates/color_ramp_folder_add.html:48
@@ -541,7 +541,7 @@ msgstr ""
 #: gvsigol_symbology/templates/color_ramp_folder_update.html:13
 #: gvsigol_symbology/templates/color_ramp_library_update.html:13
 msgid "Update ramp color library"
-msgstr ""
+msgstr "Update color ramp library"
 
 #: gvsigol_symbology/templates/color_ramp_folder_update.html:41
 msgid "Library name"
@@ -549,7 +549,7 @@ msgstr ""
 
 #: gvsigol_symbology/templates/color_ramp_folder_update.html:42
 msgid "Library Name"
-msgstr ""
+msgstr "Library name"
 
 #: gvsigol_symbology/templates/color_ramp_folder_update.html:63
 #: gvsigol_symbology/templates/dashboard_symbology_menu.html:9
@@ -558,7 +558,7 @@ msgstr ""
 
 #: gvsigol_symbology/templates/color_ramp_folder_update.html:65
 msgid "Add ramp color"
-msgstr ""
+msgstr "Add color ramp"
 
 #: gvsigol_symbology/templates/color_ramp_folder_update.html:99
 #: gvsigol_symbology/templates/color_ramp_list.html:46
@@ -568,7 +568,7 @@ msgstr ""
 #: gvsigol_symbology/templates/color_ramp_folder_update.html:102
 #: gvsigol_symbology/templates/color_ramp_list.html:49
 msgid "Color ramp will be removed, Do you want continue?"
-msgstr ""
+msgstr "The color ramp will be removed. Do you want to continue?"
 
 #: gvsigol_symbology/templates/color_ramp_folder_update.html:105
 #: gvsigol_symbology/templates/color_ramp_library_list.html:63
@@ -759,7 +759,7 @@ msgstr ""
 
 #: gvsigol_symbology/templates/color_ramp_library_update.html:104
 msgid "Folder will be removed, Do you want continue?"
-msgstr ""
+msgstr "The folder will be removed. Do you want to continue?"
 
 #: gvsigol_symbology/templates/color_ramp_library_update.html:151
 msgid "Delete category"
@@ -771,7 +771,7 @@ msgstr ""
 
 #: gvsigol_symbology/templates/color_ramp_list.html:11
 msgid "Symbol Ramp Colors"
-msgstr ""
+msgstr "Color ramps"
 
 #: gvsigol_symbology/templates/color_ramp_list.html:13
 msgid "Add color ramp"
@@ -826,7 +826,7 @@ msgstr ""
 #: gvsigol_symbology/templates/unique_values_add.html:73
 #: gvsigol_symbology/templates/unique_values_update.html:76
 msgid "Apply ramp color"
-msgstr ""
+msgstr "Apply color ramp"
 
 #: gvsigol_symbology/templates/color_table_add.html:113
 #: gvsigol_symbology/templates/color_table_update.html:134
@@ -914,7 +914,7 @@ msgstr ""
 #: gvsigol_symbology/templates/unique_values_add.html:213
 #: gvsigol_symbology/templates/unique_values_update.html:216
 msgid "Invert ramp color"
-msgstr ""
+msgstr "Invert color ramp"
 
 #: gvsigol_symbology/templates/color_table_add.html:247
 #: gvsigol_symbology/templates/color_table_update.html:268
@@ -1036,7 +1036,7 @@ msgstr "Radius (pixels)"
 #: gvsigol_symbology/templates/map_heat_add.html:53
 #: gvsigol_symbology/templates/map_heat_update.html:64
 msgid "Pixels per Cell"
-msgstr "Pixels per Cell"
+msgstr "Pixels per cell"
 
 #: gvsigol_symbology/templates/map_heat_add.html:57
 #: gvsigol_symbology/templates/map_heat_update.html:68
@@ -1069,12 +1069,12 @@ msgstr "Number of colors"
 #: gvsigol_symbology/templates/map_heat_add.html:90
 #: gvsigol_symbology/templates/map_heat_update.html:101
 msgid "Cold Color"
-msgstr "Cold Color"
+msgstr "Cold color"
 
 #: gvsigol_symbology/templates/map_heat_add.html:100
 #: gvsigol_symbology/templates/map_heat_update.html:111
 msgid "Warm Color"
-msgstr "Warm Color"
+msgstr "Warm color"
 
 #: gvsigol_symbology/templates/select_legend_type.html:11
 msgid "Create new style"
@@ -1090,7 +1090,7 @@ msgstr ""
 
 #: gvsigol_symbology/templates/select_legend_type.html:33
 msgid "Creates a legend of unique symbol"
-msgstr ""
+msgstr "Creates a legend with a single symbol"
 
 #: gvsigol_symbology/templates/select_legend_type.html:41
 msgid "Heatmap"
@@ -1148,7 +1148,7 @@ msgstr ""
 
 #: gvsigol_symbology/templates/select_legend_type.html:120
 msgid "Clustered Points"
-msgstr ""
+msgstr "Clustered points"
 
 #: gvsigol_symbology/templates/select_legend_type.html:121
 msgid "Creates a legend for clustered points defined by expressions"
@@ -1168,7 +1168,7 @@ msgstr ""
 
 #: gvsigol_symbology/templates/style_layer_list.html:15
 msgid "Asigned to layer group"
-msgstr ""
+msgstr "Assigned to layer group"
 
 #: gvsigol_symbology/templates/style_layer_list.html:16
 msgid "Styles"
@@ -1202,7 +1202,7 @@ msgstr ""
 
 #: gvsigol_symbology/views.py:150
 msgid "Can not delete a default style"
-msgstr ""
+msgstr "Cannot delete a default style"
 
 #: gvsigol_symbology/views.py:1068
 msgid "Error importing SLD"
@@ -1212,7 +1212,7 @@ msgstr ""
 msgid ""
 "You must enter a correct name for the color ramp (without uppercases, "
 "whitespaces or other special characters)"
-msgstr ""
+msgstr "You must enter a correct name for the color ramp (without uppercase letters, spaces or other special characters)"
 
 #: gvsigol_symbology/views.py:1223 gvsigol_symbology/views.py:1270
 #: gvsigol_symbology/views.py:1318 gvsigol_symbology/views.py:1395
@@ -1220,7 +1220,7 @@ msgstr ""
 msgid ""
 "You must enter a correct name for the library (without uppercases, "
 "whitespaces or other special characters)"
-msgstr ""
+msgstr "You must enter a correct name for the library (without uppercase letters, spaces or other special characters)"
 
 #: gvsigol_symbology/views.py:1277 gvsigol_symbology/views.py:1465
 msgid "You must enter a name for the library"
@@ -1743,12 +1743,12 @@ msgstr "The SVG file must define its size (width and height, or a viewBox)."
 #: templates/library_update.html templates/library_list.html
 msgctxt "symbology"
 msgid "Advanced symbols are exported as classic symbols (shape, colours and dashes)"
-msgstr "Advanced symbols are exported as classic symbols (shape, colours and dashes)"
+msgstr "Advanced symbols are exported as classic symbols (shape, colors and dashes)"
 
 #: templates/library_update.html templates/library_list.html
 msgctxt "symbology"
 msgid "Earlier versions of gvSIG Online cannot import advanced symbols correctly. If the library is for one of them, export it for earlier versions: advanced symbols become classic symbols (shape, colours and dashes)."
-msgstr "Earlier versions of gvSIG Online cannot import advanced symbols correctly. If the library is for one of them, export it for earlier versions: advanced symbols become classic symbols (shape, colours and dashes)."
+msgstr "Earlier versions of gvSIG Online cannot import advanced symbols correctly. If the library is for one of them, export it for earlier versions: advanced symbols become classic symbols (shape, colors and dashes)."
 
 #: templates/library_update.html templates/library_list.html
 msgctxt "symbology"
@@ -1860,3 +1860,39 @@ msgstr "This style type cannot be edited"
 #: gvsigol_symbology/editor_service.py
 msgid "Unknown style type"
 msgstr "Unknown style type"
+
+#: gvsigol_symbology/templates/_ai_style_modal.html
+msgctxt "symbology"
+msgid "The AI analyses the fields of the layer and proposes a legend. The classes are calculated with the real data. Nothing is saved until you click Save."
+msgstr "The AI analyzes the fields of the layer and proposes a legend. The classes are calculated with the real data. Nothing is saved until you click Save."
+
+#: gvsigol_symbology/templates/_ai_style_modal.html
+msgctxt "symbology"
+msgid "For example: colour the plots by land use"
+msgstr "For example: color the plots by land use"
+
+#: gvsigol_symbology/templates/_ai_style_modal.html
+msgctxt "symbology"
+msgid "The AI analyses the fields of the layer, chooses the most suitable type of legend and prepares it with the real data. You review it in the editor before saving."
+msgstr "The AI analyzes the fields of the layer, chooses the most suitable type of legend and prepares it with the real data. You review it in the editor before saving."
+
+#: gvsigol_symbology/templates/_ai_style_scripts.html
+msgctxt "symbology"
+msgid "Colour by categories"
+msgstr "Color by categories"
+
+#: gvsigol_symbology/templates/_ai_style_scripts.html
+msgctxt "symbology"
+msgid "Colour by ranges"
+msgstr "Color by ranges"
+
+#: gvsigol_symbology/templates/_ai_style_scripts.html
+msgctxt "symbology"
+msgid "Softer colours"
+msgstr "Softer colors"
+
+msgid "The nearby points are grouped in circles with the number of points, coloured with the classification. Closer than the minimum scale the points are shown one by one."
+msgstr "The nearby points are grouped in circles with the number of points, colored with the classification. Closer than the minimum scale the points are shown one by one."
+
+msgid "Each level draws a polygon layer coloured with one of its fields, within its scale range: for example regions far away and municipalities closer. The classes are calculated for each level, with the same colours."
+msgstr "Each level draws a polygon layer colored with one of its fields, within its scale range: for example regions far away and municipalities closer. The classes are calculated for each level, with the same colors."

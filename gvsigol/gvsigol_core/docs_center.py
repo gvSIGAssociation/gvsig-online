@@ -15,16 +15,19 @@ Si un manual (app + slug) está en las dos, manda el central. Este módulo local
 decide quién puede verlos, elige el idioma y convierte las páginas a HTML limpio con los enlaces
 ya resueltos.
 
+Una app de proyecto puede traer ``docs/personalizacion/`` (fase 7, T22–T24 y T38): ``marca.yml`` y
+logo para el PDF, y capturas que sustituyen a las de los manuales centrales (ver Personalization).
+
 No depende de la petición salvo para el usuario y el idioma: las vistas están en ``views_docs``.
 Markdown y nh3 se importan al convertir una página: si faltan en la imagen, solo falla el lector,
 no las vistas del core que importan este módulo.
 """
-import hashlib
 import logging
 import os
 import posixpath
 import re
 import threading
+from collections import OrderedDict
 from typing import Dict, List, Optional, Tuple
 from xml.etree import ElementTree
 
@@ -68,7 +71,7 @@ class Page:
 
 class Manual:
     """Un manual. Sus ficheros se nombran siempre con rutas «<idioma>/<resto>» o «assets/<resto>»
-    (las mismas en las URLs _files, en las imágenes subidas desde la web y en las exportaciones);
+    (las mismas en las URLs _files y en las imágenes del PDF);
     resolve() las traduce a la carpeta real según de dónde venga el manual:
 
     - de un paquete: root es <paquete>/docs y la ruta cuelga de ahí;
@@ -76,7 +79,7 @@ class Manual:
     """
     def __init__(self, app: str, slug: str, root: str, title: Dict[str, str], description: Dict[str, str],
                  icon: str, audience: str, order: int, pages: Optional[List[Page]] = None,
-                 path: str = '', repo_root: str = ''):
+                 path: str = '', repo_root: str = '', external: bool = False):
         self.app = app              # nombre de la app (gvsigol_core, gvsigol_plugin_viewer3d…)
         self.slug = slug
         self.root = root            # carpeta docs/ (del paquete o de la documentación central)
@@ -88,6 +91,8 @@ class Manual:
         self.audience = audience
         self.order = order
         self.pages = pages if pages is not None else []
+        # Externo (external: true en manuales.yml): no está en el paquete; se lee en la web pública
+        self.external = external
 
     def __repr__(self):
         return 'Manual(%r, %r%s)' % (self.app, self.slug, ', central' if self.is_central else '')
@@ -168,7 +173,8 @@ def _manual_from(item: dict, app: str, root: str, path: str = '', repo_root: str
     audience = _audience(item.get('audience'))
     manual = Manual(app=app, slug=slug, root=root, title=_texts(item.get('title')) or {SOURCE_LANG: slug},
                     description=_texts(item.get('description')), icon=str(item.get('icon') or 'fa-book'),
-                    audience=audience, order=int(item.get('order') or 100), path=path, repo_root=repo_root)
+                    audience=audience, order=int(item.get('order') or 100), path=path, repo_root=repo_root,
+                    external=bool(item.get('external')) and bool(path))
     for entry in item.get('pages') or []:
         if isinstance(entry, str):
             entry = {'file': entry}
@@ -203,6 +209,9 @@ LEGACY_PDF_EQUIVALENTS = {
     'spaviewer': ('gvsigol_core', 'visor'),
     'mobile': ('gvsigol_core', 'mapps'),
 }
+
+# Manuales que van en el apartado «Aplicación móvil» de la página de documentación
+MOBILE_MANUALS = frozenset({('gvsigol_core', 'mapps')})
 
 # Manuales de cada visor: solo se muestran si el visor está en VIEWER_UI_CHOICES
 VIEWER_UI_MANUALS = {
@@ -437,11 +446,6 @@ def apps_with_manuals() -> set:
 # --------------------------------------------------------------------------------------------
 # Permisos e idioma
 # --------------------------------------------------------------------------------------------
-
-def can_edit(user) -> bool:
-    """Pueden editar los manuales desde la web el personal y los superusuarios."""
-    return bool(getattr(user, 'is_authenticated', False) and user.is_active and (user.is_staff or user.is_superuser))
-
 
 def can_see(user, audience: str) -> bool:
     if audience == 'public':
@@ -678,20 +682,8 @@ def is_fallback(used_lang: Optional[str], lang: str) -> bool:
 
 
 # --------------------------------------------------------------------------------------------
-# Fuente de las páginas: la edición web (DocPageEdit) si existe; si no, el fichero del repositorio
+# Fuente de las páginas: el fichero del repositorio (los manuales no se editan desde la web)
 # --------------------------------------------------------------------------------------------
-
-def page_edit(manual: Manual, page: Page, lang_code: str):
-    from gvsigol_core.models import DocPageEdit
-    return DocPageEdit.objects.filter(app=manual.app, manual=manual.slug, page=page.slug, lang=lang_code).first()
-
-
-def file_sha1(path: Optional[str]) -> str:
-    if not path or not os.path.isfile(path):
-        return ''
-    with open(path, 'rb') as f:
-        return hashlib.sha1(f.read()).hexdigest()
-
 
 def repo_file(manual: Manual, page: Page, lang_code: str) -> Optional[str]:
     path = manual.resolve('%s/%s' % (lang_code, page.file))
@@ -699,11 +691,8 @@ def repo_file(manual: Manual, page: Page, lang_code: str) -> Optional[str]:
 
 
 def page_source(manual: Manual, page: Page, lang: str) -> Tuple[Optional[str], Optional[str], float]:
-    """(texto Markdown, idioma, versión) de una página: en cada idioma, primero la edición web."""
+    """(texto Markdown, idioma, versión) de una página, en el primer idioma que la tenga."""
     for code in lang_codes(lang):
-        edit = page_edit(manual, page, code)
-        if edit:
-            return edit.content, code, edit.updated_at.timestamp()
         path = repo_file(manual, page, code)
         if path:
             with open(path, encoding='utf-8') as f:
@@ -734,34 +723,221 @@ def page_title(manual: Manual, page: Page, lang: str) -> str:
     return title
 
 
-def asset(app: str, rel: str):
-    """Imagen subida desde la web para esa ruta de docs/, si la hay."""
-    from gvsigol_core.models import DocAsset
-    return DocAsset.objects.filter(app=app, path=rel).first()
+# --------------------------------------------------------------------------------------------
+# Personalización de una instalación (docs/personalizacion/ de una app de proyecto)
+# --------------------------------------------------------------------------------------------
+
+PERSONALIZATION_DIRNAME = 'personalizacion'
+BRAND_NAME = 'marca.yml'
+CAPTURES_DIRNAME = 'capturas'
+FRONT_PAGES_DIRNAME = 'paginas'
+_BRAND_KEYS = ('nombre', 'subtitulo', 'logo', 'logo_cabecera', 'colores')
+_COLOR_KEYS = ('principal', 'oscuro')
+_COLOR_RE = re.compile(r'^#[0-9a-fA-F]{6}$')
+_LOGO_TYPES = ('.png', '.jpg', '.jpeg', '.svg')
+_IMAGE_TYPES = ('.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg')
+# Ancho mínimo de un logo en mapa de bits para que se imprima bien: portada 45 mm y cabecera 32 mm a 300 ppp
+LOGO_MIN_WIDTH = 530
+HEADER_LOGO_MIN_WIDTH = 380
 
 
-def locate_file(app: str, rel: Optional[str]):
-    """Fichero de docs/ de una app: ('asset', DocAsset) si se subió desde la web, ('path', ruta)
-    si está en el repositorio, o None. Lo que no existe en el idioma de la página se busca en el
-    principal del entorno y después en el de origen. Lo usan el lector (_files) y el PDF."""
+class Personalization:
+    """La carpeta docs/personalizacion/ de la app de proyecto instalada.
+
+    - marca.yml y el logo: solo el PDF (T38). Sin carpeta, o sin logo, el PDF lleva la marca de
+      gvSIG Online: la del cliente solo aparece cuando se pone aquí, con calidad de impresión.
+    - paginas/<idioma>/*.md (opcional, T39): páginas tras la portada del PDF (créditos, datos del
+      contrato…); las de paginas/<idioma>/<ruta del manual>/ solo en ese manual.
+    - capturas/<idioma>/<ruta en docs/ del manual central>: sustituyen a esa imagen en el lector y en
+      el PDF; las del idioma principal del entorno y las de capturas/es/ valen también para los
+      demás idiomas (T22).
+    """
+
+    def __init__(self, app: str, folder: str):
+        self.app = app
+        self.folder = folder
+        self._brand = None          # marca.yml leído (una vez por objeto: uno por petición)
+
+    def __repr__(self):
+        return 'Personalization(%r)' % self.app
+
+    def file(self, rel: str) -> Optional[str]:
+        """Ruta de un fichero de la carpeta (sin salir de ella), o None si no existe."""
+        rel = safe_relpath(rel or '')
+        if not rel:
+            return None
+        root = os.path.realpath(self.folder)
+        full = os.path.realpath(os.path.join(root, rel))
+        return full if full.startswith(root + os.sep) and os.path.isfile(full) else None
+
+    def front_pages(self, manual_path: str, lang: str) -> Tuple[str, List[Tuple[str, str]]]:
+        """Páginas preliminares del PDF de un manual: (idioma, [(nombre, ruta del .md)]) en orden de
+        nombre. Las de paginas/<idioma>/ valen para todos los manuales; las de
+        paginas/<idioma>/<ruta del manual>/ solo para ese, y sustituyen a la común del mismo nombre.
+        Idioma: el pedido, si no el principal del entorno y si no «es» (todas del mismo idioma)."""
+        root = os.path.join(self.folder, FRONT_PAGES_DIRNAME)
+        if not os.path.isdir(root):
+            return '', []
+        for code in dict.fromkeys(c for c in (_normalize_lang(lang), main_lang(), SOURCE_LANG) if c):
+            found = {}
+            for rel in (code, posixpath.join(code, manual_path or '')):
+                rel = safe_relpath(rel)
+                folder = self.file_dir(posixpath.join(FRONT_PAGES_DIRNAME, rel)) if rel else None
+                if folder:
+                    for name in os.listdir(folder):
+                        if name.endswith('.md') and os.path.isfile(os.path.join(folder, name)):
+                            found[name] = os.path.join(folder, name)
+            if found:
+                return code, sorted(found.items())
+        return '', []
+
+    def file_dir(self, rel: str) -> Optional[str]:
+        """Ruta de una subcarpeta (sin salir de la carpeta de personalización), o None."""
+        rel = safe_relpath(rel or '')
+        if not rel:
+            return None
+        root = os.path.realpath(self.folder)
+        full = os.path.realpath(os.path.join(root, rel))
+        return full if full.startswith(root + os.sep) and os.path.isdir(full) else None
+
+    def capture(self, docs_rel: str) -> Optional[str]:
+        """Captura del cliente para una imagen de docs/ de la documentación central («es/<path>/img/x.png»)."""
+        if os.path.splitext(docs_rel)[1].lower() not in _IMAGE_TYPES:
+            return None
+        return self.file(posixpath.join(CAPTURES_DIRNAME, docs_rel))
+
+    def brand(self) -> dict:
+        """marca.yml validado: {'nombre': {idioma: texto}, 'subtitulo': {...}, 'logo': ruta,
+        'colores': {'principal', 'oscuro'}}. Lo que no es válido se omite con un aviso en el log."""
+        if self._brand is None:
+            self._brand = self._read_brand()
+        return self._brand
+
+    def _read_brand(self) -> dict:
+        path = os.path.join(self.folder, BRAND_NAME)
+        if not os.path.isfile(path):
+            return {}
+        try:
+            with open(path, encoding='utf-8') as f:
+                data = yaml.safe_load(f) or {}
+            if not isinstance(data, dict):
+                raise ValueError('no es un diccionario')
+        except Exception as e:
+            logger.warning('%s: no se puede leer (%s); el PDF sale sin la marca del cliente', path, e)
+            return {}
+        for key in data:
+            if key not in _BRAND_KEYS:
+                logger.warning('%s: clave desconocida «%s» (válidas: %s)', path, key, ', '.join(_BRAND_KEYS))
+        brand = {}
+        for key in ('nombre', 'subtitulo'):
+            texts = _texts(data.get(key))
+            if texts:
+                brand[key] = texts
+        for key, min_width in (('logo', LOGO_MIN_WIDTH), ('logo_cabecera', HEADER_LOGO_MIN_WIDTH)):
+            if not data.get(key):
+                continue
+            logo = self.file(str(data[key]))
+            if not logo or os.path.splitext(logo)[1].lower() not in _LOGO_TYPES:
+                logger.warning('%s: %s «%s» no encontrado o de un tipo no admitido (%s)',
+                               path, key, data[key], ', '.join(_LOGO_TYPES))
+            else:
+                brand[key] = logo
+                _check_logo_quality(logo, min_width)
+        colors = data.get('colores') or {}
+        if not isinstance(colors, dict):
+            logger.warning('%s: «colores» debe tener principal y oscuro', path)
+            colors = {}
+        valid = {}
+        for key, value in colors.items():
+            if key not in _COLOR_KEYS or not _COLOR_RE.match(str(value)):
+                logger.warning('%s: color «%s: %s» no válido (principal y oscuro, como #1d6b3a)', path, key, value)
+            else:
+                valid[key] = str(value)
+        if 'principal' in valid:
+            valid.setdefault('oscuro', _darker(valid['principal']))
+            brand['colores'] = valid
+        elif valid:
+            logger.warning('%s: falta colores.principal; se ignora «oscuro»', path)
+        return brand
+
+    def version(self) -> tuple:
+        """Fecha de marca.yml, de los logos y de todo paginas/, para la huella del PDF (las capturas
+        ya entran por su imagen)."""
+        files = [os.path.join(self.folder, BRAND_NAME)]
+        files += [self.brand()[key] for key in ('logo', 'logo_cabecera') if self.brand().get(key)]
+        for folder, _dirs, names in os.walk(os.path.join(self.folder, FRONT_PAGES_DIRNAME)):
+            files += [os.path.join(folder, name) for name in names]
+        return tuple(sorted((os.path.relpath(f, self.folder), os.path.getmtime(f))
+                            for f in files if os.path.isfile(f)))
+
+
+def _darker(color: str, factor: float = 0.75) -> str:
+    """El color oscurecido (para títulos y degradados cuando marca.yml no trae «oscuro»)."""
+    channels = [int(color[i:i + 2], 16) for i in (1, 3, 5)]
+    return '#' + ''.join('%02x' % int(c * factor) for c in channels)
+
+
+def _check_logo_quality(path: str, min_width: int = LOGO_MIN_WIDTH):
+    if path.lower().endswith('.svg'):
+        return
+    try:
+        from PIL import Image
+        with Image.open(path) as im:
+            width = im.width
+    except Exception:
+        logger.warning('%s: no se puede leer el logo', path)
+        return
+    if width < min_width:
+        logger.warning('%s: el logo mide %d px de ancho; para imprimirlo bien hacen falta %d o más (o un SVG)',
+                       path, width, min_width)
+
+
+def personalization() -> Optional[Personalization]:
+    """Carpeta de personalización de la instalación: la de la primera app (en el orden de
+    INSTALLED_APPS, es decir, de GVSIGOL_PLUGINS) que la tenga, o None."""
+    found = []
+    for config in apps.get_app_configs():
+        if not config.name.startswith('gvsigol_app_'):
+            continue
+        folder = os.path.join(config.path, DOCS_DIRNAME, PERSONALIZATION_DIRNAME)
+        if os.path.isdir(folder):
+            found.append(Personalization(config.name, folder))
+    if len(found) > 1:
+        logger.warning('Varias apps con docs/%s (%s): se usa la de %s', PERSONALIZATION_DIRNAME,
+                       ', '.join(p.app for p in found), found[0].app)
+    return found[0] if found else None
+
+
+def locate_file(app: str, rel: Optional[str]) -> Optional[str]:
+    """Ruta de un fichero de docs/ de una app, o None. Lo que no existe en el idioma de la página se busca en el
+    principal del entorno y después en el de origen. Lo usan el lector (_files) y el PDF.
+
+    Las imágenes de los manuales centrales se buscan antes entre las capturas de la personalización
+    de la instalación: las del idioma de la página, las del principal del entorno y las de español
+    (T22). Así, las capturas en portugués de una instalación en portugués valen también mientras
+    una página aún no está traducida y se muestra en español."""
     manuals = [m for m in all_manuals() if m.app == app]
     if not manuals or not rel:
         return None
     first, _, rest = rel.partition('/')
+    custom = personalization() if rest and first != 'assets' else None
+    if custom:
+        for code in dict.fromkeys((first, main_lang(), SOURCE_LANG)):
+            for manual in manuals:
+                if manual.is_central:
+                    found = custom.capture(posixpath.join(code, manual.path, rest))
+                    if found:
+                        return found
     candidates = [rel]
     if rest and first != 'assets':
         for code in (main_lang(), SOURCE_LANG):
             if code != first and code + '/' + rest not in candidates:
                 candidates.append(code + '/' + rest)
-    # Una imagen subida desde la web sustituye a la del repositorio
-    uploaded = next((a for a in (asset(app, c) for c in candidates) if a is not None), None)
-    if uploaded is not None:
-        return 'asset', uploaded
     for candidate in candidates:
         for manual in manuals:
             full = manual.resolve(candidate)
             if full and os.path.isfile(full):
-                return 'path', full
+                return full
     return None
 
 
@@ -771,6 +947,18 @@ def locate_file(app: str, rel: Optional[str]):
 
 def page_url(manual: Manual, page: Page) -> str:
     return reverse('documentation_page', kwargs={'app': manual.app, 'manual': manual.slug, 'page': page.slug})
+
+
+def public_url(manual: Manual, page: Optional[Page] = None, lang: str = '') -> str:
+    """Dirección de un manual (o de una de sus páginas) en la web pública (DOCS_PUBLIC_URL).
+
+    Siempre la de español, que existe en todas las versiones de la web, con ?idioma=<código> si el
+    usuario usa otro: la web lleva a la misma página en su idioma (idioma-navegador.js, T35)."""
+    base = str(getattr(settings, 'DOCS_PUBLIC_URL', '') or 'https://docs.gvsig-services.com').rstrip('/')
+    page = page or (manual.pages[0] if manual.pages else None)
+    target = '%s/%s/%s' % (base, manual.path, page.file[:-3] + '.html') if page else '%s/%s/' % (base, manual.path)
+    code = _normalize_lang(lang)
+    return target + ('?idioma=%s' % code if code and code != SOURCE_LANG else '')
 
 
 def file_url(app: str, path: str) -> str:
@@ -785,10 +973,13 @@ def safe_relpath(path: str) -> Optional[str]:
     return normalized
 
 
-def _locate_page(app: str, current: Manual, page_slug: str) -> Optional[Tuple[Manual, Page]]:
-    """Página por su nombre en una app: primero en el manual actual, luego en los demás."""
-    candidates = [current] if current and current.app == app else []
-    candidates += [m for m in all_manuals() if m.app == app and m is not current]
+def _locate_page(app: str, current: Manual, page_slug: str,
+                 manual_slug: str = '') -> Optional[Tuple[Manual, Page]]:
+    """Página por su nombre en una app: primero en el manual indicado (doc:<app>/<manual>/<página>.md,
+    para nombres de página que se repiten entre manuales), luego en el actual y luego en los demás."""
+    preferred = [m for m in all_manuals() if m.app == app and manual_slug and m.slug == manual_slug]
+    candidates = preferred + ([current] if current and current.app == app and current not in preferred else [])
+    candidates += [m for m in all_manuals() if m.app == app and m not in candidates]
     for manual in candidates:
         page = manual.page(page_slug)
         if page:
@@ -837,7 +1028,8 @@ def _link_extension(manual: Manual, lang_dir: str):
             if href.startswith('doc:'):
                 path, fragment = self._split(href[4:])
                 app, _, rel = path.partition('/')
-                found = _locate_page(app, self.manual, posixpath.basename(rel)[:-3]) if rel.endswith('.md') else None
+                found = _locate_page(app, self.manual, posixpath.basename(rel)[:-3],
+                                     posixpath.dirname(rel)) if rel.endswith('.md') else None
                 if found:
                     el.set('href', page_url(*found) + fragment)
                 else:
@@ -848,7 +1040,9 @@ def _link_extension(manual: Manual, lang_dir: str):
                 return
             path, fragment = self._split(href)
             if path.endswith('.md'):
-                found = _locate_page(self.manual.app, self.manual, posixpath.basename(path)[:-3])
+                # Sin manual (respuestas de las preguntas frecuentes) solo valen los enlaces doc:
+                found = _locate_page(self.manual.app, self.manual, posixpath.basename(path)[:-3]) \
+                    if self.manual else None
                 if found:
                     el.set('href', page_url(*found) + fragment)
                 else:
@@ -860,7 +1054,7 @@ def _link_extension(manual: Manual, lang_dir: str):
             if target.startswith('#') or _EXTERNAL_RE.match(target) or target.startswith('/'):
                 return target
             path, fragment = self._split(target)
-            rel = safe_relpath(posixpath.join(self.lang_dir, path))
+            rel = safe_relpath(posixpath.join(self.lang_dir, path)) if self.manual else None
             return file_url(self.manual.app, rel) + fragment if rel else '#'
 
 
@@ -982,3 +1176,199 @@ def referenced_images(text: str, lang_dir: str) -> List[Tuple[str, str]]:
             seen.add(rel)
             found.append((rel, alt))
     return found
+
+
+# --------------------------------------------------------------------------------------------
+# Preguntas frecuentes (T26–T28): gvSIG/faq/<idioma>.yml y docs/personalizacion/faq.yml
+# --------------------------------------------------------------------------------------------
+
+FAQ_DIRNAME = 'faq'
+FAQ_CUSTOM_NAME = 'faq.yml'
+_FAQ_ID_RE = re.compile(r'^[a-z0-9][a-z0-9-]*$')
+
+
+class FaqItem:
+    def __init__(self, faq_id: str, question: Dict[str, str], answer: Dict[str, str], topics: List[str],
+                 app: str, audience: str, custom: bool = False):
+        self.id = faq_id
+        self.question = question        # {idioma: texto}
+        self.answer = answer            # {idioma: Markdown}
+        self.topics = topics            # ids de tema
+        self.app = app
+        self.audience = audience
+        self.custom = custom            # añadida por la personalización de la instalación
+
+    def __repr__(self):
+        return 'FaqItem(%r)' % self.id
+
+
+class Faq:
+    def __init__(self, items: List[FaqItem], topics: Dict[str, Dict[str, str]]):
+        self.items = items
+        self.topics = topics            # {id de tema: {idioma: etiqueta}}
+
+    def topic_label(self, topic: str, lang: str) -> str:
+        return text_for(self.topics.get(topic) or {}, lang) or topic
+
+
+def _read_yaml(path: str) -> dict:
+    try:
+        with open(path, encoding='utf-8') as f:
+            data = yaml.safe_load(f) or {}
+        if not isinstance(data, dict):
+            raise ValueError('no es un diccionario')
+        return data
+    except Exception as e:
+        logger.warning('%s: no se puede leer (%s)', path, e)
+        return {}
+
+
+def _faq_topics(value, where: str) -> List[str]:
+    if not value:
+        return []
+    if not isinstance(value, list):
+        logger.warning('%s: «temas» debe ser una lista', where)
+        return []
+    return [str(t) for t in value]
+
+
+def _parse_faq(central_dir: Optional[str], custom_path: Optional[str]) -> Faq:
+    items = OrderedDict()   # type: Dict[str, FaqItem]
+    topics = {}             # type: Dict[str, Dict[str, str]]
+    source = os.path.join(central_dir, SOURCE_LANG + '.yml') if central_dir else None
+    if source and os.path.isfile(source):
+        data = _read_yaml(source)
+        for tid, label in (data.get('temas') or {}).items():
+            topics.setdefault(str(tid), {})[SOURCE_LANG] = str(label)
+        for entry in data.get('preguntas') or []:
+            faq_id = str((entry or {}).get('id') or '') if isinstance(entry, dict) else ''
+            where = '%s (%s)' % (source, faq_id or '?')
+            if not _FAQ_ID_RE.match(faq_id) or faq_id in items:
+                logger.warning('%s: pregunta sin id válido o con el id repetido; se omite', where)
+                continue
+            if not entry.get('pregunta') or not entry.get('respuesta'):
+                logger.warning('%s: falta la pregunta o la respuesta; se omite', where)
+                continue
+            items[faq_id] = FaqItem(faq_id, {SOURCE_LANG: str(entry['pregunta'])},
+                                    {SOURCE_LANG: str(entry['respuesta'])},
+                                    _faq_topics(entry.get('temas'), where),
+                                    str(entry.get('app') or 'gvsigol_core'),
+                                    _audience(entry.get('audiencia'), 'public'))
+        # Traducciones: solo textos, por id
+        for name in sorted(os.listdir(central_dir)):
+            lang = _normalize_lang(name[:-4]) if name.endswith('.yml') else ''
+            if not lang or lang == SOURCE_LANG:
+                continue
+            data = _read_yaml(os.path.join(central_dir, name))
+            for tid, label in (data.get('temas') or {}).items():
+                topics.setdefault(str(tid), {})[lang] = str(label)
+            for entry in data.get('preguntas') or []:
+                item = items.get(str(entry.get('id'))) if isinstance(entry, dict) else None
+                if item is None:
+                    logger.warning('%s: traducción de una pregunta que no está en %s.yml: %r', name, SOURCE_LANG,
+                                   entry.get('id') if isinstance(entry, dict) else entry)
+                    continue
+                if entry.get('pregunta') and entry.get('respuesta'):
+                    item.question[lang] = str(entry['pregunta'])
+                    item.answer[lang] = str(entry['respuesta'])
+
+    if custom_path:
+        data = _read_yaml(custom_path)
+        for key in data:
+            if key not in ('ocultar', 'temas', 'preguntas'):
+                logger.warning('%s: clave desconocida «%s» (válidas: ocultar, temas, preguntas)', custom_path, key)
+        for faq_id in data.get('ocultar') or []:
+            if items.pop(str(faq_id), None) is None:
+                logger.warning('%s: «ocultar» nombra una pregunta que no existe: %s', custom_path, faq_id)
+        for tid, labels in (data.get('temas') or {}).items():
+            topics.setdefault(str(tid), {}).update(_texts(labels))
+        for entry in data.get('preguntas') or []:
+            faq_id = str((entry or {}).get('id') or '') if isinstance(entry, dict) else ''
+            where = '%s (%s)' % (custom_path, faq_id or '?')
+            if not _FAQ_ID_RE.match(faq_id) or faq_id in items:
+                logger.warning('%s: pregunta sin id válido o con el id de otra; se omite '
+                               '(para cambiar una central, ocúltala y añade la tuya con otro id)', where)
+                continue
+            question, answer = _texts(entry.get('pregunta')), _texts(entry.get('respuesta'))
+            if not question or not answer:
+                logger.warning('%s: falta la pregunta o la respuesta; se omite', where)
+                continue
+            items[faq_id] = FaqItem(faq_id, question, answer, _faq_topics(entry.get('temas'), where),
+                                    str(entry.get('app') or 'gvsigol_core'),
+                                    _audience(entry.get('audiencia'), 'public'), custom=True)
+
+    for item in items.values():
+        unknown = [t for t in item.topics if t not in topics]
+        if unknown:
+            logger.warning('Pregunta frecuente %s: temas sin etiqueta en la lista «temas»: %s',
+                           item.id, ', '.join(unknown))
+    return Faq(list(items.values()), topics)
+
+
+_faq_cache = {}     # type: Dict[str, tuple]
+
+
+def faq() -> Optional[Faq]:
+    """Las preguntas frecuentes de la instalación (centrales con las traducciones, menos las que la
+    personalización oculta, más las suyas), o None si no hay ninguna fuente. Se releen al cambiar
+    cualquiera de los ficheros."""
+    root = central_root()
+    central_dir = os.path.join(root, FAQ_DIRNAME) if root else None
+    if central_dir and not os.path.isfile(os.path.join(central_dir, SOURCE_LANG + '.yml')):
+        central_dir = None
+    custom = personalization()
+    custom_path = custom.file(FAQ_CUSTOM_NAME) if custom else None
+    if not central_dir and not custom_path:
+        return None
+    files = [os.path.join(central_dir, n) for n in sorted(os.listdir(central_dir)) if n.endswith('.yml')] \
+        if central_dir else []
+    if custom_path:
+        files.append(custom_path)
+    key = tuple((f, os.path.getmtime(f)) for f in files)
+    with _cache_lock:
+        cached = _faq_cache.get('faq')
+    if not cached or cached[0] != key:
+        try:
+            cached = (key, _parse_faq(central_dir, custom_path))
+        except Exception:
+            logger.exception('Preguntas frecuentes no válidas')
+            cached = (key, Faq([], {}))
+        with _cache_lock:
+            _faq_cache['faq'] = cached
+    return cached[1]
+
+
+def can_see_faq(user, item: FaqItem) -> bool:
+    """Como un manual: la app instalada, la audiencia y el acceso del usuario a esa herramienta."""
+    return apps.is_installed(item.app) and can_see(user, item.audience) \
+        and app_allows_manual(user, item.app, item.audience)
+
+
+def visible_faq(user) -> List[FaqItem]:
+    if not available():
+        return []
+    found = faq()
+    return [item for item in found.items if can_see_faq(user, item)] if found else []
+
+
+_faq_render_cache = {}  # type: Dict[tuple, str]
+
+
+def faq_answer_html(item: FaqItem, lang: str) -> Tuple[str, str]:
+    """(HTML de la respuesta, idioma usado). Mismo Markdown y enlaces doc: que los manuales."""
+    used = next((code for code in lang_codes(lang) if code in item.answer), next(iter(item.answer)))
+    text = item.answer[used]
+    key = (item.id, used, text)
+    html = _faq_render_cache.get(key)
+    if html is None:
+        import markdown
+        from markdown.extensions.tables import TableExtension
+        md = markdown.Markdown(extensions=[
+            'abbr', 'attr_list', 'def_list', 'fenced_code', 'admonition', 'sane_lists',
+            TableExtension(use_align_attribute=True), _link_extension(None, used),
+        ], output_format='html')
+        html = sanitize(md.convert(text))
+        if len(_faq_render_cache) >= _RENDER_CACHE_MAX:
+            _faq_render_cache.clear()
+        _faq_render_cache[key] = html
+    return html, used

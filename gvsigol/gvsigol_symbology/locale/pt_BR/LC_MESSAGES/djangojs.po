@@ -53,63 +53,59 @@ msgstr "O número de intervalos deve ser superior a 0"
 #: gvsigol_symbology/static/js/lib/_trans.gvsigol.js:10
 #: gvsigol_symbology/static/js/lib/_trans.gvsigol.js:28
 msgid "No data to show"
-msgstr ""
+msgstr "Não há dados para mostrar"
 
 #: gvsigol_symbology/static/js/lib/_trans.gvsigol.js:11
 #: gvsigol_symbology/static/js/lib/_trans.gvsigol.js:29
 msgid "Band"
-msgstr ""
+msgstr "Banda"
 
 #: gvsigol_symbology/static/js/lib/_trans.gvsigol.js:12
 #: gvsigol_symbology/static/js/lib/_trans.gvsigol.js:30
 msgid "Min"
-msgstr ""
+msgstr "Mín"
 
 #: gvsigol_symbology/static/js/lib/_trans.gvsigol.js:13
 #: gvsigol_symbology/static/js/lib/_trans.gvsigol.js:31
 msgid "Max"
-msgstr ""
+msgstr "Máx"
 
 #: gvsigol_symbology/static/js/lib/_trans.gvsigol.js:14
 #: gvsigol_symbology/static/js/lib/_trans.gvsigol.js:32
 msgid "Mean"
-msgstr ""
+msgstr "Média"
 
 #: gvsigol_symbology/static/js/lib/_trans.gvsigol.js:15
 #: gvsigol_symbology/static/js/lib/_trans.gvsigol.js:33
 msgid "Stdev"
-msgstr ""
+msgstr "Desvio padrão"
 
 #: gvsigol_symbology/static/js/lib/_trans.gvsigol.js:17
 #: gvsigol_symbology/static/js/lib/_trans.gvsigol.js:35
 msgid "Library"
-msgstr ""
+msgstr "A biblioteca"
 
 #: gvsigol_symbology/static/js/lib/_trans.gvsigol.js:18
 #: gvsigol_symbology/static/js/lib/_trans.gvsigol.js:36
 msgid "will be removed, Do you want continue?"
-msgstr ""
+msgstr "será removida. Deseja continuar?"
 
 #: gvsigol_symbology/static/js/lib/symbology/ClusteredPoints.js:80
 #: gvsigol_symbology/static/js/lib/symbology/Expressions.js:80
-#, fuzzy
-#| msgid "Edit rule"
 msgid "rule"
-msgstr "Processar regra"
+msgstr "regra"
 
 #: gvsigol_symbology/static/js/lib/symbology/ClusteredPoints.js:81
 msgid "Single feature"
-msgstr "Característica"
+msgstr "Elemento único"
 
 #: gvsigol_symbology/static/js/lib/symbology/ClusteredPoints.js:140
 msgid "Default group"
 msgstr "Grupo padrão"
 
 #: gvsigol_symbology/static/js/lib/symbology/ClusteredPoints.js:140
-#, fuzzy
-#| msgid "Single feature"
 msgid "features"
-msgstr "Característica"
+msgstr "elementos"
 
 #: gvsigol_symbology/static/js/lib/symbology/ClusteredPoints.js:195
 #: gvsigol_symbology/static/js/lib/symbology/Expressions.js:120
@@ -157,14 +153,12 @@ msgstr "Valor"
 #: gvsigol_symbology/static/js/lib/symbology/TextSymbolizer.js:429
 #: gvsigol_symbology/static/js/lib/symbology/TextSymbolizer.js:431
 msgid "Select field"
-msgstr "Marcar campo"
+msgstr "Selecionar campo"
 
 #: gvsigol_symbology/static/js/lib/symbology/ClusteredPoints.js:447
 #: gvsigol_symbology/static/js/lib/symbology/TextSymbolizer.js:198
-#, fuzzy
-#| msgid "Single feature"
 msgid "Count features"
-msgstr "Característica"
+msgstr "Contar elementos"
 
 #: gvsigol_symbology/static/js/lib/symbology/ClusteredPoints.js:465
 #: gvsigol_symbology/static/js/lib/symbology/ClusteredPoints.js:467
@@ -210,22 +204,20 @@ msgstr "Transparência"
 
 #: gvsigol_symbology/static/js/lib/symbology/ColorRamp.js:64
 msgid "Delete"
-msgstr ""
+msgstr "Excluir"
 
 #: gvsigol_symbology/static/js/lib/symbology/ColorTable.js:141
 #: gvsigol_symbology/static/js/lib/symbology/ColorTable.js:259
-#, fuzzy
-#| msgid "You must select a field"
 msgid "You must select a image"
-msgstr "É necessário selecionar um campo"
+msgstr "Você deve selecionar uma imagem"
 
 #: gvsigol_symbology/static/js/lib/symbology/Expressions.js:81
 msgid "Rule"
-msgstr "Norma"
+msgstr "Regra"
 
 #: gvsigol_symbology/static/js/lib/symbology/LibrarySymbol.js:151
 msgid "There is already a style named"
-msgstr ""
+msgstr "Já existe um estilo chamado"
 
 #: gvsigol_symbology/static/js/lib/symbology/LibraryUtils.js:28
 #: gvsigol_symbology/static/js/lib/symbology/SymbologyUtils.js:46
@@ -256,13 +248,13 @@ msgstr "Cruz"
 #: gvsigol_symbology/static/js/lib/symbology/MarkSymbolizer.js:71
 #: gvsigol_symbology/static/js/lib/symbology/PolygonSymbolizer.js:66
 msgid "Stroke"
-msgstr "Traços"
+msgstr "Traço"
 
 #: gvsigol_symbology/static/js/lib/symbology/LineSymbolizer.js:73
 #: gvsigol_symbology/static/js/lib/symbology/MarkSymbolizer.js:130
 #: gvsigol_symbology/static/js/lib/symbology/PolygonSymbolizer.js:96
 msgid "Stroke color"
-msgstr "Traços de cores"
+msgstr "Cor do traço"
 
 #: gvsigol_symbology/static/js/lib/symbology/LineSymbolizer.js:79
 #: gvsigol_symbology/static/js/lib/symbology/MarkSymbolizer.js:136
@@ -274,7 +266,7 @@ msgstr "Largura do traço"
 #: gvsigol_symbology/static/js/lib/symbology/MarkSymbolizer.js:142
 #: gvsigol_symbology/static/js/lib/symbology/PolygonSymbolizer.js:108
 msgid "Stroke opacity"
-msgstr "Opacidade do curso"
+msgstr "Opacidade do traço"
 
 #: gvsigol_symbology/static/js/lib/symbology/LineSymbolizer.js:91
 #: gvsigol_symbology/static/js/lib/symbology/MarkSymbolizer.js:148
@@ -289,7 +281,7 @@ msgstr "Gráfico"
 #: gvsigol_symbology/static/js/lib/symbology/MarkSymbolizer.js:70
 #: gvsigol_symbology/static/js/lib/symbology/PolygonSymbolizer.js:65
 msgid "Fill"
-msgstr "Preencher"
+msgstr "Preenchimento"
 
 #: gvsigol_symbology/static/js/lib/symbology/MarkSymbolizer.js:72
 #: gvsigol_symbology/static/js/lib/symbology/MarkSymbolizer.js:170
@@ -302,21 +294,21 @@ msgstr "Selecionar forma"
 
 #: gvsigol_symbology/static/js/lib/symbology/MarkSymbolizer.js:96
 msgid "Size"
-msgstr ""
+msgstr "Tamanho"
 
 #: gvsigol_symbology/static/js/lib/symbology/MarkSymbolizer.js:110
 #: gvsigol_symbology/static/js/lib/symbology/PolygonSymbolizer.js:76
 msgid "Fill color"
-msgstr "Preencher cor"
+msgstr "Cor do preenchimento"
 
 #: gvsigol_symbology/static/js/lib/symbology/MarkSymbolizer.js:116
 #: gvsigol_symbology/static/js/lib/symbology/PolygonSymbolizer.js:82
 msgid "Fill opacity"
-msgstr "Preencher opacidade"
+msgstr "Opacidade do preenchimento"
 
 #: gvsigol_symbology/static/js/lib/symbology/Rule.js:90
 msgid "Edit rule"
-msgstr "Processar regra"
+msgstr "Editar regra"
 
 #: gvsigol_symbology/static/js/lib/symbology/Rule.js:92
 msgid "Edit filter"
@@ -328,11 +320,11 @@ msgstr "Pré-visualização"
 
 #: gvsigol_symbology/static/js/lib/symbology/Rule.js:121
 msgid "Append symbolizer"
-msgstr "Anexar símbolo"
+msgstr "Adicionar simbolizador"
 
 #: gvsigol_symbology/static/js/lib/symbology/Rule.js:123
 msgid "Append textsymbolizer"
-msgstr "Anexar o simbolizador de texto"
+msgstr "Adicionar simbolizador de texto"
 
 #: gvsigol_symbology/static/js/lib/symbology/Rule.js:126
 msgid "Import from library"
@@ -345,23 +337,21 @@ msgstr "Nome da regra"
 #: gvsigol_symbology/static/js/lib/symbology/Rule.js:192
 #: gvsigol_symbology/static/js/lib/symbology/TextSymbolizer.js:145
 msgid "Rule title"
-msgstr "Título da norma"
+msgstr "Título da regra"
 
 #: gvsigol_symbology/static/js/lib/symbology/Rule.js:200
 #: gvsigol_symbology/static/js/lib/symbology/Rule.js:201
 msgid "Minimum interval"
-msgstr ""
+msgstr "Intervalo mínimo"
 
 #: gvsigol_symbology/static/js/lib/symbology/Rule.js:206
 #: gvsigol_symbology/static/js/lib/symbology/Rule.js:207
 msgid "Maximum interval"
-msgstr ""
+msgstr "Intervalo máximo"
 
 #: gvsigol_symbology/static/js/lib/symbology/Rule.js:215
-#, fuzzy
-#| msgid "Minimum scale denominator"
 msgid "Define custom scale denominators?"
-msgstr "Denominador de escala mínima"
+msgstr "Definir denominadores de escala personalizados?"
 
 #: gvsigol_symbology/static/js/lib/symbology/Rule.js:220
 #: gvsigol_symbology/static/js/lib/symbology/TextSymbolizer.js:151
@@ -373,7 +363,7 @@ msgstr "Denominador de escala mínima"
 #: gvsigol_symbology/static/js/lib/symbology/TextSymbolizer.js:152
 #: gvsigol_symbology/static/js/lib/symbology/TextSymbolizer.js:158
 msgid "No limit"
-msgstr ""
+msgstr "Sem limite"
 
 #: gvsigol_symbology/static/js/lib/symbology/Rule.js:226
 #: gvsigol_symbology/static/js/lib/symbology/TextSymbolizer.js:157
@@ -435,7 +425,7 @@ msgstr "É maior ou igual a"
 
 #: gvsigol_symbology/static/js/lib/symbology/SymbologyUtils.js:77
 msgid "Is less than"
-msgstr "É inferior a"
+msgstr "É menor que"
 
 #: gvsigol_symbology/static/js/lib/symbology/SymbologyUtils.js:78
 msgid "Is less than or equal to"
@@ -455,7 +445,7 @@ msgstr "Fonte"
 
 #: gvsigol_symbology/static/js/lib/symbology/TextSymbolizer.js:119
 msgid "Halo"
-msgstr "Sombra"
+msgstr "Halo"
 
 #: gvsigol_symbology/static/js/lib/symbology/TextSymbolizer.js:121
 msgid "Filter"
@@ -467,10 +457,8 @@ msgid "Has label"
 msgstr "Ativar rótulos"
 
 #: gvsigol_symbology/static/js/lib/symbology/TextSymbolizer.js:146
-#, fuzzy
-#| msgid "Rule title"
 msgid "Rules title"
-msgstr "Título da norma"
+msgstr "Título da regra"
 
 #: gvsigol_symbology/static/js/lib/symbology/TextSymbolizer.js:178
 msgid "Label field"
@@ -478,7 +466,7 @@ msgstr "Campo do rótulo"
 
 #: gvsigol_symbology/static/js/lib/symbology/TextSymbolizer.js:206
 msgid "Font family"
-msgstr "Fonte"
+msgstr "Família da fonte"
 
 #: gvsigol_symbology/static/js/lib/symbology/TextSymbolizer.js:220
 msgid "Font size"
@@ -490,7 +478,7 @@ msgstr "Cor da fonte"
 
 #: gvsigol_symbology/static/js/lib/symbology/TextSymbolizer.js:232
 msgid "Font weight"
-msgstr "Tipo de fonte"
+msgstr "Peso da fonte"
 
 #: gvsigol_symbology/static/js/lib/symbology/TextSymbolizer.js:246
 msgid "Font style"
@@ -498,15 +486,15 @@ msgstr "Estilo da fonte"
 
 #: gvsigol_symbology/static/js/lib/symbology/TextSymbolizer.js:268
 msgid "Halo color"
-msgstr "Cor da sombra"
+msgstr "Cor do halo"
 
 #: gvsigol_symbology/static/js/lib/symbology/TextSymbolizer.js:274
 msgid "Halo opacity"
-msgstr "Opacidade da sombra"
+msgstr "Opacidade do halo"
 
 #: gvsigol_symbology/static/js/lib/symbology/TextSymbolizer.js:280
 msgid "Halo radius"
-msgstr "Raio da sombra"
+msgstr "Raio do halo"
 
 #: gvsigol_symbology/static/js/lib/symbology/TextSymbolizer.js:300
 msgid "Label filter expressions"
@@ -514,7 +502,7 @@ msgstr "Expressões do filtro do rótulo"
 
 #: gvsigol_symbology/static/js/lib/symbology/UniqueValues.js:163
 msgid "null_value"
-msgstr ""
+msgstr "Sem valor"
 
 #~ msgid "Loading components. Please wait"
 #~ msgstr "Carregando componentes. Por favor aguarde"
@@ -1092,6 +1080,11 @@ msgstr "Preencher a forma"
 
 #: static/js/lib/symbology/SymbolOptionsEditor.js
 msgctxt "symbology"
+msgid "Stroke uses the fill color"
+msgstr "O contorno usa a cor do preenchimento"
+
+#: static/js/lib/symbology/SymbolOptionsEditor.js
+msgctxt "symbology"
 msgid "Fill type"
 msgstr "Tipo de preenchimento"
 
@@ -1506,3 +1499,22 @@ msgstr "Todos"
 msgctxt "symbology"
 msgid "No presets match the search."
 msgstr "Nenhum símbolo corresponde à pesquisa."
+
+msgid "Is not null"
+msgstr "Não é nulo"
+
+#: static/js/lib/symbology/TextSymbolizer.js:302
+#: static/js/lib/symbology/TextSymbolizer.js:304
+msgid "Show labels"
+msgstr "Mostrar rótulos"
+
+msgid "Other values"
+msgstr "Outros valores"
+
+msgid "There is already a rule for the other values"
+msgstr "Já existe uma regra para os outros valores"
+
+#: static/js/lib/symbology/LabelOptionsEditor.js
+msgctxt "symbology"
+msgid "With a background and rotation, WMS maps (GeoServer) draw the label without rotation. Vector tiles keep both the rotation and the background."
+msgstr "Com fundo e rotação, os mapas WMS (GeoServer) desenham o rótulo sem rotação. Os tiles vetoriais mantêm a rotação e o fundo."

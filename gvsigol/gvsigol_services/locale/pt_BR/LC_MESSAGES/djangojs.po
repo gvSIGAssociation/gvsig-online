@@ -138,7 +138,7 @@ msgstr "Cancelar"
 
 #: gvsigol_services/static/js/gvsigollibs/layers/newFieldUi.js:199
 msgid "Save field"
-msgstr "Gravar campo"
+msgstr "Salvar campo"
 
 #: gvsigol_services/static/js/gvsigollibs/layers/newFieldUi.js:202
 msgid "Edit field"
@@ -162,17 +162,17 @@ msgstr ""
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:2
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:98
 msgid "Tiles processed"
-msgstr "Mosaicos processados"
+msgstr "Tiles processados"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:3
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:99
 msgid "Total of tiles to process"
-msgstr "Total de mosaicos a processar"
+msgstr "Total de tiles a processar"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:4
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:100
 msgid "Total of remaining tiles"
-msgstr "Total de mosaicos remanescentes"
+msgstr "Total de tiles restantes"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:5
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:101
@@ -223,14 +223,14 @@ msgstr "Inserir nome do item"
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:58
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:107
 msgid "Delete"
-msgstr "Apagar"
+msgstr "Excluir"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:17
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:35
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:43
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:94
 msgid "Error in GetCapabilities"
-msgstr "Erro na obtenção de capacidades"
+msgstr "Erro no GetCapabilities"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:18
 msgid "You must select a layer"
@@ -249,7 +249,7 @@ msgstr "O nó foi recarregado"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:21
 msgid "Error reloading node"
-msgstr "Erro no nó de recarga"
+msgstr "Erro ao recarregar o nó"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:22
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:80
@@ -259,12 +259,12 @@ msgstr "Estado"
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:23
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:81
 msgid "active"
-msgstr "Ativo"
+msgstr "ativo"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:24
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:82
 msgid "inactive"
-msgstr "Inativo"
+msgstr "inativo"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:25
 msgid "error"
@@ -282,17 +282,17 @@ msgstr "URL"
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:84
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:86
 msgid "Is master?"
-msgstr "É superusuário?"
+msgstr "É mestre?"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:31
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:88
 msgid "Save node"
-msgstr "Gravar nódulo"
+msgstr "Salvar nó"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:32
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:89
 msgid "Edit node"
-msgstr "Editar nodulo"
+msgstr "Editar nó"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:37
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:108
@@ -318,10 +318,7 @@ msgstr "A ação falhou"
 msgid ""
 "The field can not be set as mandatory at database level because some records"
 " contain NULL values in this column. Delete the NULL values and try again."
-msgstr ""
-"O campo não pode ser definido como obrigatório em nível de banco de dados "
-"porque alguns registros contêm valores NULL nesta coluna. Apague os valores "
-"NULL e tente novamente."
+msgstr "O campo não pode ser definido como obrigatório em nível de banco de dados porque alguns registros contêm valores NULL nesta coluna. Exclua os valores NULL e tente novamente."
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:46
 #| msgid "Convert ok"
@@ -353,9 +350,7 @@ msgstr "Excluir campo"
 msgid ""
 "Warning: the field will be deleted from the database. This operation cannot "
 "be undone. Type the name of the field to confirm the deletion:"
-msgstr ""
-"Atenção: o campo será excluído do banco de dados. A operação não pode ser "
-"desfeita. Digite o nome do campo e confirme a exclusão:"
+msgstr "Atenção: o campo será excluído do banco de dados. Esta operação não pode ser desfeita. Digite o nome do campo para confirmar a exclusão:"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:55
 msgid "Field to delete"
@@ -375,9 +370,7 @@ msgstr "Renomear campo"
 msgid ""
 "Warning: renaming a field may have side effects, such as breaking a field-"
 "based legend."
-msgstr ""
-"Aviso: a renomeação de um campo pode ter efeitos colaterais, tais como "
-"quebrar uma lenda baseada no campo"
+msgstr "Aviso: renomear um campo pode ter efeitos colaterais, como quebrar uma legenda baseada no campo."
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:62
 msgid "Old name"
@@ -438,7 +431,7 @@ msgstr "Mostrar todas as camadas"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:77
 msgid "Filter by project"
-msgstr "Filtro por projeto"
+msgstr "Filtrar por projeto"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:78
 msgid "The layer definition was refreshed"
@@ -450,14 +443,12 @@ msgstr "A atualização da camada falhou"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:92
 msgid "Connection has been success"
-msgstr "A conexão tem sido um sucesso"
+msgstr "A conexão foi bem-sucedida"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:93
 msgid ""
 "You can not update a data store type GeoTIFF. Delete it and create it again"
-msgstr ""
-"Você não pode atualizar um tipo de armazenamento de dados GeoTIFF. Exclua-o "
-"e crie-o novamente"
+msgstr "Você não pode atualizar um armazém de dados do tipo GeoTIFF. Exclua-o e crie-o novamente"
 
 msgid "Manage format"
 msgstr "Gerenciar formato"
@@ -506,10 +497,10 @@ msgid "No separator"
 msgstr "Sem separador"
 
 msgid "Save"
-msgstr "Guardar"
+msgstr "Salvar"
 
 msgid "Field format was saved successfully"
-msgstr "O formato do campo foi guardado com sucesso"
+msgstr "O formato do campo foi salvo com sucesso"
 
 msgid "Attention"
 msgstr "Atenção"
@@ -559,7 +550,7 @@ msgid "Field created and trigger assigned successfully"
 msgstr "Campo criado e gatilho atribuído com sucesso"
 
 msgid "Field and associated triggers were deleted"
-msgstr "O campo e os gatilhos associados foram eliminados"
+msgstr "O campo e os gatilhos associados foram excluídos"
 
 msgid "Error removing trigger"
 msgstr "Erro ao remover o gatilho"
@@ -617,3 +608,10 @@ msgstr "Converter um campo numérico em lista de valores mudará o tipo da colun
 
 msgid "This field is already enumerated. You can select another enumeration or the same one. If the database column is still numeric, it will be converted to text."
 msgstr "Este campo já usa uma lista de valores. Você pode selecionar outra ou a mesma. Se a coluna no banco de dados ainda for numérica, será convertida em texto."
+
+#: gvsigol_services/static/js/lib/_trans.gvsigol.js
+msgid "Update"
+msgstr "Atualizar"
+
+msgid "There is a conflict between the field type and the selected trigger."
+msgstr "Há um conflito entre o tipo de campo e o gatilho selecionado."

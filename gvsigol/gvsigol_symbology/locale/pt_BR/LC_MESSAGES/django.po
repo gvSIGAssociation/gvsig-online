@@ -77,7 +77,7 @@ msgstr "Painel de controle"
 #: gvsigol_symbology/templates/base_symbology.html:135
 #: gvsigol_symbology/templates/base_symbology_compress.html:133
 msgid "Home"
-msgstr "Ínicio"
+msgstr "Início"
 
 #: gvsigol_symbology/templates/base_symbology.html:172
 #: gvsigol_symbology/templates/base_symbology_compress.html:170
@@ -126,7 +126,7 @@ msgstr "Atualizar visualização"
 #: gvsigol_symbology/templates/unique_values_add.html:14
 #: gvsigol_symbology/templates/unique_values_update.html:14
 msgid "Labeling"
-msgstr "Rótulo"
+msgstr "Rotulagem"
 
 #: gvsigol_symbology/templates/clustered_points_add.html:15
 #: gvsigol_symbology/templates/clustered_points_update.html:15
@@ -254,7 +254,7 @@ msgstr "Título"
 #: gvsigol_symbology/templates/unique_values_add.html:33
 #: gvsigol_symbology/templates/unique_values_update.html:32
 msgid "Style title"
-msgstr "Estilo do título"
+msgstr "Título do estilo"
 
 #: gvsigol_symbology/templates/clustered_points_add.html:38
 #: gvsigol_symbology/templates/clustered_points_update.html:37
@@ -328,9 +328,7 @@ msgstr "Escala máxima"
 msgid ""
 "Specifies the minimum and maximum scale denominator (inclusive) for the "
 "scale range in which this rule applies"
-msgstr ""
-"Especifica o denominador da escala mínima e máxima (inclusive) para o "
-"intervalo de escala em que esta norma se aplica"
+msgstr "Especifica o denominador da escala mínima e máxima (inclusive) para o intervalo de escala em que esta regra se aplica"
 
 #: gvsigol_symbology/templates/clustered_points_add.html:52
 #: gvsigol_symbology/templates/clustered_points_update.html:52
@@ -379,7 +377,7 @@ msgstr "Cria uma nova regra para pontos agrupados"
 #: gvsigol_symbology/templates/unique_values_add.html:93
 #: gvsigol_symbology/templates/unique_values_update.html:96
 msgid "Import symbol"
-msgstr "Símbolo de importação"
+msgstr "Importar símbolo"
 
 #: gvsigol_symbology/templates/clustered_points_add.html:90
 #: gvsigol_symbology/templates/clustered_points_update.html:93
@@ -481,7 +479,7 @@ msgstr "Cria uma nova regra baseada em uma expressão"
 
 #: gvsigol_symbology/templates/color_ramp_add.html:11
 msgid "Add new color ramp"
-msgstr "Adicionar novo degradê de cores"
+msgstr "Adicionar nova rampa de cores"
 
 #: gvsigol_symbology/templates/color_ramp_add.html:40
 #: gvsigol_symbology/templates/color_ramp_update.html:40
@@ -496,7 +494,7 @@ msgstr "Adicionar passo"
 #: gvsigol_symbology/templates/color_ramp_add.html:63
 #: gvsigol_symbology/templates/color_ramp_update.html:62
 msgid "Edit color ramp entry"
-msgstr "Editar entrada de degradê de cor"
+msgstr "Editar entrada da rampa de cores"
 
 #: gvsigol_symbology/templates/color_ramp_add.html:103
 #: gvsigol_symbology/templates/color_ramp_update.html:109
@@ -507,7 +505,7 @@ msgstr "São necessárias duas ou mais definições de cor"
 
 #: gvsigol_symbology/templates/color_ramp_folder_add.html:12
 msgid "Add Ramp category"
-msgstr "Adicionar categoria de degradê"
+msgstr "Adicionar categoria de rampas"
 
 #: gvsigol_symbology/templates/color_ramp_folder_add.html:47
 #: gvsigol_symbology/templates/color_ramp_folder_add.html:48
@@ -534,7 +532,7 @@ msgstr "Descrição"
 #: gvsigol_symbology/templates/color_ramp_folder_update.html:13
 #: gvsigol_symbology/templates/color_ramp_library_update.html:13
 msgid "Update ramp color library"
-msgstr "Atualizar biblioteca de degradê de cores"
+msgstr "Atualizar biblioteca de rampas de cores"
 
 #: gvsigol_symbology/templates/color_ramp_folder_update.html:41
 msgid "Library name"
@@ -547,21 +545,21 @@ msgstr "Nome da biblioteca"
 #: gvsigol_symbology/templates/color_ramp_folder_update.html:63
 #: gvsigol_symbology/templates/dashboard_symbology_menu.html:9
 msgid "Color ramps"
-msgstr "Degradê de cores "
+msgstr "Rampas de cores"
 
 #: gvsigol_symbology/templates/color_ramp_folder_update.html:65
 msgid "Add ramp color"
-msgstr "Adicionar degradê de cor"
+msgstr "Adicionar rampa de cores"
 
 #: gvsigol_symbology/templates/color_ramp_folder_update.html:99
 #: gvsigol_symbology/templates/color_ramp_list.html:46
 msgid "Delete color ramp"
-msgstr "Excluir degradê de cores"
+msgstr "Excluir rampa de cores"
 
 #: gvsigol_symbology/templates/color_ramp_folder_update.html:102
 #: gvsigol_symbology/templates/color_ramp_list.html:49
 msgid "Color ramp will be removed, Do you want continue?"
-msgstr "O degradê de cor será removida. Quer continuar?"
+msgstr "A rampa de cores será removida. Deseja continuar?"
 
 #: gvsigol_symbology/templates/color_ramp_folder_update.html:105
 #: gvsigol_symbology/templates/color_ramp_library_list.html:63
@@ -614,14 +612,14 @@ msgstr "Esta funcionalidade ainda não está disponível"
 #: gvsigol_symbology/templates/library_list.html:56
 #: gvsigol_symbology/templates/library_list.html:104
 msgid "Delete library"
-msgstr "Apagar biblioteca"
+msgstr "Excluir biblioteca"
 
 #: gvsigol_symbology/templates/color_ramp_library_list.html:103
 #: gvsigol_symbology/templates/color_ramp_library_update.html:127
 #: gvsigol_symbology/templates/library_list.html:80
 #: gvsigol_symbology/templates/style_layer_list.html:62
 msgid "Processing request..."
-msgstr "Processar solicitação..."
+msgstr "Processando solicitação..."
 
 #: gvsigol_symbology/templates/color_ramp_library_list.html:104
 #: gvsigol_symbology/templates/color_ramp_library_update.html:128
@@ -660,7 +658,7 @@ msgstr "Mostrando de 0 a 0 de 0 registros"
 #: gvsigol_symbology/templates/style_layer_list.html:67
 #, python-format
 msgid "Filtering %(max)s records"
-msgstr "Filtragem %(max)s registros"
+msgstr "Filtrando %(max)s registros"
 
 #: gvsigol_symbology/templates/color_ramp_library_list.html:110
 #: gvsigol_symbology/templates/color_ramp_library_update.html:134
@@ -714,7 +712,7 @@ msgstr "Último"
 #: gvsigol_symbology/templates/style_layer_list.html:79
 #, python-format
 msgid "%(sep)sSort ascending"
-msgstr "%(sep)sSort ascendente"
+msgstr "%(sep)sOrdem ascendente"
 
 #: gvsigol_symbology/templates/color_ramp_library_list.html:121
 #: gvsigol_symbology/templates/color_ramp_library_update.html:145
@@ -722,7 +720,7 @@ msgstr "%(sep)sSort ascendente"
 #: gvsigol_symbology/templates/style_layer_list.html:80
 #, python-format
 msgid "%(sep)sSort descending"
-msgstr "%(sep)sSort descendente"
+msgstr "%(sep)sOrdem descendente"
 
 #: gvsigol_symbology/templates/color_ramp_library_list.html:131
 #: gvsigol_symbology/templates/library_list.html:108
@@ -748,7 +746,7 @@ msgstr "Categoria"
 
 #: gvsigol_symbology/templates/color_ramp_library_update.html:101
 msgid "Delete folder"
-msgstr "Apagar pasta"
+msgstr "Excluir pasta"
 
 #: gvsigol_symbology/templates/color_ramp_library_update.html:104
 msgid "Folder will be removed, Do you want continue?"
@@ -760,19 +758,19 @@ msgstr "Excluir categoria"
 
 #: gvsigol_symbology/templates/color_ramp_library_update.html:155
 msgid "Update category"
-msgstr "Categoria de atualização"
+msgstr "Atualizar categoria"
 
 #: gvsigol_symbology/templates/color_ramp_list.html:11
 msgid "Symbol Ramp Colors"
-msgstr "Símbolo de degradê de cores"
+msgstr "Rampas de cores"
 
 #: gvsigol_symbology/templates/color_ramp_list.html:13
 msgid "Add color ramp"
-msgstr "Adicionar degradè de cores"
+msgstr "Adicionar rampa de cores"
 
 #: gvsigol_symbology/templates/color_ramp_list.html:14
 msgid "Import color ramp"
-msgstr "Importar degradê de cores"
+msgstr "Importar rampa de cores"
 
 #: gvsigol_symbology/templates/color_table_add.html:11
 msgid "Add new color table"
@@ -794,7 +792,7 @@ msgstr "Tem legenda personalizada?"
 #: gvsigol_symbology/templates/external_graphic_add.html:39
 #: gvsigol_symbology/templates/external_graphic_update.html:40
 msgid "Select image"
-msgstr "Seleccionar imagem"
+msgstr "Selecionar imagem"
 
 #: gvsigol_symbology/templates/color_table_add.html:87
 #: gvsigol_symbology/templates/color_table_update.html:108
@@ -810,7 +808,7 @@ msgstr "Selecione o número de intervalos"
 #: gvsigol_symbology/templates/unique_values_add.html:72
 #: gvsigol_symbology/templates/unique_values_update.html:75
 msgid " "
-msgstr ""
+msgstr " "
 
 #: gvsigol_symbology/templates/color_table_add.html:93
 #: gvsigol_symbology/templates/color_table_update.html:114
@@ -829,7 +827,7 @@ msgstr "Editar entrada de mapa de cores"
 #: gvsigol_symbology/templates/color_table_add.html:135
 #: gvsigol_symbology/templates/color_table_update.html:156
 msgid "Raster properties"
-msgstr "Propriedades Raster"
+msgstr "Propriedades do raster"
 
 #: gvsigol_symbology/templates/color_table_add.html:149
 #: gvsigol_symbology/templates/color_table_update.html:170
@@ -847,7 +845,7 @@ msgstr "Aviso"
 #: gvsigol_symbology/templates/unique_values_add.html:170
 #: gvsigol_symbology/templates/unique_values_update.html:173
 msgid "Rules needed to apply a color ramp"
-msgstr "Regras necessárias para aplicar um degradê de cor"
+msgstr "Regras necessárias para aplicar uma rampa de cores"
 
 #: gvsigol_symbology/templates/color_table_add.html:157
 #: gvsigol_symbology/templates/color_table_add.html:215
@@ -862,7 +860,7 @@ msgstr "Regras necessárias para aplicar um degradê de cor"
 #: gvsigol_symbology/templates/unique_values_update.html:175
 #: gvsigol_symbology/templates/unique_values_update.html:233
 msgid "Apply"
-msgstr "Solicitar"
+msgstr "Aplicar"
 
 #: gvsigol_symbology/templates/color_table_add.html:174
 #: gvsigol_symbology/templates/color_table_update.html:195
@@ -871,7 +869,7 @@ msgstr "Solicitar"
 #: gvsigol_symbology/templates/unique_values_add.html:189
 #: gvsigol_symbology/templates/unique_values_update.html:192
 msgid "Select color ramp"
-msgstr "Selecione o degradê de cores"
+msgstr "Selecionar rampa de cores"
 
 #: gvsigol_symbology/templates/color_table_add.html:181
 #: gvsigol_symbology/templates/color_table_update.html:202
@@ -880,7 +878,7 @@ msgstr "Selecione o degradê de cores"
 #: gvsigol_symbology/templates/unique_values_add.html:196
 #: gvsigol_symbology/templates/unique_values_update.html:199
 msgid "Select ramp library"
-msgstr "Selecionar biblioteca de degradê"
+msgstr "Selecionar biblioteca de rampas de cores"
 
 #: gvsigol_symbology/templates/color_table_add.html:190
 #: gvsigol_symbology/templates/color_table_update.html:211
@@ -898,7 +896,7 @@ msgstr "Selecione a categoria"
 #: gvsigol_symbology/templates/unique_values_add.html:207
 #: gvsigol_symbology/templates/unique_values_update.html:210
 msgid "Select ramp category"
-msgstr "Selecione a categoria de degradê"
+msgstr "Selecionar categoria de rampas"
 
 #: gvsigol_symbology/templates/color_table_add.html:198
 #: gvsigol_symbology/templates/color_table_update.html:219
@@ -907,7 +905,7 @@ msgstr "Selecione a categoria de degradê"
 #: gvsigol_symbology/templates/unique_values_add.html:213
 #: gvsigol_symbology/templates/unique_values_update.html:216
 msgid "Invert ramp color"
-msgstr "Inverter degradê de cores"
+msgstr "Inverter rampa de cores"
 
 #: gvsigol_symbology/templates/color_table_add.html:247
 #: gvsigol_symbology/templates/color_table_update.html:268
@@ -949,9 +947,7 @@ msgstr "Título do símbolo"
 msgid ""
 "Specifies a title for the rule. The title is used in display lists and "
 "legends"
-msgstr ""
-"Especifica um título para a norma. O título é usado em listas de exibição e "
-"legendas"
+msgstr "Especifica um título para a regra. O título é usado em listas de exibição e legendas"
 
 #: gvsigol_symbology/templates/external_graphic_add.html:43
 #: gvsigol_symbology/templates/external_graphic_update.html:44
@@ -1115,7 +1111,7 @@ msgstr "Vinculado ao grupo de camadas"
 
 #: gvsigol_symbology/templates/style_layer_list.html:16
 msgid "Styles"
-msgstr "Estilo"
+msgstr "Estilos"
 
 #: gvsigol_symbology/templates/style_layer_list.html:86
 msgid "Add style"
@@ -1123,21 +1119,21 @@ msgstr "Adicionar estilo"
 
 #: gvsigol_symbology/templates/style_layer_list.html:94
 msgid "Delete style"
-msgstr "Apagar estilo"
+msgstr "Excluir estilo"
 
 #: gvsigol_symbology/templates/style_layer_list.html:150
 msgid "Download SLD"
-msgstr "Descarregar SLD"
+msgstr "Baixar SLD"
 
 #: gvsigol_symbology/templates/symbol_add.html:55
 #: gvsigol_symbology/templates/symbol_update.html:53
 msgid "Edit symbolizer"
-msgstr "Editar símbolo"
+msgstr "Editar simbolizador"
 
 #: gvsigol_symbology/templates/unique_values_add.html:64
 #: gvsigol_symbology/templates/unique_values_update.html:67
 msgid "Select field to generate unique values"
-msgstr "Marcar campo para gerar valores exclusivos"
+msgstr "Selecionar campo para gerar valores únicos"
 
 #: gvsigol_symbology/views.py:144
 msgid "The layer must contain at least one style"
@@ -1179,7 +1175,7 @@ msgstr "É necessário entrar um nome para a biblioteca e selecionar um arquivo"
 
 #: gvsigol_symbology/views.py:1388
 msgid "There is already a library with that name"
-msgstr ""
+msgstr "Já existe uma biblioteca com esse nome"
 
 #: gvsigol_symbology/templates/unique_values_update.html
 msgid "Add value"
@@ -1893,7 +1889,7 @@ msgstr "Nome de estilo inválido"
 
 #: gvsigol_symbology/editor_service.py
 msgid "Invalid symbolizer"
-msgstr "Símbolo inválido"
+msgstr "Simbolizador inválido"
 
 #: gvsigol_symbology/editor_service.py
 msgid "Missing fingerprint"
@@ -3127,7 +3123,7 @@ msgstr "Se faltar nesta camada um campo usado pelo estilo, você é avisado; as 
 
 msgctxt "symbology"
 msgid "Area aggregation and multiscale choropleth styles depend on other layers and cannot be copied."
-msgstr "Os estilos de agregação por áreas e de coropletas multiescala dependem de outras camadas e não podem ser copiados."
+msgstr "Os estilos de agrupamento por áreas e de coropletas multiescala dependem de outras camadas e não podem ser copiados."
 
 msgctxt "symbology"
 msgid "Searching layers..."
@@ -3201,3 +3197,231 @@ msgstr "Cria uma cópia idêntica de um estilo de outra camada que você possa v
 msgctxt "symbology"
 msgid "The same symbology for the current and the historical layer of a data source."
 msgstr "A mesma simbologia para a camada atual e a histórica de uma fonte de dados."
+
+#: gvsigol_symbology/templates/style_layer_list.html:15
+msgid "Search..."
+msgstr "Pesquisar..."
+
+msgid "Other values"
+msgstr "Outros valores"
+
+msgid "Draws the features that do not match any other rule"
+msgstr "Desenha os elementos que não correspondem a nenhuma outra regra"
+
+#: gvsigol_symbology/utils.py
+#: gvsigol_symbology/views.py
+msgid "Error creating style"
+msgstr "Erro ao criar o estilo"
+
+#: gvsigol_symbology/templates/style_layer_list.html
+msgid "Delete the selected style? This cannot be undone."
+msgstr "Excluir o estilo selecionado? Esta ação não pode ser desfeita."
+
+#: gvsigol_symbology/templates/symbol_update.html
+msgid "Delete this symbol? This cannot be undone."
+msgstr "Excluir este símbolo? Esta ação não pode ser desfeita."
+
+#: gvsigol_symbology/templates/_ai_style_modal.html
+msgctxt "symbology"
+msgid "Suggest style with AI"
+msgstr "Sugerir estilo com IA"
+
+#: gvsigol_symbology/templates/_ai_style_modal.html
+msgctxt "symbology"
+msgid "The AI analyses the fields of the layer and proposes a legend. The classes are calculated with the real data. Nothing is saved until you click Save."
+msgstr "A IA analisa os campos da camada e propõe uma legenda. As classes são calculadas com os dados reais. Nada é salvo até você clicar em Salvar."
+
+#: gvsigol_symbology/templates/_ai_style_modal.html
+msgctxt "symbology"
+msgid "The current rules of the editor will be replaced by the proposal."
+msgstr "As regras atuais do editor serão substituídas pela proposta."
+
+#: gvsigol_symbology/templates/_ai_style_modal.html
+msgctxt "symbology"
+msgid "What do you want to show? (optional)"
+msgstr "O que você deseja mostrar? (opcional)"
+
+#: gvsigol_symbology/templates/_ai_style_modal.html
+msgctxt "symbology"
+msgid "For example: colour the plots by land use"
+msgstr "Por exemplo: colorir os lotes pelo uso do solo"
+
+#: gvsigol_symbology/templates/_ai_style_modal.html
+msgctxt "symbology"
+msgid "Suggest"
+msgstr "Sugerir"
+
+#: gvsigol_symbology/templates/_ai_style_modal.html
+msgctxt "symbology"
+msgid "Generating proposal..."
+msgstr "Gerando proposta..."
+
+#: gvsigol_symbology/templates/_ai_style_modal.html
+msgctxt "symbology"
+msgid "The AI assistant did not respond. Try again later."
+msgstr "O assistente de IA não respondeu. Tente novamente mais tarde."
+
+#: gvsigol_symbology/templates/_ai_style_modal.html
+msgctxt "symbology"
+msgid "The AI proposal could not be used. Try again."
+msgstr "Não foi possível usar a proposta da IA. Tente novamente."
+
+#: gvsigol_symbology/templates/_ai_style_modal.html
+msgctxt "symbology"
+msgid "Your session has expired or you do not have permission. Reload the page and try again."
+msgstr "Sua sessão expirou ou você não tem permissão. Recarregue a página e tente novamente."
+
+#: gvsigol_symbology/templates/_ai_style_modal.html
+msgctxt "symbology"
+msgid "AI proposal"
+msgstr "Proposta da IA"
+
+#: gvsigol_symbology/templates/_ai_style_modal.html
+msgctxt "symbology"
+msgid "Review the rules and the preview, and click Save to keep the style."
+msgstr "Revise as regras e a visualização, e clique em Salvar para manter o estilo."
+
+#: gvsigol_symbology/templates/_ai_style_modal.html
+msgctxt "symbology"
+msgid "Suggest with AI"
+msgstr "Sugerir com IA"
+
+#: gvsigol_symbology/templates/_ai_style_modal.html
+msgctxt "symbology"
+msgid "The AI analyses the fields of the layer, chooses the most suitable type of legend and prepares it with the real data. You review it in the editor before saving."
+msgstr "A IA analisa os campos da camada, escolhe o tipo de legenda mais adequado e a prepara com os dados reais. Você a revisa no editor antes de salvar."
+
+#: gvsigol_symbology/templates/_ai_style_modal.html
+msgctxt "symbology"
+msgid "Refine the current proposal"
+msgstr "Ajustar a proposta atual"
+
+#: gvsigol_symbology/templates/_ai_style_modal.html
+msgctxt "symbology"
+msgid "Describe what to change (e.g. “more spaced lines”, “add labels with the name”). Manual changes made after the proposal will be lost."
+msgstr "Descreva o que alterar (p. ex. “linhas mais espaçadas”, “adicionar rótulos com o nome”). As alterações manuais feitas após a proposta serão perdidas."
+
+#: gvsigol_symbology/templates/_ai_style_modal.html
+msgctxt "symbology"
+msgid "Labels have been added: review them in Labeling."
+msgstr "Foram adicionados rótulos: revise-os em «Rotulagem»."
+
+#: gvsigol_symbology/templates/_ai_style_modal.html
+msgctxt "symbology"
+msgid "The labels have been removed."
+msgstr "Os rótulos foram removidos."
+
+#: gvsigol_symbology/templates/_ai_style_scripts.html
+msgctxt "symbology"
+msgid "Quick options"
+msgstr "Opções rápidas"
+
+#: gvsigol_symbology/templates/_ai_style_scripts.html
+msgctxt "symbology"
+msgid "Colour by categories"
+msgstr "Colorir por categorias"
+
+#: gvsigol_symbology/templates/_ai_style_scripts.html
+msgctxt "symbology"
+msgid "Colour by ranges"
+msgstr "Colorir por faixas"
+
+#: gvsigol_symbology/templates/_ai_style_scripts.html
+msgctxt "symbology"
+msgid "With labels"
+msgstr "Com rótulos"
+
+#: gvsigol_symbology/templates/_ai_style_scripts.html
+msgctxt "symbology"
+msgid "Visible from 1:25,000"
+msgstr "Visível a partir de 1:25.000"
+
+#: gvsigol_symbology/templates/_ai_style_scripts.html
+msgctxt "symbology"
+msgid "Diagonal hatching"
+msgstr "Hachura diagonal"
+
+#: gvsigol_symbology/templates/_ai_style_scripts.html
+msgctxt "symbology"
+msgid "Grid hatching"
+msgstr "Hachura em grade"
+
+#: gvsigol_symbology/templates/_ai_style_scripts.html
+msgctxt "symbology"
+msgid "Outline only"
+msgstr "Somente contorno"
+
+#: gvsigol_symbology/templates/_ai_style_scripts.html
+msgctxt "symbology"
+msgid "Dashed outline"
+msgstr "Contorno tracejado"
+
+#: gvsigol_symbology/templates/_ai_style_scripts.html
+msgctxt "symbology"
+msgid "Semi-transparent fill"
+msgstr "Preenchimento semitransparente"
+
+#: gvsigol_symbology/templates/_ai_style_scripts.html
+msgctxt "symbology"
+msgid "Dashed line"
+msgstr "Linha tracejada"
+
+#: gvsigol_symbology/templates/_ai_style_scripts.html
+msgctxt "symbology"
+msgid "Dotted line"
+msgstr "Linha pontilhada"
+
+#: gvsigol_symbology/templates/_ai_style_scripts.html
+msgctxt "symbology"
+msgid "Arrow at the end"
+msgstr "Seta no final"
+
+#: gvsigol_symbology/templates/_ai_style_scripts.html
+msgctxt "symbology"
+msgid "Direction arrows"
+msgstr "Setas de sentido"
+
+#: gvsigol_symbology/templates/_ai_style_scripts.html
+msgctxt "symbology"
+msgid "Railway style"
+msgstr "Estilo ferrovia"
+
+#: gvsigol_symbology/templates/_ai_style_scripts.html
+msgctxt "symbology"
+msgid "Diamond shape"
+msgstr "Forma de losango"
+
+#: gvsigol_symbology/templates/_ai_style_scripts.html
+msgctxt "symbology"
+msgid "Star shape"
+msgstr "Forma de estrela"
+
+#: gvsigol_symbology/templates/_ai_style_scripts.html
+msgctxt "symbology"
+msgid "No fill"
+msgstr "Sem preenchimento"
+
+#: gvsigol_symbology/templates/_ai_style_scripts.html
+msgctxt "symbology"
+msgid "Larger symbol"
+msgstr "Símbolo maior"
+
+#: gvsigol_symbology/templates/_ai_style_scripts.html
+msgctxt "symbology"
+msgid "Thinner"
+msgstr "Mais fino"
+
+#: gvsigol_symbology/templates/_ai_style_scripts.html
+msgctxt "symbology"
+msgid "More spaced"
+msgstr "Mais espaçado"
+
+#: gvsigol_symbology/templates/_ai_style_scripts.html
+msgctxt "symbology"
+msgid "Softer colours"
+msgstr "Cores mais suaves"
+
+#: gvsigol_symbology/templates/_ai_style_scripts.html
+msgctxt "symbology"
+msgid "Remove the labels"
+msgstr "Remover os rótulos"

@@ -155,20 +155,20 @@ msgstr ""
 #: gvsigol_core/static/js/lib/_trans.gvsigol.js:29
 #: gvsigol_core/static/js/lib/_trans.gvsigol.js:32
 msgid "Parar proceso"
-msgstr ""
+msgstr "Stop process"
 
 #: gvsigol_core/static/js/lib/_trans.gvsigol.js:30
 msgid "too_many_tiles"
-msgstr ""
+msgstr "Too many tiles"
 
 #: gvsigol_core/static/js/lib/_trans.gvsigol.js:31
 #: gvsigol_core/static/js/lib/_trans.gvsigol.js:33
 msgid "tile process ended"
-msgstr ""
+msgstr "The base layer tile generation process has finished"
 
 #: gvsigol_core/static/js/lib/_trans.gvsigol.js:34
 msgid "Parando"
-msgstr ""
+msgstr "Stopping"
 
 #: gvsigol_core/static/js/lib/tools/CloseMeasureControl.js:35
 msgid "Close measure tools"
@@ -180,7 +180,7 @@ msgstr "Close selection tools"
 
 #: gvsigol_core/static/js/lib/tools/DragZoomControl.js:37
 msgid "Drag Zoom"
-msgstr ""
+msgstr "Drag zoom"
 
 #: gvsigol_core/static/js/lib/tools/MeasureAngleControl.js:141
 #: gvsigol_core/static/js/lib/tools/measureAngle.js:36
@@ -288,7 +288,7 @@ msgstr "Showing"
 #: gvsigol_core/static/js/lib/tools/attributeTable.js:343
 #: gvsigol_core/static/js/lib/tools/attributeTable.js:344
 msgid "registers"
-msgstr "registers"
+msgstr "records"
 
 #: gvsigol_core/static/js/lib/tools/SelectionTable.js:269
 #: gvsigol_core/static/js/lib/tools/SelectionTable.js:270
@@ -373,7 +373,7 @@ msgstr "Invalid identifier. Unable to get requested geometry"
 
 #: gvsigol_core/static/js/lib/tools/ShowMeasureToolbar.js:37
 msgid "Herramientas de medida"
-msgstr ""
+msgstr "Measure tools"
 
 #: gvsigol_core/static/js/lib/tools/attributeTable.js:274
 msgid "Print selection"
@@ -399,7 +399,7 @@ msgstr "Clear selection"
 
 #: gvsigol_core/static/js/lib/tools/attributeTable.js:312
 msgid "PDF Report"
-msgstr ""
+msgstr "PDF report"
 
 #: gvsigol_core/static/js/lib/tools/attributeTable.js:565
 msgid "Advanced filter"
@@ -478,12 +478,12 @@ msgstr ""
 
 #: gvsigol_core/static/js/lib/tools/attributeTable.js:1353
 msgid "El número máximo de campos a mostrar en la impresión es 8"
-msgstr ""
+msgstr "The maximum number of fields that can be printed is 8"
 
 # cleanMap.js
 #: gvsigol_core/static/js/lib/tools/cleanMap.js:36
 msgid "Clean map"
-msgstr "Clean map"
+msgstr "Clear map"
 
 #: gvsigol_core/static/js/lib/tools/coordinateCalculator.js:38
 #, fuzzy
@@ -593,7 +593,7 @@ msgstr "Map title"
 
 #: gvsigol_core/static/js/lib/tools/exportToPDF.js:91
 msgid "Exportar a PDF"
-msgstr ""
+msgstr "Export to PDF"
 
 # geolocation.js
 #: gvsigol_core/static/js/lib/tools/geolocation.js:35
@@ -643,10 +643,8 @@ msgid "Feature info"
 msgstr "Feature info"
 
 #: gvsigol_core/static/js/lib/tools/measureArea.js:36
-#, fuzzy
-#| msgid "Measure angle"
 msgid "Measure area"
-msgstr "Measure angle"
+msgstr "Measure area"
 
 #: gvsigol_core/static/js/lib/tools/navigationHistory.js:43
 msgid "Next view"
@@ -654,7 +652,7 @@ msgstr ""
 
 #: gvsigol_core/static/js/lib/tools/navigationHistory.js:53
 msgid "Last view"
-msgstr ""
+msgstr "Previous view"
 
 #: gvsigol_core/static/js/lib/tools/projectZoom.js:37
 msgid "Project zoom"
@@ -667,17 +665,15 @@ msgstr "Search by coordinate"
 
 #: gvsigol_core/static/js/lib/tools/searchByCoordinate.js:89
 msgid "Coordinate Reference System"
-msgstr "Coordinate Reference System"
+msgstr "Coordinate reference system"
 
 #: gvsigol_core/static/js/lib/tools/searchByCoordinate.js:117
 msgid "Find"
 msgstr "Find"
 
 #: gvsigol_core/static/js/lib/tools/selectFeature.js:43
-#, fuzzy
-#| msgid "Select features"
 msgid "Select Feature"
-msgstr "Select features"
+msgstr "Select feature"
 
 #: gvsigol_core/static/js/lib/tools/selectFeature.js:135
 #: gvsigol_core/static/js/lib/tools/selectFeatureByBuffer.js:159
@@ -687,8 +683,6 @@ msgid "No layers available."
 msgstr "No layers available"
 
 #: gvsigol_core/static/js/lib/tools/selectFeatureByBuffer.js:44
-#, fuzzy
-#| msgid "Select by buffer"
 msgid "Select Feature By Buffer"
 msgstr "Select by buffer"
 
@@ -698,15 +692,15 @@ msgstr "Share view"
 
 #: gvsigol_core/static/js/lib/tools/shareView.js:108
 msgid "Marque para que la URL no expire"
-msgstr ""
+msgstr "Check to keep the URL from expiring"
 
 #: gvsigol_core/static/js/lib/tools/shareView.js:117
 msgid "Guardar URL"
-msgstr ""
+msgstr "Save URL"
 
 #: gvsigol_core/static/js/lib/tools/shareView.js:118
 msgid "Copiar URL"
-msgstr ""
+msgstr "Copy URL"
 
 # viewer.js
 #: gvsigol_core/static/js/lib/viewer.js:154
@@ -719,8 +713,6 @@ msgid "Download links"
 msgstr "Download links"
 
 #: gvsigol_core/static/js/lib/widgets/downloadManagerClientBase.js:64
-#, fuzzy
-#| msgid "Download shapefile"
 msgid "Download ShapeFile"
 msgstr "Download shapefile"
 
@@ -733,10 +725,8 @@ msgid "Download GML"
 msgstr "Download GML"
 
 #: gvsigol_core/static/js/lib/widgets/downloadManagerClientBase.js:88
-#, fuzzy
-#| msgid "Downloads"
 msgid "Download raster data"
-msgstr "Downloads"
+msgstr "Download raster data"
 
 #: gvsigol_core/static/js/lib/widgets/gvsigolResourceManager.js:100
 msgid "Some files could not be uploaded:"
@@ -758,7 +748,7 @@ msgstr ""
 
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:554
 msgid "Enable temporary features"
-msgstr "Enable temporary features"
+msgstr "Enable temporal features"
 
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:555
 msgid "A visible layer with temporal properties is needed"
@@ -808,7 +798,7 @@ msgstr ""
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:613
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:663
 msgid "apply relative date"
-msgstr "apply relative date"
+msgstr "Apply relative date"
 
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:668
 msgid "From"
@@ -832,7 +822,7 @@ msgstr "Range"
 
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:687
 msgid "Temporary layers"
-msgstr "Temporary layers"
+msgstr "Temporal layers"
 
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:799
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:873
@@ -859,15 +849,15 @@ msgstr "No layer"
 
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:1853
 msgid "temporary_field"
-msgstr "temporary_field"
+msgstr "Time field"
 
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:1862
 msgid "temporary_endfield"
-msgstr "temporary_endfield"
+msgstr "End time field"
 
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:1866
 msgid "Image Mosaic"
-msgstr "Image Mosaic"
+msgstr "Image mosaic"
 
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:1948
 msgid "Attribute table"
@@ -907,7 +897,7 @@ msgstr "Invalid cadastral parcels"
 
 #: gvsigol_core/static/js/lib/widgets/layerTree.js:2138
 msgid "Show in geonetwork"
-msgstr "Show in geonetwork"
+msgstr "Show in GeoNetwork"
 
 # messageBox.js
 #: gvsigol_core/static/js/lib/widgets/messageBox.js:65
@@ -922,7 +912,7 @@ msgstr "Warning"
 
 #: gvsigol_core/static/js/lib/widgets/rawFilter.js:56
 msgid "Raw filter"
-msgstr ""
+msgstr "Quick filter"
 
 #: gvsigol_core/static/js/lib/widgets/rawFilter.js:61
 msgid "Layer group"
@@ -965,7 +955,7 @@ msgstr ""
 #: gvsigol_core/static/js/lib/widgets/rawFilter.js:89
 #: gvsigol_core/static/js/lib/widgets/rawFilter.js:183
 msgid "Smaller than"
-msgstr ""
+msgstr "Less than"
 
 #: gvsigol_core/static/js/lib/widgets/rawFilter.js:90
 #: gvsigol_core/static/js/lib/widgets/rawFilter.js:184
@@ -979,7 +969,7 @@ msgstr ""
 
 #: gvsigol_core/static/js/lib/widgets/rawFilter.js:109
 msgid "Clean filter"
-msgstr ""
+msgstr "Clear filter"
 
 #: gvsigol_core/static/js/lib/widgets/rawFilter.js:146
 msgid "The selected layer group does not contain queryable layers"
@@ -1123,3 +1113,6 @@ msgstr ""
 
 #~ msgid "Temporary range"
 #~ msgstr "Temporary range"
+
+msgid "Download Layer Resources"
+msgstr "Download layer resources"

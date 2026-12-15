@@ -60,6 +60,12 @@
 		color: var(--pl-text);
 	}
 	.doc-hero__lead { margin: 0; max-width: 62ch; font-size: 15px; line-height: 1.55; color: var(--pl-muted); }
+	.doc-hero__faq {
+		display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; padding: 7px 14px;
+		border: 1px solid var(--pl-accent); border-radius: 6px; background: var(--pl-white);
+		font-size: 14px; font-weight: 600; color: var(--pl-accent) !important; text-decoration: none !important;
+	}
+	.doc-hero__faq:hover { background: var(--pl-accent); color: #fff !important; }
 
 	/* ---- Contenido ---- */
 	.doc-content { flex: 1; padding: 32px 0 48px; }
@@ -200,6 +206,7 @@
 			<div class="doc-hero__eyebrow"><i class="fa fa-book" aria-hidden="true"></i> {% trans "Help" context "documentation" %}</div>
 			<h1 class="doc-hero__title">{% trans "Documentation" context "documentation" %}</h1>
 			<p class="doc-hero__lead">{% blocktrans with name=GVSIGOL_NAME context "documentation" %}User and administration manuals of {{ name }}. They open in a new tab.{% endblocktrans %}</p>
+			{% if faq_url %}<a class="doc-hero__faq" href="{{ faq_url }}" data-testid="documentation-faq-link"><i class="fa fa-question-circle" aria-hidden="true"></i> {% trans "Frequently asked questions" context "documentation" %}</a>{% endif %}
 		</div>
 	</section>
 
@@ -296,10 +303,12 @@
 			</section>
 			{% endif %}
 
-			{% if mobile %}
+			{% if mobile or md_mobile_manuals %}
 			<section class="doc-group">
 				<h2 class="doc-group__title">{% trans "Mobile application" %}</h2>
 				<div class="doc-grid">
+					{% for manual in md_mobile_manuals %}{% include "documentation_md_card.html" %}{% endfor %}
+					{% if mobile %}
 					<a class="doc-card" href="{{mobile.url}}" target="_blank" rel="noopener">
 						<span class="doc-card__top">
 							<span class="doc-card__icon" aria-hidden="true"><i class="fa fa-mobile"></i></span>
@@ -314,11 +323,12 @@
 							<span class="doc-card__open">{% trans "Open manual" context "documentation" %} <i class="fa fa-external-link" aria-hidden="true"></i></span>
 						</span>
 					</a>
+					{% endif %}
 				</div>
 			</section>
 			{% endif %}
 
-			{% if not viewer and not spaviewer and not mobile and not admin and not plugin_manuals and not md_viewer_manuals and not md_admin_manuals and not md_plugin_manuals %}
+			{% if not viewer and not spaviewer and not mobile and not md_mobile_manuals and not admin and not plugin_manuals and not md_viewer_manuals and not md_admin_manuals and not md_plugin_manuals %}
 			<div class="doc-empty">
 				<i class="fa fa-book" aria-hidden="true"></i>
 				<p>{% trans "No manuals are available at the moment." context "documentation" %}</p>

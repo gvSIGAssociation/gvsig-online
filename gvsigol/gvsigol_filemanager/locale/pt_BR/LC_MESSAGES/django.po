@@ -55,7 +55,7 @@ msgstr "Nome"
 
 #: gvsigol_filemanager/templates/browser/export_to_database.html:81
 msgid "Layer will be uploaded to the selected data store"
-msgstr "A camada será carregada para o armazenamento de dados selecionados"
+msgstr "A camada será enviada para o armazém de dados selecionado"
 
 #: gvsigol_filemanager/templates/browser/export_to_database.html:87
 msgid "Character encoding"
@@ -63,45 +63,43 @@ msgstr "Codificação de caracteres"
 
 #: gvsigol_filemanager/templates/browser/export_to_database.html:91
 msgid "Coordinate reference system"
-msgstr "Coordenar sistema de referência"
+msgstr "Sistema de referência de coordenadas"
 
 #: gvsigol_filemanager/templates/browser/export_to_database.html:97
 msgid "Preserve table structure"
-msgstr ""
+msgstr "Preservar estrutura da tabela"
 
 #: gvsigol_filemanager/templates/browser/export_to_database.html:101
 msgid "Primary key column"
-msgstr ""
+msgstr "Coluna de chave primária"
 
 #: gvsigol_filemanager/templates/browser/export_to_database.html:105
 msgid "Primary key values"
-msgstr ""
+msgstr "Valores de chave primária"
 
 #: gvsigol_filemanager/templates/browser/export_to_database.html:145
 msgid "Default"
 msgstr "Padrão"
 
 #: gvsigol_filemanager/templates/browser/export_to_database.html:218
-#, fuzzy
-#| msgid "Data store"
 msgid "Data store is empty"
-msgstr "Armazém de dados"
+msgstr "O armazém de dados está vazio"
 
 #: gvsigol_filemanager/templates/browser/export_to_database.html:236
 msgid "Choose table"
-msgstr ""
+msgstr "Escolher tabela"
 
 #: gvsigol_filemanager/templates/browser/export_to_database.html:245
 msgid "Service is unavailable"
-msgstr ""
+msgstr "O serviço não está disponível"
 
 #: gvsigol_filemanager/templates/browser/export_to_database.html:252
 msgid "No valid data store selected"
-msgstr ""
+msgstr "Nenhum armazém de dados válido selecionado"
 
 #: gvsigol_filemanager/templates/browser/filemanager_list.html:27
 msgid "Select"
-msgstr "Seleção"
+msgstr "Selecionar"
 
 #: gvsigol_filemanager/templates/browser/filemanager_list.html:30
 msgid "Size"
@@ -113,7 +111,7 @@ msgstr "Data"
 
 #: gvsigol_filemanager/templates/browser/filemanager_list.html:34
 msgid "Actions"
-msgstr "Ferramentas"
+msgstr "Ações"
 
 #: gvsigol_filemanager/templates/browser/filemanager_list.html:74
 msgid "Delete directory"
@@ -133,11 +131,11 @@ msgstr "Descompactar arquivo"
 
 #: gvsigol_filemanager/templates/browser/filemanager_list.html:90
 msgid "Delete file"
-msgstr "Apagar ficheiro"
+msgstr "Excluir arquivo"
 
 #: gvsigol_filemanager/templates/browser/filemanager_list.html:101
 msgid "Nothing to see here."
-msgstr "Nada para ver aquí."
+msgstr "Nada para ver aqui."
 
 #: gvsigol_filemanager/templates/browser/filemanager_list.html:110
 #: gvsigol_filemanager/templates/browser/filemanager_list.html:121
@@ -149,14 +147,12 @@ msgstr "Criar diretório"
 #: gvsigol_filemanager/templates/browser/filemanager_list.html:122
 #: gvsigol_filemanager/templates/filemanager_upload.html:14
 msgid "Upload"
-msgstr "Carregar"
+msgstr "Enviar"
 
 #: gvsigol_filemanager/templates/browser/filemanager_list.html:112
 #: gvsigol_filemanager/templates/browser/filemanager_list.html:123
-#, fuzzy
-#| msgid "Export"
 msgid "Export history"
-msgstr "Exportar"
+msgstr "Histórico de exportações"
 
 #: gvsigol_filemanager/templates/dashboard_filemanager_menu.html:7
 msgid "File manager"
@@ -164,27 +160,27 @@ msgstr "Gerenciador de arquivos"
 
 #: gvsigol_filemanager/templates/filemanager_exports_historical.html:13
 msgid "Back"
-msgstr ""
+msgstr "Voltar"
 
 #: gvsigol_filemanager/templates/filemanager_exports_historical.html:23
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #: gvsigol_filemanager/templates/filemanager_exports_historical.html:24
 msgid "Status"
-msgstr ""
+msgstr "Status"
 
 #: gvsigol_filemanager/templates/filemanager_exports_historical.html:25
 msgid "File"
-msgstr ""
+msgstr "Arquivo"
 
 #: gvsigol_filemanager/templates/filemanager_exports_historical.html:26
 msgid "Time"
-msgstr ""
+msgstr "Tempo"
 
 #: gvsigol_filemanager/templates/filemanager_exports_historical.html:27
 msgid "Message"
-msgstr ""
+msgstr "Mensagem"
 
 #: gvsigol_filemanager/templates/filemanager_exports_historical.html:28
 msgid "User"
@@ -192,7 +188,7 @@ msgstr "Usuário"
 
 #: gvsigol_filemanager/templates/filemanager_exports_historical.html:58
 msgid "Try again"
-msgstr ""
+msgstr "Tentar novamente"
 
 #: gvsigol_filemanager/views.py:322 gvsigol_filemanager/views.py:333
 msgid "Error deleting resource"
@@ -200,11 +196,11 @@ msgstr "Erro ao excluir o recurso"
 
 #: gvsigol_filemanager/views.py:322
 msgid "exists in datastore"
-msgstr "existe no banco de dados"
+msgstr "existe no armazém de dados"
 
 #: gvsigol_filemanager/views.py:356
 msgid "Error unzipping resource"
-msgstr "Erro ao excluir recurso"
+msgstr "Erro ao descompactar o recurso"
 
 #~ msgid "Export process done successfully"
 #~ msgstr "Processo de exportação realizado com sucesso"
@@ -265,3 +261,739 @@ msgstr "Concluído"
 
 msgid "Done with warnings"
 msgstr "Concluído com avisos"
+
+#: gvsigol_filemanager/templates/browser/export_to_database.html:54
+msgid "Error!"
+msgstr "Erro!"
+
+#: gvsigol_filemanager/views.py:150
+msgid ""
+"The layer contains non-ASCII characters in field names and it is not "
+"suported. Rename the offending fields and try again. Allowed characters are "
+"a-z, A-Z, _ or numbers; the first character can't be a number."
+msgstr "A camada contém caracteres não ASCII nos nomes dos campos e não é suportada. Renomeie os campos problemáticos e tente novamente. Os caracteres permitidos são a-z, A-Z, _ ou números; o primeiro caractere não pode ser um número."
+
+msgid "Publish layer after export"
+msgstr "Publicar a camada após exportar"
+
+msgid "Exports the data to the database and publishes the layer in one step."
+msgstr "Exporta os dados para o banco de dados e publica a camada em um só passo."
+
+msgid "Title"
+msgstr "Título"
+
+msgid "Layer group"
+msgstr "Grupo de camadas"
+
+msgid "No layer groups available"
+msgstr "Não há grupos de camadas disponíveis"
+
+msgid "Export process done successfully"
+msgstr "Processo de exportação concluído com sucesso"
+
+msgid "Export process completed with warnings: "
+msgstr "Processo de exportação concluído com avisos: "
+
+msgid "Export and publish completed successfully"
+msgstr "Exportação e publicação concluídas com sucesso"
+
+msgid "Export process done successfully. Layer was already published."
+msgstr "Processo de exportação concluído com sucesso. A camada já estava publicada."
+
+msgid "Layer was already published."
+msgstr "A camada já estava publicada."
+
+msgid "Layer published successfully."
+msgstr "Camada publicada com sucesso."
+
+msgid "Export process done successfully, but the layer could not be published: %(error)s"
+msgstr "Processo de exportação concluído com sucesso, mas não foi possível publicar a camada: %(error)s"
+
+msgid "You must fill in all fields"
+msgstr "Você deve preencher todos os campos"
+
+msgid "You are not allowed to use the selected datastore"
+msgstr "Você não tem permissão para usar o armazém de dados selecionado"
+
+msgid "You are not allowed to manage the selected layergroup"
+msgstr "Você não tem permissão para gerenciar o grupo de camadas selecionado"
+
+msgid "The selected layer group does not belong to the same server as the datastore."
+msgstr "O grupo de camadas selecionado não pertence ao mesmo servidor que o armazém de dados."
+
+#, python-format
+msgid "The zip file takes %(size)s uncompressed, more than the allowed %(limit)s"
+msgstr "O arquivo zip ocupa %(size)s descompactado, mais que o máximo permitido (%(limit)s)"
+
+#, python-format
+msgid "There is not enough free disk space to unzip the file (%(size)s needed)"
+msgstr "Não há espaço livre suficiente no disco para descompactar o arquivo (são necessários %(size)s)"
+
+msgid "The zip file is damaged or is not a valid zip file"
+msgstr "O arquivo zip está danificado ou não é um zip válido"
+
+msgid "A folder cannot be moved or copied into itself"
+msgstr "Uma pasta não pode ser movida nem copiada para dentro de si mesma"
+
+msgid "An item with that name already exists"
+msgstr "Já existe um item com esse nome"
+
+msgid "Authentication required"
+msgstr "É necessário fazer login"
+
+#, python-format
+msgid "In use by the datastore %(name)s"
+msgstr "Em uso pelo armazém de dados %(name)s"
+
+msgid "Invalid name"
+msgstr "Nome inválido"
+
+msgid "Invalid path"
+msgstr "Caminho inválido"
+
+msgid "Invalid request"
+msgstr "Solicitação inválida"
+
+msgid "Method not allowed"
+msgstr "Método não permitido"
+
+msgid "Not enough free disk space"
+msgstr "Não há espaço livre suficiente no disco"
+
+msgid "The destination is not a folder"
+msgstr "O destino não é uma pasta"
+
+msgid "The item does not exist"
+msgstr "O item não existe"
+
+msgid "The item is no longer in the trash"
+msgstr "O item não está mais na lixeira"
+
+#, python-format
+msgid "The selection takes %(size)s, more than the allowed %(limit)s"
+msgstr "A seleção ocupa %(size)s, mais que o máximo permitido (%(limit)s)"
+
+msgid "Unexpected error"
+msgstr "Erro inesperado"
+
+msgid "You do not have permission for this location"
+msgstr "Você não tem permissão neste local"
+
+msgid "The upload does not exist or has expired"
+msgstr "O envio não existe ou expirou"
+
+#, python-format
+msgid "The file exceeds the maximum upload size (%(limit)s)"
+msgstr "O arquivo excede o tamanho máximo de envio (%(limit)s)"
+
+msgid "The received data does not match the expected position"
+msgstr "Os dados recebidos não correspondem à posição esperada"
+
+msgid "The upload is not complete"
+msgstr "O envio não está completo"
+
+msgid "Filter this folder"
+msgstr "Filtrar esta pasta"
+
+msgid "New folder"
+msgstr "Nova pasta"
+
+msgid "Upload files"
+msgstr "Enviar arquivos"
+
+msgid "Upload folder"
+msgstr "Enviar pasta"
+
+msgid "Show or hide the folder tree"
+msgstr "Mostrar ou ocultar a árvore de pastas"
+
+msgid "Show or hide the details panel"
+msgstr "Mostrar ou ocultar o painel de detalhes"
+
+msgid "Classic view"
+msgstr "Visualização clássica"
+
+msgid "Folders"
+msgstr "Pastas"
+
+msgid "Trash"
+msgstr "Lixeira"
+
+msgid "Loading…"
+msgstr "Carregando…"
+
+msgid "Modified"
+msgstr "Modificado"
+
+msgid "Select all"
+msgstr "Selecionar tudo"
+
+msgid "Select {name}"
+msgstr "Selecionar {name}"
+
+msgid "More actions"
+msgstr "Mais ações"
+
+msgid "Details"
+msgstr "Detalhes"
+
+msgid "This folder is empty"
+msgstr "Esta pasta está vazia"
+
+msgid "Drag files here or use «Upload»."
+msgstr "Arraste arquivos para cá ou use «Enviar»."
+
+msgid "Nothing in this folder matches «{q}»"
+msgstr "Nada nesta pasta corresponde a «{q}»"
+
+msgid "{n} items"
+msgstr "{n} itens"
+
+msgid "1 item"
+msgstr "1 item"
+
+msgid "{n} folders"
+msgstr "{n} pastas"
+
+msgid "{n} selected"
+msgstr "{n} selecionados"
+
+msgid "Drag rows onto a folder to move them"
+msgstr "Arraste linhas sobre uma pasta para movê-las"
+
+msgid "+{n} related"
+msgstr "+{n} associados"
+
+msgid "Shapefile related files: {names}"
+msgstr "Arquivos associados do shapefile: {names}"
+
+msgid "In use"
+msgstr "Em uso"
+
+msgid "Used by the datastore {name}"
+msgstr "Usado pelo armazém de dados {name}"
+
+msgid "You can view this folder but not change it"
+msgstr "Você pode ver esta pasta, mas não alterá-la"
+
+msgid "Open"
+msgstr "Abrir"
+
+msgid "Download"
+msgstr "Baixar"
+
+msgid "Download as zip"
+msgstr "Baixar como zip"
+
+msgid "Unzip here"
+msgstr "Descompactar aqui"
+
+msgid "Rename"
+msgstr "Renomear"
+
+msgid "Move to…"
+msgstr "Mover para…"
+
+msgid "Copy to…"
+msgstr "Copiar para…"
+
+msgid "Move to trash"
+msgstr "Mover para a lixeira"
+
+msgid "Clear selection"
+msgstr "Limpar seleção"
+
+msgid "In use by the datastore {name}"
+msgstr "Em uso pelo armazém de dados {name}"
+
+msgid "You cannot change this item"
+msgstr "Você não pode alterar este item"
+
+msgid "Select an item to see its details."
+msgstr "Selecione um item para ver seus detalhes."
+
+msgid "Type"
+msgstr "Tipo"
+
+msgid "Folder"
+msgstr "Pasta"
+
+msgid "Path"
+msgstr "Caminho"
+
+msgid "Related files"
+msgstr "Arquivos associados"
+
+msgid "{n} items selected"
+msgstr "{n} itens selecionados"
+
+msgid "Files"
+msgstr "Arquivos"
+
+msgid "Total size"
+msgstr "Tamanho total"
+
+msgid "Used by the datastore {name}. It cannot be moved, renamed or sent to the trash while a layer uses it."
+msgstr "Usado pelo armazém de dados {name}. Não pode ser movido, renomeado nem enviado para a lixeira enquanto uma camada o usar."
+
+msgid "Vector"
+msgstr "Vetorial"
+
+msgid "Raster"
+msgstr "Raster"
+
+msgid "Table"
+msgstr "Tabela"
+
+msgid "Compressed"
+msgstr "Compactado"
+
+msgid "Point cloud"
+msgstr "Nuvem de pontos"
+
+msgid "Image"
+msgstr "Imagem"
+
+msgid "Document"
+msgstr "Documento"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Create"
+msgstr "Criar"
+
+msgid "Move"
+msgstr "Mover"
+
+msgid "Copy"
+msgstr "Copiar"
+
+msgid "Folder name"
+msgstr "Nome da pasta"
+
+msgid "New name"
+msgstr "Novo nome"
+
+msgid "Spaces become underscores and special characters are removed, as when uploading."
+msgstr "Os espaços são trocados por sublinhados e os caracteres especiais são removidos, como ao enviar."
+
+msgid "Its related files (.dbf, .shx, .prj…) are renamed too."
+msgstr "Seus arquivos associados (.dbf, .shx, .prj…) também são renomeados."
+
+msgid "Choose the destination folder"
+msgstr "Escolha a pasta de destino"
+
+msgid "Move {n} items"
+msgstr "Mover {n} itens"
+
+msgid "Copy {n} items"
+msgstr "Copiar {n} itens"
+
+msgid "Move «{name}»"
+msgstr "Mover «{name}»"
+
+msgid "Copy «{name}»"
+msgstr "Copiar «{name}»"
+
+msgid "Destination: {path}"
+msgstr "Destino: {path}"
+
+msgid "Send {n} items to the trash?"
+msgstr "Enviar {n} itens para a lixeira?"
+
+msgid "Send «{name}» to the trash?"
+msgstr "Enviar «{name}» para a lixeira?"
+
+msgid "You can restore them from the trash for {days} days."
+msgstr "Você poderá restaurá-los da lixeira durante {days} dias."
+
+msgid "related file"
+msgstr "arquivo associado"
+
+msgid "folder"
+msgstr "pasta"
+
+msgid "Send to trash"
+msgstr "Enviar para a lixeira"
+
+msgid "«{name}» already exists"
+msgstr "«{name}» já existe"
+
+msgid "There is already an item with that name in {path}. What should be done with the one you are uploading?"
+msgstr "Já existe um item com esse nome em {path}. O que fazer com o que você está enviando?"
+
+msgid "Keep both"
+msgstr "Manter os dois"
+
+msgid "The new one is saved with a numbered name (_1, _2…)"
+msgstr "O novo é salvo com um nome numerado (_1, _2…)"
+
+msgid "Replace"
+msgstr "Substituir"
+
+msgid "The current file is replaced by the new one"
+msgstr "O arquivo atual é substituído pelo novo"
+
+msgid "Skip"
+msgstr "Ignorar"
+
+msgid "This file is not uploaded"
+msgstr "Este arquivo não é enviado"
+
+msgid "Do the same with the other repeated files"
+msgstr "Fazer o mesmo com os demais arquivos repetidos"
+
+msgid "Continue"
+msgstr "Continuar"
+
+msgid "Cancel the remaining uploads"
+msgstr "Cancelar os envios restantes"
+
+msgid "Some items already exist in the destination"
+msgstr "Alguns itens já existem no destino"
+
+msgid "{names} already exist in {path}."
+msgstr "{names} já existem em {path}."
+
+msgid "Keep both (numbered name)"
+msgstr "Manter os dois (nome numerado)"
+
+msgid "Uploads"
+msgstr "Envios"
+
+msgid "Uploading {n} files"
+msgstr "Enviando {n} arquivos"
+
+msgid "Uploads finished"
+msgstr "Envios concluídos"
+
+msgid "Waiting"
+msgstr "Em espera"
+
+msgid "Uploaded"
+msgstr "Enviado"
+
+msgid "Skipped"
+msgstr "Ignorado"
+
+msgid "Cancelled"
+msgstr "Cancelado"
+
+msgid "Interrupted at {p} %. It will resume from there."
+msgstr "Interrompido em {p} %. Será retomado a partir daí."
+
+msgid "Retry"
+msgstr "Tentar novamente"
+
+msgid "Close"
+msgstr "Fechar"
+
+msgid "Unzipping {name}"
+msgstr "Descompactando {name}"
+
+msgid "Unzipped into {name}"
+msgstr "Descompactado em {name}"
+
+msgid "Waiting for the task queue…"
+msgstr "Aguardando a fila de tarefas…"
+
+msgid "There are uploads in progress. If you leave the page they will stop."
+msgstr "Há envios em andamento. Se você sair da página, eles serão interrompidos."
+
+msgid "Drop to upload to {name}"
+msgstr "Solte para enviar para {name}"
+
+msgid "Files or whole folders"
+msgstr "Arquivos ou pastas inteiras"
+
+msgid "You cannot upload to this folder"
+msgstr "Você não pode enviar para esta pasta"
+
+msgid "Undo"
+msgstr "Desfazer"
+
+msgid "{n} items sent to the trash"
+msgstr "{n} itens enviados para a lixeira"
+
+msgid "«{name}» sent to the trash"
+msgstr "«{name}» enviado para a lixeira"
+
+msgid "{n} items moved to {name}"
+msgstr "{n} itens movidos para {name}"
+
+msgid "{n} items copied to {name}"
+msgstr "{n} itens copiados para {name}"
+
+msgid "Folder «{name}» created"
+msgstr "Pasta «{name}» criada"
+
+msgid "Renamed to «{name}»"
+msgstr "Renomeado como «{name}»"
+
+msgid "{n} items restored"
+msgstr "{n} itens restaurados"
+
+msgid "{n} items deleted permanently"
+msgstr "{n} itens excluídos permanentemente"
+
+msgid "Undone"
+msgstr "Desfeito"
+
+msgid "The request failed. Check the connection and try again."
+msgstr "A solicitação falhou. Verifique a conexão e tente novamente."
+
+msgid "{n} items could not be processed:"
+msgstr "{n} itens não puderam ser processados:"
+
+msgid "Deleted items are kept here for {days} days. A shapefile goes in with all its related files."
+msgstr "Os itens excluídos ficam aqui por {days} dias. Um shapefile entra com todos os seus arquivos associados."
+
+msgid "Empty trash"
+msgstr "Esvaziar lixeira"
+
+msgid "Original location"
+msgstr "Local original"
+
+msgid "Deleted"
+msgstr "Excluído"
+
+msgid "Restore"
+msgstr "Restaurar"
+
+msgid "Delete permanently"
+msgstr "Excluir permanentemente"
+
+msgid "Delete {n} items permanently?"
+msgstr "Excluir {n} itens permanentemente?"
+
+msgid "Empty the trash?"
+msgstr "Esvaziar a lixeira?"
+
+msgid "This cannot be undone."
+msgstr "Não é possível desfazer."
+
+msgid "The trash is empty"
+msgstr "A lixeira está vazia"
+
+msgid "{n} days left"
+msgstr "restam {n} dias"
+
+msgid "Deleted today at the latest"
+msgstr "Será excluído hoje"
+
+msgid "by {user}"
+msgstr "por {user}"
+
+msgid "Back to the files"
+msgstr "Voltar aos arquivos"
+
+msgid "Choose a file or folder"
+msgstr "Escolha um arquivo ou uma pasta"
+
+msgid "Choose a file"
+msgstr "Escolha um arquivo"
+
+msgid "Selected: {path}"
+msgstr "Selecionado: {path}"
+
+msgid "Showing only: {exts}"
+msgstr "Mostrando apenas: {exts}"
+
+msgid "Double-click a file to choose it"
+msgstr "Clique duas vezes em um arquivo para escolhê-lo"
+
+msgid "This window was not opened from another page, so there is nowhere to send the selection."
+msgstr "Esta janela não foi aberta a partir de outra página, então não há para onde enviar a seleção."
+
+msgid "Use Ctrl or Shift to choose several files"
+msgstr "Use Ctrl ou Shift para escolher vários arquivos"
+
+msgid "The server is not allowed to write in this location. Contact the administrator."
+msgstr "O servidor não tem permissão para gravar neste local. Contate o administrador."
+
+msgid "Continues in the uploads window"
+msgstr "Continua na janela de envios"
+
+msgid "Continue in the background"
+msgstr "Continuar em segundo plano"
+
+msgid "The uploads go on in a separate window, so you can use the rest of gvSIG Online."
+msgstr "Os envios continuam em uma janela separada, e você pode usar o restante do gvSIG Online."
+
+msgid "There are uploads in progress in this window. If you close it they will pause."
+msgstr "Há envios em andamento nesta janela. Se você fechá-la, eles serão pausados."
+
+msgid "{n} files sent to the uploads window"
+msgstr "{n} arquivos enviados para a janela de envios"
+
+msgid "Show"
+msgstr "Ver"
+
+msgid "The browser blocked the uploads window. Allow pop-up windows for this site and try again."
+msgstr "O navegador bloqueou a janela de envios. Permita janelas pop-up para este site e tente novamente."
+
+msgid "Nothing is uploading right now."
+msgstr "Nada está sendo enviado agora."
+
+msgid "Choose the file"
+msgstr "Escolher o arquivo"
+
+msgid "Discard"
+msgstr "Descartar"
+
+msgid "Discard this upload?"
+msgstr "Descartar este envio?"
+
+msgid "What has been received so far is deleted. To upload it later it will start from the beginning."
+msgstr "O que foi recebido até agora é excluído. Se você enviá-lo de novo, começará do início."
+
+msgid "That is not the same file: «{name}» was {size}."
+msgstr "Não é o mesmo arquivo: «{name}» tinha {size}."
+
+msgid "Uploads and processes"
+msgstr "Envios e processos"
+
+msgid "Keep this window open while the files are uploading. You can go on working in gvSIG Online in the other window."
+msgstr "Mantenha esta janela aberta enquanto os arquivos são enviados. Você pode continuar trabalhando no gvSIG Online na outra janela."
+
+msgid "In progress and recent"
+msgstr "Em andamento e recentes"
+
+msgid "Paused"
+msgstr "Pausado"
+
+msgid "These uploads were interrupted. Choose the same file again to continue from where it stopped."
+msgstr "Estes envios foram interrompidos. Escolha de novo o mesmo arquivo para continuar de onde parou."
+
+msgid "Tasks on the server"
+msgstr "Tarefas no servidor"
+
+msgid "Uploads and processes in progress"
+msgstr "Envios e processos em andamento"
+
+msgid "Uploads and processes finished"
+msgstr "Envios e processos concluídos"
+
+msgid "Some uploads failed"
+msgstr "Alguns envios falharam"
+
+msgid "Passing to the uploads window…"
+msgstr "Passando para a janela de envios…"
+
+msgid "There are uploads in progress"
+msgstr "Há envios em andamento"
+
+msgid "If you leave this page they will stop. They can go on in the background in a separate window."
+msgstr "Se você sair desta página, eles serão interrompidos. Podem continuar em segundo plano em uma janela separada."
+
+msgid "Stay here"
+msgstr "Ficar aqui"
+
+msgid "Leave and stop them"
+msgstr "Sair e interrompê-los"
+
+msgid "Continue in the background and go"
+msgstr "Continuar em segundo plano e sair"
+
+msgid "Clear completed"
+msgstr "Limpar concluídos"
+
+msgid "Everything has finished. This window will close in {n} s."
+msgstr "Tudo foi concluído. Esta janela será fechada em {n} s."
+
+msgid "Keep open"
+msgstr "Manter aberta"
+
+msgid "Keep this window open while uploading. You can go on working in gvSIG Online."
+msgstr "Mantenha esta janela aberta durante o envio. Você pode continuar trabalhando no gvSIG Online."
+
+msgid "Choose the same file again to continue where it stopped."
+msgstr "Escolha de novo o mesmo arquivo para continuar de onde parou."
+
+#: core.py
+#, python-format
+msgid "The zip file has %(count)d items, more than the allowed %(limit)d"
+msgstr "O arquivo zip tem %(count)d itens, mais que o máximo permitido (%(limit)d)"
+
+msgid "New view"
+msgstr "Nova visualização"
+
+msgid "Open or mark a folder"
+msgstr "Abra ou marque uma pasta"
+
+msgid "Mark a folder, or open it and press Select"
+msgstr "Marque uma pasta, ou abra-a e clique em Selecionar"
+
+# Rediseño de export_to_database (gol-pg)
+msgctxt "filemanager"
+msgid "Loads the file into a PostGIS table of the selected data store and, optionally, publishes it as a layer."
+msgstr "Carrega o arquivo em uma tabela PostGIS do armazém de dados selecionado e, opcionalmente, a publica como camada."
+
+msgctxt "filemanager"
+msgid "Source file"
+msgstr "Arquivo de origem"
+
+msgctxt "filemanager"
+msgid "Destination table"
+msgstr "Tabela de destino"
+
+msgctxt "filemanager"
+msgid "Structure and primary key"
+msgstr "Estrutura e chave primária"
+
+msgctxt "filemanager"
+msgid "Publication"
+msgstr "Publicação"
+
+msgctxt "filemanager"
+msgid "Create makes a new table. Overwrite replaces the content of an existing table and Append adds the records to it."
+msgstr "«Criar» gera uma tabela nova. «Sobrescrever» substitui o conteúdo de uma tabela existente e «Anexar» adiciona os registros a ela."
+
+msgctxt "filemanager"
+msgid "If the file has no projection (.prj), choose its coordinate reference system."
+msgstr "Se o arquivo não tiver projeção (.prj), escolha seu sistema de referência de coordenadas."
+
+msgctxt "filemanager"
+msgid "The export runs in the background: you will see its progress in the export history."
+msgstr "A exportação é executada em segundo plano: você verá o progresso no histórico de exportações."
+
+msgctxt "filemanager"
+msgid "0 means no limit."
+msgstr "0 significa sem limite."
+
+msgctxt "filemanager"
+msgid "If no role is selected, your roles are used."
+msgstr "Se nenhum role for selecionado, seus roles serão usados."
+
+msgctxt "filemanager"
+msgid "Its features can be queried with the information tool."
+msgstr "Seus elementos podem ser consultados com a ferramenta de informação."
+
+msgctxt "filemanager"
+msgid "Layer properties"
+msgstr "Propriedades da camada"
+
+msgctxt "filemanager"
+msgid "The layer is shown on the map when the project is opened."
+msgstr "A camada é mostrada no mapa ao abrir o projeto."
+
+msgctxt "filemanager"
+msgid "The map tiles are cached to draw faster."
+msgstr "Os tiles do mapa são armazenados em cache para desenhar mais rápido."
+
+msgctxt "filemanager"
+msgid "Users with read permission can download the data."
+msgstr "Os usuários com permissão de leitura podem baixar os dados."
+
+#: gvsigol_filemanager/views.py:145
+msgid ""
+"Field '{}' contains non-ASCII characters in field name and is not suported. "
+"Rename this fields and try again. Allowed characters are a-z, A-Z, _ or "
+"numbers; the first character can't be a number."
+msgid_plural ""
+"Fields [{}] contain non-ASCII characters in field name and are not suported. "
+"Rename these fields and try again. Allowed characters are a-z, A-Z, _ or "
+"numbers; the first character can't be a number."
+msgstr[0] "O campo '{}' contém caracteres não ASCII no nome e não é suportado. Renomeie o campo e tente novamente. Os caracteres permitidos são a-z, A-Z, _ ou números; o primeiro caractere não pode ser um número."
+msgstr[1] "Os campos [{}] contêm caracteres não ASCII no nome e não são suportados. Renomeie esses campos e tente novamente. Os caracteres permitidos são a-z, A-Z, _ ou números; o primeiro caractere não pode ser um número."

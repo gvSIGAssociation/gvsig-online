@@ -1557,3 +1557,74 @@ msgstr "Markatzaileak"
 msgctxt "core"
 msgid "Tabs of the viewer side panel. Without «Layers», layers can only be switched on and off from «Legend». Without «Details», the feature popup has no details or resources buttons."
 msgstr "Bisorearen alboko paneleko fitxak. «Geruzak» gabe, geruzak «Legenda»tik bakarrik piztu eta itzal daitezke. «Xehetasunak» gabe, elementuaren fitxak ez ditu xehetasun- eta baliabide-botoiak erakusten."
+
+
+#: templates/documentation_page.html
+msgctxt "documentation"
+msgid "Is something missing or unclear?"
+msgstr "Zerbait falta da edo ez dago argi?"
+
+#: templates/documentation_page.html
+msgctxt "documentation"
+msgid "Send a comment"
+msgstr "Bidali iruzkin bat"
+
+#: templates/documentation_page.html
+msgctxt "documentation"
+msgid "Or write to:"
+msgstr "Edo idatzi helbide honetara:"
+
+#: templates/documentation_page.html
+msgctxt "documentation"
+msgid "Copy address"
+msgstr "Kopiatu helbidea"
+
+#: templates/documentation_page.html
+msgctxt "documentation"
+msgid "Address copied"
+msgstr "Helbidea kopiatuta"
+
+#: views_docs.py
+msgctxt "documentation"
+msgid "Comment on the manual «{manual}»: {page}"
+msgstr "Iruzkina «{manual}» eskuliburuari buruz: {page}"
+
+#: views_docs.py
+msgctxt "documentation"
+msgid "Page: {url}"
+msgstr "Orria: {url}"
+
+#: views_docs.py
+msgctxt "documentation"
+msgid "Frequently asked questions"
+msgstr "Ohiko galderak"
+
+#: views_docs.py
+msgctxt "documentation"
+msgid "Comment on the frequently asked questions"
+msgstr "Ohiko galderei buruzko iruzkina"
+
+#: templates/documentation_faq.html
+msgctxt "documentation"
+msgid "Short answers to the most common questions, with a link to the manual that explains each one in detail."
+msgstr "Zalantza ohikoenen erantzun laburrak, bakoitza zehatz azaltzen duen eskulibururako esteka batekin."
+
+#: templates/documentation_faq.html
+msgctxt "documentation"
+msgid "Search the questions"
+msgstr "Bilatu galderetan"
+
+#: templates/documentation_faq.html
+msgctxt "documentation"
+msgid "Topics"
+msgstr "Gaiak"
+
+#: templates/documentation_faq.html
+msgctxt "documentation"
+msgid "All topics"
+msgstr "Gai guztiak"
+
+#: templates/documentation_faq.html
+msgctxt "documentation"
+msgid "No question matches your search."
+msgstr "Ez dago bilaketarekin bat datorren galderarik."

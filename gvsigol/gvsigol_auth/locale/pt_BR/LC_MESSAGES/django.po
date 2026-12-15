@@ -141,7 +141,7 @@ msgstr "Aceitar"
 #: gvsigol_auth/templates/role_list.html:76
 #: gvsigol_auth/templates/user_list.html:89
 msgid "Processing request..."
-msgstr "Processar solicitação..."
+msgstr "Processando solicitação..."
 
 #: gvsigol_auth/templates/group_list.html:77
 #: gvsigol_auth/templates/role_list.html:77
@@ -175,7 +175,7 @@ msgstr "Mostrando de 0 a 0 de 0 registros"
 #: gvsigol_auth/templates/user_list.html:94
 #, python-format
 msgid "Filtering %(max)s records"
-msgstr "Filtragem %(max)s de registros"
+msgstr "Filtrando %(max)s registros"
 
 #: gvsigol_auth/templates/group_list.html:83
 #: gvsigol_auth/templates/role_list.html:83
@@ -221,14 +221,14 @@ msgstr "Último"
 #: gvsigol_auth/templates/user_list.html:106
 #, python-format
 msgid "%(sep)sSort ascending"
-msgstr "%(sep)sSort ascendente"
+msgstr "%(sep)sOrdenar em ordem crescente"
 
 #: gvsigol_auth/templates/group_list.html:94
 #: gvsigol_auth/templates/role_list.html:94
 #: gvsigol_auth/templates/user_list.html:107
 #, python-format
 msgid "%(sep)sSort descending"
-msgstr "%(sep)sSort descendente"
+msgstr "%(sep)sOrdenar em ordem decrescente"
 
 #: gvsigol_auth/templates/illegal_operation.html:7
 msgid "Illegal operation"
@@ -244,7 +244,7 @@ msgstr "Você não tem permissões administrativas. Enquanto isso, você pode"
 
 #: gvsigol_auth/templates/illegal_operation.html:14
 msgid "return to dashboard"
-msgstr "voltar ao painel de instrumentos"
+msgstr "voltar ao painel de controle"
 
 #: gvsigol_auth/templates/login.html:40
 msgid "Sign in to start your session"
@@ -252,7 +252,7 @@ msgstr "Inicie a sessão para começar a trabalhar"
 
 #: gvsigol_auth/templates/login.html:56
 msgid "Sign In"
-msgstr "Inicie a sessão"
+msgstr "Iniciar sessão"
 
 #: gvsigol_auth/templates/login.html:61
 msgid "I forgot my password"
@@ -273,7 +273,7 @@ msgstr "Enviar"
 
 #: gvsigol_auth/templates/password_reset2.html:40
 msgid "Contact the system administrator"
-msgstr "Contactar com o administrador do sistema"
+msgstr "Contate o administrador do sistema"
 
 #: gvsigol_auth/templates/password_reset_success.html:40
 msgid ""
@@ -283,7 +283,7 @@ msgstr ""
 
 #: gvsigol_auth/templates/password_reset_success.html:41
 msgid "Return"
-msgstr "Retorno"
+msgstr "Voltar"
 
 #: gvsigol_auth/templates/registration/password_reset_confirm.html:41
 msgid "Enter new your password"
@@ -307,16 +307,16 @@ msgstr "A senha não pode estar vazia"
 
 #: gvsigol_auth/templates/registration/password_reset_confirm.html:96
 msgid "Password has contain at least 8 characters"
-msgstr "A senha tem pelo menos 8 caracteres"
+msgstr "A senha deve conter pelo menos 8 caracteres"
 
 #: gvsigol_auth/templates/role_list.html:11
 msgid "Add role"
-msgstr "Adicionar roles"
+msgstr "Adicionar role"
 
 #: gvsigol_auth/templates/role_list.html:52
 #: gvsigol_auth/templates/role_list.html:100
 msgid "Delete role"
-msgstr "Excluir roles"
+msgstr "Excluir role"
 
 #: gvsigol_auth/templates/role_list.html:55
 msgid "The role will be removed, Do you want continue?"
@@ -352,7 +352,7 @@ msgstr "Atribuir grupos"
 #: gvsigol_auth/templates/user_update.html:106
 #: gvsigol_auth/templates/user_update.html:108
 msgid "Assign group"
-msgstr "Atribuir grupos"
+msgstr "Atribuir grupo"
 
 #: gvsigol_auth/templates/user_add.html:148
 #: gvsigol_auth/templates/user_update.html:129
@@ -363,7 +363,7 @@ msgstr "Atribuir roles"
 #: gvsigol_auth/templates/user_update.html:143
 #: gvsigol_auth/templates/user_update.html:145
 msgid "Assign role"
-msgstr "Atribuir roles"
+msgstr "Atribuir role"
 
 #: gvsigol_auth/templates/user_list.html:12
 msgid "Add user"
@@ -380,7 +380,7 @@ msgstr "Gerencia projetos"
 #: gvsigol_auth/templates/user_list.html:65
 #: gvsigol_auth/templates/user_list.html:113
 msgid "Delete user"
-msgstr "Apagar usuário"
+msgstr "Excluir usuário"
 
 #: gvsigol_auth/templates/user_list.html:68
 msgid "The user will be removed, Do you want continue?"
@@ -388,7 +388,7 @@ msgstr "O usuário será removido. Você quer continuar?"
 
 #: gvsigol_auth/templates/user_list.html:117
 msgid "Update user"
-msgstr "Editar usuário"
+msgstr "Atualizar usuário"
 
 #: gvsigol_auth/utils.py:89
 msgid "New user account"
@@ -430,9 +430,7 @@ msgstr "Sua conta foi desativada"
 #: gvsigol_auth/views.py:88 gvsigol_auth/views.py:90 gvsigol_auth/views.py:174
 #: gvsigol_auth/views.py:176 gvsigol_auth/views.py:302
 msgid "The username and password you have entered do not match our records"
-msgstr ""
-"O nome de usuário e a senha que você digitou não correspondem ao seu "
-"registro."
+msgstr "O nome de usuário e a senha que você digitou não correspondem aos nossos registros"
 
 #: gvsigol_auth/views.py:251
 msgid "User account does not exist"
@@ -444,7 +442,7 @@ msgstr "Não funcionou"
 
 #: gvsigol_auth/views.py:306
 msgid "Invalid token. Your link has expired, you need to ask for another one."
-msgstr "Código inválido. Seu link expirou, você precisa solicitar outro"
+msgstr "Token inválido. Seu link expirou, você precisa solicitar outro."
 
 #: gvsigol_auth/views.py:395
 msgid "User creation failed"
@@ -456,9 +454,7 @@ msgstr "A atualização do usuário falhou"
 msgid ""
 "Could not update user roles. Check that the roles exist in the "
 "authentication backend."
-msgstr ""
-"Não foi possível atualizar os papéis do usuário. Verifique se os papéis "
-"existem no sistema de autenticação."
+msgstr "Não foi possível atualizar os roles do usuário. Verifique se os roles existem no sistema de autenticação."
 
 #: gvsigol_auth/views.py:515
 msgid ""
@@ -489,14 +485,11 @@ msgid ""
 "Invalid user role name: '{value}'. Identifiers must begin with a letter or "
 "an underscore (_). Subsequent characters can be letters, underscores or "
 "numbers"
-msgstr ""
-"Nome de grupo de usuários inválido: '{value}'. Os identificadores devem "
-"começar com uma letra ou um sublinhado (_). Os caracteres subsequentes podem"
-" ser letras, sublinhados ou números"
+msgstr "Nome de role inválido: '{value}'. Os identificadores devem começar com uma letra ou um sublinhado (_). Os caracteres subsequentes podem ser letras, sublinhados ou números"
 
 #: gvsigol_auth/views.py:621
 msgid "System roles can't be deleted"
-msgstr "Os roles do sistema podem ser excluídas"
+msgstr "Os roles do sistema não podem ser excluídos"
 
 msgid "Filter roles by name or description"
 msgstr "Filtrar roles por nome ou descrição"
@@ -513,7 +506,7 @@ msgstr "Caminho de navegação"
 
 msgctxt "auth"
 msgid "Users, groups and roles"
-msgstr "Usuários, grupos e papéis"
+msgstr "Usuários, grupos e roles"
 
 msgctxt "auth"
 msgid "Groups bring together users that share the same permissions."
@@ -549,17 +542,15 @@ msgstr "Adicione usuários pelo formulário de usuário."
 
 msgctxt "auth"
 msgid "Roles decide what users can see and edit in layers and projects."
-msgstr ""
-"Os papéis definem o que os usuários podem ver e editar em camadas e "
-"projetos."
+msgstr "Os roles definem o que os usuários podem ver e editar em camadas e projetos."
 
 msgctxt "auth"
 msgid "Role details"
-msgstr "Dados do papel"
+msgstr "Dados do role"
 
 msgctxt "auth"
 msgid "Save the role."
-msgstr "Salve o papel."
+msgstr "Salve o role."
 
 msgctxt "auth"
 msgid "Assign it to users from the user form."
@@ -595,7 +586,7 @@ msgstr "Ainda não há grupos."
 
 msgctxt "auth"
 msgid "There are no roles yet."
-msgstr "Ainda não há papéis."
+msgstr "Ainda não há roles."
 
 msgctxt "auth"
 msgid "Good to know"
@@ -608,11 +599,11 @@ msgstr "A senha é gerenciada pelo diretório corporativo."
 msgctxt "auth"
 msgid ""
 "Roles give access to layers and projects. Choose them in the Roles tab."
-msgstr "Os papéis dão acesso a camadas e projetos. Escolha-os na aba Roles."
+msgstr "Os roles dão acesso a camadas e projetos. Escolha-os na aba Roles."
 
 msgctxt "auth"
 msgid "Edit the personal details, permissions and roles of the user."
-msgstr "Edite os dados pessoais, as permissões e os papéis do usuário."
+msgstr "Edite os dados pessoais, as permissões e os roles do usuário."
 
 msgctxt "auth"
 msgid "It cannot be changed."
@@ -630,7 +621,7 @@ msgid "User is not editable"
 msgstr "O usuário não é editável"
 
 msgid "Role is not editable"
-msgstr "O papel não é editável"
+msgstr "O role não é editável"
 
 msgctxt "auth"
 msgid "Everything can be changed later, except the username."
@@ -729,3 +720,10 @@ msgstr "As senhas não coincidem"
 
 #~ msgid "There must be at least one server"
 #~ msgstr "Deve haver pelo menos um servidor"
+
+msgid "A user with this email address already exists."
+msgstr "Já existe um usuário com este endereço de e-mail."
+
+#: gvsigol_auth/views.py
+msgid "The role could not be deleted"
+msgstr "Não foi possível excluir o role"

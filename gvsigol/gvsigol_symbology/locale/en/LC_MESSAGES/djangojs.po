@@ -93,7 +93,7 @@ msgstr ""
 #: gvsigol_symbology/static/js/lib/_trans.gvsigol.js:18
 #: gvsigol_symbology/static/js/lib/_trans.gvsigol.js:36
 msgid "will be removed, Do you want continue?"
-msgstr ""
+msgstr "will be removed. Do you want to continue?"
 
 #: gvsigol_symbology/static/js/lib/symbology/ClusteredPoints.js:80
 #: gvsigol_symbology/static/js/lib/symbology/Expressions.js:80
@@ -214,7 +214,7 @@ msgstr ""
 #: gvsigol_symbology/static/js/lib/symbology/ColorTable.js:141
 #: gvsigol_symbology/static/js/lib/symbology/ColorTable.js:259
 msgid "You must select a image"
-msgstr ""
+msgstr "You must select an image"
 
 #: gvsigol_symbology/static/js/lib/symbology/Expressions.js:81
 msgid "Rule"
@@ -329,7 +329,7 @@ msgstr ""
 
 #: gvsigol_symbology/static/js/lib/symbology/Rule.js:123
 msgid "Append textsymbolizer"
-msgstr ""
+msgstr "Append text symbolizer"
 
 #: gvsigol_symbology/static/js/lib/symbology/Rule.js:126
 msgid "Import from library"
@@ -394,7 +394,7 @@ msgstr ""
 
 #: gvsigol_symbology/static/js/lib/symbology/SymbologyUtils.js:36
 msgid "Cursive"
-msgstr ""
+msgstr "Italic"
 
 #: gvsigol_symbology/static/js/lib/symbology/SymbologyUtils.js:37
 msgid "Oblique"
@@ -421,7 +421,7 @@ msgstr ""
 
 #: gvsigol_symbology/static/js/lib/symbology/SymbologyUtils.js:74
 msgid "Is not equal"
-msgstr ""
+msgstr "Is not equal to"
 
 #: gvsigol_symbology/static/js/lib/symbology/SymbologyUtils.js:75
 msgid "Is greater than"
@@ -462,11 +462,11 @@ msgstr ""
 #: gvsigol_symbology/static/js/lib/symbology/TextSymbolizer.js:134
 #: gvsigol_symbology/static/js/lib/symbology/TextSymbolizer.js:136
 msgid "Has label"
-msgstr ""
+msgstr "Enable labeling"
 
 #: gvsigol_symbology/static/js/lib/symbology/TextSymbolizer.js:146
 msgid "Rules title"
-msgstr ""
+msgstr "Rule title"
 
 #: gvsigol_symbology/static/js/lib/symbology/TextSymbolizer.js:178
 msgid "Label field"
@@ -510,7 +510,7 @@ msgstr ""
 
 #: gvsigol_symbology/static/js/lib/symbology/UniqueValues.js:163
 msgid "null_value"
-msgstr ""
+msgstr "No value"
 
 msgid "Other values"
 msgstr "Other values"

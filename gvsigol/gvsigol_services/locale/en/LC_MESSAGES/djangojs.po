@@ -154,11 +154,11 @@ msgstr ""
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:3 gvsigol_services/static/js/lib/_trans.gvsigol.js:99
 msgid "Total of tiles to process"
-msgstr ""
+msgstr "Total tiles to process"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:4 gvsigol_services/static/js/lib/_trans.gvsigol.js:100
 msgid "Total of remaining tiles"
-msgstr ""
+msgstr "Total remaining tiles"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:5 gvsigol_services/static/js/lib/_trans.gvsigol.js:101
 msgid "Task ID"
@@ -187,7 +187,7 @@ msgstr ""
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:13
 msgid "Connection has been successful"
-msgstr ""
+msgstr "Connection successful"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:14 gvsigol_services/static/js/lib/_trans.gvsigol.js:105
 msgid "Enumeration cannot contain point-colon"
@@ -279,7 +279,7 @@ msgstr ""
 msgid ""
 "The field can not be set as mandatory at database level because some records contain NULL values in this "
 "column. Delete the NULL values and try again."
-msgstr ""
+msgstr "The field cannot be set as mandatory at database level because some records contain NULL values in this column. Delete the NULL values and try again."
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:46
 msgid "Convert to enum"
@@ -389,11 +389,11 @@ msgstr ""
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:74 gvsigol_services/static/js/lib/_trans.gvsigol.js:96
 msgid "The layergroup cache was cleared"
-msgstr ""
+msgstr "The layer group cache was cleared"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:75 gvsigol_services/static/js/lib/_trans.gvsigol.js:97
 msgid "The layergroup cache clearing failed"
-msgstr ""
+msgstr "The layer group cache clearing failed"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:76
 msgid "Show all layers"
@@ -413,11 +413,11 @@ msgstr ""
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:92
 msgid "Connection has been success"
-msgstr ""
+msgstr "Connection successful"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:93
 msgid "You can not update a data store type GeoTIFF. Delete it and create it again"
-msgstr ""
+msgstr "You cannot update a GeoTIFF datastore. Delete it and create it again"
 
 msgid "Manage format"
 msgstr ""
@@ -426,7 +426,7 @@ msgid "Delete format"
 msgstr ""
 
 msgid "Configure the display format for numeric fields will affect how values are shown in forms and reports."
-msgstr ""
+msgstr "Configuring the display format for numeric fields will affect how values are shown in forms and reports."
 
 msgid "Symbol"
 msgstr ""

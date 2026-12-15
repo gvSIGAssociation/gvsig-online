@@ -22,7 +22,7 @@ msgstr ""
 
 #: forms.py:17
 msgid "Clone project and layer permissions"
-msgstr "Clonar projeto e permissões de camadas"
+msgstr "Clonar permissões do projeto e das camadas"
 
 #: forms.py:18
 msgid "Don't apply any permission. Cloned layers will become public"
@@ -31,7 +31,7 @@ msgstr ""
 
 #: forms.py:26
 msgid "New project title"
-msgstr "Novo título do projeto"
+msgstr "Título do novo projeto"
 
 #: forms.py:31 forms.py:38 forms.py:46
 msgid ""
@@ -43,7 +43,7 @@ msgstr ""
 
 #: forms.py:33 templates/project_list.html:666
 msgid "New project name"
-msgstr "Novo nome do projeto"
+msgstr "Nome do novo projeto"
 
 #: forms.py:41 templates/project_list.html:672
 msgid "Target workspace name"
@@ -51,7 +51,7 @@ msgstr "Nome do espaço de trabalho alvo"
 
 #: forms.py:49 templates/project_list.html:678
 msgid "Target datastore and database schema name"
-msgstr "Nome do banco de dados alvo e do esquema do banco de dados"
+msgstr "Nome do armazém de dados e do esquema de banco de dados de destino"
 
 #: forms.py:54
 msgid "numeric value required"
@@ -80,12 +80,12 @@ msgstr "SRS"
 #: models.py:53 templates/project_add.html:608
 #: templates/project_update.html:634
 msgid "Current (React)"
-msgstr ""
+msgstr "Atual (React)"
 
 #: models.py:55 templates/project_add.html:611
 #: templates/project_update.html:637
 msgid "Classic (Bootstrap)"
-msgstr ""
+msgstr "Clássico (Bootstrap)"
 
 #: settings.py:32
 msgid "Project requests"
@@ -116,7 +116,7 @@ msgstr ""
 #: templates/404.html:14 templates/500.html:14
 #: templates/not_found_sharedview.html:14
 msgid "return to dashboard"
-msgstr "Voltar ao painel de controle"
+msgstr "voltar ao painel de controle"
 
 #: templates/500.html:10
 msgid "Something went wrong"
@@ -195,7 +195,7 @@ msgstr "URL da aplicação"
 
 #: templates/application_add.html:253 templates/application_update.html:298
 msgid "Settings"
-msgstr ""
+msgstr "Configurações"
 
 #: templates/application_add.html:264 templates/application_update.html:309
 #: templates/project_add.html:580 templates/project_add.html:589
@@ -214,10 +214,8 @@ msgid "Search user group..."
 msgstr "Pesquisar grupo de usuários..."
 
 #: templates/application_add.html:279 templates/application_update.html:327
-#, fuzzy
-#| msgid "Project will be readable by everyone if public"
 msgid "Application will be readable by everyone if public"
-msgstr "O projeto poderá ser lido por todos se for público"
+msgstr "A aplicação poderá ser lida por todos se for pública"
 
 #: templates/application_add.html:281 templates/application_update.html:329
 #: templates/project_add.html:771 templates/project_list.html:547
@@ -245,15 +243,12 @@ msgid "application.Is public?"
 msgstr "É pública?"
 
 #: templates/application_list.html:371 templates/application_list.html:418
-#| msgid "Web application"
 msgid "Delete application"
-msgstr "Eliminar a aplicação"
+msgstr "Excluir aplicação"
 
 #: templates/application_list.html:374
-#, fuzzy
-#| msgid "The project will be removed, Do you want continue?"
 msgid "Application will be removed, Do you want continue?"
-msgstr "O projeto será removido. Você quer continuar?"
+msgstr "A aplicação será removida. Deseja continuar?"
 
 #: templates/application_list.html:377 templates/project_add.html:853
 #: templates/project_add.html:879 templates/project_list.html:638
@@ -308,7 +303,7 @@ msgstr "Mostrando de 0 a 0 de 0 registros"
 #: templates/shared_view_list.html:334
 #, python-format
 msgid "Filtering %(max)s records"
-msgstr "Filtragem %(max)s registros"
+msgstr "Filtrando %(max)s registros"
 
 #: templates/application_list.html:401 templates/project_list.html:817
 #: templates/shared_view_list.html:336
@@ -349,19 +344,17 @@ msgstr "Último"
 #: templates/shared_view_list.html:346
 #, python-format
 msgid "%(sep)sSort ascending"
-msgstr "%(sep)sSort ascendente"
+msgstr "%(sep)sOrdenar ascendente"
 
 #: templates/application_list.html:412 templates/project_list.html:828
 #: templates/shared_view_list.html:347
 #, python-format
 msgid "%(sep)sSort descending"
-msgstr "%(sep)sSort descendente"
+msgstr "%(sep)sOrdenar descendente"
 
 #: templates/application_list.html:423
-#, fuzzy
-#| msgid "Web application"
 msgid "Update application"
-msgstr "Aplicação web"
+msgstr "Atualizar aplicação"
 
 #: templates/application_update.html:251 templates/project_update.html:439
 msgid "Update"
@@ -370,7 +363,7 @@ msgstr "Atualizar"
 #: templates/application_update.html:325 templates/project_add.html:785
 #: templates/project_update.html:828
 msgid "Extend to layers"
-msgstr "Estender as permissões"
+msgstr "Estender às camadas"
 
 #: templates/base.html:117 templates/base_compress.html:117
 #: templates/select_public_project.html:66 templates/viewer.html:169
@@ -399,7 +392,7 @@ msgstr "Todos os direitos reservados"
 
 #: templates/dashboard_core_menu.html:9
 msgid "Shared views"
-msgstr "Compartilhar visualização"
+msgstr "Visualizações compartilhadas"
 
 #: templates/dashboard_core_menu.html:14
 #| msgid "Web application"
@@ -479,10 +472,8 @@ msgid "Details"
 msgstr "Detalhes"
 
 #: templates/home.html:829 templates/home.html:833
-#, fuzzy
-#| msgid "New password"
 msgid "Change password"
-msgstr "Nova senha"
+msgstr "Alterar senha"
 
 #: templates/home.html:841
 msgid "Passwords doesn't match"
@@ -505,10 +496,8 @@ msgid "Projects & Applications"
 msgstr "Projetos e aplicações"
 
 #: templates/home.html:871 templates/project_list.html:521
-#, fuzzy
-#| msgid "Search tool..."
 msgid "Search..."
-msgstr "Ferramenta de busca..."
+msgstr "Pesquisar..."
 
 #: templates/home.html:875 templates/home.html:1066
 #: templates/project_list.html:536
@@ -523,23 +512,21 @@ msgstr "Adicionar"
 
 #: templates/home.html:883
 msgid "All"
-msgstr ""
+msgstr "Todos"
 
 #: templates/home.html:887 templates/home.html:947 templates/home.html:978
 #: templates/home.html:1397
 msgid "Private"
-msgstr ""
+msgstr "Privado"
 
 #: templates/home.html:893 templates/home.html:949 templates/home.html:997
 #: templates/home.html:1403
-#, fuzzy
-#| msgid "Is public?"
 msgid "Public"
-msgstr "É público?"
+msgstr "Público"
 
 #: templates/home.html:899
 msgid "Apps"
-msgstr ""
+msgstr "Apps"
 
 #: templates/home.html:906
 msgid "Alphabetical"
@@ -571,7 +558,7 @@ msgstr "Mostrar/ocultar itens ocultos"
 
 #: templates/home.html:923
 msgid "Hidden"
-msgstr "Ocultos"
+msgstr "Oculto"
 
 #: templates/home.html:927
 msgid "Cards"
@@ -582,16 +569,12 @@ msgid "List"
 msgstr "Lista"
 
 #: templates/home.html:951 templates/home.html:1016 templates/home.html:1409
-#, fuzzy
-#| msgid "Web application"
 msgid "Application"
-msgstr "Aplicação web"
+msgstr "Aplicação"
 
 #: templates/home.html:959 templates/home.html:1022 templates/home.html:1412
-#, fuzzy
-#| msgid "Web application"
 msgid "Open application"
-msgstr "Aplicação web"
+msgstr "Abrir aplicação"
 
 #: templates/home.html:963 templates/home.html:984 templates/home.html:1003
 #: templates/home.html:1400 templates/home.html:1406
@@ -602,17 +585,15 @@ msgstr "Carregar projeto"
 
 #: templates/home.html:1032
 msgid "No items found."
-msgstr ""
+msgstr "Nenhum item encontrado."
 
 #: templates/home.html:1045
 msgid "Hidden items"
-msgstr ""
+msgstr "Itens ocultos"
 
 #: templates/home.html:1074
-#, fuzzy
-#| msgid "No records available"
 msgid "No projects available."
-msgstr "Nenhum registro disponível"
+msgstr "Nenhum projeto disponível."
 
 #: templates/home.html:1311
 msgid "Error saving order."
@@ -623,10 +604,8 @@ msgid "Saved"
 msgstr "Salvo"
 
 #: templates/home.html:1456
-#, fuzzy
-#| msgid "Error loading layers"
 msgid "Error loading hidden items."
-msgstr "Erro nas camadas carregadas"
+msgstr "Erro ao carregar os itens ocultos."
 
 #: templates/includes/project_package_reports_table.html:5
 #: templates/project_package_activity_log.html:79
@@ -638,10 +617,8 @@ msgstr "Quando"
 #: templates/includes/project_package_reports_table.html:6
 #: templates/project_package_activity_log.html:30
 #: templates/project_package_activity_log.html:80
-#, fuzzy
-#| msgid "Options:"
 msgid "Operation"
-msgstr "Opções:"
+msgstr "Operação"
 
 #: templates/includes/project_package_reports_table.html:7
 #: templates/project_package_activity_log.html:32
@@ -766,51 +743,43 @@ msgstr "Descrição do projeto"
 #: templates/project_add.html:498 templates/project_add.html:502
 #: templates/project_update.html:500 templates/project_update.html:504
 msgid "Toc panel presentation"
-msgstr "Apresentar no Painel De Camadas (PDC)"
+msgstr "Apresentação do painel TOC"
 
 #: templates/project_add.html:504 templates/project_update.html:507
 #: templates/project_update.html:509
 msgid "Toc hidden"
-msgstr "PDC oculto"
+msgstr "TOC oculto"
 
 #: templates/project_add.html:505 templates/project_update.html:512
 #: templates/project_update.html:514
 msgid "Show toc and groups"
-msgstr "Mostrar PDC e grupos"
+msgstr "Mostrar TOC e grupos"
 
 #: templates/project_add.html:506 templates/project_update.html:517
 #: templates/project_update.html:519
 msgid "Show toc, groups and layers"
-msgstr "Mostrar PDC, grupos e camadas"
+msgstr "Mostrar TOC, grupos e camadas"
 
 #: templates/project_add.html:512 templates/project_update.html:530
 msgid "Selectable layer groups"
 msgstr "Grupos de camadas selecionáveis"
 
 #: templates/project_add.html:516 templates/project_update.html:534
-#, fuzzy
-#| msgid "Expiration date"
 msgid "expiration_date_optional"
-msgstr "Data de expiração"
+msgstr "Data de expiração (opcional)"
 
 #: templates/project_add.html:523 templates/project_update.html:541
-#, fuzzy
-#| msgid "Expiration date"
 msgid "expiration_date_hint"
-msgstr "Data de expiração"
+msgstr "Deixe em branco se o projeto não deve expirar. Você pode usar o ícone de limpar do calendário ou o botão abaixo."
 
 #: templates/project_add.html:524 templates/project_update.html:542
-#, fuzzy
-#| msgid "Expiration date"
 msgid "expiration_date_clear"
-msgstr "Data de expiração"
+msgstr "Limpar data de expiração"
 
 #: templates/project_add.html:530 templates/project_add.html:574
 #: templates/project_update.html:548 templates/project_update.html:595
-#, fuzzy
-#| msgid "Transform coordinates between different systems"
 msgid "Coordinate reference system"
-msgstr "Transformar coordenadas entre diferentes sistemas"
+msgstr "Sistema de referência de coordenadas"
 
 #: templates/project_add.html:534 templates/project_update.html:552
 msgid "MinX"
@@ -847,7 +816,7 @@ msgstr "Mostrar ícone de projeto em TOC"
 
 #: templates/project_add.html:605 templates/project_update.html:631
 msgid "Viewer technology"
-msgstr ""
+msgstr "Tecnologia do visualizador"
 
 #: templates/project_add.html:618 templates/project_add.html:622
 #: templates/project_update.html:644 templates/project_update.html:648
@@ -880,7 +849,7 @@ msgstr "Localizador"
 
 #: templates/project_add.html:731 templates/project_update.html:774
 msgid "Search tool..."
-msgstr "Ferramenta de busca..."
+msgstr "Pesquisar ferramenta..."
 
 #: templates/project_add.html:745 templates/project_add.html:747
 #: templates/project_update.html:788 templates/project_update.html:790
@@ -892,22 +861,17 @@ msgid "Project will be readable by everyone if public"
 msgstr "O projeto poderá ser lido por todos se for público"
 
 #: templates/project_add.html:776 templates/project_update.html:819
-#, fuzzy
-#| msgid "Clone project and layer permissions"
 msgid "Set project permissions:"
-msgstr "Clonar projeto e permissões de camadas"
+msgstr "Definir permissões do projeto:"
 
 #: templates/project_add.html:781 templates/project_add.html:790
 #: templates/project_update.html:824 templates/project_update.html:833
-#| msgid "Search tool..."
 msgid "Search role..."
-msgstr "Buscar função..."
+msgstr "Pesquisar role..."
 
 #: templates/project_add.html:813 templates/project_update.html:856
-#, fuzzy
-#| msgid "Permissions"
 msgid "Permission to access"
-msgstr "Permissões"
+msgstr "Permissão de acesso"
 
 #: templates/project_add.html:817 templates/project_update.html:860
 msgid "Permission to manage"
@@ -968,7 +932,7 @@ msgstr "Erro: As permissões não puderam ser estendidas a camadas."
 
 #: templates/project_clone.html:158 templates/project_list.html:690
 msgid "Clone"
-msgstr "Cópia"
+msgstr "Clonar"
 
 #: templates/project_clone.html:202 templates/project_clone.html:206
 #: templates/project_list.html:671
@@ -977,7 +941,7 @@ msgstr "Espaço de trabalho"
 
 #: templates/project_clone.html:212 templates/project_list.html:677
 msgid "Datastore"
-msgstr "Banco de dados"
+msgstr "Armazém de dados"
 
 #: templates/project_clone.html:218
 #: templates/project_package_import_wizard.html:87
@@ -1002,11 +966,11 @@ msgstr "As camadas vetoriais serão clonadas"
 
 #: templates/project_clone.html:252
 msgid "Base layer groups will be referenced instead of cloned"
-msgstr "Os grupos da camada base serão referenciados em vez de clonados"
+msgstr "Os grupos de camadas base serão referenciados em vez de clonados"
 
 #: templates/project_clone.html:253
 msgid "Raster layers will be excluded (except base layers)"
-msgstr "As camadas rasterizadas serão excluídas (exceto as camadas de base)"
+msgstr "As camadas raster serão excluídas (exceto as camadas base)"
 
 #: templates/project_clone.html:266
 msgid "Permissions cloning"
@@ -1037,10 +1001,8 @@ msgid "Package reports"
 msgstr "Relatórios de pacotes"
 
 #: templates/project_list.html:548
-#, fuzzy
-#| msgid "Share view"
 msgid "Preview"
-msgstr "Compartilhar visualização"
+msgstr "Pré-visualização"
 
 #: templates/project_list.html:589
 #, fuzzy, python-format
@@ -1053,7 +1015,7 @@ msgstr "Mostrando desde %(start)s até %(end)s de %(numrecords)s registros"
 
 #: templates/project_list.html:632 templates/project_list.html:838
 msgid "Delete project"
-msgstr "Excluir projetos"
+msgstr "Excluir projeto"
 
 #: templates/project_list.html:635
 msgid "The project will be removed, Do you want continue?"
@@ -1061,7 +1023,7 @@ msgstr "O projeto será removido. Você quer continuar?"
 
 #: templates/project_list.html:654 templates/project_list.html:851
 msgid "Clone project"
-msgstr "Clonar projetos"
+msgstr "Clonar projeto"
 
 #: templates/project_list.html:683
 msgid "Server"
@@ -1093,16 +1055,14 @@ msgid "Loading export options…"
 msgstr "Carregando opções de exportação…"
 
 #: templates/project_list.html:743
-#, fuzzy
-#| msgid "Clone project and layer permissions"
 msgid "Include layer and project role permissions"
-msgstr "Clonar projeto e permissões de camadas"
+msgstr "Incluir permissões de roles de camada e projeto"
 
 #: templates/project_list.html:745
 msgid ""
 "Private project: export read/write/manage rules so they can be restored on "
 "import."
-msgstr ""
+msgstr "Projeto privado: exportar regras de leitura/escrita/gerenciamento para que possam ser restauradas na importação."
 
 #: templates/project_list.html:750
 msgid "Include raster files in the package"
@@ -1112,7 +1072,7 @@ msgstr "Incluir arquivos raster no pacote"
 msgid ""
 "Pack all raster files (GeoTIFF and associated auxiliary files) so they are "
 "published automatically on import."
-msgstr ""
+msgstr "Empacota todos os arquivos raster (GeoTIFF e arquivos auxiliares associados) para que sejam publicados automaticamente na importação."
 
 #: templates/project_list.html:755
 msgid "Layers on external databases"
@@ -1122,7 +1082,7 @@ msgstr "Camadas em bancos de dados externos"
 msgid ""
 "Choose whether to copy data into the package (GPKG) or export metadata only "
 "(destination must already have the tables)."
-msgstr ""
+msgstr "Escolha se deseja copiar os dados para o pacote (GPKG) ou exportar apenas os metadados (o destino já deve ter as tabelas)."
 
 #: templates/project_list.html:760
 #: templates/project_package_import_result.html:27
@@ -1134,7 +1094,7 @@ msgstr "Camada"
 
 #: templates/project_list.html:761
 msgid "Connection"
-msgstr ""
+msgstr "Conexão"
 
 #: templates/project_list.html:772
 msgid "Export ZIP"
@@ -1144,19 +1104,15 @@ msgstr "Exportar ZIP"
 msgid ""
 "Building the ZIP file. This may take several minutes for large projects. "
 "Please wait."
-msgstr ""
+msgstr "Gerando o arquivo ZIP. Isso pode levar vários minutos em projetos grandes. Aguarde."
 
 #: templates/project_list.html:841
-#, fuzzy
-#| msgid "Operation not allowed on project: "
 msgid "You are not allowed to manage this project"
-msgstr "Operação não permitida no projeto: "
+msgstr "Você não tem permissão para gerenciar este projeto"
 
 #: templates/project_list.html:864
-#, fuzzy
-#| msgid "Selectable layer groups"
 msgid "Project layer groups"
-msgstr "Grupos de camadas selecionáveis"
+msgstr "Grupos de camadas do projeto"
 
 #: templates/project_list.html:877
 msgid "Update project"
@@ -1176,11 +1132,11 @@ msgstr "Não foi possível carregar as opções de exportação."
 
 #: templates/project_package_activity_log.html:10
 msgid "Last import and export operations on this server"
-msgstr ""
+msgstr "Últimas operações de importação e exportação neste servidor"
 
 #: templates/project_package_activity_log.html:14
 msgid "Activity log is not available until database migrations are applied:"
-msgstr ""
+msgstr "O log de atividade não está disponível até que as migrações do banco de dados sejam aplicadas:"
 
 #: templates/project_package_activity_log.html:24
 msgid "In progress"
@@ -1196,9 +1152,8 @@ msgid "Cancel this job?"
 msgstr "Cancelar esta tarefa?"
 
 #: templates/project_package_activity_log.html:59
-#| msgid "Process running"
 msgid "running"
-msgstr "a executar"
+msgstr "em execução"
 
 #: templates/project_package_activity_log.html:60
 msgid "pending"
@@ -1227,10 +1182,8 @@ msgstr "Relatório"
 #: templates/project_package_job_status.html:60
 #: templates/project_package_job_status.html:74
 #: templates/project_package_job_status.html:87
-#, fuzzy
-#| msgid "Update project"
 msgid "Back to projects"
-msgstr "Atualizar projeto"
+msgstr "Voltar aos projetos"
 
 #: templates/project_package_export_result.html:7
 msgid "Export report"
@@ -1255,25 +1208,19 @@ msgstr "Aviso: as seguintes camadas não puderam ser totalmente exportadas"
 msgid ""
 "These layers are included in the package as metadata only (no GPKG data). "
 "Check the technical log for details."
-msgstr ""
+msgstr "Estas camadas estão incluídas no pacote apenas como metadados (sem dados GPKG). Consulte o log técnico para mais detalhes."
 
 #: templates/project_package_export_result.html:29
-#, fuzzy
-#| msgid "Extend project permissions to layers"
 msgid "Exported permissions (layer/project roles)"
-msgstr "Ampliar as permissões do projeto para camadas"
+msgstr "Permissões exportadas (roles de camada/projeto)"
 
 #: templates/project_package_export_result.html:32
-#, fuzzy
-#| msgid "Layer tree"
 msgid "Layer vector modes"
-msgstr "Árvore de camadas"
+msgstr "Modos vetoriais da camada"
 
 #: templates/project_package_export_result.html:43
-#, fuzzy
-#| msgid "Update project"
 msgid "Open project"
-msgstr "Atualizar projeto"
+msgstr "Abrir projeto"
 
 #: templates/project_package_export_result.html:48
 msgid "Technical export log"
@@ -1281,21 +1228,21 @@ msgstr "Log técnico de exportação"
 
 #: templates/project_package_export_result.html:49
 msgid "Same content as reports/export_log.jsonl inside the downloaded ZIP."
-msgstr ""
+msgstr "Mesmo conteúdo que reports/export_log.jsonl dentro do ZIP baixado."
 
 #: templates/project_package_export_result.html:52
 msgid "Layer-level lines (JSON Lines)"
-msgstr ""
+msgstr "Linhas por camada (JSON Lines)"
 
 #: templates/project_package_export_result.html:57
 msgid "No layer-level log entries for this export."
-msgstr ""
+msgstr "Não há entradas de log por camada para esta exportação."
 
 #: templates/project_package_export_result.html:61
 msgid ""
 "No detailed log lines were recorded for this entry (older exports may lack "
 "this)."
-msgstr ""
+msgstr "Nenhuma linha de log detalhada foi registrada para esta entrada (exportações antigas podem não tê-las)."
 
 #: templates/project_package_export_result.html:65
 #: templates/project_package_import_result.html:93
@@ -1313,8 +1260,6 @@ msgid "Job"
 msgstr "Tarefa"
 
 #: templates/project_package_import_result.html:15
-#, fuzzy
-#| msgid "Delete project"
 msgid "Open imported project"
 msgstr "Abrir projeto importado"
 
@@ -1323,26 +1268,20 @@ msgid "Import did not complete. No project was created."
 msgstr "A importação não foi concluída. Nenhum projeto foi criado."
 
 #: templates/project_package_import_result.html:23
-#, fuzzy
-#| msgid "Base layers"
 msgid "Skipped layers"
-msgstr "Camadas de base"
+msgstr "Camadas omitidas"
 
 #: templates/project_package_import_result.html:28
 msgid "Reason"
 msgstr "Motivo"
 
 #: templates/project_package_import_result.html:48
-#, fuzzy
-#| msgid "Base layers"
 msgid "Reused layers"
-msgstr "Camadas de base"
+msgstr "Camadas reutilizadas"
 
 #: templates/project_package_import_result.html:57
-#, fuzzy
-#| msgid "Create layer"
 msgid "Imported layers"
-msgstr "Criar camada"
+msgstr "Camadas importadas"
 
 #: templates/project_package_import_result.html:66
 msgid "Warnings"
@@ -1391,22 +1330,16 @@ msgid "Source"
 msgstr "Origem"
 
 #: templates/project_package_import_wizard.html:66
-#, fuzzy
-#| msgid "Create new layer group"
 msgid "Primary workspace (for new layer groups)"
-msgstr "Criar novo grupo de camadas"
+msgstr "Espaço de trabalho principal (para novos grupos de camadas)"
 
 #: templates/project_package_import_wizard.html:68
-#, fuzzy
-#| msgid "New project name"
 msgid "Exported project name"
-msgstr "Novo nome do projeto"
+msgstr "Nome do projeto exportado"
 
 #: templates/project_package_import_wizard.html:70
-#, fuzzy
-#| msgid "Title"
 msgid "title"
-msgstr "Título"
+msgstr "título"
 
 #: templates/project_package_import_wizard.html:78
 msgid "Technical preflight log"
@@ -1545,13 +1478,11 @@ msgstr "Deixe vazio para usar os nomes do pacote."
 
 #: templates/project_package_import_wizard.html:268
 msgid "Override project name (internal id)"
-msgstr "Nome do projeto (id interno)"
+msgstr "Substituir nome do projeto (id interno)"
 
 #: templates/project_package_import_wizard.html:272
-#, fuzzy
-#| msgid "New project title"
 msgid "Override project title"
-msgstr "Novo título do projeto"
+msgstr "Substituir título do projeto"
 
 #: templates/project_package_import_wizard.html:278
 #: templates/project_package_import_wizard.html:281
@@ -1563,7 +1494,7 @@ msgid ""
 "Loads GPKG into the target datastores, publishes layers, and creates the "
 "project. Role permissions from the package are applied when present; "
 "otherwise the project stays public."
-msgstr ""
+msgstr "Carrega o GPKG nos armazéns de dados de destino, publica as camadas e cria o projeto. As permissões de roles do pacote são aplicadas quando presentes; caso contrário, o projeto fica público."
 
 #: templates/project_package_import_wizard.html:293
 msgid "Importing…"
@@ -1578,20 +1509,16 @@ msgid "Importing project package"
 msgstr "Importando pacote de projeto"
 
 #: templates/project_package_job_status.html:20
-#, fuzzy
-#| msgid "Processing request..."
 msgid "Processing… please wait."
-msgstr "Processando solicitação..."
+msgstr "Processando… aguarde."
 
 #: templates/project_package_job_status.html:27
 msgid "Export completed successfully."
 msgstr "Exportação concluída com sucesso."
 
 #: templates/project_package_job_status.html:33
-#, fuzzy
-#| msgid "Download"
 msgid "Download ZIP"
-msgstr "Baixar"
+msgstr "Baixar ZIP"
 
 #: templates/project_package_job_status.html:37
 #: templates/project_package_job_status.html:78
@@ -1608,10 +1535,8 @@ msgid "View import report"
 msgstr "Ver relatório de importação"
 
 #: templates/project_package_job_status.html:68
-#, fuzzy
-#| msgid "Expiration date"
 msgid "Operation failed."
-msgstr "Data de expiração"
+msgstr "A operação falhou."
 
 #: templates/project_package_job_status.html:142
 msgid "Check server logs for details."
@@ -1689,7 +1614,7 @@ msgstr "Parar o processo"
 #: templates/select_public_project.html:8
 #, python-format
 msgid "Public viewers - %(GVSIGOL_CUSTOMER_NAME)s"
-msgstr ""
+msgstr "Visualizadores públicos - %(GVSIGOL_CUSTOMER_NAME)s"
 
 #: templates/select_public_mobile_project.html:80
 #: templates/select_public_project.html:107
@@ -1698,10 +1623,8 @@ msgstr "Não há projetos públicos"
 
 #: templates/select_public_mobile_project.html:91
 #: templates/select_public_project.html:118
-#, fuzzy
-#| msgid "Web application"
 msgid "Application list"
-msgstr "Aplicação web"
+msgstr "Lista de aplicações"
 
 #: templates/select_public_project.html:72 templates/viewer.html:176
 #: templates/viewer_compress.html:178
@@ -1726,7 +1649,7 @@ msgstr "Serviços CSW"
 
 #: templates/shared_view_list.html:267
 msgid "Shared views list"
-msgstr "Lista de vista compartilhada"
+msgstr "Lista de visualizações compartilhadas"
 
 #: templates/shared_view_list.html:276
 msgid "Expiration date"
@@ -1734,19 +1657,19 @@ msgstr "Data de expiração"
 
 #: templates/shared_view_list.html:305
 msgid "Delete view"
-msgstr "Excluir visão"
+msgstr "Excluir visualização"
 
 #: templates/shared_view_list.html:308
 msgid "The view will be removed, Do you want continue?"
-msgstr "A vista será removida. Quer continuar?"
+msgstr "A visualização será removida. Deseja continuar?"
 
 #: templates/shared_view_list.html:353
 msgid "Delete shared view"
-msgstr "Excluir visualização compartilhada "
+msgstr "Excluir visualização compartilhada"
 
 #: templates/toc_update.html:11
 msgid "Update TOC"
-msgstr "Atualização PDC"
+msgstr "Atualizar TOC"
 
 #: templates/viewer.html:91 templates/viewer.html:552
 #: templates/viewer_compress.html:93 templates/viewer_compress.html:510
@@ -1755,11 +1678,11 @@ msgstr "Fechar"
 
 #: templates/viewer.html:123 templates/viewer_compress.html:125
 msgid "Views"
-msgstr "Vista"
+msgstr "Visualizações"
 
 #: templates/viewer.html:126 templates/viewer_compress.html:128
 msgid "View 2D"
-msgstr "Exibir 2D"
+msgstr "Visualização 2D"
 
 #: templates/viewer.html:209 templates/viewer_compress.html:211
 msgid "Layer tree"
@@ -1779,15 +1702,15 @@ msgstr "Temporário"
 
 #: templates/viewer.html:285 templates/viewer_compress.html:288
 msgid "End edition"
-msgstr "Edição final"
+msgstr "Finalizar edição"
 
 #: templates/viewer.html:288 templates/viewer_compress.html:291
 msgid "Changes don't saved will be missed. Continue?"
-msgstr "As alterações não guardadas serão perdidas. Continuar?"
+msgstr "As alterações não salvas serão perdidas. Continuar?"
 
 #: templates/viewer.html:308 templates/viewer_compress.html:311
 msgid "Error loading layers"
-msgstr "Erro nas camadas carregadas"
+msgstr "Erro ao carregar as camadas"
 
 #: utils.py:482
 msgid "New user account"
@@ -1823,7 +1746,7 @@ msgstr "Histórico de navegação"
 
 #: utils.py:803
 msgid "Browse the view forward and backward"
-msgstr "Navegue pela janela para a frente e para trás"
+msgstr "Navegar pela visualização para a frente e para trás"
 
 #: utils.py:807
 msgid "Zoom tools"
@@ -1835,7 +1758,7 @@ msgstr "Ampliar, diminuir o zoom..."
 
 #: utils.py:812
 msgid "Feature info"
-msgstr "Informação"
+msgstr "Informação do elemento"
 
 #: utils.py:813
 msgid "Map information at point"
@@ -1871,7 +1794,7 @@ msgstr "Geolocalização"
 
 #: utils.py:833
 msgid "Center the map in the current position"
-msgstr "Centrar o mapa na posição actual"
+msgstr "Centrar o mapa na posição atual"
 
 #: utils.py:837
 msgid "Share view"
@@ -1883,17 +1806,15 @@ msgstr "Permite compartilhar a visualização em seu estado atual"
 
 #: utils.py:842
 msgid "Select feature"
-msgstr "Selecionar característica"
+msgstr "Selecionar elemento"
 
 #: utils.py:843
 msgid "Select features from current layers"
-msgstr "Selecionar características das camadas atuais"
+msgstr "Selecionar elementos das camadas atuais"
 
 #: views.py:402 views.py:405
-#, fuzzy
-#| msgid "Operation not allowed on project: "
 msgid "Operation not allowed on this project."
-msgstr "Operação não permitida no projeto: "
+msgstr "Operação não permitida neste projeto."
 
 #: views.py:475
 msgid "Export failed. Check server logs."
@@ -1907,7 +1828,7 @@ msgstr "A exportação não está pronta para download."
 msgid ""
 "Project imported with warnings. Some layers were skipped — see the import "
 "report."
-msgstr ""
+msgstr "Projeto importado com avisos. Algumas camadas foram ignoradas — consulte o relatório de importação."
 
 #: views.py:535
 msgid "Import failed. Check server logs."
@@ -1933,17 +1854,14 @@ msgstr "A validação do pacote falhou: "
 
 #: views.py:1012
 msgid "You must enter an project name"
-msgstr "É  necessário inserir um nome de projeto"
+msgstr "É necessário inserir um nome de projeto"
 
 #: views.py:1026
 #, python-brace-format
 msgid ""
 "Invalid project name: '{value}'. Identifiers must begin with a letter or an "
 "underscore (_). Subsequent characters can be letters, underscores or numbers"
-msgstr ""
-"Nome inválido do projeto: '{value}'. Os identificadores devem començar com "
-"uma letra ou uma sublinhado (_). Os caracteres subsequentes podem ser "
-"letras, sublinhados ou números"
+msgstr "Nome de projeto inválido: '{value}'. Os identificadores devem começar com uma letra ou um sublinhado (_). Os caracteres seguintes podem ser letras, sublinhados ou números"
 
 #: views.py:1042
 msgid "Project name already exists"
@@ -1951,13 +1869,11 @@ msgstr "O nome do projeto já existe"
 
 #: views.py:2258 views.py:2268
 msgid " manual title"
-msgstr ""
+msgstr " título do manual"
 
 #: views.py:2259 views.py:2269
-#, fuzzy
-#| msgid "User manual"
 msgid " manual desc"
-msgstr "Manual do usuário"
+msgstr " descrição do manual"
 
 #: views.py:2358 views.py:2360
 msgid "Shared view"
@@ -1976,30 +1892,20 @@ msgid "The project was successfully cloned."
 msgstr "O projeto foi clonado com sucesso."
 
 #: views.py:2685
-#, fuzzy
-#| msgid "You must enter an project name"
 msgid "You must enter an application name"
-msgstr "É  necessário inserir um nome de projeto"
+msgstr "É necessário inserir um nome de aplicação"
 
 #: views.py:2689
-#, fuzzy, python-brace-format
-#| msgid ""
-#| "Invalid project name: '{value}'. Identifiers must begin with a letter or an "
-#| "underscore (_). Subsequent characters can be letters, underscores or numbers"
+#, python-brace-format
 msgid ""
 "Invalid application name: '{value}'. Identifiers must begin with a letter or"
 " an underscore (_). Subsequent characters can be letters, underscores or "
 "numbers"
-msgstr ""
-"Nome inválido do projeto: '{value}'. Os identificadores devem començar com "
-"uma letra ou uma sublinhado (_). Os caracteres subsequentes podem ser "
-"letras, sublinhados ou números"
+msgstr "Nome de aplicação inválido: '{value}'. Os identificadores devem começar com uma letra ou um sublinhado (_). Os caracteres seguintes podem ser letras, sublinhados ou números"
 
 #: views.py:2693
-#, fuzzy
-#| msgid "Project name already exists"
 msgid "Application name already exists"
-msgstr "O nome do projeto já existe"
+msgstr "O nome da aplicação já existe"
 
 msgid "Filter roles by name or description"
 msgstr "Filtrar roles por nome ou descrição"
@@ -2073,7 +1979,7 @@ msgid "SQL view layers"
 msgstr "Camadas de visões SQL"
 
 msgid "SQL view layers (local database)"
-msgstr "Visões SQL (base de dados local)"
+msgstr "Visões SQL (banco de dados local)"
 
 msgid ""
 "Choose GeoPackage (data) or Definition. For SQL views, Definition lets you "
@@ -2086,10 +1992,7 @@ msgid ""
 "These layers are PostgreSQL views on the local database. Choose GeoPackage "
 "(data) or Definition (SQL view definition). The connection is always the "
 "local database."
-msgstr ""
-"Estas camadas são visões PostgreSQL da base local. Escolha GeoPackage "
-"(dados) ou Definição (definição SQL da visão). A conexão é sempre a base "
-"local."
+msgstr "Estas camadas são visões PostgreSQL do banco de dados local. Escolha GeoPackage (dados) ou Definição (definição SQL da visão). A conexão é sempre o banco de dados local."
 
 msgid "Select a target datastore for external SQL view \"%(layer)s\"."
 msgstr "Selecione um datastore de destino para a visão SQL externa \"%(layer)s\"."
@@ -2313,7 +2216,7 @@ msgstr ""
 
 msgctxt "core"
 msgid "Table of contents and access"
-msgstr "Sumário e acesso"
+msgstr "Tabela de conteúdos e acesso"
 
 msgctxt "core"
 msgid "Map and extent"
@@ -2654,3 +2557,1549 @@ msgstr "Marcadores"
 msgctxt "core"
 msgid "Tabs of the viewer side panel. Without «Layers», layers can only be switched on and off from «Legend». Without «Details», the feature popup has no details or resources buttons."
 msgstr "Abas do painel lateral do visualizador. Sem «Camadas», as camadas só podem ser ligadas e desligadas em «Legenda». Sem «Detalhes», a ficha do elemento não mostra os botões de detalhes nem de recursos."
+
+
+#: templates/documentation_page.html
+msgctxt "documentation"
+msgid "Is something missing or unclear?"
+msgstr "Falta algo ou não está claro?"
+
+#: templates/documentation_page.html
+msgctxt "documentation"
+msgid "Send a comment"
+msgstr "Enviar um comentário"
+
+#: templates/documentation_page.html
+msgctxt "documentation"
+msgid "Or write to:"
+msgstr "Ou escreva para:"
+
+#: templates/documentation_page.html
+msgctxt "documentation"
+msgid "Copy address"
+msgstr "Copiar o endereço"
+
+#: templates/documentation_page.html
+msgctxt "documentation"
+msgid "Address copied"
+msgstr "Endereço copiado"
+
+#: views_docs.py
+msgctxt "documentation"
+msgid "Comment on the manual «{manual}»: {page}"
+msgstr "Comentário sobre o manual “{manual}”: {page}"
+
+#: views_docs.py
+msgctxt "documentation"
+msgid "Page: {url}"
+msgstr "Página: {url}"
+
+#: views_docs.py
+msgctxt "documentation"
+msgid "Frequently asked questions"
+msgstr "Perguntas frequentes"
+
+#: views_docs.py
+msgctxt "documentation"
+msgid "Comment on the frequently asked questions"
+msgstr "Comentário sobre as perguntas frequentes"
+
+#: templates/documentation_faq.html
+msgctxt "documentation"
+msgid "Short answers to the most common questions, with a link to the manual that explains each one in detail."
+msgstr "Respostas breves às dúvidas mais comuns, com um link para o manual que explica cada uma em detalhes."
+
+#: templates/documentation_faq.html
+msgctxt "documentation"
+msgid "Search the questions"
+msgstr "Pesquisar nas perguntas"
+
+#: templates/documentation_faq.html
+msgctxt "documentation"
+msgid "Topics"
+msgstr "Temas"
+
+#: templates/documentation_faq.html
+msgctxt "documentation"
+msgid "All topics"
+msgstr "Todos os temas"
+
+#: templates/documentation_faq.html
+msgctxt "documentation"
+msgid "No question matches your search."
+msgstr "Nenhuma pergunta corresponde à pesquisa."
+
+#: gvsigol_core/project_package/import_service.py:332
+#, python-format
+msgid "Invalid workspace name in package: \"%s\""
+msgstr "Nome de espaço de trabalho inválido no pacote: \"%s\""
+
+#: gvsigol_core/project_package/import_service.py:339
+#, python-format
+msgid ""
+"Workspace \"%(n)s\" already exists on another GeoServer instance. Use a "
+"different server or remove/rename that workspace."
+msgstr "O espaço de trabalho \"%(n)s\" já existe em outra instância do GeoServer. Use outro servidor ou exclua/renomeie esse espaço de trabalho."
+
+#: gvsigol_core/project_package/import_service.py:362
+#, python-format
+msgid "Could not create GeoServer workspace \"%s\""
+msgstr "Não foi possível criar o espaço de trabalho do GeoServer \"%s\""
+
+#: gvsigol_core/project_package/import_service.py:449
+#, python-format
+msgid ""
+"GeoServer store \"%(ws)s:%(ds)s\" already exists but is tied to another "
+"database connection. Select the matching connection or skip this layer."
+msgstr "O armazém do GeoServer \"%(ws)s:%(ds)s\" já existe, mas está vinculado a outra conexão de banco de dados. Selecione a conexão correspondente ou omita esta camada."
+
+#: gvsigol_core/project_package/import_service.py:456
+#, python-format
+msgid "Could not create datastore \"%(ds)s\" for connection \"%(conn)s\""
+msgstr "Não foi possível criar o armazém de dados \"%(ds)s\" para a conexão \"%(conn)s\""
+
+#: gvsigol_core/project_package/import_service.py:482
+#, python-format
+msgid "Select a datastore for GPKG import (%(label)s)"
+msgstr "Selecione um armazém de dados para importar o GPKG (%(label)s)"
+
+#: gvsigol_core/project_package/import_service.py:488
+#, python-format
+msgid "Datastore \"%(ds)s\" is not on the selected server"
+msgstr "O armazém de dados \"%(ds)s\" não está no servidor selecionado"
+
+#: gvsigol_core/project_package/import_service.py:493
+#, python-format
+msgid ""
+"Datastore \"%(ds)s\" uses a foreign database. Choose a local CartoDB "
+"datastore for GPKG import."
+msgstr "O armazém de dados \"%(ds)s\" usa um banco de dados externo. Escolha um armazém de dados CartoDB local para a importação GPKG."
+
+#: gvsigol_core/project_package/import_service.py:507
+#, python-format
+msgid "Missing workspace or datastore for local GPKG import (%(label)s)"
+msgstr "Falta o espaço de trabalho ou o armazém de dados para a importação GPKG local (%(label)s)"
+
+#: gvsigol_core/project_package/import_service.py:512
+#, python-format
+msgid "Invalid workspace or datastore name for connection \"%(label)s\""
+msgstr "Nome de espaço de trabalho ou armazém de dados inválido para a conexão \"%(label)s\""
+
+#: gvsigol_core/project_package/import_service.py:564
+#, python-format
+msgid "Missing datastore for GPKG target workspace \"%(w)s\" / datastore \"%(d)s\""
+msgstr "Falta o armazém de dados de destino GPKG para o espaço de trabalho \"%(w)s\" / armazém de dados \"%(d)s\""
+
+#: gvsigol_core/project_package/import_service.py:577
+#, python-format
+msgid "Could not create datastore \"%s\" in workspace \"%s\""
+msgstr "Não foi possível criar o armazém de dados \"%s\" no espaço de trabalho \"%s\""
+
+#: gvsigol_core/project_package/import_service.py:595
+#, python-format
+msgid "Could not allocate a unique project name from \"%s\""
+msgstr "Não foi possível atribuir um nome de projeto único a partir de \"%s\""
+
+#: gvsigol_core/project_package/import_service.py:642
+msgid ""
+"GDAL (pygdaltools) is not available on this server; vector GeoPackage "
+"import/export will fail."
+msgstr "GDAL (pygdaltools) não está disponível neste servidor; a importação/exportação vetorial de GeoPackage falhará."
+
+#: gvsigol_core/project_package/import_service.py:730
+#, python-format
+msgid " (+%d more)"
+msgstr " (+%d mais)"
+
+#: gvsigol_core/project_package/import_service.py:733
+#, python-format
+msgid ""
+"The reused layer group \"%(lg)s\" was linked to this project. It also "
+"contains %(n)d layer(s) that were not part of this package TOC block's "
+"reused definitions — they remain visible because they share the server layer"
+" group: %(layers)s."
+msgstr "O grupo de camadas reutilizado \"%(lg)s\" foi vinculado a este projeto. Ele também contém %(n)d camada(s) que não faziam parte das definições reutilizadas deste bloco do TOC do pacote; continuam visíveis porque compartilham o grupo de camadas do servidor: %(layers)s."
+
+#: gvsigol_core/project_package/import_service.py:751
+#, python-format
+msgid ""
+"This project already uses layer group \"%(lg)s\"; an extra empty TOC row "
+"from this package block was removed."
+msgstr "Este projeto já usa o grupo de camadas \"%(lg)s\"; uma linha vazia extra do TOC deste bloco do pacote foi removida."
+
+#: gvsigol_core/project_package/import_service.py:776
+#, python-format
+msgid ""
+"Linked existing group \"%(lg)s\": reused definition layers already live "
+"there, while other layers in this package block stay in the newly created "
+"group."
+msgstr "Grupo existente vinculado \"%(lg)s\": as camadas de definição reutilizadas já estão nele; as demais camadas deste bloco do pacote permanecem no grupo recém-criado."
+
+#: gvsigol_core/project_package/import_service.py:780
+msgid "Additional reused LayerGroup from this package block."
+msgstr "Grupo de camadas adicional reutilizado deste bloco do pacote."
+
+#: gvsigol_core/project_package/import_service.py:1018
+#: gvsigol_core/project_package/report_summary.py:22
+#: gvsigol_core/project_package/report_summary.py:30
+#, python-format
+msgid ""
+"Layer \"%(wanted)s\" already exists in datastore \"%(ds)s\"; loading as "
+"\"%(actual)s\"."
+msgstr "A camada \"%(wanted)s\" já existe no armazém de dados \"%(ds)s\"; carregando como \"%(actual)s\"."
+
+#: gvsigol_core/project_package/import_service.py:1071
+#, python-format
+msgid "Invalid or missing schema for datastore \"%(ds)s\""
+msgstr "Esquema inválido ou ausente para o armazém de dados \"%(ds)s\""
+
+#: gvsigol_core/project_package/import_service.py:1100
+#, python-format
+msgid "Could not create PostGIS schema \"%s\""
+msgstr "Não foi possível criar o esquema PostGIS \"%s\""
+
+#: gvsigol_core/project_package/import_service.py:1108
+#, python-format
+msgid "Could not read layers inside GeoPackage \"%(path)s\"."
+msgstr "Não foi possível ler as camadas do GeoPackage \"%(path)s\"."
+
+#: gvsigol_core/project_package/import_service.py:1140
+#, python-format
+msgid "GeoPackage \"%(path)s\" contains layers %(layers)s; none match %(hints)s."
+msgstr "O GeoPackage \"%(path)s\" contém as camadas %(layers)s; nenhuma corresponde a %(hints)s."
+
+#: gvsigol_core/project_package/import_service.py:1160
+#, python-format
+msgid ""
+"ogr2ogr created table \"%(table)s\" in schema \"public\" instead of "
+"\"%(schema)s\". Check datastore connection parameters."
+msgstr "O ogr2ogr criou a tabela \"%(table)s\" no esquema \"public\" em vez de \"%(schema)s\". Verifique os parâmetros de conexão do armazém de dados."
+
+#: gvsigol_core/project_package/import_service.py:1169
+#, python-format
+msgid ""
+"ogr2ogr did not create table \"%(schema)s\".\"%(table)s\".%(hint)s Check "
+"server logs for ogr2ogr output."
+msgstr "O ogr2ogr não criou a tabela \"%(schema)s\".\"%(table)s\".%(hint)s Consulte os logs do servidor para ver a saída do ogr2ogr."
+
+#: gvsigol_core/project_package/import_service.py:1205
+#, python-format
+msgid ""
+"Could not read columns for table \"%(schema)s\".\"%(table)s\". Check that "
+"ogr2ogr loaded data into the datastore schema."
+msgstr "Não foi possível ler as colunas da tabela \"%(schema)s\".\"%(table)s\". Verifique se o ogr2ogr carregou os dados no esquema do armazém de dados."
+
+#: gvsigol_core/project_package/import_service.py:1474
+#, python-format
+msgid "No database connection selected for \"%(key)s\""
+msgstr "Nenhuma conexão de banco de dados selecionada para \"%(key)s\""
+
+#: gvsigol_core/project_package/import_service.py:1572
+#, python-format
+msgid ""
+"Definition-only layer \"%(layer)s\": table \"%(schema)s\".\"%(table)s\" was "
+"not found in connection \"%(connection)s\". The layer was not imported."
+msgstr "Camada somente-definição \"%(layer)s\": a tabela \"%(schema)s\".\"%(table)s\" não foi encontrada na conexão \"%(connection)s\". A camada não foi importada."
+
+#: gvsigol_core/project_package/import_service.py:1605
+msgid ""
+"Uses an existing LayerGroup on the server — the project will be linked to "
+"that group rather than stealing the Layer from another group."
+msgstr "Usa um grupo de camadas existente no servidor — o projeto será vinculado a esse grupo em vez de mover a camada de outro grupo."
+
+#: gvsigol_core/project_package/import_service.py:1656
+#, python-format
+msgid ""
+"Definition-only layer \"%(layer)s\": could not publish on GeoServer. The "
+"layer was not imported."
+msgstr "Camada somente-definição \"%(layer)s\": não foi possível publicar no GeoServer. A camada não foi importada."
+
+#: gvsigol_core/project_package/import_service.py:2312
+msgid "Job not extracted; run preflight first"
+msgstr "O trabalho não foi extraído; execute primeiro o preflight"
+
+#: gvsigol_core/project_package/import_service.py:2355
+#, python-format
+msgid "Select a database connection for \"%(key)s\""
+msgstr "Selecione uma conexão de banco de dados para \"%(key)s\""
+
+#: gvsigol_core/project_package/import_service.py:2518
+msgid "Layer already exists in this group (reused, not duplicated)."
+msgstr "A camada já existe neste grupo (reutilizada, não duplicada)."
+
+#: gvsigol_core/project_package/import_service.py:2612
+#: gvsigol_core/project_package/report_summary.py:33
+#, python-format
+msgid ""
+"Definition-only layer \"%(layer)s\" was skipped by choice in the import "
+"wizard."
+msgstr "A camada somente-definição \"%(layer)s\" foi omitida por escolha no assistente de importação."
+
+#: gvsigol_core/project_package/report_summary.py:62
+msgid "Skipped by user"
+msgstr "Omitida pelo usuário"
+
+#: gvsigol_core/project_package/report_summary.py:63
+msgid "Table not found"
+msgstr "Tabela não encontrada"
+
+#: gvsigol_core/project_package/report_summary.py:64
+msgid "GeoServer publish failed"
+msgstr "Erro ao publicar no GeoServer"
+
+#: gvsigol_core/project_package/report_summary.py:65
+msgid "No SQL definition"
+msgstr "Sem definição SQL"
+
+#: gvsigol_core/project_package/report_summary.py:66
+msgid "View creation failed"
+msgstr "Erro ao criar a visão"
+
+#: gvsigol_core/project_package/report_summary.py:67
+msgid "GPKG load failed"
+msgstr "Erro ao carregar o GeoPackage"
+
+#: gvsigol_core/project_package/report_summary.py:68
+msgid "Import failed"
+msgstr "Erro na importação"
+
+#: gvsigol_core/project_package/report_summary.py:75
+msgid "Vector"
+msgstr "Vetorial"
+
+#: gvsigol_core/project_package/report_summary.py:76
+msgid "Vector (definition)"
+msgstr "Vetorial (definição)"
+
+#: gvsigol_core/project_package/report_summary.py:77
+msgid "External layer"
+msgstr "Camada externa"
+
+#: gvsigol_core/project_package/report_summary.py:78
+#: gvsigol_core/templates/project_package_import_wizard.html:203
+msgid "Raster"
+msgstr "Raster"
+
+#: gvsigol_core/project_package/report_summary.py:79
+msgid "SQL view"
+msgstr "View SQL"
+
+#: gvsigol_core/project_package/report_summary.py:129
+msgid "external"
+msgstr "externa"
+
+#: gvsigol_core/project_package/report_summary.py:150
+msgid "Raster import error"
+msgstr "Erro de importação de raster"
+
+#: gvsigol_core/templates/home.html:852
+msgid "Password updated successfully. You will be signed out."
+msgstr "Senha atualizada com sucesso. A sessão será encerrada."
+
+#: gvsigol_core/templates/home.html:1121
+msgid "Password could not be updated"
+msgstr "Não foi possível atualizar a senha"
+
+#: gvsigol_core/templates/select_public_project.html:95
+msgid "Load viewer"
+msgstr "Carregar visualizador"
+
+#: gvsigol_core/templates/home.html:1190
+msgid "If a filter is applied, project order cannot be changed."
+msgstr "Se houver um filtro aplicado, a ordem dos projetos não pode ser alterada."
+
+#: gvsigol_core/templates/project_list.html:589
+#, python-format
+msgid "Showing %(start)s to %(end)s of %(total)s projects"
+msgstr "Mostrando %(start)s a %(end)s de %(total)s projetos"
+
+#: gvsigol_core/templates/project_list.html:775
+msgid ""
+"These layers are PostgreSQL views. Choose how to export each one: copy the "
+"data as a GeoPackage, or export the SQL view definition so it can be "
+"recreated on import."
+msgstr "Estas camadas são visões PostgreSQL. Escolha como exportar cada uma: copiar os dados como GeoPackage ou exportar a definição SQL da visão para que possa ser recriada na importação."
+
+#: gvsigol_core/templates/project_package_activity_log.html:57
+#: gvsigol_core/templates/project_package_activity_log.html:86
+#: gvsigol_core/templates/project_package_activity_log.html:188
+msgid "Sure?"
+msgstr "Tem certeza?"
+
+#: gvsigol_core/templates/project_package_activity_log.html:58
+#: gvsigol_core/templates/project_package_activity_log.html:87
+#: gvsigol_core/templates/project_package_activity_log.html:189
+msgid "Yes"
+msgstr "Sim"
+
+#: gvsigol_core/templates/project_package_activity_log.html:59
+#: gvsigol_core/templates/project_package_activity_log.html:88
+#: gvsigol_core/templates/project_package_activity_log.html:190
+msgid "No"
+msgstr "Não"
+
+#: gvsigol_core/templates/project_package_import_result.html:12
+msgid "completed"
+msgstr "concluído"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:97
+msgid ""
+"Check Skip to leave a layer or group out. The rest of the project imports "
+"normally."
+msgstr "Marque Ignorar para deixar uma camada ou grupo de fora. O restante do projeto é importado normalmente."
+
+#: gvsigol_core/templates/project_package_import_wizard.html:110
+msgid "Layer / Group"
+msgstr "Camada / Grupo"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:138
+msgid "Foreign DB connection"
+msgstr "Conexão com BD externo"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:143
+msgid "From"
+msgstr "De"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:158
+#: gvsigol_core/templates/project_package_import_wizard.html:263
+msgid "(auto)"
+msgstr "(auto)"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:210
+msgid "file(s)"
+msgstr "arquivo(s)"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:213
+msgid "Published automatically"
+msgstr "Publicado automaticamente"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:223
+msgid "Skip this external layer"
+msgstr "Omitir esta camada externa"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:231
+msgid "External service"
+msgstr "Serviço externo"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:234
+msgid "Imported as-is (no data copied)"
+msgstr "Importado como está (sem copiar dados)"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:280
+msgid ""
+"Skipped layers are left out entirely; the rest of the project still imports."
+" For SQL views you can also edit the query before recreating the view."
+msgstr "As camadas ignoradas ficam totalmente de fora; o restante do projeto é importado normalmente. Para as visões SQL, você também pode editar a consulta antes de recriar a visão."
+
+#: gvsigol_core/templates/project_package_import_wizard.html:293
+msgid ""
+"Edit the SQL query that will be used to create the view. You can rename "
+"tables, change schemas, or modify the query to match the target environment."
+msgstr "Edite a consulta SQL que será usada para criar a visão. Você pode renomear tabelas, alterar esquemas ou modificar a consulta para adaptá-la ao ambiente de destino."
+
+#: gvsigol_core/templates/project_package_import_wizard.html:300
+msgid "Apply"
+msgstr "Aplicar"
+
+#: gvsigol_core/templates/project_package_import_wizard.html:353
+msgid "SQL edited"
+msgstr "SQL editado"
+
+#: gvsigol_core/templates/select_public_project.html:102
+msgid "There are no public viewers"
+msgstr "Não há visualizadores públicos"
+
+#: gvsigol_core/views.py:678
+msgid ""
+"Project package import is not set up in the database. Run migrations on the "
+"server (for example: python manage.py migrate gvsigol_core)."
+msgstr "A importação de pacotes de projeto não está configurada no banco de dados. Execute as migrações no servidor (por exemplo: python manage.py migrate gvsigol_core)."
+
+msgid "(new)"
+msgstr "(novo)"
+
+#: gvsigol_core/templates/project_list.html
+msgid "Include project tools configuration"
+msgstr "Incluir configuração das ferramentas do projeto"
+
+#: gvsigol_core/project_package/report_summary.py
+#, python-format
+msgid "Tool \"%(tool)s\" is not installed on this server and was not applied."
+msgstr "A ferramenta \"%(tool)s\" não está instalada neste servidor e não foi aplicada."
+
+#: gvsigol_core/templates/project_list.html
+msgid ""
+"Export the exact set of tools (core and plugins) enabled for this project. "
+"On import, only tools available on the target server will be applied; "
+"missing tools will be logged as warnings. If unchecked, the imported project"
+" will use the server default tools."
+msgstr "Exporta o conjunto exato de ferramentas (núcleo e plugins) ativas neste projeto. Na importação, somente as ferramentas disponíveis no servidor de destino serão aplicadas; as ausentes serão registradas como avisos. Se não for marcado, o projeto importado usará as ferramentas padrão do servidor."
+
+msgid "WMS cascading (GeoServer store)"
+msgstr "WMS em cascata (armazém do GeoServer)"
+
+msgid "Recreated from WMS store URL"
+msgstr "Recriado a partir da URL do armazém WMS"
+
+msgid "WMS cascading"
+msgstr "WMS em cascata"
+
+msgid "WMS cascading layer \"%(layer)s\" could not be imported: %(error)s"
+msgstr "A camada WMS em cascata \"%(layer)s\" não pôde ser importada: %(error)s"
+
+msgid "Could not resolve workspace \"%(ws)s\" for WMS cascading layer \"%(layer)s\""
+msgstr "Não foi possível resolver o espaço de trabalho \"%(ws)s\" para a camada WMS em cascata \"%(layer)s\""
+
+msgid ""
+"Could not create WMS datastore \"%(ds)s\" for layer \"%(layer)s\". Check "
+"that the WMS URL is accessible from this server."
+msgstr "Não foi possível criar o armazém de dados WMS \"%(ds)s\" para a camada \"%(layer)s\". Verifique se a URL WMS está acessível a partir deste servidor."
+
+msgid ""
+"The reused layer group \"%(lg)s\" was linked to this project. It also "
+"contains %(n)d layer(s) that were not part of this package and remain in the"
+" group."
+msgstr "O grupo de camadas reutilizado \"%(lg)s\" foi vinculado a este projeto. Ele também contém %(n)d camada(s) que não faziam parte deste pacote e permanecem no grupo."
+
+msgid ""
+"Linked existing group \"%(lg)s\": reused definition layers already live "
+"there, while other layers in this package block were published separately."
+msgstr "Grupo existente vinculado \"%(lg)s\": as camadas de definição reutilizadas já estão nele; as demais camadas deste bloco do pacote foram publicadas separadamente."
+
+msgid ""
+"ogr2ogr created table \"%(table)s\" in schema \"public\" instead of "
+"\"%(schema)s\". Check datastore connection schema settings."
+msgstr "O ogr2ogr criou a tabela \"%(table)s\" no esquema \"public\" em vez de \"%(schema)s\". Verifique a configuração de esquema da conexão do armazém de dados."
+
+msgid ""
+"Could not read columns for table \"%(schema)s\".\"%(table)s\". Check that "
+"ogr2ogr loaded data into the datastore database."
+msgstr "Não foi possível ler as colunas da tabela \"%(schema)s\".\"%(table)s\". Verifique se o ogr2ogr carregou os dados no banco de dados do armazém de dados."
+
+msgid ""
+"Definition-only layer \"%(layer)s\": table \"%(schema)s\".\"%(table)s\" was "
+"not found in connection \"%(conn)s\"."
+msgstr "Camada somente-definição \"%(layer)s\": a tabela \"%(schema)s\".\"%(table)s\" não foi encontrada na conexão \"%(conn)s\"."
+
+msgid ""
+"Skipped layers are left out entirely; the rest of the project still imports."
+" For SQL views you can also edit the query before recreating the view. Model"
+" layers in public keep their exact table name and are never renamed."
+msgstr "As camadas ignoradas ficam totalmente de fora; o restante do projeto é importado normalmente. Nas visões SQL, você também pode editar a consulta antes de recriar a visão. As camadas modelo em public mantêm o nome exato da tabela e nunca são renomeadas."
+
+msgid "No GPKG in package — link existing table only."
+msgstr "Não há GPKG no pacote — apenas a tabela existente é vinculada."
+
+msgid ""
+"Will reuse the existing table (never renamed). Optionally empty it before "
+"loading package data:"
+msgstr "A tabela existente será reutilizada (nunca é renomeada). Opcionalmente, esvazie-a antes de carregar os dados do pacote:"
+
+msgid "Platform / plugin table — exact name required"
+msgstr "Tabela da plataforma / plugin — o nome exato é obrigatório"
+
+msgid "Exists on target"
+msgstr "Existe no destino"
+
+msgid "Not found on target"
+msgstr "Não encontrada no destino"
+
+msgid "TRUNCATE table before loading data"
+msgstr "TRUNCATE da tabela antes de carregar os dados"
+
+msgid "Includes SQL view definition(s) to recreate"
+msgstr "Inclui definição(ões) SQL de visão para recriar"
+
+msgid "External connection"
+msgstr "Conexão externa"
+
+msgid "Skip this WMS cascading layer"
+msgstr "Omitir esta camada WMS em cascata"
+
+msgid "Click to select/deselect all"
+msgstr "Clique para selecionar/desmarcar tudo"
+
+msgid ""
+"Loads GPKG into the target datastores, publishes layers, and creates the "
+"project. Role permissions from the package are applied when present."
+msgstr "Carrega o GPKG nos armazéns de dados de destino, publica as camadas e cria o projeto. As permissões de roles do pacote são aplicadas quando existem."
+
+msgid "Invalid workspace or datastore name for layer \"%(layer)s\""
+msgstr "Nome de espaço de trabalho ou armazém de dados inválido para a camada \"%(layer)s\""
+
+msgid ""
+"Model layer \"%(layer)s\": could not TRUNCATE %(schema)s.%(table)s: "
+"%(error)s"
+msgstr "Camada modelo \"%(layer)s\": não foi possível executar TRUNCATE em %(schema)s.%(table)s: %(error)s"
+
+msgid ""
+"WMS cascading layer \"%(orig)s\" already exists in workspace \"%(ws)s\"; "
+"importing as \"%(new)s\"."
+msgstr "A camada WMS em cascata \"%(orig)s\" já existe no espaço de trabalho \"%(ws)s\"; importando como \"%(new)s\"."
+
+msgctxt "documentation"
+msgid "Online"
+msgstr "On-line"
+
+msgctxt "documentation"
+msgid "Read manual"
+msgstr "Ler o manual"
+
+msgctxt "documentation"
+msgid "Manuals"
+msgstr "Manuais"
+
+msgctxt "documentation"
+msgid "All manuals"
+msgstr "Todos os manuais"
+
+msgctxt "documentation"
+msgid "Print"
+msgstr "Imprimir"
+
+msgctxt "documentation"
+msgid "Pages"
+msgstr "Páginas"
+
+msgctxt "documentation"
+msgid "Previous"
+msgstr "Anterior"
+
+msgctxt "documentation"
+msgid "Next"
+msgstr "Próximo"
+
+msgctxt "documentation"
+msgid "On this page"
+msgstr "Nesta página"
+
+msgctxt "documentation"
+msgid "This page is not available in your language yet. It is shown in %(lang)s."
+msgstr "Esta página ainda não está disponível no seu idioma. Ela é exibida em %(lang)s."
+
+msgctxt "documentation"
+msgid "Edit"
+msgstr "Editar"
+
+msgctxt "documentation"
+msgid "This page was edited on the web by %(user)s (%(date)s). Export it from the editor to keep it in the repository."
+msgstr "Esta página foi editada na web por %(user)s (%(date)s). Exporte-a do editor para mantê-la no repositório."
+
+msgctxt "documentation"
+msgid "The repository version of this page has changed since it was edited on the web. Review the editor before exporting."
+msgstr "A versão do repositório desta página mudou desde que ela foi editada na web. Revise o editor antes de exportar."
+
+msgctxt "documentation"
+msgid "Repository file"
+msgstr "Arquivo do repositório"
+
+msgctxt "documentation"
+msgid "Download the page and the uploaded images to add them to the repository"
+msgstr "Baixe a página e as imagens enviadas para adicioná-las ao repositório"
+
+msgctxt "documentation"
+msgid "Export ZIP"
+msgstr "Exportar ZIP"
+
+msgctxt "documentation"
+msgid "View page"
+msgstr "Ver página"
+
+msgctxt "documentation"
+msgid "The repository version of this page has changed since it was edited on the web. Compare both before saving or exporting."
+msgstr "A versão do repositório desta página mudou desde que ela foi editada na web. Compare as duas antes de salvar ou exportar."
+
+msgctxt "documentation"
+msgid "You are editing the web version saved by %(user)s (%(date)s)."
+msgstr "Você está editando a versão web salva por %(user)s (%(date)s)."
+
+msgctxt "documentation"
+msgid "Insert image"
+msgstr "Inserir imagem"
+
+msgctxt "documentation"
+msgid "Paste a screenshot (Ctrl+V) or drag an image onto the text to upload it and insert it where the cursor is."
+msgstr "Cole uma captura de tela (Ctrl+V) ou arraste uma imagem para o texto para enviá-la e inseri-la onde está o cursor."
+
+msgctxt "documentation"
+msgid "Preview"
+msgstr "Pré-visualização"
+
+msgctxt "documentation"
+msgid "Images of the page"
+msgstr "Imagens da página"
+
+msgctxt "documentation"
+msgid "This page has no images yet. Paste or drag a screenshot onto the text to add one."
+msgstr "Esta página ainda não tem imagens. Cole ou arraste uma captura de tela para o texto para adicionar uma."
+
+msgctxt "documentation"
+msgid "History"
+msgstr "Histórico"
+
+msgctxt "documentation"
+msgid "Load into the editor"
+msgstr "Carregar no editor"
+
+msgctxt "documentation"
+msgid "What did you change? (optional)"
+msgstr "O que você alterou? (opcional)"
+
+msgctxt "documentation"
+msgid "The web version is discarded and the page goes back to the repository version. The history and the uploaded images are kept. Continue?"
+msgstr "A versão web é descartada e a página volta para a versão do repositório. O histórico e as imagens enviadas são mantidos. Continuar?"
+
+msgctxt "documentation"
+msgid "Back to the repository version"
+msgstr "Voltar para a versão do repositório"
+
+msgctxt "documentation"
+msgid "Updating…"
+msgstr "Atualizando…"
+
+msgctxt "documentation"
+msgid "Uploading image…"
+msgstr "Enviando imagem…"
+
+msgctxt "documentation"
+msgid "Image uploaded"
+msgstr "Imagem enviada"
+
+msgctxt "documentation"
+msgid "The image could not be uploaded"
+msgstr "Não foi possível enviar a imagem"
+
+msgctxt "documentation"
+msgid "In the repository"
+msgstr "No repositório"
+
+msgctxt "documentation"
+msgid "Uploaded on the web"
+msgstr "Enviada na web"
+
+msgctxt "documentation"
+msgid "Missing"
+msgstr "Ausente"
+
+msgctxt "documentation"
+msgid "Upload"
+msgstr "Enviar"
+
+msgctxt "documentation"
+msgid "Replace"
+msgstr "Substituir"
+
+msgctxt "documentation"
+msgid "Replace the text of the editor with this version?"
+msgstr "Substituir o texto do editor por esta versão?"
+
+msgctxt "documentation"
+msgid "There are unsaved changes."
+msgstr "Há alterações não salvas."
+
+msgctxt "documentation"
+msgid "Someone else saved this page while you were editing it. Copy your changes, reload and apply them again."
+msgstr "Outra pessoa salvou esta página enquanto você a editava. Copie suas alterações, recarregue e aplique-as novamente."
+
+msgctxt "documentation"
+msgid "The page cannot be empty."
+msgstr "A página não pode ficar vazia."
+
+msgctxt "documentation"
+msgid "No file was received."
+msgstr "Nenhum arquivo foi recebido."
+
+msgctxt "documentation"
+msgid "Only PNG, JPG, GIF or WEBP images can be uploaded."
+msgstr "Só é possível enviar imagens PNG, JPG, GIF ou WEBP."
+
+msgctxt "documentation"
+msgid "The image is larger than 10 MB."
+msgstr "A imagem tem mais de 10 MB."
+
+msgctxt "documentation"
+msgid "The file is not a valid image."
+msgstr "O arquivo não é uma imagem válida."
+
+msgctxt "documentation"
+msgid "Invalid image path."
+msgstr "Caminho de imagem inválido."
+
+#: templates/documentation_page.html
+msgctxt "documentation"
+msgid "Download PDF"
+msgstr "Baixar PDF"
+
+#: views_docs.py
+msgctxt "documentation"
+msgid "Contents"
+msgstr "Sumário"
+
+#: views_docs.py
+msgctxt "documentation"
+msgid "Updated on {date}"
+msgstr "Atualizado em {date}"
+
+#: views_docs.py
+msgctxt "documentation"
+msgid "The PDF could not be generated. Use Print instead."
+msgstr "Não foi possível gerar o PDF. Use «Imprimir»."
+
+#: templates/documentation_page.html
+msgctxt "documentation"
+msgid "Generating PDF…"
+msgstr "Gerando PDF…"
+
+#: templates/documentation_page.html
+msgctxt "documentation"
+msgid "Export web changes"
+msgstr "Exportar alterações da web"
+
+#: templates/documentation_page.html
+msgctxt "documentation"
+msgid "ZIP with every page edited and image uploaded on the web for this package, with their paths in the repository"
+msgstr "ZIP com todas as páginas editadas e as imagens enviadas pela web para este pacote, com seus caminhos no repositório"
+
+#: templates/shared_view_list.html
+msgid "Only its creator or a superuser can delete it"
+msgstr "Somente quem a criou ou um superusuário pode excluí-la"
+
+#: templates/project_list.html
+msgid "Only the creator of the project or a superuser can delete it"
+msgstr "Somente quem criou o projeto ou um superusuário pode excluí-lo"
+
+#: gvsigol_core/project_package/import_service.py
+#, python-format
+msgid "Scripts and event handlers were removed from the detailed information HTML of these layers: %(layers)s"
+msgstr "Scripts e manipuladores de eventos foram removidos do HTML de informação detalhada destas camadas: %(layers)s"
+
+#: gvsigol_core/project_package/import_service.py
+#, python-format
+msgid "View layer \"%(layer)s\" was not imported: the SQL definition is not a single read-only query (%(error)s)."
+msgstr "A camada de visão \"%(layer)s\" não foi importada: a definição SQL não é uma única consulta somente leitura (%(error)s)."
+
+#: gvsigol_core/views.py
+#, python-format
+msgid "The package is too large (%(size)d MB). The maximum allowed is %(limit)d MB."
+msgstr "O pacote é grande demais (%(size)d MB). O máximo permitido é %(limit)d MB."
+
+#: gvsigol_core/views.py
+#, python-format
+msgid "The SQL of a view is not a single read-only query: %(errors)s"
+msgstr "O SQL de uma visão não é uma única consulta somente leitura: %(errors)s"
+
+#: gvsigol_core/templates/project_package_import_wizard.html
+msgid "Only a superuser can empty an existing table before loading."
+msgstr "Somente um superusuário pode esvaziar uma tabela existente antes de carregar."
+
+#: gvsigol_core/views.py
+msgid "This import has already been launched or its package did not pass validation."
+msgstr "Esta importação já foi iniciada ou seu pacote não passou na validação."
+
+#: gvsigol_core/views.py
+msgid "Select a valid target server."
+msgstr "Selecione um servidor de destino válido."
+
+#: gvsigol_core/views.py
+#, python-format
+msgid "These roles do not exist on this server: %(roles)s"
+msgstr "Estes roles não existem neste servidor: %(roles)s"
+
+#: gvsigol_core/views.py
+msgid "This import has already been launched."
+msgstr "Esta importação já foi iniciada."
+
+#: gvsigol_core/views.py
+msgid "The import could not be queued. Try again later."
+msgstr "Não foi possível colocar a importação na fila. Tente novamente mais tarde."
+
+#: gvsigol_core/views.py
+msgid "The selected datastore does not exist on the target server."
+msgstr "O armazém de dados selecionado não existe no servidor de destino."
+
+#: gvsigol_core/views.py
+#, python-format
+msgid "You are not allowed to use the datastore \"%(ws)s / %(ds)s\"."
+msgstr "Você não tem permissão para usar o armazém de dados \"%(ws)s / %(ds)s\"."
+
+#: gvsigol_core/views.py
+msgid "The selected database connection does not exist."
+msgstr "A conexão de banco de dados selecionada não existe."
+
+#: gvsigol_core/views.py
+#, python-format
+msgid "You are not allowed to use the database connection \"%(name)s\"."
+msgstr "Você não tem permissão para usar a conexão de banco de dados \"%(name)s\"."
+
+#: gvsigol_core/project_package/import_service.py
+#, python-format
+msgid "Symbol library \"%(src)s\" already exists on this server with different icons; it was imported as \"%(dst)s\"."
+msgstr "A biblioteca de símbolos \"%(src)s\" já existe neste servidor com outros ícones; foi importada como \"%(dst)s\"."
+
+#: gvsigol_core/project_package/import_service.py
+msgid "The project is private and no project permissions were imported: only administrators and its owner can open it until you assign roles."
+msgstr "O projeto é privado e nenhuma permissão de projeto foi importada: somente os administradores e seu proprietário podem abri-lo até que você atribua roles."
+
+#: gvsigol_core/project_package/import_service.py
+#, python-format
+msgid "You are not allowed to use the existing datastore \"%(ws)s / %(ds)s\". Choose another target datastore in the wizard."
+msgstr "Você não tem permissão para usar o armazém de dados existente \"%(ws)s / %(ds)s\". Escolha outro armazém de dados de destino no assistente."
+
+#: gvsigol_core/templates/project_package_import_wizard.html
+msgid "Import the permissions included in the package"
+msgstr "Importar as permissões incluídas no pacote"
+
+#: gvsigol_core/templates/project_package_import_wizard.html
+msgid "Roles are matched by name only: a role with the same name on this server may belong to other people. Check where each role of the package will go."
+msgstr "Os roles são associados apenas pelo nome: um role com o mesmo nome neste servidor pode pertencer a outras pessoas. Verifique para onde vai cada role do pacote."
+
+#: gvsigol_core/templates/project_package_import_wizard.html
+msgid "Role in the package"
+msgstr "Role no pacote"
+
+#: gvsigol_core/templates/project_package_import_wizard.html
+msgid "Role on this server"
+msgstr "Role neste servidor"
+
+#: gvsigol_core/templates/project_package_import_wizard.html
+#, python-format
+msgid "\"%(name)s\" (existing role with the same name)"
+msgstr "\"%(name)s\" (role existente com o mesmo nome)"
+
+#: gvsigol_core/templates/project_package_import_wizard.html
+#, python-format
+msgid "Create role \"%(name)s\""
+msgstr "Criar role \"%(name)s\""
+
+#: gvsigol_core/templates/project_package_import_wizard.html
+msgid "Do not import (discard)"
+msgstr "Não importar (descartar)"
+
+#: gvsigol_core/templates/project_package_import_wizard.html
+msgid "Other roles on this server"
+msgstr "Outros roles deste servidor"
+
+#: gvsigol_core/templates/project_package_import_wizard.html
+msgid "Loads GPKG into the target datastores, publishes layers, and creates the project. Permissions are applied as set in the Permissions section, and the project keeps the visibility it had on the source server."
+msgstr "Carrega os GPKG nos armazéns de dados de destino, publica as camadas e cria o projeto. As permissões são aplicadas conforme a seção Permissões, e o projeto mantém a visibilidade que tinha no servidor de origem."
+
+msgid "Import cancelled by the user."
+msgstr "Importação cancelada pelo usuário."
+
+msgid "Layer \"%(layer)s\" could not be imported and was left out: %(error)s"
+msgstr "A camada \"%(layer)s\" não pôde ser importada e foi deixada de fora: %(error)s"
+
+msgid "Cancellation requested. The export will stop shortly."
+msgstr "Cancelamento solicitado. A exportação será interrompida em breve."
+
+msgid "Cancellation requested. Everything imported so far will be undone."
+msgstr "Cancelamento solicitado. Tudo o que foi importado até agora será desfeito."
+
+msgid "Import cancelled by the user. Everything it had created has been undone."
+msgstr "Importação cancelada pelo usuário. Tudo o que ela havia criado foi desfeito."
+
+msgid "Validating the package (extracting files and checking their integrity)… The import options will appear when it finishes."
+msgstr "Validando o pacote (extraindo os arquivos e verificando sua integridade)… As opções de importação aparecerão quando terminar."
+
+msgid "If a layer fails"
+msgstr "Se uma camada falhar"
+
+msgid "Undo the whole import (recommended)"
+msgstr "Desfazer toda a importação (recomendado)"
+
+msgid "Continue without that layer"
+msgstr "Continuar sem essa camada"
+
+msgid "In both cases nothing that already existed on this server is modified or deleted. If the import is cancelled, everything it had created is undone."
+msgstr "Em ambos os casos, nada do que já existia neste servidor é modificado ou excluído. Se a importação for cancelada, tudo o que ela havia criado é desfeito."
+
+msgid "WMS cascading layer \"%(layer)s\": the package does not include the service credentials. The store was created without them; enter them again in the datastore settings if the service requires them."
+msgstr "Camada WMS em cascata \"%(layer)s\": o pacote não inclui as credenciais do serviço. O armazém foi criado sem elas; informe-as novamente na configuração do armazém de dados se o serviço exigir."
+
+msgid "Raster layer \"%(layer)s\": file \"%(file)s\" already exists on this server and was not overwritten."
+msgstr "Camada raster \"%(layer)s\": o arquivo \"%(file)s\" já existe neste servidor e não foi sobrescrito."
+
+msgid "Layer \"%(layer)s\": some column types, defaults or indexes of the source table could not be restored: %(details)s"
+msgstr "Camada \"%(layer)s\": não foi possível restaurar alguns tipos de coluna, valores padrão ou índices da tabela de origem: %(details)s"
+
+msgid "Layer \"%(layer)s\": the data was loaded, but the source column types, defaults and indexes could not be restored: %(error)s"
+msgstr "Camada \"%(layer)s\": os dados foram carregados, mas não foi possível restaurar os tipos de coluna, valores padrão e índices da origem: %(error)s"
+
+msgid "View layer \"%(layer)s\" was not imported: it reads tables of the package that were not imported (%(tables)s). Creating it would read other data on this server."
+msgstr "A camada de visão \"%(layer)s\" não foi importada: ela lê tabelas do pacote que não foram importadas (%(tables)s). Criá-la faria com que lesse outros dados deste servidor."
+
+msgid "The full symbol library \"%(lib)s\" in the package is not valid; only the icons used by the styles were imported."
+msgstr "A biblioteca de símbolos completa \"%(lib)s\" do pacote não é válida; somente os ícones usados pelos estilos foram importados."
+
+msgid "The full symbol library \"%(lib)s\" could not be created; only the icons used by the styles were imported."
+msgstr "Não foi possível criar a biblioteca de símbolos completa \"%(lib)s\"; somente os ícones usados pelos estilos foram importados."
+
+msgid "Layer \"%(layer)s\": %(kind)s could not be restored."
+msgstr "Camada \"%(layer)s\": não foi possível restaurar %(kind)s."
+
+msgid "Layer \"%(layer)s\": the calculated field \"%(field)s\" was not restored."
+msgstr "Camada \"%(layer)s\": o campo calculado \"%(field)s\" não foi restaurado."
+
+msgid "Layer \"%(layer)s\": the trigger \"%(trigger)s\" was not assigned (it must exist in the layer connection and be usable by you)."
+msgstr "Camada \"%(layer)s\": o gatilho \"%(trigger)s\" não foi atribuído (ele deve existir na conexão da camada e você deve ter permissão para usá-lo)."
+
+msgid "Layer \"%(layer)s\": the trigger \"%(trigger)s\" could not be installed."
+msgstr "Camada \"%(layer)s\": não foi possível instalar o gatilho \"%(trigger)s\"."
+
+msgid "The attributions logo and attachments point to files of the file manager; copy them to this server if they do not exist."
+msgstr "O logotipo e os anexos das atribuições apontam para arquivos do gerenciador de arquivos; copie-os para este servidor se não existirem."
+
+msgid "Generic attributions not found on this server: %(names)s."
+msgstr "Atribuições genéricas não encontradas neste servidor: %(names)s."
+
+msgid "The plugin \"%(plugin)s\" is not installed on this server."
+msgstr "O plugin \"%(plugin)s\" não está instalado neste servidor."
+
+msgid "The data of \"%(plugin)s\" could not be imported for %(target)s: %(error)s"
+msgstr "Não foi possível importar os dados de \"%(plugin)s\" para %(target)s: %(error)s"
+
+msgid "The package has data of the plugin \"%(plugin)s\", which is not installed on this server: it was not imported."
+msgstr "O pacote contém dados do plugin \"%(plugin)s\", que não está instalado neste servidor: eles não foram importados."
+
+msgid "The package has data of plugins that are not installed on this server; it will not be imported and their own layers will be skipped: %(plugins)s"
+msgstr "O pacote contém dados de plugins que não estão instalados neste servidor; eles não serão importados e as camadas próprias desses plugins serão ignoradas: %(plugins)s"
+
+msgid "Plugin data not available"
+msgstr "Dados do plugin indisponíveis"
+
+msgid "Skipped in this wizard."
+msgstr "Ignorada neste assistente."
+
+msgid "3D"
+msgstr "3D"
+
+msgid "Vector (with data)"
+msgstr "Vetorial (com dados)"
+
+msgid "Vector (existing table)"
+msgstr "Vetorial (tabela existente)"
+
+msgid "This layer type cannot be imported."
+msgstr "Este tipo de camada não pode ser importado."
+
+msgid "Created at the end, reading the tables of this import."
+msgstr "Criada no final, lendo as tabelas desta importação."
+
+msgid "New table; if the name is taken it is loaded with a suffix (_1, _2…)."
+msgstr "Tabela nova; se o nome estiver em uso, é carregada com um sufixo (_1, _2…)."
+
+msgid "Publishes a table that must already exist in the selected connection."
+msgstr "Publica uma tabela que já deve existir na conexão selecionada."
+
+msgid "The project is private and no project permissions are imported: only administrators and its owner will open it until you assign roles."
+msgstr "O projeto é privado e nenhuma permissão de projeto é importada: somente os administradores e seu proprietário poderão abri-lo até que você atribua roles."
+
+msgid "Permissions are not imported: layers and groups keep only the default access."
+msgstr "As permissões não são importadas: as camadas e os grupos ficam apenas com o acesso padrão."
+
+msgid "Data policies of GeoAgents or MCP that give more access than the default of this server are only imported by a superuser; you will keep the default."
+msgstr "As políticas de dados do GeoAgents ou MCP que dão mais acesso do que o padrão deste servidor só são importadas por um superusuário; você ficará com o padrão."
+
+msgid "Uses the existing model table."
+msgstr "Usa a tabela modelo existente."
+
+msgid "Same base layers as another group of the package: they are shared."
+msgstr "Mesmas camadas base que outro grupo do pacote: elas são compartilhadas."
+
+msgid "Already on this server with the same icons."
+msgstr "Já existe neste servidor com os mesmos ícones."
+
+msgid "Calculated fields and triggers (%(n)d) are only linked if the same procedures and triggers exist on this server."
+msgstr "Os campos calculados e gatilhos (%(n)d) só são vinculados se os mesmos procedimentos e gatilhos existirem neste servidor."
+
+msgid "The package does not carry passwords: enter them again on this server for: %(layers)s."
+msgstr "O pacote não traz senhas: informe-as novamente neste servidor para: %(layers)s."
+
+msgid "Data of plugins that are not installed here is not imported: %(plugins)s."
+msgstr "Os dados de plugins que não estão instalados aqui não são importados: %(plugins)s."
+
+msgid "The existing model table is emptied and loaded with the package data."
+msgstr "A tabela modelo existente é esvaziada e carregada com os dados do pacote."
+
+msgid "Shared base layer group of the server."
+msgstr "Grupo de camadas base compartilhado do servidor."
+
+msgid "Only the icons used by the styles."
+msgstr "Somente os ícones usados pelos estilos."
+
+msgid "A group with the same name and layers already exists."
+msgstr "Já existe um grupo com o mesmo nome e as mesmas camadas."
+
+msgid "The library in the package is not valid."
+msgstr "A biblioteca do pacote não é válida."
+
+msgid "Complete library (%(n)d symbols)."
+msgstr "Biblioteca completa (%(n)d símbolos)."
+
+msgid "A library \"%(name)s\" with other icons exists: it is imported as \"%(final)s\"."
+msgstr "Existe uma biblioteca \"%(name)s\" com outros ícones: ela é importada como \"%(final)s\"."
+
+msgid "Only external layers are added to an existing group."
+msgstr "Apenas camadas externas são adicionadas a um grupo existente."
+
+msgid "This package was already imported on this server. Confirm that you want to import it again."
+msgstr "Este pacote já foi importado neste servidor. Confirme que deseja importá-lo novamente."
+
+msgid "The import preview could not be prepared."
+msgstr "Não foi possível preparar a revisão da importação."
+
+msgid "New project"
+msgstr "Novo projeto"
+
+msgid "This package was already imported on this server"
+msgstr "Este pacote já foi importado neste servidor"
+
+msgid "the project was deleted afterwards"
+msgstr "o projeto foi excluído depois"
+
+msgid "I want to import it again (a new, separate project will be created)"
+msgstr "Quero importá-lo novamente (será criado outro projeto, independente)"
+
+msgid "layers to create"
+msgstr "camadas a criar"
+
+msgid "layers to reuse"
+msgstr "camadas a reutilizar"
+
+msgid "layers skipped"
+msgstr "camadas ignoradas"
+
+msgid "Review before importing"
+msgstr "Revise antes de importar"
+
+msgid "Layer groups and layers"
+msgstr "Grupos de camadas e camadas"
+
+msgid "base layers"
+msgstr "camadas base"
+
+msgid "The package has no layer groups."
+msgstr "O pacote não tem grupos de camadas."
+
+msgid "Symbol libraries"
+msgstr "Bibliotecas de símbolos"
+
+msgid "The package carries no permissions."
+msgstr "O pacote não traz permissões."
+
+msgid "They are not imported."
+msgstr "Não são importadas."
+
+msgid "Roles that will be created"
+msgstr "Roles que serão criados"
+
+msgid "Also included"
+msgstr "Também incluído"
+
+msgid "not installed"
+msgstr "não instalado"
+
+msgid "Nothing else."
+msgstr "Nada mais."
+
+msgid "If a layer fails, the import continues without it."
+msgstr "Se uma camada falhar, a importação continua sem ela."
+
+msgid "If a layer fails, everything is undone and nothing is left on this server."
+msgstr "Se uma camada falhar, tudo é desfeito e nada fica neste servidor."
+
+msgid "Nothing that already exists on this server is modified or deleted."
+msgstr "Nada do que já existe neste servidor é modificado ou excluído."
+
+msgid "\"%(wanted)s\" is already in use"
+msgstr "\"%(wanted)s\" já está em uso"
+
+msgid "%(n)s reassigned"
+msgstr "%(n)s reatribuídos"
+
+msgid "%(n)s discarded"
+msgstr "%(n)s descartados"
+
+msgid "Data of %(name)s"
+msgstr "Dados de %(name)s"
+
+msgid "Review and import"
+msgstr "Revisar e importar"
+
+msgid "Review the import"
+msgstr "Revise a importação"
+
+msgid "Back to the wizard"
+msgstr "Voltar ao assistente"
+
+msgid "Preparing the review…"
+msgstr "Preparando a revisão…"
+
+msgid "Existing group"
+msgstr "Grupo existente"
+
+msgid "New group"
+msgstr "Novo grupo"
+
+msgid "Will be created"
+msgstr "Será criado"
+
+msgid "Will be reused"
+msgstr "Será reutilizado"
+
+msgid "Will be skipped"
+msgstr "Será ignorado"
+
+msgid "The package has no symbol libraries."
+msgstr "O pacote não traz bibliotecas de símbolos."
+
+msgid "Download report (CSV)"
+msgstr "Baixar relatório (CSV)"
+
+msgid "Project import"
+msgstr "Importação de projeto"
+
+msgid "Completed with omissions"
+msgstr "Concluída com omissões"
+
+msgid "Everything the import had created was undone; nothing that already existed was modified."
+msgstr "Tudo o que a importação havia criado foi desfeito; nada do que já existia foi modificado."
+
+msgid "layers created"
+msgstr "camadas criadas"
+
+msgid "layers reused"
+msgstr "camadas reutilizadas"
+
+msgid "to review"
+msgstr "a revisar"
+
+msgctxt "package report"
+msgid "To review"
+msgstr "A revisar"
+
+msgctxt "package report"
+msgid "Element"
+msgstr "Elemento"
+
+msgctxt "package report"
+msgid "Section"
+msgstr "Seção"
+
+msgctxt "package report"
+msgid "Layers"
+msgstr "Camadas"
+
+msgctxt "package report"
+msgid "Created"
+msgstr "Criada"
+
+msgctxt "package report"
+msgid "Reused"
+msgstr "Reutilizada"
+
+msgctxt "package report"
+msgid "Skipped"
+msgstr "Ignorada"
+
+msgctxt "package report"
+msgid "Warning"
+msgstr "Aviso"
+
+msgctxt "package report"
+msgid "Error"
+msgstr "Erro"
+
+msgctxt "package report"
+msgid "Import"
+msgstr "Importação"
+
+msgctxt "package report"
+msgid "Review"
+msgstr "Revisão"
+
+msgid "This package carries passwords in plain text (%(layers)s). If the ZIP was shared, change those passwords on the source server."
+msgstr "Este pacote traz senhas em texto simples (%(layers)s). Se o ZIP foi compartilhado, altere essas senhas no servidor de origem."
+
+msgid "complete symbol libraries"
+msgstr "bibliotecas de símbolos completas"
+
+msgid "style scales"
+msgstr "escalas dos estilos"
+
+msgid "the original feature ids and table indexes"
+msgstr "os identificadores originais dos elementos nem os índices das tabelas"
+
+msgid "topology, download clipping, calculated fields or triggers"
+msgstr "topologia, recorte de downloads, campos calculados nem gatilhos"
+
+msgid "shared filters or attributions"
+msgstr "filtros compartilhados nem atribuições"
+
+msgid "plugin data (3D viewer, GeoAgents, GeoInsights…)"
+msgstr "dados de plugins (visualizador 3D, GeoAgents, GeoInsights…)"
+
+msgid "The package was created with an earlier version (format %(version)s); it does not carry: %(what)s. Export it again from an updated server to bring them."
+msgstr "O pacote foi criado com uma versão anterior (formato %(version)s) e não traz: %(what)s. Exporte-o novamente a partir de um servidor atualizado para incluí-los."
+
+msgid "package format %(version)s"
+msgstr "pacote com formato %(version)s"
+
+msgctxt "package report"
+msgid "History"
+msgstr "Histórico"
+
+msgctxt "package report"
+msgid "What to include"
+msgstr "O que incluir"
+
+msgctxt "package report"
+msgid "Drag the .zip file here or click to choose it"
+msgstr "Arraste o arquivo .zip aqui ou clique para escolhê-lo"
+
+msgid "Cancelled by the user. Nothing was left half done."
+msgstr "Cancelada pelo usuário. Nada ficou pela metade."
+
+msgid "The process stopped before finishing (for example, the server was restarted)."
+msgstr "O processo parou antes de terminar (por exemplo, porque o servidor foi reiniciado)."
+
+msgid "It exceeded the maximum time allowed."
+msgstr "Excedeu o tempo máximo permitido."
+
+msgid "The server could not write to the package folder (file permissions)."
+msgstr "O servidor não conseguiu gravar na pasta de pacotes (permissões de arquivos)."
+
+msgid "The uploaded file was not found on the server."
+msgstr "O arquivo enviado não foi encontrado no servidor."
+
+msgid "The file is not a valid ZIP package."
+msgstr "O arquivo não é um pacote ZIP válido."
+
+#, python-format
+msgid "Unsupported package format version (%s)."
+msgstr "Versão do formato de pacote não suportada (%s)."
+
+msgid "The package contains unsafe paths or files and was rejected."
+msgstr "O pacote contém caminhos ou arquivos não seguros e foi rejeitado."
+
+msgid "The package is damaged: its contents could not be read."
+msgstr "O pacote está danificado: não foi possível ler seu conteúdo."
+
+msgid "The failed operations could not be removed."
+msgstr "Não foi possível remover as operações com falha."
+
+#, python-format
+msgctxt "package report"
+msgid "%(time)s ago"
+msgstr "há %(time)s"
+
+#, python-format
+msgctxt "package report"
+msgid "Available until %(date)s"
+msgstr "Disponível até %(date)s"
+
+msgctxt "package report"
+msgid "Download expired"
+msgstr "Download expirado"
+
+msgctxt "package report"
+msgid "Imports and exports of all users."
+msgstr "Importações e exportações de todos os usuários."
+
+msgctxt "package report"
+msgid "Your imports and exports."
+msgstr "Suas importações e exportações."
+
+#, python-format
+msgctxt "package report"
+msgid "Exported packages can be downloaded for %(days)s days."
+msgstr "Os pacotes exportados podem ser baixados durante %(days)s dias."
+
+msgctxt "package report"
+msgid "Export operation"
+msgstr "Exportação"
+
+msgctxt "package report"
+msgid "Import operation"
+msgstr "Importação"
+
+msgctxt "package report"
+msgid "Waiting in the import wizard"
+msgstr "aguardando no assistente de importação"
+
+msgctxt "package report"
+msgid "Validating the package"
+msgstr "validando o pacote"
+
+msgctxt "package report"
+msgid "Continue"
+msgstr "Continuar"
+
+msgctxt "package report"
+msgid "Discard"
+msgstr "Descartar"
+
+msgctxt "package report"
+msgid "Imports"
+msgstr "Importações"
+
+msgctxt "package report"
+msgid "Exports"
+msgstr "Exportações"
+
+msgctxt "package report"
+msgid "With problems"
+msgstr "Com problemas"
+
+msgctxt "package report"
+msgid "Project or user…"
+msgstr "Projeto ou usuário…"
+
+msgctxt "package report"
+msgid "Project…"
+msgstr "Projeto…"
+
+msgctxt "package report"
+msgid "Clear failed"
+msgstr "Limpar falhas"
+
+msgctxt "package report"
+msgid "project deleted"
+msgstr "projeto excluído"
+
+msgctxt "package report"
+msgid "Completed"
+msgstr "Concluída"
+
+msgctxt "package report"
+msgid "With omissions"
+msgstr "Com omissões"
+
+msgctxt "package report"
+msgid "Cancelled"
+msgstr "Cancelada"
+
+msgctxt "package report"
+msgid "Interrupted"
+msgstr "Interrompida"
+
+msgctxt "package report"
+msgid "Invalid package"
+msgstr "Pacote inválido"
+
+msgctxt "package report"
+msgid "Failed"
+msgstr "Com falha"
+
+msgctxt "package report"
+msgid "No operations match the filters."
+msgstr "Nenhuma operação corresponde aos filtros."
+
+msgctxt "package report"
+msgid "Clear filters"
+msgstr "Limpar filtros"
+
+msgctxt "package report"
+msgid "Newer"
+msgstr "Mais recentes"
+
+msgctxt "package report"
+msgid "Older"
+msgstr "Mais antigas"
+
+#, python-format
+msgctxt "package report"
+msgid "Page %(n)s of %(total)s"
+msgstr "Página %(n)s de %(total)s"
+
+msgctxt "package report"
+msgid "Export finished"
+msgstr "Exportação concluída"
+
+msgctxt "package report"
+msgid "Import finished"
+msgstr "Importação concluída"
+
+msgctxt "package report"
+msgid "Search"
+msgstr "Pesquisar"
+
+msgid "%(n)s role"
+msgid_plural "%(n)s roles"
+msgstr[0] "%(n)s role"
+msgstr[1] "%(n)s roles"
+
+msgid "%(n)s shared view"
+msgid_plural "%(n)s shared views"
+msgstr[0] "%(n)s visualização compartilhada"
+msgstr[1] "%(n)s visualizações compartilhadas"
+
+msgid "%(n)s bookmark"
+msgid_plural "%(n)s bookmarks"
+msgstr[0] "%(n)s marcador"
+msgstr[1] "%(n)s marcadores"
+
+msgid "%(n)s shared filter"
+msgid_plural "%(n)s shared filters"
+msgstr[0] "%(n)s filtro compartilhado"
+msgstr[1] "%(n)s filtros compartilhados"
+
+msgid "%(n)s layer"
+msgid_plural "%(n)s layers"
+msgstr[0] "%(n)s camada"
+msgstr[1] "%(n)s camadas"
+
+#, python-format
+msgid "%(count)d failed operation removed from the history."
+msgid_plural "%(count)d failed operations removed from the history."
+msgstr[0] "%(count)d operação com falha foi removida do histórico."
+msgstr[1] "%(count)d operações com falha foram removidas do histórico."
+
+#, python-format
+msgctxt "package report"
+msgid "%(n)s layer"
+msgid_plural "%(n)s layers"
+msgstr[0] "%(n)s camada"
+msgstr[1] "%(n)s camadas"
+
+#, python-format
+msgctxt "package report"
+msgid "%(n)s layer with errors"
+msgid_plural "%(n)s layers with errors"
+msgstr[0] "%(n)s camada com erros"
+msgstr[1] "%(n)s camadas com erros"
+
+#, python-format
+msgctxt "package report"
+msgid "%(n)s layer created"
+msgid_plural "%(n)s layers created"
+msgstr[0] "%(n)s camada criada"
+msgstr[1] "%(n)s camadas criadas"
+
+#, python-format
+msgctxt "package report"
+msgid "%(n)s reused"
+msgid_plural "%(n)s reused"
+msgstr[0] "%(n)s reutilizada"
+msgstr[1] "%(n)s reutilizadas"
+
+#, python-format
+msgctxt "package report"
+msgid "%(n)s skipped"
+msgid_plural "%(n)s skipped"
+msgstr[0] "%(n)s ignorada"
+msgstr[1] "%(n)s ignoradas"
+
+#, python-format
+msgctxt "package report"
+msgid "%(n)s to review"
+msgid_plural "%(n)s to review"
+msgstr[0] "%(n)s para revisar"
+msgstr[1] "%(n)s para revisar"
+
+#, python-format
+msgctxt "package report"
+msgid "Remove %(n)s failed operation from the history?"
+msgid_plural "Remove %(n)s failed operations from the history?"
+msgstr[0] "Remover do histórico %(n)s operação com falha?"
+msgstr[1] "Remover do histórico %(n)s operações com falha?"

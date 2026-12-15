@@ -151,6 +151,13 @@ env_plugin_<nombre> = environ.Env(
 - Registrarla en los importmap de cada root-config (`src/importmap*.json` **y** `public/importmap*.json`,
   todos los entornos) y, si tiene ruta propia, en el layout (`src/` y `public/`).
 - Componentes de `@scolab/common` y estilo según `GUIA_ESTILO.md`; traducciones en los cinco idiomas.
+- En el `init` de i18next, siempre `lowerCaseLng: true` y
+  `fallbackLng: { 'ca-es-valencia': ['ca', 'es'], 'pt-br': ['pt', 'es'], default: ['es'] }`.
+  Sin `lowerCaseLng`, i18next busca `ca-ES-valencia`, no encuentra el paquete `ca-es-valencia` y muestra
+  el catalán; sin `fallbackLng`, lo que falta en un idioma sale como clave y no en español.
+  El valenciano se registra con la clave `ca-es-valencia`. Si una app lo tiene como `va`, registra el
+  mismo paquete también como `ca-es-valencia` (i18next prueba `ca-es-valencia` > `ca-es` > `ca` antes
+  que `fallbackLng`, así que poner `va` en la reserva lo dejaría detrás del catalán).
 - Si el plugin solo debe verse en proyectos que lo activen, la SPA debe respetar `enabled_plugins`.
 
 ## 12. Alta en un despliegue
