@@ -261,3 +261,6 @@ msgid ""
 msgstr ""
 "Uma página própria com mapas e dados, aberta a qualquer pessoa com o link ou"
 " apenas aos papéis que você escolher."
+
+msgid "No results"
+msgstr "Sem resultados"

@@ -119,3 +119,6 @@ msgstr "Dashboard updated successfully"
 
 msgid "Panel deleted successfully"
 msgstr "Dashboard deleted successfully"
+
+msgid "No results"
+msgstr "No results"

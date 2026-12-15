@@ -60,6 +60,26 @@
 .pl-role-pagination .pagination { margin: 0; }
 .pl-role-check input:disabled { cursor: not-allowed; opacity: 0.65; }
 @media (max-width: 700px) { .pl-role-desc { display: none; } }
+/* Desplegables con buscador (select2): mismo marco que los demás campos */
+.select2-container--default .select2-selection--single.pl-s2 {
+	height: 34px;
+	padding: 6px 10px;
+	border: 1px solid var(--gol-pg-input-border, #cbd5e1);
+	border-radius: 8px;
+	background-color: var(--gol-white, #fff);
+}
+.select2-container--default .select2-selection--single.pl-s2:hover { border-color: var(--gol-pg-input-border-hv, #94a3b8); }
+.select2-container--default .select2-selection--single.pl-s2 .select2-selection__rendered { font-size: 13px; color: var(--gol-text, #0f172a); }
+.select2-container--default .select2-selection--single.pl-s2 .select2-selection__arrow { height: 32px; }
+.select2-container--default.select2-container--focus .select2-selection--single.pl-s2,
+.select2-container--default.select2-container--open .select2-selection--single.pl-s2 {
+	border-color: var(--gol-accent);
+	box-shadow: 0 0 0 1px var(--gol-accent);
+}
+.pl-s2-dropdown { border-color: var(--gol-pg-input-border, #cbd5e1); border-radius: 8px; overflow: hidden; font-size: 13px; }
+.pl-s2-dropdown .select2-search__field { border-radius: 6px; }
+.pl-s2-dropdown .select2-search__field:focus { border-color: var(--gol-accent); }
+.select2-container--default .pl-s2-dropdown .select2-results__option--highlighted[aria-selected] { background-color: var(--gol-accent); color: var(--gol-white, #fff); }
 </style>
 {% endblock %}
 
@@ -248,6 +268,13 @@
 {% block extra-scripts %}
 <script>
 $(document).ready(function() {
+	// Con muchos proyectos, el desplegable con buscador (select2, lo carga base.html). El <select> sigue siendo el que se envía
+	if ($.fn.select2) {
+		$('#panel-project').select2({
+			width: '100%', containerCssClass: 'pl-s2', dropdownCssClass: 'pl-s2-dropdown',
+			language: { noResults: function () { return '{% filter escapejs %}{% trans "No results" %}{% endfilter %}'; } }
+		});
+	}
 	var rolePermissions = {};
 	var $rolesBox = $('#panel-roles-box');
 

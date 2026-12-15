@@ -229,3 +229,6 @@ msgstr "Caminho de navegação"
 msgctxt "panels"
 msgid "A page of its own with maps and data, open to anyone with the link or only to the roles you choose."
 msgstr "Uma página própria com mapas e dados, aberta a qualquer pessoa com a ligação ou só às funções que escolher."
+
+msgid "No results"
+msgstr "Sem resultados"
