@@ -92,6 +92,7 @@ PolygonSymbolizer.prototype.getFillTabUI = function() {
 	ui += SymbolOptions.ui.row(
 		SymbolOptions.ui.color('fill-bg-color', 'col:fill', symoptT('Background color'), this.fill, 'opt:fill.hatch.background'),
 		SymbolOptions.ui.opacity('fill-bg-opacity', 'col:fill_opacity', symoptT('Background opacity'), this.fill_opacity, 'opt:fill.hatch.background'));
+	ui += SymbolOptions.ui.strokeFollowsFill(this, '!opt:fill.type=none');
 	ui += '</div>';
 	return ui;
 };
@@ -109,6 +110,11 @@ PolygonSymbolizer.prototype.getStrokeTabUI = function() {
 		SymbolOptions.ui.number('stroke-dash-offset', 'opt:stroke.dash_offset', symoptT('Dash offset'), o.stroke.dash_offset, 0, 1000, 1, 'px', '!col:stroke_dash_array=none'));
 	ui += '</div>';
 	return ui;
+};
+
+/** ¿La línea toma el color del relleno? Sin relleno, no (ver SymbolOptions.syncStroke). */
+PolygonSymbolizer.prototype.followsFill = function() {
+	return !!this.symbolOptions.stroke_follows_fill && this.symbolOptions.fill.type !== 'none';
 };
 
 PolygonSymbolizer.prototype.afterChoice = function(path, value) {

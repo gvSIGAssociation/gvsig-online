@@ -1078,6 +1078,11 @@ msgstr "Fill the shape"
 
 #: static/js/lib/symbology/SymbolOptionsEditor.js
 msgctxt "symbology"
+msgid "Stroke uses the fill color"
+msgstr "Stroke uses the fill color"
+
+#: static/js/lib/symbology/SymbolOptionsEditor.js
+msgctxt "symbology"
 msgid "Fill type"
 msgstr "Fill type"
 

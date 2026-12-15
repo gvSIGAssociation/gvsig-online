@@ -20,7 +20,8 @@ Marca:
   "shape": "qgis://diamond",          # forma de SHAPES; sustituye a well_known_name en el SLD nuevo
   "fill": true,                        # false = marca sin relleno (solo contorno)
   "displacement": {"x": 0, "y": 0},    # px; x a la derecha, y hacia arriba (como en SLD)
-  "rotation_field": null               # campo numérico; ángulo = campo + columna rotation
+  "rotation_field": null,              # campo numérico; ángulo = campo + columna rotation
+  "stroke_follows_fill": true          # solo del editor (ver abajo)
 }
 
 Línea:
@@ -41,8 +42,14 @@ Polígono:
     "type": "solid" | "none" | "hatch",
     "hatch": {"pattern": "slash", "color": "#000000", "width": 1, "spacing": 10, "background": true}
   },
-  "stroke": {"linecap": "butt", "linejoin": "miter", "dash_offset": 0}
+  "stroke": {"linecap": "butt", "linejoin": "miter", "dash_offset": 0},
+  "stroke_follows_fill": true          # solo del editor (ver abajo)
 }
+"stroke_follows_fill" (marca y polígono): en el editor, la línea toma el color del relleno. Solo se
+guarda si está activo (sin la clave = desactivado, que es lo que sale por defecto). No cambia lo
+que se dibuja (los colores ya van en las columnas): unas opciones que solo se diferencian de las de
+por defecto en esa clave son las de un simbolizador clásico, y of() devuelve None para ellas (ver
+is_classic), así que el SLD, la vista previa y el estilo del SPA no cambian.
 Con "background" true el relleno de fondo usa las columnas fill / fill_opacity.
 No hay relleno con imagen (GraphicFill + ExternalGraphic): GeoServer 2.28 no lo pinta (fase 2,
 ni SVG ni PNG, ni file:// ni http, sin aviso en el log). Un tipo desconocido se guarda como 'solid'.
@@ -167,13 +174,20 @@ def _graphic(data, default_shape, default_size):
             'stroke_width': _num(g.get('stroke_width'), 0, 20, 1)}
 
 
+def _with_editor_keys(out, data):
+    '''Claves solo del editor: se guardan únicamente si están activas (así no cambia nada más).'''
+    if _bool(data.get('stroke_follows_fill'), False):
+        out['stroke_follows_fill'] = True
+    return out
+
+
 def _normalize_mark(data, allowed_fields):
     d = _dict(data.get('displacement'))
-    return {'v': SCHEMA_VERSION,
+    return _with_editor_keys({'v': SCHEMA_VERSION,
             'shape': _enum(data.get('shape'), SHAPES, 'circle'),
             'fill': _bool(data.get('fill'), True),
             'displacement': {'x': _num(d.get('x'), -200, 200, 0), 'y': _num(d.get('y'), -200, 200, 0)},
-            'rotation_field': _field(data.get('rotation_field'), allowed_fields)}
+            'rotation_field': _field(data.get('rotation_field'), allowed_fields)}, data)
 
 
 def _normalize_line(data, allowed_fields):
@@ -206,7 +220,8 @@ def _normalize_polygon(data, allowed_fields):
                          'width': _num(h.get('width'), 0.25, 10, 1),
                          'spacing': _num(h.get('spacing'), 2, 100, 10),
                          'background': _bool(h.get('background'), True)}
-    return {'v': SCHEMA_VERSION, 'fill': fill, 'stroke': _stroke(data.get('stroke'), with_offset=False)}
+    return _with_editor_keys({'v': SCHEMA_VERSION, 'fill': fill,
+                              'stroke': _stroke(data.get('stroke'), with_offset=False)}, data)
 
 
 _NORMALIZERS = {'mark': _normalize_mark, 'line': _normalize_line, 'polygon': _normalize_polygon}
@@ -244,12 +259,41 @@ def kind_of(symbolizer):
     return _KIND_BY_MODEL.get(name)
 
 
+def is_classic(kind, options):
+    '''
+    ¿Expresan las opciones normalizadas solo lo que ya expresa el simbolizador clásico?
+    (como SymbolOptions.needed en el editor, negado). Las claves solo del editor, como
+    stroke_follows_fill, no cuentan.
+    '''
+    if not options:
+        return True
+    if kind == 'mark':
+        d = options['displacement']
+        return (options['shape'] in LEGACY_SHAPES and options['fill'] and not d['x'] and not d['y']
+                and not options['rotation_field'])
+    s = options['stroke']
+    if s['linecap'] != 'butt' or s['linejoin'] != 'miter' or s['dash_offset']:
+        return False
+    if kind == 'line':
+        return (options['line'] and not s['offset'] and not options['marks'] and not options['start']
+                and not options['end'])
+    return options['fill']['type'] == 'solid'
+
+
 def of(symbolizer, allowed_fields=None):
-    '''Opciones normalizadas de un simbolizador, o None si es antiguo (o de otro tipo).'''
+    '''
+    Opciones normalizadas de un simbolizador, o None si es antiguo (o de otro tipo) o si sus
+    opciones solo guardan datos del editor (is_classic): se genera como un clásico.
+    Las de marca y polígono solo se comprueban si llevan stroke_follows_fill: las demás opciones
+    guardadas siguen generándose como siempre.
+    '''
     kind = kind_of(symbolizer)
     if kind is None:
         return None
-    return normalize(kind, getattr(symbolizer, 'options', None), allowed_fields)
+    options = normalize(kind, getattr(symbolizer, 'options', None), allowed_fields)
+    if options and options.get('stroke_follows_fill') and is_classic(kind, options):
+        return None
+    return options
 
 
 def legacy_shape(shape):

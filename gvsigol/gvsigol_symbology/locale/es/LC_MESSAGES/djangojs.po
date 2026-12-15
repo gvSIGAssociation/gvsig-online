@@ -1090,6 +1090,11 @@ msgstr "Rellenar la forma"
 
 #: static/js/lib/symbology/SymbolOptionsEditor.js
 msgctxt "symbology"
+msgid "Stroke uses the fill color"
+msgstr "La línea usa el color del relleno"
+
+#: static/js/lib/symbology/SymbolOptionsEditor.js
+msgctxt "symbology"
 msgid "Fill type"
 msgstr "Tipo de relleno"
 

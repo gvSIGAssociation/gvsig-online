@@ -2430,6 +2430,79 @@ class SymbolEditorRoundTripTest(TestCase):
                 self.assertEqual(len(instances), 1)
 
 
+class StrokeFollowsFillTest(TestCase):
+    '''
+    «La línea usa el color del relleno» (#3785): se guarda en las opciones solo si está activo y no
+    cambia lo que se dibuja; un clásico que solo la lleva sigue generándose como clásico.
+    '''
+
+    def test_normalize_keeps_key_only_when_active(self):
+        from gvsigol_symbology import symbol_options as so
+        for kind in ('mark', 'polygon'):
+            with self.subTest(kind):
+                self.assertIs(so.normalize(kind, {'v': 1, 'stroke_follows_fill': True})['stroke_follows_fill'], True)
+                self.assertNotIn('stroke_follows_fill', so.normalize(kind, {'v': 1, 'stroke_follows_fill': False}))
+                self.assertNotIn('stroke_follows_fill', so.normalize(kind, {'v': 1, 'stroke_follows_fill': 'si'}))
+        self.assertNotIn('stroke_follows_fill', so.normalize('line', {'v': 1, 'stroke_follows_fill': True}))
+
+    def test_of_treats_editor_only_options_as_classic(self):
+        from gvsigol_symbology import symbol_options as so
+        style = _style('sff_of', 'US')
+        r = _rule(style, 'sff_r')
+        self.assertIsNone(so.of(_new_poly(r, {'stroke_follows_fill': True})))
+        self.assertIsNone(so.of(_new_mark(r, {'shape': 'star', 'stroke_follows_fill': True}, well_known_name='star')))
+        # con algo avanzado, las opciones se usan (y conservan la clave)
+        hatch = so.of(_new_poly(r, {'fill': {'type': 'hatch'}, 'stroke_follows_fill': True}))
+        self.assertEqual((hatch['fill']['type'], hatch['stroke_follows_fill']), ('hatch', True))
+        self.assertEqual(so.of(_new_mark(r, {'shape': 'qgis://hexagon', 'stroke_follows_fill': True}))['shape'],
+                         'qgis://hexagon')
+        # opciones equivalentes a un clásico pero sin la clave: como siempre (no se tocan)
+        self.assertIsNotNone(so.of(_new_poly(r, {'fill': {'type': 'solid'}})))
+
+    def test_sld_is_the_classic_one(self):
+        for kind, make, geom in (('polygon', _new_poly, POLYGON_GEOM), ('mark', _new_mark, POINT_GEOM)):
+            with self.subTest(kind):
+                slds = []
+                for flag in (False, True):
+                    style = _style('sff_sld_%s_%s' % (kind, flag), 'US')
+                    r = _rule(style, 'sff_r')
+                    sym = make(r, {'v': 1, 'stroke_follows_fill': True}, fill='#123456', stroke='#123456')
+                    if not flag:
+                        type(sym).objects.filter(pk=sym.pk).update(options=None)
+                    with mock.patch.object(utils, 'get_geometry_field', return_value=geom):
+                        slds.append(sld_builder.build_sld(_layer(), style).replace(style.name.encode(), b'X'))
+                self.assertEqual(slds[0], slds[1])
+                self.assertNotIn(b'gvsigol-symbol', slds[1])
+
+    def test_editor_round_trip(self):
+        from gvsigol_symbology import symbol_options as so
+        from gvsigol_symbology.symbolizer_factory import create_symbolizer_from_json
+        style = _style('sff_rt', 'US')
+        r = _rule(style, 'sff_r')
+        # lo que envía el editor con el interruptor activo en un clásico (SymbolOptions.forJSON)
+        values = dict(LIBRARY_PAYLOADS['MarkSymbolizer'], fill='#ff8800', stroke='#ff8800',
+                      options={'v': 1, 'shape': 'star', 'stroke_follows_fill': True})
+        mark = create_symbolizer_from_json(r, {'type': 'MarkSymbolizer', 'order': '0', 'json': json.dumps(values)})
+        mark = MarkSymbolizer.objects.get(pk=mark.pk)
+        self.assertEqual(mark.well_known_name, 'star')
+        self.assertTrue(json.loads(mark.options)['stroke_follows_fill'])
+        self.assertIsNone(so.of(mark))
+        # lo que recibe el editor al volver a abrirlo lleva la clave
+        sent = json.loads(utils.symbolizer_to_json(Symbolizer.objects.get(pk=mark.pk))['json'])[0]['fields']
+        self.assertTrue(json.loads(sent['options'])['stroke_follows_fill'])
+
+    def test_library_count_ignores_editor_only_options(self):
+        from gvsigol_symbology import services_library
+        from gvsigol_symbology.models import Library, LibraryRule
+        library = Library.objects.create(name='lib_sff', description='')
+        for name, options in (('sff_only', {'stroke_follows_fill': True}),
+                              ('sff_hatch', {'fill': {'type': 'hatch'}, 'stroke_follows_fill': True})):
+            rule = _rule(_style('sff_lib_' + name, 'US'), name)
+            _new_poly(rule, options)
+            LibraryRule.objects.create(library=library, rule=rule)
+        self.assertEqual(services_library.advanced_symbol_count(library), 1)
+
+
 class LibraryExportTemplatesTest(TemplatesRenderWithRealContextTest):
     '''Aviso y exportación para versiones anteriores en las páginas de biblioteca (fase 5).'''
 

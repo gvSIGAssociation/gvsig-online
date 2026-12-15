@@ -142,8 +142,8 @@ SymbolOptions.defaults = function(kind) {
 	return {v: 1, fill: {type: 'solid'}, stroke: {linecap: 'butt', linejoin: 'miter', dash_offset: 0}};
 };
 
-/** Texto guardado (o el objeto) -> opciones completas (si no hay, los valores por defecto). */
-SymbolOptions.parse = function(kind, raw) {
+/** Texto guardado (o el objeto) -> objeto ({} si no hay o no es válido). */
+function symoptRaw(raw) {
 	var data = raw;
 	if (typeof raw === 'string' && raw) {
 		try {
@@ -152,15 +152,19 @@ SymbolOptions.parse = function(kind, raw) {
 			data = null;
 		}
 	}
+	return data && typeof data === 'object' ? data : {};
+}
+
+/** Texto guardado (o el objeto) -> opciones completas (si no hay, los valores por defecto). */
+SymbolOptions.parse = function(kind, raw) {
+	var data = symoptRaw(raw);
 	var o = SymbolOptions.defaults(kind);
-	if (!data || typeof data !== 'object') {
-		return o;
-	}
 	if (kind === 'mark') {
 		o.shape = SymbolOptions.shapeInfo(data.shape) ? data.shape : 'circle';
 		o.fill = data.fill !== false;
 		o.displacement = $.extend(o.displacement, data.displacement || {});
 		o.rotation_field = data.rotation_field || null;
+		o.stroke_follows_fill = data.stroke_follows_fill === true;
 	} else if (kind === 'line') {
 		o.line = data.line !== false;
 		o.stroke = $.extend(o.stroke, data.stroke || {});
@@ -173,6 +177,7 @@ SymbolOptions.parse = function(kind, raw) {
 			o.fill.hatch = $.extend({pattern: 'slash', color: '#000000', width: 1, spacing: 10, background: true}, o.fill.hatch || {});
 		}
 		o.stroke = $.extend(o.stroke, data.stroke || {});
+		o.stroke_follows_fill = data.stroke_follows_fill === true;
 	}
 	return o;
 };
@@ -195,14 +200,25 @@ SymbolOptions.needed = function(sym) {
 	return strokeExtras || o.fill.type !== 'solid';
 };
 
-/** Opciones para toJSON (null si el simbolizador es clásico). */
+/**
+ * Opciones para toJSON: null si el simbolizador es clásico. Un clásico con «La línea usa el color
+ * del relleno» activo solo guarda esa clave (el servidor lo sigue generando como clásico).
+ */
 SymbolOptions.forJSON = function(sym) {
+	var follows = !!(sym.symbolOptions && sym.symbolOptions.stroke_follows_fill);
 	if (!SymbolOptions.needed(sym)) {
-		return null;
+		if (!follows) {
+			return null;
+		}
+		return sym.type === 'MarkSymbolizer' ? {v: 1, shape: sym.symbolOptions.shape, stroke_follows_fill: true}
+			: {v: 1, stroke_follows_fill: true};
 	}
 	var o = $.extend(true, {}, sym.symbolOptions);
 	if (o.fill && o.fill.type !== 'hatch') {
 		delete o.fill.hatch;
+	}
+	if (!follows) {
+		delete o.stroke_follows_fill;
 	}
 	return o;
 };
@@ -214,7 +230,8 @@ SymbolOptions.kindOf = function(sym) {
 /** Inicializa symbolOptions a partir del campo options que llega del servidor. */
 SymbolOptions.init = function(sym) {
 	sym.symbolOptions = SymbolOptions.parse(SymbolOptions.kindOf(sym), sym.options);
-	if (sym.type === 'MarkSymbolizer' && !sym.options) {
+	// sin forma en las opciones (clásico, o solo con stroke_follows_fill): la de la columna
+	if (sym.type === 'MarkSymbolizer' && !SymbolOptions.shapeInfo(symoptRaw(sym.options).shape)) {
 		sym.symbolOptions.shape = SymbolOptions.shapeInfo(sym.well_known_name) ? sym.well_known_name : 'circle';
 	}
 	delete sym.options;
@@ -377,6 +394,16 @@ SymbolOptions.ui.toggle = function(id, path, label, checked, showIf) {
 		'<input id="' + id + '" data-symopt="' + path + '" data-type="bool" type="checkbox"' + (checked ? ' checked' : '') + '> ' + label + '</label></div>';
 };
 
+/**
+ * «La línea usa el color del relleno» (polígonos y marcas). Sale desactivado; si se activa se guarda
+ * en las opciones (stroke_follows_fill) y sigue activo al volver a abrir el simbolizador. Mientras
+ * está activo, cambiar el relleno cambia la línea y el color de la línea no se edita (syncStroke).
+ */
+SymbolOptions.ui.strokeFollowsFill = function(sym, showIf) {
+	return SymbolOptions.ui.toggle('stroke-follows-fill', 'opt:stroke_follows_fill', symoptT('Stroke uses the fill color'),
+		!!sym.symbolOptions.stroke_follows_fill, showIf);
+};
+
 SymbolOptions.ui.select = function(id, path, label, options, selected, showIf) {
 	var ctl = '<select id="' + id + '" data-symopt="' + path + '" data-type="text" class="form-control">';
 	for (var i = 0; i < options.length; i++) {
@@ -515,6 +542,20 @@ function symoptCoerce(input) {
 	return input.value;
 }
 
+/** Aplica «La línea usa el color del relleno» (si el simbolizador lo tiene y hay relleno). */
+SymbolOptions.syncStroke = function(sym) {
+	if (!sym.followsFill) {
+		return;
+	}
+	var follows = sym.followsFill();
+	var input = $('#tab-content [data-symopt="col:stroke"]');
+	if (follows && sym.fill) {
+		sym.stroke = String(sym.fill).toLowerCase();
+		input.val(sym.stroke);
+	}
+	input.prop('disabled', follows).attr('title', follows ? symoptT('Stroke uses the fill color') : null);
+};
+
 /** Muestra u oculta lo que depende de otros valores (data-symopt-show="ruta=valor1|valor2" o "ruta"). */
 SymbolOptions.refreshVisibility = function(sym) {
 	$('#tab-content [data-symopt-show]').each(function() {
@@ -573,6 +614,7 @@ SymbolOptions.bind = function(sym, onChange) {
 				this.value = value;
 			}
 		});
+		SymbolOptions.syncStroke(sym);
 		SymbolOptions.refreshVisibility(sym);
 		onChange();
 	});
@@ -588,9 +630,11 @@ SymbolOptions.bind = function(sym, onChange) {
 		if (sym.afterChoice) {
 			sym.afterChoice(path, value);
 		}
+		SymbolOptions.syncStroke(sym);
 		SymbolOptions.refreshVisibility(sym);
 		onChange();
 	});
+	SymbolOptions.syncStroke(sym);
 	SymbolOptions.refreshVisibility(sym);
 };
 

@@ -1106,6 +1106,11 @@ msgstr "Omplir la forma"
 
 #: static/js/lib/symbology/SymbolOptionsEditor.js
 msgctxt "symbology"
+msgid "Stroke uses the fill color"
+msgstr "La línia usa el color d'ompliment"
+
+#: static/js/lib/symbology/SymbolOptionsEditor.js
+msgctxt "symbology"
 msgid "Fill type"
 msgstr "Tipus d'emplenament"
 

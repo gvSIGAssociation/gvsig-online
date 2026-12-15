@@ -117,6 +117,7 @@ MarkSymbolizer.prototype.getFillTabUI = function() {
 	ui += SymbolOptions.ui.row(
 		SymbolOptions.ui.color('fill-color-chooser', 'col:fill', gettext('Fill color'), this.fill, 'opt:fill'),
 		SymbolOptions.ui.opacity('fill-opacity', 'col:fill_opacity', gettext('Fill opacity'), this.fill_opacity, 'opt:fill'));
+	ui += SymbolOptions.ui.strokeFollowsFill(this, 'opt:fill');
 	ui += '</div>';
 	return ui;
 };
@@ -135,6 +136,12 @@ MarkSymbolizer.prototype.getStrokeTabUI = function() {
 /** La rotación va en la pestaña de la forma (se mantiene el método: Rule.updateForm lo llama). */
 MarkSymbolizer.prototype.getRotationTabUI = function() {
 	return '';
+};
+
+/** ¿La línea toma el color del relleno? Sin relleno o con formas de solo trazo, no. */
+MarkSymbolizer.prototype.followsFill = function() {
+	var o = this.symbolOptions;
+	return !!o.stroke_follows_fill && !!o.fill && !SymbolOptions.isLineShape(o.shape);
 };
 
 MarkSymbolizer.prototype.afterChoice = function(path, value) {

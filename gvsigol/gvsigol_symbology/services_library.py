@@ -25,7 +25,7 @@
 from .models import Style, Library, Rule, LibraryRule, Symbolizer, PolygonSymbolizer, LineSymbolizer, MarkSymbolizer, ExternalGraphicSymbolizer, ColorRamp, ColorRampFolder, ColorRampLibrary
 from gvsigol_services import geographic_servers
 from django.utils.translation import gettext as _
-from . import utils, sld_utils, sld_builder, sld_reader, external_graphics, symbol_sld
+from . import utils, sld_utils, sld_builder, sld_reader, external_graphics, symbol_sld, symbol_options
 from .symbolizer_factory import create_library_geometry_symbolizer
 from django.http import HttpResponse
 from gvsigol import settings
@@ -345,12 +345,16 @@ def get_ftype(s):
     return ftype
 
 def advanced_symbol_count(library):
-    '''Símbolos de la biblioteca con simbología avanzada (opciones en marcas, líneas o polígonos).'''
+    '''
+    Símbolos de la biblioteca con simbología avanzada (opciones en marcas, líneas o polígonos).
+    Las opciones que solo guardan datos del editor (stroke_follows_fill) no cuentan: se exportan igual.
+    '''
     rules = LibraryRule.objects.filter(library=library).values_list('rule_id', flat=True)
     with_options = set()
     for model in (MarkSymbolizer, LineSymbolizer, PolygonSymbolizer):
-        with_options.update(model.objects.filter(rule_id__in=list(rules), options__isnull=False)
-                            .exclude(options='').values_list('rule_id', flat=True))
+        for sym in model.objects.filter(rule_id__in=list(rules), options__isnull=False).exclude(options=''):
+            if symbol_options.of(sym) is not None:
+                with_options.add(sym.rule_id)
     return len(with_options)
 
 
