@@ -4184,3 +4184,25 @@ msgstr "Todos los temas"
 msgctxt "documentation"
 msgid "No question matches your search."
 msgstr "Ninguna pregunta coincide con la búsqueda."
+
+msgid "New workspace and datastore (the tables are copied)"
+msgstr "Workspace y datastore nuevos (se copian las tablas)"
+
+msgid "Existing datastore (the layers use its tables or views, nothing is copied)"
+msgstr "Datastore existente (las capas usan sus tablas o vistas, no se copia nada)"
+
+msgid "Error cloning the project: {error}"
+msgstr "Error al clonar el proyecto: {error}"
+
+msgid "Clone into"
+msgstr "Clonar en"
+
+msgid "Each cloned vector layer will use the table or view with the same name in the schema of this datastore. They must all exist before cloning."
+msgstr "Cada capa vectorial clonada usará la tabla o vista con el mismo nombre en el esquema de este datastore. Todas deben existir antes de clonar."
+
+msgid "Vector layers will be cloned pointing to the tables or views of the selected datastore. No table is created or copied"
+msgstr "Las capas vectoriales se clonarán apuntando a las tablas o vistas del datastore seleccionado. No se crea ni se copia ninguna tabla"
+
+msgctxt "core"
+msgid "With an existing datastore, the workspace and datastore are not created: the project and its layers are published in the datastore's workspace."
+msgstr "Con un datastore existente no se crean el workspace ni el datastore: el proyecto y sus capas se publican en el workspace del datastore."

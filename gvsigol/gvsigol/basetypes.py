@@ -46,6 +46,10 @@ lang_va = _("Valencian")
 class CloneConf():
     LAYER_CLONE = 'clone'
     LAYER_SKIP = 'skip'
+    # Clona la capa sin copiar su tabla: la capa clonada apunta a la tabla o
+    # vista con el mismo nombre (source_name) en el datastore de destino, que
+    # debe existir previamente
+    LAYER_REPOINT = 'repoint'
     LYRGROUP_REFERENCE = 'ref'
     LYRGROUP_CLONE = 'clone'
     LYRGROUP_SKIP = 'skip'
@@ -68,7 +72,9 @@ class CloneConf():
             copy_data (boolean): True by default
             permissions (string): CloneConf.PERMISSION_CLONE or CloneConf.PERMISSION_SKIP. By default: PERMISSION_CLONE
             base_lyrgroup (string): Only CloneConf.LYRGROUP_REFERENCE and CloneConf.LYRGROUP_SKIP are supported for the moment
-            vector_lyrs (string): CloneConf.LAYER_CLONE or CloneConf.LAYER_SKIP
+            vector_lyrs (string): CloneConf.LAYER_CLONE, CloneConf.LAYER_REPOINT or CloneConf.LAYER_SKIP.
+                LAYER_REPOINT does not copy any table: the target datastore must already contain
+                a table or view named as the source layer's table (see services_utils.check_clone_to_datastore)
             raster_lyrs (string): Only CloneConf.LAYER_SKIP is supported for the moment
             external_lyrs (string): CloneConf.LAYER_CLONE or CloneConf.LAYER_SKIP
             clean_on_failure (boolean): False by default

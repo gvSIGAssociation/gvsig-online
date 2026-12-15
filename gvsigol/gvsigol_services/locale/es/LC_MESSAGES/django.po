@@ -6918,3 +6918,18 @@ msgstr "La sesión ha caducado o no tienes permiso. Recarga la página e intént
 msgctxt "detailed info"
 msgid "Suggested by AI"
 msgstr "Sugerido por la IA"
+
+msgid "A layer named \"{layer}\" already exists in workspace \"{workspace}\""
+msgstr "Ya existe una capa llamada \"{layer}\" en el workspace \"{workspace}\""
+
+msgid "The target datastore must be a PostGIS datastore"
+msgstr "El datastore de destino debe ser de tipo PostGIS"
+
+msgid "Could not connect to the database of the target datastore: {error}"
+msgstr "No se ha podido conectar a la base de datos del datastore de destino: {error}"
+
+msgid "Layers {layers} use the same table \"{table}\" and cannot be published twice in the same workspace"
+msgstr "Las capas {layers} usan la misma tabla \"{table}\" y no se pueden publicar dos veces en el mismo workspace"
+
+msgid "Table or view \"{schema}.{table}\" does not exist in the target datastore (layer {layer})"
+msgstr "No existe la tabla o vista \"{schema}.{table}\" en el datastore de destino (capa {layer})"

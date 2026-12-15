@@ -3494,6 +3494,45 @@ def not_found_sharedview(request):
     response.status_code = 404
     return response
 
+def _project_clone_to_datastore(project, new_project_name, title, target_datastore, clone_conf=None):
+    """
+    Clona el proyecto sobre un workspace y datastore existentes, sin crear esquemas
+    ni copiar tablas: cada capa vectorial clonada apunta a la tabla o vista del mismo
+    nombre en el datastore de destino (CloneConf.LAYER_REPOINT).
+    Antes hay que comprobar el destino con services_utils.check_clone_to_datastore.
+    """
+    if not clone_conf:
+        clone_conf = CloneConf()
+    clone_conf.vector_lyrs = CloneConf.LAYER_REPOINT
+    clone_conf.copy_data = False
+    new_project = None
+    gs = geographic_servers.get_instance().get_server_by_id(target_datastore.workspace.server.id)
+    try:
+        new_project = project.clone(target_datastore=target_datastore, name=new_project_name, title=title, clone_conf=clone_conf)
+        gs.reload_nodes()
+        return new_project
+    except Exception:
+        if clone_conf.clean_on_failure:
+            # el workspace y el datastore no se tocan: solo se borra lo creado al clonar
+            try:
+                if new_project:
+                    lyr_groups = [prj_lg.layer_group for prj_lg in new_project.projectlayergroup_set.filter(baselayer_group=False)]
+                    new_project.delete()
+                    for lyr_group in lyr_groups:
+                        for lyr in lyr_group.layer_set.all():
+                            try:
+                                gs.deleteResource(target_datastore.workspace, target_datastore, lyr)
+                            except Exception:
+                                logger.exception("Could not delete cloned layer %s", lyr.name)
+                            lyr.delete()
+                        gs.deleteGeoserverLayerGroup(lyr_group)
+                        lyr_group.delete()
+                    gs.setDataRules()
+                gs.reload_nodes()
+            except Exception:
+                logger.exception("Could not clean_on_failure")
+        raise
+
 def _project_clone(project, new_project_name, title, target_server, target_workspace_name, target_datastore_name, username, clone_conf=None):
     if not clone_conf:
         clone_conf = CloneConf()
@@ -3574,19 +3613,36 @@ def project_clone(request, pid):
             target_server = form.cleaned_data.get('target_server')
             copy_data = form.cleaned_data.get('copy_data')
             permission_choice = form.cleaned_data.get('permission_choice')
+            target_mode = form.cleaned_data.get('target_mode')
+            existing_datastore = form.cleaned_data.get('existing_datastore')
 
-            clone_conf = CloneConf(copy_data=copy_data, permissions=permission_choice)
+            if project and target_mode == CloneProjectForm.TARGET_EXISTING:
+                clone_errors = services_utils.check_clone_to_datastore(project, existing_datastore)
+                for clone_error in clone_errors:
+                    form.add_error(None, clone_error)
+                if not clone_errors:
+                    clone_conf = CloneConf(copy_data=False, permissions=permission_choice,
+                                           vector_lyrs=CloneConf.LAYER_REPOINT)
+                    try:
+                        if _project_clone_to_datastore(project, name, title, existing_datastore, clone_conf):
+                            messages.add_message(request, messages.INFO, _('The project was successfully cloned.'))
+                            return redirect('project_update', pid=project.id)
+                    except Exception as e:
+                        logger.exception("Error cloning project %s to datastore %s", project.name, existing_datastore)
+                        form.add_error(None, _('Error cloning the project: {error}').format(error=str(e)))
+            elif project:
+                clone_conf = CloneConf(copy_data=copy_data, permissions=permission_choice)
 
-            if _project_clone(project,
-                           name,
-                           title,
-                           target_server,
-                           target_workspace_name,
-                           target_datastore_name,
-                           request.user.username,
-                           clone_conf):
-                messages.add_message(request, messages.INFO, _('The project was successfully cloned.'))
-                return redirect('project_update', pid=project.id)
+                if _project_clone(project,
+                               name,
+                               title,
+                               target_server,
+                               target_workspace_name,
+                               target_datastore_name,
+                               request.user.username,
+                               clone_conf):
+                    messages.add_message(request, messages.INFO, _('The project was successfully cloned.'))
+                    return redirect('project_update', pid=project.id)
     else:
         form = CloneProjectForm()
         if not project:

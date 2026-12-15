@@ -48,6 +48,9 @@
 				{% if form.errors %}
 				<div class="pf-error-msg">
 					<ul style="margin:0; padding-left:18px;">
+					{% for error in form.non_field_errors %}
+						<li>{{ error }}</li>
+					{% endfor %}
 					{% for field in form %}
 						{% if field.errors %}
 							<li>{{field.label}}. {{ field.errors|striptags }}</li>
@@ -90,18 +93,35 @@
 						<div class="pf-section-title"><i class="fa fa-database"></i> {% trans "Workspace" %}</div>
 
 						<div class="row">
+							<div class="col-md-12 form-group" id="target-mode">
+								<label>{% trans "Clone into" %}</label>
+								{% for radio in form.target_mode %}
+								<div class="radio">{{ radio.tag }} <label for="{{ radio.id_for_label }}" style="font-weight: normal;">{{ radio.choice_label }}</label></div>
+								{% endfor %}
+							</div>
+						</div>
+
+						<div class="row clone-existing">
+							<div class="col-md-12 form-group">
+								<label for="id_existing_datastore">{% trans "Datastore" %}</label>
+								{{form.existing_datastore}}
+								<p class="help-block">{% trans "Each cloned vector layer will use the table or view with the same name in the schema of this datastore. They must all exist before cloning." %}</p>
+							</div>
+						</div>
+
+						<div class="row clone-new">
 							<div class="col-md-12 form-group">
 								<label for="target_workspace">{% trans "Workspace" %}</label>
 								{{form.target_workspace}}
 							</div>
 						</div>
-						<div class="row">
+						<div class="row clone-new">
 							<div class="col-md-12 form-group">
 								<label for="target_datastore">{% trans "Datastore" %}</label>
 								{{form.target_datastore}}
 							</div>
 						</div>
-						<div class="row">
+						<div class="row clone-new">
 							<div class="col-md-12 form-group">
 								<label for="target_server">{% trans "Select server" %}</label>
 								<select class="form-control" id="target_server" name="target_server">
@@ -124,7 +144,7 @@
 								<span>{% trans "Options:" %}.</span>
 							</div>
 						</div>
-						<div class="row">
+						<div class="row clone-new">
 							<div class="col-md-4 form-group">
 								{{form.copy_data}}
 								<label for="copy_data">{% trans "Copy data" %}</label>
@@ -136,7 +156,8 @@
 							<div class="col-md-12 form-group">
 								<div class="bg-warning" style="padding: 10px; margin-bottom: 5px">{% trans "Notes:" %}
 									<ul>
-									<li>{% trans "Vector layers will be cloned" %}</li>
+									<li class="clone-new">{% trans "Vector layers will be cloned" %}</li>
+									<li class="clone-existing">{% trans "Vector layers will be cloned pointing to the tables or views of the selected datastore. No table is created or copied" %}</li>
 									<li>{% trans "Base layer groups will be referenced instead of cloned" %}</li>
 									<li>{% trans "Raster layers will be excluded (except base layers)" %}</li>
 									</ul>
@@ -171,6 +192,7 @@
 					<li>{% trans "Use lowercase letters, numbers and underscores, and start with a letter or a number." context "core" %}</li>
 					<li>{% trans "The datastore is also the name of the database schema where the tables are copied." context "core" %}</li>
 					<li>{% trans "Without «Copy data», the tables are created empty: only their structure is copied." context "core" %}</li>
+					<li>{% trans "With an existing datastore, the workspace and datastore are not created: the project and its layers are published in the datastore's workspace." context "core" %}</li>
 				</ul>
 			</aside>
 		</div>
@@ -196,6 +218,14 @@ $('#submenu-projects').addClass("active");
 		}
 	});
 	
+	function updateTargetMode() {
+		var existing = $('input[name="target_mode"]:checked').val() == 'existing';
+		$('.clone-existing').toggle(existing);
+		$('.clone-new').toggle(!existing);
+	}
+	$('input[name="target_mode"]').change(updateTargetMode);
+	updateTargetMode();
+
 	$('#save_button').click(function(event) {
 		$('#save_button i').removeClass('fa-clone').addClass('fa-spinner fa-spin');
 	});
