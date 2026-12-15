@@ -161,7 +161,7 @@
 
 	<header class="doc-topbar">
 		<nav class="doc-topbar__inner" style="max-width:1360px;margin:0 auto;padding:0 24px;">
-			<a href="/" class="doc-topbar__logo">
+			<a href="{% url 'home' %}" class="doc-topbar__logo">
 				<img src="{% static "img/logo_custom_icon.png" %}" class="doc-topbar__logo-img" alt="Logo"><b>{{GVSIGOL_NAME}}</b>{% if GVSIGOL_SURNAME %}<span class="doc-topbar__surname">{{GVSIGOL_SURNAME}}</span>{% endif %}
 			</a>
 			<a href="{% url 'documentation' %}" class="doc-topbar__link" title="{% trans "Documentation" context "documentation" %}"><i class="fa fa-book" aria-hidden="true"></i><span class="doc-topbar__link-text">{% trans "Documentation" context "documentation" %}</span></a>
@@ -323,6 +323,11 @@
 				});
 			});
 		})();
+	</script>
+	<script>
+		// Pestaña abierta nueva desde un enlace (sin historial): se recuerda para que el índice de la
+		// documentación ofrezca "Cerrar" aunque se llegue a él navegando dentro de esta pestaña
+		try { if (window.history.length === 1) { sessionStorage.setItem('gol-doc-tab', '1'); } } catch (e) {}
 	</script>
 	{% block extra_script %}{% endblock %}
 </body>

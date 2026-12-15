@@ -192,11 +192,11 @@
 
 	<header class="doc-topbar">
 		<nav class="container doc-topbar__inner">
-			<a href="/" class="doc-topbar__logo">
+			<a href="{% url 'home' %}" class="doc-topbar__logo">
 				<img src="{% static "img/logo_custom_icon.png" %}" class="doc-topbar__logo-img" alt="Logo"><b>{{GVSIGOL_NAME}}</b>{% if GVSIGOL_SURNAME %}<span class="doc-topbar__surname">{{GVSIGOL_SURNAME}}</span>{% endif %}
 			</a>
 			{# Se abre siempre en pestaña nueva: si se puede cerrar, se ofrece "Cerrar"; si no (acceso directo), "Volver al inicio" #}
-			<a href="/" id="doc-home" class="doc-topbar__link" title="{% trans "Back to home" context "documentation" %}"><i class="fa fa-home" aria-hidden="true"></i><span class="doc-topbar__link-text">{% trans "Back to home" context "documentation" %}</span></a>
+			<a href="{% url 'home' %}" id="doc-home" class="doc-topbar__link" title="{% trans "Back to home" context "documentation" %}"><i class="fa fa-home" aria-hidden="true"></i><span class="doc-topbar__link-text">{% trans "Back to home" context "documentation" %}</span></a>
 			<button type="button" id="doc-close" class="doc-topbar__link" title="{% trans "Close" context "documentation" %}" hidden><i class="fa fa-times" aria-hidden="true"></i><span class="doc-topbar__link-text">{% trans "Close" context "documentation" %}</span></button>
 		</nav>
 	</header>
@@ -360,11 +360,22 @@
 	</script>
 	<script>
 		// La documentación se abre en una pestaña nueva: en ese caso "Cerrar" devuelve
-		// al usuario a la pestaña de origen en vez de duplicar la aplicación.
+		// al usuario a la pestaña de origen en vez de duplicar la aplicación. La pestaña se
+		// marca al abrirse (sin historial) para seguir ofreciendo "Cerrar" cuando se vuelve
+		// al índice desde un manual abierto en ella (sessionStorage es de cada pestaña).
 		(function() {
 			var home = document.getElementById('doc-home');
 			var closeBtn = document.getElementById('doc-close');
-			if (!home || !closeBtn || window.history.length > 1) {
+			var newTab = false;
+			try {
+				if (window.history.length === 1) {
+					sessionStorage.setItem('gol-doc-tab', '1');
+				}
+				newTab = sessionStorage.getItem('gol-doc-tab') === '1';
+			} catch (e) {
+				newTab = window.history.length === 1;
+			}
+			if (!home || !closeBtn || !newTab) {
 				return;
 			}
 			home.hidden = true;
