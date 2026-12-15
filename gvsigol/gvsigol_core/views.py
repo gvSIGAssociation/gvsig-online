@@ -24,7 +24,8 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 from django.db.models import Q
 from gvsigol_core.utils import get_supported_crs, get_user_projects, get_user_applications, get_available_tools
-from gvsigol_symbology.models import StyleLayer
+from gvsigol_symbology.models import StyleLayer, Rule as SymbologyRule
+from gvsigol_symbology.scale_range import style_scale_range
 from gdaltools.metadata import project
 from gvsigol_core.models import SharedView
 from django.http.response import JsonResponse
@@ -2426,7 +2427,13 @@ def blank_page(request):
 
 def get_layer_styles(layer):
     styles = []
-    stllyrs = StyleLayer.objects.filter(layer_id = layer.id)
+    stllyrs = list(StyleLayer.objects.filter(layer_id = layer.id).select_related('style'))
+    # Escalas de las reglas de todos los estilos de la capa en una sola consulta: el visor no pide
+    # teselas fuera del rango en que el estilo dibuja algo (gvsigol_symbology/scale_range.py)
+    rule_scales = {}
+    for style_id, minscale, maxscale in SymbologyRule.objects.filter(
+            style_id__in=[s.style_id for s in stllyrs]).values_list('style_id', 'minscale', 'maxscale'):
+        rule_scales.setdefault(style_id, []).append((minscale, maxscale))
     for stllyr in stllyrs:
         stl=stllyr.style
         if not stl.name.endswith('__tmp'):
@@ -2444,6 +2451,7 @@ def get_layer_styles(layer):
                 'has_custom_legend': stl.has_custom_legend,
                 'custom_legend_url': stl.custom_legend_url,
                 'custom_legend_http_url': custom_legend_http_url,
+                'scale_range': style_scale_range(stl.type, rule_scales.get(stl.id, [])),
                 }
             styles.append(style)
     return styles
