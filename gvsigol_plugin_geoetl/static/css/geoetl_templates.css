@@ -397,3 +397,26 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Desplegables con buscador (select2, etl_templates.js): el grupo de capas sigue en su fila */
+.etl-tpl__row--group > .select2-container {
+  flex: 1 1 auto;
+  max-width: 280px;
+}
+
+.etl-tpl .select2-container--default.select2-container--focus .select2-selection--single,
+.etl-tpl .select2-container--default.select2-container--open .select2-selection--single {
+  border-color: var(--etl-accent);
+}
+
+.etl-tpl .select2-container--default.select2-container--disabled .select2-selection--single {
+  background-color: var(--etl-bg);
+}
+
+.etl-tpl__select2 .select2-search__field:focus {
+  border-color: var(--etl-accent);
+}
+
+.select2-container--default .etl-tpl__select2 .select2-results__option--highlighted[aria-selected] {
+  background-color: var(--etl-accent);
+}

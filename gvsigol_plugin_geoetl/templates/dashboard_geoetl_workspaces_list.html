@@ -654,7 +654,8 @@ table.dataTable.no-footer { border-bottom: none !important; }
 		data-msg-now="{% trans 'now' %}"
 		data-msg-history="{% trans 'history' %}"
 		data-msg-no-credentials="{% trans 'No credentials' %}"
-		data-msg-truncated="{% trans 'only the first ones (server limit)' %}">
+		data-msg-truncated="{% trans 'only the first ones (server limit)' %}"
+		data-msg-no-results="{% trans 'No results' %}">
 		<div class="modal-dialog modal-lg" role="document">
 			<div class="modal-content">
 				<div class="modal-header">
@@ -1184,7 +1185,7 @@ table.dataTable.no-footer { border-bottom: none !important; }
 
 {% block extra-scripts %}
 {# Estilos del menú «Nuevo» y del modal de plantillas (el bloque extra-head no lo pinta la base) #}
-<link rel="stylesheet" href="{% static "css/geoetl_templates.css" %}?v=rt-sources-1">
+<link rel="stylesheet" href="{% static "css/geoetl_templates.css" %}?v=rt-search-1">
 <script type="text/javascript" src="{% static "js/EtlRunError.js" %}"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/sql/sql.min.js"></script>
@@ -3282,6 +3283,6 @@ function setSqlAfterValue(val) {
 </script>
 <script type="text/javascript" src="{% static "js/lib/draw2d.js" %}"></script>
 <script type="text/javascript" src="{% static "js/TableShape.js" %}"></script>
-<script type="text/javascript" src="{% static "js/etl_templates.js" %}?v=rt-sources-2"></script>
+<script type="text/javascript" src="{% static "js/etl_templates.js" %}?v=rt-search-1"></script>
 
 {% endblock %}
