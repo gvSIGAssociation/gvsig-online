@@ -59,6 +59,31 @@
     $('#etl-tpl-table-history').val(base ? base + '_historico' : '');
   }
 
+  // Desplegables con buscador (select2, lo carga base.html): las listas de grupos y almacenes pueden ser largas.
+  // El <select> sigue siendo el que se lee al crear; tras cambiar sus opciones o su valor hay que avisar a select2.
+  var SEARCHABLE = '#etl-tpl-id, #etl-tpl-datastore, #etl-tpl-group';
+
+  function initSearchable() {
+    if (!$.fn.select2) return;
+    $(SEARCHABLE).each(function () {
+      $(this).select2({
+        width: '100%',
+        // Dentro del modal: si no, Bootstrap le quita el foco al buscador
+        dropdownParent: $modal,
+        dropdownCssClass: 'etl-tpl__select2',
+        language: { noResults: function () { return text('msgNoResults'); } },
+      });
+    });
+  }
+
+  /** select2 no ve el «disabled» del fieldset: se lo pasa a cada desplegable, y repinta el valor elegido. */
+  function syncSearchable() {
+    var locked = $('#etl-tpl-after-probe').prop('disabled');
+    $('#etl-tpl-id, #etl-tpl-datastore').prop('disabled', locked);
+    $('#etl-tpl-group').prop('disabled', locked || !$('#etl-tpl-publish').is(':checked'));
+    $(SEARCHABLE).trigger('change.select2');
+  }
+
   function option(value, label) {
     return $('<option>').val(value).text(label);
   }
@@ -74,6 +99,7 @@
       $api.find('option').not('[value=""]').remove();
       (data.api_connections || []).forEach(function (name) { $api.append(option(name, name)); });
       targetsLoaded = true;
+      syncSearchable();
     });
   }
 
@@ -149,6 +175,7 @@
     $('#etl-tpl-probe-result').prop('hidden', true).empty().removeClass('etl-tpl__probe--ok');
     $('#etl-tpl-after-probe').prop('disabled', true);
     $('#etl-tpl-id, #etl-tpl-fields').empty();
+    syncSearchable();
     updateCreate();
   }
 
@@ -168,6 +195,7 @@
   function syncPublish() {
     // El flujo en tiempo real (intervalo) solo se da de alta si se publican las capas
     $('#etl-tpl-group, #etl-tpl-interval').prop('disabled', !$('#etl-tpl-publish').is(':checked'));
+    syncSearchable();
   }
 
   function updateCreate() {
@@ -208,6 +236,7 @@
       $fields.append($label);
     });
     $('#etl-tpl-after-probe').prop('disabled', false);
+    syncSearchable();
   }
 
   function doProbe() {
@@ -286,6 +315,7 @@
   $(function () {
     $modal = $('#modal-etl-template');
     if (!$modal.length) return;
+    initSearchable();
 
     $('#button-new-from-template').on('click', function (e) {
       e.preventDefault();
