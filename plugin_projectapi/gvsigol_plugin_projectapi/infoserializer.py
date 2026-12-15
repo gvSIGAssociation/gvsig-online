@@ -539,10 +539,36 @@ class LayerSerializer(serializers.ModelSerializer):
         except Exception:
             pass
 
+    @staticmethod
+    def _rule_scales_by_style(style_ids):
+        """(minscale, maxscale) de las reglas de cada estilo, en una sola consulta.
+        Si falla, {}: los estilos salen sin scale_range (sin límite en el visor, como antes)."""
+        rule_scales = {}
+        try:
+            from gvsigol_symbology.models import Rule
+            for style_id, minscale, maxscale in Rule.objects.filter(
+                    style_id__in=style_ids).values_list('style_id', 'minscale', 'maxscale'):
+                rule_scales.setdefault(style_id, []).append((minscale, maxscale))
+        except Exception:
+            return {}
+        return rule_scales
+
+    @staticmethod
+    def _style_scale_range(style_type, rule_scales):
+        try:
+            from gvsigol_symbology.scale_range import style_scale_range
+            return style_scale_range(style_type, rule_scales)
+        except Exception:
+            return None
+
     def get_styles_(self, obj):
         styles = []
         try:
-            for stllyr in StyleLayer.objects.filter(layer_id=obj.id).select_related('style'):
+            stllyrs = list(StyleLayer.objects.filter(layer_id=obj.id).select_related('style'))
+            # Rango de escalas en que dibuja cada estilo: el visor no pide teselas fuera de él
+            # (gvsigol_symbology/scale_range.py; sin el campo, sin límite)
+            rule_scales = self._rule_scales_by_style([s.style_id for s in stllyrs])
+            for stllyr in stllyrs:
                 stl = stllyr.style
                 if not stl.name.endswith('__tmp'):
                     styles.append({
@@ -555,6 +581,7 @@ class LayerSerializer(serializers.ModelSerializer):
                         'custom_legend_url': self._custom_legend_payload(stl.custom_legend_url),
                         # absolute HTTP URL for MapFish Print (must be fetchable server-side)
                         'custom_legend_http_url': self._absolute_custom_legend_url(stl.custom_legend_url) if stl.has_custom_legend else None,
+                        'scale_range': self._style_scale_range(stl.type, rule_scales.get(stl.id, [])),
                     })
                     if stl.type == 'AG':
                         # Agrupación por áreas: el visor pinta las coropletas con esta configuración
