@@ -874,6 +874,8 @@ class InfoSerializer(serializers.ModelSerializer):
     hidden_drawer_tabs = serializers.SerializerMethodField('get_hidden_drawer_tabs_')
     supported_crs = serializers.SerializerMethodField('get_supported_crs_')
     extent_array = serializers.SerializerMethodField('_get_extent')
+    # «Restringir extensión» del proyecto: el visor SPA no deja salir de extent_array
+    restrict_extent = serializers.BooleanField(source='restricted_extent', read_only=True)
 
     def get_project_layer_groups(self, obj):
         request = self.context['request']
@@ -946,7 +948,7 @@ class InfoSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Project
-        fields = ['id', 'name', 'title', 'description', 'image', 'relative_image', 'center_lat', 'center_lon', 'zoom', 'extent', "extent_array", 'toc_mode', 'toc_order', 'created_by', 'is_public', 'baselayer_version', 'base_layer_groups', 'layer_groups', 'default_baselayer', 'gs_instances', 'plugins', 'supported_crs', 'expiration_date', 'viewer_default_crs', 'custom_overview', 'layer_overview', 'selectable_groups', 'hidden_drawer_tabs']
+        fields = ['id', 'name', 'title', 'description', 'image', 'relative_image', 'center_lat', 'center_lon', 'zoom', 'extent', "extent_array", 'toc_mode', 'toc_order', 'created_by', 'is_public', 'baselayer_version', 'base_layer_groups', 'layer_groups', 'default_baselayer', 'gs_instances', 'plugins', 'supported_crs', 'expiration_date', 'viewer_default_crs', 'custom_overview', 'layer_overview', 'selectable_groups', 'hidden_drawer_tabs', 'restrict_extent']
         #fields = '__all__'
 
 
@@ -961,6 +963,12 @@ class PublicInfoSerializer(serializers.ModelSerializer):
     plugins = serializers.SerializerMethodField('get_plugins_')
     hidden_drawer_tabs = serializers.SerializerMethodField('get_hidden_drawer_tabs_')
     supported_crs = serializers.SerializerMethodField('get_supported_crs_')
+    # Como en InfoSerializer: extensión del proyecto y «Restringir extensión» para el visor SPA
+    extent_array = serializers.SerializerMethodField('_get_extent')
+    restrict_extent = serializers.BooleanField(source='restricted_extent', read_only=True)
+
+    def _get_extent(self, obj):
+        return InfoSerializer._get_extent(self, obj)
 
     def get_project_layer_groups(self, obj):
         lang = self.context['lang']
@@ -1017,7 +1025,7 @@ class PublicInfoSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Project
-        fields = ['id', 'name', 'title', 'description', 'image', 'relative_image', 'center_lat', 'center_lon', 'zoom', 'extent', 'toc_mode', 'toc_order', 'created_by', 'is_public', 'baselayer_version', 'base_layer_groups', 'layer_groups', 'default_baselayer', 'gs_instances', 'plugins', 'supported_crs', 'expiration_date', 'viewer_default_crs', 'selectable_groups', 'hidden_drawer_tabs']
+        fields = ['id', 'name', 'title', 'description', 'image', 'relative_image', 'center_lat', 'center_lon', 'zoom', 'extent', 'toc_mode', 'toc_order', 'created_by', 'is_public', 'baselayer_version', 'base_layer_groups', 'layer_groups', 'default_baselayer', 'gs_instances', 'plugins', 'supported_crs', 'expiration_date', 'viewer_default_crs', 'selectable_groups', 'hidden_drawer_tabs', 'extent_array', 'restrict_extent']
         #fields = '__all__'
 
 class AppInfoSerializer(serializers.ModelSerializer):
