@@ -1270,6 +1270,71 @@ def set_time_enabled(server, layer):
                 time_resolution = time_resolution + (int(layer.time_resolution_second))
         server.setTimeEnabled(layer.datastore.workspace.name, layer.datastore.name, layer.datastore.type, layer.name, layer.time_enabled, layer.time_enabled_field, layer.time_enabled_endfield, layer.time_presentation, time_resolution, layer.time_default_value_mode, layer.time_default_value)
 
+def get_layer_source_table(layer):
+    """Nombre de la tabla o vista de la base de datos en la que se basa una capa vectorial."""
+    return layer.source_name if layer.source_name else layer.name
+
+
+def get_clone_vector_layers(project):
+    """
+    Capas vectoriales PostGIS que se clonan al clonar el proyecto: las de sus grupos
+    de capas que no son de capas base (los grupos de capas base se referencian).
+    """
+    layers = []
+    for prj_lg in project.projectlayergroup_set.filter(baselayer_group=False).select_related('layer_group'):
+        for lyr in prj_lg.layer_group.layer_set.all():
+            if not lyr.external and lyr.type == 'v_PostGIS':
+                layers.append(lyr)
+    return layers
+
+
+def check_clone_to_datastore(project, target_datastore):
+    """
+    Comprueba si las capas vectoriales del proyecto se pueden clonar apuntando a un
+    datastore existente (CloneConf.LAYER_REPOINT) sin copiar datos.
+
+    Para cada capa, el esquema del datastore de destino debe tener una tabla, vista,
+    vista materializada o tabla remota con el mismo nombre que la tabla de origen, y en
+    el workspace de destino no puede haber ya una capa con ese nombre.
+
+    Devuelve la lista de errores encontrados (vacía si se puede clonar).
+    """
+    errors = []
+    if target_datastore.type != 'v_PostGIS':
+        return [_('The target datastore must be a PostGIS datastore')]
+
+    tables = {}
+    for lyr in get_clone_vector_layers(project):
+        tables.setdefault(get_layer_source_table(lyr), []).append(lyr)
+
+    schema = target_datastore.get_schema_name()
+    try:
+        i, _params = target_datastore.get_db_connection()
+    except Exception as e:
+        logger.exception('Could not connect to datastore %s', target_datastore)
+        return [_('Could not connect to the database of the target datastore: {error}').format(error=str(e))]
+    try:
+        for table, lyrs in sorted(tables.items()):
+            if len(lyrs) > 1:
+                errors.append(_('Layers {layers} use the same table "{table}" and cannot be published twice in the same workspace').format(
+                    layers=', '.join(l.name for l in lyrs), table=table))
+            i.cursor.execute("""
+                SELECT 1 FROM pg_catalog.pg_class c
+                JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+                WHERE n.nspname = %s AND c.relname = %s
+                AND c.relkind IN ('r', 'v', 'm', 'f', 'p')
+                """, [schema, table])
+            if i.cursor.rowcount < 1:
+                errors.append(_('Table or view "{schema}.{table}" does not exist in the target datastore (layer {layer})').format(
+                    schema=schema, table=table, layer=lyrs[0].name))
+            if Layer.objects.filter(name=table, datastore__workspace=target_datastore.workspace).exists():
+                errors.append(_('A layer named "{layer}" already exists in workspace "{workspace}"').format(
+                    layer=table, workspace=target_datastore.workspace.name))
+    finally:
+        i.close()
+    return errors
+
+
 def clone_layer(target_datastore, layer, layer_group, clone_conf=None):
     old_id = layer.pk
     old_name = layer.name
@@ -1287,19 +1352,27 @@ def clone_layer(target_datastore, layer, layer_group, clone_conf=None):
             new_layer_instance._cloned_from_instance = Layer.objects.get(id=old_id)
             return new_layer_instance
     elif layer.type == 'v_PostGIS':
-        if clone_conf.vector_lyrs == CloneConf.LAYER_CLONE:
-            # create the table
-            dbhost = settings.GVSIGOL_USERS_CARTODB['dbhost']
-            dbport = settings.GVSIGOL_USERS_CARTODB['dbport']
-            dbname = settings.GVSIGOL_USERS_CARTODB['dbname']
-            dbuser = settings.GVSIGOL_USERS_CARTODB['dbuser']
-            dbpassword = settings.GVSIGOL_USERS_CARTODB['dbpassword']
-            i = Introspect(database=dbname, host=dbhost, port=dbport, user=dbuser, password=dbpassword)
-            table_name = layer.source_name if layer.source_name else layer.name
-            schema_name = layer.datastore.get_schema_name() if hasattr(layer.datastore, 'get_schema_name') else layer.datastore.name
-            target_schema = target_datastore.get_schema_name() if hasattr(target_datastore, 'get_schema_name') else target_datastore.name
-            new_table_name = i.clone_table(schema_name, table_name, target_schema, table_name, copy_data=clone_conf.copy_data)
-            i.close()
+        if clone_conf.vector_lyrs in (CloneConf.LAYER_CLONE, CloneConf.LAYER_REPOINT):
+            if clone_conf.vector_lyrs == CloneConf.LAYER_REPOINT:
+                # no se copia nada: la capa apunta a la tabla o vista del mismo
+                # nombre que ya existe en el datastore de destino
+                new_table_name = get_layer_source_table(layer)
+                if Layer.objects.filter(name=new_table_name, datastore__workspace=target_datastore.workspace).exists():
+                    raise Exception(_('A layer named "{layer}" already exists in workspace "{workspace}"').format(
+                        layer=new_table_name, workspace=target_datastore.workspace.name))
+            else:
+                # create the table
+                dbhost = settings.GVSIGOL_USERS_CARTODB['dbhost']
+                dbport = settings.GVSIGOL_USERS_CARTODB['dbport']
+                dbname = settings.GVSIGOL_USERS_CARTODB['dbname']
+                dbuser = settings.GVSIGOL_USERS_CARTODB['dbuser']
+                dbpassword = settings.GVSIGOL_USERS_CARTODB['dbpassword']
+                i = Introspect(database=dbname, host=dbhost, port=dbport, user=dbuser, password=dbpassword)
+                table_name = get_layer_source_table(layer)
+                schema_name = layer.datastore.get_schema_name() if hasattr(layer.datastore, 'get_schema_name') else layer.datastore.name
+                target_schema = target_datastore.get_schema_name() if hasattr(target_datastore, 'get_schema_name') else target_datastore.name
+                new_table_name = i.clone_table(schema_name, table_name, target_schema, table_name, copy_data=clone_conf.copy_data)
+                i.close()
 
             from gvsigol_services import views
             server = geographic_servers.get_instance().get_server_by_id(target_datastore.workspace.server.id)

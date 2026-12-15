@@ -4091,3 +4091,125 @@ msgstr "Importación terminada"
 msgctxt "package report"
 msgid "Search"
 msgstr "Buscar"
+
+# Pestañas del panel lateral del visor (formulario de proyecto)
+msgctxt "core"
+msgid "Side panel tabs"
+msgstr "Pestañas del panel lateral"
+
+msgctxt "core"
+msgid "{n} of 4 tabs"
+msgstr "{n} de 4 pestañas"
+
+msgctxt "drawer tab"
+msgid "Layers"
+msgstr "Capas"
+
+msgctxt "drawer tab"
+msgid "Legend"
+msgstr "Leyenda"
+
+msgctxt "drawer tab"
+msgid "Details"
+msgstr "Detalles"
+
+msgctxt "drawer tab"
+msgid "Markers"
+msgstr "Marcadores"
+
+msgctxt "core"
+msgid "Tabs of the viewer side panel. Without «Layers», layers can only be switched on and off from «Legend». Without «Details», the feature popup has no details or resources buttons."
+msgstr "Pestañas del panel lateral del visor. Sin «Capas», las capas solo se encienden y apagan desde «Leyenda». Sin «Detalles», la ficha del elemento no muestra los botones de detalles ni de recursos."
+
+
+#: templates/documentation_page.html
+msgctxt "documentation"
+msgid "Is something missing or unclear?"
+msgstr "¿Falta algo o no está claro?"
+
+#: templates/documentation_page.html
+msgctxt "documentation"
+msgid "Send a comment"
+msgstr "Enviar un comentario"
+
+#: templates/documentation_page.html
+msgctxt "documentation"
+msgid "Or write to:"
+msgstr "O escriba a:"
+
+#: templates/documentation_page.html
+msgctxt "documentation"
+msgid "Copy address"
+msgstr "Copiar la dirección"
+
+#: templates/documentation_page.html
+msgctxt "documentation"
+msgid "Address copied"
+msgstr "Dirección copiada"
+
+#: views_docs.py
+msgctxt "documentation"
+msgid "Comment on the manual «{manual}»: {page}"
+msgstr "Comentario sobre el manual «{manual}»: {page}"
+
+#: views_docs.py
+msgctxt "documentation"
+msgid "Page: {url}"
+msgstr "Página: {url}"
+
+#: views_docs.py
+msgctxt "documentation"
+msgid "Frequently asked questions"
+msgstr "Preguntas frecuentes"
+
+#: views_docs.py
+msgctxt "documentation"
+msgid "Comment on the frequently asked questions"
+msgstr "Comentario sobre las preguntas frecuentes"
+
+#: templates/documentation_faq.html
+msgctxt "documentation"
+msgid "Short answers to the most common questions, with a link to the manual that explains each one in detail."
+msgstr "Respuestas breves a las dudas más habituales, con un enlace al manual que explica cada una en detalle."
+
+#: templates/documentation_faq.html
+msgctxt "documentation"
+msgid "Search the questions"
+msgstr "Buscar en las preguntas"
+
+#: templates/documentation_faq.html
+msgctxt "documentation"
+msgid "Topics"
+msgstr "Temas"
+
+#: templates/documentation_faq.html
+msgctxt "documentation"
+msgid "All topics"
+msgstr "Todos los temas"
+
+#: templates/documentation_faq.html
+msgctxt "documentation"
+msgid "No question matches your search."
+msgstr "Ninguna pregunta coincide con la búsqueda."
+
+msgid "New workspace and datastore (the tables are copied)"
+msgstr "Workspace y datastore nuevos (se copian las tablas)"
+
+msgid "Existing datastore (the layers use its tables or views, nothing is copied)"
+msgstr "Datastore existente (las capas usan sus tablas o vistas, no se copia nada)"
+
+msgid "Error cloning the project: {error}"
+msgstr "Error al clonar el proyecto: {error}"
+
+msgid "Clone into"
+msgstr "Clonar en"
+
+msgid "Each cloned vector layer will use the table or view with the same name in the schema of this datastore. They must all exist before cloning."
+msgstr "Cada capa vectorial clonada usará la tabla o vista con el mismo nombre en el esquema de este datastore. Todas deben existir antes de clonar."
+
+msgid "Vector layers will be cloned pointing to the tables or views of the selected datastore. No table is created or copied"
+msgstr "Las capas vectoriales se clonarán apuntando a las tablas o vistas del datastore seleccionado. No se crea ni se copia ninguna tabla"
+
+msgctxt "core"
+msgid "With an existing datastore, the workspace and datastore are not created: the project and its layers are published in the datastore's workspace."
+msgstr "Con un datastore existente no se crean el workspace ni el datastore: el proyecto y sus capas se publican en el workspace del datastore."
