@@ -1187,10 +1187,10 @@ viewer.core = {
 		if (layerConf.cached) {
 			url = layerConf.cache_url;
 		}
-		// Cached / GWC / WMTS tiles: warn when layer CRS vs project CRS is metric↔geographic.
-		var usesTileCache = !!(layerConf.cached || layerConf.wmts_options ||
-			(layerConf.cache_url && String(layerConf.cache_url).indexOf('/gwc/') !== -1));
-		if (usesTileCache && this._warnIfProjectionIncompatible(layerConf)) {
+		// The metric↔geographic guard only applies to vector tiles (MVT), as in the SPA.
+		// Cached raster tiles (GWC/WMTS) are reprojected by OpenLayers without issue, so a
+		// layer whose native CRS is EPSG:4326 (e.g. H3 grids) must load in a metric project.
+		if (layerConf.type === 'MVT' && this._warnIfProjectionIncompatible(layerConf)) {
 			return;
 		}
 		var wmsLayer = null;
