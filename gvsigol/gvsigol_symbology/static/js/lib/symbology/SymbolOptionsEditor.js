@@ -72,8 +72,8 @@ SymbolOptions.SHAPES = [
 ];
 // Formas habituales para las marcas a lo largo de una línea y para los extremos
 SymbolOptions.ALONG_SHAPES = ['shape://vertline', 'circle', 'square', 'qgis://diamond', 'triangle', 'x', 'shape://times',
-	'shape://plus', 'shape://oarrow', 'shape://carrow', 'qgis://arrowhead', 'star'];
-SymbolOptions.END_SHAPES = ['shape://carrow', 'shape://oarrow', 'qgis://arrowhead', 'circle', 'square', 'qgis://diamond',
+	'shape://plus', 'shape://oarrow', 'shape://carrow', 'star'];
+SymbolOptions.END_SHAPES = ['shape://carrow', 'shape://oarrow', 'circle', 'square', 'qgis://diamond',
 	'shape://vertline', 'x'];
 // Forma clásica que se guarda en well_known_name (como symbol_options.LEGACY_SHAPE)
 SymbolOptions.LEGACY_SHAPE = {
@@ -714,7 +714,7 @@ SymbolOptions.decorationPreview = function(symbolizers, width, height) {
 				'" transform="' + tr + extra + '" fill="none" stroke="' + ink + '" stroke-width="' + Math.max(1, sw || 1) + '"/>';
 		}
 		if (shape === 'shape://carrow' || shape === 'shape://oarrow' || shape === 'qgis://arrowhead' || shape === 'triangle') {
-			var open = shape === 'shape://oarrow' || shape === 'qgis://arrowhead';
+			var open = shape === 'shape://oarrow';
 			return '<path d="M' + (-hh).toFixed(1) + ' ' + (-hh * 0.7).toFixed(1) + ' L' + hh.toFixed(1) + ' 0 L' +
 				(-hh).toFixed(1) + ' ' + (hh * 0.7).toFixed(1) + (open ? '' : ' Z') + '" transform="' + tr + '" fill="' +
 				(open ? 'none' : (body || ink)) + '" stroke="' + ink + '" stroke-width="1"/>';
