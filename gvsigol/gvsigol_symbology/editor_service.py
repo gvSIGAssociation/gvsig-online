@@ -452,7 +452,7 @@ AI_STYLE_TYPES = ('US', 'UV', 'IN')
 
 def ai_style(request, layer):
     '''{'url': ...} del asistente de estilos si está disponible para el usuario y la capa, o None.
-    Mismo criterio que la administración (views._ai_style): gvsigol_core.ai_assist.'''
+    Criterio: gvsigol_core.ai_assist. Solo lo usa el editor del visor (la administración ya no lo ofrece).'''
     try:
         from gvsigol_core import ai_assist
     except ImportError:
@@ -461,7 +461,7 @@ def ai_style(request, layer):
     if not conf:
         return None
     out = {'url': conf['url']}
-    # Asistente conversacional (v2) del visor, si el plugin lo ofrece; la administración usa solo 'url'
+    # Asistente conversacional (v2), si el plugin lo ofrece; 'url' es el de «Sugerir con IA» de una sola respuesta
     if isinstance(conf.get('assistant_url'), str) and conf['assistant_url']:
         out['assistant_url'] = conf['assistant_url']
         # Ruta de los trabajos en segundo plano tal como la da el plugin (antes el visor la reconstruía)

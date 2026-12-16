@@ -206,19 +206,48 @@ class ThemeColorsTest(SimpleTestCase):
             with self.subTest(name):
                 self.assertEqual(re.findall(r'style="[^"]*color:\s*(?:red|#3c8dbc|#f56954|#bbb)', src), [])
 
-    def test_ai_modal_follows_theme(self):
-        src = self._read('templates', '_ai_style_modal.html')
-        self.assertNotIn('<style>', src)
-        self.assertNotIn('#285A8C', src)
-        css = self._read('static', 'css', 'symbology.css')
-        self.assertIn('.gol-ai-style-chip', css)
-        self.assertNotIn('#285A8C', css[css.index('Sugerir estilo con IA'):])
-
     def test_icon_buttons_have_accessible_names(self):
         src = self._read('static', 'js', 'lib', 'symbology', 'Rule.js')
         for button in re.findall(r"<button[^>]*btn-box-tool[^>]*>", src):
             with self.subTest(button[:60]):
                 self.assertIn('aria-label=', button)
+
+
+class AdminWithoutAiStyleTest(SimpleTestCase):
+    '''«Sugerir con IA» se quitó de la administración: solo lo ofrece el editor de simbología del visor
+    (editor_service.ai_style, que sigue usando gvsigol_core.ai_assist).'''
+
+    BASE = os.path.dirname(os.path.abspath(__file__))
+    TEMPLATES = ('select_legend_type.html', 'unique_symbol_add.html', 'unique_values_add.html',
+                 'intervals_add.html', 'unique_symbol_update.html', 'unique_values_update.html',
+                 'intervals_update.html')
+    GONE = (('templates', '_ai_style_modal.html'), ('templates', '_ai_style_scripts.html'),
+            ('static', 'js', 'lib', 'symbology', 'AiStyleAssist.js'))
+
+    def _read(self, *parts):
+        with open(os.path.join(self.BASE, *parts), encoding='utf-8') as f:
+            return f.read()
+
+    def test_files_removed(self):
+        for parts in self.GONE:
+            with self.subTest(parts[-1]):
+                self.assertFalse(os.path.exists(os.path.join(self.BASE, *parts)))
+
+    def test_templates_without_assistant(self):
+        for name in self.TEMPLATES:
+            src = self._read('templates', name)
+            with self.subTest(name):
+                for token in ('ai_style', 'GolAiStyle', 'gol-ai-style', 'Suggest with AI'):
+                    self.assertNotIn(token, src)
+
+    def test_views_and_css_without_assistant(self):
+        self.assertNotIn('ai_style', self._read('views.py'))
+        self.assertNotIn('ai_assist', self._read('views.py'))
+        self.assertNotIn('gol-ai-style', self._read('static', 'css', 'symbology.css'))
+
+    def test_viewer_editor_keeps_assistant(self):
+        from gvsigol_symbology import editor_service
+        self.assertTrue(callable(editor_service.ai_style))
 
 
 class IntervalsNullClassTest(_Build):
