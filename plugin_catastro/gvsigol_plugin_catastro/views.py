@@ -34,6 +34,7 @@ from django.contrib.gis.geos import Polygon, Point, MultiPoint, GeometryCollecti
 import re
 import logging
 import time
+from gvsigol_core.public_api.throttling import public_api_throttle
 
 logger = logging.getLogger('gvsigol')
 
@@ -93,6 +94,7 @@ def _is_placeholder(value):
     return value is None or str(value).strip() in ('', '---')
 
 @csrf_exempt    
+@public_api_throttle()
 def get_conf(request):
     if request.method == 'POST':
         response = {
@@ -102,6 +104,7 @@ def get_conf(request):
 
 
 @csrf_exempt
+@public_api_throttle()
 def get_provincias(request):
     if request.method == 'POST':
         provincias_url = settings.URL_API_CATASTRO + '/COVCCallejero.svc/rest/ObtenerProvincias';
@@ -115,6 +118,7 @@ def get_provincias(request):
 
 
 @csrf_exempt
+@public_api_throttle()
 def get_municipios(request):
     if request.method == 'POST':
         provincia = request.POST.get('provincia')
@@ -134,6 +138,7 @@ def get_municipios(request):
 
 
 @csrf_exempt
+@public_api_throttle()
 def get_vias(request):
     if request.method == 'POST':
         provincia = request.POST.get('provincia')
@@ -166,6 +171,7 @@ def _catastro_error_response(exc):
 
 
 @csrf_exempt
+@public_api_throttle()
 def get_rc_by_coords(request):
     if request.method == 'POST':
         xcen = request.POST.get('xcen')
@@ -208,6 +214,7 @@ def get_rc_by_coords(request):
             return _catastro_error_response(e)
 
 @csrf_exempt
+@public_api_throttle()
 def get_rc_public_data(request):
     if request.method == 'POST':
         ref_catastral = request.POST.get('RC')
@@ -234,6 +241,7 @@ def get_rc_public_data(request):
             return _catastro_error_response(e)
 
 @csrf_exempt
+@public_api_throttle()
 def get_rc_parcel_public_data(request):
     if request.method == 'POST':
         ref_catastral = request.POST.get('RC')
@@ -253,6 +261,7 @@ def get_rc_parcel_public_data(request):
         return JsonResponse(resp_obj)
 
 @csrf_exempt
+@public_api_throttle()
 def get_rc_info(request):
     if request.method == 'POST':
         xcen = request.POST.get('xcen')
@@ -319,6 +328,7 @@ def get_rc_polygon(ref_catastral, srs='EPSG::4326'):
 
 
 @csrf_exempt
+@public_api_throttle()
 def get_referencia_catastral_polygon(request):
     if request.method == 'POST':
         ref_catastral = request.POST.get('ref_catastral').lstrip()
@@ -405,6 +415,7 @@ def _rc_from_tree(tree):
 
 
 @csrf_exempt
+@public_api_throttle()
 def get_referencia_catastral(request):
     if request.method == 'POST':
         srs = 'EPSG:4326'
