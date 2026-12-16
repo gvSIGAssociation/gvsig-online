@@ -734,8 +734,8 @@ msgstr "Continua en la finestra de pujades"
 msgid "Continue in the background"
 msgstr "Continua en segon pla"
 
-msgid "The uploads go on in a separate window, so you can use the rest of gvSIG Online."
-msgstr "Les pujades continuen en una finestra a banda i pots utilitzar la resta de gvSIG Online."
+msgid "The uploads go on in a separate window, so you can use the rest of the platform."
+msgstr "Les pujades continuen en una finestra a banda i pots utilitzar la resta de la plataforma."
 
 msgid "There are uploads in progress in this window. If you close it they will pause."
 msgstr "Hi ha pujades en curs en esta finestra. Si la tanques, es posaran en pausa."
@@ -770,8 +770,8 @@ msgstr "No és el mateix fitxer: «{name}» ocupava {size}."
 msgid "Uploads and processes"
 msgstr "Pujades i processos"
 
-msgid "Keep this window open while the files are uploading. You can go on working in gvSIG Online in the other window."
-msgstr "Mantín esta finestra oberta mentres es pugen els fitxers. Pots continuar treballant en gvSIG Online en l'altra finestra."
+msgid "Keep this window open while the files are uploading. You can go on working in the platform in the other window."
+msgstr "Mantín esta finestra oberta mentres es pugen els fitxers. Pots continuar treballant en la plataforma en l'altra finestra."
 
 msgid "In progress and recent"
 msgstr "En curs i recents"
@@ -821,8 +821,8 @@ msgstr "Tot ha acabat. Esta finestra es tancarà d'ací a {n} s."
 msgid "Keep open"
 msgstr "Mantín-la oberta"
 
-msgid "Keep this window open while uploading. You can go on working in gvSIG Online."
-msgstr "Deixa esta finestra oberta mentres es puja. Pots continuar treballant en gvSIG Online."
+msgid "Keep this window open while uploading. You can go on working in the platform."
+msgstr "Deixa esta finestra oberta mentres es puja. Pots continuar treballant en la plataforma."
 
 msgid "Choose the same file again to continue where it stopped."
 msgstr "Torna a triar el mateix fitxer per a continuar on es va quedar."

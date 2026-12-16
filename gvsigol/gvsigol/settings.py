@@ -693,10 +693,12 @@ GVSIGOL_BASE_LAYERS = {
 GVSIGOL_SKIN = env('GVSIGOL_SKIN')
 
 GVSIGOL_PATH = 'gvsigonline'
-GVSIGOL_NAME = 'gvsig'
-GVSIGOL_SURNAME = 'OL'
-GVSIGOL_NAME_SHORT = 'g'
-GVSIGOL_SURNAME_SHORT = 'OL'
+# Nombre de la plataforma en títulos, cabecera, login y documentación. Cada despliegue puede
+# cambiarlo (p. ej. GVSIGOL_NAME=LIBRA y GVSIGOL_SURNAME vacío); sin variables, el de siempre.
+GVSIGOL_NAME = env.str('GVSIGOL_NAME', default='gvsig')
+GVSIGOL_SURNAME = env.str('GVSIGOL_SURNAME', default='OL')
+GVSIGOL_NAME_SHORT = env.str('GVSIGOL_NAME_SHORT', default='g')
+GVSIGOL_SURNAME_SHORT = env.str('GVSIGOL_SURNAME_SHORT', default='OL')
 GVSIGOL_CUSTOMER_NAME = env('GVSIGOL_CUSTOMER_NAME')
 
 FILE_DEFAULT_PERMISSIONS = env('FILE_DEFAULT_PERMISSIONS')

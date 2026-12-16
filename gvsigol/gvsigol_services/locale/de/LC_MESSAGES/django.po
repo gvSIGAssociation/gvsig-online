@@ -1165,12 +1165,8 @@ msgid "Users"
 msgstr "Usuarios"
 
 #: shp2postgis.py:93
-msgid ""
-"gvSIG Online only supports overwriting/appending tables with primary key "
-"named ogc_fid due to the version of gdal/ogr installed on the server."
-msgstr ""
-"gvSIG Online sólo soporta sobreeescribir/añadir a tablas con clave primaria "
-"llamada ogc_fid debido a la versión de gdal/ogr instalada en el servidor"
+msgid "Only tables with a primary key named ogc_fid can be overwritten or appended to, due to the version of gdal/ogr installed on the server."
+msgstr "Nur Tabellen mit einem Primärschlüssel namens ogc_fid können überschrieben oder ergänzt werden, wegen der auf dem Server installierten gdal/ogr-Version."
 
 #: shp2postgis.py:149
 #, python-brace-format
@@ -4154,8 +4150,8 @@ msgid "A group of layers: it is shown as a folder in the table of contents of th
 msgstr "Eine Gruppe von Layern: Sie erscheint als Ordner im Inhaltsverzeichnis des Viewers."
 
 msgctxt "services"
-msgid "A map server (GeoServer) and its nodes, where the layers of gvSIG Online are published."
-msgstr "Ein Kartenserver (GeoServer) und seine Knoten, auf denen die Layer von gvSIG Online veröffentlicht werden."
+msgid "A map server (GeoServer) and its nodes, where the layers of the platform are published."
+msgstr "Ein Kartenserver (GeoServer) und seine Knoten, auf denen die Layer der Plattform veröffentlicht werden."
 
 msgctxt "services"
 msgid "Save the address of a WMS, WMTS, WFS or CSW service to have it at hand."

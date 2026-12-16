@@ -36,7 +36,7 @@
 			{% endif %}
 		</div>
 		{% if advanced_symbols %}
-		<p class="gol-sym-alert gol-sym-export-note"><i class="fa fa-info-circle" aria-hidden="true"></i> {% blocktrans count counter=advanced_symbols context "symbology" %}This library has {{ counter }} symbol with advanced symbology. Earlier versions of gvSIG Online cannot import it correctly: to use the library there, export it for earlier versions.{% plural %}This library has {{ counter }} symbols with advanced symbology. Earlier versions of gvSIG Online cannot import them correctly: to use the library there, export it for earlier versions.{% endblocktrans %}</p>
+		<p class="gol-sym-alert gol-sym-export-note"><i class="fa fa-info-circle" aria-hidden="true"></i> {% blocktrans count counter=advanced_symbols context "symbology" %}This library has {{ counter }} symbol with advanced symbology. Earlier versions of the platform cannot import it correctly: to use the library there, export it for earlier versions.{% plural %}This library has {{ counter }} symbols with advanced symbology. Earlier versions of the platform cannot import them correctly: to use the library there, export it for earlier versions.{% endblocktrans %}</p>
 		{% endif %}
 	</div>
 

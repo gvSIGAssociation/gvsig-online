@@ -661,11 +661,16 @@ def lang_codes(lang: str) -> List[str]:
     return codes
 
 
-def text_for(texts: Dict[str, str], lang: str) -> str:
+def _pick_text(texts: Dict[str, str], lang: str) -> str:
     for code in lang_codes(lang):
         if code in texts:
             return texts[code]
     return next(iter(texts.values()), '')
+
+
+def text_for(texts: Dict[str, str], lang: str) -> str:
+    """El texto en el idioma pedido (o el primero que haya), con el nombre de la marca."""
+    return rebrand_text(_pick_text(texts, lang), lang)
 
 
 def page_file(manual: Manual, page: Page, lang: str) -> Tuple[Optional[str], Optional[str]]:
@@ -720,7 +725,7 @@ def page_title(manual: Manual, page: Page, lang: str) -> str:
         if len(_title_cache) > 1000:
             _title_cache.clear()
         _title_cache[key] = title
-    return title
+    return rebrand_text(title, used)
 
 
 # --------------------------------------------------------------------------------------------
@@ -731,7 +736,7 @@ PERSONALIZATION_DIRNAME = 'personalizacion'
 BRAND_NAME = 'marca.yml'
 CAPTURES_DIRNAME = 'capturas'
 FRONT_PAGES_DIRNAME = 'paginas'
-_BRAND_KEYS = ('nombre', 'subtitulo', 'logo', 'logo_cabecera', 'colores')
+_BRAND_KEYS = ('nombre', 'subtitulo', 'logo', 'logo_cabecera', 'colores', 'nombre_en_textos')
 _COLOR_KEYS = ('principal', 'oscuro')
 _COLOR_RE = re.compile(r'^#[0-9a-fA-F]{6}$')
 _LOGO_TYPES = ('.png', '.jpg', '.jpeg', '.svg')
@@ -746,6 +751,8 @@ class Personalization:
 
     - marca.yml y el logo: solo el PDF (T38). Sin carpeta, o sin logo, el PDF lleva la marca de
       gvSIG Online: la del cliente solo aparece cuando se pone aquí, con calidad de impresión.
+      Con «nombre_en_textos: true», además, el nombre sustituye a «gvSIG Online» en los textos del
+      lector, de las preguntas frecuentes y del PDF (product_names).
     - paginas/<idioma>/*.md (opcional, T39): páginas tras la portada del PDF (créditos, datos del
       contrato…); las de paginas/<idioma>/<ruta del manual>/ solo en ese manual.
     - capturas/<idioma>/<ruta en docs/ del manual central>: sustituyen a esa imagen en el lector y en
@@ -833,6 +840,11 @@ class Personalization:
             texts = _texts(data.get(key))
             if texts:
                 brand[key] = texts
+        # nombre_en_textos: true → el nombre sustituye a «gvSIG Online» en el lector y el PDF
+        if data.get('nombre_en_textos') is True and brand.get('nombre'):
+            brand['nombre_en_textos'] = True
+        elif data.get('nombre_en_textos') not in (None, False):
+            logger.warning('%s: «nombre_en_textos» necesita «nombre» y el valor true', path)
         for key, min_width in (('logo', LOGO_MIN_WIDTH), ('logo_cabecera', HEADER_LOGO_MIN_WIDTH)):
             if not data.get(key):
                 continue
@@ -906,6 +918,95 @@ def personalization() -> Optional[Personalization]:
         logger.warning('Varias apps con docs/%s (%s): se usa la de %s', PERSONALIZATION_DIRNAME,
                        ', '.join(p.app for p in found), found[0].app)
     return found[0] if found else None
+
+
+# --------------------------------------------------------------------------------------------
+# Nombre del producto en los textos (marca.yml: «nombre» + «nombre_en_textos: true»)
+#
+# Con las dos claves, el lector, las preguntas frecuentes y el PDF dicen el nombre de la marca donde
+# los manuales dicen «gvSIG Online» (p. ej. LIBRA). Solo en el texto: el código, los bloques <pre>,
+# los enlaces y las rutas de imagen no se tocan. Sin la clave, los manuales salen como están.
+# --------------------------------------------------------------------------------------------
+
+_PRODUCT_RE = re.compile(r'\bgvSIG\s*[Oo]nline\b')   # también con salto de línea entre las dos palabras
+_PRODUCT_SKIP_TAGS = ('code', 'pre', 'kbd', 'samp', 'script', 'style')
+_HTML_PART_RE = re.compile(r'(<[^>]*>)')
+_HTML_TAG_NAME_RE = re.compile(r'^</?\s*([a-zA-Z0-9]+)')
+_HTML_TEXT_ATTR_RE = re.compile(r'(\s(?:alt|title|aria-label)=")([^"]*)(")')
+_product_lock = threading.Lock()
+_product_state = {'folder': False, 'key': None, 'names': {}}
+
+
+def product_names() -> Dict[str, str]:
+    """{idioma: nombre} que sustituye a «gvSIG Online» en los textos, o {} si no hay que cambiar nada.
+    La carpeta de personalización se busca una vez; marca.yml se relee cuando cambia su fecha."""
+    with _product_lock:
+        if _product_state['folder'] is False:
+            custom = personalization()
+            _product_state['folder'] = custom.folder if custom else None
+        folder = _product_state['folder']
+    if not folder:
+        return {}
+    path = os.path.join(folder, BRAND_NAME)
+    try:
+        key = (path, os.path.getmtime(path))
+    except OSError:
+        return {}
+    with _product_lock:
+        if _product_state['key'] != key:
+            brand = Personalization('', folder).brand()
+            names = brand.get('nombre') if brand.get('nombre_en_textos') else None
+            _product_state['names'] = dict(names or {})
+            _product_state['key'] = key
+        return _product_state['names']
+
+
+def _product_name(lang: str) -> str:
+    names = product_names()
+    return _pick_text(names, lang) if names else ''
+
+
+def rebrand_text(text: str, lang: str) -> str:
+    """Texto plano (títulos, descripciones, preguntas) con el nombre de la marca."""
+    if not text or 'gvSIG' not in text:
+        return text
+    name = _product_name(lang)
+    return _PRODUCT_RE.sub(name, text) if name else text
+
+
+def rebrand_html(markup: str, lang: str) -> str:
+    """HTML ya saneado con el nombre de la marca en el texto y en alt/title/aria-label, nunca dentro
+    de <code>, <pre>, <kbd>… ni en href o src."""
+    if not markup or 'gvSIG' not in markup:
+        return markup
+    name = _product_name(lang)
+    if not name:
+        return markup
+    import html as html_lib
+    name = html_lib.escape(name)
+    parts = _HTML_PART_RE.split(markup)
+    skip = 0
+    for i, part in enumerate(parts):
+        if not part:
+            continue
+        if part.startswith('<'):
+            match = _HTML_TAG_NAME_RE.match(part)
+            tag = match.group(1).lower() if match else ''
+            if tag in _PRODUCT_SKIP_TAGS and not part.endswith('/>'):
+                skip = max(0, skip - 1) if part.startswith('</') else skip + 1
+            elif not skip and not part.startswith('</'):
+                parts[i] = _HTML_TEXT_ATTR_RE.sub(
+                    lambda m: m.group(1) + _PRODUCT_RE.sub(name, m.group(2)) + m.group(3), part)
+        elif not skip:
+            parts[i] = _PRODUCT_RE.sub(name, part)
+    return ''.join(parts)
+
+
+def _rebrand_toc(tokens: list, lang: str) -> list:
+    for token in tokens:
+        token['name'] = rebrand_text(token.get('name', ''), lang)
+        _rebrand_toc(token.get('children') or [], lang)
+    return tokens
 
 
 def locate_file(app: str, rel: Optional[str]) -> Optional[str]:
@@ -1129,9 +1230,9 @@ def convert(manual: Manual, page: Page, text: str, lang_dir: str) -> RenderedPag
         TocExtension(permalink='¶', permalink_title=''),
         _link_extension(manual, lang_dir),
     ], output_format='html')
-    html = sanitize(md.convert(text))
+    html = rebrand_html(sanitize(md.convert(text)), lang_dir)
 
-    tokens = getattr(md, 'toc_tokens', [])
+    tokens = _rebrand_toc(getattr(md, 'toc_tokens', []), lang_dir)
     title = next((t['name'] for t in tokens if t['level'] == 1), page.slug)
     toc = []
     for token in tokens:
@@ -1144,7 +1245,7 @@ def render(manual: Manual, page: Page, lang: str) -> Optional[RenderedPage]:
     text, used_lang, version = page_source(manual, page, lang)
     if text is None:
         return None
-    key = (manual.app, manual.slug, page.slug, used_lang, version)
+    key = (manual.app, manual.slug, page.slug, used_lang, version, tuple(sorted(product_names().items())))
     cached = _render_cache.get(key)
     if cached:
         return cached
@@ -1371,4 +1472,4 @@ def faq_answer_html(item: FaqItem, lang: str) -> Tuple[str, str]:
         if len(_faq_render_cache) >= _RENDER_CACHE_MAX:
             _faq_render_cache.clear()
         _faq_render_cache[key] = html
-    return html, used
+    return rebrand_html(html, used), used

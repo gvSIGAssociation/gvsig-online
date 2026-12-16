@@ -90,7 +90,7 @@ def config_pk_params(pk_name, pk_field_dbftype, default_creation_options, defaul
     default_creation_options["FID"] = pk_name
     if pk_name != 'ogc_fid':
         if major < 2 or (major == 2 and minor < 4): # not tested below version 2.4.x
-            raise BadFormat(-1, _("gvSIG Online only supports overwriting/appending tables with primary key named ogc_fid due to the version of gdal/ogr installed on the server."))
+            raise BadFormat(-1, _("Only tables with a primary key named ogc_fid can be overwritten or appended to, due to the version of gdal/ogr installed on the server."))
 
     if pk_field_dbftype.type == 'N' and pk_field_dbftype.decimal_count == 0 and pk_field_dbftype.length > 9:
         default_creation_options["FID64"] = "TRUE"

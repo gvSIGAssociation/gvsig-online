@@ -1052,9 +1052,7 @@ msgid "Target server"
 msgstr ""
 
 #: templates/project_list.html:709
-msgid ""
-"Select a project package file (.zip) exported from another gvSIG Online "
-"server."
+msgid "Select a project package file (.zip) exported from another server."
 msgstr ""
 
 #: templates/project_list.html:711

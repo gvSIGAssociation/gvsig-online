@@ -1382,8 +1382,8 @@ msgstr "Kategoriaren datuak"
 
 #: templates/library_add.html
 msgctxt "symbology"
-msgid "Create a color ramp library from a file exported from gvSIG Online."
-msgstr "Sortu arrapala-liburutegi bat gvSIG Online-tik esportatutako fitxategi batetik."
+msgid "Create a color ramp library from a file exported from the platform."
+msgstr "Sortu arrapala-liburutegi bat plataformatik esportatutako fitxategi batetik."
 
 #: templates/library_add.html
 msgctxt "symbology"
@@ -1392,8 +1392,8 @@ msgstr "Sortu geruza-estilo bat SLD fitxategi batetik."
 
 #: templates/library_add.html
 msgctxt "symbology"
-msgid "Create a symbol library from a file exported from gvSIG Online."
-msgstr "Sortu ikur-liburutegi bat gvSIG Online-tik esportatutako fitxategi batetik."
+msgid "Create a symbol library from a file exported from the platform."
+msgstr "Sortu ikur-liburutegi bat plataformatik esportatutako fitxategi batetik."
 
 #: templates/library_add.html
 msgctxt "symbology"
@@ -1427,8 +1427,8 @@ msgstr "Inportatu arrapala-liburutegia"
 
 #: templates/library_add.html
 msgctxt "symbology"
-msgid "Labels exported from gvSIG Online keep their advanced options."
-msgstr "gvSIG Online-tik esportatutako etiketek beren aukera aurreratuak gordetzen dituzte."
+msgid "Labels exported from the platform keep their advanced options."
+msgstr "plataformatik esportatutako etiketek beren aukera aurreratuak gordetzen dituzte."
 
 #: templates/library_add.html
 msgctxt "symbology"
@@ -1659,8 +1659,8 @@ msgstr "Ikur aurreratuak ikur klasiko gisa esportatzen dira (forma, koloreak eta
 
 #: templates/library_update.html templates/library_list.html
 msgctxt "symbology"
-msgid "Earlier versions of gvSIG Online cannot import advanced symbols correctly. If the library is for one of them, export it for earlier versions: advanced symbols become classic symbols (shape, colours and dashes)."
-msgstr "gvSIG Onlineren aurreko bertsioek ezin dituzte ikur aurreratuak behar bezala inportatu. Liburutegia horietako baterako bada, esportatu aurreko bertsioetarako: ikur aurreratuak ikur klasiko bihurtzen dira (forma, koloreak eta marrak)."
+msgid "Earlier versions of the platform cannot import advanced symbols correctly. If the library is for one of them, export it for earlier versions: advanced symbols become classic symbols (shape, colours and dashes)."
+msgstr "plataformaren aurreko bertsioek ezin dituzte ikur aurreratuak behar bezala inportatu. Liburutegia horietako baterako bada, esportatu aurreko bertsioetarako: ikur aurreratuak ikur klasiko bihurtzen dira (forma, koloreak eta marrak)."
 
 #: templates/library_update.html templates/library_list.html
 msgctxt "symbology"
@@ -1669,10 +1669,10 @@ msgstr "Esportatu aurreko bertsioetarako"
 
 #: templates/library_update.html
 msgctxt "symbology"
-msgid "This library has %(counter)s symbol with advanced symbology. Earlier versions of gvSIG Online cannot import it correctly: to use the library there, export it for earlier versions."
-msgid_plural "This library has %(counter)s symbols with advanced symbology. Earlier versions of gvSIG Online cannot import them correctly: to use the library there, export it for earlier versions."
-msgstr[0] "Liburutegi honek sinbologia aurreratuko %(counter)s ikur du. gvSIG Onlineren aurreko bertsioek ezin dute behar bezala inportatu: liburutegia haietan erabiltzeko, esportatu aurreko bertsioetarako."
-msgstr[1] "Liburutegi honek sinbologia aurreratuko %(counter)s ikur ditu. gvSIG Onlineren aurreko bertsioek ezin dituzte behar bezala inportatu: liburutegia haietan erabiltzeko, esportatu aurreko bertsioetarako."
+msgid "This library has %(counter)s symbol with advanced symbology. Earlier versions of the platform cannot import it correctly: to use the library there, export it for earlier versions."
+msgid_plural "This library has %(counter)s symbols with advanced symbology. Earlier versions of the platform cannot import them correctly: to use the library there, export it for earlier versions."
+msgstr[0] "Liburutegi honek sinbologia aurreratuko %(counter)s ikur du. plataformaren aurreko bertsioek ezin dute behar bezala inportatu: liburutegia haietan erabiltzeko, esportatu aurreko bertsioetarako."
+msgstr[1] "Liburutegi honek sinbologia aurreratuko %(counter)s ikur ditu. plataformaren aurreko bertsioek ezin dituzte behar bezala inportatu: liburutegia haietan erabiltzeko, esportatu aurreko bertsioetarako."
 
 #: gvsigol_symbology/editor_service.py
 msgid "GeoServer could not set the default style"

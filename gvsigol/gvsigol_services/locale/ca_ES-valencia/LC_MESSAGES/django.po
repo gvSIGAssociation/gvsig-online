@@ -1555,9 +1555,7 @@ msgid "Users"
 msgstr "Usuaris"
 
 #: gvsigol_services/shp2postgis.py:93
-msgid ""
-"gvSIG Online only supports overwriting/appending tables with primary key "
-"named ogc_fid due to the version of gdal/ogr installed on the server."
+msgid "Only tables with a primary key named ogc_fid can be overwritten or appended to, due to the version of gdal/ogr installed on the server."
 msgstr ""
 
 #: gvsigol_services/shp2postgis.py:149
@@ -2779,25 +2777,13 @@ msgstr ""
 "dades"
 
 #: gvsigol_services/templates/datastore_list.html:197
-msgid ""
-"This datastore uses the protected schema \"public\". The schema cannot be "
-"deleted. The datastore can be removed from gvSIG Online without affecting "
-"the database schema."
-msgstr ""
-"Aquest magatzem de dades utilitza l'esquema protegit \"public\". L'esquema "
-"no es pot eliminar. El magatzem es pot eliminar de gvSIG Online sense "
-"afectar l'esquema de la base de dades."
+msgid "This datastore uses the protected schema \"public\". The schema cannot be deleted. The datastore can be removed from the platform without affecting the database schema."
+msgstr "Aquest magatzem de dades utilitza l'esquema protegit \"public\". L'esquema no es pot eliminar. El magatzem es pot eliminar de la plataforma sense afectar l'esquema de la base de dades."
 
 #: gvsigol_services/views.py:937
 #, python-format
-msgid ""
-"The schema \"%(schema)s\" is a protected system schema and cannot be "
-"deleted. Uncheck the schema deletion option to remove the datastore from "
-"gvSIG Online only."
-msgstr ""
-"L'esquema \"%(schema)s\" és un esquema de sistema protegit i no es pot "
-"eliminar. Desmarqueu l'opció d'eliminar l'esquema per eliminar només el "
-"magatzem de dades de gvSIG Online."
+msgid "The schema \"%(schema)s\" is a protected system schema and cannot be deleted. Uncheck the schema deletion option to remove the datastore from the platform only."
+msgstr "L'esquema \"%(schema)s\" és un esquema de sistema protegit i no es pot eliminar. Desmarqueu l'opció d'eliminar l'esquema per eliminar només el magatzem de dades de la plataforma."
 
 #: gvsigol_services/templates/datastore_list.html:248
 msgid "Remove datastore"
@@ -5427,12 +5413,8 @@ msgstr ""
 "visor."
 
 msgctxt "services"
-msgid ""
-"A map server (GeoServer) and its nodes, where the layers of gvSIG Online are"
-" published."
-msgstr ""
-"Un servidor de mapes (GeoServer) i els seus nodes, on es publiquen les capes"
-" de gvSIG Online."
+msgid "A map server (GeoServer) and its nodes, where the layers of the platform are published."
+msgstr "Un servidor de mapes (GeoServer) i els seus nodes, on es publiquen les capes de la plataforma."
 
 msgctxt "services"
 msgid ""
@@ -6313,8 +6295,8 @@ msgid "Delete field: {0}"
 msgstr "Esborrar camp: {0}"
 
 #: gvsigol_services/layer_history.py
-msgid "Column changes made outside gvSIG Online"
-msgstr "Canvis de columnes fets fora de gvSIG Online"
+msgid "Column changes made outside the platform"
+msgstr "Canvis de columnes fets fora de la plataforma"
 
 #~ msgid "Show in vector tile format"
 #~ msgstr "Mostrar en format vector tile"

@@ -963,7 +963,7 @@ def datastore_delete(request, dsid):
                 'error': _(
                     'The schema "%(schema)s" is a protected system schema and '
                     'cannot be deleted. Uncheck the schema deletion option to '
-                    'remove the datastore from gvSIG Online only.'
+                    'remove the datastore from the platform only.'
                 ) % {'schema': schema_name}
             }, status=400)
 

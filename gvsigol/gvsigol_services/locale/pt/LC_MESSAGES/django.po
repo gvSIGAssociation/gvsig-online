@@ -1224,12 +1224,8 @@ msgid "Users"
 msgstr "Usuários"
 
 #: shp2postgis.py:93
-msgid ""
-"gvSIG Online only supports overwriting/appending tables with primary key "
-"named ogc_fid due to the version of gdal/ogr installed on the server."
-msgstr ""
-"gvSIG Online só suporta sobrescrever/anexar tabelas com chave primária "
-"chamada ogc_fid devido à versão de gdal/ogr instalada no servidor."
+msgid "Only tables with a primary key named ogc_fid can be overwritten or appended to, due to the version of gdal/ogr installed on the server."
+msgstr "Só é possível sobrescrever ou acrescentar a tabelas com chave primária chamada ogc_fid, devido à versão do gdal/ogr instalada no servidor."
 
 #: shp2postgis.py:149
 #, python-brace-format
@@ -4484,8 +4480,8 @@ msgid "A group of layers: it is shown as a folder in the table of contents of th
 msgstr "Um grupo de camadas: é mostrado como uma pasta no índice do visualizador."
 
 msgctxt "services"
-msgid "A map server (GeoServer) and its nodes, where the layers of gvSIG Online are published."
-msgstr "Um servidor de mapas (GeoServer) e os seus nós, onde são publicadas as camadas do gvSIG Online."
+msgid "A map server (GeoServer) and its nodes, where the layers of the platform are published."
+msgstr "Um servidor de mapas (GeoServer) e os seus nós, onde são publicadas as camadas da plataforma."
 
 msgctxt "services"
 msgid "Save the address of a WMS, WMTS, WFS or CSW service to have it at hand."
@@ -4894,8 +4890,8 @@ msgid "Delete field: {0}"
 msgstr "Excluir campo: {0}"
 
 #: gvsigol_services/layer_history.py
-msgid "Column changes made outside gvSIG Online"
-msgstr "Alterações de colunas feitas fora do gvSIG Online"
+msgid "Column changes made outside the platform"
+msgstr "Alterações de colunas feitas fora da plataforma"
 
 
 # Conexiones: tipo «API con clave»

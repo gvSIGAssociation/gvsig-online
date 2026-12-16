@@ -1149,9 +1149,7 @@ msgid "Users"
 msgstr ""
 
 #: shp2postgis.py:93
-msgid ""
-"gvSIG Online only supports overwriting/appending tables with primary key "
-"named ogc_fid due to the version of gdal/ogr installed on the server."
+msgid "Only tables with a primary key named ogc_fid can be overwritten or appended to, due to the version of gdal/ogr installed on the server."
 msgstr ""
 
 #: shp2postgis.py:149

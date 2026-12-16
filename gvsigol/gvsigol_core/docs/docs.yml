@@ -58,6 +58,8 @@
 #                                     logo: logo.png                           portada (y cabecera si no hay logo_cabecera)
 #                                     logo_cabecera: logo-horizontal.svg       cabecera de cada página
 #                                     colores: {principal: '#1d6b3a', oscuro: '#124a27'}   oscuro, opcional
+#                                     nombre_en_textos: true                   el nombre sustituye a «gvSIG Online»
+#                                                                              también en el texto del lector y del PDF
 #     logo.png                      con calidad de impresión: SVG, o PNG/JPG de 530 px de ancho o más
 #                                   (380 px el de la cabecera)
 #     paginas/<idioma>/*.md         opcional: páginas tras la portada del PDF (créditos, contrato…), en

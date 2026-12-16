@@ -818,8 +818,8 @@ msgstr "Continua na janela de envios"
 msgid "Continue in the background"
 msgstr "Continuar em segundo plano"
 
-msgid "The uploads go on in a separate window, so you can use the rest of gvSIG Online."
-msgstr "Os envios continuam em uma janela separada, e você pode usar o restante do gvSIG Online."
+msgid "The uploads go on in a separate window, so you can use the rest of the platform."
+msgstr "Os envios continuam em uma janela separada, e você pode usar o restante da plataforma."
 
 msgid "There are uploads in progress in this window. If you close it they will pause."
 msgstr "Há envios em andamento nesta janela. Se você fechá-la, eles serão pausados."
@@ -854,8 +854,8 @@ msgstr "Não é o mesmo arquivo: «{name}» tinha {size}."
 msgid "Uploads and processes"
 msgstr "Envios e processos"
 
-msgid "Keep this window open while the files are uploading. You can go on working in gvSIG Online in the other window."
-msgstr "Mantenha esta janela aberta enquanto os arquivos são enviados. Você pode continuar trabalhando no gvSIG Online na outra janela."
+msgid "Keep this window open while the files are uploading. You can go on working in the platform in the other window."
+msgstr "Mantenha esta janela aberta enquanto os arquivos são enviados. Você pode continuar trabalhando na plataforma na outra janela."
 
 msgid "In progress and recent"
 msgstr "Em andamento e recentes"
@@ -905,8 +905,8 @@ msgstr "Tudo foi concluído. Esta janela será fechada em {n} s."
 msgid "Keep open"
 msgstr "Manter aberta"
 
-msgid "Keep this window open while uploading. You can go on working in gvSIG Online."
-msgstr "Mantenha esta janela aberta durante o envio. Você pode continuar trabalhando no gvSIG Online."
+msgid "Keep this window open while uploading. You can go on working in the platform."
+msgstr "Mantenha esta janela aberta durante o envio. Você pode continuar trabalhando na plataforma."
 
 msgid "Choose the same file again to continue where it stopped."
 msgstr "Escolha de novo o mesmo arquivo para continuar de onde parou."

@@ -1728,9 +1728,7 @@ msgid "Users"
 msgstr ""
 
 #: gvsigol_services/shp2postgis.py:93
-msgid ""
-"gvSIG Online only supports overwriting/appending tables with primary key "
-"named ogc_fid due to the version of gdal/ogr installed on the server."
+msgid "Only tables with a primary key named ogc_fid can be overwritten or appended to, due to the version of gdal/ogr installed on the server."
 msgstr ""
 
 #: gvsigol_services/shp2postgis.py:149
@@ -2849,25 +2847,13 @@ msgid "Check this option to remove the schema associated with the datastore"
 msgstr ""
 
 #: gvsigol_services/templates/datastore_list.html:197
-msgid ""
-"This datastore uses the protected schema \"public\". The schema cannot be "
-"deleted. The datastore can be removed from gvSIG Online without affecting "
-"the database schema."
-msgstr ""
-"This datastore uses the protected schema \"public\". The schema cannot be "
-"deleted. The datastore can be removed from gvSIG Online without affecting "
-"the database schema."
+msgid "This datastore uses the protected schema \"public\". The schema cannot be deleted. The datastore can be removed from the platform without affecting the database schema."
+msgstr "This datastore uses the protected schema \"public\". The schema cannot be deleted. The datastore can be removed from the platform without affecting the database schema."
 
 #: gvsigol_services/views.py:937
 #, python-format
-msgid ""
-"The schema \"%(schema)s\" is a protected system schema and cannot be "
-"deleted. Uncheck the schema deletion option to remove the datastore from "
-"gvSIG Online only."
-msgstr ""
-"The schema \"%(schema)s\" is a protected system schema and cannot be "
-"deleted. Uncheck the schema deletion option to remove the datastore from "
-"gvSIG Online only."
+msgid "The schema \"%(schema)s\" is a protected system schema and cannot be deleted. Uncheck the schema deletion option to remove the datastore from the platform only."
+msgstr "The schema \"%(schema)s\" is a protected system schema and cannot be deleted. Uncheck the schema deletion option to remove the datastore from the platform only."
 
 #: gvsigol_services/templates/datastore_list.html:248
 msgid "Remove datastore"

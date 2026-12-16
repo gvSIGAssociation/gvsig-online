@@ -1544,8 +1544,8 @@ msgstr "Datos de la categoría"
 
 #: templates/library_add.html
 msgctxt "symbology"
-msgid "Create a color ramp library from a file exported from gvSIG Online."
-msgstr "Crea una biblioteca de rampas a partir de un fichero exportado desde gvSIG Online."
+msgid "Create a color ramp library from a file exported from the platform."
+msgstr "Crea una biblioteca de rampas a partir de un fichero exportado desde la plataforma."
 
 #: templates/library_add.html
 msgctxt "symbology"
@@ -1554,8 +1554,8 @@ msgstr "Crea un estilo de capa a partir de un fichero SLD."
 
 #: templates/library_add.html
 msgctxt "symbology"
-msgid "Create a symbol library from a file exported from gvSIG Online."
-msgstr "Crea una biblioteca de símbolos a partir de un fichero exportado desde gvSIG Online."
+msgid "Create a symbol library from a file exported from the platform."
+msgstr "Crea una biblioteca de símbolos a partir de un fichero exportado desde la plataforma."
 
 #: templates/library_add.html
 msgctxt "symbology"
@@ -1589,8 +1589,8 @@ msgstr "Importar biblioteca de rampas"
 
 #: templates/library_add.html
 msgctxt "symbology"
-msgid "Labels exported from gvSIG Online keep their advanced options."
-msgstr "Las etiquetas exportadas desde gvSIG Online conservan sus opciones avanzadas."
+msgid "Labels exported from the platform keep their advanced options."
+msgstr "Las etiquetas exportadas desde la plataforma conservan sus opciones avanzadas."
 
 #: templates/library_add.html
 msgctxt "symbology"
@@ -1821,8 +1821,8 @@ msgstr "Los símbolos avanzados se exportan como símbolos clásicos (forma, col
 
 #: templates/library_update.html templates/library_list.html
 msgctxt "symbology"
-msgid "Earlier versions of gvSIG Online cannot import advanced symbols correctly. If the library is for one of them, export it for earlier versions: advanced symbols become classic symbols (shape, colours and dashes)."
-msgstr "Las versiones anteriores de gvSIG Online no pueden importar correctamente los símbolos avanzados. Si la biblioteca es para una de ellas, expórtala para versiones anteriores: los símbolos avanzados se convierten en símbolos clásicos (forma, colores y guiones)."
+msgid "Earlier versions of the platform cannot import advanced symbols correctly. If the library is for one of them, export it for earlier versions: advanced symbols become classic symbols (shape, colours and dashes)."
+msgstr "Las versiones anteriores de la plataforma no pueden importar correctamente los símbolos avanzados. Si la biblioteca es para una de ellas, expórtala para versiones anteriores: los símbolos avanzados se convierten en símbolos clásicos (forma, colores y guiones)."
 
 #: templates/library_update.html templates/library_list.html
 msgctxt "symbology"
@@ -1831,10 +1831,10 @@ msgstr "Exportar para versiones anteriores"
 
 #: templates/library_update.html
 msgctxt "symbology"
-msgid "This library has %(counter)s symbol with advanced symbology. Earlier versions of gvSIG Online cannot import it correctly: to use the library there, export it for earlier versions."
-msgid_plural "This library has %(counter)s symbols with advanced symbology. Earlier versions of gvSIG Online cannot import them correctly: to use the library there, export it for earlier versions."
-msgstr[0] "Esta biblioteca tiene %(counter)s símbolo con simbología avanzada. Las versiones anteriores de gvSIG Online no pueden importarlo correctamente: para usar la biblioteca en ellas, expórtala para versiones anteriores."
-msgstr[1] "Esta biblioteca tiene %(counter)s símbolos con simbología avanzada. Las versiones anteriores de gvSIG Online no pueden importarlos correctamente: para usar la biblioteca en ellas, expórtala para versiones anteriores."
+msgid "This library has %(counter)s symbol with advanced symbology. Earlier versions of the platform cannot import it correctly: to use the library there, export it for earlier versions."
+msgid_plural "This library has %(counter)s symbols with advanced symbology. Earlier versions of the platform cannot import them correctly: to use the library there, export it for earlier versions."
+msgstr[0] "Esta biblioteca tiene %(counter)s símbolo con simbología avanzada. Las versiones anteriores de la plataforma no pueden importarlo correctamente: para usar la biblioteca en ellas, expórtala para versiones anteriores."
+msgstr[1] "Esta biblioteca tiene %(counter)s símbolos con simbología avanzada. Las versiones anteriores de la plataforma no pueden importarlos correctamente: para usar la biblioteca en ellas, expórtala para versiones anteriores."
 
 #: gvsigol_symbology/templates/style_layer_list.html
 msgid "Delete the selected style? This cannot be undone."
@@ -3141,8 +3141,8 @@ msgid "Level %(a)d: its scales overlap with the point clustering level %(b)d"
 msgstr "Nivel %(a)d: sus escalas se solapan con el nivel de agrupación de puntos %(b)d"
 
 msgctxt "symbology"
-msgid "Creates the style from an SLD file, for example one downloaded with «Download SLD» from the list of styles. The styles of gvSIG Online (area aggregation included) are recreated with their configuration."
-msgstr "Crea el estilo a partir de un fichero SLD, por ejemplo uno descargado con «Descargar SLD» desde la lista de estilos. Los estilos de gvSIG Online (incluida la agrupación por áreas) se recrean con su configuración."
+msgid "Creates the style from an SLD file, for example one downloaded with «Download SLD» from the list of styles. The styles of the platform (area aggregation included) are recreated with their configuration."
+msgstr "Crea el estilo a partir de un fichero SLD, por ejemplo uno descargado con «Descargar SLD» desde la lista de estilos. Los estilos de la plataforma (incluida la agrupación por áreas) se recrean con su configuración."
 
 msgctxt "symbology"
 msgid "Copy a style from another layer or another installation."

@@ -472,7 +472,7 @@ def after_columns_change(cursor, schema, table):
 
 
 def external_columns_label():
-    return str(_('Column changes made outside gvSIG Online'))
+    return str(_('Column changes made outside the platform'))
 
 
 def before_drop_column(cursor, schema, table, column, username=None, label=None,

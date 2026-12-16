@@ -42,7 +42,7 @@ function configure() {
 		GVSIGOL_NAME="gvsig"	
 	fi
 	echo "INFO: Replace GVSIGOL_SURNAME"
-	if [ -z $GVSIGOL_SURNAME ]; then
+	if [ -z "${GVSIGOL_SURNAME+x}" ]; then	# vacío pero definido = sin apellido
 		echo "WARNING: GVSIGOL_SURNAME is not defined using, using OL."	
 		GVSIGOL_SURNAME="OL"	
 	fi
@@ -52,7 +52,7 @@ function configure() {
 		GVSIGOL_NAME_SHORT="g"	
 	fi
 	echo "INFO: Replace GVSIGOL_SURNAME_SHORT"
-	if [ -z $GVSIGOL_SURNAME_SHORT ]; then
+	if [ -z "${GVSIGOL_SURNAME_SHORT+x}" ]; then	# vacío pero definido = sin apellido
 	echo "WARNING: GVSIGOL_SURNAME_SHORT is not defined using, using OL."	
 		GVSIGOL_SURNAME_SHORT="OL"	
 	fi

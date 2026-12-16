@@ -23,7 +23,7 @@ from django.apps import AppConfig
 
 class GvsigolAuditConfig(AppConfig):
     name = 'gvsigol_audit'
-    verbose_name = "Sistema de Auditoría de gvSIG Online"
+    verbose_name = "Sistema de auditoría"
     label = 'gvsigol_audit'
 
     def ready(self):

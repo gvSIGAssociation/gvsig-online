@@ -1470,8 +1470,8 @@ msgstr "Category details"
 
 #: templates/library_add.html
 msgctxt "symbology"
-msgid "Create a color ramp library from a file exported from gvSIG Online."
-msgstr "Create a color ramp library from a file exported from gvSIG Online."
+msgid "Create a color ramp library from a file exported from the platform."
+msgstr "Create a color ramp library from a file exported from the platform."
 
 #: templates/library_add.html
 msgctxt "symbology"
@@ -1480,8 +1480,8 @@ msgstr "Create a layer style from an SLD file."
 
 #: templates/library_add.html
 msgctxt "symbology"
-msgid "Create a symbol library from a file exported from gvSIG Online."
-msgstr "Create a symbol library from a file exported from gvSIG Online."
+msgid "Create a symbol library from a file exported from the platform."
+msgstr "Create a symbol library from a file exported from the platform."
 
 #: templates/library_add.html
 msgctxt "symbology"
@@ -1515,8 +1515,8 @@ msgstr "Import color ramp library"
 
 #: templates/library_add.html
 msgctxt "symbology"
-msgid "Labels exported from gvSIG Online keep their advanced options."
-msgstr "Labels exported from gvSIG Online keep their advanced options."
+msgid "Labels exported from the platform keep their advanced options."
+msgstr "Labels exported from the platform keep their advanced options."
 
 #: templates/library_add.html
 msgctxt "symbology"
@@ -1747,8 +1747,8 @@ msgstr "Advanced symbols are exported as classic symbols (shape, colors and dash
 
 #: templates/library_update.html templates/library_list.html
 msgctxt "symbology"
-msgid "Earlier versions of gvSIG Online cannot import advanced symbols correctly. If the library is for one of them, export it for earlier versions: advanced symbols become classic symbols (shape, colours and dashes)."
-msgstr "Earlier versions of gvSIG Online cannot import advanced symbols correctly. If the library is for one of them, export it for earlier versions: advanced symbols become classic symbols (shape, colors and dashes)."
+msgid "Earlier versions of the platform cannot import advanced symbols correctly. If the library is for one of them, export it for earlier versions: advanced symbols become classic symbols (shape, colours and dashes)."
+msgstr "Earlier versions of the platform cannot import advanced symbols correctly. If the library is for one of them, export it for earlier versions: advanced symbols become classic symbols (shape, colors and dashes)."
 
 #: templates/library_update.html templates/library_list.html
 msgctxt "symbology"
@@ -1757,10 +1757,10 @@ msgstr "Export for earlier versions"
 
 #: templates/library_update.html
 msgctxt "symbology"
-msgid "This library has %(counter)s symbol with advanced symbology. Earlier versions of gvSIG Online cannot import it correctly: to use the library there, export it for earlier versions."
-msgid_plural "This library has %(counter)s symbols with advanced symbology. Earlier versions of gvSIG Online cannot import them correctly: to use the library there, export it for earlier versions."
-msgstr[0] "This library has %(counter)s symbol with advanced symbology. Earlier versions of gvSIG Online cannot import it correctly: to use the library there, export it for earlier versions."
-msgstr[1] "This library has %(counter)s symbols with advanced symbology. Earlier versions of gvSIG Online cannot import them correctly: to use the library there, export it for earlier versions."
+msgid "This library has %(counter)s symbol with advanced symbology. Earlier versions of the platform cannot import it correctly: to use the library there, export it for earlier versions."
+msgid_plural "This library has %(counter)s symbols with advanced symbology. Earlier versions of the platform cannot import them correctly: to use the library there, export it for earlier versions."
+msgstr[0] "This library has %(counter)s symbol with advanced symbology. Earlier versions of the platform cannot import it correctly: to use the library there, export it for earlier versions."
+msgstr[1] "This library has %(counter)s symbols with advanced symbology. Earlier versions of the platform cannot import them correctly: to use the library there, export it for earlier versions."
 
 #: gvsigol_symbology/editor_service.py
 msgid "GeoServer could not set the default style"

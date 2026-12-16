@@ -1665,12 +1665,8 @@ msgid "Users"
 msgstr "Usuarios"
 
 #: gvsigol_services/shp2postgis.py:93
-msgid ""
-"gvSIG Online only supports overwriting/appending tables with primary key "
-"named ogc_fid due to the version of gdal/ogr installed on the server."
-msgstr ""
-"gvSIG Online sólo soporta sobreeescribir/añadir a tablas con clave primaria "
-"llamada ogc_fid debido a la versión de gdal/ogr instalada en el servidor"
+msgid "Only tables with a primary key named ogc_fid can be overwritten or appended to, due to the version of gdal/ogr installed on the server."
+msgstr "Solo se pueden sobrescribir o ampliar tablas con clave primaria llamada ogc_fid, debido a la versión de gdal/ogr instalada en el servidor."
 
 #: gvsigol_services/shp2postgis.py:149
 #, python-brace-format
@@ -3048,25 +3044,13 @@ msgid "Check this option to remove the schema associated with the datastore"
 msgstr "Marque esta opción para eliminar el esquema asociado al almacén de datos"
 
 #: gvsigol_services/templates/datastore_list.html:197
-msgid ""
-"This datastore uses the protected schema \"public\". The schema cannot be "
-"deleted. The datastore can be removed from gvSIG Online without affecting "
-"the database schema."
-msgstr ""
-"Este almacén de datos utiliza el esquema protegido \"public\". El esquema no "
-"puede eliminarse. El almacén puede eliminarse de gvSIG Online sin afectar al "
-"esquema de la base de datos."
+msgid "This datastore uses the protected schema \"public\". The schema cannot be deleted. The datastore can be removed from the platform without affecting the database schema."
+msgstr "Este almacén de datos utiliza el esquema protegido \"public\". El esquema no puede eliminarse. El almacén puede eliminarse de la plataforma sin afectar al esquema de la base de datos."
 
 #: gvsigol_services/views.py:937
 #, python-format
-msgid ""
-"The schema \"%(schema)s\" is a protected system schema and cannot be "
-"deleted. Uncheck the schema deletion option to remove the datastore from "
-"gvSIG Online only."
-msgstr ""
-"El esquema \"%(schema)s\" es un esquema de sistema protegido y no puede "
-"eliminarse. Desmarque la opción de eliminar el esquema para eliminar solo el "
-"almacén de datos de gvSIG Online."
+msgid "The schema \"%(schema)s\" is a protected system schema and cannot be deleted. Uncheck the schema deletion option to remove the datastore from the platform only."
+msgstr "El esquema \"%(schema)s\" es un esquema de sistema protegido y no puede eliminarse. Desmarque la opción de eliminar el esquema para eliminar solo el almacén de datos de la plataforma."
 
 #: gvsigol_services/templates/datastore_list.html:248
 msgid "Remove datastore"
@@ -5576,8 +5560,8 @@ msgid "A group of layers: it is shown as a folder in the table of contents of th
 msgstr "Un grupo de capas: se muestra como una carpeta en la tabla de contenidos del visor."
 
 msgctxt "services"
-msgid "A map server (GeoServer) and its nodes, where the layers of gvSIG Online are published."
-msgstr "Un servidor de mapas (GeoServer) y sus nodos, donde se publican las capas de gvSIG Online."
+msgid "A map server (GeoServer) and its nodes, where the layers of the platform are published."
+msgstr "Un servidor de mapas (GeoServer) y sus nodos, donde se publican las capas de la plataforma."
 
 msgctxt "services"
 msgid "Save the address of a WMS, WMTS, WFS or CSW service to have it at hand."
@@ -6323,8 +6307,8 @@ msgid "Delete field: {0}"
 msgstr "Borrar campo: {0}"
 
 #: gvsigol_services/layer_history.py
-msgid "Column changes made outside gvSIG Online"
-msgstr "Cambios de columnas hechos fuera de gvSIG Online"
+msgid "Column changes made outside the platform"
+msgstr "Cambios de columnas hechos fuera de la plataforma"
 
 # Calculadora de atributos
 #: gvsigol_services/calculated_fields.py

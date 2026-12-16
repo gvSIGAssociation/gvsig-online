@@ -138,7 +138,7 @@ UI_STRINGS = {
     'leaveAndStop': _('Leave and stop them'),
     'continueAndGo': _('Continue in the background and go'),
     'continueInBackground': _('Continue in the background'),
-    'continueInBackgroundHint': _('The uploads go on in a separate window, so you can use the rest of gvSIG Online.'),
+    'continueInBackgroundHint': _('The uploads go on in a separate window, so you can use the rest of the platform.'),
     'leaveWarningProcesses': _('There are uploads in progress in this window. If you close it they will pause.'),
     'sentToProcesses': _('{n} files sent to the uploads window'),
     'showProcesses': _('Show'),
