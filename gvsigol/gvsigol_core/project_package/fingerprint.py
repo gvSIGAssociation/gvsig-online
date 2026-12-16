@@ -187,7 +187,8 @@ def _layer_fingerprint(layer, with_counts=True):
 
     styles = [
         _style_fingerprint(sl.style)
-        for sl in StyleLayer.objects.filter(layer=layer).select_related('style')
+        for sl in StyleLayer.objects.filter(layer=layer).exclude(style__name__endswith='__tmp')
+        .select_related('style')
         .order_by('-style__is_default', 'style__title', 'style__id')
     ]
     enums = {}

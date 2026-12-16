@@ -47,9 +47,9 @@ ColorMapEntry.prototype.getTableUI = function() {
 	ui += 		'</span>';
 	ui += 	'</td>';
 	ui += 	'<td id="color-map-entry-preview-div-' + this.id + '"></td>';
-	ui += 	'<td id="color-map-entry-preview-quantity-' + this.id + '">' + this.quantity + '</td>';
-	ui += 	'<td id="color-map-entry-preview-label-' + this.id + '">' + this.label + '</td>';
-	ui += 	'<td id="color-map-entry-preview-opacity-' + this.id + '">' + this.opacity + '</td>';
+	ui += 	'<td id="color-map-entry-preview-quantity-' + this.id + '">' + symbologyEscapeHtml(this.quantity) + '</td>';
+	ui += 	'<td id="color-map-entry-preview-label-' + this.id + '">' + symbologyEscapeHtml(this.label) + '</td>';
+	ui += 	'<td id="color-map-entry-preview-opacity-' + this.id + '">' + symbologyEscapeHtml(this.opacity) + '</td>';
 	ui += 	'<td><a class="edit-color-map-entry-link-' + this.rule.id + '" data-colormapentryid="' + this.id + '" href="javascript:void(0)"><i class="fa fa-edit text-primary"></i></a></td>';
 	ui += 	'<td><a class="delete-color-map-entry-link-' + this.rule.id + '" data-colormapentryid="' + this.id + '" href="javascript:void(0)"><i class="fa fa-times text-danger"></i></a></td>';
 	ui += '</tr>';	
@@ -70,7 +70,7 @@ ColorMapEntry.prototype.getColorMapEntryTabUI = function() {
 	ui += 	'<div class="row">';
 	ui += 		'<div class="col-md-12 form-group">';
 	ui += 			'<label>' + gettext('Color') + '</label>';
-	ui += 			'<input id="color-chooser" type="color" value="' + this.color + '" class="form-control color-chooser">';					
+	ui += 			'<input id="color-chooser" type="color" value="' + symbologyEscapeHtml(this.color) + '" class="form-control color-chooser">';					
 	ui += 		'</div>';
 	ui += 	'</div>';
 	ui += 	'<div class="row">';
@@ -82,7 +82,7 @@ ColorMapEntry.prototype.getColorMapEntryTabUI = function() {
 	ui += 	'<div class="row">';
 	ui += 		'<div class="col-md-12 form-group">';
 	ui += 			'<label>' + gettext('Label') + '</label>';
-	ui += 			'<input id="entry-label" type="text" class="form-control" value="' + this.label + '">';					
+	ui += 			'<input id="entry-label" type="text" class="form-control" value="' + symbologyEscapeHtml(this.label) + '">';					
 	ui += 		'</div>';
 	ui += 	'</div>';
 	ui += 	'<div class="row">';

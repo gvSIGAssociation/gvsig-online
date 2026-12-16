@@ -3387,3 +3387,23 @@ msgstr "Crea una copia idéntica de un estilo de otra capa que pueda ver, con su
 msgctxt "symbology"
 msgid "The same symbology for the current and the historical layer of a data source."
 msgstr "La misma simbología para la capa actual y la histórica de una fuente de datos."
+
+#: gvsigol_symbology/views.py
+msgid "There is already a folder with that name"
+msgstr "Ya existe una carpeta con ese nombre"
+
+#: gvsigol_symbology/views.py
+msgid "You must enter a correct name for the symbol (without uppercases, whitespaces or other special characters)"
+msgstr "Debe introducir un nombre correcto para el símbolo (sin mayúsculas, espacios en blanco ni otros caracteres especiales)"
+
+#: gvsigol_symbology/views.py
+msgid "The symbol could not be saved in the map server"
+msgstr "No se ha podido guardar el símbolo en el servidor de mapas"
+
+#: gvsigol_symbology/views.py
+msgid "The graphic file could not be saved"
+msgstr "No se ha podido guardar el fichero del gráfico"
+
+#: gvsigol_symbology/views.py
+msgid "The library cannot be deleted because its graphics are used by these styles: {styles}"
+msgstr "No se puede borrar la biblioteca porque estos estilos usan sus gráficos: {styles}"

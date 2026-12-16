@@ -1514,7 +1514,17 @@ msgstr "Outros valores"
 msgid "There is already a rule for the other values"
 msgstr "Já existe uma regra para os outros valores"
 
+msgid "The field has no numeric values to classify"
+msgstr "O campo não tem valores numéricos para classificar"
+
+msgid "Complete all the conditions of the filter or remove the empty ones"
+msgstr "Complete todas as condições do filtro ou remova as vazias"
+
 #: static/js/lib/symbology/LabelOptionsEditor.js
 msgctxt "symbology"
 msgid "With a background and rotation, WMS maps (GeoServer) draw the label without rotation. Vector tiles keep both the rotation and the background."
 msgstr "Com fundo e rotação, os mapas WMS (GeoServer) desenham o rótulo sem rotação. Os tiles vetoriais mantêm a rotação e o fundo."
+
+#: gvsigol_symbology/templates/library_list.html
+msgid "The item could not be deleted"
+msgstr "Não foi possível excluir o item"

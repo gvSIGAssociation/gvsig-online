@@ -580,7 +580,7 @@ def _attach_imported_custom_legend(style, style_type, legend_bytes=None):
     """Restore a packaged legend image and/or regenerate heatmap ColorMap PNG."""
     from gvsigol_services.utils import set_default_permissions
     legend_dir = utils.check_custom_legend_path()
-    legend_name = style.name + '.png'
+    legend_name = os.path.basename(style.name + '.png')  # nunca una ruta
     legend_url = None
 
     if legend_bytes:
@@ -617,6 +617,20 @@ def _attach_imported_custom_legend(style, style_type, legend_bytes=None):
 
 
 def sld_import(name, is_default, layer_id, file, mapservice, style_type=None, title=None, legend_bytes=None):
+    """Importa un SLD como estilo de la capa. Devuelve True si se creó.
+
+    Es atómico: si GeoServer no acepta el estilo (False) o algo falla a medias (excepción),
+    no quedan en la base de datos el estilo, sus reglas ni el cambio de predeterminado.
+    """
+    with transaction.atomic():
+        ok = _sld_import(name, is_default, layer_id, file, mapservice, style_type=style_type,
+                         title=title, legend_bytes=legend_bytes)
+        if not ok:
+            transaction.set_rollback(True)
+    return ok
+
+
+def _sld_import(name, is_default, layer_id, file, mapservice, style_type=None, title=None, legend_bytes=None):
 
     layer = Layer.objects.get(id=int(layer_id))
     raw_sld_text = file.read()
@@ -679,18 +693,17 @@ def sld_import(name, is_default, layer_id, file, mapservice, style_type=None, ti
         sld = sld_builder.parse_sld(tmp_sld)
     finally:
         tmp_sld.close()
+        # El fichero temporal solo hace falta para leer el SLD (antes quedaba si había una excepción)
+        utils.__delete_temporaries(filepath)
 
     nl = sld.NamedLayer
     if nl is None:
-        utils.__delete_temporaries(filepath)
         return False
     us = nl.UserStyle
     if us is None:
-        utils.__delete_temporaries(filepath)
         return False
     fts = us.FeatureTypeStyle
     if fts is None:
-        utils.__delete_temporaries(filepath)
         return False
 
     style_title = (title or '').strip() or (us.Title if us.Title else name)
@@ -761,19 +774,22 @@ def sld_import(name, is_default, layer_id, file, mapservice, style_type=None, ti
 
     if mapservice.createStyle(style.name, sld_body, raw=(style_type in SLD_BUILD_FULL_TYPES)):
         mapservice.setLayerStyle(layer, style.name, style.is_default)
-        utils.__delete_temporaries(filepath)
         if area_aggregation_config is not None:
-            if area_aggregation_config.get('kind') == 'multiscale':
-                from . import services_multiscale
-                services_multiscale.import_config(style, layer, mapservice, area_aggregation_config)
-            else:
-                from . import services_area_aggregation
-                services_area_aggregation.import_config(style, layer, mapservice, area_aggregation_config)
+            # El estilo base ya está en GeoServer: si la agrupación no se puede recrear se conserva
+            # el estilo importado (como antes cuando import_config devolvía False) en vez de
+            # deshacer la BD y dejar el estilo huérfano en GeoServer.
+            try:
+                if area_aggregation_config.get('kind') == 'multiscale':
+                    from . import services_multiscale
+                    services_multiscale.import_config(style, layer, mapservice, area_aggregation_config)
+                else:
+                    from . import services_area_aggregation
+                    services_area_aggregation.import_config(style, layer, mapservice, area_aggregation_config)
+            except Exception:
+                LOG.exception('sld_import: could not rebuild the area aggregation of %s', style.name)
         return True
-        
-    else:
-        utils.__delete_temporaries(filepath)
-        return False
+
+    return False
 
 
 def clone_sld_style(style, target_layer, new_style_name, source_layer=None, original_style_name=None):

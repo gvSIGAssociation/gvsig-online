@@ -22,10 +22,30 @@
 @author: Mehdi Jelassia <mjelassia@scolab.es>
 '''
 
+import re
+
 from django.db import transaction
 from . import conf_builder
 from .models import Style, StyleLayer
 from . import utils
+
+_FIXED_GEOMETRY = re.compile(r'(<(?:sld:)?Geometry>\s*<ogc:PropertyName>)wkb_geometry(</ogc:PropertyName>)')
+
+
+def _with_layer_geometry(sld, layer):
+    '''El editor pone siempre wkb_geometry como geometría del RasterSymbolizer: en capas cuya columna
+    se llama de otra forma (geom...) se sustituye por la real. Si no se puede saber, se deja.'''
+    if not sld or 'wkb_geometry' not in sld:
+        return sld
+    try:
+        geom = utils.get_geometry_field(layer)  # {'field_name', 'field_type'} o '' si no la encuentra
+    except Exception:
+        return sld
+    geom_field = geom.get('field_name') if isinstance(geom, dict) else None
+    if not geom_field or geom_field == 'wkb_geometry':
+        return sld
+    return _FIXED_GEOMETRY.sub(lambda m: m.group(1) + geom_field + m.group(2), sld)
+
 
 @transaction.atomic
 def create_style(style_name, style_title, is_default, sld, layer, gs, is_preview=False):
@@ -37,6 +57,7 @@ def create_style(style_name, style_title, is_default, sld, layer, gs, is_preview
     if claimed is not None:
         return claimed
     is_default = utils.resolve_is_default(layer, is_default, is_preview)
+    sld = _with_layer_geometry(sld, layer)
 
     style = Style(
         name = style_name,
@@ -70,6 +91,7 @@ def create_style(style_name, style_title, is_default, sld, layer, gs, is_preview
 @transaction.atomic
 def update_style(style_title, is_default, sld, layer, gs, style, is_preview=False):
     is_default = utils.set_default_style(layer, gs, style=style, is_preview=is_preview, is_default=is_default)
+    sld = _with_layer_geometry(sld, layer)
 
     style.sld = sld
     style.title = style_title
@@ -86,18 +108,8 @@ def update_style(style_title, is_default, sld, layer, gs, style, is_preview=Fals
 
     sld_body = utils.encode_xml(sld)
 
-    if is_preview:
-        if gs.createOverwrittenStyle(style.name, sld_body, True): 
-            return style
-    else:
-        if gs.updateStyle(layer, style.name, sld_body): 
-            gs.setLayerStyle(layer, style.name, style.is_default)
-            return style
-        else:
-            # try to recover from inconsistent gvsigol - geoserver status
-            if utils.reset_geoserver_style(gs, layer, style):
-                gs.setLayerStyle(layer, style.name, style.is_default)
-                return style
+    # GeoServer falla -> se deshace el guardado (BD como estaba) y se devuelve None
+    return utils.publish_style_update(gs, layer, style, sld_body, is_preview=is_preview)
 
 
 def get_conf(request, layer_id):

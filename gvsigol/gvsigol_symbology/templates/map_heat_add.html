@@ -477,6 +477,9 @@
 		}else{
 			colorsRes =GenerateColorRamp()
 		}
+		if (!colorsRes) {
+			return; // rampa con menos de dos colores: GenerateColorRamp ya muestra el aviso
+		}
 {% block map_heat_v25 %}
 {% endblock %}		
 		
@@ -487,9 +490,9 @@ xmlns:sld="http://www.opengis.net/sld"
 xmlns:gml="http://www.opengis.net/gml"
 xmlns:ogc="http://www.opengis.net/ogc" version="1.0.0">
       <NamedLayer>
-        <Name>${nombre}</Name>
+        <Name>${heatXml(nombre)}</Name>
         <UserStyle>
-          <Title>${titulo}</Title>
+          <Title>${heatXml(titulo)}</Title>
           <Abstract>HeatMap</Abstract>
           <FeatureTypeStyle>
             <Transformation>
@@ -499,7 +502,7 @@ xmlns:ogc="http://www.opengis.net/ogc" version="1.0.0">
                 </ogc:Function>
                 <ogc:Function name="parameter">
                   <ogc:Literal>weightAttr</ogc:Literal>
-                  <ogc:Literal>${checkedVal}</ogc:Literal>
+                  <ogc:Literal>${heatXml(heatWeightAttr())}</ogc:Literal>
                 </ogc:Function>
                 <ogc:Function name="parameter">
                   <ogc:Literal>radiusPixels</ogc:Literal>
@@ -572,6 +575,9 @@ xmlns:ogc="http://www.opengis.net/ogc" version="1.0.0">
 		}else{
 			colorsRes =GenerateColorRamp()
 		}
+		if (!colorsRes) {
+			return; // rampa con menos de dos colores: GenerateColorRamp ya muestra el aviso
+		}
 {% block map_heat_v27 %}
 
 	
@@ -584,9 +590,9 @@ xmlns:sld="http://www.opengis.net/sld"
 xmlns:gml="http://www.opengis.net/gml"
 xmlns:ogc="http://www.opengis.net/ogc" version="1.0.0">
       <NamedLayer>
-        <Name>${nombre}</Name>
+        <Name>${heatXml(nombre)}</Name>
         <UserStyle>
-          <Title>${titulo}</Title>
+          <Title>${heatXml(titulo)}</Title>
           <Abstract>HeatMap</Abstract>
           <FeatureTypeStyle>
             <Transformation>
@@ -596,7 +602,7 @@ xmlns:ogc="http://www.opengis.net/ogc" version="1.0.0">
                 </ogc:Function>
                 <ogc:Function name="parameter">
                   <ogc:Literal>weightAttr</ogc:Literal>
-                  <ogc:Literal>${checkedVal}</ogc:Literal>
+                  <ogc:Literal>${heatXml(heatWeightAttr())}</ogc:Literal>
                 </ogc:Function>
                 <ogc:Function name="parameter">
                   <ogc:Literal>radiusPixels</ogc:Literal>
@@ -649,24 +655,8 @@ updatePreview(layerId, sld, map);
 		
 {% endblock %}	});
 	
-	$(window).on("beforeunload", function(){
-		$.ajax({
-			type: "POST",
-			async: false,
-			url: "/gvsigonline/symbology/remove_temporal_preview/",
-			beforeSend:function(xhr){
-				xhr.setRequestHeader('X-CSRFToken', Cookies.get('csrftoken'));
-			},
-			data: {
-{% block map_heat_v29 %}				name: "{{style_name}}",
-{% endblock %}				layer_id: "{{layer_id}}"
-			},
-			success: function(response){
-				
-			},
-		    error: function(){}
-		});
-	});
+	// Borra la vista previa (<nombre>__tmp) al salir (SymbologyUtils.js)
+	symbologyRemovePreviewOnUnload("{{layer_id}}");
 	
 {% block map_heat_v30 %}{% endblock %}});
 
@@ -754,6 +744,23 @@ function reloadLayerPreview (map){
 	}, this);
 }
 
+// Texto para el SLD: escapado XML (antes un título con & o < daba un SLD inválido)
+function heatXml(value) {
+	return String(value === null || value === undefined ? '' : value)
+		.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+		.replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+}
+
+// Campo de peso: el del desplegable si la casilla está marcada; si no, 1 (sin peso). Se lee al
+// construir el SLD: antes una variable solo se actualizaba desde un manejador que en la edición
+// no existía, y cambiar el campo no se guardaba.
+function heatWeightAttr() {
+	if ($("#toggleCheckbox").is(":checked") && $("#select-numeric-field").val()) {
+		return $("#select-numeric-field").val();
+	}
+	return 1;
+}
+
 function generateColorGradient(numColors, coldColor, hotColor) {
     function interpolateColor(color1, color2, factor) {
         let c1 = parseInt(color1.substring(1), 16);
@@ -770,7 +777,10 @@ function generateColorGradient(numColors, coldColor, hotColor) {
     }
 
 
-    let gradient = `<ColorMapEntry color="#FFFFFF" quantity="0" label="nodata" opacity="0"/>\n`;
+    // Colores exactos del gradiente: la primera entrada visible es el 20 % del camino, así que al
+    // editar se tomaba como color frío y cada guardado lo acercaba al cálido
+    let gradient = `<!-- gvsigol:gradient cold=${coldColor} hot=${hotColor} -->\n`;
+    gradient += `<ColorMapEntry color="#FFFFFF" quantity="0" label="nodata" opacity="0"/>\n`;
     
     for (let i = 0; i < numColors; i++) {
         let factor = (i + 1) / numColors; 

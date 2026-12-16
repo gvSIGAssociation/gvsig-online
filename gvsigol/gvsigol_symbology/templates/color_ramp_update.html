@@ -2,6 +2,7 @@
 {% extends "color_ramp_add.html" %}
 {% load i18n %}
 {% load static %}
+{% load symbology_json %}
 {% block color_ramp_v1 %}		<form id="color_ramp_form" role="form" method="post" action="/gvsigonline/symbology/color_ramp_update/{{color_ramp.id}}/">
 {% endblock %}
 {% block color_ramp_v2 %}				<h3 class="pl-panel__title"><i class="fa fa-tint"></i>{% trans "Update color ramp" %}</h3>
@@ -12,7 +13,7 @@
 {% block color_ramp_v5 %}	this.colorRamp = new ColorRamp("", null);
 {% endblock %}
 {% block color_ramp_v6 %}	$("#steps-body").append(this.colorRamp.getColorRampTableUI());
-	var json_data = {{color_ramp.definition | safe}};
+	var json_data = {{color_ramp.definition|script_json}};
 	if('definition' in json_data){
 		for(var i = 0; i<json_data['definition'].length; i++){
 			var quatity = json_data['definition'][i]['quantity'];

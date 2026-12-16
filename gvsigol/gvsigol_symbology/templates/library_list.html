@@ -189,7 +189,13 @@ $(document).ready(function() {
 					$.overlayout();
 					location.reload();
 				},
-				error: function(){}
+				error: function(xhr){
+					// antes la pantalla quedaba bloqueada sin mensaje
+					$('.modal').modal('hide');
+					$.overlayout();
+					var msg = (xhr.responseJSON && xhr.responseJSON.message) || gettext('The item could not be deleted');
+					messageBox.show('error', msg);
+				}
 			});
 		});
 	}

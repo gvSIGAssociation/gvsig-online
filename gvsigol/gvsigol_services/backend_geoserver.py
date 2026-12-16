@@ -709,6 +709,7 @@ class Geoserver():
         Update a style
         """
             
+        self.last_style_error = None
         try:
             from gvsigol_symbology.utils import geoserver_sld
             from gvsigol_symbology.geoserver_urlchecks import maybe_ensure_for_sld
@@ -731,8 +732,10 @@ class Geoserver():
         except RequestError as e:
             logger.exception('Updating style: ' + style_name)
             logger.error(e.get_detailed_message())
+            self.last_style_error = str(e)
         except Exception as e:
             logger.exception('Updating style: ' + style_name)
+            self.last_style_error = str(e)
         return False
         
     def updateThumbnail(self, layer, mode='update'):

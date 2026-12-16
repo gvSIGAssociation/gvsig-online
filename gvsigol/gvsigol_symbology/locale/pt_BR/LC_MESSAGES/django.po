@@ -3425,3 +3425,23 @@ msgstr "Cores mais suaves"
 msgctxt "symbology"
 msgid "Remove the labels"
 msgstr "Remover os rótulos"
+
+#: gvsigol_symbology/views.py
+msgid "There is already a folder with that name"
+msgstr "Já existe uma pasta com esse nome"
+
+#: gvsigol_symbology/views.py
+msgid "You must enter a correct name for the symbol (without uppercases, whitespaces or other special characters)"
+msgstr "Você deve inserir um nome correto para o símbolo (sem maiúsculas, espaços em branco ou outros caracteres especiais)"
+
+#: gvsigol_symbology/views.py
+msgid "The symbol could not be saved in the map server"
+msgstr "Não foi possível salvar o símbolo no servidor de mapas"
+
+#: gvsigol_symbology/views.py
+msgid "The graphic file could not be saved"
+msgstr "Não foi possível salvar o arquivo do gráfico"
+
+#: gvsigol_symbology/views.py
+msgid "The library cannot be deleted because its graphics are used by these styles: {styles}"
+msgstr "Não é possível excluir a biblioteca porque estes estilos usam seus gráficos: {styles}"

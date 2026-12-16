@@ -142,7 +142,12 @@ Intervals.prototype.load = function(response, selectedField, numberOfIntervals) 
 	$('#rules').empty();
 	this.rules.splice(0, this.rules.length);
 
-	var minMax = JSON.parse(response);
+	// Antes llegaba texto JSON y, si fallaba, {} (y JSON.parse lanzaba sin avisar)
+	var minMax = (typeof response === 'string') ? JSON.parse(response) : response;
+	if (!minMax || minMax.min === undefined || minMax.max === undefined) {
+		messageBox.show('warning', gettext('The field has no numeric values to classify'));
+		return;
+	}
 	var colors = this.utils.createColorRange('intervals', numberOfIntervals);
 
 	for (var i=0; i<numberOfIntervals; i++) {

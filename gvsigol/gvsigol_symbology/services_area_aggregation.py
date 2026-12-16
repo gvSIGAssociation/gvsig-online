@@ -160,17 +160,8 @@ def update_style(request, json_data, layer, gs, style, is_preview=False, config=
         ru.delete()
     _save_rules(style, json_data, config)
     sld_body = _build_sld(style, layer)
-    if is_preview:
-        if gs.createOverwrittenStyle(style.name, sld_body, True, raw=True):
-            return style
-        return None
-    if gs.updateStyle(layer, style.name, sld_body, raw=True):
-        gs.setLayerStyle(layer, style.name, style.is_default)
-        return style
-    if utils.reset_geoserver_style(gs, layer, style):
-        gs.setLayerStyle(layer, style.name, style.is_default)
-        return style
-    return None
+    # GeoServer falla -> se deshace el guardado (BD como estaba) y se devuelve None
+    return utils.publish_style_update(gs, layer, style, sld_body, is_preview=is_preview, raw=True)
 
 
 def _rules_json(style):

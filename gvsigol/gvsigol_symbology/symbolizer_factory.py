@@ -7,6 +7,7 @@ cada tipo de leyenda vectorial. El mapeo de campos
 es exactamente el que tenían esas copias (cubierto por los tests de caracterización).
 '''
 import json
+import re
 
 from . import label_options, symbol_options
 from .models import (PolygonSymbolizer, LineSymbolizer, MarkSymbolizer,
@@ -49,10 +50,32 @@ def create_symbolizer_from_json(rule, sym, text_anchor=False):
         # Etiqueta nueva: se guardan las opciones normalizadas (nunca el JSON tal cual llega).
         # Si el editor no las envía, la etiqueta queda como antigua (options = NULL).
         kwargs['options'] = label_options.dumps(label_options.normalize(json_sym.get('options')))
+    if sym_type == 'ExternalGraphicSymbolizer':
+        kwargs['online_resource'] = safe_graphic_href(kwargs.get('online_resource'))
     kwargs.update(geometry_options_kwargs(sym_type, json_sym))
     symbolizer = model(rule=rule, order=int(sym.get('order')), **kwargs)
     symbolizer.save()
     return symbolizer
+
+
+_UNSAFE_HREF = re.compile(r'[\s"\'<>`]')
+
+
+def safe_graphic_href(value):
+    '''
+    Ruta del gráfico de un simbolizador, o '' si no es segura: se pinta en <img src="..."> en los
+    editores y va al SLD. Las rutas de siempre (/media/..., http(s)://...) no cambian; se descartan
+    las que llevan comillas, espacios o < > (cerraban el atributo) y los esquemas javascript:/vbscript:.
+    '''
+    if value is None:
+        return None  # como antes: el modelo lo rechaza
+    if not isinstance(value, str):
+        return ''
+    if _UNSAFE_HREF.search(value) or any(ord(c) < 32 for c in value):
+        return ''
+    if value.strip().lower().startswith(('javascript:', 'vbscript:')):
+        return ''
+    return value
 
 
 def geometry_options_kwargs(sym_type, json_sym):

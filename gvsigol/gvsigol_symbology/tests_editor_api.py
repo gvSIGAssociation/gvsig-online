@@ -375,6 +375,7 @@ def _gs():
     gs.updateStyle.return_value = True
     gs.setLayerStyle.return_value = True
     gs.deleteStyle.return_value = True
+    gs.getStyle.return_value = None  # GeoServer sin estilos ajenos con esos nombres
     gs.last_style_error = None
     return gs
 
@@ -750,20 +751,37 @@ class LabelRuleFilterTest(_WriteBase):
 
 
 class MinMaxNormalizeTest(TestCase):
-    '''minmax_values devuelve siempre {min, max} o None (get_minmax_query da texto JSON o {}).'''
+    '''minmax_values devuelve {min, max} o None, con la tabla real de la capa (source_name).'''
 
     def setUp(self):
         self.layer = _vector_layer()
         if self.layer is None:
             self.skipTest('No hay capas vectoriales en la BD')
 
+    def _run(self, row, source_name='tabla_real', exc=None):
+        cursor = mock.Mock()
+        cursor.fetchone.return_value = row
+        if exc:
+            cursor.execute.side_effect = exc
+        conn = mock.MagicMock()
+        conn.__enter__.return_value = mock.Mock(cursor=cursor)
+        with mock.patch.object(Layer, 'get_db_connection', return_value=(conn, source_name, 'esquema')):
+            return svc.minmax_values(self.layer, 'poblacion'), cursor
+
     def test_shapes(self):
-        cases = [('{"min": 3.0, "max": 12433.0}', {'min': 3.0, 'max': 12433.0}), ({}, None), ('roto', None)]
-        for raw, expected in cases:
-            with self.subTest(raw=raw), \
-                    mock.patch('gvsigol_services.utils.get_minmax_query', return_value=raw), \
-                    mock.patch('ast.literal_eval', return_value={}):
-                self.assertEqual(svc.minmax_values(self.layer, 'poblacion'), expected)
+        self.assertEqual(self._run((3, 12433))[0], {'min': 3.0, 'max': 12433.0})
+        self.assertIsNone(self._run((None, None))[0])          # campo todo nulo (antes, 500)
+        self.assertIsNone(self._run(('a', 'b'))[0])            # no numérico
+        self.assertIsNone(self._run(None, exc=Exception('x'))[0])
+
+    def test_uses_source_name_and_quotes_identifiers(self):
+        from django.db import connection
+        _result, cursor = self._run((1, 2), source_name='Tabla Real')
+        query = cursor.execute.call_args[0][0]
+        with connection.cursor() as c:
+            text = query.as_string(c.connection)
+        self.assertIn('"esquema"."Tabla Real"', text)
+        self.assertIn('"poblacion"', text)
 
 
 # --- F7: importar/descargar SLD, estadísticas ráster ----------------------------------------------
@@ -873,6 +891,7 @@ class LegacySldImportViewTest(TestCase):
         superuser = _user('zz_symb_legacy_imp', staff=True, superuser=True)
         self.client.force_login(superuser, backend='django.contrib.auth.backends.ModelBackend')
         gs = mock.Mock()
+        gs.getStyle.return_value = None  # GeoServer sin un estilo ajeno con ese nombre
         upload = SimpleUploadedFile('x.sld', SIMPLE_SLD, content_type='application/xml')
         with mock.patch('gvsigol_services.geographic_servers.get_instance') as inst, \
                 mock.patch('gvsigol_symbology.views.services.sld_import', return_value=True) as imp:

@@ -26,10 +26,12 @@ from gvsigol_symbology import sld_builder
 from gvsigol_services.backend_postgis import Introspect
 from gvsigol_services.utils import set_default_permissions
 from django.core import serializers
+from django.db import transaction
 from django.utils.translation import gettext as _
 from gvsigol import settings
 import tempfile, zipfile
 import os, shutil, errno
+import html
 import json
 import logging
 import re
@@ -57,6 +59,12 @@ def get_style_error():
 
 def _short_style_error(exc):
     text = str(exc).replace('\n', ' ').strip()
+    if '<html' in text.lower() or '<body' in text.lower():
+        # Página de error de GeoServer/Tomcat: solo el «Message», o el texto sin etiquetas
+        text = re.sub(r'(?is)<(style|script|head)\b.*?</\1>', ' ', text)
+        message = re.search(r'(?is)<b>\s*Message\s*</b>(.*?)</p>', text)
+        text = re.sub(r'<[^>]+>', ' ', message.group(1) if message else text)
+        text = re.sub(r'\s+', ' ', html.unescape(text)).strip()
     if len(text) > 300:
         text = text[:300]
     return text or _('Error creating style')
@@ -81,12 +89,58 @@ def apply_default_style(layer, style):
     style.save(update_fields=['is_default'])
 
 
+# Caracteres que nunca van en el nombre de un estilo: separan rutas (la leyenda del mapa de calor
+# usa el nombre como fichero), rompen el XML/HTML o la URL REST de GeoServer. Se admite todo lo
+# demás porque hay capas con nombres como «sigpac2026_t$recinto» y sus estilos llevan ese nombre.
+_STYLE_NAME_FORBIDDEN = re.compile(r'[\s/\\<>"\'&?#%*|:;,]')
+STYLE_NAME_MAX_LENGTH = 100
+PREVIEW_SUFFIX = '__tmp'
+
+
+def style_name_prefix(layer):
+    '''Prefijo de los nombres que genera gvSIG para los estilos de la capa: <workspace>_<capa>_.'''
+    try:
+        return layer.datastore.workspace.name + '_' + layer.name + '_'
+    except Exception:
+        return None
+
+
+def new_style_name_error(gs, name, layer):
+    '''
+    Motivo por el que no se puede crear un estilo con este nombre en la capa, o None si se puede.
+
+    No mira la base de datos (eso lo hace quien llama). Comprueba que el nombre sea seguro y que no
+    pise un estilo de GeoServer ajeno a gvSIG: los estilos son globales y crearlos con un nombre que
+    ya existe lo sobrescribe (backend_geoserver.createOverwrittenStyle), así que «point», «polygon» o
+    el de otra aplicación cambiarían el dibujo de todas las capas que lo usan. Solo se sobrescribe un
+    estilo de GeoServer sin fila en gvSIG si es de esta capa (prefijo que genera gvSIG: restos de un
+    alta que falló a medias) o una vista previa (__tmp).
+    '''
+    name = name or ''
+    if (not name or len(name) > STYLE_NAME_MAX_LENGTH or name.startswith('.') or '..' in name
+            or _STYLE_NAME_FORBIDDEN.search(name) or any(ord(c) < 32 for c in name)):
+        return _('Invalid style name')
+    if gs is None:
+        return None
+    prefix = style_name_prefix(layer)
+    if name.endswith(PREVIEW_SUFFIX) or (prefix and name.startswith(prefix)):
+        return None
+    try:
+        existing = gs.getStyle(name)
+    except Exception:
+        existing = None
+    if existing is not None:
+        return _('There is already a style named') + ' ' + name
+    return None
+
+
 def begin_style_creation(gs, name, layer):
     """
     Evita insertar otra fila cuando el mismo formulario se envía dos veces.
 
     Devuelve el Style ya asociado a la capa para reutilizarlo, False si el
-    nombre pertenece a otra capa, o None si hay que crear uno nuevo.
+    nombre pertenece a otra capa (o no se puede usar, ver new_style_name_error),
+    o None si hay que crear uno nuevo.
     """
     clear_style_error()
     if gs is not None:
@@ -99,8 +153,12 @@ def begin_style_creation(gs, name, layer):
     for style in matches:
         if StyleLayer.objects.filter(style=style, layer=layer).exists():
             return style
+    message = None
     if matches:
         message = _('There is already a style named') + ' ' + name
+    else:
+        message = new_style_name_error(gs, name, layer)
+    if message:
         set_style_error(message)
         if gs is not None:
             gs.last_style_error = message
@@ -204,6 +262,38 @@ def remove_accents(string):
 
     return string
    
+LIBRARY_RESOURCE_EXTENSIONS = ('.png', '.svg', '.jpg', '.jpeg', '.gif')
+
+
+def copy_library_resources(source_folder, destination_folder):
+    '''
+    Gráficos de un .zip de biblioteca (carpeta resources/) a la carpeta pública de la biblioteca.
+
+    Solo imágenes del primer nivel, que es lo que genera la exportación (sld_utils.copy_resources):
+    cualquier otro fichero (.html, .js...) o subcarpeta se ignora, porque /media se sirve en el mismo
+    origen que la aplicación. Los SVG se limpian después (upload_library).
+    '''
+    if not os.path.isdir(source_folder):
+        return
+    for item in os.listdir(source_folder):
+        src_path = os.path.join(source_folder, item)
+        if not os.path.isfile(src_path) or os.path.islink(src_path):
+            if os.path.isdir(src_path):
+                LOG.warning('Importar biblioteca: se ignora la subcarpeta %s', item)
+            continue
+        if not item.lower().endswith(LIBRARY_RESOURCE_EXTENSIONS):
+            LOG.warning('Importar biblioteca: se ignora el fichero %s (no es una imagen)', item)
+            continue
+        dst_name = remove_accents(item)
+        if not dst_name or dst_name in ('.', '..'):
+            continue
+        dst_path = os.path.join(destination_folder, dst_name)
+        if os.path.exists(dst_path) and os.stat(src_path).st_mtime <= os.stat(dst_path).st_mtime:
+            continue
+        shutil.copyfile(src_path, dst_path)
+        set_default_permissions(dst_path)
+
+
 def copyrecursively(source_folder, destination_folder):
     for root, dirs, files in os.walk(source_folder):
         for item in files:
@@ -331,6 +421,7 @@ def check_custom_legend_path():
     
 def save_custom_legend(legend_path, file, file_name):    
     try: 
+        file_name = os.path.basename(file_name)  # nunca una ruta (sale del nombre del estilo)
         file_path = legend_path + file_name
         if os.path.exists(file_path):
             os.remove(file_path)
@@ -347,6 +438,7 @@ def save_custom_legend(legend_path, file, file_name):
 
 def generate_heatmap_legend_from_sld(legend_path, sld, file_name):
     try:
+        file_name = os.path.basename(file_name)  # nunca una ruta (sale del nombre del estilo)
         namespaces = {
             'sld': 'http://www.opengis.net/sld',
         }
@@ -562,6 +654,34 @@ def get_online_resource(library, file_name):
     return settings.MEDIA_URL + "symbol_libraries/" + library.name + "/" + file_name
 
 
+def is_library_resource(library, online_resource):
+    '''¿Es la ruta web de un fichero directamente dentro de la carpeta de la biblioteca?'''
+    if not online_resource or not isinstance(online_resource, str):
+        return False
+    base = get_online_resource(library, '')
+    if not online_resource.startswith(base):
+        return False
+    file_name = online_resource[len(base):]
+    return bool(file_name) and '/' not in file_name and '\\' not in file_name and file_name not in ('.', '..')
+
+
+def media_file_path(online_resource):
+    '''
+    Fichero en disco de una ruta web de MEDIA_URL, o None si no queda dentro de MEDIA_ROOT
+    (rutas absolutas, «..», URL externas...).
+    '''
+    if not online_resource or not isinstance(online_resource, str):
+        return None
+    if not online_resource.startswith(settings.MEDIA_URL):
+        return None
+    relative = online_resource[len(settings.MEDIA_URL):].lstrip('/')
+    root = os.path.realpath(settings.MEDIA_ROOT)
+    path = os.path.realpath(os.path.join(root, relative))
+    if path != root and path.startswith(root.rstrip(os.sep) + os.sep):
+        return path
+    return None
+
+
 def geoserver_online_resource(url):
     """File href GeoServer can open for a graphic stored under MEDIA_ROOT.
 
@@ -662,6 +782,24 @@ def get_feature_type(fields):
                 featureType = "PolygonSymbolizer"
                 
     return featureType
+
+
+def clean_color_ramp_definition(text):
+    '''
+    Definición de una rampa de color tal como llega del formulario ({"definition": [{quantity,
+    color, alpha}, ...]}), comprobada y serializada de nuevo; None si no es válida. Antes se
+    guardaba el texto tal cual y un JSON roto daba un 500 en el listado de la carpeta.
+    '''
+    try:
+        data = json.loads(text)
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(data, dict) or not isinstance(data.get('definition'), list):
+        return None
+    for entry in data['definition']:
+        if not isinstance(entry, dict):
+            return None
+    return json.dumps(data)
 
 
 def json_for_script(obj):
@@ -882,6 +1020,44 @@ def has_default_style(layer, style=None):
     return False
 
     
+def rule_scale(value):
+    """Denominador de escala de una regla: número >= 0, o -1 (sin límite) si va vacío o no vale."""
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return -1
+    return number if number >= 0 else -1
+
+
+def layer_field_minmax(layer, field):
+    """Mínimo y máximo de un campo numérico de la capa: {'min': x, 'max': y} o None.
+
+    Antes (get_minmax_query) se consultaba <schema>.<nombre de la capa>: fallaba en las capas
+    publicadas con otro nombre que su tabla (source_name), leía connection_params con
+    ast.literal_eval, concatenaba esquema y tabla sin comillas y daba un 500 si el campo era todo
+    nulo. None si el campo no tiene valores, no es numérico o la consulta falla.
+    """
+    from psycopg2 import sql as sqlbuilder
+    if not field:
+        return None
+    try:
+        i, source_name, schema = layer.get_db_connection()
+        query = sqlbuilder.SQL('SELECT MIN({f}), MAX({f}) FROM {s}.{t} WHERE {f} IS NOT NULL').format(
+            f=sqlbuilder.Identifier(field), s=sqlbuilder.Identifier(schema), t=sqlbuilder.Identifier(source_name))
+        with i as c:
+            c.cursor.execute(query)
+            row = c.cursor.fetchone()
+    except Exception:
+        LOG.exception('Error calculando el mínimo y el máximo de %s.%s', getattr(layer, 'name', ''), field)
+        return None
+    if not row or row[0] is None or row[1] is None:
+        return None
+    try:
+        return {'min': float(row[0]), 'max': float(row[1])}
+    except (TypeError, ValueError):
+        return None
+
+
 def set_not_default_styles(layer):
     layer_styles = StyleLayer.objects.filter(layer=layer)
     for ls in layer_styles:
@@ -890,22 +1066,68 @@ def set_not_default_styles(layer):
         s.save()
     
 def set_default_style(layer, gs, style=None, is_preview=False, is_default=False):
+    '''
+    ¿Será `style` el estilo por defecto de la capa? Si lo es, quita la marca a los demás (solo en
+    la BD: dentro de la transacción del guardado, que se deshace si GeoServer falla).
+
+    En GeoServer el estilo por defecto lo asigna publish_style_update cuando el SLD nuevo ya está
+    publicado; antes se asignaba aquí, al empezar, y un fallo posterior dejaba GeoServer con un
+    predeterminado distinto del de la BD.
+    '''
     if is_preview:
         is_default = False
     else:
         if is_default:
             set_not_default_styles(layer)
-        elif not has_default_style(layer):
+        elif not has_default_style(layer, style):
+            # Sin otro predeterminado: este lo sigue siendo (antes, al desmarcar el que ya lo era,
+            # la capa se quedaba sin ninguno, porque se contaba a sí mismo)
             is_default = True
-        
-        if is_default and style:
-            if not gs.setLayerStyle(layer, style.name, style.is_default):
-                # try to recover from inconsistent gvsigol - geoserver status
-                if reset_geoserver_style(gs, layer, style):
-                     gs.setLayerStyle(layer, style.name, style.is_default)
     return is_default
 
+
+def publish_style_update(gs, layer, style, sld_body, is_preview=False, raw=False):
+    '''
+    Publica en GeoServer el SLD de un estilo que se está editando (update_style de cada tipo).
+
+    - Vista previa: sobrescribe <nombre>__tmp.
+    - Guardado: actualiza el estilo; si GeoServer no lo tiene (BD y GeoServer desincronizados) lo
+      crea con ESE MISMO SLD (antes se reconstruía desde las reglas, que en SLD libre y mapa de calor
+      no existen: se publicaba un estilo vacío) y lo asigna a la capa.
+
+    Si GeoServer falla, deshace la transacción del guardado (la BD queda como estaba, igual que
+    GeoServer) y devuelve None con el error en get_style_error(); si no, devuelve el estilo.
+    '''
+    extra = {'raw': True} if raw else {}
+    clear_style_error()
+    ok = False
+    try:
+        if is_preview:
+            ok = gs.createOverwrittenStyle(style.name, sld_body, True, **extra)
+        else:
+            ok = gs.updateStyle(layer, style.name, sld_body, **extra)
+            if not ok and not gs.getStyle(style.name):
+                # BD y GeoServer desincronizados: el estilo no está en GeoServer. Si está, el fallo
+                # es del SLD y se informa sin tocar el estilo publicado.
+                ok = gs.createStyle(style.name, sld_body, **extra)
+            if ok and not gs.setLayerStyle(layer, style.name, style.is_default):
+                LOG.warning('No se pudo asignar el estilo %s a la capa %s en GeoServer',
+                            style.name, getattr(layer, 'name', ''))
+    except Exception as exc:
+        LOG.exception('Error publicando el estilo %s', getattr(style, 'name', ''))
+        set_style_error(_short_style_error(exc))
+        ok = False
+    if ok:
+        return style
+    if not get_style_error():
+        set_style_error(_short_style_error(getattr(gs, 'last_style_error', None) or _('Error creating style')))
+    if transaction.get_connection().in_atomic_block:
+        transaction.set_rollback(True)
+    return None
+
 def reset_geoserver_style(gs, layer, style):
+    '''Obsoleta (sin usos desde 12/2026): usar publish_style_update. Se conserva por si la usa algún
+    plugin externo. Ojo: reconstruye desde las reglas, y en CS/MC publica un estilo vacío.'''
     sld_body = sld_builder.build_sld(layer, style)
     return gs.createStyle(style.name, sld_body)
     
@@ -976,3 +1198,46 @@ def get_preview_url(workspace, feature_type):
     if preview_url.startswith(settings.BASE_URL + '/'):
         preview_url = preview_url.replace(settings.BASE_URL, '')
     return preview_url
+
+
+def library_folder_fragment(library):
+    '''Trozo de ruta web común a todos los gráficos de la biblioteca (nombres [a-z0-9_]).'''
+    return '/symbol_libraries/' + library.name + '/'
+
+
+def styles_using_graphic(fragment, exclude_style_ids=()):
+    '''
+    Estilos que referencian un gráfico (o una carpeta de gráficos) por su ruta web:
+    simbolizadores de gráfico externo y SLD guardados (estilos personalizados y multiescala).
+    '''
+    if not fragment:
+        return Style.objects.none()
+    ids = set(ExternalGraphicSymbolizer.objects.filter(online_resource__contains=fragment)
+              .values_list('rule__style_id', flat=True))
+    ids |= set(Style.objects.filter(sld__contains=fragment).values_list('id', flat=True))
+    ids -= set(exclude_style_ids)
+    return Style.objects.filter(id__in=ids)
+
+
+def styles_usage_labels(styles, limit=10):
+    '''«capa (estilo)» de cada estilo en uso, para avisar al usuario; como mucho «limit».'''
+    labels = []
+    for style in styles.order_by('name'):
+        layers = [sl.layer.title or sl.layer.name
+                  for sl in StyleLayer.objects.filter(style=style).select_related('layer')]
+        labels.append('%s (%s)' % (', '.join(layers), style.name) if layers else style.name)
+    if len(labels) > limit:
+        labels = labels[:limit] + ['…']
+    return labels
+
+
+def delete_unused_library_graphic(library, online_resource, exclude_style_ids=()):
+    '''
+    Borra el fichero de un gráfico de la biblioteca si ningún otro estilo lo usa
+    (al importar un símbolo en un estilo de capa se copia su ruta, no el fichero).
+    '''
+    if not is_library_resource(library, online_resource):
+        return False
+    if styles_using_graphic(online_resource, exclude_style_ids).exists():
+        return False
+    return delete_external_graphic_img(library, online_resource.split('/')[-1])

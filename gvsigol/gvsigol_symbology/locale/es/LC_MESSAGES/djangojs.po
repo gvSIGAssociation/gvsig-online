@@ -504,6 +504,12 @@ msgstr "Resto de valores"
 msgid "There is already a rule for the other values"
 msgstr "Ya hay una regla para el resto de valores"
 
+msgid "The field has no numeric values to classify"
+msgstr "El campo no tiene valores numéricos para clasificar"
+
+msgid "Complete all the conditions of the filter or remove the empty ones"
+msgstr "Completa todas las condiciones del filtro o elimina las vacías"
+
 #~ msgid "Loading components. Please wait"
 #~ msgstr "Cargando componentes. Por favor espere"
 
@@ -1509,3 +1515,7 @@ msgstr "Todos"
 msgctxt "symbology"
 msgid "No presets match the search."
 msgstr "Ningún símbolo coincide con la búsqueda."
+
+#: gvsigol_symbology/templates/library_list.html
+msgid "The item could not be deleted"
+msgstr "No se ha podido borrar el elemento"

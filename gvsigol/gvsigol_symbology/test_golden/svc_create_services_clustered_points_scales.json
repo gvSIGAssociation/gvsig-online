@@ -1,6 +1,6 @@
 {
- "maxscale": -1,
- "minscale": -1,
+ "maxscale": "50000",
+ "minscale": "1000",
  "rules": [
   {
    "filter": "",

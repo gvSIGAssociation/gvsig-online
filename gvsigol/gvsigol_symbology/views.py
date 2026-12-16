@@ -100,8 +100,11 @@ def get_raster_statistics(request, layer_id):
     return HttpResponse(json.dumps(response, indent=4), content_type='application/json')
 
 
-def delete_preview_style(request, name, gs):
+def delete_preview_style(request, name, gs, layer=None):
     styles = Style.objects.filter(name=name+'__tmp')
+    if layer is not None:
+        # Solo la vista previa de esta capa (o una suelta, sin capa): el nombre llega del navegador
+        styles = styles.filter(Q(stylelayer__layer=layer) | Q(stylelayer__isnull=True)).distinct()
     success = True
     for style in styles:
         try:
@@ -129,7 +132,7 @@ def _style_saved_response(request, style, layer, gs, preview_name):
     """Pasos comunes tras guardar un estilo: borrar el preview temporal, recargar los
     nodos de GeoServer y, si es el estilo por defecto, regenerar la miniatura y vaciar
     la caché de teselas de la capa."""
-    delete_preview_style(request, preview_name, gs)
+    delete_preview_style(request, preview_name, gs, layer=layer)
     gs.reload_nodes()
     if style.is_default:
         gs.updateThumbnail(layer)
@@ -266,11 +269,12 @@ def style_layer_delete(request):
         layer = Layer.objects.get(id=int(layer_id))
         if not StyleLayer.objects.filter(style=style, layer=layer).exists():
             return _forbidden(request)
-        layer_styles = StyleLayer.objects.filter(layer=layer)
+        # Las vistas previas (<nombre>__tmp) no cuentan: con una presente se podía borrar el único estilo
+        real_styles = StyleLayer.objects.filter(layer=layer).exclude(style__name__endswith=utils.PREVIEW_SUFFIX)
 
         message = ''
         success = False
-        if len(layer_styles) <= 1:
+        if real_styles.count() <= 1:
             message = _('The layer must contain at least one style')
         else:
             if (style.is_default):
@@ -805,7 +809,7 @@ def remove_temporal_preview(request):
         layer_id = request.POST['layer_id']
         layer = Layer.objects.get(id=int(layer_id))
         gs = geographic_servers.get_instance().get_server_by_id(layer.datastore.workspace.server.id)
-        delete_preview_style(request, name, gs)
+        delete_preview_style(request, name, gs, layer=layer)
         gs.reload_nodes()
         
     return HttpResponse(json.dumps({'success': 'OK'}, indent=4), content_type='application/json')
@@ -982,19 +986,18 @@ def intervals_update(request, layer_id, style_id):
         if style.maxscale and int(style.maxscale) >=0:
             response['maxscale'] = int(style.maxscale)
         response['rules'] = utils.json_for_script(rules)
-        if rule and rule['filter']:
-            filter_json = json.loads(rule['filter'])
-            response['property_name'] = filter_json.get('field') 
-            
+        # (Antes se leía antes `rule`, la última del bucle: NameError sin reglas y AttributeError si
+        # su filtro era una lista; el bucle de abajo ya obtiene el campo.)
         for r in rules:
             if r and r['filter']:
                 if r['filter'] != '':
                     filter_json = json.loads(r['filter'])
                     if isinstance(filter_json, list):
-                        response['property_name'] = filter_json[0].get('field')
-                    else:
-                        response['property_name'] = filter_json.get('field')   
-            
+                        if filter_json and isinstance(filter_json[0], dict):
+                            response['property_name'] = filter_json[0].get('field')
+                    elif isinstance(filter_json, dict):
+                        response['property_name'] = filter_json.get('field')
+
         response['intervals'] = num_rules
         
         color_ramps = ColorRampLibrary.objects.all()        
@@ -1009,19 +1012,11 @@ def intervals_update(request, layer_id, style_id):
 def get_minmax_values(request):
     layer_id = request.POST.get('layer_id')
     field = request.POST.get('field')
-    
-    lyr = Layer.objects.get(id=layer_id)
-    connection = ast.literal_eval(lyr.datastore.connection_params)
-    
-    host = connection.get('host')
-    port = connection.get('port')
-    schema = connection.get('schema')
-    database = connection.get('database')
-    user = connection.get('user')
-    password = connection.get('passwd')
-    
-    response = service_utils.get_minmax_query(host, port, schema, database, user, password, lyr.name, field)
-    return HttpResponse(json.dumps(response, indent=4), content_type='application/json')
+
+    lyr = Layer.objects.get(id=int(layer_id))
+    # {'min', 'max'} o {} (sin valores, campo no numérico o error): Intervals.js avisa en ese caso
+    response = utils.layer_field_minmax(lyr, field) or {}
+    return HttpResponse(json.dumps(response), content_type='application/json')
     
     
 @login_required()
@@ -1219,10 +1214,13 @@ def color_table_update(request, layer_id, style_id):
         response = services_color_table.get_conf(request, layer_id)
         
         response['style'] = style
-        if style.minscale and int(style.minscale) >=0:
-            response['minscale'] = int(style.minscale)
-        if style.maxscale and int(style.maxscale) >=0:
-            response['maxscale'] = int(style.maxscale)
+        # Estilos guardados antes de 12/2026: la escala solo estaba en la regla (el estilo, a None)
+        minscale = style.minscale if style.minscale is not None and style.minscale > 0 else r.minscale
+        maxscale = style.maxscale if style.maxscale is not None and style.maxscale > 0 else r.maxscale
+        if minscale and int(minscale) >=0:
+            response['minscale'] = int(minscale)
+        if maxscale and int(maxscale) >=0:
+            response['maxscale'] = int(maxscale)
         response['rule'] = utils.json_for_script(rule)        
         
         color_ramps = ColorRampLibrary.objects.all()        
@@ -1285,10 +1283,21 @@ def sld_import(request, layer_id):
         response['message'] = _('You must select a file')
     else:
         gs = geographic_servers.get_instance().get_server_by_id(workspace.server.id)
+        # Un estilo de GeoServer ajeno a gvSIG con ese nombre no se pisa (ver new_style_name_error)
+        name_error = utils.new_style_name_error(gs, style_name, layer)
+        if name_error:
+            response['message'] = name_error
+            return render(request, 'sld_import.html', response)
         # services.sld_import(name, is_default, layer_id, file, mapservice, ...): antes se pasaba
         # también request, que acababa en mapservice (y gs en style_type) y la importación fallaba
-        if services.sld_import(style_name, is_default, layer_id, request.FILES['sld-file'], gs,
-                               title=style_title or None):
+        try:
+            imported = services.sld_import(style_name, is_default, layer_id, request.FILES['sld-file'], gs,
+                                           title=style_title or None)
+        except Exception:
+            # SLD mal formado u otro fallo: la importación se deshace entera (sld_import es atómico)
+            logger.exception('sld_import: error importing %s', style_name)
+            imported = False
+        if imported:
             gs.reload_nodes()
             return redirect('style_layer_list')
         response['message'] = _('Error importing SLD')
@@ -1368,6 +1377,10 @@ def color_ramp_add(request, color_ramp_folder_id):
         definition = request.POST.get('colorramp-definition')  
         colorrampfolder = ColorRampFolder.objects.get(id=int(color_ramp_folder_id))      
 
+        definition = utils.clean_color_ramp_definition(definition)
+        if definition is None:
+            return render(request, 'color_ramp_add.html', {
+                'folder': folder, 'message': _('Two or more color definitions are required')})
         if name != '' and re.match("^[a-z0-9_]*$", name):
             colorramp = ColorRamp(
                 name = name,
@@ -1404,7 +1417,10 @@ def color_ramp_update(request, color_ramp_id):
     cramp = ColorRamp.objects.get(id=int(color_ramp_id))
     if request.method == 'POST': 
         name = request.POST.get('colorramp-name')
-        lib_description = request.POST.get('colorramp-definition')
+        lib_description = utils.clean_color_ramp_definition(request.POST.get('colorramp-definition'))
+        if lib_description is None:
+            return render(request, 'color_ramp_update.html', {
+                'message': _('Two or more color definitions are required'), 'color_ramp': cramp})
 
         if name != '' and re.match("^[a-z0-9_]*$", name):
             cramp.name = name
@@ -1473,7 +1489,9 @@ def color_ramp_library_add(request):
         name = request.POST.get('library-name')
         description = request.POST.get('library-description')        
 
-        if name != '' and re.match("^[a-z0-9_]*$", name):
+        if name and re.match("^[a-z0-9_]*$", name):
+            if ColorRampLibrary.objects.filter(name=name).exists():
+                return render(request, 'color_ramp_library_add.html', {'message': _('There is already a library with that name')})
             library = ColorRampLibrary(
                 name = name,
                 description = description
@@ -1532,6 +1550,9 @@ def color_ramp_library_import(request):
             if name != '' and not re.match("^[a-z0-9_]*$", name):
                 message = _('You must enter a correct name for the library (without uppercases, whitespaces or other special characters)')
             
+            elif name and ColorRampLibrary.objects.filter(name=name).exists():
+                message = _('There is already a library with that name')
+
             elif name != '' and 'library-file' in request.FILES: 
                 services_library.upload_color_ramp_library(name, description, request.FILES['library-file'])                
                 return redirect('color_ramp_library_list')
@@ -1548,6 +1569,7 @@ def color_ramp_library_import(request):
             return render(request, 'color_ramp_library_import.html', {'message': message})
         
         except Exception as e:
+            logger.exception('color_ramp_library_import: error al importar la biblioteca %s', name)
             message = str(e)            
             return render(request, 'color_ramp_library_import.html', {'message': message})
     
@@ -1563,7 +1585,10 @@ def color_ramp_folder_add(request, color_ramp_library_id):
         description = request.POST.get('library-description')        
         library = ColorRampLibrary.objects.get(id=int(color_ramp_library_id))
         
-        if name != '' and re.match("^[a-z0-9_]*$", name):
+        if name and re.match("^[a-z0-9_]*$", name):
+            if ColorRampFolder.objects.filter(name=name, color_ramp_library_id=library.id).exists():
+                return render(request, 'color_ramp_folder_add.html', {
+                    'library': library, 'message': _('There is already a folder with that name')})
             folder = ColorRampFolder(
                 name = name,
                 description = description,
@@ -1599,12 +1624,8 @@ def color_ramp_folder_update(request, color_ramp_folder_id):
         folder = ColorRampFolder.objects.get(id=int(color_ramp_folder_id))
         folder.description = lib_description
         folder.save()
-        
-        response = {
-            'library': folder.color_ramp_library,
-            'folders': ColorRampFolder.objects.filter(color_ramp_library_id=folder.color_ramp_library.id)
-        }
-        return render(request, 'color_ramp_library_update.html', response)
+        # redirección tras el POST (antes se pintaba la biblioteca en la URL de la carpeta)
+        return redirect('color_ramp_library_update', color_ramp_library_id=folder.color_ramp_library.id)
 
     
     else:   
@@ -1626,10 +1647,7 @@ def color_ramp_folder_delete(request, color_ramp_folder_id):
     library_id = folder.color_ramp_library.id
     library = ColorRampLibrary.objects.get(id=int(library_id))
     folder.delete()
-    response = {
-        'library': library
-    }
-    return render(request, 'color_ramp_library_update.html', response)
+    return redirect('color_ramp_library_update', color_ramp_library_id=library.id)
 
 
   
@@ -1651,7 +1669,10 @@ def library_add(request):
         name = request.POST.get('library-name')
         description = request.POST.get('library-description')        
 
-        if name != '' and re.match("^[a-z0-9_]*$", name):
+        if name and re.match("^[a-z0-9_]*$", name):
+            # el nombre es también la carpeta de los gráficos en disco: no puede repetirse
+            if Library.objects.filter(name=name).exists():
+                return render(request, 'library_add.html', {'message': _('There is already a library with that name')})
             library = Library(
                 name = name,
                 description = description
@@ -1743,6 +1764,8 @@ def library_import(request):
         
         except Exception as e:
             message = str(e)
+            if message != "Error nombre":
+                logger.exception('library_import: error al importar la biblioteca %s', name)
             if (message == "Error nombre"):
                 message = _('There is already a library with that name')
             return render(request, 'library_import.html', {'message': message})
@@ -1841,8 +1864,19 @@ def get_symbols_from_library(request):
 @staff_required
 @require_POST
 def library_delete(request, library_id):
-    gs = geographic_servers.get_instance().get_default_server()
+    lib = get_object_or_404(Library, id=library_id)
     library_rules = LibraryRule.objects.filter(library_id=library_id)
+    # Los estilos de capa que importaron un símbolo apuntan a los ficheros de la biblioteca:
+    # si se borrara su carpeta, esas capas pintarían cuadrados grises sin avisar.
+    own_styles = list(library_rules.values_list('rule__style_id', flat=True))
+    in_use = utils.styles_using_graphic(utils.library_folder_fragment(lib), exclude_style_ids=own_styles)
+    if in_use.exists():
+        message = _('The library cannot be deleted because its graphics are used by these styles: {styles}').format(
+            styles='; '.join(utils.styles_usage_labels(in_use)))
+        return HttpResponse(json.dumps({'success': False, 'message': message}), status=409,
+                            content_type='application/json')
+
+    gs = geographic_servers.get_instance().get_default_server()
     for lib_rule in library_rules:
         rule = Rule.objects.get(id=lib_rule.rule.id)
 
@@ -1858,7 +1892,6 @@ def library_delete(request, library_id):
         rule.delete()
         lib_rule.delete()
 
-    lib = Library.objects.get(id=library_id)
     utils.delete_library_dir(lib)
     lib.delete()
     if library_rules:
@@ -1875,7 +1908,7 @@ def symbol_add(request, library_id, symbol_type):
     
         try:    
             if not 'name' in json_rule or json_rule['name'] == '' or not re.match("^[a-z0-9_]*$", json_rule['name']):
-                message = _('You must enter a correct name for the library (without uppercases, whitespaces or other special characters)')
+                message = _('You must enter a correct name for the symbol (without uppercases, whitespaces or other special characters)')
                 return HttpResponse(json.dumps({'message':message, 'success': False}, indent=4), content_type='application/json')
             gs = geographic_servers.get_instance().get_default_server()
             try:
@@ -1927,8 +1960,12 @@ def symbol_update(request, symbol_id):
             if services_library.update_symbol(request, json_rule, rule, library_rule, gs):
                 gs.reload_nodes()
                 return HttpResponse(json.dumps({'library_id': library_rule.library.id, 'success': True}, indent=4), content_type='application/json')
+            # antes no había respuesta (500 «didn't return an HttpResponse»)
+            message = _('The symbol could not be saved in the map server')
+            return HttpResponse(json.dumps({'message': message, 'success': False}, indent=4), content_type='application/json')
         
         except Exception as e:
+            logger.exception('symbol_update: error al guardar el símbolo %s', symbol_id)
             message = str(e)
             return HttpResponse(json.dumps({'message':message, 'success': False}, indent=4), content_type='application/json')
         

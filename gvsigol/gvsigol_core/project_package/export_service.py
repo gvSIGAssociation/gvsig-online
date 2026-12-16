@@ -295,7 +295,9 @@ def _collect_symbol_library_assets(layer):
     from urllib.parse import unquote
 
     libs = {}
-    style_ids = StyleLayer.objects.filter(layer=layer).values_list('style_id', flat=True)
+    # Las vistas previas (<nombre>__tmp) no son estilos de la capa: no se exportan
+    style_ids = (StyleLayer.objects.filter(layer=layer).exclude(style__name__endswith='__tmp')
+                 .values_list('style_id', flat=True))
     rule_ids = Rule.objects.filter(style_id__in=style_ids).values_list('id', flat=True)
     marker = 'symbol_libraries/'
     for eg in ExternalGraphicSymbolizer.objects.filter(rule_id__in=rule_ids):
@@ -369,7 +371,9 @@ def _styles_payload(layer, skip_db_sld=False):
     from gvsigol_symbology.services import SLD_STORED_TYPES, SLD_BUILD_FULL_TYPES
     out = []
     sld_errors = []
-    for sl in StyleLayer.objects.filter(layer=layer).select_related('style').order_by('-style__is_default'):
+    # Las vistas previas (<nombre>__tmp) no son estilos de la capa: no se exportan
+    for sl in (StyleLayer.objects.filter(layer=layer).exclude(style__name__endswith='__tmp')
+               .select_related('style').order_by('-style__is_default')):
         st = sl.style
         sld = ''
         if not skip_db_sld:

@@ -228,6 +228,9 @@ ColorTable.prototype.getStyleDef = function() {
 		name: $('#style-name').val(),
 		title: $('#style-title').val(),
 		is_default: $('#style-is-default').is(":checked"),
+		// Escala del estilo: antes no se enviaba y al reabrir salía vacía («Sin límite»)
+		minscale: $('#symbol-minscale').val(),
+		maxscale: $('#symbol-maxscale').val(),
 		rule: this.rule.getObject(),
 		entries: entries
 	}

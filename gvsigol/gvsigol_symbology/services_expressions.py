@@ -75,8 +75,8 @@ def create_style(request, json_data, layer, gs, is_preview=False):
             title = json_rule.get('title'),
             abstract = '',
             filter = filter_text,
-            minscale = json_rule.get('minscale'),
-            maxscale = json_rule.get('maxscale'),
+            minscale = utils.rule_scale(json_rule.get('minscale')),
+            maxscale = utils.rule_scale(json_rule.get('maxscale')),
             order = json_rule.get('order')
         )
         rule.save()
@@ -119,14 +119,10 @@ def update_style(request, json_data, layer, gs, style, is_preview=False):
 
             filter_text = str(json.dumps(json_rule.get('filter')))
 
-        if json_data.get('minscale') != '':
-            minscale = json_rule.get('minscale')
-        else:
-            minscale = -1
-        if json_data.get('maxscale') != '':
-            maxscale = json_rule.get('maxscale')
-        else:
-            maxscale = -1
+        # Escala de la regla: la propia («Editar regla») o la del estilo, que el formulario copia a
+        # las reglas. Antes, con el estilo sin escala, se descartaba la de la regla.
+        minscale = utils.rule_scale(json_rule.get('minscale'))
+        maxscale = utils.rule_scale(json_rule.get('maxscale'))
 
         rule = Rule(
             style = style,
@@ -145,18 +141,8 @@ def update_style(request, json_data, layer, gs, style, is_preview=False):
 
     sld_body = sld_builder.build_sld(layer, style)
 
-    if is_preview:
-        if gs.createOverwrittenStyle(style.name, sld_body, True): 
-            return style
-    else:
-        if gs.updateStyle(layer, style.name, sld_body): 
-            gs.setLayerStyle(layer, style.name, style.is_default)
-            return style
-        else:
-            # try to recover from inconsistent gvsigol - geoserver status
-            if utils.reset_geoserver_style(gs, layer, style):
-                gs.setLayerStyle(layer, style.name, style.is_default)
-                return style
+    # GeoServer falla -> se deshace el guardado (BD como estaba) y se devuelve None
+    return utils.publish_style_update(gs, layer, style, sld_body, is_preview=is_preview)
 
 def get_conf(request, layer_id):
     return conf_builder.build_vector_conf(request, layer_id)

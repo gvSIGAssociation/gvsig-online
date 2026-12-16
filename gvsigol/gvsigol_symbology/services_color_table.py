@@ -35,6 +35,28 @@ import string
 import random
 import json
 
+def _scale(value):
+    """Denominador de escala del formulario: número >= 0, o -1 (sin límite) si va vacío o no vale."""
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return -1
+    return number if number >= 0 else -1
+
+
+def _scales(json_data, json_rule):
+    """(minscale, maxscale) del estilo y de su única regla.
+
+    Los campos «escala mínima/máxima» del formulario son los del estilo y se copian a la regla. Antes
+    el navegador no los enviaba: el alta no los guardaba en el estilo y la edición ponía None, así
+    que al reabrir salían vacíos aunque la regla siguiera limitada. Si no llegan (JS antiguo en
+    caché), se usan los de la regla.
+    """
+    minscale = _scale(json_data['minscale'] if 'minscale' in json_data else json_rule.get('minscale'))
+    maxscale = _scale(json_data['maxscale'] if 'maxscale' in json_data else json_rule.get('maxscale'))
+    return minscale, maxscale
+
+
 @transaction.atomic
 def create_style(request, json_data, layer, gs, is_preview=False, has_custom_legend=None):
     name = json_data.get('name')
@@ -48,11 +70,15 @@ def create_style(request, json_data, layer, gs, is_preview=False, has_custom_leg
     is_default = json_data.get('is_default', False)
     is_default = utils.resolve_is_default(layer, is_default, is_preview)
         
+    json_rule = json_data.get('rule')
+    minscale, maxscale = _scales(json_data, json_rule)
     style = Style(
         name = name,
         title = json_data.get('title'),
         is_default = is_default,
-        type = 'CT'
+        type = 'CT',
+        minscale = minscale,
+        maxscale = maxscale,
     )
     
     if has_custom_legend == 'true':
@@ -71,8 +97,6 @@ def create_style(request, json_data, layer, gs, is_preview=False, has_custom_leg
     )
     style_layer.save()
     
-    json_rule = json_data.get('rule')
-    
     filter_text = ""
     if json_rule.get('filter').__len__() != 0:
         filter_text = str(json.dumps(json_rule.get('filter')))
@@ -83,8 +107,8 @@ def create_style(request, json_data, layer, gs, is_preview=False, has_custom_leg
         title = json_rule.get('title'),
         abstract = "",
         filter = filter_text,
-        minscale = json_rule.get('minscale'),
-        maxscale = json_rule.get('maxscale'),
+        minscale = minscale,
+        maxscale = maxscale,
         order = json_rule.get('order')
     )
     rule.save()
@@ -141,35 +165,25 @@ def update_style(request, json_data, layer, gs, style, is_preview=False, has_cus
     else:
         style.has_custom_legend = False
         
+    json_rule = json_data.get('rule')
+    minscale, maxscale = _scales(json_data, json_rule)
     style.title = json_data.get('title')
-    if json_data.get('minscale') != '':
-        style.minscale = json_data.get('minscale')
-    else:
-        style.minscale = -1
-    if json_data.get('maxscale') != '':
-        style.maxscale = json_data.get('maxscale')
-    else:
-        style.maxscale = -1
+    style.minscale = minscale
+    style.maxscale = maxscale
     style.is_default = is_default
     style.save()
-    
-    json_rule = json_data.get('rule')
         
     filter_text = ""
     if json_rule.get('filter').__len__() != 0:
         filter_text = str(json.dumps(json_rule.get('filter')))
-        
-    if json_data.get('minscale') != '':
-        minscale = json_rule.get('minscale')
-    else:
-        minscale = -1
-    if json_data.get('maxscale') != '':
-        maxscale = json_rule.get('maxscale')
-    else:
-        maxscale = -1
     
-    rule_old = Rule.objects.get(style=style)
-    rule_old.delete()
+    # Reglas anteriores con su ColorMap: el RasterSymbolizer cuelga del ColorMap (OneToOne), así que
+    # borrar la regla no lo borraba y cada guardado o vista previa dejaba un ColorMap con sus entradas
+    old_rules = Rule.objects.filter(style=style)
+    old_maps = list(RasterSymbolizer.objects.filter(rule__in=old_rules, color_map__isnull=False)
+                    .values_list('color_map_id', flat=True))
+    old_rules.delete()
+    ColorMap.objects.filter(id__in=old_maps).delete()
     
     rule = Rule(
         style = style,
@@ -182,10 +196,6 @@ def update_style(request, json_data, layer, gs, style, is_preview=False, has_cus
         order = json_rule.get('order')
     )
     rule.save()
-    
-    for s in Symbolizer.objects.filter(rule=rule):
-        s.rastersymbolizer.color_map.delete()
-        s.delete()
         
     color_map = ColorMap(
         type = 'ramp',
@@ -224,18 +234,8 @@ def update_style(request, json_data, layer, gs, style, is_preview=False, has_cus
     
     sld_body = sld_builder.build_sld(layer, style)
 
-    if is_preview:
-        if gs.createOverwrittenStyle(style.name, sld_body, True): 
-            return style
-    else:
-        if gs.updateStyle(layer, style.name, sld_body): 
-            gs.setLayerStyle(layer, style.name, style.is_default)
-            return style
-        else:
-            # try to recover from inconsistent gvsigol - geoserver status
-            if utils.reset_geoserver_style(gs, layer, style):
-                gs.setLayerStyle(layer, style.name, style.is_default)
-                return style
+    # GeoServer falla -> se deshace el guardado (BD como estaba) y se devuelve None
+    return utils.publish_style_update(gs, layer, style, sld_body, is_preview=is_preview)
 
 def get_conf(request, layer_id):
     layer = Layer.objects.get(id=int(layer_id))

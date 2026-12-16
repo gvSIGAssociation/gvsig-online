@@ -135,9 +135,9 @@
           <sld:Name>ex_is_like</sld:Name>
           <sld:Title>ex_is_like</sld:Title>
           <ogc:Filter>
-            <ogc:PropertyIsLike>
+            <ogc:PropertyIsLike wildCard="%" singleChar="." escape="!">
               <ogc:PropertyName>campo</ogc:PropertyName>
-              <ogc:Literal>5</ogc:Literal>
+              <ogc:Literal>%5%</ogc:Literal>
             </ogc:PropertyIsLike>
           </ogc:Filter>
           <sld:PolygonSymbolizer>

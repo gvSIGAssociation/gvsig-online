@@ -272,6 +272,47 @@ def load(style):
         return None
 
 
+# Campos de un nivel (y de la configuración) que deciden qué datos se consultan. La clasificación,
+# los colores o las escalas no cambian la consulta.
+_QUERY_CONFIG_KEYS = ('kind', 'operation', 'value_field')
+_QUERY_LEVEL_KEYS = ('type', 'zone_layer_id', 'zone_key', 'point_key', 'spatial_relation', 'label_field',
+                     'layer_id', 'value_field')
+
+
+def _query_signature(config, level_index):
+    level = config['levels'][level_index]
+    return (tuple(config.get(k) for k in _QUERY_CONFIG_KEYS),
+            tuple(level.get(k) for k in _QUERY_LEVEL_KEYS))
+
+
+def is_saved_level(layer, config, level_index, normalize_fn=None):
+    '''
+    ¿Consulta este nivel lo mismo que algún nivel de un estilo AG o MS guardado de la capa?
+
+    Las APIs del visor (feature API: area-aggregation/ y multiscale/) reciben la configuración en la
+    petición, porque el editor la previsualiza antes de guardarla. A quien no puede gestionar la capa
+    (p. ej. un visitante anónimo de un proyecto público) solo se le aceptan los niveles de los estilos
+    guardados: así no puede lanzar uniones espaciales con capas y campos arbitrarios.
+    '''
+    from .models import Style
+    normalize_fn = normalize_fn or normalize
+    try:
+        wanted = _query_signature(config, level_index)
+    except (KeyError, IndexError, TypeError):
+        return False
+    styles = (Style.objects.filter(stylelayer__layer=layer, type__in=('AG', 'MS'))
+              .exclude(name__endswith='__tmp'))
+    for style in styles:
+        try:
+            saved = normalize_fn(load(style))
+        except Exception:
+            continue
+        for i in range(len(saved.get('levels') or [])):
+            if _query_signature(saved, i) == wanted:
+                return True
+    return False
+
+
 def points_max_scale(config):
     '''
     MaxScaleDenominator de las reglas de los puntos: se ven más cerca que cualquier nivel.

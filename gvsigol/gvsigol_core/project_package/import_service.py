@@ -2561,6 +2561,8 @@ def _import_vector_layer(
 
     default_done = False
     for i, st in enumerate(layer_entry.get('styles', [])):
+        if str(st.get('name') or '').endswith('__tmp'):
+            continue  # vista previa exportada por versiones anteriores: no es un estilo de la capa
         raw = st.get('sld')
         if isinstance(raw, bytes):
             sld_text = raw.decode('utf-8', errors='replace')
@@ -2918,6 +2920,8 @@ def _import_postgis_definition_layer(
 
     default_done = False
     for i, st in enumerate(layer_entry.get('styles', [])):
+        if str(st.get('name') or '').endswith('__tmp'):
+            continue  # vista previa exportada por versiones anteriores: no es un estilo de la capa
         raw = st.get('sld')
         if isinstance(raw, bytes):
             sld_text = raw.decode('utf-8', errors='replace')
@@ -3815,6 +3819,8 @@ def _import_raster_layer(
     server_obj = gs  # gs is already the server object
     default_done = False
     for i, st in enumerate(layer_entry.get('styles', [])):
+        if str(st.get('name') or '').endswith('__tmp'):
+            continue  # vista previa exportada por versiones anteriores: no es un estilo de la capa
         raw = st.get('sld')
         if isinstance(raw, bytes):
             sld_text = raw.decode('utf-8', errors='replace')

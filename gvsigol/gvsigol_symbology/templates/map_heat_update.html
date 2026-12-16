@@ -139,10 +139,35 @@ if (colorMapEntries[1].getAttribute("opacity") === null) {
 	this.color_ramp.addDefaultEntries();
 	// Extract required values
 const numberOfColors = 5
-const colorWarm = validColors[0] || "Not Found"; // First valid color
-const colorCold = validColors[validColors.length - 1] || "Not Found"; // Last valid color
-document.getElementById("color1").value = colorWarm;
-document.getElementById("color2").value = colorCold;
+// Colores del gradiente (color1 = frío, color2 = cálido). Los guarda un comentario del SLD; en los
+// estilos anteriores se deducen: la primera entrada es el 20 % entre frío y cálido, y tomarla como
+// frío lo desplazaba hacia el cálido en cada guardado.
+var gradientCold = null, gradientHot = null;
+var gradientMark = /gvsigol:gradient cold=(#[0-9A-Fa-f]{6}) hot=(#[0-9A-Fa-f]{6})/.exec(sldContent || '');
+if (gradientMark) {
+	gradientCold = gradientMark[1];
+	gradientHot = gradientMark[2];
+} else if (validColors.length > 1) {
+	gradientHot = validColors[validColors.length - 1];
+	var firstFactor = 0;
+	for (let i = 0; i < colorMapEntries.length; i++) {
+		if (colorMapEntries[i].getAttribute("quantity") !== "0") {
+			firstFactor = parseFloat(colorMapEntries[i].getAttribute("quantity")) || 0;
+			break;
+		}
+	}
+	gradientCold = validColors[0];
+	if (firstFactor > 0 && firstFactor < 1) {
+		var c0 = parseInt(validColors[0].substring(1), 16), ch = parseInt(gradientHot.substring(1), 16);
+		var channel = function(shift) {
+			var v0 = (c0 >> shift) & 255, vh = (ch >> shift) & 255;
+			return Math.max(0, Math.min(255, Math.round((v0 - vh * firstFactor) / (1 - firstFactor))));
+		};
+		gradientCold = '#' + ((1 << 24) | (channel(16) << 16) | (channel(8) << 8) | channel(0)).toString(16).slice(1).toUpperCase();
+	}
+}
+if (gradientCold) { document.getElementById("color1").value = gradientCold; }
+if (gradientHot) { document.getElementById("color2").value = gradientHot; }
 } else {
     // Select "Color table" option
     $('input[name="opcion"][value="opcion2"]').prop('checked', true);
@@ -190,8 +215,6 @@ document.getElementById("pixelsPerCell").value = pixelsPerCell;
 {% endblock %}
 {% block map_heat_v27 %}{% endblock %}
 {% block map_heat_v28 %}{% endblock %}
-{% block map_heat_v29 %}				name: "{{style.name}}",
-{% endblock %}
 {% block map_heat_v30 %}
 {% endblock %}
 {% block map_heat_v31 %}function update(layerId, styleId, sldg) {

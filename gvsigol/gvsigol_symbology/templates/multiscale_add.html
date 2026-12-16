@@ -521,13 +521,8 @@ $(document).ready(function() {
 	$('#save-legend').on('click', function() {
 		editor.save({% if style %}"{{ style.id }}"{% else %}null{% endif %});
 	});
-	$(window).on('beforeunload', function() {
-		$.ajax({
-			type: 'POST', async: false, url: '/gvsigonline/symbology/remove_temporal_preview/',
-			beforeSend: function(xhr) { xhr.setRequestHeader('X-CSRFToken', Cookies.get('csrftoken')); },
-			data: {name: styleName, layer_id: layerId}
-		});
-	});
+	// Borra la vista previa (<nombre>__tmp) al salir (SymbologyUtils.js)
+	symbologyRemovePreviewOnUnload(layerId, function() { return styleName; });
 });
 </script>
 <style>

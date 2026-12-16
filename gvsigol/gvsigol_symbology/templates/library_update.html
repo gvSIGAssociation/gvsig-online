@@ -142,7 +142,7 @@ $(document).ready(function() {
 			if (isEG) {
 				var externalGraphic = json_symbolizers[0].fields;
 				symbol += '<li data-sym-type="ExternalGraphicSymbolizer">';
-				symbol += 	'<img style="height: ' + externalGraphic.size + 'px; width: auto;" src="' + externalGraphic.online_resource + '" class="preview-eg"></img>';
+				symbol += 	'<img style="height: ' + symbologyEscapeHtml(externalGraphic.size) + 'px; width: auto;" src="' + symbologyEscapeHtml(externalGraphic.online_resource) + '" class="preview-eg"></img>';
 				symbol += 	'<a class="users-list-name" href="/gvsigonline/symbology/symbol_update/{{rule.id}}/">{{rule.title}}</a>';
 				symbol += 	'<span class="gol-sym-symbol-type">' + typeLabels.ExternalGraphicSymbolizer + '</span>';
 				symbol += '</li>';

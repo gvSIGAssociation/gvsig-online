@@ -42,7 +42,7 @@ ExternalGraphicSymbolizer.prototype.getTableUI = function() {
 	ui += 			'<i class="fa fa-ellipsis-v"></i>';
 	ui += 		'</span>';
 	ui += 	'</td>';
-	ui += 	'<td id="symbolizer-preview"><img style="height: ' + this.size + 'px; width: auto;" src="' + this.online_resource + '" id="eg-preview-' + this.id + '" class="eg-preview-' + this.id + '"></img></td>';	
+	ui += 	'<td id="symbolizer-preview"><img style="height: ' + symbologyEscapeHtml(this.size) + 'px; width: auto;" src="' + symbologyEscapeHtml(this.online_resource) + '" id="eg-preview-' + this.id + '" class="eg-preview-' + this.id + '"></img></td>';	
 	var deleteClass = 'delete-symbolizer-link';
 	if (this.rule) {
 		deleteClass += '-' + this.rule.id;

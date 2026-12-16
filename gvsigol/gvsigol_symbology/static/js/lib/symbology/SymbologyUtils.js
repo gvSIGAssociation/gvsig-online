@@ -34,6 +34,62 @@ function symbologyEscapeHtml(value) {
 		.replace(/'/g, '&#39;');
 }
 
+/**
+ * Literal de «Contiene» (PropertyIsLike), igual que el servidor (sld.like_pattern): %valor% con
+ * «.» y «!» escapados; si el usuario ya escribió %, se respeta su patrón.
+ */
+var SYMBOLOGY_LIKE_ATTRS = ' wildCard="%" singleChar="." escape="!"';
+function symbologyLikePattern(value) {
+	var text = (value === null || value === undefined) ? '' : String(value);
+	if (text.indexOf('%') >= 0) {
+		return text;
+	}
+	return '%' + text.replace(/!/g, '!!').replace(/\./g, '!.') + '%';
+}
+
+/**
+ * Al salir de un editor de estilos, borra su vista previa (<nombre>__tmp) en el servidor.
+ *
+ * Antes cada plantilla lanzaba un $.ajax síncrono en beforeunload: Chrome lo cancela al cerrar la
+ * pestaña, y en las altas el nombre iba vacío ({{style.name}} no existe todavía), así que el
+ * temporal se quedaba en la BD y en GeoServer. sendBeacon sí se envía al cerrar; el nombre se lee
+ * del campo #style-name, que tienen todos los editores (alta y edición).
+ */
+function symbologyRemovePreviewOnUnload(layerId, getName) {
+	var url = '/gvsigonline/symbology/remove_temporal_preview/';
+	var sent = false;
+	var send = function() {
+		if (sent) {
+			return;
+		}
+		var name = getName ? getName() : $('#style-name').val();
+		if (!name || !layerId) {
+			return;
+		}
+		sent = true;
+		var token = (typeof Cookies !== 'undefined') ? Cookies.get('csrftoken') : '';
+		try {
+			if (navigator.sendBeacon && window.FormData) {
+				var data = new FormData();
+				data.append('name', name);
+				data.append('layer_id', layerId);
+				data.append('csrfmiddlewaretoken', token || '');
+				if (navigator.sendBeacon(url, data)) {
+					return;
+				}
+			}
+		} catch (e) { /* se intenta como antes */ }
+		$.ajax({
+			type: 'POST', async: false, url: url,
+			beforeSend: function(xhr) { xhr.setRequestHeader('X-CSRFToken', token); },
+			data: {name: name, layer_id: layerId},
+			error: function() {}
+		});
+	};
+	$(window).on('pagehide', send);
+	$(window).on('beforeunload', send);
+}
+
 var SymbologyUtils = function(map, layer_id, layer, featureType, previewUrl, fonts, alphanumericFields) {
 	this.map = map;
 	this.layer = layer;
@@ -343,10 +399,11 @@ SymbologyUtils.prototype.getFilter = function(json_filter) {
 			
 		}
 		
-		var clause = '<ogc:' + operator + '>';
+		var isLike = json_filter.type == 'is_like';
+		var clause = '<ogc:' + operator + (isLike ? SYMBOLOGY_LIKE_ATTRS : '') + '>';
 		clause += 		'<ogc:PropertyName>' + json_filter.property_name + '</ogc:PropertyName>';
 		if (json_filter.type != 'is_null' && json_filter.type != 'is_not_null') {
-			clause += 		'<ogc:Literal>' + json_filter.value + '</ogc:Literal>';
+			clause += 		'<ogc:Literal>' + symbologyEscapeHtml(isLike ? symbologyLikePattern(json_filter.value) : json_filter.value) + '</ogc:Literal>';
 		}
 		clause += 	'</ogc:' + operator + '>';
 		if (json_filter.type == 'is_not_null') {
@@ -421,8 +478,9 @@ SymbologyUtils.prototype._expressionClause = function(item) {
 	if (!operator) {
 		return '';
 	}
-	var like = item.operation == 'is_like' ? ' wildCard="%" singleChar="." escapeChar="!"' : '';
-	return '<ogc:' + operator + like + '><ogc:PropertyName>' + field + '</ogc:PropertyName><ogc:Literal>' + symbologyEscapeHtml(item.value) + '</ogc:Literal></ogc:' + operator + '>';
+	var isLike = item.operation == 'is_like';
+	var value = isLike ? symbologyLikePattern(item.value) : item.value;
+	return '<ogc:' + operator + (isLike ? SYMBOLOGY_LIKE_ATTRS : '') + '><ogc:PropertyName>' + field + '</ogc:PropertyName><ogc:Literal>' + symbologyEscapeHtml(value) + '</ogc:Literal></ogc:' + operator + '>';
 };
 
 SymbologyUtils.prototype.getColorMap = function(entries) {

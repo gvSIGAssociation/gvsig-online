@@ -269,24 +269,8 @@
 	});
 {% block unique_symbol_v17 %}	
 {% endblock %}	
-	$(window).on("beforeunload", function(){
-		$.ajax({
-			type: "POST",
-			async: false,
-			url: "/gvsigonline/symbology/remove_temporal_preview/",
-			beforeSend:function(xhr){
-				xhr.setRequestHeader('X-CSRFToken', Cookies.get('csrftoken'));
-			},
-			data: {
-				name: "{{style.name}}",
-				layer_id: "{{layer_id}}"
-			},
-			success: function(response){
-				
-			},
-		    error: function(){}
-		});
-	});
+	// Borra la vista previa (<nombre>__tmp) al salir (SymbologyUtils.js)
+	symbologyRemovePreviewOnUnload("{{layer_id}}");
 	
 {% block unique_symbol_v18 %}{% endblock %}});
 </script>

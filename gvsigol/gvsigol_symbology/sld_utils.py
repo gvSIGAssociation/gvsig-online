@@ -35,7 +35,10 @@ def copy_resources(symbol, resource_path):
     symbolizers = Symbolizer.objects.filter(rule = symbol)
     for symbolizer in symbolizers:
         if hasattr(symbolizer, 'externalgraphicsymbolizer'):
-            local_path = symbolizer.externalgraphicsymbolizer.online_resource.replace(gvsigol.settings.MEDIA_URL, '')
-            file_name = local_path.split('/')[-1]
-            absolute_path = os.path.join(gvsigol.settings.MEDIA_ROOT, local_path)
-            utils.copy(absolute_path, resource_path + file_name)
+            # Solo ficheros dentro de MEDIA_ROOT: una ruta guardada que apunte fuera (absoluta,
+            # con «..» o externa) no se copia al ZIP de la biblioteca
+            online_resource = symbolizer.externalgraphicsymbolizer.online_resource
+            absolute_path = utils.media_file_path(online_resource)
+            if absolute_path is None or not os.path.isfile(absolute_path):
+                continue
+            utils.copy(absolute_path, resource_path + online_resource.split('/')[-1])

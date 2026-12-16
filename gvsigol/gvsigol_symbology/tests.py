@@ -764,7 +764,7 @@ class ViewHelpersTest(TestCase):
         with mock.patch.object(views, 'delete_preview_style') as dps, \
                 mock.patch.object(views, 'do_layer_cache_clear') as clear:
             resp = views._style_saved_response(None, style, layer, gs, 'nombre')
-        dps.assert_called_once_with(None, 'nombre', gs)
+        dps.assert_called_once_with(None, 'nombre', gs, layer=layer)
         gs.reload_nodes.assert_called_once_with()
         gs.updateThumbnail.assert_called_once_with(layer)
         clear.assert_called_once_with(layer, gs)
@@ -1311,11 +1311,13 @@ class ExternalGraphicSvgTest(TestCase):
         from gvsigol_symbology import external_graphics as eg
         f = SimpleUploadedFile('icono.png', self.PNG, content_type='image/png')
         ext, out, fmt = eg.prepare_upload(f)
-        self.assertEqual((ext, fmt), ('.png', None))
+        self.assertEqual((ext, fmt), ('.png', 'image/png'))   # formato por la firma real
         self.assertIs(out, f)
         self.assertEqual(out.read(), self.PNG)   # contenido intacto y puntero al inicio
         jpg = SimpleUploadedFile('foto.png', b'\xff\xd8\xff\xe0' + b'\x00' * 16)
-        self.assertEqual(eg.prepare_upload(jpg)[0], '.png')   # como antes: no se rechaza
+        self.assertEqual(eg.prepare_upload(jpg)[0::2], ('.png', 'image/jpeg'))   # no se rechaza
+        other = SimpleUploadedFile('raro.png', b'\x00' * 16)
+        self.assertEqual(eg.prepare_upload(other)[0::2], ('.png', None))   # como antes
 
     def test_valid_svg_is_kept_and_marked_as_svg(self):
         from django.core.files.uploadedfile import SimpleUploadedFile
@@ -1637,7 +1639,9 @@ class LibrarySymbolServicesCharacterizationTest(GoldenMixin, TestCase):
             gs2 = self._gs()
             self.assertTrue(services_library.update_symbol(request, _library_payload(sym_type, **changed),
                                                            lr.rule, lr, gs2))
-            updated = {'rows': _symbolizer_rows(lr.rule), 'sld': gs2.createStyle.call_args[0][1].decode('utf-8')}
+            # La edición publica con updateStyle (sin borrar antes el estilo de GeoServer)
+            gs2.deleteStyle.assert_not_called()
+            updated = {'rows': _symbolizer_rows(lr.rule), 'sld': gs2.updateStyle.call_args[0][2].decode('utf-8')}
             out[sym_type] = {'add': added, 'update': updated}
         self.assertGolden('legacy_library_services.json', _rows_json(out))
 
@@ -1734,6 +1738,7 @@ class LibraryUploadCharacterizationTest(GoldenMixin, TestCase):
                 f.write(body if isinstance(body, bytes) else body.encode('utf-8'))
         gs = mock.Mock()
         gs.createStyle.return_value = True
+        gs.getStyle.return_value = None   # GeoServer real: None si el estilo no existe
         servers = mock.Mock()
         servers.get_instance.return_value.get_default_server.return_value = gs
         libdir = os.path.join(tmp, 'libdir')

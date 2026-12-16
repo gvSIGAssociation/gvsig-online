@@ -14,10 +14,10 @@
                 <ogc:PropertyName>valor</ogc:PropertyName>
                 <ogc:Literal>0</ogc:Literal>
               </ogc:PropertyIsGreaterThanOrEqualTo>
-              <ogc:PropertyIsLessThanOrEqualTo>
+              <ogc:PropertyIsLessThan>
                 <ogc:PropertyName>valor</ogc:PropertyName>
                 <ogc:Literal>10</ogc:Literal>
-              </ogc:PropertyIsLessThanOrEqualTo>
+              </ogc:PropertyIsLessThan>
             </ogc:And>
           </ogc:Filter>
           <sld:PolygonSymbolizer>
@@ -41,10 +41,10 @@
                 <ogc:PropertyName>valor</ogc:PropertyName>
                 <ogc:Literal>10</ogc:Literal>
               </ogc:PropertyIsGreaterThanOrEqualTo>
-              <ogc:PropertyIsLessThanOrEqualTo>
+              <ogc:PropertyIsLessThan>
                 <ogc:PropertyName>valor</ogc:PropertyName>
                 <ogc:Literal>25.5</ogc:Literal>
-              </ogc:PropertyIsLessThanOrEqualTo>
+              </ogc:PropertyIsLessThan>
             </ogc:And>
           </ogc:Filter>
           <sld:PolygonSymbolizer>

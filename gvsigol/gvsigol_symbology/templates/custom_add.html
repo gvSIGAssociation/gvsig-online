@@ -137,24 +137,8 @@
 		updatePreview(layerId, codemirror, map);
 	});
 	
-	$(window).on("beforeunload", function(){
-		$.ajax({
-			type: "POST",
-			async: false,
-			url: "/gvsigonline/symbology/remove_temporal_preview/",
-			beforeSend:function(xhr){
-				xhr.setRequestHeader('X-CSRFToken', Cookies.get('csrftoken'));
-			},
-			data: {
-{% block custom_v15 %}				name: "{{style_name}}",
-{% endblock %}				layer_id: "{{layer_id}}"
-			},
-			success: function(response){
-				
-			},
-		    error: function(){}
-		});
-	});
+	// Borra la vista previa (<nombre>__tmp) al salir (SymbologyUtils.js)
+	symbologyRemovePreviewOnUnload("{{layer_id}}");
 	
 {% block custom_v16 %}{% endblock %}});
 

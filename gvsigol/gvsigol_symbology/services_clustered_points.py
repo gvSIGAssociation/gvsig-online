@@ -47,6 +47,11 @@ def create_style(request, json_data, layer, gs, is_preview=False):
         is_default = is_default,
         type = 'CP'
     )
+    # Escala del estilo, como en update_style (antes el alta no la guardaba y al editar salía vacía)
+    for key in ('minscale', 'maxscale'):
+        value = json_data.get(key)
+        if value not in (None, ''):
+            setattr(style, key, value)
     style.save()
     style_layer = StyleLayer(
         style = style,
@@ -147,18 +152,8 @@ def update_style(request, json_data, layer, gs, style, is_preview=False):
     style.sld = sld_text
     style.save(update_fields=['sld'])
 
-    if is_preview:
-        if gs.createOverwrittenStyle(style.name, sld_body, True, raw=True):
-            return style
-    else:
-        if gs.updateStyle(layer, style.name, sld_body, raw=True):
-            gs.setLayerStyle(layer, style.name, style.is_default)
-            return style
-        else:
-            # try to recover from inconsistent gvsigol - geoserver status
-            if utils.reset_geoserver_style(gs, layer, style):
-                gs.setLayerStyle(layer, style.name, style.is_default)
-                return style
+    # GeoServer falla -> se deshace el guardado (BD como estaba) y se devuelve None
+    return utils.publish_style_update(gs, layer, style, sld_body, is_preview=is_preview, raw=True)
 
 def get_conf(request, layer_id):
     return conf_builder.build_vector_conf(request, layer_id)

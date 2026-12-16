@@ -91,7 +91,7 @@
 			</div>
 			<div class="modal-footer">
 				<button id="button-delete-library-cancel" type="button" class="btn btn-default" data-dismiss="modal">{% trans "Cancel" %}</button>
-				<button id="button-delete-library-accept" type="button" class="btn btn-default">{% trans "Accept" %}</button>
+				<button id="button-delete-library-accept" type="button" class="btn btn-modal-accept">{% trans "Accept" %}</button>
 			</div>
 		</div>
 	</div>
@@ -164,7 +164,7 @@ $(document).ready(function() {
 	}
 	
 	function deleteLibrary(data){
-		$('#button-delete-library-accept').click( function() {
+		$('#button-delete-library-accept').off('click').on('click', function() {
 			$("body").overlay();
 			$.ajax({
 				type: 'POST',
@@ -178,7 +178,13 @@ $(document).ready(function() {
 					$.overlayout();
 					location.reload();
 				},
-				error: function(){}
+				error: function(xhr){
+					// antes la pantalla quedaba bloqueada sin mensaje
+					$('.modal').modal('hide');
+					$.overlayout();
+					var msg = (xhr.responseJSON && xhr.responseJSON.message) || gettext('The item could not be deleted');
+					messageBox.show('error', msg);
+				}
 			});
 		});
 	}

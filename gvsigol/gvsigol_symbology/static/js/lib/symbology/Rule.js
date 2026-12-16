@@ -250,10 +250,11 @@ Rule.prototype.registerEvents = function(type) {
 		$("#save-rule-metadata-" + self.id).on('click', function(e){
 			var name = $("#r-name-" + self.id).val();
 			var title = $("#r-title-" + self.id).val();
-			//var minscale = $("#r-minscale-" + self.id).val();
-			var minscale = $("#symbol-minscale").val();
-			//var maxscale = $("#r-maxscale-" + self.id).val();
-			var maxscale=$("#symbol-maxscale").val();
+			// Escala propia de la regla si se marca la casilla; si no, la del estilo. Antes se
+			// copiaba siempre la del estilo y los campos de la regla no servían de nada.
+			var custom = $(".has-custom-scale-denominator[data-orig=" + self.id + "]").is(':checked');
+			var minscale = custom ? $("#r-minscale-" + self.id).val() : $("#symbol-minscale").val();
+			var maxscale = custom ? $("#r-maxscale-" + self.id).val() : $("#symbol-maxscale").val();
 			
 			if(type == "intervals"){
 				var minvalue = $("#minvalue-" + self.id).val();
@@ -276,7 +277,14 @@ Rule.prototype.registerEvents = function(type) {
 		
 		var style_minscale = $("#symbol-minscale").val();
 		var style_maxscale = $("#symbol-maxscale").val();
-		if((self.minscale+"") != style_minscale || (self.maxscale+"") != style_maxscale){
+		// -1, vacío y null son «sin límite» (antes -1 frente a "" marcaba la casilla sin motivo)
+		var normScale = function(v) {
+			var n = parseFloat(v);
+			return (isNaN(n) || n < 0) ? '' : String(n);
+		};
+		$("#r-minscale-" + self.id).val(normScale(self.minscale));
+		$("#r-maxscale-" + self.id).val(normScale(self.maxscale));
+		if(normScale(self.minscale) != normScale(style_minscale) || normScale(self.maxscale) != normScale(style_maxscale)){
 			var id = self.id;
 			$(".has-custom-scale-denominator[data-orig="+id+"]").prop('checked', true);
 		}else{
@@ -499,7 +507,7 @@ Rule.prototype.getSymbolsFromLibrary = function(libraryId) {
 					if(symbolizers[0].type == 'ExternalGraphicSymbolizer') {
 						var graphic = JSON.parse(symbolizers[0].json);
 						symbolView += '<li>';
-						symbolView += 	'<img style="height: ' + graphic[0].fields.size + 'px; width: auto;" src="' + graphic[0].fields.online_resource + '" class="preview-eg"></img>';
+						symbolView += 	'<img style="height: ' + symbologyEscapeHtml(graphic[0].fields.size) + 'px; width: auto;" src="' + symbologyEscapeHtml(graphic[0].fields.online_resource) + '" class="preview-eg"></img>';
 						symbolView += 	'<a class="users-list-name" data-rid="' + response.rules[i].id + '" href="">' + symbologyEscapeHtml(response.rules[i].title) + '</a>';
 						symbolView += '</li>';
 						$(".users-list").append(symbolView);

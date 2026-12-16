@@ -491,25 +491,12 @@ def unique_values(layer, field):
 
 
 def minmax_values(layer, field):
-    '''Como get_minmax_values (la consulta escapa el campo como identificador).'''
-    import ast
+    '''Como get_minmax_values: {min, max} o None (tabla real de la capa, ver utils.layer_field_minmax).'''
     if not field:
         raise EditorError(_('Missing field'), 400)
     if layer.type not in VECTOR_LAYER_TYPES:
         raise EditorError(_('Not a vector layer'), 400)
-    connection = ast.literal_eval(layer.datastore.connection_params)
-    result = service_utils.get_minmax_query(connection.get('host'), connection.get('port'), connection.get('schema'),
-                                            connection.get('database'), connection.get('user'),
-                                            connection.get('passwd'), layer.name, field)
-    # get_minmax_query devuelve el JSON en texto ('{"min": .., "max": ..}') o {} si falla
-    if isinstance(result, str):
-        try:
-            result = json.loads(result)
-        except ValueError:
-            result = {}
-    if not isinstance(result, dict) or 'min' not in result or 'max' not in result:
-        return None
-    return {'min': result['min'], 'max': result['max']}
+    return utils.layer_field_minmax(layer, field)
 
 
 # --- Escritura (F2) -------------------------------------------------------------------------------
@@ -718,7 +705,7 @@ def aggregation_zones(request, layer):
 def _after_save(layer, gs, style, preview_name):
     '''Lo mismo que views._style_saved_response, sin la respuesta HTTP.'''
     from .views import delete_preview_style
-    delete_preview_style(None, preview_name, gs)
+    delete_preview_style(None, preview_name, gs, layer=layer)
     gs.reload_nodes()
     if style.is_default:
         try:
@@ -962,6 +949,10 @@ def import_sld(layer, upload, name=None, title=None, is_default=False, style_typ
     if Style.objects.filter(name=name).exists():
         raise EditorError(_('There is already a style named') + ' ' + name, 400)
     gs = geoserver_for(layer)
+    # Un estilo de GeoServer ajeno a gvSIG con ese nombre no se pisa (ver new_style_name_error)
+    name_error = utils.new_style_name_error(gs, name, layer)
+    if name_error:
+        raise EditorError(name_error, 400)
     from . import services
     try:
         ok = services.sld_import(name, bool(is_default), layer.id, upload, gs, style_type=style_type,

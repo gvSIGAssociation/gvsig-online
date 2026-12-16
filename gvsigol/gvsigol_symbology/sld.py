@@ -1425,6 +1425,24 @@ class RasterSymbolizer(SLDNode):
                 docstring="Color map."))
 
 
+# Comodines de PropertyIsLike («Contiene»)
+LIKE_WILDCARD = '%'
+LIKE_SINGLE_CHAR = '.'
+LIKE_ESCAPE = '!'
+
+
+def like_pattern(value):
+    '''Literal de «Contiene»: %valor% con . y ! escapados.
+
+    Si el valor ya lleva %, se respeta tal cual (patrón escrito a mano, como antes).
+    '''
+    text = '' if value is None else str(value)
+    if LIKE_WILDCARD in text:
+        return text
+    text = text.replace(LIKE_ESCAPE, LIKE_ESCAPE * 2).replace(LIKE_SINGLE_CHAR, LIKE_ESCAPE + LIKE_SINGLE_CHAR)
+    return LIKE_WILDCARD + text + LIKE_WILDCARD
+
+
 class PropertyCriterion(SLDNode):
     """
     General property criterion class for all property comparitors.
@@ -1469,6 +1487,12 @@ class PropertyCriterion(SLDNode):
             self._parent.append(self._node)
         else:
             self._node = xpath[0]
+        if name == 'PropertyIsLike' and self._node.get('wildCard') is None:
+            # Filter 1.0 exige los tres atributos; sin ellos GeoServer no sabe qué es comodín
+            # (mismos caracteres que el editor del navegador, SymbologyUtils.js)
+            self._node.set('wildCard', LIKE_WILDCARD)
+            self._node.set('singleChar', LIKE_SINGLE_CHAR)
+            self._node.set('escape', LIKE_ESCAPE)
 
         setattr(self.__class__, 'PropertyName', SLDNode.makeproperty('ogc', name='PropertyName',
                 docstring="The name of the property to compare."))

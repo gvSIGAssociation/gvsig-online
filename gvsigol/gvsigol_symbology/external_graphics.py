@@ -186,14 +186,26 @@ def prepare_upload(uploaded):
     '''
     Fichero subido -> (extensión, fichero a guardar, formato o None).
     - SVG: limpio, con extensión .svg y formato image/svg+xml.
-    - Cualquier otro: igual que siempre (.png, el fichero tal cual y sin forzar formato).
+    - Cualquier otro: igual que siempre (.png y el fichero tal cual). El formato sale de la
+      firma real (PNG, GIF o JPEG), no del selector del navegador; si no se reconoce, None.
     '''
     data = uploaded.read()
     uploaded.seek(0)
     if not is_png(data) and looks_like_svg(data, getattr(uploaded, 'name', '')):
         clean = sanitize_svg(data)
         return '.svg', ContentFile(clean), FORMAT_SVG
-    return '.png', uploaded, None
+    return '.png', uploaded, raster_format(data)
+
+
+def raster_format(data):
+    '''Formato MIME por la firma del fichero (None si no es PNG, GIF ni JPEG).'''
+    if is_png(data):
+        return FORMAT_PNG
+    if data[:6] in (b'GIF87a', b'GIF89a'):
+        return 'image/gif'
+    if data[:3] == b'\xff\xd8\xff':
+        return 'image/jpeg'
+    return None
 
 
 def sanitize_svg_file(path):

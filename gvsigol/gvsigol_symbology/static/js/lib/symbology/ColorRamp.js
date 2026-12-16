@@ -102,9 +102,9 @@ ColorRamp.prototype.getColorRampUI = function(rule_entry) {
 	ui += 		'</span>';
 	ui += 	'</td>';
 	ui += 	'<td id="color-map-entry-preview-div-' + rule_entry.id + '">' + rule_entry.id + '</td>';
-	ui += 	'<td id="color-map-entry-preview-quantity-' + rule_entry.id + '"><input class="form-control percentaje-chooser" type="number" min="0" max="100" step="1" value="' + rule_entry.quantity + '" oninput="if(this.value>100)this.value=100;if(this.value<0)this.value=0"/></td>';
-	ui += 	'<td id="color-map-entry-preview-color-' + rule_entry.id + '"><input type="color" value="' + rule_entry.color + '" class="form-control color-chooser"></td>';
-	ui += 	'<td id="color-map-entry-preview-alpha-' + rule_entry.id + '"><input type="number" value="' + rule_entry.alpha + '" min=0 max=1 step=0.01 class="form-control alpha-chooser" oninput="if(this.value>1)this.value=1;if(this.value<0)this.value=0"></td>';
+	ui += 	'<td id="color-map-entry-preview-quantity-' + rule_entry.id + '"><input class="form-control percentaje-chooser" type="number" min="0" max="100" step="1" value="' + symbologyEscapeHtml(rule_entry.quantity) + '" oninput="if(this.value>100)this.value=100;if(this.value<0)this.value=0"/></td>';
+	ui += 	'<td id="color-map-entry-preview-color-' + rule_entry.id + '"><input type="color" value="' + symbologyEscapeHtml(rule_entry.color) + '" class="form-control color-chooser"></td>';
+	ui += 	'<td id="color-map-entry-preview-alpha-' + rule_entry.id + '"><input type="number" value="' + symbologyEscapeHtml(rule_entry.alpha) + '" min=0 max=1 step=0.01 class="form-control alpha-chooser" oninput="if(this.value>1)this.value=1;if(this.value<0)this.value=0"></td>';
 	ui += 	'<td><a class="delete-color-map-entry delete-color-map-entry-link-' + rule_entry.id + '" data-colormapentryid="' + rule_entry.id + '" href="javascript:void(0)"><i class="fa fa-times text-danger"></i></a></td>';
 	ui += '</tr>';	
 	

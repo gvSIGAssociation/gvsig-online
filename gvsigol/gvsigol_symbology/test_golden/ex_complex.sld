@@ -41,7 +41,7 @@
                 <ogc:PropertyName>c</ogc:PropertyName>
                 <ogc:Literal>x</ogc:Literal>
               </ogc:PropertyIsEqualTo>
-              <ogc:PropertyIsLike>
+              <ogc:PropertyIsLike wildCard="%" singleChar="." escape="!">
                 <ogc:PropertyName>c</ogc:PropertyName>
                 <ogc:Literal>y%</ogc:Literal>
               </ogc:PropertyIsLike>

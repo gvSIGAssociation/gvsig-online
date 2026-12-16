@@ -76,10 +76,23 @@ Expressions.prototype.updateLabelForm = function() {
 
 };
 
+// Id para una regla nueva: máximo + 1 (como UniqueValues.addSingleValue). Con rules.length, tras
+// borrar una regla el id chocaba con otro: «Editar filtro» y «Eliminar» actuaban sobre la equivocada.
+Expressions.prototype.nextRuleId = function() {
+	var nextId = 0;
+	for (var j=0; j<this.rules.length; j++) {
+		var ruleId = parseInt(this.rules[j].id);
+		if (!isNaN(ruleId) && ruleId >= nextId) {
+			nextId = ruleId + 1;
+		}
+	}
+	return nextId;
+};
+
 Expressions.prototype.addNewRule = function() {
 	var self = this;
 
-	var id = this.rules.length;
+	var id = this.nextRuleId();
 	var name = gettext('rule') + '_' + id;
 	var title = gettext('Rule') + ' ' + id;
 	var minscale = $('#symbol-minscale').val();
@@ -103,7 +116,7 @@ Expressions.prototype.addNewRule = function() {
 	rule.preview();
 	this.addRule(rule);
 
-	$(".create-expression").on('click', function(e){
+	$(".create-expression").off('click.expressions').on('click.expressions', function(e){
 		e.preventDefault();
 		self.getFilterFormUI(this.dataset.ruleid);
 		$('#modal-expression').modal('show');
@@ -124,7 +137,7 @@ Expressions.prototype.addOtherValues = function() {
 		messageBox.show('warning', gettext('There is already a rule for the other values'));
 		return null;
 	}
-	var id = this.rules.length;
+	var id = this.nextRuleId();
 	var name = "rule_" + id;
 	var title = gettext('Other values');
 	var options = {
@@ -215,7 +228,6 @@ Expressions.prototype.getFilterFormUI = function(ruleid) {
 					e.preventDefault();
 					self.deleteExpression(this.dataset.expressionid);
 					this.parentNode.parentNode.parentNode.remove();
-					self.expressions_counter = self.expressions_counter - 1;
 				});
 				self.registerFilterEvents(self.expressions_counter);
 				self.expressions_counter = self.expressions_counter + 1;
@@ -262,6 +274,16 @@ Expressions.prototype.getFilterFormUI = function(ruleid) {
 		var ruleid = this.dataset.ruleid;
 		var rule = self.getRuleById(ruleid);
 
+		// Todas las condiciones completas (antes solo se miraba la primera y el guardado fallaba sin explicar)
+		for(var k=0; k<self.expressions.length; k++){
+			var cond = self.expressions[k];
+			if(cond.type == 'expression' && self.expressions.length > 1 &&
+					(!cond.field || !cond.operation ||
+					 (!expressionOmitsValue(cond.operation) && (cond.value === undefined || cond.value === null || cond.value === '')))){
+				messageBox.show('warning', gettext('Complete all the conditions of the filter or remove the empty ones'));
+				return;
+			}
+		}
 		if(self.expressions.length > 1 || 
 				(self.expressions.length >0 && self.expressions[0].field != "" && self.expressions[0].operation != "" )){
 			for(var i=0; i<self.expressions.length; i++){
@@ -309,7 +331,6 @@ Expressions.prototype.addNewExpression = function(ruleid) {
 		e.preventDefault();
 		self.deleteExpression(this.dataset.expressionid);
 		this.parentNode.parentNode.parentNode.remove();
-		self.expressions_counter = self.expressions_counter - 1;
 	});
 	self.registerFilterEvents(self.expressions_counter);
 	self.expressions_counter = self.expressions_counter + 1;
@@ -370,7 +391,7 @@ Expressions.prototype.removeExpression = function(expressionid, component) {
 	
 	self.deleteExpression(expressionid);
 	component.parent().parent().parent().remove();
-	self.expressions_counter = self.expressions_counter - 1;
+	// (el contador no baja: los ids de condición no se reutilizan)
 };
 
 Expressions.prototype.getExpressionById = function(id) {
@@ -742,7 +763,7 @@ Expressions.prototype.loadRules = function(rules) {
 		rule.preview();
 		this.addRule(rule);
 
-		$(".create-expression").on('click', function(e){
+		$(".create-expression").off('click.expressions').on('click.expressions', function(e){
 			e.preventDefault();
 			self.getFilterFormUI(this.dataset.ruleid);
 			$('#modal-expression').modal('show');

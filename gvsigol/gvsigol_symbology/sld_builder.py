@@ -25,12 +25,15 @@
 from .models import Rule as ModelRule, Symbolizer as ModelSymbolizer, ColorMapEntry as ModelColorMapEntry
 from gvsigol_symbology.sld import StyledLayerDescriptor, PointSymbolizer, LineSymbolizer, PolygonSymbolizer, TextSymbolizer, \
     Graphic, Mark, Fill, Stroke, Label, Font, Halo, RasterSymbolizer, ColorMap, ExternalGraphic, Filter, PropertyCriterion, \
-    Geometry, Function, LabelPlacement, LinePlacement, PointPlacement, AnchorPoint, SLDNode, SLDNode
+    Geometry, Function, LabelPlacement, LinePlacement, PointPlacement, AnchorPoint, SLDNode, SLDNode, like_pattern
+import logging
 from . import utils
 from . import label_options, label_sld, symbol_options, symbol_sld
 import json
 import sys
 import re
+
+LOG = logging.getLogger('gvsigol')
 
 CDATA_pattern_ = re.compile(r"<!\[CDATA\[.*?\]\]>", re.DOTALL)
 
@@ -78,13 +81,14 @@ def build_sld(layer, style, single_symbol = False):
         groups = [group for group in groups if group]
         while len(style_nodes) < len(groups):
             style_nodes.append(_extra_feature_type_style(user_style))
+    tops = between_tops(rules)
     for index, (feature_style, group) in enumerate(zip(style_nodes, groups)):
         group_type = group_types[index] if group_types else style.type
         for r in group:
             symbolizers = ModelSymbolizer.objects.filter(rule=r).order_by('-order')
             if field_geom is None:
                 field_geom = utils.get_geometry_field(layer)
-            create_rule(r, symbolizers, feature_style, field_geom, group_type)
+            create_rule(r, symbolizers, feature_style, field_geom, group_type, tops=tops)
     
     sld_body = style_layer_descriptor.as_sld(True)
     stacker = (style.type == 'CP' and not single_symbol) or (group_types is not None)
@@ -249,6 +253,54 @@ def _property_is_null_filter(rule, field, negated=False):
     return f
 
 
+def _filter_literal(operation, value):
+    '''Valor del filtro: en «Contiene», %valor% (antes el usuario tenía que escribir los comodines).'''
+    return like_pattern(value) if operation == 'is_like' else value
+
+
+def between_tops(rules):
+    '''Por campo, el máximo de los intervalos (is_between) de las reglas.
+
+    Las clases de «Intervalos» comparten extremos (el máximo de una es el mínimo de la siguiente):
+    con [mín, máx] en todas, un valor justo en el límite cumplía dos reglas y se pintaba dos veces.
+    Ahora cada clase es [mín, máx) salvo la que llega al máximo, que es [mín, máx].
+    '''
+    tops = {}
+    for r in rules:
+        f = _between_filter(getattr(r, 'filter', None))
+        if f is None:
+            continue
+        try:
+            top = float(f.get('value2'))
+        except (TypeError, ValueError):
+            continue
+        field = f.get('field')
+        if field not in tops or top > tops[field]:
+            tops[field] = top
+    return tops
+
+
+def _between_filter(raw):
+    try:
+        f = json.loads(raw) if isinstance(raw, str) else raw
+    except (TypeError, ValueError):
+        return None
+    if isinstance(f, dict) and f.get('operation') == 'is_between':
+        return f
+    return None
+
+
+def between_upper_inclusive(f, tops):
+    '''¿El máximo del intervalo f entra en la clase? Sí si no se sabe (tops None) o es el último.'''
+    if not tops:
+        return True
+    top = tops.get(f.get('field'))
+    try:
+        return top is None or float(f.get('value2')) >= top
+    except (TypeError, ValueError):
+        return True
+
+
 def build_complex_filter(filters, rule):
     complex_filter = None
     operator = None
@@ -260,9 +312,14 @@ def build_complex_filter(filters, rule):
             else:
                 f = Filter(rule)
                 filter_op = get_filter_section(f, operation)
+                if get_operation_name(operation) is None or not item.get('field'):
+                    # Condición incompleta (sin campo u operación): antes TypeError ('ogc:' + None) y la
+                    # vista previa o el guardado fallaban sin explicación. El editor ya no deja enviarla.
+                    LOG.warning('Expresión incompleta ignorada: %s', item)
+                    continue
                 filter_op = PropertyCriterion(f, get_operation_name(operation))
                 filter_op.PropertyName = item.get('field')
-                filter_op.Literal = item.get('value')
+                filter_op.Literal = _filter_literal(operation, item.get('value'))
             
             if complex_filter == None:
                 complex_filter = f
@@ -318,12 +375,14 @@ def _extra_feature_type_style(user_style):
     return style
 
 
-def create_rule(r, symbolizers, feature_type_style, geom_field=None, style_type=None, ignore_options=False):
+def create_rule(r, symbolizers, feature_type_style, geom_field=None, style_type=None, ignore_options=False,
+                tops=None):
     min_scale_denominator = None
     max_scale_denominator = None
-    if r.minscale >= 0:
+    if r.minscale is not None and r.minscale > 0:
         min_scale_denominator = r.minscale
-    if r.maxscale >= 0:
+    if r.maxscale is not None and r.maxscale > 0:
+        # 0 es «sin límite» (como scale_range y el visor): MaxScaleDenominator=0 ocultaba la regla
         max_scale_denominator = r.maxscale
         
     rule = feature_type_style.create_rule(
@@ -351,10 +410,13 @@ def create_rule(r, symbolizers, feature_type_style, geom_field=None, style_type=
                             rule, f[0].get('field'), f[0].get('operation') == 'is_not_null')
                     
                     else:
-                        rule.create_filter(f[0].get('field'), get_operation_symbol(f[0].get('operation')), f[0].get('value'))
+                        rule.create_filter(f[0].get('field'), get_operation_symbol(f[0].get('operation')),
+                                           _filter_literal(f[0].get('operation'), f[0].get('value')))
                     
                 elif len(f) >= 3:
-                    rule.Filter = build_complex_filter(f, rule)
+                    complex_filter = build_complex_filter(f, rule)
+                    if complex_filter is not None:
+                        rule.Filter = complex_filter
             else:
                 if f.get('operation') == 'is_between':
                     f1 = Filter(rule)
@@ -363,9 +425,12 @@ def create_rule(r, symbolizers, feature_type_style, geom_field=None, style_type=
                     f1.PropertyIsGreaterThanOrEqualTo.Literal = str(f.get('value1'))
                     
                     f2 = Filter(rule)
-                    f2.PropertyIsLessThanOrEqualTo = PropertyCriterion(f2, 'PropertyIsLessThanOrEqualTo')
-                    f2.PropertyIsLessThanOrEqualTo.PropertyName = f.get('field')
-                    f2.PropertyIsLessThanOrEqualTo.Literal = str(f.get('value2'))
+                    upper = ('PropertyIsLessThanOrEqualTo' if between_upper_inclusive(f, tops)
+                             else 'PropertyIsLessThan')
+                    criterion = PropertyCriterion(f2, upper)
+                    setattr(f2, upper, criterion)
+                    criterion.PropertyName = f.get('field')
+                    criterion.Literal = str(f.get('value2'))
                     
                     rule.Filter = f1 + f2 
                     
@@ -375,7 +440,8 @@ def create_rule(r, symbolizers, feature_type_style, geom_field=None, style_type=
                             rule, f.get('field'), f.get('operation') == 'is_not_null')
                     
                     else:
-                        rule.create_filter(f.get('field'), get_operation_symbol(f.get('operation')), f.get('value'))
+                        rule.create_filter(f.get('field'), get_operation_symbol(f.get('operation')),
+                                           _filter_literal(f.get('operation'), f.get('value')))
     
     for s in symbolizers:
         geometry_symbolizer = None if ignore_options else _new_geometry_symbolizer(s)
