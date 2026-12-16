@@ -104,6 +104,7 @@ from psycopg2 import sql
 from datetime import datetime
 import json
 import os
+from gvsigol_core.public_api.throttling import public_api_throttle
 
 _ETL_CELERY_RUNNING = frozenset({
     'PENDING', 'RECEIVED', 'STARTED', 'RETRY', 'PROCESSING', 'PROGRESS',
@@ -246,6 +247,7 @@ def get_etl_connections_list(request):
     return [{"name": c.name, "type": c.type} for c in connections]
 
 
+@public_api_throttle()
 def get_conf(request):
     if request.method == 'POST':
         response = {
@@ -2066,6 +2068,7 @@ def etl_entities_segex(request):
 
             return HttpResponse(response, content_type="application/json")
 
+@public_api_throttle()
 def etl_types_segex(request):
     if request.method == 'POST':
         form = UploadFileForm(request.POST)
