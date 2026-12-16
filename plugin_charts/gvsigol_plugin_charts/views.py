@@ -40,6 +40,7 @@ from . import utils
 import json
 import logging
 from urllib.parse import urlparse
+from gvsigol_core.public_api.throttling import public_api_throttle
 
 logger = logging.getLogger(__name__)
 
@@ -150,6 +151,7 @@ def save_chart_conf_from_post(request):
     return json.dumps(conf), None
 
 
+@public_api_throttle()
 def get_conf(request):
     if request.method == 'POST': 
         chart_layers = Chart.objects.values('layer').distinct()
@@ -406,6 +408,7 @@ def chart_delete(request):
 
 
 #@login_required(login_url='/gvsigonline/auth/login_user/')   
+@public_api_throttle()
 def view(request):
     if request.method == 'POST':
         try:
@@ -438,6 +441,7 @@ def view(request):
         return HttpResponse(json.dumps(response, indent=4), content_type='application/json')
 
 #@login_required(login_url='/gvsigonline/auth/login_user/')   
+@public_api_throttle()
 def single_chart(request):
     if request.method == 'POST':
         try:
