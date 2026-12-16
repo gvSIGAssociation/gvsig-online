@@ -77,9 +77,8 @@ _valid_name_regex=re.compile("^[a-zA-Z_][a-zA-Z0-9_]*$")
 @require_safe
 @staff_required
 def survey_list(request):
-    admin_role = auth_backend.get_admin_role()
     user_roles = auth_backend.get_roles(request)
-    if admin_role in user_roles:
+    if request.user.is_superuser:
         # Es admin
         surveys = list(Survey.objects.all().order_by('id'))
     else:
@@ -97,9 +96,8 @@ def survey_list(request):
 def surveys(request):
     surveys = []
     
-    admin_role = auth_backend.get_admin_role()
     user_roles = auth_backend.get_roles(request)
-    if admin_role in user_roles:
+    if request.user.is_superuser:
         # Es admin
         for survey in Survey.objects.all().order_by('id'):
             aux = {
@@ -436,10 +434,6 @@ def survey_permissions(request, survey_id):
         except Exception as e:
             return HttpResponseNotFound('<h1>Survey not found{0}</h1>'.format(survey.name))
         
-        agroup = auth_backend.get_admin_role()
-        
-        read_roles = []
-        
         # clean existing groups and assign them again if necessary
         SurveyReadGroup.objects.filter(survey=survey).delete()
         for role in assigned_read_roles:
@@ -484,12 +478,12 @@ def get_all_read_roles_checked_by_survey(survey):
             role = {}
             for lrg in read_roles:
                 if lrg.role == role:
-                    group['read_checked'] = True
+                    role['read_checked'] = True
             
             role['id'] = r
             role['name'] = r
             role['description'] = ''
-            roles.append(group)
+            roles.append(role)
     
     return roles  
 
@@ -503,7 +497,7 @@ def get_all_write_roles_checked_by_survey(survey):
             role = {}
             for lrg in write_roles:
                 if lrg.role == r:
-                    group['write_checked'] = True
+                    role['write_checked'] = True
             
             role['id'] = r
             role['name'] = r
