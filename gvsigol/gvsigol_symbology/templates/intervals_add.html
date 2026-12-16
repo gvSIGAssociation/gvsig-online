@@ -86,13 +86,14 @@
 					</div>
 					<div class="col-md-2 form-group">
 						<label>{% trans "Select number of intervals" %}</label>
-{% block intervals_v7 %}			    		<input name="number-of-intervals" id="number-of-intervals" type="number" step="any" value="0" class="form-control">
+{% block intervals_v7 %}			    		<input name="number-of-intervals" id="number-of-intervals" type="number" min="1" step="1" value="0" aria-describedby="rules-toolbar-status" class="form-control">
 {% endblock %}					</div>
 					
 					<div class="col-md-4 form-group">
 						<label class="gol-sym-label-spacer" aria-hidden="true">&nbsp;</label>
 						<button id="select-ramp-color" class="btn-pf-secondary gol-sym-btn-block"><i class="fa fa-barcode"></i> {% trans "Apply ramp color" %}</button>
 					</div>
+					<p id="rules-toolbar-status" class="gol-sym-field-status is-invalid" aria-live="polite"></p>
 				</div>
 				
 				<div id="rules" class="row" data-empty-text="{% trans "There are no rules yet. Use the toolbar above to create them." %}"></div>
@@ -359,18 +360,38 @@ $(document).ready(function() {
 		intervals.showLabel();
 	});
 	
+	// Validación de la barra de reglas. Al cambiar campo o nº de intervalos solo se avisa
+	// en línea (#19180); el aviso emergente queda para Guardar / Actualizar previsualización.
+	function getRulesToolbarError() {
+		if (!$('#select-numeric-field').val()) {
+			return { control: $('#select-numeric-field'), message: gettext('You must select a field') };
+		}
+		if (!(parseInt($('#number-of-intervals').val(), 10) > 0)) {
+			return { control: $('#number-of-intervals'), message: gettext('The number of intervals must be greater than 0') };
+		}
+		return null;
+	}
+
+	function showRulesToolbarError(error) {
+		$('#select-numeric-field, #number-of-intervals').removeClass('gol-sym-input-invalid').removeAttr('aria-invalid');
+		if (error) {
+			error.control.addClass('gol-sym-input-invalid').attr('aria-invalid', 'true');
+		}
+		$('#rules-toolbar-status').text(error ? error.message : '');
+	}
+
+	function validateRulesToolbar() {
+		var error = getRulesToolbarError();
+		showRulesToolbarError(error);
+		if (error) {
+			messageBox.show('warning', error.message);
+		}
+		return !error;
+	}
+
 	$("#save-legend").on('click', function(e){
 		if ($("#style-name").val() != '') {
-			var selectedField = $('#select-numeric-field').val();
-			var numberOfIntervals = $('#number-of-intervals').val();
-			
-			if (selectedField == null) {
-				messageBox.show('warning', gettext('You must select a field'));
-				
-			} else if (parseInt(numberOfIntervals) <= 0 ) {
-				messageBox.show('warning', gettext('The number of intervals must be greater than 0'));
-				
-			} else {
+			if (validateRulesToolbar()) {
 {% block intervals_v13 %}				intervals.save(layerId);
 {% endblock %}			}
 			
@@ -383,16 +404,7 @@ $(document).ready(function() {
 	
 	$("#refresh-preview").on('click', function(e){
 		if ($("#style-name").val() != '') {
-			var selectedField = $('#select-numeric-field').val();
-			var numberOfIntervals = $('#number-of-intervals').val();
-			
-			if (selectedField == null) {
-				messageBox.show('warning', gettext('You must select a field'));
-				
-			} else if (parseInt(numberOfIntervals) <= 0 ) {
-				messageBox.show('warning', gettext('The number of intervals must be greater than 0'));
-				
-			} else {
+			if (validateRulesToolbar()) {
 				intervals.updatePreview(layerId);
 			}
 			
@@ -412,78 +424,38 @@ $(document).ready(function() {
 {% block intervals_v14 %}{% endblock %}		$("#select-numeric-field").append('<option value="' + symbologyEscapeHtml(field_name) + '">' + symbologyEscapeHtml(field_name_trans) + '</option>');
 	}
 {% block intervals_v15 %}{% endblock %}	
-	$("#select-numeric-field").on('change', function(e) {
+	function loadIntervalRules() {
 		$(".users-list").empty();
-		var selectedField = this.value;
-		var numberOfIntervals = $('#number-of-intervals').val();
-		
-		if (selectedField == null) {
-			messageBox.show('warning', gettext('You must select a field'));
-			
-		} else if (parseInt(numberOfIntervals) <= 0 ) {
-			messageBox.show('warning', gettext('The number of intervals must be greater than 0'));
-			
-		} else {
-			$.ajax({
-				type: "POST",
-				async: false,
-				url: "/gvsigonline/symbology/get_minmax_values/",
-				beforeSend:function(xhr){
-					xhr.setRequestHeader('X-CSRFToken', Cookies.get('csrftoken'));
-				},
-				data: {
-					layer_id: layerId,
-					field: selectedField
-				},
-				success: function(response){
-					intervals.load(response, selectedField, numberOfIntervals);	
-					$(".delete-rule").on('click', function(e){
-						intervals.deleteRule(this.dataset.ruleid);
-					});
-				},
-			    error: function(){}
-			});
-			
+		var error = getRulesToolbarError();
+		showRulesToolbarError(error);
+		if (error) {
+			return;
 		}
-		
-	});
-	
-	$('#number-of-intervals').on('change', function(e) {
-		
-		$(".users-list").empty();
 		var selectedField = $('#select-numeric-field').val();
-		var numberOfIntervals = this.value;
-		
-		if (selectedField == null) {
-			messageBox.show('warning', gettext('You must select a field'));
-			
-		} else if (parseInt(numberOfIntervals) <= 0 ) {
-			messageBox.show('warning', gettext('The number of intervals must be greater than 0'));
-			
-		} else {
-			$.ajax({
-				type: "POST",
-				async: false,
-				url: "/gvsigonline/symbology/get_minmax_values/",
-				beforeSend:function(xhr){
-					xhr.setRequestHeader('X-CSRFToken', Cookies.get('csrftoken'));
-				},
-				data: {
-					layer_id: layerId,
-					field: selectedField
-				},
-				success: function(response){
-					intervals.load(response, selectedField, numberOfIntervals);	
-					$(".delete-rule").on('click', function(e){
-						intervals.deleteRule(this.dataset.ruleid);
-					});
-				},
-			    error: function(){}
-			});
-			
-		}	
-	});
-	
+		var numberOfIntervals = parseInt($('#number-of-intervals').val(), 10);
+		$.ajax({
+			type: "POST",
+			async: false,
+			url: "/gvsigonline/symbology/get_minmax_values/",
+			beforeSend:function(xhr){
+				xhr.setRequestHeader('X-CSRFToken', Cookies.get('csrftoken'));
+			},
+			data: {
+				layer_id: layerId,
+				field: selectedField
+			},
+			success: function(response){
+				intervals.load(response, selectedField, numberOfIntervals);	
+				$(".delete-rule").on('click', function(e){
+					intervals.deleteRule(this.dataset.ruleid);
+				});
+			},
+		    error: function(){}
+		});
+	}
+
+	$("#select-numeric-field").on('change', loadIntervalRules);
+	$('#number-of-intervals').on('change', loadIntervalRules);
 	
 		
 	$("#select-ramp-color").on('click', function(e){

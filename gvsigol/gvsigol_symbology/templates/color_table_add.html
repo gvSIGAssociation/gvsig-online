@@ -102,13 +102,14 @@
 					</div>
 					<div class="col-md-2 form-group">
 						<label>{% trans "Select number of intervals" %}</label>
-{% block color_table_v9 %}			    		<input name="number-of-intervals" id="number-of-intervals" type="number" step="any" value="0" class="form-control">
+{% block color_table_v9 %}			    		<input name="number-of-intervals" id="number-of-intervals" type="number" min="1" step="1" value="0" aria-describedby="rules-toolbar-status" class="form-control">
 {% endblock %}					</div>
 					
 					<div class="col-md-4 form-group">
 						<label class="gol-sym-label-spacer" aria-hidden="true">&nbsp;</label>
 						<button id="select-ramp-color" class="btn-pf-secondary gol-sym-btn-block"><i class="fa fa-barcode"></i> {% trans "Apply ramp color" %}</button>
 					</div>
+					<p id="rules-toolbar-status" class="gol-sym-field-status is-invalid" aria-live="polite"></p>
 				</div>
 				
 				<div id="rules" class="row" data-empty-text="{% trans "There are no rules yet. Use the toolbar above to create them." %}"></div>
@@ -410,11 +411,12 @@ $(document).ready(function() {
 	$('#number-of-intervals').on('change', function(e) {
 		
 		$(".users-list").empty();
-		var numberOfIntervals = this.value;
-		if (parseInt(numberOfIntervals) <= 0 ) {
-			messageBox.show('warning', gettext('The number of intervals must be greater than 0'));
-			
-		} else {
+		var numberOfIntervals = parseInt(this.value, 10);
+		// Aviso en línea, sin ventana emergente (#19180)
+		var invalid = !(numberOfIntervals > 0);
+		$(this).toggleClass('gol-sym-input-invalid', invalid).attr('aria-invalid', invalid ? 'true' : null);
+		$('#rules-toolbar-status').text(invalid ? gettext('The number of intervals must be greater than 0') : '');
+		if (!invalid) {
 			if(rasterRange.min == null || rasterRange.max == null){
 				$.ajax({
 					type: 'POST',

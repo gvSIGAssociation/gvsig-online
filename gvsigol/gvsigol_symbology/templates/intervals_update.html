@@ -20,7 +20,7 @@
 									{% endif %}
 								</label>
 {% endblock %}
-{% block intervals_v7 %}			    		<input name="number-of-intervals" id="number-of-intervals" type="number" step="any" value="{{intervals}}" class="form-control">
+{% block intervals_v7 %}			    		<input name="number-of-intervals" id="number-of-intervals" type="number" min="1" step="1" value="{{intervals}}" aria-describedby="rules-toolbar-status" class="form-control">
 {% endblock %}
 {% block intervals_v8 %}
 {% endblock %}

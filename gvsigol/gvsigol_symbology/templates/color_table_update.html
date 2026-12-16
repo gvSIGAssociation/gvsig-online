@@ -52,7 +52,7 @@
 									<img style="max-width: 300px;" id="output-legend" class="output-legend" src="{{style.custom_legend_url}}"/>
 								</div>
 {% endblock %}
-{% block color_table_v9 %}			    		<input name="number-of-intervals" id="number-of-intervals" type="number" step="any" value="8" class="form-control">
+{% block color_table_v9 %}			    		<input name="number-of-intervals" id="number-of-intervals" type="number" min="1" step="1" value="8" aria-describedby="rules-toolbar-status" class="form-control">
 {% endblock %}
 {% block color_table_v10 %}	var rule_opts = {{rule|safe}};
 {% endblock %}

@@ -1772,6 +1772,15 @@
 .gol-symbology .gol-sym-rules-toolbar .gol-sym-label-spacer { display: none; }
 .gol-symbology .gol-sym-rules-toolbar .gol-sym-btn-block { width: auto; }
 .gol-symbology .gol-sym-rules-toolbar .text-muted { margin-left: 8px; }
+/* Aviso en línea de la barra de reglas (nº de intervalos / campo, #19180) */
+.gol-symbology .gol-sym-rules-toolbar .gol-sym-field-status {
+	flex: 0 0 100%;
+	margin: 0;
+	font-size: 12px;
+	line-height: 1.45;
+}
+.gol-symbology .gol-sym-rules-toolbar .gol-sym-field-status:empty { display: none; }
+.gol-symbology .gol-sym-field-status.is-invalid { color: #a93226; }
 @media (max-width: 767px) {
 	.gol-symbology .gol-sym-rules-toolbar select.form-control { min-width: 0; }
 }
