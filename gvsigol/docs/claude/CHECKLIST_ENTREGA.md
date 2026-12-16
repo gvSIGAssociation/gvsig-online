@@ -74,8 +74,10 @@ Claude: al cerrar una tarea, recorre esta lista y termina con el bloque «Estado
 - [ ] **Figuras del manual**: si la página usa figuras SVG generadas (`img/*.svg` creadas por
       `scripts/figuras`), ajustar el dibujo en `scripts/figuras/paginas/<módulo>.py`, regenerar con
       `generar.py` y revisar las previas PNG (`--previa`); no editar los SVG a mano. Para figuras
-      nuevas, preferir el generador a las capturas de pantalla. Cuando el generador admita idiomas,
-      generarlas también en los demás idiomas del manual.
+      nuevas, preferir el generador a las capturas de pantalla. Generarlas también en los demás
+      idiomas: textos visibles con `_()`, `export_textos.py`, `generar.py --pendientes --idioma <xx>`
+      hasta 0, traducciones en `scripts/figuras/textos/<módulo>.py` y `generar.py --idioma todos`
+      (ver «Idiomas» en `scripts/figuras/README.md`). El español debe salir idéntico.
 - [ ] **README del plugin** si cambian variables de entorno, comandos o requisitos.
 - [ ] Decisión de arquitectura relevante → anotarla (registro de decisiones, cuando exista).
 
