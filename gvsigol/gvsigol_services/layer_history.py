@@ -1095,12 +1095,9 @@ def operation_columns(layer, txid):
         return result
 
 
-def _changes_query(ctx, where_sql, params, limit=None, offset=0):
-    """Cambios con el estado anterior y el posterior de cada registro."""
-    page = sqlbuilder.SQL('')
-    if limit is not None:
-        page = sqlbuilder.SQL(' LIMIT {} OFFSET {}').format(
-            sqlbuilder.Literal(int(limit)), sqlbuilder.Literal(int(offset)))
+def _changes_sql(ctx, where_sql, page=None, order='DESC'):
+    """SELECT de los cambios con el estado anterior y el posterior de cada registro."""
+    page = page or sqlbuilder.SQL('')
     # Los cambios 'C' (valores de una columna borrada) solo tienen esa columna: no
     # cuentan como estado posterior del cambio anterior y no tienen "después"
     query = sqlbuilder.SQL("""
@@ -1120,10 +1117,20 @@ def _changes_query(ctx, where_sql, params, limit=None, offset=0):
                     ELSE {current} END AS new_row
         FROM h LEFT JOIN {data} t ON t.{pk} = CAST(h.pk AS {pktype})
         WHERE {where}
-        ORDER BY h.id DESC{page}""").format(
+        ORDER BY h.id {order}{page}""").format(
             hist=ctx.hist_ident, current=ctx.row_json('t'), data=ctx.data_ident,
             pk=sqlbuilder.Identifier(ctx.pk), pktype=sqlbuilder.SQL(ctx.pk_type),
-            where=where_sql, page=page)
+            where=where_sql, page=page, order=sqlbuilder.SQL('ASC' if order == 'ASC' else 'DESC'))
+    return query
+
+
+def _changes_query(ctx, where_sql, params, limit=None, offset=0):
+    """Cambios con el estado anterior y el posterior de cada registro."""
+    page = sqlbuilder.SQL('')
+    if limit is not None:
+        page = sqlbuilder.SQL(' LIMIT {} OFFSET {}').format(
+            sqlbuilder.Literal(int(limit)), sqlbuilder.Literal(int(offset)))
+    query = _changes_sql(ctx, where_sql, page)
     ctx.cursor.execute(query, params)
     result = []
     for (hid, pk, op, changed_at, txid, usr, label, old_row, new_row) in ctx.cursor.fetchall():
@@ -1144,6 +1151,117 @@ def _changes_query(ctx, where_sql, params, limit=None, offset=0):
             'changed_fields': changed,
         })
     return result
+
+
+def _structure_changes(ctx, date_from=None, date_to=None, user=None):
+    """
+    Altas y bajas de columnas anotadas en el registro de estructura, en orden
+    cronológico. La primera anotación es la estructura al activar el histórico.
+    """
+    if not _columns_log_exists(ctx):
+        return []
+    with_meta = _columns_log_has_meta(ctx.cursor)
+    tracked = 'tracked' if _columns_log_has(ctx.cursor, 'tracked') else 'TRUE'
+    ctx.cursor.execute(sqlbuilder.SQL("""
+        SELECT changed_at, txid, {meta}, columns, {tracked}
+        FROM {log} WHERE hist_table = %s ORDER BY id""").format(
+            log=sqlbuilder.Identifier(HISTORY_SCHEMA, COLUMNS_LOG),
+            meta=sqlbuilder.SQL('usr, label' if with_meta else 'NULL, NULL'),
+            tracked=sqlbuilder.SQL(tracked)), [ctx.lct.history_table])
+    rows = ctx.cursor.fetchall()
+    result = []
+    previous = None
+    for changed_at, txid, usr, label, columns, is_tracked in rows:
+        names = [c[1] for c in (columns or []) if isinstance(c, (list, tuple)) and len(c) > 1]
+        if previous is not None:
+            keep = True
+            if date_from is not None and changed_at < _aware(date_from):
+                keep = False
+            if date_to is not None and changed_at > _aware(date_to):
+                keep = False
+            if user and usr != user:
+                keep = False
+            if keep:
+                for name in names:
+                    if name not in previous:
+                        result.append(_export_row(changed_at, usr, label, txid, 'column_added', '', name))
+                for name in previous:
+                    if name not in names:
+                        result.append(_export_row(changed_at, usr, label, txid, 'column_removed', '', name))
+                if not is_tracked:
+                    for row in result:
+                        if row['txid'] == txid:
+                            row['outside'] = True
+        previous = names
+    return result
+
+
+def _export_row(date, usr, label, txid, change, pk, field, before=None, after=None):
+    return {'date': date, 'usr': usr, 'label': label, 'txid': txid, 'change': change,
+            'pk': pk, 'field': field, 'before': before, 'after': after, 'outside': False}
+
+
+EXPORT_BATCH = 2000
+
+
+def iter_export_rows(layer, date_from=None, date_to=None, user=None):
+    """
+    Historial completo de la capa para auditoría, en orden cronológico: una fila
+    por campo modificado (con el valor anterior y el nuevo), una por alta o borrado
+    de registro (con todos sus valores), una por columna borrada con sus valores
+    guardados y una por cada alta o baja de columna. La geometría solo se indica
+    (no se vuelca). Generador: lee la tabla de histórico por lotes.
+    """
+    with LayerHistoryContext(layer) as ctx:
+        structure = _structure_changes(ctx, date_from, date_to, user)
+        where = [sqlbuilder.SQL('TRUE')]
+        params = []
+        if date_from is not None:
+            where.append(sqlbuilder.SQL('h.changed_at >= %s'))
+            params.append(_aware(date_from))
+        if date_to is not None:
+            where.append(sqlbuilder.SQL('h.changed_at <= %s'))
+            params.append(_aware(date_to))
+        if user:
+            where.append(sqlbuilder.SQL('h.usr = %s'))
+            params.append(user)
+        query = _changes_sql(ctx, sqlbuilder.SQL(' AND ').join(where), order='ASC')
+        geom = ctx.geoms[0] if ctx.geoms else None
+        ignore = set(control_fields())
+        cursor = ctx.con.conn.cursor(name='gvsigol_history_export')
+        cursor.itersize = EXPORT_BATCH
+        try:
+            cursor.execute(query, params)
+            pending = list(structure)
+            while True:
+                batch = cursor.fetchmany(EXPORT_BATCH)
+                if not batch:
+                    break
+                for (_hid, pk, op, changed_at, txid, usr, label, old_row, new_row) in batch:
+                    while pending and pending[0]['date'] <= changed_at:
+                        yield pending.pop(0)
+                    before = {k: v for k, v in (old_row or {}).items() if k != geom and k not in ignore}
+                    after = {k: v for k, v in (new_row or {}).items() if k != geom and k not in ignore}
+                    if op == 'I':
+                        values = {k: v for k, v in after.items() if v is not None}
+                        yield _export_row(changed_at, usr, label, txid, 'insert', pk, '', after=values or None)
+                    elif op == 'D':
+                        values = {k: v for k, v in before.items() if v is not None}
+                        yield _export_row(changed_at, usr, label, txid, 'delete', pk, '', before=values or None)
+                    elif op == 'C':
+                        for name, value in before.items():
+                            yield _export_row(changed_at, usr, label, txid, 'column_values', pk, name, before=value)
+                    else:
+                        fields = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
+                        for name in fields:
+                            yield _export_row(changed_at, usr, label, txid, 'update', pk, name,
+                                              before.get(name), after.get(name))
+                        if geom and new_row is not None and (old_row or {}).get(geom) != new_row.get(geom):
+                            yield _export_row(changed_at, usr, label, txid, 'geometry', pk, geom)
+            for row in pending:
+                yield row
+        finally:
+            cursor.close()
 
 
 def operation_changes(layer, txid, limit=500, offset=0):

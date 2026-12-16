@@ -67,6 +67,7 @@ urlpatterns = [
 
     path('api/v1/layers/<int:lyr_id>/history/status/', api_history.LayerHistoryStatusView.as_view(), name='layer_history_status'),
     path('api/v1/layers/<int:lyr_id>/history/', api_history.LayerHistoryView.as_view(), name='layer_history'),
+    path('api/v1/layers/<int:lyr_id>/history/export/', api_history.LayerHistoryExportView.as_view(), name='layer_history_export'),
     path('api/v1/layers/<int:lyr_id>/history/operations/<int:txid>/', api_history.LayerHistoryOperationView.as_view(), name='layer_history_operation'),
     path('api/v1/layers/<int:lyr_id>/history/features/<str:feat_id>/', api_history.LayerHistoryFeatureView.as_view(), name='layer_history_feature'),
     path('api/v1/layers/<int:lyr_id>/history/deleted/', api_history.LayerHistoryDeletedView.as_view(), name='layer_history_deleted'),

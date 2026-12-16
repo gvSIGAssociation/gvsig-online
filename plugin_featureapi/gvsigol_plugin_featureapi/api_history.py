@@ -11,12 +11,17 @@
     consulta de operaciones y versiones, restauración a una fecha y deshacer.
     Todo requiere permiso de EDICIÓN en la capa.
 '''
+import csv
 import datetime
+import json
 import logging
+import re
 
+from django.http import StreamingHttpResponse
 from django.http.response import JsonResponse
 from django.utils import dateparse, timezone
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.renderers import BaseRenderer, JSONRenderer
 from rest_framework.views import APIView
 
 from gvsigol_plugin_baseapi.validation import Validation, HttpException
@@ -97,10 +102,17 @@ def _untracked(layer, lct):
         return None
 
 
-def _serialize_changes(changes):
+def _serialize_changes(changes, texts=None):
     for c in changes:
         c['date'] = _iso(c['date'])
+        if texts is not None:
+            c['label'] = _translate_label(c.get('label'), texts) or c.get('label')
     return changes
+
+
+def _request_texts(request):
+    """Textos en el idioma del visor (?lang=), para traducir las etiquetas de operación."""
+    return _export_texts(request.GET.get('lang') or getattr(request, 'LANGUAGE_CODE', None))
 
 
 def _get_layer(request, lyr_id, need_active=True):
@@ -156,6 +168,7 @@ class LayerHistoryStatusView(APIView):
                 'since': _iso(lh.history_since(lct)) if lct else None,
                 'retention_days': lct.retention_days if lct else None,
                 'can_restore': lct is not None and services_utils.can_write_layer(request, layer),
+                'can_export': lct is not None and request.user.is_superuser,
                 'untracked': _untracked(layer, lct),
             })
         except Exception as e:
@@ -177,11 +190,190 @@ class LayerHistoryView(APIView):
                 date_to=parse_datetime_param(request.GET.get('to'), 'to'),
                 user=request.GET.get('user') or None,
                 limit=limit, offset=offset)
+            texts = _request_texts(request)
             for op in ops:
                 op['date'] = _iso(op['date'])
+                op['label'] = _translate_label(op['label'], texts) or op['label']
             return JsonResponse({'total': total, 'limit': limit, 'offset': offset, 'operations': ops})
         except Exception as e:
             return _error_response(e)
+
+
+# Textos del CSV en el idioma del visor (?lang=). La etiqueta de la operación
+# ("Calculadora: campo X"...) se guarda al hacer el cambio y sale tal cual.
+EXPORT_TEXTS = {
+    'es': {
+        'columns': ('fecha', 'usuario', 'operacion', 'transaccion', 'cambio', 'registro',
+                    'campo', 'valor_anterior', 'valor_nuevo', 'fuera_de_gvsigol'),
+        'changes': {'insert': 'alta', 'update': 'modificacion', 'delete': 'borrado',
+                    'geometry': 'geometria', 'column_values': 'valores_columna_borrada',
+                    'column_added': 'columna_anadida', 'column_removed': 'columna_borrada'},
+        'yes': 'si', 'error': 'La exportación se ha interrumpido',
+    },
+    'en': {
+        'columns': ('date', 'user', 'operation', 'transaction', 'change', 'record',
+                    'field', 'previous_value', 'new_value', 'outside_gvsigol'),
+        'changes': {'insert': 'insert', 'update': 'update', 'delete': 'delete',
+                    'geometry': 'geometry', 'column_values': 'deleted_column_values',
+                    'column_added': 'column_added', 'column_removed': 'column_removed'},
+        'yes': 'yes', 'error': 'The export was interrupted',
+    },
+    'ca': {
+        'columns': ('data', 'usuari', 'operacio', 'transaccio', 'canvi', 'registre',
+                    'camp', 'valor_anterior', 'valor_nou', 'fora_de_gvsigol'),
+        'changes': {'insert': 'alta', 'update': 'modificacio', 'delete': 'esborrat',
+                    'geometry': 'geometria', 'column_values': 'valors_columna_esborrada',
+                    'column_added': 'columna_afegida', 'column_removed': 'columna_esborrada'},
+        'yes': 'si', 'error': "L'exportació s'ha interromput",
+    },
+    'pt-pt': {
+        'columns': ('data', 'utilizador', 'operacao', 'transacao', 'alteracao', 'registo',
+                    'campo', 'valor_anterior', 'valor_novo', 'fora_do_gvsigol'),
+        'changes': {'insert': 'insercao', 'update': 'modificacao', 'delete': 'eliminacao',
+                    'geometry': 'geometria', 'column_values': 'valores_coluna_eliminada',
+                    'column_added': 'coluna_adicionada', 'column_removed': 'coluna_eliminada'},
+        'yes': 'sim', 'error': 'A exportação foi interrompida',
+    },
+    'pt-br': {
+        'columns': ('data', 'usuario', 'operacao', 'transacao', 'alteracao', 'registro',
+                    'campo', 'valor_anterior', 'valor_novo', 'fora_do_gvsigol'),
+        'changes': {'insert': 'inclusao', 'update': 'alteracao', 'delete': 'exclusao',
+                    'geometry': 'geometria', 'column_values': 'valores_coluna_excluida',
+                    'column_added': 'coluna_adicionada', 'column_removed': 'coluna_excluida'},
+        'yes': 'sim', 'error': 'A exportação foi interrompida',
+    },
+}
+
+
+# Etiquetas de operación que guarda gvSIG Online: unas van siempre en español y
+# otras en el idioma del servidor al hacer el cambio. Se reconocen en cualquiera
+# de ellos y se escriben en el idioma de la exportación.
+LABEL_PATTERNS = (
+    ('calculator', re.compile(r'^Calculadora: campo (?P<x>.+)$')),
+    ('restore', re.compile(r'^Restauración a (?P<x>.+)$')),
+    ('undo', re.compile(r'^Deshacer operación (?P<x>\d+)$')),
+    ('delete_field', re.compile(r'^(?:Delete field|Borrar campo|Esborrar camp|Excluir campo): (?P<x>.+)$')),
+    ('outside', re.compile(r'^(?:Column changes made outside gvSIG Online|Cambios de columnas hechos fuera de gvSIG Online|'
+                           r'Canvis de columnes fets fora de gvSIG Online|Alterações de colunas feitas fora do gvSIG Online)$')),
+)
+LABEL_TEXTS = {
+    'es': {'calculator': 'Calculadora: campo {x}', 'restore': 'Restauración a {x}',
+           'undo': 'Deshacer operación {x}', 'delete_field': 'Borrar campo: {x}',
+           'outside': 'Cambios de columnas hechos fuera de gvSIG Online'},
+    'en': {'calculator': 'Calculator: field {x}', 'restore': 'Restore to {x}',
+           'undo': 'Undo operation {x}', 'delete_field': 'Delete field: {x}',
+           'outside': 'Column changes made outside gvSIG Online'},
+    'ca': {'calculator': 'Calculadora: camp {x}', 'restore': 'Restauració a {x}',
+           'undo': 'Desfer operació {x}', 'delete_field': 'Esborrar camp: {x}',
+           'outside': 'Canvis de columnes fets fora de gvSIG Online'},
+    'pt-pt': {'calculator': 'Calculadora: campo {x}', 'restore': 'Restauro para {x}',
+           'undo': 'Anular operação {x}', 'delete_field': 'Eliminar campo: {x}',
+           'outside': 'Alterações de colunas feitas fora do gvSIG Online'},
+    'pt-br': {'calculator': 'Calculadora: campo {x}', 'restore': 'Restauração para {x}',
+              'undo': 'Desfazer operação {x}', 'delete_field': 'Excluir campo: {x}',
+              'outside': 'Alterações de colunas feitas fora do gvSIG Online'},
+}
+
+
+def _translate_label(label, texts):
+    """Etiqueta de operación en el idioma de la exportación (las desconocidas, tal cual)."""
+    if not label:
+        return ''
+    templates = texts['labels']
+    parts = []
+    for part in str(label).split(', '):
+        for kind, pattern in LABEL_PATTERNS:
+            match = pattern.match(part)
+            if match:
+                part = templates[kind].format(x=match.groupdict().get('x', ''))
+                break
+        parts.append(part)
+    return ', '.join(parts)
+
+
+def _export_texts(lang):
+    lang = (lang or 'es').lower().replace('_', '-')
+    if lang in EXPORT_TEXTS:
+        key = lang
+    elif lang.startswith('ca'):
+        key = 'ca'
+    elif lang.startswith('pt'):
+        # El portugués del visor es el de Brasil
+        key = 'pt-pt' if lang.endswith('pt') and lang != 'pt' else 'pt-br'
+    else:
+        key = lang[:2] if lang[:2] in EXPORT_TEXTS else 'es'
+    return dict(EXPORT_TEXTS[key], labels=LABEL_TEXTS[key])
+
+
+def _export_value(value):
+    if value is None:
+        return ''
+    if isinstance(value, (dict, list)):
+        return json.dumps(value, ensure_ascii=False, sort_keys=True)
+    return str(value)
+
+
+class _Echo(object):
+    def write(self, value):
+        return value
+
+
+class _CsvRenderer(BaseRenderer):
+    '''Para que DRF acepte peticiones con Accept: text/csv (si no, responde 406).'''
+    media_type = 'text/csv'
+    format = 'csv'
+    charset = 'utf-8'
+
+    def render(self, data, accepted_media_type=None, renderer_context=None):
+        return data
+
+
+class LayerHistoryExportView(APIView):
+    '''GET ?from&to&user -> historial de cambios de la capa en CSV, para auditoría.
+    Solo superusuarios: ni staff ni quien tiene permisos sobre la capa.'''
+    permission_classes = [IsAuthenticated]
+    renderer_classes = [_CsvRenderer, JSONRenderer]
+
+    def get(self, request, lyr_id):
+        try:
+            if not request.user.is_superuser:
+                raise HttpException(403, "Only superusers can export the change history")
+            layer = Layer.objects.select_related('datastore', 'datastore__workspace').filter(id=int(lyr_id)).first()
+            if layer is None:
+                raise HttpException(404, "Layer NOT found")
+            if lh.get_layer_history(layer) is None:
+                raise HttpException(404, "The layer has no change history")
+            date_from = parse_datetime_param(request.GET.get('from'), 'from')
+            date_to = parse_datetime_param(request.GET.get('to'), 'to')
+            user = request.GET.get('user') or None
+        except Exception as e:
+            return _error_response(e)
+
+        writer = csv.writer(_Echo(), delimiter=';')
+        texts = _export_texts(request.GET.get('lang') or request.LANGUAGE_CODE)
+
+        def rows():
+            # BOM: Excel abre el CSV en UTF-8 con los acentos bien
+            yield '\ufeff' + writer.writerow(texts['columns'])
+            try:
+                for row in lh.iter_export_rows(layer, date_from, date_to, user):
+                    yield writer.writerow((
+                        timezone.localtime(row['date']).strftime('%Y-%m-%d %H:%M:%S'),
+                        row['usr'] or '', _translate_label(row['label'], texts), row['txid'],
+                        texts['changes'].get(row['change'], row['change']),
+                        row['pk'] or '', row['field'] or '',
+                        _export_value(row['before']), _export_value(row['after']),
+                        texts['yes'] if row.get('outside') else '',
+                    ))
+            except Exception:
+                LOGGER.exception("Layer history export error")
+                yield writer.writerow(('ERROR', texts['error']))
+
+        name = '{0}_export_{1}.csv'.format(
+            layer.name, timezone.localtime().strftime('%Y%m%d_%H%M'))
+        response = StreamingHttpResponse(rows(), content_type='text/csv; charset=utf-8')
+        response['Content-Disposition'] = 'attachment; filename="{0}"'.format(name)
+        return response
 
 
 class LayerHistoryOperationView(APIView):
@@ -198,7 +390,7 @@ class LayerHistoryOperationView(APIView):
             if columns and columns.get('outside'):
                 _serialize_warnings(columns['outside'])
             return JsonResponse({'txid': int(txid), 'limit': limit, 'offset': offset,
-                                 'changes': _serialize_changes(changes),
+                                 'changes': _serialize_changes(changes, _request_texts(request)),
                                  'columns': columns})
         except Exception as e:
             return _error_response(e)
@@ -212,7 +404,7 @@ class LayerHistoryFeatureView(APIView):
         try:
             layer = _get_layer(request, lyr_id)
             return JsonResponse({'feat_id': feat_id,
-                                 'versions': _serialize_changes(lh.feature_history(layer, feat_id))})
+                                 'versions': _serialize_changes(lh.feature_history(layer, feat_id), _request_texts(request))})
         except Exception as e:
             return _error_response(e)
 
@@ -229,7 +421,7 @@ class LayerHistoryDeletedView(APIView):
             deleted = lh.deleted_features(
                 layer, date_from=parse_datetime_param(request.GET.get('from'), 'from'),
                 limit=limit, offset=offset)
-            return JsonResponse({'limit': limit, 'offset': offset, 'features': _serialize_changes(deleted)})
+            return JsonResponse({'limit': limit, 'offset': offset, 'features': _serialize_changes(deleted, _request_texts(request))})
         except Exception as e:
             return _error_response(e)
 
