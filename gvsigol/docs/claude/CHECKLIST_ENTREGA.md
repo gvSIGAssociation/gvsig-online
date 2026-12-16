@@ -67,11 +67,15 @@ Claude: al cerrar una tarea, recorre esta lista y termina con el bloque «Estado
 - [ ] **Manual** (`gvsig_doc`): si la tarea cambia lo que ve o hace el usuario en una pantalla de la SPA
       o de la administración, buscar si el manual la documenta (por nombre de pantalla o ruta en
       `gvSIG/docs/es/...`) y actualizar el texto. Si no hay manual para ella, decirlo explícitamente.
-      Avisar de que las páginas `en` y `pt-br` quedan pendientes si no se actualizan a la vez.
+- [ ] **Traducciones**: actualizar también esa sección del manual en todos los demás idiomas en que
+      exista (las carpetas de idioma de `gvSIG/docs/`; los publicados están en `gvSIG/mkdocs.yml`),
+      para que ningún idioma quede desfasado. Los nombres de botones y ventanas deben coincidir con
+      las traducciones de la SPA en ese idioma.
 - [ ] **Figuras del manual**: si la página usa figuras SVG generadas (`img/*.svg` creadas por
       `scripts/figuras`), ajustar el dibujo en `scripts/figuras/paginas/<módulo>.py`, regenerar con
       `generar.py` y revisar las previas PNG (`--previa`); no editar los SVG a mano. Para figuras
-      nuevas, preferir el generador a las capturas de pantalla.
+      nuevas, preferir el generador a las capturas de pantalla. Cuando el generador admita idiomas,
+      generarlas también en los demás idiomas del manual.
 - [ ] **README del plugin** si cambian variables de entorno, comandos o requisitos.
 - [ ] Decisión de arquitectura relevante → anotarla (registro de decisiones, cuando exista).
 
