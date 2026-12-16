@@ -4141,3 +4141,7 @@ msgstr "Se desativado, o aplicativo continua aberto a todos pelo seu link, mas n
 #: gvsigol_core/templates/project_update.html
 msgid "Hidden on public pages"
 msgstr "Oculto nas páginas públicas"
+
+#: gvsigol_core/templates/base.html
+msgid "Back to front page"
+msgstr "Voltar à página inicial"

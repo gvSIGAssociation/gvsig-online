@@ -1791,3 +1791,7 @@ msgstr "Wenn deaktiviert, bleibt die Anwendung über ihren Link für alle zugän
 #: gvsigol_core/templates/project_update.html
 msgid "Hidden on public pages"
 msgstr "Auf öffentlichen Seiten ausgeblendet"
+
+#: gvsigol_core/templates/base.html
+msgid "Back to front page"
+msgstr "Zurück zur Startseite"

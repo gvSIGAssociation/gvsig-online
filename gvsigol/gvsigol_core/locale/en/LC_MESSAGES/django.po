@@ -1981,3 +1981,7 @@ msgstr "If disabled, the application is still open to everyone with its link, bu
 #: gvsigol_core/templates/project_update.html
 msgid "Hidden on public pages"
 msgstr "Hidden on public pages"
+
+#: gvsigol_core/templates/base.html
+msgid "Back to front page"
+msgstr "Back to front page"

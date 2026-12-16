@@ -376,6 +376,19 @@ body[class*="skin-"] .main-footer {
 	border-color: #e57373;
 	color: #c0392b;
 }
+/* «Volver a la portada» a la izquierda; salir sigue a la derecha aunque no haya portada */
+.navbar-custom-menu .user-menu .dropdown-menu .user-footer {
+	gap: 8px;
+}
+.navbar-custom-menu .user-menu .dropdown-menu .user-footer .pull-right {
+	margin-left: auto;
+}
+.navbar-custom-menu .user-menu .dropdown-menu .user-footer .gol-user-footer__home:hover,
+.navbar-custom-menu .user-menu .dropdown-menu .user-footer .gol-user-footer__home:focus {
+	background: #f4f7f9;
+	border-color: var(--gol-accent, #2d5f80);
+	color: var(--gol-accent, #2d5f80);
+}
 
 /* =================================================================
    SIDEBAR COLAPSADO — etiquetas flotantes y submenus emergentes
@@ -723,6 +736,7 @@ body[class*="skin-"] .main-footer {
 	/* Salir ocupa todo el ancho y es facil de tocar */
 	.navbar-custom-menu .user-menu .dropdown-menu .user-footer {
 		padding: 12px 18px;
+		flex-direction: column;
 	}
 	.navbar-custom-menu .user-menu .dropdown-menu .user-footer .pull-right,
 	.navbar-custom-menu .user-menu .dropdown-menu .user-footer #logout-form,

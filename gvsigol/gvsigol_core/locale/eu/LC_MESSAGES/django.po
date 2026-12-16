@@ -1667,3 +1667,7 @@ msgstr "Desaktibatzen bada, aplikazioak irekita jarraitzen du guztientzat bere e
 #: gvsigol_core/templates/project_update.html
 msgid "Hidden on public pages"
 msgstr "Ezkutatuta orri publikoetan"
+
+#: gvsigol_core/templates/base.html
+msgid "Back to front page"
+msgstr "Itzuli azalera"
