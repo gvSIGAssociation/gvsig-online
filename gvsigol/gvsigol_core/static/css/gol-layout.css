@@ -380,6 +380,15 @@ body[class*="skin-"] .main-footer {
 .navbar-custom-menu .user-menu .dropdown-menu .user-footer {
 	gap: 8px;
 }
+.navbar-custom-menu .user-menu .dropdown-menu .user-footer .btn {
+	white-space: nowrap;
+}
+/* Panel algo más ancho para que quepan los dos botones del pie (en el móvil manda su propia regla) */
+@media (min-width: 768px) {
+	.navbar-custom-menu .navbar-nav > .user-menu > .dropdown-menu {
+		width: 340px;
+	}
+}
 .navbar-custom-menu .user-menu .dropdown-menu .user-footer .pull-right {
 	margin-left: auto;
 }
