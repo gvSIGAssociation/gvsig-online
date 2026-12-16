@@ -91,6 +91,18 @@ def _filter_hidden_by_prefix(request, queryset):
     return queryset
 
 
+def _filter_unlisted(request, queryset):
+    """Lista pública: fuera los proyectos con «Mostrar en las páginas públicas» desactivado
+    (Project.listed). Igual que el prefijo, ?hidden=true los incluye. Con un core sin el campo
+    no se filtra nada.
+    """
+    if _include_hidden_items(request):
+        return queryset
+    if not any(f.name == 'listed' for f in queryset.model._meta.get_fields()):
+        return queryset
+    return queryset.filter(listed=True)
+
+
 def _order_projects_like_home(request, projects):
     """
     Order projects like home / home_order_get: user UserHomeOrder if set, else global (user=null).
@@ -546,6 +558,7 @@ class PublicProjectListView(ListAPIView):
         else:
             queryset = Project.objects.filter(is_public=True, expiration_date__gte=now) | Project.objects.filter(is_public=True, expiration_date=None)
         queryset = _filter_hidden_by_prefix(request, queryset)
+        queryset = _filter_unlisted(request, queryset)
 
         projects_ordered = _order_projects_like_home(request, queryset)
         serializer = ProjectsSerializer(projects_ordered, many=True)
