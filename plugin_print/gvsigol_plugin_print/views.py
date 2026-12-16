@@ -25,8 +25,10 @@ from django.views.decorators.csrf import csrf_exempt
 from django.shortcuts import HttpResponse
 from . import settings
 import json
+from gvsigol_core.public_api.throttling import public_api_throttle
 
 @csrf_exempt
+@public_api_throttle()
 def get_conf(request):
     if request.method == 'POST': 
         response = {
