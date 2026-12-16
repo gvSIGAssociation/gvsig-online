@@ -27,7 +27,9 @@ from django.shortcuts import HttpResponse
 import json
 
 from gvsigol_services.models import ServiceUrl
+from gvsigol_core.public_api.throttling import public_api_throttle
 
+@public_api_throttle()
 def get_conf(request):
     if request.method == 'POST':
         wms_queryset = ServiceUrl.objects.filter(type='WMS')
