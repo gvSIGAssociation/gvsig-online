@@ -36,6 +36,7 @@ from gvsigol_services.models import Layer, Datastore, LayerResource
 from gvsigol_services import signals
 from django.http import HttpResponseForbidden, HttpResponseNotFound
 from django_sendfile import sendfile
+from gvsigol_core.public_api.throttling import public_api_throttle
 
 #logging.basicConfig()
 logger = logging.getLogger(__name__) 
@@ -112,6 +113,7 @@ def getResourceURL(request):
     rel_path = abs_path.replace(core_settings.MEDIA_ROOT, '')        
     return core_settings.MEDIA_URL + rel_path
 
+@public_api_throttle()
 def check_version(request):
     try:
         workspace = request.POST['workspace']
@@ -200,6 +202,7 @@ def get_content(request):
     except Exception:
         raise HttpException(400, "Feature malformed.")
 
+@public_api_throttle()
 def get_layer_historic_resource(request, layer_id, feat_id, version):
     try:
         lyr = Layer.objects.get(pk=layer_id)
