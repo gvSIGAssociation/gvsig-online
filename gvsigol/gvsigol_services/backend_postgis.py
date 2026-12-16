@@ -2574,7 +2574,11 @@ class Introspect:
         self.cursor.execute(query,  [])
     """
 
-    def get_unique_values(self, schema, table_name, column_name, where=None):
+    def get_unique_values(self, schema, table_name, column_name, where=None, limit=None):
+        """
+        Valores distintos (como texto, sin nulos) ordenados. Con limit se leen como
+        mucho limit filas: los nulos van al final, así que solo pueden ocupar la última.
+        """
         values = []
 
         if not where:
@@ -2587,7 +2591,11 @@ class Introspect:
                 column_name=sqlbuilder.Identifier(column_name),
                 where=where
             )
-            self.cursor.execute(query,  [])
+            params = []
+            if limit is not None:
+                query = query + sqlbuilder.SQL(" LIMIT %s")
+                params.append(int(limit))
+            self.cursor.execute(query, params)
             rows = self.cursor.fetchall()
             for row in rows:
                 if row[0] is not None:

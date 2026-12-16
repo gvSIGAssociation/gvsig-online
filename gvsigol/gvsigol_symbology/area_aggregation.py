@@ -12,6 +12,7 @@ cercanas que cualquier nivel. Las coropletas solo las pinta el visor, con la API
 Aquí: validación de la configuración, cálculo de los cortes de clase y capas que pueden
 servir de zonas. Sin acceso a GeoServer.
 '''
+import logging
 import json
 import math
 import re
@@ -647,6 +648,20 @@ def cluster_classes(config, level):
     return [(low, lows[i + 1] if i + 1 < len(lows) else None, colors[i]) for i, low in enumerate(lows)]
 
 
+def _polygon_tables(con):
+    '''{(esquema, tabla)} con alguna columna de polígonos, o None si no se puede consultar.'''
+    try:
+        con.cursor.execute('SELECT f_table_schema, f_table_name, upper(type) FROM public.geometry_columns')
+        return {(row[0], row[1]) for row in con.cursor.fetchall() if row[2] in POLYGON_TYPES}
+    except Exception:
+        logging.getLogger('gvsigol').exception('Agrupación por áreas: no se pudo leer geometry_columns')
+        try:
+            con.conn.rollback()   # que las consultas siguientes no vayan sobre una transacción abortada
+        except Exception:
+            pass
+        return None
+
+
 def zone_candidates(request, point_layer):
     '''Capas de polígonos de la misma base de datos que el usuario puede leer.'''
     from gvsigol_services.models import Layer
@@ -665,8 +680,13 @@ def zone_candidates(request, point_layer):
     out = []
     con, _params = point_layer.datastore.get_db_connection()
     try:
+        # Tablas con alguna geometría de polígonos, en una consulta: las demás capas se descartan sin
+        # comprobar permisos ni leer sus campos (antes 3 consultas por cada capa de la instancia)
+        polygon_tables = _polygon_tables(con)
         for layer in candidates:
             try:
+                if polygon_tables is not None and layer_source(layer)[1:] not in polygon_tables:
+                    continue
                 if not services_utils.can_read_layer(request, layer):
                     continue
                 _db, schema, table = layer_source(layer)

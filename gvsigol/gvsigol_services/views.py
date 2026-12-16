@@ -5559,10 +5559,21 @@ def get_unique_values(request):
         if not utils.can_read_layer(request, layer):
             return HttpResponseForbidden(json.dumps({'values': []}), content_type='application/json')
 
+        # limit es opcional (lo mandan las expresiones de simbología): sin él, como siempre
+        try:
+            limit = int(request.POST.get('limit') or 0)
+        except (TypeError, ValueError):
+            limit = 0
+        limit = min(limit, 5000) if limit > 0 else None
+
         i, source_name, schema = layer.get_db_connection()
         with i as c:
-            unique_fields = c.get_unique_values(schema, source_name, field)
-            return HttpResponse(json.dumps({'values': unique_fields}, indent=4), content_type='application/json')
+            if limit:
+                unique_fields = c.get_unique_values(schema, source_name, field, limit=limit + 1)
+                result = {'values': unique_fields[:limit], 'truncated': len(unique_fields) > limit, 'limit': limit}
+            else:
+                result = {'values': c.get_unique_values(schema, source_name, field)}
+            return HttpResponse(json.dumps(result, indent=4), content_type='application/json')
 
 
 def is_numeric_type(type):

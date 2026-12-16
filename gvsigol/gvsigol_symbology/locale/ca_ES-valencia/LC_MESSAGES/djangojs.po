@@ -556,6 +556,11 @@ msgstr "Completa totes les condicions del filtre o elimina les buides"
 msgid "You must select a field first"
 msgstr "Heu de seleccionar primer un camp"
 
+#: gvsigol_symbology/templates/unique_values_add.html
+#, python-format
+msgid "The field has more than %s distinct values: only the first %s have been loaded."
+msgstr "El camp té més de %s valors diferents: només s'han carregat els %s primers."
+
 #: gvsigol_symbology/templates/unique_values_update.html
 msgid "Drag to reorder"
 msgstr "Arrossega per reordenar"

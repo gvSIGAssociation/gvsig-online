@@ -122,7 +122,9 @@ class UniqueValuesView(EditorAPIView):
 
     def get(self, request, layer_id):
         layer = svc.get_editable_layer(request, layer_id)
-        return Response({'ok': True, 'values': svc.unique_values(layer, request.query_params.get('field'))})
+        result = svc.unique_values(layer, request.query_params.get('field'))
+        return Response({'ok': True, 'values': result['values'], 'truncated': result['truncated'],
+                         'limit': result['limit']})
 
 
 class MinMaxView(EditorAPIView):

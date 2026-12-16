@@ -672,43 +672,15 @@ TextSymbolizer.prototype.getExpressionById = function(id) {
 TextSymbolizer.prototype.loadUniqueValues = function(field, expressionId) {
 	var self = this;
 	var expression = self.getExpressionById(expressionId);
-	if(this.layerName){
-		var layer_conf = this.layerName.split(":");
-		if(layer_conf.length > 1){
-			$.ajax({
-				type: 'POST',
-				async: false,
-			  	url: '/gvsigonline/services/get_unique_values/',
-			  	data: {
-			  		'layer_name': layer_conf[1],
-					'layer_ws': layer_conf[0],
-					'field': field
-				},
-			  	success	:function(response){
-			  		$("#label-value-list"+expressionId).empty();
-			  		$("#label-value-select"+expressionId).val(expression.value);
-			  		$.each(response.values, function(index, option) {
-			  			if (expression.value == option) {
-			  				$option = $("<option selected></option>").attr("value", option).text(option);
-				  			$("#label-value-list"+expressionId).append($option);
-			  			} else {
-			  				$option = $("<option></option>").attr("value", option).text(option);
-				  			$("#label-value-list"+expressionId).append($option);
-			  			}
-			  			
-			  	    });
-			  		
-			  		$('#label-value-select'+expressionId).on('change', function(){
-			  			var value =  $('#label-value-select'+expressionId).val();
-			  			var field = $('#label-field'+expressionId).val();
-			  			var operation = $('#label-operation'+expressionId).val();
-			  			self.updateExpression(expressionId, field, operation, value);
-			  		});
-				},
-			  	error: function(){}
-			});
-		}
-	}
+	symbologyLoadValueList(this.layerName, field,
+		'#label-value-select' + expressionId, '#label-value-list' + expressionId,
+		expression ? expression.value : '',
+		function() {
+			var value = $('#label-value-select' + expressionId).val();
+			var field = $('#label-field' + expressionId).val();
+			var operation = $('#label-operation' + expressionId).val();
+			self.updateExpression(expressionId, field, operation, value);
+		});
 };
 
 

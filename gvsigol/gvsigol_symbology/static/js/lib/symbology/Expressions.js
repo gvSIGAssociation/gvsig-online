@@ -24,6 +24,56 @@ function expressionOmitsValue(operation) {
 	return operation == 'is_null' || operation == 'is_not_null';
 }
 
+// Valores distintos del campo para las sugerencias (datalist) de las expresiones.
+// Se piden una sola vez por capa y campo, sin bloquear la página y con tope (SYMBOLOGY_VALUE_LIST_LIMIT).
+var SYMBOLOGY_VALUE_LIST_LIMIT = 500;
+var symbologyValueListCache = {};
+
+function symbologyFetchFieldValues(layerName, field) {
+	var key = layerName + '|' + field;
+	if (!symbologyValueListCache[key]) {
+		var layerConf = layerName.split(':');
+		var request = $.ajax({
+			type: 'POST',
+			url: '/gvsigonline/services/get_unique_values/',
+			data: {
+				'layer_name': layerConf[1],
+				'layer_ws': layerConf[0],
+				'field': field,
+				'limit': SYMBOLOGY_VALUE_LIST_LIMIT
+			}
+		});
+		// Un fallo no se guarda: se reintenta la próxima vez
+		request.fail(function() {
+			delete symbologyValueListCache[key];
+		});
+		symbologyValueListCache[key] = request;
+	}
+	return symbologyValueListCache[key];
+}
+
+// Rellena el datalist `listSelector` con los valores del campo y conecta el cambio del
+// input `inputSelector` con onChange. El input y su evento se preparan al momento; las
+// sugerencias llegan cuando responde el servidor (si el datalist sigue en la página).
+function symbologyLoadValueList(layerName, field, inputSelector, listSelector, currentValue, onChange) {
+	var $input = $(inputSelector);
+	$input.val(currentValue);
+	$input.off('change.symbologyValues').on('change.symbologyValues', onChange);
+	if (!layerName || layerName.split(':').length < 2 || !field) {
+		return;
+	}
+	symbologyFetchFieldValues(layerName, field).done(function(response) {
+		var $list = $(listSelector);
+		if (!$list.length) {
+			return;
+		}
+		$list.empty();
+		$.each(response.values || [], function(index, option) {
+			$list.append($('<option></option>').attr('value', option).text(option));
+		});
+	});
+}
+
 var Expressions = function(featureType, layerName, utils, previewUrl) {
 	this.selected = null;
 	this.featureType = featureType;
@@ -526,43 +576,15 @@ Expressions.prototype.addOrOperator = function(rule) {
 Expressions.prototype.loadUniqueValues = function(field, expressionId) {
 	var self = this;
 	var expression = self.getExpressionById(expressionId);
-	if(this.layerName){
-		var layer_conf = this.layerName.split(":");
-		if(layer_conf.length > 1){
-			$.ajax({
-				type: 'POST',
-				async: false,
-			  	url: '/gvsigonline/services/get_unique_values/',
-			  	data: {
-			  		'layer_name': layer_conf[1],
-					'layer_ws': layer_conf[0],
-					'field': field
-				},
-			  	success	:function(response){
-			  		$("#expression-value-list"+expressionId).empty();
-			  		$("#expression-value-select"+expressionId).val(expression.value);
-			  		$.each(response.values, function(index, option) {
-			  			if (expression.value == option) {
-			  				$option = $("<option selected></option>").attr("value", option).text(option);
-				  			$("#expression-value-list"+expressionId).append($option);
-			  			} else {
-			  				$option = $("<option></option>").attr("value", option).text(option);
-				  			$("#expression-value-list"+expressionId).append($option);
-			  			}
-			  			
-			  	    });
-			  		
-			  		$('#expression-value-select'+expressionId).on('change', function(){
-			  			var value = $('#expression-value-select'+expressionId).val();
-			  			var field = $('#expression-field'+expressionId).val();
-			  			var operation = $('#expression-operation'+expressionId).val();
-			  			self.updateExpression(expressionId, field, operation, value);
-			  		});
-				},
-			  	error: function(){}
-			});
-		}
-	}
+	symbologyLoadValueList(this.layerName, field,
+		'#expression-value-select' + expressionId, '#expression-value-list' + expressionId,
+		expression ? expression.value : '',
+		function() {
+			var value = $('#expression-value-select' + expressionId).val();
+			var field = $('#expression-field' + expressionId).val();
+			var operation = $('#expression-operation' + expressionId).val();
+			self.updateExpression(expressionId, field, operation, value);
+		});
 };
 
 

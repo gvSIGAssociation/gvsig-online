@@ -22,7 +22,8 @@
 @author: Javi Rodrigo <jrodrigo@scolab.es>
 '''
 
-from .models import Rule as ModelRule, Symbolizer as ModelSymbolizer, ColorMapEntry as ModelColorMapEntry
+from .models import Rule as ModelRule, Symbolizer as ModelSymbolizer, ColorMapEntry as ModelColorMapEntry, \
+    symbolizers_with_children
 from gvsigol_symbology.sld import StyledLayerDescriptor, PointSymbolizer, LineSymbolizer, PolygonSymbolizer, TextSymbolizer, \
     Graphic, Mark, Fill, Stroke, Label, Font, Halo, RasterSymbolizer, ColorMap, ExternalGraphic, Filter, PropertyCriterion, \
     Geometry, Function, LabelPlacement, LinePlacement, PointPlacement, AnchorPoint, SLDNode, SLDNode, like_pattern
@@ -85,7 +86,7 @@ def build_sld(layer, style, single_symbol = False):
     for index, (feature_style, group) in enumerate(zip(style_nodes, groups)):
         group_type = group_types[index] if group_types else style.type
         for r in group:
-            symbolizers = ModelSymbolizer.objects.filter(rule=r).order_by('-order')
+            symbolizers = symbolizers_with_children(ModelSymbolizer.objects.filter(rule=r).order_by('-order'))
             if field_geom is None:
                 field_geom = utils.get_geometry_field(layer)
             create_rule(r, symbolizers, feature_style, field_geom, group_type, tops=tops)
@@ -150,7 +151,7 @@ def build_library_symbol(rule, ignore_options=False):
     user_style = named_layer.create_userstyle(rule.name, rule.name)
     feature_type_style = user_style.create_featuretypestyle()
 
-    symbolizers = ModelSymbolizer.objects.filter(rule=rule).order_by('-order')
+    symbolizers = symbolizers_with_children(ModelSymbolizer.objects.filter(rule=rule).order_by('-order'))
     create_rule(rule, symbolizers, feature_type_style, ignore_options=ignore_options)
     
     sld_body = style_layer_descriptor.as_sld(True)

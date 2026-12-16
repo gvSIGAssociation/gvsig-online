@@ -440,12 +440,18 @@ $(document).ready(function() {
 {% block unique_values_v14 %}{% endblock %}		$("#select-unique-values-field").append('<option value="' + symbologyEscapeHtml(field_name) + '">' + symbologyEscapeHtml(field_name_trans) + '</option>');
 {% block unique_values_v15 %}{% endblock %}	}
 	
+	// Petición asíncrona: si se cambia de campo antes de que llegue, la respuesta vieja se descarta
+	var uniqueValuesRequest = null;
 	$("#select-unique-values-field").on('change', function(e) {
 		$(".users-list").empty();
 		var selectedField = this.value;
-		$.ajax({
+		var $fieldSelect = $(this);
+		if (uniqueValuesRequest) {
+			uniqueValuesRequest.abort();
+		}
+		$fieldSelect.attr('aria-busy', 'true');
+		var thisRequest = uniqueValuesRequest = $.ajax({
 			type: "POST",
-			async: false,
 			url: "/gvsigonline/symbology/get_unique_values/",
 			beforeSend:function(xhr){
 				xhr.setRequestHeader('X-CSRFToken', Cookies.get('csrftoken'));
@@ -455,9 +461,23 @@ $(document).ready(function() {
 				field: selectedField
 			},
 			success: function(response){
-				uniqueValues.load(selectedField, response.values);
+				if (thisRequest !== uniqueValuesRequest) {
+					return;
+				}
+				uniqueValues.load(selectedField, response.values || []);
+				if (response.truncated) {
+					messageBox.show('warning', interpolate(
+						gettext('The field has more than %s distinct values: only the first %s have been loaded.'),
+						[response.limit, response.limit]));
+				}
 			},
-		    error: function(){}
+		    error: function(){},
+		    complete: function(){
+				if (thisRequest === uniqueValuesRequest) {
+					uniqueValuesRequest = null;
+					$fieldSelect.removeAttr('aria-busy');
+				}
+			}
 		});
 	});
 {% block unique_values_v16 %}{% endblock %}	

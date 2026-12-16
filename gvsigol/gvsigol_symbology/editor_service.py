@@ -20,6 +20,7 @@ from gvsigol_services import utils as service_utils
 from gvsigol_services.models import Layer
 
 from . import area_aggregation, utils
+from .models import symbolizers_with_children
 from .models import (Style, StyleLayer, Rule, Symbolizer, Library, LibraryRule, ColorRampLibrary,
                      ColorRampFolder, ColorRamp, RasterSymbolizer, ColorMap, ColorMapEntry)
 
@@ -169,21 +170,49 @@ def get_layer_style(layer, style_id):
 
 # --- Capa y tipos de estilo -----------------------------------------------------------------------
 
+IS_POINTS_TTL = 300
+
+
 def _is_points(layer):
-    '''Igual que select_legend_type: mira las columnas geométricas en la BD.'''
-    try:
-        params = json.loads(layer.datastore.connection_params)
-        from gvsigol_services.backend_postgis import Introspect
-        i = Introspect(database=params['database'], host=params['host'], port=params['port'],
-                       user=params['user'], password=params['passwd'])
+    '''
+    Igual que select_legend_type: mira las columnas geométricas en la BD. Con la conexión real de la
+    capa (get_db_connection: nuevo modelo de conexiones y tabla source_name); antes se leía
+    connection_params a mano con layer.name y en esas capas no se ofrecían CP ni AG.
+    '''
+    from django.core.cache import cache
+    layer_id = getattr(layer, 'id', None)
+    key = 'symbology:is_points:%s' % layer_id
+    if layer_id is not None:
         try:
-            rows = i.get_geometry_columns_info(layer.name, params.get('schema', 'public'))
-        finally:
-            i.close()
+            cached = cache.get(key)
+        except Exception:
+            cached = None
+        if cached is not None:
+            return cached
+    result = _points_info(layer)
+    if result is None:
+        return False
+    if layer_id is not None:
+        # allowed_types lo pide en cada recarga de la lista, editor-conf, alta y vista previa de un
+        # estilo nuevo (una cada 500 ms al editar), y cada vez abría una conexión a la BD de la capa.
+        # 5 minutos por capa; los fallos no se guardan.
+        try:
+            cache.set(key, result, IS_POINTS_TTL)
+        except Exception:
+            pass
+    return result
+
+
+def _points_info(layer):
+    '''True / False si la capa es (o no) de puntos; None si no se ha podido consultar.'''
+    try:
+        i, source_name, schema = layer.get_db_connection()
+        with i as c:
+            rows = c.get_geometry_columns_info(source_name, schema)
         return any(r[5] in ('MULTIPOINT', 'POINT') for r in rows)
     except Exception:
         logger.exception('Error obteniendo las columnas geométricas de la capa %s', layer.name)
-        return False
+        return None
 
 
 def allowed_types(layer):
@@ -454,7 +483,7 @@ def library_symbols(library_id):
             'id': r.id, 'name': r.name, 'title': r.title, 'abstract': '', 'filter': '',
             'minscale': -1, 'maxscale': -1, 'order': 0,
             'symbolizers': [plain_symbolizer(utils.symbolizer_to_json(s))
-                            for s in Symbolizer.objects.filter(rule=r).order_by('order')],
+                            for s in symbolizers_with_children(Symbolizer.objects.filter(rule=r).order_by('order'))],
         })
     return rules
 
@@ -481,13 +510,14 @@ def ramp_library_tree(library_id):
 # --- Datos de la capa para clasificar -------------------------------------------------------------
 
 def unique_values(layer, field):
+    '''{values, truncated, limit}: los primeros UNIQUE_VALUES_LIMIT valores distintos del campo.'''
     if not field:
         raise EditorError(_('Missing field'), 400)
     if layer.type not in VECTOR_LAYER_TYPES:
         raise EditorError(_('Not a vector layer'), 400)
     i, source_name, schema = layer.get_db_connection()
     with i as c:
-        return c.get_unique_values(schema, source_name, field)
+        return utils.limited_unique_values(c, schema, source_name, field)
 
 
 def minmax_values(layer, field):
@@ -667,7 +697,9 @@ def _call_service(request, style_type, payload, layer, gs, name, style=None, is_
         return module.update_style(title, is_default, sld, layer, gs, style, is_preview)
     data = to_style_data(style_type, payload, name)
     if style_type == 'CT':
-        legend = 'true' if payload.get('has_custom_legend') else 'false'
+        # La vista previa no usa la leyenda (va por JSON, sin fichero): antes cada cambio de una
+        # tabla nueva con «Leyenda propia» daba «Select the legend image»
+        legend = 'true' if payload.get('has_custom_legend') and not is_preview else 'false'
         if legend == 'true' and style is None and 'file' not in request.FILES:
             raise EditorError(_('Select the legend image'), 400)
         if style is None:
@@ -777,6 +809,12 @@ def delete_style(layer, style, payload):
     gs = geoserver_for(layer)
     from . import services
     services.delete_style(style.id, gs)
+    # Su vista previa «<nombre>__tmp», si quedó (antes se quedaba huérfana)
+    for link in StyleLayer.objects.filter(layer=layer, style__name=style.name + TMP_SUFFIX).select_related('style'):
+        try:
+            services.delete_style(link.style.id, gs)
+        except Exception:
+            logger.exception('Error borrando la vista previa %s', link.style.name)
     gs.reload_nodes()
 
 
@@ -969,6 +1007,9 @@ def import_sld(layer, upload, name=None, title=None, is_default=False, style_typ
     if title and style.title != title.strip():
         style.title = title.strip()
         style.save(update_fields=['title'])
+    if style.is_default:
+        # Miniatura y caché de teselas del nuevo predeterminado (antes solo reload_nodes)
+        _after_save(layer, gs, style, name)
     return style_detail(style)
 
 

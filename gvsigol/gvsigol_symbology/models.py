@@ -199,6 +199,20 @@ class ColorMapEntry(models.Model):
 class RasterSymbolizer(Symbolizer):
     opacity = models.FloatField(default=1.0)
     color_map = models.OneToOneField(ColorMap, null=True, on_delete=models.CASCADE)
+
+
+# Tipos hijos de Symbolizer (herencia multitabla)
+SYMBOLIZER_CHILDREN = ('marksymbolizer', 'externalgraphicsymbolizer', 'linesymbolizer', 'polygonsymbolizer',
+                       'textsymbolizer', 'rastersymbolizer', 'rastersymbolizer__color_map')
+
+
+def symbolizers_with_children(queryset):
+    """
+    Simbolizadores con su tipo hijo ya cargado en la misma consulta. Sin esto, cada
+    hasattr(s, 'marksymbolizer')... lanza una consulta por tipo y simbolizador (N+1 al generar
+    el SLD o los editores de estilos con muchas reglas). No cambia el resultado.
+    """
+    return queryset.select_related(*SYMBOLIZER_CHILDREN)
    
 class Library(models.Model):
     name = models.CharField(max_length=100, blank=False, null=False)

@@ -34,6 +34,7 @@ from gvsigol_services.utils import paginate
 from django.contrib.auth.decorators import login_required
 from django.utils.translation import gettext as _
 from .models import Style, StyleLayer, Rule, Library, LibraryRule, Symbolizer, ColorMap, ColorMapEntry, RasterSymbolizer, ColorRamp, ColorRampFolder, ColorRampLibrary
+from .models import symbolizers_with_children
 from gvsigol_auth import auth_backend
 from gvsigol_auth.utils import staff_required
 from gvsigol_symbology import services, services_library, services_unique_symbol,\
@@ -144,6 +145,15 @@ def _style_saved_response(request, style, layer, gs, preview_name):
     return HttpResponse(json.dumps({'success': True}, indent=4), content_type='application/json')
 
 
+def _layer_preview_style(layer, name):
+    """Estilo de vista previa «<name>__tmp» de la capa, o None (una consulta; antes, una por estilo)."""
+    if not name:
+        return None
+    link = (StyleLayer.objects.filter(layer_id=layer.id, style__name=str(name) + '__tmp')
+            .select_related('style').order_by('id').last())
+    return link.style if link else None
+
+
 def _rule_to_dict(r):
     """Serialización de una regla para los editores (vistas *_update)."""
     return {
@@ -156,7 +166,7 @@ def _rule_to_dict(r):
         'maxscale': r.maxscale,
         'order': r.order,
         'symbolizers': [utils.symbolizer_to_json(s)
-                        for s in Symbolizer.objects.filter(rule=r).order_by('order')],
+                        for s in symbolizers_with_children(Symbolizer.objects.filter(rule=r).order_by('order'))],
     }
 
 
@@ -797,8 +807,8 @@ def get_unique_values(request):
             return HttpResponseForbidden(json.dumps({'values': []}), content_type='application/json')
         i, source_name, schema = layer.get_db_connection()
         with i as c:
-            unique_fields = c.get_unique_values(schema, source_name, field)
-            return HttpResponse(json.dumps({'values': unique_fields}, indent=4), content_type='application/json')
+            result = utils.limited_unique_values(c, schema, source_name, field)
+            return HttpResponse(json.dumps(result, indent=4), content_type='application/json')
 
 @login_required()
 @staff_required
@@ -855,12 +865,7 @@ def update_preview(request, layer_id):
             
             is_default = request.POST.get('is_default') == 'true'
             layer = Layer.objects.get(id=layer_id)
-            layer_styles = StyleLayer.objects.filter(layer_id=layer.id)
-            style = None
-            for layer_style in layer_styles:
-                stl = Style.objects.get(id=layer_style.style_id)
-                if stl.name == style_name + '__tmp':
-                    style = stl
+            style = _layer_preview_style(layer, style_name)
             
             gs = geographic_servers.get_instance().get_server_by_id(layer.datastore.workspace.server.id)
             if not style:
@@ -880,12 +885,7 @@ def update_preview(request, layer_id):
             
             is_default = request.POST.get('is_default') == 'true'
             layer = Layer.objects.get(id=layer_id)
-            layer_styles = StyleLayer.objects.filter(layer_id=layer.id)
-            style = None
-            for layer_style in layer_styles:
-                stl = Style.objects.get(id=layer_style.style_id)
-                if stl.name == style_name + '__tmp':
-                    style = stl
+            style = _layer_preview_style(layer, style_name)
             
             gs = geographic_servers.get_instance().get_server_by_id(layer.datastore.workspace.server.id)
             if not style:
@@ -924,12 +924,7 @@ def update_preview(request, layer_id):
             
             if services:
                 layer = Layer.objects.get(id=layer_id)
-                layer_styles = StyleLayer.objects.filter(layer_id=layer.id)
-                style = None
-                for layer_style in layer_styles:
-                    stl = Style.objects.get(id=layer_style.style_id)
-                    if stl.name == name + '__tmp':
-                        style = stl
+                style = _layer_preview_style(layer, name)
                 
                 gs = geographic_servers.get_instance().get_server_by_id(layer.datastore.workspace.server.id)
                 if not style:
@@ -1702,12 +1697,12 @@ def library_update(request, library_id):
     
     else:   
         library = Library.objects.get(id=int(library_id))
-        library_rules = LibraryRule.objects.filter(library_id=library_id)
+        library_rules = LibraryRule.objects.filter(library_id=library_id).select_related('rule')
         rules = []
         for lr in library_rules:
-            r = Rule.objects.get(id=lr.rule.id)
+            r = lr.rule
             symbolizers = []
-            for s in Symbolizer.objects.filter(rule=r).order_by('order'):
+            for s in symbolizers_with_children(Symbolizer.objects.filter(rule=r).order_by('order')):
                 symbolizers.append(utils.symbolizer_to_json(s))
                 
             rule = {
@@ -1833,12 +1828,12 @@ def get_folders_from_library(request):
 def get_symbols_from_library(request):      
     if request.method == 'POST':  
         library_id = request.POST.get('library_id')
-        library_rules = LibraryRule.objects.filter(library_id=int(library_id))
+        library_rules = LibraryRule.objects.filter(library_id=int(library_id)).select_related('rule')
         rules = []
         for lr in library_rules:
-            r = Rule.objects.get(id=lr.rule.id)
+            r = lr.rule
             symbolizers = []
-            for s in Symbolizer.objects.filter(rule=r).order_by('order'):
+            for s in symbolizers_with_children(Symbolizer.objects.filter(rule=r).order_by('order')):
                 symbolizers.append(utils.symbolizer_to_json(s))
                 
             rule = {

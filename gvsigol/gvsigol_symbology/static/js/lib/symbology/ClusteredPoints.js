@@ -529,43 +529,15 @@ ClusteredPoints.prototype.addOrOperator = function(rule) {
 ClusteredPoints.prototype.loadUniqueValues = function(field, expressionId) {
 	var self = this;
 	var expression = self.getExpressionById(expressionId);
-	if(this.layerName){
-		var layer_conf = this.layerName.split(":");
-		if(layer_conf.length > 1){
-			$.ajax({
-				type: 'POST',
-				async: false,
-			  	url: '/gvsigonline/services/get_unique_values/',
-			  	data: {
-			  		'layer_name': layer_conf[1],
-					'layer_ws': layer_conf[0],
-					'field': field
-				},
-			  	success	:function(response){
-			  		$("#expression-value-list"+expressionId).empty();
-			  		$("#expression-value-select"+expressionId).val(expression.value);
-			  		$.each(response.values, function(index, option) {
-			  			if (expression.value == option) {
-			  				$option = $("<option selected></option>").attr("value", option).text(option);
-				  			$("#expression-value-list"+expressionId).append($option);
-			  			} else {
-			  				$option = $("<option></option>").attr("value", option).text(option);
-				  			$("#expression-value-list"+expressionId).append($option);
-			  			}
-			  			
-			  	    });
-			  		
-			  		$('#expression-value-select'+expressionId).on('change', function(){
-			  			var value = $('#expression-value-select'+expressionId).val();
-			  			var field = $('#expression-field'+expressionId).val();
-			  			var operation = $('#expression-operation'+expressionId).val();
-			  			self.updateExpression(expressionId, field, operation, value);
-			  		});
-				},
-			  	error: function(){}
-			});
-		}
-	}
+	symbologyLoadValueList(this.layerName, field,
+		'#expression-value-select' + expressionId, '#expression-value-list' + expressionId,
+		expression ? expression.value : '',
+		function() {
+			var value = $('#expression-value-select' + expressionId).val();
+			var field = $('#expression-field' + expressionId).val();
+			var operation = $('#expression-operation' + expressionId).val();
+			self.updateExpression(expressionId, field, operation, value);
+		});
 };
 
 

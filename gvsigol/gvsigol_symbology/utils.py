@@ -44,6 +44,21 @@ from PIL import Image, ImageColor, ImageDraw, ImageFont
 LOG = logging.getLogger('gvsigol')
 _style_error = threading.local()
 
+# Tope de valores distintos que se leen de un campo (valores únicos y expresiones):
+# un campo casi único en una tabla grande colgaba la página y daba un SLD inmanejable.
+UNIQUE_VALUES_LIMIT = getattr(settings, 'SYMBOLOGY_UNIQUE_VALUES_LIMIT', 500)
+
+
+def limited_unique_values(introspect, schema, table, field, limit=None):
+    '''
+    Primeros `limit` valores distintos del campo y si había más ({'values', 'truncated', 'limit'}).
+    Se pide una fila de más para saber si se ha recortado sin contar toda la tabla.
+    '''
+    limit = limit or UNIQUE_VALUES_LIMIT
+    values = introspect.get_unique_values(schema, table, field, limit=limit + 1)
+    truncated = len(values) > limit
+    return {'values': values[:limit], 'truncated': truncated, 'limit': limit}
+
 
 def clear_style_error():
     _style_error.message = None
@@ -1011,13 +1026,11 @@ def get_next_index(layer):
 
 
 def has_default_style(layer, style=None):
-    layer_styles = StyleLayer.objects.filter(layer=layer)
-    has_default_style = False
-    for ls in layer_styles:
-        s = Style.objects.get(id=ls.style.id)
-        if s != style and s.is_default:
-            return True
-    return False
+    '''¿Tiene la capa otro estilo predeterminado distinto de `style`? (una consulta; antes, una por estilo)'''
+    links = StyleLayer.objects.filter(layer=layer, style__is_default=True)
+    if style is not None and getattr(style, 'pk', None) is not None:
+        links = links.exclude(style_id=style.pk)
+    return links.exists()
 
     
 def rule_scale(value):
@@ -1059,9 +1072,12 @@ def layer_field_minmax(layer, field):
 
 
 def set_not_default_styles(layer):
-    layer_styles = StyleLayer.objects.filter(layer=layer)
-    for ls in layer_styles:
-        s = Style.objects.get(id=ls.style.id)
+    '''
+    Quita la marca de predeterminado a los estilos de la capa. Solo se guardan los que la tenían
+    (antes se leía y guardaba cada estilo); save() se mantiene para que las señales invaliden la
+    caché Mapbox de la capa.
+    '''
+    for s in Style.objects.filter(stylelayer__layer=layer, is_default=True).distinct():
         s.is_default = False
         s.save()
     
