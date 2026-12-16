@@ -168,7 +168,7 @@ LibrarySymbol.prototype.save = function(libraryid, name, title, filter) {
 		},
 	    //error: function(){}
 		error: function(XMLHttpRequest, textStatus, errorThrown) { 
-			alert("Status: " + textStatus); alert("Error: " + errorThrown); 
+			symbologyShowError(XMLHttpRequest);
 		}     
 		
 	});
@@ -216,6 +216,6 @@ LibrarySymbol.prototype.update = function(id, name, title, filter) {
 			}
 			
 		},
-	    error: function(){}
+	    error: function(xhr){ symbologyShowError(xhr); }
 	});
 };

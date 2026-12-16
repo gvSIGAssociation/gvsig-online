@@ -970,7 +970,8 @@ def intervals_update(request, layer_id, style_id):
         for r in style_rules:
             rule = _rule_to_dict(r)
             rules.append(rule)
-            if not r.name.endswith('_text'):
+            # Número de intervalos: ni la etiqueta ni la clase «Sin valor» (is_null) cuentan
+            if not r.name.endswith('_text') and not utils.is_null_rule(r):
                 num_rules = num_rules + 1 
                          
         response = services_intervals.get_conf(request, layer_id)

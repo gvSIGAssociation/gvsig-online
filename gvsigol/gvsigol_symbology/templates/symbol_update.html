@@ -2,7 +2,7 @@
 {% extends "symbol_add.html" %}
 {% load i18n %}
 {% load static %}
-{% block symbol_v1 %}			<button id="delete-symbol" class="btn-pf-secondary" style="color:#c0392b; border-color:#e8bebe;"><i class="fa fa-times"></i> {% trans "Delete" %}</button>
+{% block symbol_v1 %}			<button id="delete-symbol" class="btn-pf-secondary gol-sym-btn-danger"><i class="fa fa-times"></i> {% trans "Delete" %}</button>
 			<button id="update-symbol" class="btn-pf-save"><i class="fa fa-floppy-o"></i> {% trans "Save" %}</button>
 {% endblock %}
 {% block symbol_v2 %}{% endblock %}
@@ -54,7 +54,7 @@
 				}
 {% endblock %}
 {% block symbol_v14 %}			},
-		    error: function(){}
+		    error: function(xhr){ symbologyShowError(xhr); }
 		});
 	});
 {% endblock %}

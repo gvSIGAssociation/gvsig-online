@@ -72,11 +72,16 @@ class DeleteStyleRemovesPreviewTest(_WriteBase):
         target = _attach(_style('zz_f6_del', 'US'), self.layer)
         _poly(_rule(target, 'r', ''))
         tmp = _attach(_style('zz_f6_del__tmp', 'US'), self.layer)
+        # 8.4: también las vistas previas de cada usuario, pero no las de otro estilo con nombre parecido
+        own = _attach(_style('zz_f6_del__u7__tmp', 'US'), self.layer)
+        other = _attach(_style('zz_f6_del_b__tmp', 'US'), self.layer)
         target.refresh_from_db()
         svc.delete_style(self.layer, target, {'fingerprint': svc.style_detail(target)['fingerprint']})
         self.assertFalse(Style.objects.filter(id=target.id).exists())
         self.assertFalse(Style.objects.filter(id=tmp.id).exists())
         self.assertFalse(StyleLayer.objects.filter(style_id=tmp.id).exists())
+        self.assertFalse(Style.objects.filter(id=own.id).exists())
+        self.assertTrue(Style.objects.filter(id=other.id).exists())
 
 
 class ImportSldDefaultTest(_WriteBase):

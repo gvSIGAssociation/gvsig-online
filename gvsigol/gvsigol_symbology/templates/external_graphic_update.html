@@ -2,7 +2,7 @@
 {% extends "external_graphic_add.html" %}
 {% load i18n %}
 {% load static %}
-{% block external_graphic_v1 %}				<button id="delete-symbol" type="button" class="btn-pf-secondary" style="color:#c0392b; border-color:#e8bebe;"><i class="fa fa-times"></i> {% trans "Delete" %}</button>
+{% block external_graphic_v1 %}				<button id="delete-symbol" type="button" class="btn-pf-secondary gol-sym-btn-danger"><i class="fa fa-times"></i> {% trans "Delete" %}</button>
 				<button id="save-symbol" class="btn-pf-save"><i class="fa fa-floppy-o"></i> {% trans "Update" %}</button>
 {% endblock %}
 {% block external_graphic_v2 %}								<img id="output-eg" src="{{rule.symbolizer_online_resource}}" class="output-eg"/>
@@ -55,6 +55,6 @@
 					$("#form-error").append('<p>*' + symbologyEscapeHtml(response.message) + '</p>');
 {% endblock %}
 {% block external_graphic_v17 %}			},
-		    error: function(){}
+		    error: function(xhr){ symbologyShowError(xhr); }
 		});
 {% endblock %}

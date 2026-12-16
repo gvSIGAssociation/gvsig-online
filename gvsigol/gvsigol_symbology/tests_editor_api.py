@@ -595,29 +595,65 @@ class WriteOperationsTest(_WriteBase):
         with mock.patch.object(sym_utils, 'get_geometry_field', return_value=POLYGON_GEOM):
             first = svc.save_preview(self.request, self.layer, self._payload(name='zz_editor_prev', is_default=True))
             second = svc.save_preview(self.request, self.layer, self._payload(name='zz_editor_prev'))
-        self.assertEqual(first['style_name'], 'zz_editor_prev__tmp')
+        own = 'zz_editor_prev__u%d__tmp' % self.request.user.id
+        self.assertEqual(first['style_name'], own)
+        self.assertEqual(first['base_name'], 'zz_editor_prev')
         self.assertEqual(first['style_id'], second['style_id'])
         tmp = Style.objects.get(id=first['style_id'])
         self.assertFalse(tmp.is_default)
-        self.assertNotIn('zz_editor_prev__tmp', [s['name'] for s in svc.list_styles(self.layer)])
-        self.assertTrue(svc.delete_preview(self.layer, 'zz_editor_prev'))
+        self.assertNotIn(own, [s['name'] for s in svc.list_styles(self.layer)])
+        self.assertTrue(svc.delete_preview(self.layer, 'zz_editor_prev', request=self.request))
         self.assertFalse(Style.objects.filter(id=tmp.id).exists())
-        self.assertFalse(svc.delete_preview(self.layer, 'zz_editor_prev'))
+        self.assertFalse(svc.delete_preview(self.layer, 'zz_editor_prev', request=self.request))
 
     def test_preview_of_existing_style_uses_its_name(self):
         style = _attach(_style('zz_editor_prev_ex', 'US'), self.layer)
         _poly(_rule(style, 'r', ''))
         with mock.patch.object(sym_utils, 'get_geometry_field', return_value=POLYGON_GEOM):
             prev = svc.save_preview(self.request, self.layer, self._payload(style_id=style.id, type='UV'))
-        self.assertEqual(prev['style_name'], 'zz_editor_prev_ex__tmp')
+        self.assertEqual(prev['style_name'], 'zz_editor_prev_ex__u%d__tmp' % self.request.user.id)
         self.assertEqual(Style.objects.get(id=prev['style_id']).type, 'US')
 
     def test_saving_removes_preview(self):
         with mock.patch.object(sym_utils, 'get_geometry_field', return_value=POLYGON_GEOM):
             svc.save_preview(self.request, self.layer, self._payload(name='zz_editor_prev_save'))
             self._create(name='zz_editor_prev_save')
-        self.assertFalse(Style.objects.filter(name='zz_editor_prev_save__tmp').exists())
+        self.assertFalse(Style.objects.filter(name='zz_editor_prev_save__u%d__tmp' % self.request.user.id).exists())
         self.assertTrue(Style.objects.filter(name='zz_editor_prev_save').exists())
+
+    def _other_request(self):
+        other = RequestFactory().post('/')
+        other.user = _user('zz_symb_writer_2', staff=True, superuser=True)
+        other.session = {}
+        return other
+
+    def test_each_user_has_own_preview(self):
+        '''8.4 (9): dos personas con el mismo estilo no comparten ni se borran la vista previa.'''
+        style = _attach(_style('zz_editor_prev_two', 'US'), self.layer)
+        _poly(_rule(style, 'r', ''))
+        other = self._other_request()
+        with mock.patch.object(sym_utils, 'get_geometry_field', return_value=POLYGON_GEOM):
+            mine = svc.save_preview(self.request, self.layer, self._payload(style_id=style.id, type='US'))
+            theirs = svc.save_preview(other, self.layer, self._payload(style_id=style.id, type='US'))
+        self.assertNotEqual(mine['style_id'], theirs['style_id'])
+        self.assertTrue(svc.delete_preview(self.layer, 'zz_editor_prev_two', request=self.request))
+        self.assertFalse(Style.objects.filter(id=mine['style_id']).exists())
+        self.assertTrue(Style.objects.filter(id=theirs['style_id']).exists())
+
+    def test_saving_keeps_other_users_preview(self):
+        other = self._other_request()
+        with mock.patch.object(sym_utils, 'get_geometry_field', return_value=POLYGON_GEOM):
+            theirs = svc.save_preview(other, self.layer, self._payload(name='zz_editor_prev_keep'))
+            svc.save_preview(self.request, self.layer, self._payload(name='zz_editor_prev_keep'))
+            self._create(name='zz_editor_prev_keep')
+        self.assertFalse(Style.objects.filter(name='zz_editor_prev_keep__u%d__tmp' % self.request.user.id).exists())
+        self.assertTrue(Style.objects.filter(id=theirs['style_id']).exists())
+
+    def test_long_names_fall_back_to_shared_preview(self):
+        base = 'z' * 94
+        self.assertEqual(svc.user_preview_base(self.request, base), base)
+        self.assertEqual(svc.user_preview_base(self.request, 'abc'), 'abc__u%d' % self.request.user.id)
+        self.assertEqual(svc.user_preview_base(None, 'abc'), 'abc')
 
 
 class WriteApiPermissionsTest(_WriteBase):
@@ -945,6 +981,11 @@ class AiStyleAvailabilityTest(_WriteBase):
             ai_assist.register(ai_assist.STYLE_SUGGESTION,
                                lambda req, layer: {'url': '/x/', 'assistant_url': '/y/', 'extra': 1})
             self.assertEqual(svc.ai_style(self.request, self.layer), {'url': '/x/', 'assistant_url': '/y/'})
+            # 8.4: la ruta de los trabajos en segundo plano se reenvía tal cual (antes el visor la reconstruía)
+            ai_assist.register(ai_assist.STYLE_SUGGESTION,
+                               lambda req, layer: {'url': '/x/', 'assistant_url': '/y/', 'assistant_jobs_url': '/z/'})
+            self.assertEqual(svc.ai_style(self.request, self.layer),
+                             {'url': '/x/', 'assistant_url': '/y/', 'assistant_jobs_url': '/z/'})
             ai_assist.register(ai_assist.STYLE_SUGGESTION, lambda req, layer: None)  # no disponible para esta capa
             self.assertIsNone(svc.ai_style(self.request, self.layer))
         finally:

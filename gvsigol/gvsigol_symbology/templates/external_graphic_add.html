@@ -148,7 +148,7 @@ $(document).ready(function() {
 					}
 					
 				},
-			    error: function(){}
+			    error: function(xhr){ symbologyShowError(xhr); }
 			});
 			
 {% block external_graphic_v15 %}	   	} else if (name == '' && egFile == '') {

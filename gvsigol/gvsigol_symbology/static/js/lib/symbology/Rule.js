@@ -74,21 +74,21 @@ Rule.prototype.getTableUI = function(allowImport, type, editableRule) {
 	ui += 		'<div class="box-header with-border">';
 	ui += 			'<div class="rule-preview" id="rule-preview-' + this.id + '"></div>';
 	if(type == 'unique_values') {
-		ui += 		'<i class="fa fa-bars unique-values-sort-handle" style="cursor:grab;cursor:-webkit-grab;margin-right:6px;color:#bbb;vertical-align:middle;" title="' + gettext('Drag to reorder') + '"></i>';
+		ui += 		'<i class="fa fa-bars unique-values-sort-handle gol-sym-sort-handle" title="' + gettext('Drag to reorder') + '" aria-hidden="true"></i>';
 	}
 	ui += 				'<h3 id="rule-title-' + this.id + '" class="box-title">' + symbologyEscapeHtml(this.title) + '</h3>';
 
 		ui += 			'<div class="box-tools pull-right">';
 	
 	if(type != 'unique') {
-		ui += 				'<button class="btn btn-box-tool btn-box-tool-custom" data-widget="collapse">';
-		ui += 					'<i class="fa fa-plus"></i>';
+		ui += 				'<button type="button" class="btn btn-box-tool btn-box-tool-custom" data-widget="collapse" title="' + gettext('Show or hide the rule') + '" aria-label="' + gettext('Show or hide the rule') + '">';
+		ui += 					'<i class="fa fa-plus" aria-hidden="true"></i>';
 		ui += 				'</button>';
 	}
 		ui += 				'<div class="btn-group">';
 		if (editableRule) {
-			ui += 					'<button style="color:#3c8dbc;" data-toggle="dropdown" class="btn btn-box-tool btn-box-tool-custom dropdown-toggle">';
-			ui += 						'<i class="fa fa-wrench"></i>';
+			ui += 					'<button type="button" data-toggle="dropdown" class="btn btn-box-tool btn-box-tool-custom dropdown-toggle" title="' + gettext('Rule options') + '" aria-label="' + gettext('Rule options') + '" aria-haspopup="true">';
+			ui += 						'<i class="fa fa-wrench" aria-hidden="true"></i>';
 			ui += 					'</button>';
 			ui += 					'<ul class="dropdown-menu" role="menu">';
 			ui += 						'<li><a href="#" id="edit-rule-' + this.id + '" data-ruleid="' + this.id + '"><i class="fa fa-edit m-r-5"></i> ' + gettext('Edit rule') + '</a></li>';
@@ -100,8 +100,8 @@ Rule.prototype.getTableUI = function(allowImport, type, editableRule) {
 		}
 		ui += 				'</div>';
 	if(type != 'unique') {
-		ui += 				'<button data-ruleid="' + this.id + '" style="color:#f56954;" class="btn btn-box-tool btn-box-tool-custom delete-rule">';
-		ui += 					'<i class="fa fa-times"></i>';
+		ui += 				'<button type="button" data-ruleid="' + this.id + '" class="btn btn-box-tool btn-box-tool-custom delete-rule" title="' + gettext('Delete') + '" aria-label="' + gettext('Delete') + '">';
+		ui += 					'<i class="fa fa-times" aria-hidden="true"></i>';
 		ui += 				'</button>';
 	}
 		ui += 			'</div>';
@@ -152,8 +152,8 @@ Rule.prototype.getColorMapEntryUI = function() {
 	ui += 			'<div class="rule-preview" id="rule-preview-' + this.id + '"></div>';
 	ui += 				'<h3 id="rule-title-' + this.id + '" class="box-title">' + symbologyEscapeHtml(this.title) + '</h3>';
 	ui += 				'<div class="box-tools pull-right">';
-	ui += 					'<button data-ruleid="' + this.id + '" style="color:#f56954;" class="btn btn-box-tool btn-box-tool-custom delete-rule">';
-	ui += 						'<i class="fa fa-times"></i>';
+	ui += 					'<button type="button" data-ruleid="' + this.id + '" class="btn btn-box-tool btn-box-tool-custom delete-rule" title="' + gettext('Delete') + '" aria-label="' + gettext('Delete') + '">';
+	ui += 						'<i class="fa fa-times" aria-hidden="true"></i>';
 	ui += 					'</button>';
 	ui += 				'</div>';
 	ui += 			'</div>';
@@ -202,7 +202,9 @@ Rule.prototype.registerEvents = function(type) {
 		ui += 			'</div>';
 		ui += 		'</div>';
 		
-		if(type == "intervals"){
+		// Mínimo y máximo solo en las clases de intervalo (no en la de «sin valor»)
+		var isRange = type == "intervals" && !(self.filter && self.filter.operation === 'is_null');
+		if(isRange){
 			ui += 	'<div class="row">';
 			ui += 		'<div class="col-md-12 form-group">';
 			ui += 			'<label>' + gettext( 'Minimum interval') + '</label>';
@@ -256,7 +258,7 @@ Rule.prototype.registerEvents = function(type) {
 			var minscale = custom ? $("#r-minscale-" + self.id).val() : $("#symbol-minscale").val();
 			var maxscale = custom ? $("#r-maxscale-" + self.id).val() : $("#symbol-maxscale").val();
 			
-			if(type == "intervals"){
+			if(isRange){
 				var minvalue = $("#minvalue-" + self.id).val();
 				var maxvalue = $("#maxvalue-" + self.id).val();
 				self.filter['value1'] = minvalue;

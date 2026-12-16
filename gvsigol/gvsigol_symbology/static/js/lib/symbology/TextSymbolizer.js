@@ -444,7 +444,7 @@ TextSymbolizer.prototype.addExpression = function(expression) {
 	ui += '<div class="box">';
 	ui += 	'<div class="box-header" style="padding: 18px;">';
 	ui += 		'<div class="box-tools pull-right">';
-	ui += 			'<button data-labelid="'+count+'" id="remove-label'+count+'" class="btn btn-box-tool" style="color:red;" data-widget="collapse">';
+	ui += 			'<button data-labelid="'+count+'" id="remove-label'+count+'" class="btn btn-box-tool gol-sym-remove-btn" title="' + gettext('Remove') + '" aria-label="' + gettext('Remove') + '" data-widget="collapse">';
 	ui += 				'<i class="fa fa-times"></i>';
 	ui += 			'</button>';
 	ui += 		'</div>';
@@ -571,7 +571,7 @@ TextSymbolizer.prototype.addAndOperator = function() {
 	andOperator += 	'<div class="box-header" style="text-align: center; padding: 18px;">';
 	andOperator += 		'AND';
 	andOperator += 		'<div class="box-tools pull-right">';
-	andOperator += 			'<button data-labelid="'+count+'" id="remove-and-label'+count+'" class="btn btn-box-tool" style="color:red;" data-widget="collapse">';
+	andOperator += 			'<button data-labelid="'+count+'" id="remove-and-label'+count+'" class="btn btn-box-tool gol-sym-remove-btn" title="' + gettext('Remove') + '" aria-label="' + gettext('Remove') + '" data-widget="collapse">';
 	andOperator += 				'<i class="fa fa-times"></i>';
 	andOperator += 			'</button>';
 	andOperator += 		'</div>';
@@ -589,7 +589,7 @@ TextSymbolizer.prototype.addOrOperator = function() {
 	orOperator += 	'<div class="box-header" style="text-align: center; padding: 18px;">';
 	orOperator += 		'OR';
 	orOperator += 		'<div class="box-tools pull-right">';
-	orOperator += 			'<button data-labelid="'+count+'" id="remove-or-label'+count+'" class="btn btn-box-tool" style="color:red;" data-widget="collapse">';
+	orOperator += 			'<button data-labelid="'+count+'" id="remove-or-label'+count+'" class="btn btn-box-tool gol-sym-remove-btn" title="' + gettext('Remove') + '" aria-label="' + gettext('Remove') + '" data-widget="collapse">';
 	orOperator += 				'<i class="fa fa-times"></i>';
 	orOperator += 			'</button>';
 	orOperator += 		'</div>';

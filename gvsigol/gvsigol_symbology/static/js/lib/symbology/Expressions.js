@@ -486,7 +486,7 @@ Expressions.prototype.addExpression = function(expression) {
 	ui += '<div class="box">';
 	ui += 	'<div class="box-header" style="padding: 18px;">';
 	ui += 		'<div class="box-tools pull-right">';
-	ui += 			'<button data-expressionid="'+count+'" id="remove-expression'+count+'" class="btn btn-box-tool" style="color:red;" data-widget="collapse">';
+	ui += 			'<button data-expressionid="'+count+'" id="remove-expression'+count+'" class="btn btn-box-tool gol-sym-remove-btn" title="' + gettext('Remove') + '" aria-label="' + gettext('Remove') + '" data-widget="collapse">';
 	ui += 				'<i class="fa fa-times"></i>';
 	ui += 			'</button>';
 	ui += 		'</div>';
@@ -545,7 +545,7 @@ Expressions.prototype.addAndOperator = function(rule) {
 	andOperator += 	'<div class="box-header" style="text-align: center; padding: 18px;">';
 	andOperator += 		'AND';
 	andOperator += 		'<div class="box-tools pull-right">';
-	andOperator += 			'<button data-expressionid="'+count+'" id="remove-and'+count+'" class="btn btn-box-tool" style="color:red;" data-widget="collapse">';
+	andOperator += 			'<button data-expressionid="'+count+'" id="remove-and'+count+'" class="btn btn-box-tool gol-sym-remove-btn" title="' + gettext('Remove') + '" aria-label="' + gettext('Remove') + '" data-widget="collapse">';
 	andOperator += 				'<i class="fa fa-times"></i>';
 	andOperator += 			'</button>';
 	andOperator += 		'</div>';
@@ -563,7 +563,7 @@ Expressions.prototype.addOrOperator = function(rule) {
 	orOperator += 	'<div class="box-header" style="text-align: center; padding: 18px;">';
 	orOperator += 		'OR';
 	orOperator += 		'<div class="box-tools pull-right">';
-	orOperator += 			'<button data-expressionid="'+count+'" id="remove-or'+count+'" class="btn btn-box-tool" style="color:red;" data-widget="collapse">';
+	orOperator += 			'<button data-expressionid="'+count+'" id="remove-or'+count+'" class="btn btn-box-tool gol-sym-remove-btn" title="' + gettext('Remove') + '" aria-label="' + gettext('Remove') + '" data-widget="collapse">';
 	orOperator += 				'<i class="fa fa-times"></i>';
 	orOperator += 			'</button>';
 	orOperator += 		'</div>';
@@ -954,11 +954,11 @@ Expressions.prototype.updatePreview = function(layerId) {
 			if (response.success) {
 				self.utils.reloadLayerPreview($('#style-name').val())
 			} else {
-				alert('Error');
+				symbologyShowError(response);
 			}
 
 		},
-		error: function(){}
+		error: function(xhr){ symbologyShowError(xhr); }
 	});
 };
 

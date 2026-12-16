@@ -545,6 +545,18 @@ msgstr "Debe seleccionar un campo primero"
 msgid "The field has more than %s distinct values: only the first %s have been loaded."
 msgstr "El campo tiene más de %s valores distintos: solo se han cargado los %s primeros."
 
+#: gvsigol_symbology/templates/base_symbology.html
+msgid "The operation could not be completed. Please try again."
+msgstr "No se ha podido completar la operación. Inténtelo de nuevo."
+
+#: gvsigol_symbology/static/js/lib/symbology/Rule.js
+msgid "Show or hide the rule"
+msgstr "Mostrar u ocultar la regla"
+
+#: gvsigol_symbology/static/js/lib/symbology/Rule.js
+msgid "Rule options"
+msgstr "Opciones de la regla"
+
 #: gvsigol_symbology/templates/unique_values_update.html
 msgid "Drag to reorder"
 msgstr "Arrastrar para reordenar"

@@ -32,7 +32,7 @@
 	<link rel="stylesheet" href="{% static "js/vendors/codemirror-5.49.0/lib/codemirror.css" %}" />
 	<link rel="stylesheet" href="{% static "js/vendors/codemirror-5.49.0/addon/hint/show-hint.css" %}" />
 	<link rel="stylesheet" href="{% static "js/vendors/codemirror-5.49.0/theme/xq-dark.css" %}" />
-	<link rel="stylesheet" href="{% static "css/symbology.css" %}?v=20261216a">
+	<link rel="stylesheet" href="{% static "css/symbology.css" %}?v=20261216b">
 	<link rel="stylesheet" href="{% static "css/googlefonts.css" %}">
 	<link rel="stylesheet" href="{% static "css/gvsigOL.css" %}">
 	<link rel="stylesheet" href="{% static "css/gol-tokens.css" %}">
@@ -399,9 +399,35 @@
 			}
 		}
 
+		// Mensaje de error legible: el que devuelve el servidor (respuesta JSON o jqXHR) o uno genérico
+		function symbologyErrorMessage(source) {
+			var data = source;
+			if (source && source.responseJSON) {
+				data = source.responseJSON;
+			} else if (source && typeof source.responseText === 'string') {
+				try {
+					data = JSON.parse(source.responseText);
+				} catch (e) {
+					data = null;
+				}
+			}
+			var message = data && (data.message || data.error_message || data.error);
+			if (typeof message === 'string' && $.trim(message)) {
+				return message;
+			}
+			return gettext('The operation could not be completed. Please try again.');
+		}
+
+		function symbologyShowError(source) {
+			// Petición cancelada (cambio de página u otra petición más nueva): no es un error
+			if (source && source.statusText === 'abort') {
+				return;
+			}
+			messageBox.show('error', symbologyErrorMessage(source));
+		}
+
 		function alertStyleError(response) {
-			var message = (response && response.message) ? response.message : 'Error';
-			alert(message);
+			symbologyShowError(response);
 		}
 
 		function finishStyleSaveAttempt(response, onFail) {

@@ -398,11 +398,11 @@ UniqueSymbol.prototype.updatePreview = function(layerId) {
 			if (response.success) {
 				self.utils.reloadLayerPreview($('#style-name').val())
 			} else {
-				alert('Error');
+				symbologyShowError(response);
 			}
 
 		},
-		error: function(){}
+		error: function(xhr){ symbologyShowError(xhr); }
 	});
 };
 

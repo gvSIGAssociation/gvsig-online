@@ -228,11 +228,11 @@ document.getElementById("pixelsPerCell").value = pixelsPerCell;
 				location.href = "/gvsigonline/symbology/style_layer_list/";
 				
 			} else {
-				alert('Error');
+				symbologyShowError(response);
 			}
 
 {% endblock %}
-{% block map_heat_v36 %}		error: function(){}
+{% block map_heat_v36 %}		error: function(xhr){ symbologyShowError(xhr); }
 {% endblock %}
 {% block map_heat_v37 %}{% endblock %}
 {% block map_heat_v38 %}            var alpha = $(this).find(".alpha-chooser").val() ;

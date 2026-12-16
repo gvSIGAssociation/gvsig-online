@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 '''
-Borra los estilos de vista previa (<nombre>__tmp) que se han quedado huérfanos.
+Borra los estilos de vista previa (<nombre>__tmp) que se han quedado huérfanos. Incluye los del
+editor del visor, que desde 12/2026 son de cada usuario (<nombre>__u<id>__tmp).
 
 Los editores de estilos crean <nombre>__tmp al pulsar «Actualizar vista previa» y lo borran al
 guardar o al salir de la página. Antes de la revisión de 12/2026 el borrado al salir fallaba a

@@ -105,7 +105,7 @@ class PreviewView(EditorAPIView):
 
     def delete(self, request, layer_id):
         layer = svc.get_editable_layer(request, layer_id)
-        return Response({'ok': True, 'deleted': svc.delete_preview(layer, request.query_params.get('name'))})
+        return Response({'ok': True, 'deleted': svc.delete_preview(layer, request.query_params.get('name'), request=request)})
 
 
 class EditorConfView(EditorAPIView):

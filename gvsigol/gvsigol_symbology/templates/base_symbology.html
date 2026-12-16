@@ -32,7 +32,7 @@
 	<link rel="stylesheet" href="{% static "js/vendors/codemirror-5.49.0/lib/codemirror.css" %}" />
 	<link rel="stylesheet" href="{% static "js/vendors/codemirror-5.49.0/addon/hint/show-hint.css" %}" />
 	<link rel="stylesheet" href="{% static "js/vendors/codemirror-5.49.0/theme/xq-dark.css" %}" />
-	<link rel="stylesheet" href="{% static "css/symbology.css" %}?v=20261216a">
+	<link rel="stylesheet" href="{% static "css/symbology.css" %}?v=20261216b">
 	<link rel="stylesheet" href="{% static "css/googlefonts.css" %}">
 	<link rel="stylesheet" href="{% static "css/gvsigOL.css" %}">
 	<link rel="stylesheet" href="{% static "css/gol-tokens.css" %}">
@@ -276,22 +276,22 @@
 	</script>
 	<script type="text/javascript" src="{% static "js/lib/symbology/ExternalGraphicSymbolizer.js" %}?v=20261215a"></script>
 	<script type="text/javascript" src="{% static "js/lib/symbology/LineSymbolizer.js" %}?v=20261120a"></script>
-	<script type="text/javascript" src="{% static "js/lib/symbology/ClusteredPoints.js" %}?v=20261216a"></script>
+	<script type="text/javascript" src="{% static "js/lib/symbology/ClusteredPoints.js" %}?v=20261216c"></script>
 	<script type="text/javascript" src="{% static "js/lib/symbology/PolygonSymbolizer.js" %}?v=20261215b"></script>
 	<script type="text/javascript" src="{% static "js/lib/symbology/ColorMapEntry.js" %}?v=20261215a"></script>
 	<script type="text/javascript" src="{% static "js/lib/symbology/ColorRamp.js" %}?v=20261215a"></script>
 	<script type="text/javascript" src="{% static "js/lib/symbology/SymbologyForms.js" %}?v=20261106p"></script>
 	<script type="text/javascript" src="{% static "js/lib/symbology/LabelOptionsEditor.js" %}?v=20261106e"></script>
-	<script type="text/javascript" src="{% static "js/lib/symbology/TextSymbolizer.js" %}?v=20261216a"></script>
-	<script type="text/javascript" src="{% static "js/lib/symbology/Rule.js" %}?v=20261215b"></script>
+	<script type="text/javascript" src="{% static "js/lib/symbology/TextSymbolizer.js" %}?v=20261216c"></script>
+	<script type="text/javascript" src="{% static "js/lib/symbology/Rule.js" %}?v=20261216d"></script>
 	<script type="text/javascript" src="{% static "js/lib/symbology/SymbologyUtils.js" %}?v=20261215b"></script>
 	<script type="text/javascript" src="{% static "js/lib/symbology/LibraryUtils.js" %}"></script>
-	<script type="text/javascript" src="{% static "js/lib/symbology/UniqueSymbol.js" %}"></script>
-	<script type="text/javascript" src="{% static "js/lib/symbology/UniqueValues.js" %}?v=20261130a"></script>
-	<script type="text/javascript" src="{% static "js/lib/symbology/Intervals.js" %}?v=20261215b"></script>
-	<script type="text/javascript" src="{% static "js/lib/symbology/Expressions.js" %}?v=20261216a"></script>
-	<script type="text/javascript" src="{% static "js/lib/symbology/ColorTable.js" %}?v=20261215b"></script>
-	<script type="text/javascript" src="{% static "js/lib/symbology/LibrarySymbol.js" %}?v=20261120c"></script>
+	<script type="text/javascript" src="{% static "js/lib/symbology/UniqueSymbol.js" %}?v=20261216b"></script>
+	<script type="text/javascript" src="{% static "js/lib/symbology/UniqueValues.js" %}?v=20261216b"></script>
+	<script type="text/javascript" src="{% static "js/lib/symbology/Intervals.js" %}?v=20261216d"></script>
+	<script type="text/javascript" src="{% static "js/lib/symbology/Expressions.js" %}?v=20261216c"></script>
+	<script type="text/javascript" src="{% static "js/lib/symbology/ColorTable.js" %}?v=20261216b"></script>
+	<script type="text/javascript" src="{% static "js/lib/symbology/LibrarySymbol.js" %}?v=20261216b"></script>
 	
 	<script type="text/javascript">
 		$(document).ready(function(){
@@ -425,9 +425,35 @@
 			}
 		}
 
+		// Mensaje de error legible: el que devuelve el servidor (respuesta JSON o jqXHR) o uno genérico
+		function symbologyErrorMessage(source) {
+			var data = source;
+			if (source && source.responseJSON) {
+				data = source.responseJSON;
+			} else if (source && typeof source.responseText === 'string') {
+				try {
+					data = JSON.parse(source.responseText);
+				} catch (e) {
+					data = null;
+				}
+			}
+			var message = data && (data.message || data.error_message || data.error);
+			if (typeof message === 'string' && $.trim(message)) {
+				return message;
+			}
+			return gettext('The operation could not be completed. Please try again.');
+		}
+
+		function symbologyShowError(source) {
+			// Petición cancelada (cambio de página u otra petición más nueva): no es un error
+			if (source && source.statusText === 'abort') {
+				return;
+			}
+			messageBox.show('error', symbologyErrorMessage(source));
+		}
+
 		function alertStyleError(response) {
-			var message = (response && response.message) ? response.message : 'Error';
-			alert(message);
+			symbologyShowError(response);
 		}
 
 		function finishStyleSaveAttempt(response, onFail) {

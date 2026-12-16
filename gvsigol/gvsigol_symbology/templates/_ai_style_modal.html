@@ -1,20 +1,4 @@
 {% load i18n %}{# Ventana de «Sugerir estilo con IA». Solo se incluye si hay asistente (ai_style). #}
-<style>
-	.gol-ai-style-info { position: relative; margin: 0 0 14px; padding: 12px 36px 12px 14px; border: 1px solid #c9d8e8; border-left: 4px solid #285A8C; border-radius: 4px; background: #f3f7fb; color: #2b3a4a; }
-	.gol-ai-style-info p { margin: 0 0 6px; }
-	.gol-ai-style-info p:last-child { margin-bottom: 0; }
-	.gol-ai-style-info__title { font-weight: 600; color: #285A8C; }
-	.gol-ai-style-info__warnings { margin: 4px 0 6px; padding-left: 18px; color: #8a5a00; }
-	.gol-ai-style-info__review { font-size: 12px; color: #5a6b7d; }
-	.gol-ai-style-info .close { position: absolute; top: 8px; right: 12px; }
-	#modal-ai-style .gol-ai-style-help { color: #5a6b7d; }
-	#gol-ai-style-replace { display: none; color: #8a5a00; }
-	#gol-ai-style-error { color: #b03a2e; min-height: 1em; margin-top: 8px; }
-	.gol-sym-type-card--ai .gol-sym-type-card__icon { color: #285A8C; }
-	#gol-ai-style-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
-	.gol-ai-style-chip { border: 1px solid #b7cbe0; background: #f3f7fb; color: #285A8C; border-radius: 14px; padding: 3px 10px; font-size: 12px; line-height: 1.4; cursor: pointer; }
-	.gol-ai-style-chip:hover, .gol-ai-style-chip:focus { background: #285A8C; border-color: #285A8C; color: #ffffff; outline: none; }
-</style>
 <div class="modal fade" id="modal-ai-style" tabindex="-1" role="dialog" aria-labelledby="modal-ai-style-title">
 	<div class="modal-dialog" role="document">
 		<div class="modal-content">

@@ -723,11 +723,11 @@ function updatePreview(layerId, sldg, map) {
 				
 			} else {
 {% block map_heat_v37 %}				console.error("Error in response:", response);
-{% endblock %}				alert('Error');
+{% endblock %}				symbologyShowError(response);
 			}
 
 		},
-		error: function(){}
+		error: function(xhr){ symbologyShowError(xhr); }
 	});
 }
 

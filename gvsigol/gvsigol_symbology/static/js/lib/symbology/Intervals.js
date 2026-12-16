@@ -105,9 +105,13 @@ Intervals.prototype.applyRampColor = function(json_data) {
 	this.json_data = json_data;
 	var min = null;
 	var max = null;
+	// Solo las clases de intervalo: la de «sin valor» (is_null) conserva su gris
+	var isRange = function(rule) {
+		return rule.filter && rule.filter.operation !== 'is_null';
+	};
 	for(var i=0; i<this.rules.length; i++){
 		var rule = this.rules[i];
-		if(rule.filter){
+		if(isRange(rule)){
 			if(!min || min > rule.filter["value1"]){
 				min = rule.filter["value1"]
 			}
@@ -122,7 +126,7 @@ Intervals.prototype.applyRampColor = function(json_data) {
 			var rule = this.rules[i];
 			for(var j=0; j<rule.symbolizers.length; j++){
 				var symbolizer = rule.symbolizers[j];
-				if(rule.filter){
+				if(isRange(rule)){
 					var current = rule.filter["value1"]
 					var colr = this.utils.getColorFromRamp(json_data, min, max, current);
 					var colr_aux = this.utils.rgba2hex(colr);
@@ -187,6 +191,29 @@ Intervals.prototype.load = function(response, selectedField, numberOfIntervals) 
 		rule.preview();
 		this.addRule(rule);
 	}
+
+	// Regla «Sin valor» (campo nulo), como en valores únicos: sin ella esas entidades no se
+	// pintaban ni salían en la leyenda. Gris fijo (color de datos, el mismo que el visor).
+	var nullOptions = {
+			"id" : this.rules.length,
+			"name" : "no_value",
+			"title" : gettext("null_value"),
+			"abstract" : "",
+			"filter" : "",
+			"minscale" : $('#symbol-minscale').val(),
+			"maxscale" : $('#symbol-maxscale').val(),
+			"order" : numberOfIntervals
+	};
+	var nullRule = new Rule(numberOfIntervals, "no_value", gettext("null_value"), nullOptions, this.utils);
+	nullRule.setFilter({
+			operation: 'is_null',
+			field: selectedField
+	});
+	$('#rules').append(nullRule.getTableUI(true, 'intervals'));
+	nullRule.addSymbolizer({fill: '#bdbdbd'});
+	nullRule.registerEvents("intervals");
+	nullRule.preview();
+	this.addRule(nullRule);
 	
 	if(this.json_data != null){
 		this.applyRampColor(this.json_data);
@@ -434,10 +461,10 @@ Intervals.prototype.updatePreview = function(layerId) {
 			if (response.success) {
 				self.utils.reloadLayerPreview($('#style-name').val())
 			} else {
-				alert('Error');
+				symbologyShowError(response);
 			}
 
 		},
-		error: function(){}
+		error: function(xhr){ symbologyShowError(xhr); }
 	});
 };

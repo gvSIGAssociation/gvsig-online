@@ -190,7 +190,7 @@ $(document).ready(function() {
 					}
 					
 				},
-				error: function(){}
+				error: function(xhr){ symbologyShowError(xhr); }
 			});
 		}
 	}

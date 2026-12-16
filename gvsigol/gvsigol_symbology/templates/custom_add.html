@@ -205,11 +205,11 @@ function updatePreview(layerId, codemirror, map) {
 				reloadLayerPreview(map);
 				
 			} else {
-				alert('Error');
+				symbologyShowError(response);
 			}
 
 		},
-		error: function(){}
+		error: function(xhr){ symbologyShowError(xhr); }
 	});
 }
 

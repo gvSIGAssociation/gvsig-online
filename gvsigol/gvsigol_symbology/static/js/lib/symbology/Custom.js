@@ -272,12 +272,15 @@ Charts.prototype.save = function(layerId) {
 			if (response.success) {
 				location.href = "/gvsigonline/symbology/style_layer_list/";
 			} else {
-				alert('Error');
+				symbologyShowError(response);
 				$("body").overlayout();
 			}
 
 		},
-		error: function(){}
+		error: function(xhr){
+			symbologyShowError(xhr);
+			$("body").overlayout();
+		}
 	});
 };
 
@@ -299,12 +302,15 @@ Charts.prototype.update = function(layerId, styleId) {
 			if (response.success) {
 				location.href = "/gvsigonline/symbology/style_layer_list/";
 			} else {
-				alert('Error');
+				symbologyShowError(response);
 				$("body").overlayout();
 			}
 
 		},
-		error: function(){}
+		error: function(xhr){
+			symbologyShowError(xhr);
+			$("body").overlayout();
+		}
 	});
 };
 
@@ -403,11 +409,11 @@ Charts.prototype.updatePreview = function(layerId) {
 			if (response.success) {
 				self.utils.reloadLayerPreview($('#style-name').val())
 			} else {
-				alert('Error');
+				symbologyShowError(response);
 			}
 
 		},
-		error: function(){}
+		error: function(xhr){ symbologyShowError(xhr); }
 	});
 };
 

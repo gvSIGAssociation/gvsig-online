@@ -464,6 +464,9 @@ def ai_style(request, layer):
     # Asistente conversacional (v2) del visor, si el plugin lo ofrece; la administración usa solo 'url'
     if isinstance(conf.get('assistant_url'), str) and conf['assistant_url']:
         out['assistant_url'] = conf['assistant_url']
+        # Ruta de los trabajos en segundo plano tal como la da el plugin (antes el visor la reconstruía)
+        if isinstance(conf.get('assistant_jobs_url'), str) and conf['assistant_jobs_url']:
+            out['assistant_jobs_url'] = conf['assistant_jobs_url']
     return out
 
 
@@ -734,10 +737,17 @@ def aggregation_zones(request, layer):
     return area_aggregation.zone_candidates(request, layer)
 
 
-def _after_save(layer, gs, style, preview_name):
-    '''Lo mismo que views._style_saved_response, sin la respuesta HTTP.'''
+def _after_save(layer, gs, style, preview_name, request=None):
+    '''
+    Lo mismo que views._style_saved_response, sin la respuesta HTTP. Borra la vista previa de
+    siempre («<nombre>__tmp») y, con request, la propia de quien guarda (ver user_preview_base).
+    '''
     from .views import delete_preview_style
     delete_preview_style(None, preview_name, gs, layer=layer)
+    if request is not None:
+        own = user_preview_base(request, preview_name)
+        if own != preview_name:
+            delete_preview_style(None, own, gs, layer=layer)
     gs.reload_nodes()
     if style.is_default:
         try:
@@ -769,7 +779,7 @@ def create_style(request, layer, payload):
         raise EditorError(str(exc) or _('Error creating style'), 400)
     if not style:
         raise _style_error()
-    _after_save(layer, gs, style, name)
+    _after_save(layer, gs, style, name, request=request)
     return style_detail(style)
 
 
@@ -794,7 +804,7 @@ def update_style(request, layer, style, payload):
         raise EditorError(str(exc) or _('Error creating style'), 400)
     if not saved:
         raise _style_error()
-    _after_save(layer, gs, saved, style.name)
+    _after_save(layer, gs, saved, style.name, request=request)
     return style_detail(Style.objects.get(id=saved.id))
 
 
@@ -809,8 +819,9 @@ def delete_style(layer, style, payload):
     gs = geoserver_for(layer)
     from . import services
     services.delete_style(style.id, gs)
-    # Su vista previa «<nombre>__tmp», si quedó (antes se quedaba huérfana)
-    for link in StyleLayer.objects.filter(layer=layer, style__name=style.name + TMP_SUFFIX).select_related('style'):
+    # Sus vistas previas («<nombre>__tmp» y las de cada usuario «<nombre>__u<id>__tmp»), si quedaron
+    preview_re = r'^%s(__u[0-9]+)?%s$' % (_re.escape(style.name), _re.escape(TMP_SUFFIX))
+    for link in StyleLayer.objects.filter(layer=layer, style__name__regex=preview_re).select_related('style'):
         try:
             services.delete_style(link.style.id, gs)
         except Exception:
@@ -836,6 +847,26 @@ def set_default(layer, style):
 
 # --- Vista previa con estilo temporal «<nombre>__tmp» (como update_preview) -----------------------
 
+USER_PREVIEW_MARK = '__u'
+
+
+def user_preview_base(request, base):
+    '''
+    Base del temporal de vista previa de quien edita: «<nombre>__u<id>» (temporal «<nombre>__u<id>__tmp»).
+    Antes era «<nombre>__tmp» para todos: dos personas con el mismo estilo se pisaban la vista previa
+    y guardar o cancelar le borraba la suya a la otra. Sin usuario, o si el nombre no cabe en los 100
+    caracteres del modelo, la de siempre.
+    '''
+    user = getattr(request, 'user', None)
+    user_id = getattr(user, 'id', None) if user is not None and getattr(user, 'is_authenticated', False) else None
+    if not user_id:
+        return base
+    own = '%s%s%d' % (base, USER_PREVIEW_MARK, user_id)
+    if len(own) + len(TMP_SUFFIX) > 100:
+        return base
+    return own
+
+
 def _preview_base(layer, payload):
     style_id = payload.get('style_id')
     if style_id:
@@ -855,14 +886,15 @@ def save_preview(request, layer, payload):
     if style_type not in SERVICE_MODULES:
         raise EditorError(_('This style type cannot be edited'), 400)
     base = base_style.name if base_style else _new_style_name(layer, payload.get('name'))
-    tmp_name = base + TMP_SUFFIX
+    own_base = user_preview_base(request, base)
+    tmp_name = own_base + TMP_SUFFIX
     payload = dict(payload, is_default=False)
     existing = (StyleLayer.objects.filter(layer=layer, style__name=tmp_name).select_related('style').first())
     if existing is None and Style.objects.filter(name=tmp_name).exists():
         raise EditorError(_('There is already a style named') + ' ' + tmp_name, 400)
     gs = geoserver_for(layer)
     try:
-        style = _call_service(request, style_type, payload, layer, gs, base,
+        style = _call_service(request, style_type, payload, layer, gs, own_base,
                               style=existing.style if existing else None, is_preview=True)
     except EditorError:
         raise
@@ -909,11 +941,11 @@ def preview_vector_tile_style(layer, style, source_layer=None):
         return None
 
 
-def delete_preview(layer, base_name):
-    '''Borra el estilo temporal de esta capa (solo los «__tmp» enlazados a ella).'''
+def delete_preview(layer, base_name, request=None):
+    '''Borra el estilo temporal de quien edita en esta capa (solo los «__tmp» enlazados a ella).'''
     if not base_name or not STYLE_NAME_RE.match(str(base_name)):
         raise EditorError(_('Invalid style name'), 400)
-    tmp_name = str(base_name) + TMP_SUFFIX
+    tmp_name = user_preview_base(request, str(base_name)) + TMP_SUFFIX
     links = StyleLayer.objects.filter(layer=layer, style__name=tmp_name).select_related('style')
     if not links:
         return False

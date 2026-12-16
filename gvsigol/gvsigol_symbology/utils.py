@@ -49,6 +49,17 @@ _style_error = threading.local()
 UNIQUE_VALUES_LIMIT = getattr(settings, 'SYMBOLOGY_UNIQUE_VALUES_LIMIT', 500)
 
 
+def is_null_rule(rule):
+    '''¿La regla es la clase «Sin valor» (filtro is_null)? Admite el filtro como objeto o lista de uno.'''
+    try:
+        f = json.loads(rule.filter) if isinstance(rule.filter, str) and rule.filter else rule.filter
+    except ValueError:
+        return False
+    if isinstance(f, list):
+        f = f[0] if len(f) == 1 else None
+    return isinstance(f, dict) and f.get('operation') == 'is_null'
+
+
 def limited_unique_values(introspect, schema, table, field, limit=None):
     '''
     Primeros `limit` valores distintos del campo y si había más ({'values', 'truncated', 'limit'}).

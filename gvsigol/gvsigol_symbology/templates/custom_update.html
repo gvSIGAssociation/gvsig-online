@@ -44,9 +44,9 @@
 				location.href = "/gvsigonline/symbology/style_layer_list/";
 				
 			} else {
-				alert('Error');
+				symbologyShowError(response);
 			}
 
 {% endblock %}
-{% block custom_v21 %}		error: function(){}
+{% block custom_v21 %}		error: function(xhr){ symbologyShowError(xhr); }
 {% endblock %}
