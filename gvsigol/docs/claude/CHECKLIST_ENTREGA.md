@@ -64,7 +64,14 @@ Claude: al cerrar una tarea, recorre esta lista y termina con el bloque «Estado
       `npm run typecheck` como mínimo.
 
 ## 6. Documentación
-- [ ] **Manual** en `gvsig_doc` si cambia lo que ve o hace el usuario (capturas a mano, no generadas).
+- [ ] **Manual** (`gvsig_doc`): si la tarea cambia lo que ve o hace el usuario en una pantalla de la SPA
+      o de la administración, buscar si el manual la documenta (por nombre de pantalla o ruta en
+      `gvSIG/docs/es/...`) y actualizar el texto. Si no hay manual para ella, decirlo explícitamente.
+      Avisar de que las páginas `en` y `pt-br` quedan pendientes si no se actualizan a la vez.
+- [ ] **Figuras del manual**: si la página usa figuras SVG generadas (`img/*.svg` creadas por
+      `scripts/figuras`), ajustar el dibujo en `scripts/figuras/paginas/<módulo>.py`, regenerar con
+      `generar.py` y revisar las previas PNG (`--previa`); no editar los SVG a mano. Para figuras
+      nuevas, preferir el generador a las capturas de pantalla.
 - [ ] **README del plugin** si cambian variables de entorno, comandos o requisitos.
 - [ ] Decisión de arquitectura relevante → anotarla (registro de decisiones, cuando exista).
 
