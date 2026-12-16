@@ -5,7 +5,7 @@
 {% load i18n %}
 
 {% block header %}
-<link rel="stylesheet" href="{% static "css/gol-home.css" %}?v=20261203v">
+<link rel="stylesheet" href="{% static "css/gol-home.css" %}?v=20261216p">
 {% endblock %}
 
 {% block content %}
@@ -94,7 +94,7 @@
 	</div>
 
 	<!-- ===== PANEL UNIFICADO: proyectos + aplicaciones ===== -->
-	{% if projects or public_projects or applications or panels %}
+	{% if projects or public_projects or applications or panels or publications %}
 	<div id="all-items-panel" class="projects-panel">
 		<div class="projects-panel__header">
 			<div class="projects-panel__header-main">
@@ -138,6 +138,12 @@
 					<button class="filter-btn" data-filter="panel">
 						<i class="fa fa-dashboard"></i> {% trans "Panels" %}
 						<span class="filter-count">{{panels|length}}</span>
+					</button>
+					{% endif %}
+					{% if publications %}
+					<button class="filter-btn" data-filter="publication">
+						<i class="fa fa-code"></i> {% trans "Publications" context "home" %}
+						<span class="filter-count">{{publications|length}}</span>
 					</button>
 					{% endif %}
 				</div>
@@ -206,7 +212,7 @@
 			<li data-item-type="{{ item.item_type }}" data-item-id="{{ item.id }}">
 				<div class="project-card">
 					<span class="drag-handle"><i class="fa fa-bars"></i></span>
-					<img class="project-card__thumb" src="{{ item.image }}" alt="">
+					<img class="project-card__thumb{% if item.image_is_photo %} project-card__thumb--photo{% endif %}" src="{{ item.image }}" alt="">
 					<div class="project-card__body">
 						<span class="item-title" style="display:none;">{{ item.title }}</span>
 						{% if item.item_type == 'private' %}
@@ -215,11 +221,13 @@
 						<span class="project-card__type-tag project-card__type-tag--public"><i class="fa fa-globe"></i> {% trans "Public" %}</span>
 						{% elif item.item_type == 'panel' %}
 						<span class="project-card__type-tag project-card__type-tag--panel"><i class="fa fa-dashboard"></i> {% trans "Panel" %}{% if item.is_public %} · {% trans "Public" %}{% endif %}</span>
+						{% elif item.item_type == 'publication' %}
+						<span class="project-card__type-tag project-card__type-tag--publication"><i class="fa fa-code"></i> {% trans "Publication" context "home" %}</span>
 						{% else %}
 						<span class="project-card__type-tag project-card__type-tag--app"><i class="fa fa-th-large"></i> {% trans "Application" %}</span>
 						{% endif %}
 						<p class="project-card__name">{{ item.title }}</p>
-						<span class="project-card__desc">{{ item.description }}</span>
+						<span class="project-card__desc">{% if item.status_note %}<strong class="project-card__status project-card__status--{{ item.status }}">{{ item.status_note }}</strong> · {% endif %}{{ item.description }}</span>
 					</div>
 					<div class="project-card__footer">
 					{# Lápiz de edición: solo si el usuario puede editarlo (edit_url lo calcula la vista) #}
@@ -232,6 +240,11 @@
 					<a href="{{ item.url }}" class="project-card__btn">
 						<i class="fa fa-dashboard"></i> {% trans "Open panel" %}
 					</a>
+					{% elif item.item_type == 'publication' %}
+					{# Caducada: la página pública no la sirve, así que no se ofrece abrirla #}
+					{% if item.url %}<a href="{{ item.url }}" class="project-card__btn" target="_blank" rel="noopener">
+						<i class="fa fa-external-link"></i> {% trans "Open publication" context "home" %}
+					</a>{% endif %}
 					{% else %}
 					<a href="{{ item.url }}" class="project-card__btn">
 						<i class="fa fa-map-o"></i> {% trans "Open viewer" context "home" %}
@@ -322,6 +335,26 @@
 						<a href="{{ item.url }}" class="project-card__btn">
 							<i class="fa fa-dashboard"></i> {% trans "Open panel" %}
 						</a>
+					</div>
+				</div>
+			</li>
+			{% endfor %}
+			{% for item in publications %}
+			<li data-item-type="publication" data-item-id="{{ item.id }}">
+				<div class="project-card">
+					<span class="drag-handle"><i class="fa fa-bars"></i></span>
+					<img class="project-card__thumb{% if item.image_is_photo %} project-card__thumb--photo{% endif %}" src="{{ item.image }}" alt="">
+					<div class="project-card__body">
+						<span class="item-title" style="display:none;">{{ item.title }}</span>
+						<span class="project-card__type-tag project-card__type-tag--publication"><i class="fa fa-code"></i> {% trans "Publication" context "home" %}</span>
+						<p class="project-card__name">{{ item.title }}</p>
+						<span class="project-card__desc">{% if item.status_note %}<strong class="project-card__status project-card__status--{{ item.status }}">{{ item.status_note }}</strong> · {% endif %}{{ item.description }}</span>
+					</div>
+					<div class="project-card__footer">
+						{% if item.edit_url %}<a href="{{ item.edit_url }}" class="project-card__edit" aria-label="{% filter force_escape %}{% trans "Edit" context "home" %}{% endfilter %}"><i class="fa fa-pencil" aria-hidden="true"></i></a>{% endif %}
+						{% if item.url %}<a href="{{ item.url }}" class="project-card__btn" target="_blank" rel="noopener">
+							<i class="fa fa-external-link"></i> {% trans "Open publication" context "home" %}
+						</a>{% endif %}
 					</div>
 				</div>
 			</li>
@@ -606,7 +639,7 @@
 	});
 
 	$().ready(function() {
-		{% if projects or public_projects or applications or panels %}
+		{% if projects or public_projects or applications or panels or publications %}
 		var activeFilter = 'all';
 		var currentOrderType = '{{ order_type }}';
 		var sortableEnabled = false;

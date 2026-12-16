@@ -548,6 +548,12 @@
 .project-card__type-tag--public  { background: #e4f3eb; color: #1e7a4d; }
 .project-card__type-tag--app     { background: #e6eef7; color: var(--h-blue); }
 .project-card__type-tag--panel   { background: #eee8f7; color: #65428a; }
+.project-card__type-tag--publication { background: #fdf0dc; color: #7a4a00; }
+/* Miniatura de una publicación: foto o captura a sangre, no un logotipo centrado */
+.project-card__thumb--photo { object-fit: cover; padding: 0; }
+/* Estado que pide atención en la línea de descripción (publicaciones con cambios o caducadas) */
+.project-card__status { font-weight: 600; color: #7a4a00; }
+.project-card__status--expired { color: var(--h-muted); }
 
 .project-card__desc {
 	font-size: 12px;
@@ -676,6 +682,8 @@
 	.projects-grid:not(.projects-grid--list) .project-card__type-tag--public  { background: #e3f3ea; color: #1e7a4d; }
 	.projects-grid:not(.projects-grid--list) .project-card__type-tag--app     { background: #e8eef7; color: #2c5a8c; }
 	.projects-grid:not(.projects-grid--list) .project-card__type-tag--panel   { background: #efe9f7; color: #5d3f86; }
+	.projects-grid:not(.projects-grid--list) .project-card__type-tag--publication { background: #fdf0dc; color: #7a4a00; }
+	.projects-grid:not(.projects-grid--list) .project-card__thumb--photo { padding: 0; object-fit: cover; }
 
 	/* El pie heredaba padding: 0 16px 14px: se anula */
 	.projects-grid:not(.projects-grid--list) .project-card__footer {

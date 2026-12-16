@@ -1752,3 +1752,18 @@ msgstr "Alle Themen"
 msgctxt "documentation"
 msgid "No question matches your search."
 msgstr "Keine Frage entspricht Ihrer Suche."
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Publications"
+msgstr "Veröffentlichungen"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Publication"
+msgstr "Veröffentlichung"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Open publication"
+msgstr "Veröffentlichung öffnen"

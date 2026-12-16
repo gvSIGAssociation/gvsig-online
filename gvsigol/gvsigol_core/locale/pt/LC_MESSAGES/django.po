@@ -2500,3 +2500,18 @@ msgstr "Nenhuma pergunta corresponde à pesquisa."
 
 msgid "Too many requests. Wait a moment and try again"
 msgstr "Demasiados pedidos seguidos. Aguarde um momento e tente novamente"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Publications"
+msgstr "Publicações"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Publication"
+msgstr "Publicação"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Open publication"
+msgstr "Abrir publicação"

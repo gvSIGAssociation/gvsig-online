@@ -248,6 +248,17 @@ def home(request):
         panels = home_panel_items(request)
         _home_panel_edit_urls(edit_rights, panels)
 
+    # Publicaciones insertables (plugin_publish): las que el usuario gestiona, con su propio filtro.
+    # Un fallo del plugin no puede dejar sin home a nadie.
+    publications = []
+    if 'gvsigol_plugin_publish' in settings.INSTALLED_APPS:
+        try:
+            from gvsigol_plugin_publish.home import home_publication_items
+            publications = home_publication_items(request)
+        except Exception:
+            logger.exception('home: no se pudieron cargar las publicaciones')
+            publications = []
+
     order_type = UserHomeOrder.ORDER_ALPHA
     all_items_ordered = None
     editing_scope = 'my_order'  # 'global' | 'my_order'; only superuser can use 'global'
@@ -277,6 +288,8 @@ def home(request):
                 lookup[('app', a['id'])] = a
             for panel_item in panels:
                 lookup[('panel', panel_item['id'])] = panel_item
+            for publication_item in publications:
+                lookup[('publication', publication_item['id'])] = publication_item
             seen = set()
             all_items_ordered = []
             for entry in order_list:
@@ -291,7 +304,8 @@ def home(request):
         except Exception:
             all_items_ordered = None
     elif order_type == UserHomeOrder.ORDER_ALPHA:
-        all_items_ordered = list(projects) + list(public_projects) + list(applications) + list(panels)
+        all_items_ordered = (list(projects) + list(public_projects) + list(applications) + list(panels)
+                             + list(publications))
         all_items_ordered.sort(key=lambda item: _sort_key_no_accents(item.get('title') or item.get('name') or ''))
 
     manage_passwords_url = getattr(settings, 'MANAGE_PASSWORD_URL', None)
@@ -312,6 +326,7 @@ def home(request):
         'public_projects': public_projects,
         'applications': applications,
         'panels': panels,
+        'publications': publications,
         'all_items_ordered': all_items_ordered,
         'order_type': order_type,
         'editing_scope': editing_scope,

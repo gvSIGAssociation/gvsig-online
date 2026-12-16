@@ -4205,3 +4205,18 @@ msgstr "Con un datastore existente no se crean el workspace ni el datastore: el 
 
 msgid "Too many requests. Wait a moment and try again"
 msgstr "Demasiadas peticiones seguidas. Espera un momento y vuelve a intentarlo"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Publications"
+msgstr "Publicaciones"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Publication"
+msgstr "Publicación"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Open publication"
+msgstr "Abrir publicación"

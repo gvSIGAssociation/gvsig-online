@@ -1628,3 +1628,18 @@ msgstr "Gai guztiak"
 msgctxt "documentation"
 msgid "No question matches your search."
 msgstr "Ez dago bilaketarekin bat datorren galderarik."
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Publications"
+msgstr "Argitalpenak"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Publication"
+msgstr "Argitalpena"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Open publication"
+msgstr "Ireki argitalpena"

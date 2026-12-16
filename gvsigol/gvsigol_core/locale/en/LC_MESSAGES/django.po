@@ -1942,3 +1942,18 @@ msgstr "Canceled by the user. Nothing was left half done."
 msgctxt "package report"
 msgid "Cancelled"
 msgstr "Canceled"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Publications"
+msgstr "Publications"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Publication"
+msgstr "Publication"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Open publication"
+msgstr "Open publication"

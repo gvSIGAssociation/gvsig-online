@@ -4102,3 +4102,18 @@ msgstr[1] "Remover do histórico %(n)s operações com falha?"
 
 msgid "Too many requests. Wait a moment and try again"
 msgstr "Muitas requisições seguidas. Aguarde um momento e tente novamente"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Publications"
+msgstr "Publicações"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Publication"
+msgstr "Publicação"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Open publication"
+msgstr "Abrir publicação"

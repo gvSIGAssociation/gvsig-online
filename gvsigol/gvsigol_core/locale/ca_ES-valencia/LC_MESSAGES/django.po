@@ -4181,3 +4181,18 @@ msgstr "Cap pregunta coincidix amb la busca."
 
 msgid "Too many requests. Wait a moment and try again"
 msgstr "Massa peticions seguides. Espera un moment i torna-ho a provar"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Publications"
+msgstr "Publicacions"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Publication"
+msgstr "Publicació"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
+msgid "Open publication"
+msgstr "Obri la publicació"
