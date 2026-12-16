@@ -29,12 +29,14 @@ from rest_framework.permissions import AllowAny
 from gvsigol_plugin_baseapi.apps import GvsigolBaseApiConfig
 from drf_yasg.utils import swagger_auto_schema
 from drf_yasg import openapi
+from gvsigol_core.public_api.throttling import public_api_throttle
 
 #logging.basicConfig()
 logger = logging.getLogger(__name__) 
 
 
 @require_safe
+@public_api_throttle()
 def get_csrftoken(request):
     """
     Exposes the CSRF token for Ajax requests. This is safe, since a different CSRFToken is generated for
