@@ -49,6 +49,7 @@ from gvsigol_core.models import Project
 
 from time import time
 import logging
+from gvsigol_core.public_api.throttling import public_api_throttle
 logger = logging.getLogger("gvsigol")
 
 
@@ -501,6 +502,7 @@ def provider_delta_import(request, provider_id):
 
 
 @csrf_exempt
+@public_api_throttle()
 def get_conf(request):
     if request.method == 'POST': 
         provider = Provider.objects.all()
@@ -529,6 +531,7 @@ def upload_shp_cartociudad_status(request):
     return HttpResponse(json.dumps(status, indent=4), content_type='application/json')
     
 
+@public_api_throttle()
 def find_first_candidate(request):
     suggestion = {}
     if request.method == 'GET':
@@ -544,6 +547,7 @@ def find_first_candidate(request):
 
     
 @require_http_methods(["GET"])
+@public_api_throttle()
 def search_candidates(request):
     try:
         t1 = time()  
@@ -572,6 +576,7 @@ def search_candidates(request):
         }, status=500)
     
 @csrf_exempt
+@public_api_throttle()
 def find_candidate(request):
     suggestion = {}
     if request.method == 'POST':
@@ -584,6 +589,7 @@ def find_candidate(request):
     return HttpResponse(json.dumps(suggestion, indent=4), content_type='application/json')
 
 @csrf_exempt
+@public_api_throttle()
 def get_location_address(request):
     if request.method == 'POST':
         coord = request.POST.get('coord')
@@ -607,6 +613,7 @@ def is_valid_coord(coord):
 
 
 @csrf_exempt
+@public_api_throttle()
 def get_providers_activated(request):
     providers = Provider.objects.filter(is_active=True)
     types = []
@@ -616,6 +623,7 @@ def get_providers_activated(request):
     return HttpResponse(json.dumps({'types': list(set(types))}, indent=4), content_type='application/json')
     
 @csrf_exempt
+@public_api_throttle()
 def get_providers_activated_by_project(request, project_id):
     providers = Provider.objects.filter(is_active=True, projects__id=project_id)        
     types = []
