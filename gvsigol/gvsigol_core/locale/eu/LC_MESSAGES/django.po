@@ -1643,3 +1643,27 @@ msgstr "Argitalpena"
 msgctxt "home"
 msgid "Open publication"
 msgstr "Ireki argitalpena"
+
+#: gvsigol_core/templates/project_update.html
+msgid "Show on public pages"
+msgstr "Erakutsi orri publikoetan"
+
+#: gvsigol_core/templates/project_update.html
+msgid "Only applies to public projects"
+msgstr "Proiektu publikoei bakarrik aplikatzen zaie"
+
+#: gvsigol_core/templates/project_update.html
+msgid "Only applies to public applications"
+msgstr "Aplikazio publikoei bakarrik aplikatzen zaie"
+
+#: gvsigol_core/templates/project_update.html
+msgid "If disabled, the project is still open to everyone with its link, but it is not listed on the public home page, the public layer catalogue or the public project list."
+msgstr "Desaktibatzen bada, proiektuak irekita jarraitzen du guztientzat bere estekaren bidez, baina ez da agertzen azal publikoan, geruza publikoen katalogoan ezta proiektuen zerrenda publikoan ere."
+
+#: gvsigol_core/templates/project_update.html
+msgid "If disabled, the application is still open to everyone with its link, but it is not listed on the public home page."
+msgstr "Desaktibatzen bada, aplikazioak irekita jarraitzen du guztientzat bere estekaren bidez, baina ez da agertzen azal publikoan."
+
+#: gvsigol_core/templates/project_update.html
+msgid "Hidden on public pages"
+msgstr "Ezkutatuta orri publikoetan"

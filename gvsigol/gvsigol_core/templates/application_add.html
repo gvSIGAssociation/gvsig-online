@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="{% static "css/gol-form-tabs-box.css" %}">
 <link rel="stylesheet" href="{% static "css/gol-core-form.css" %}">
 <link rel="stylesheet" href="{% static "css/gol-form-roles.css" %}">
+<link rel="stylesheet" href="{% static "css/gol-project-form.css" %}">
 <link rel="stylesheet" href="{% static "css/gol-form-with-aside.css" %}">
 {% endblock %}
 
@@ -91,11 +92,21 @@
 						<div class="col-md-12">
 							<div id="user-list-box" class="box searchable-list-box">
 								<div class="box-header">
-									<input type="text" class="search form-control" style="flex:1; min-width:180px; max-width:320px; border-radius:20px;" placeholder="{% trans 'Search user group...' %}" />
-									<label class="app-public-chip" title="{% trans 'Application will be readable by everyone if public' %}">
+									<label class="pf-switch" for="is_public" title="{% trans 'Application will be readable by everyone if public' %}" style="margin:0;">
 										<input type="checkbox" name="is_public" id="is_public" {% if resource_is_public %}checked {% endif %}/>
 										<span>{% trans "Is public?" %}</span>
 									</label>
+									<input type="hidden" name="listed_present" value="1"/>
+									<label class="pf-switch" for="listed" title="{% trans 'Only applies to public applications' %}" style="margin:0;" data-testid="core-application-listed">
+										<input type="checkbox" name="listed" id="listed" {% if resource_listed is not False %}checked {% endif %}/>
+										<span>{% trans "Show on public pages" %}</span>
+									</label>
+									<p id="listed-hint" class="pub-listed-hint">{% trans 'If disabled, the application is still open to everyone with its link, but it is not listed on the public home page.' %}</p>
+									<div class="pf-perm-tools">
+										<div class="pf-search-bar">
+											<input type="text" class="search form-control" placeholder="{% trans 'Search user group...' %}" />
+										</div>
+									</div>
 								</div>
 								<div class="box-body">
 									<ul class="products-list product-list-in-box list">
@@ -208,6 +219,15 @@
 			});
 		}
 		handleIsPublicResourceCheckbox(searcheableList);	
+
+		// «Mostrar en las páginas públicas»: solo tiene sentido si es pública
+		function syncListedSwitch() {
+			var isPublic = $("#is_public").is(":checked");
+			$("#listed").prop("disabled", !isPublic);
+			$("#listed-hint").toggle(isPublic);
+		}
+		syncListedSwitch();
+		$("#is_public").change(syncListedSwitch);
 	});
 </script>
 {% endblock %}

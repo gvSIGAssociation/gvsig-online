@@ -52,6 +52,8 @@
 .pf-switch input[type="checkbox"]:checked { background: var(--pf-accent); }
 .pf-switch input[type="checkbox"]:checked::after { left: 20px; }
 .pf-switch input[type="checkbox"]:focus-visible { box-shadow: 0 0 0 2px var(--pf-white), 0 0 0 4px var(--pf-accent); }
+.pf-switch:has(input:disabled) { opacity: 0.55; cursor: default; }
+.pf-switch input[type="checkbox"]:disabled { cursor: default; }
 /* Varios interruptores en una fila (pestañas del panel lateral) */
 .pf-switch-group {
 	display: flex;

@@ -126,6 +126,7 @@
 	color: var(--gol-accent-dk);
 }
 .proj-perm-chip:has(input:disabled),
+.app-public-chip:has(input:disabled),
 .lp-perm-chip:has(input:disabled),
 .cp-perm-chip:has(input:disabled),
 .dp-perm-chip:has(input:disabled),

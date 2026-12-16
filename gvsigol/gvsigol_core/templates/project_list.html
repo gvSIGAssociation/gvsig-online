@@ -74,7 +74,7 @@
 							<td>{{ project.title }}</td>
 							<td>{{ project.description }}</td>
 							{% if project.is_public %}
-							<td><input disabled type="checkbox" checked/></td>
+							<td><input disabled type="checkbox" checked/>{% if not project.listed %}<span class="pl-cell-note" data-testid="core-project-unlisted">{% trans "Hidden on public pages" %}</span>{% endif %}</td>
 							{% else %}
 							<td><input disabled type="checkbox"/></td>
 							{% endif %}

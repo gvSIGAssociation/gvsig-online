@@ -806,9 +806,10 @@ def get_public_items_ordered(mobile=False):
     With mobile=True, project urls point to the mobile viewer (mobile_url).
     """
     hidden_prefix = getattr(settings, 'UI_HIDEN_PROJECTS_PREFIX', '')
+    # listed=False: público por enlace, pero fuera de las páginas públicas
     query = (
-        Project.objects.filter(is_public=True, expiration_date__gte=datetime.datetime.now()) |
-        Project.objects.filter(is_public=True, expiration_date=None)
+        Project.objects.filter(is_public=True, listed=True, expiration_date__gte=datetime.datetime.now()) |
+        Project.objects.filter(is_public=True, listed=True, expiration_date=None)
     )
     if hidden_prefix:
         query = query.exclude(name__startswith=hidden_prefix)
@@ -823,7 +824,7 @@ def get_public_items_ordered(mobile=False):
             'item_type': 'public',
         })
 
-    apps_query = Application.objects.filter(is_public=True)
+    apps_query = Application.objects.filter(is_public=True, listed=True)
     if hidden_prefix:
         apps_query = apps_query.exclude(name__startswith=hidden_prefix)
     public_apps = []
@@ -870,14 +871,15 @@ def get_public_layer_catalog():
     """Public layers an anonymous user can open, one entry per layer.
 
     A layer is listed when it is public and its group is linked to at least
-    one non-expired public project as a non-base group. Each entry carries
+    one non-expired public project shown on the public pages (listed) as a
+    non-base group. Each entry carries
     the viewers that include it.
     """
     now = datetime.datetime.now()
     hidden_prefix = getattr(settings, 'UI_HIDEN_PROJECTS_PREFIX', '')
     projects = (
-        Project.objects.filter(is_public=True, expiration_date__gte=now) |
-        Project.objects.filter(is_public=True, expiration_date=None)
+        Project.objects.filter(is_public=True, listed=True, expiration_date__gte=now) |
+        Project.objects.filter(is_public=True, listed=True, expiration_date=None)
     )
     if hidden_prefix:
         projects = projects.exclude(name__startswith=hidden_prefix)
@@ -1101,6 +1103,18 @@ def normalize_hidden_drawer_tabs_json(raw):
     """JSON normalizado para Project.hidden_drawer_tabs, o None si se ven todas."""
     tabs = parse_hidden_drawer_tabs(raw)
     return json.dumps(tabs) if tabs else None
+
+def listed_from_post(post, is_public, current=True):
+    """Valor de «Mostrar en las páginas públicas» (Project/Application.listed) desde un formulario.
+
+    El interruptor solo se envía activo si el recurso es público, y va acompañado de
+    'listed_present' (una casilla desmarcada no se envía). Si el recurso no es público, o el
+    formulario no trae el interruptor (usuario sin pestaña de permisos), se conserva el valor
+    actual: al volver a hacerlo público recupera lo que tenía.
+    """
+    if not is_public or 'listed_present' not in post:
+        return current
+    return 'listed' in post
 
 def get_hidden_drawer_tabs(project):
     """Pestañas ocultas del proyecto, en el orden de DRAWER_TABS. Vacío o inválido = todas visibles."""

@@ -32,6 +32,28 @@
 	gap: 10px;
 	padding: 12px 16px;
 }
+/* Buscador (y «Extender a capas») a la derecha de los interruptores */
+#user-list-box .pf-perm-tools {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 10px;
+	flex: 1 1 280px;
+	min-width: 0;
+	margin-left: auto;
+}
+#user-list-box .pf-perm-tools .pf-search-bar { flex: 0 1 320px; max-width: 320px; }
+#user-list-box .pf-perm-tools .pf-search-bar .form-control { width: 100%; }
+#user-list-box .pf-perm-tools .btn-pf-add { flex-shrink: 0; margin: 0; }
+/* «Mostrar en las páginas públicas»: la ayuda va a lo ancho, al final de la cabecera */
+#user-list-box .pub-listed-hint {
+	order: 1;
+	flex-basis: 100%;
+	margin: 0;
+	font-size: 12px;
+	line-height: 1.4;
+	color: var(--gol-muted);
+}
 #user-list-box .products-list > .item {
 	display: flex;
 	align-items: center;

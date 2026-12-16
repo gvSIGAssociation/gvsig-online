@@ -461,6 +461,7 @@ def _project_scalar(project: Project, include_tools=True):
         'toc_order': project.toc_order,
         'created_by': project.created_by,
         'is_public': project.is_public,
+        'listed': project.listed,
         'show_project_icon': project.show_project_icon,
         'selectable_groups': project.selectable_groups,
         'restricted_extent': project.restricted_extent,

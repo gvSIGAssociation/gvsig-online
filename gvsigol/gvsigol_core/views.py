@@ -461,6 +461,7 @@ def project_list(request):
         project['title'] = p.title
         project['description'] = p.description
         project['is_public'] = p.is_public
+        project['listed'] = p.listed
         can_manage = 'true' if p.can_manage(request) else 'false'
         project['can_manage'] = can_manage
         project['can_delete'] = 'true' if _can_delete_project(request.user, p) else 'false'
@@ -1884,6 +1885,7 @@ def project_add(request):
             toc_mode = toc_mode,
             created_by = request.user.username,
             is_public = is_public,
+            listed = core_utils.listed_from_post(request.POST, is_public),
             show_project_icon = show_project_icon,
             selectable_groups = selectable_groups,
             restricted_extent = restricted_extent,
@@ -2112,6 +2114,7 @@ def project_update(request, pid):
         project.zoom = int(float(zoom))
         project.extent = extent
         project.is_public = is_public
+        project.listed = core_utils.listed_from_post(request.POST, is_public, project.listed)
         project.toc_mode = toc_mode
         project.tools = tools
         project.show_project_icon = show_project_icon
@@ -3768,6 +3771,7 @@ def application_list(request):
         application['description'] = app.description
         application['url'] = app.url
         application['is_public'] = app.is_public
+        application['listed'] = app.listed
         applications.append(application)
 
     response = {
@@ -3827,7 +3831,8 @@ def application_add(request):
             url = url,
             conf = conf,
             created_by = request.user.username,
-            is_public = is_public
+            is_public = is_public,
+            listed = core_utils.listed_from_post(request.POST, is_public)
         )
         app.save()
         
@@ -3900,6 +3905,7 @@ def application_update(request, appid):
         app.url = url
         app.conf = conf
         app.is_public = is_public
+        app.listed = core_utils.listed_from_post(request.POST, is_public, app.listed)
         
         if has_image:
             app.image = request.FILES['application-image']

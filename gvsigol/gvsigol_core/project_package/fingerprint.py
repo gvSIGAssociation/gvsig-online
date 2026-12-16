@@ -291,6 +291,7 @@ def project_fingerprint(project, with_counts=True):
             'extent': project.extent,
             'toc_mode': project.toc_mode,
             'is_public': project.is_public,
+            'listed': project.listed,
             'show_project_icon': project.show_project_icon,
             'selectable_groups': project.selectable_groups,
             'restricted_extent': project.restricted_extent,

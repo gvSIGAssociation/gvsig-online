@@ -412,6 +412,7 @@ def build_import_preview(job, wiz, user):
             'wanted_name': base_name,
             'title': (wiz.get('override_project_title') or '').strip() or pdata.get('title') or final_name,
             'public': bool(pdata.get('is_public')),
+            'listed': bool(pdata.get('listed', True)),
         },
         'groups': groups,
         'counts': counts,

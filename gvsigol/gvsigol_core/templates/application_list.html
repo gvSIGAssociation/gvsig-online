@@ -45,7 +45,7 @@
 							<td>{{ application.title }}</td>
 							<td>{{ application.url }}</td>
 							{% if application.is_public %}
-								<td><input disabled type="checkbox" checked/></td>
+								<td><input disabled type="checkbox" checked/>{% if not application.listed %}<span class="pl-cell-note" data-testid="core-application-unlisted">{% trans "Hidden on public pages" %}</span>{% endif %}</td>
 							{% else %}
 								<td><input disabled type="checkbox"/></td>
 							{% endif %}

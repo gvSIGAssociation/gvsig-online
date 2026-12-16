@@ -12,9 +12,14 @@
 				{% endif %}
 			</div>
 		</div>
-		<span class="pp-chip {% if preview.project.public %}pp-chip-reuse{% else %}pp-chip-muted{% endif %}">
-			{% if preview.project.public %}{% trans "Public" %}{% else %}{% trans "Private" %}{% endif %}
-		</span>
+		<div class="pp-head-chips">
+			<span class="pp-chip {% if preview.project.public %}pp-chip-reuse{% else %}pp-chip-muted{% endif %}">
+				{% if preview.project.public %}{% trans "Public" %}{% else %}{% trans "Private" %}{% endif %}
+			</span>
+			{% if preview.project.public and not preview.project.listed %}
+			<span class="pp-chip pp-chip-muted" data-testid="core-package-unlisted">{% trans "Hidden on public pages" %}</span>
+			{% endif %}
+		</div>
 	</div>
 
 	{% if preview.previous_imports %}

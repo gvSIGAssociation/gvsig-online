@@ -428,28 +428,19 @@
 											<input type="checkbox" name="is_public" id="is_public" {% if resource_is_public %}checked {% endif %}/>
 											<span>{% trans "Is public?" %}</span>
 										</label>
-										<div class="form-horizontal" style="flex:1;min-width:0;">
-											<div class="form-group" style="margin: 0px; display: flex; align-items: center;">
-											<div class="col-md-6 ">
-												<label class="control-label" style="padding-top:0;margin:0;">{% trans "Set project permissions:" %}</label>
+										<input type="hidden" name="listed_present" value="1"/>
+										<label class="pf-switch" for="listed" title="{% trans 'Only applies to public projects' %}" style="margin:0;" data-testid="core-project-listed">
+											<input type="checkbox" name="listed" id="listed" {% if resource_listed is not False %}checked {% endif %}/>
+											<span>{% trans "Show on public pages" %}</span>
+										</label>
+										<p id="listed-hint" class="pub-listed-hint">{% trans 'If disabled, the project is still open to everyone with its link, but it is not listed on the public home page, the public layer catalogue or the public project list.' %}</p>
+										<div class="pf-perm-tools">
+											<div class="pf-search-bar">
+												<input type="text" class="search form-control" placeHolder="{% trans 'Search role...' %}" />
 											</div>
 											{% if user.is_superuser %}
-											<div class="col-md-4 ">
-											<div class="pf-search-bar" style="width:100%;max-width:100%;">
-											<input type="text" class="search form-control" placeHolder="{% trans 'Search role...' %}" />
-											</div>
-											</div>
-											<div class="col-md-2 ">
 											<button id="extend-to-lyrs-btn" type="button" class="btn-pf-add" data-toggle="modal" data-target="#modal-extend-to-layers"><i class="fa fa-cogs"></i> {% trans "Extend to layers" %}</button>
-											</div>
-											{% else %}
-											<div class="col-md-6 ">
-											<div class="pf-search-bar" style="width:100%;max-width:100%;">
-											<input type="text" class="search form-control" placeHolder="{% trans 'Search role...' %}" />
-											</div>
-											</div>
 											{% endif %}
-											</div>
 										</div>
 									</div>
 									<div class="box-body">
@@ -1265,6 +1256,15 @@
 
 		
 		handleIsPublicResourceCheckbox(searcheableList);
+
+		// «Mostrar en las páginas públicas»: solo tiene sentido si es público
+		function syncListedSwitch() {
+			var isPublic = $("#is_public").is(":checked");
+			$("#listed").prop("disabled", !isPublic);
+			$("#listed-hint").toggle(isPublic);
+		}
+		syncListedSwitch();
+		$("#is_public").change(syncListedSwitch);
 		$("#button-extend-to-layers-accept").click(function(){
 			var checkedUsergroups = [];
 			for(var i=0; i<searcheableList.items.length; i++){

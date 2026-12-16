@@ -2515,3 +2515,27 @@ msgstr "Publicação"
 msgctxt "home"
 msgid "Open publication"
 msgstr "Abrir publicação"
+
+#: gvsigol_core/templates/project_update.html
+msgid "Show on public pages"
+msgstr "Mostrar nas páginas públicas"
+
+#: gvsigol_core/templates/project_update.html
+msgid "Only applies to public projects"
+msgstr "Aplica-se apenas a projetos públicos"
+
+#: gvsigol_core/templates/project_update.html
+msgid "Only applies to public applications"
+msgstr "Aplica-se apenas a aplicações públicas"
+
+#: gvsigol_core/templates/project_update.html
+msgid "If disabled, the project is still open to everyone with its link, but it is not listed on the public home page, the public layer catalogue or the public project list."
+msgstr "Se for desativado, o projeto continua aberto a todos através da sua ligação, mas não aparece na página inicial pública, no catálogo de camadas públicas nem na lista pública de projetos."
+
+#: gvsigol_core/templates/project_update.html
+msgid "If disabled, the application is still open to everyone with its link, but it is not listed on the public home page."
+msgstr "Se for desativada, a aplicação continua aberta a todos através da sua ligação, mas não aparece na página inicial pública."
+
+#: gvsigol_core/templates/project_update.html
+msgid "Hidden on public pages"
+msgstr "Oculto nas páginas públicas"

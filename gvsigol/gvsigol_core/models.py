@@ -87,6 +87,8 @@ class Project(models.Model):
     toc_order = models.TextField(null=True, blank=True)
     created_by = models.CharField(max_length=100)
     is_public = models.BooleanField(default=False)
+    # Mostrar en las páginas públicas (portada, catálogo de capas, API pública); solo afecta si es público
+    listed = models.BooleanField(default=True)
     show_project_icon = models.BooleanField(default=True)
     selectable_groups = models.BooleanField(default=False)
     restricted_extent = models.BooleanField(default=False)
@@ -527,6 +529,8 @@ class Application(models.Model):
     image = models.ImageField(upload_to='images', default='', null=True, blank=True)
     conf = models.TextField(null=True, blank=True)
     is_public = models.BooleanField(default=False)
+    # Mostrar en las páginas públicas (portada); solo afecta si es pública
+    listed = models.BooleanField(default=True)
     created_by = models.CharField(max_length=100)
     
     def __str__(self):
