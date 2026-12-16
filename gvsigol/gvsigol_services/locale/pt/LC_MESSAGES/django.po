@@ -5155,3 +5155,56 @@ msgstr "A sessão expirou ou não tem permissão. Recarregue a página e tente d
 msgctxt "detailed info"
 msgid "Suggested by AI"
 msgstr "Sugerido pela IA"
+
+msgctxt "download"
+msgid "Quick filter"
+msgstr "Filtro rápido"
+
+msgid "Offer this layer as a quick filter in the downloads of the viewer and of the Download application, so users can cut their downloads by one of its areas (state, municipality, basin...) picking it by name."
+msgstr "Oferece esta camada como filtro rápido nos downloads do visualizador e da aplicação de Downloads, para que os utilizadores possam recortar os seus downloads por uma das suas áreas (estado, município, bacia...) escolhendo-a pelo nome."
+
+msgid "Use as quick filter"
+msgstr "Usar como filtro rápido"
+
+msgid "The saved settings are kept, but downloads will not offer this layer until all the requirements are met."
+msgstr "A configuração guardada mantém-se, mas os downloads não oferecerão esta camada até que todos os requisitos sejam cumpridos."
+
+msgid "Fields offered in the quick filter, in the order you pick them (e.g. state, then municipality name). Each one becomes a searchable list of values."
+msgstr "Campos oferecidos no filtro rápido, pela ordem em que os escolher (p. ex. estado e depois nome do município). Cada um torna-se uma lista de valores com pesquisa."
+
+msgid "Only polygonal layers (Polygon / MultiPolygon) can be used as quick filters."
+msgstr "Só podem ser usadas camadas poligonais (Polygon / MultiPolygon) como filtro rápido."
+
+msgid "Only Polygon / MultiPolygon layers can be used as quick filters."
+msgstr "Só as camadas Polygon / MultiPolygon podem ser usadas como filtro rápido."
+
+msgid "This layer is a SQL view: calculated attributes cannot be written to a view"
+msgstr "Esta camada é uma vista SQL: não é possível calcular atributos sobre uma vista"
+
+msgid "The layer already has a field called \"{0}\""
+msgstr "A camada já tem um campo chamado \"{0}\""
+
+msgid "The result has more than {0} features. Filter the layer before calculating a temporary layer"
+msgstr "O resultado tem mais de {0} elementos. Filtre a camada antes de calcular uma camada temporária"
+
+msgid "The calculation took too long. Filter the layer and try again"
+msgstr "O cálculo demorou demasiado. Filtre a camada e tente novamente"
+
+msgid "The result is too large. Filter the layer before calculating a temporary layer"
+msgstr "O resultado é demasiado grande. Filtre a camada antes de calcular uma camada temporária"
+
+msgid "The server is busy. Try again in a few minutes"
+msgstr "O servidor está ocupado. Tente novamente dentro de alguns minutos"
+
+msgid "Invalid list of fields"
+msgstr "Lista de campos inválida"
+
+msgid "The layer does not allow downloads"
+msgstr "A camada não permite descargas"
+
+msgid "You have reached the space allowed for temporary results. Try again in a few minutes"
+msgstr "Atingiu o espaço permitido para resultados temporários. Tente novamente dentro de alguns minutos"
+
+
+
+

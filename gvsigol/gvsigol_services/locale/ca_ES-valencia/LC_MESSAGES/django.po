@@ -6652,3 +6652,56 @@ msgstr "La sessió ha caducat o no tens permís. Recarrega la pàgina i torna-ho
 msgctxt "detailed info"
 msgid "Suggested by AI"
 msgstr "Suggerit per la IA"
+
+msgctxt "download"
+msgid "Quick filter"
+msgstr "Filtre ràpid"
+
+msgid "Offer this layer as a quick filter in the downloads of the viewer and of the Download application, so users can cut their downloads by one of its areas (state, municipality, basin...) picking it by name."
+msgstr "Ofereix aquesta capa com a filtre ràpid en les descàrregues del visor i de l'aplicació de Descàrregues, perquè els usuaris puguen retallar les seues descàrregues per una de les seues àrees (estat, municipi, conca...) triant-la pel seu nom."
+
+msgid "Use as quick filter"
+msgstr "Usar com a filtre ràpid"
+
+msgid "The saved settings are kept, but downloads will not offer this layer until all the requirements are met."
+msgstr "Es manté la configuració guardada, però les descàrregues no oferiran aquesta capa fins que es complisquen tots els requisits."
+
+msgid "Fields offered in the quick filter, in the order you pick them (e.g. state, then municipality name). Each one becomes a searchable list of values."
+msgstr "Camps que s'ofereixen en el filtre ràpid, en l'ordre en què els tries (p. ex. estat i després nom del municipi). Cadascun es converteix en una llista de valors amb cercador."
+
+msgid "Only polygonal layers (Polygon / MultiPolygon) can be used as quick filters."
+msgstr "Només es poden usar capes poligonals (Polygon / MultiPolygon) com a filtre ràpid."
+
+msgid "Only Polygon / MultiPolygon layers can be used as quick filters."
+msgstr "Només les capes Polygon / MultiPolygon es poden usar com a filtre ràpid."
+
+msgid "This layer is a SQL view: calculated attributes cannot be written to a view"
+msgstr "Aquesta capa és una vista SQL: no es poden calcular atributs sobre una vista"
+
+msgid "The layer already has a field called \"{0}\""
+msgstr "La capa ja té un camp anomenat \"{0}\""
+
+msgid "The result has more than {0} features. Filter the layer before calculating a temporary layer"
+msgstr "El resultat té més de {0} elements. Filtra la capa abans de calcular una capa temporal"
+
+msgid "The calculation took too long. Filter the layer and try again"
+msgstr "El càlcul ha tardat massa. Filtra la capa i torna-ho a provar"
+
+msgid "The result is too large. Filter the layer before calculating a temporary layer"
+msgstr "El resultat és massa gran. Filtra la capa abans de calcular una capa temporal"
+
+msgid "The server is busy. Try again in a few minutes"
+msgstr "El servidor està ocupat. Torna-ho a provar d'ací a uns minuts"
+
+msgid "Invalid list of fields"
+msgstr "Llista de camps no vàlida"
+
+msgid "The layer does not allow downloads"
+msgstr "La capa no permet descàrregues"
+
+msgid "You have reached the space allowed for temporary results. Try again in a few minutes"
+msgstr "Has arribat a l'espai permés per a resultats temporals. Torna-ho a provar d'ací a uns minuts"
+
+
+
+

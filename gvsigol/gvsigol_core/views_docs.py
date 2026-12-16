@@ -20,6 +20,7 @@ from django.conf import settings
 
 from gvsigol_core import docs_center as dc
 from gvsigol_core import docs_pdf
+from gvsigol_core.public_api.throttling import public_api_throttle
 
 logger = logging.getLogger('gvsigol')
 
@@ -79,6 +80,7 @@ def _navigation(request, current_manual, current_page, faq_current=False):
     return nav
 
 
+@public_api_throttle()
 @_requires_reader
 @require_safe
 def documentation_manual(request, app, manual):
@@ -122,6 +124,7 @@ def _feedback(request, subject: str):
     }
 
 
+@public_api_throttle()
 @_requires_reader
 @require_safe
 def documentation_page(request, app, manual, page):
@@ -158,6 +161,7 @@ def documentation_page(request, app, manual, page):
     })
 
 
+@public_api_throttle()
 @_requires_reader
 @require_safe
 def documentation_faq(request):
@@ -190,6 +194,7 @@ def documentation_faq(request):
     })
 
 
+@public_api_throttle('public_heavy', 'PUBLIC_API_HEAVY_RATE')
 @_requires_reader
 @require_safe
 def documentation_pdf(request, app, manual):
@@ -222,6 +227,7 @@ def documentation_pdf(request, app, manual):
     return response
 
 
+@public_api_throttle()
 @require_safe
 def documentation_file(request, app, path):
     """Imágenes y recursos de la carpeta docs/ de una app."""
@@ -242,6 +248,7 @@ def documentation_file(request, app, path):
     return _file_response(open(located, 'rb'), located, ext in _DOWNLOAD_TYPES)
 
 
+@public_api_throttle()
 @require_safe
 def documentation_card_file(request, app, card):
     """PDF de una tarjeta de la página de documentación (cards y overrides del docs.yml de una app),
@@ -268,6 +275,7 @@ def _file_response(handle, name, as_attachment):
     return response
 
 
+@public_api_throttle()
 @require_safe
 def documentation_feedback_info(request):
     """Dirección para comentarios (DOCS_FEEDBACK_EMAIL) y nombre de la plataforma, para la SPA.

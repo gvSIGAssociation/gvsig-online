@@ -63,6 +63,7 @@ from gvsigol_auth import auth_backend, signals
 from gvsigol.settings import GVSIGOL_LDAP, LOGOUT_REDIRECT_URL, AUTH_WITH_REMOTE_USER
 from gvsigol_auth.settings import USE_USER_CACHE
 from gvsigol_auth.models import UserCache
+from gvsigol_core.public_api.throttling import public_api_throttle
 
 _valid_name_regex=re.compile("^[a-zA-Z_][a-zA-Z0-9_]*$")
 
@@ -230,6 +231,7 @@ def login_user(request):
     return render(request, 'login.html', {'errors': errors, 'external_ldap_mode': external_ldap_mode})
 
 @ensure_csrf_cookie
+@public_api_throttle('public_auth', 'PUBLIC_API_AUTH_RATE')
 def rest_session_login(request):
     if request.method == 'POST':
         username = request.POST.get('username')
@@ -291,6 +293,7 @@ def password_update(request):
             return JsonResponse({'success': False, 'error': 'update_failed'})
 
   
+@public_api_throttle('public_auth', 'PUBLIC_API_AUTH_RATE')
 def password_reset(request):
     if request.method == 'POST':
         errors = []
@@ -319,6 +322,7 @@ def password_reset(request):
 
 
 
+@public_api_throttle('public_auth', 'PUBLIC_API_AUTH_RATE')
 def password_reset_confirmation(request, username, token):
     context = {
         'username' : username,
@@ -328,6 +332,7 @@ def password_reset_confirmation(request, username, token):
     return render(request, 'registration/password_reset_confirm.html', context)
        
 
+@public_api_throttle('public_auth', 'PUBLIC_API_AUTH_RATE')
 def password_reset_complete(request):
     """
     View that checks the hash in a password reset link and presents a
@@ -366,6 +371,7 @@ def password_reset_complete(request):
 
 
 
+@public_api_throttle()
 def password_reset_success(request):
     return render(request, 'password_reset_success.html', {})
 

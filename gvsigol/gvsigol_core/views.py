@@ -84,6 +84,7 @@ from gvsigol_core.middleware import GVSIGOL_SET_STATIC_CACHE_RESPONSE_KEY
 
 _valid_projectname_regex=re.compile("^[a-zA-Z0-9_\-]+$")
 import logging
+from gvsigol_core.public_api.throttling import public_api_throttle
 logger = logging.getLogger("gvsigol")
 
 def role_deleted_handler(sender, **kwargs):
@@ -2367,6 +2368,7 @@ def load_project(request, project_name):
 
 
 @cache_control(max_age=86400)
+@public_api_throttle()
 def load_public_project(request, project_name):
     project = Project.objects.get(name__exact=project_name)
     if not core_utils.can_read_project(request, project):
@@ -2468,6 +2470,7 @@ def get_default_style(layer):
 
 @csrf_exempt
 @require_http_methods(['GET', 'POST', 'HEAD'])
+@public_api_throttle()
 def project_get_conf(request):
     errors = []
     if request.method == 'POST':
@@ -3012,6 +3015,7 @@ def toc_update(request, pid):
         ordered_toc = sorted(iter(toc.items()), key=lambda x_y4: x_y4[1]['order'], reverse=True)
         return render(request, 'toc_update.html', {'toc': ordered_toc, 'pid': pid})
 
+@public_api_throttle()
 def export(request, pid):
     p = Project.objects.get(id=pid)
     image = p.image_url
@@ -3025,6 +3029,7 @@ def ogc_services(request):
             groups.append({'type': service_type, 'label': label, 'services': services})
     return render(request, 'services_view.html', {'groups': groups})
 
+@public_api_throttle()
 def public_layers(request):
     rows = core_utils.get_public_layer_catalog()
     return render(request, 'public_layers.html', {'layers': rows})
@@ -3055,6 +3060,7 @@ def select_public_project(request):
         'applications': apps,
     })
 
+@public_api_throttle()
 def select_public_mobile_project(request):
     # Same source and order as the desktop public viewers page, but project
     # links point to the mobile viewer.
@@ -3153,6 +3159,7 @@ def _find_plugin_manual(app_name, lang, plugins_base_path, base_docs_url):
     return None, None
 
 
+@public_api_throttle()
 def documentation(request):
     lang = request.LANGUAGE_CODE
     base_docs_url = getattr(settings, 'DOCS_PATH', os.path.join(settings.STATIC_ROOT, '../../docs'))
@@ -3350,6 +3357,7 @@ def do_save_shared_view(pid, description, view_state, expiration, user, internal
 
     return shared_project
 
+@public_api_throttle()
 def create_shared_view(request):
     if request.method == 'POST':
 
@@ -3361,6 +3369,7 @@ def create_shared_view(request):
         return HttpResponse(json.dumps(response, indent=4), content_type='folder/json')
 
 #@login_required(login_url='/gvsigonline/auth/login_user/')
+@public_api_throttle()
 def save_shared_view(request):
     if request.method == 'POST':
         pid = int(request.POST.get('pid'))
@@ -3406,6 +3415,7 @@ def send_shared_view(destination, shared_url):
             pass
 
 @cache_control(max_age=86400)
+@public_api_throttle()
 def load_shared_view(request, view_name):
     try:
         shared_view = SharedView.objects.get(name__exact=view_name)
@@ -3489,6 +3499,7 @@ def shared_view_delete(request, svid):
         }
         return HttpResponse(json.dumps(response, indent=4), content_type='project/json')
 
+@public_api_throttle()
 def not_found_sharedview(request):
     response = render(request, 'not_found_sharedview.html', {})
     response.status_code = 404

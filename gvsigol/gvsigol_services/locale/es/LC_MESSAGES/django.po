@@ -6917,3 +6917,56 @@ msgstr "Las capas {layers} usan la misma tabla \"{table}\" y no se pueden public
 
 msgid "Table or view \"{schema}.{table}\" does not exist in the target datastore (layer {layer})"
 msgstr "No existe la tabla o vista \"{schema}.{table}\" en el datastore de destino (capa {layer})"
+
+msgctxt "download"
+msgid "Quick filter"
+msgstr "Filtro rápido"
+
+msgid "Offer this layer as a quick filter in the downloads of the viewer and of the Download application, so users can cut their downloads by one of its areas (state, municipality, basin...) picking it by name."
+msgstr "Ofrece esta capa como filtro rápido en las descargas del visor y de la aplicación de Descargas, para que los usuarios puedan recortar sus descargas por una de sus áreas (estado, municipio, cuenca...) eligiéndola por su nombre."
+
+msgid "Use as quick filter"
+msgstr "Usar como filtro rápido"
+
+msgid "The saved settings are kept, but downloads will not offer this layer until all the requirements are met."
+msgstr "Se mantiene la configuración guardada, pero las descargas no ofrecerán esta capa hasta que se cumplan todos los requisitos."
+
+msgid "Fields offered in the quick filter, in the order you pick them (e.g. state, then municipality name). Each one becomes a searchable list of values."
+msgstr "Campos que se ofrecen en el filtro rápido, en el orden en que los elijas (p. ej. estado y después nombre del municipio). Cada uno se convierte en una lista de valores con buscador."
+
+msgid "Only polygonal layers (Polygon / MultiPolygon) can be used as quick filters."
+msgstr "Solo se pueden usar capas poligonales (Polygon / MultiPolygon) como filtro rápido."
+
+msgid "Only Polygon / MultiPolygon layers can be used as quick filters."
+msgstr "Solo las capas Polygon / MultiPolygon pueden usarse como filtro rápido."
+
+msgid "This layer is a SQL view: calculated attributes cannot be written to a view"
+msgstr "Esta capa es una vista SQL: no se pueden calcular atributos sobre una vista"
+
+msgid "The layer already has a field called \"{0}\""
+msgstr "La capa ya tiene un campo llamado \"{0}\""
+
+msgid "The result has more than {0} features. Filter the layer before calculating a temporary layer"
+msgstr "El resultado tiene más de {0} elementos. Filtra la capa antes de calcular una capa temporal"
+
+msgid "The calculation took too long. Filter the layer and try again"
+msgstr "El cálculo ha tardado demasiado. Filtra la capa y vuelve a intentarlo"
+
+msgid "The result is too large. Filter the layer before calculating a temporary layer"
+msgstr "El resultado es demasiado grande. Filtra la capa antes de calcular una capa temporal"
+
+msgid "The server is busy. Try again in a few minutes"
+msgstr "El servidor está ocupado. Vuelve a intentarlo dentro de unos minutos"
+
+msgid "Invalid list of fields"
+msgstr "Lista de campos no válida"
+
+msgid "The layer does not allow downloads"
+msgstr "La capa no permite descargas"
+
+msgid "You have reached the space allowed for temporary results. Try again in a few minutes"
+msgstr "Has alcanzado el espacio permitido para resultados temporales. Vuelve a intentarlo dentro de unos minutos"
+
+
+
+

@@ -2497,3 +2497,6 @@ msgstr "Todos os temas"
 msgctxt "documentation"
 msgid "No question matches your search."
 msgstr "Nenhuma pergunta corresponde à pesquisa."
+
+msgid "Too many requests. Wait a moment and try again"
+msgstr "Demasiados pedidos seguidos. Aguarde um momento e tente novamente"

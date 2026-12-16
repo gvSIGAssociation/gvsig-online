@@ -4,7 +4,7 @@
 		<div class="col-md-12">
 			<div class="box">
 				<div class="box-body">
-					<p class="layer-clip-lead">{% trans "Offer this layer in the Download application as a clip layer, so users can cut their downloads by one of its areas (state, municipality, basin...) with quick filters." %}</p>
+					<p class="layer-clip-lead">{% trans "Offer this layer as a quick filter in the downloads of the viewer and of the Download application, so users can cut their downloads by one of its areas (state, municipality, basin...) picking it by name." %}</p>
 
 					<div class="layer-clip-checklist">
 						<div class="layer-clip-checklist-head">
@@ -29,10 +29,10 @@
 
 					<div class="form-group layer-clip-switch">
 						<input type="checkbox" name="download_clip_enabled" id="download_clip_enabled" {% if clip.enabled %}checked{% endif %}/>
-						<label for="download_clip_enabled">{% trans "Use as download clip layer" %}</label>
+						<label for="download_clip_enabled">{% trans "Use as quick filter" %}</label>
 						<input type="hidden" name="download_clip_keep" id="download_clip_keep" value="" disabled>
 						<p class="help-block" id="layer-clip-locked" style="display:none;">{% trans "Available once all the requirements are met." %}</p>
-						<p class="help-block" id="layer-clip-kept" style="display:none;">{% trans "The saved settings are kept, but the Download application will not offer this layer until all the requirements are met." %}</p>
+						<p class="help-block" id="layer-clip-kept" style="display:none;">{% trans "The saved settings are kept, but downloads will not offer this layer until all the requirements are met." %}</p>
 					</div>
 
 					<fieldset id="layer-clip-settings">
@@ -50,7 +50,7 @@
 							<div class="col-md-12 form-group">
 								<label for="download_clip_filter_fields">{% trans "Quick filter fields" %}</label>
 								<select class="form-control" id="download_clip_filter_fields" name="download_clip_filter_fields" multiple style="width:100%"></select>
-								<p class="help-block">{% trans "Fields offered as quick filters in the Download app, in the order you pick them (e.g. state, then municipality name). Each one becomes a searchable list of values." %}</p>
+								<p class="help-block">{% trans "Fields offered in the quick filter, in the order you pick them (e.g. state, then municipality name). Each one becomes a searchable list of values." %}</p>
 							</div>
 						</div>
 					</fieldset>

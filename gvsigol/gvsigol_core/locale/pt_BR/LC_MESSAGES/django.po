@@ -4099,3 +4099,6 @@ msgid "Remove %(n)s failed operation from the history?"
 msgid_plural "Remove %(n)s failed operations from the history?"
 msgstr[0] "Remover do histórico %(n)s operação com falha?"
 msgstr[1] "Remover do histórico %(n)s operações com falha?"
+
+msgid "Too many requests. Wait a moment and try again"
+msgstr "Muitas requisições seguidas. Aguarde um momento e tente novamente"

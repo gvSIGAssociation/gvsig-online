@@ -4178,3 +4178,6 @@ msgstr "Tots els temes"
 msgctxt "documentation"
 msgid "No question matches your search."
 msgstr "Cap pregunta coincidix amb la busca."
+
+msgid "Too many requests. Wait a moment and try again"
+msgstr "Massa peticions seguides. Espera un moment i torna-ho a provar"

@@ -927,6 +927,9 @@ def get_public_layer_catalog():
 
 
 def get_user_applications(request):
+    # Igual que get_user_projects: el superusuario ve todas
+    if request.user and request.user.is_authenticated and request.user.is_superuser:
+        return Application.objects.all()
     roles = auth_backend.get_roles(request)
     applications = Application.objects.filter(applicationrole__role__in=roles) \
             | Application.objects.filter(is_public=True)

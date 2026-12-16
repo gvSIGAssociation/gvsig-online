@@ -5,9 +5,12 @@ API for one-shot calculated attributes on PostGIS layers.
 from __future__ import unicode_literals
 
 import ast
+import datetime
+import decimal
 import functools
 import json
 import logging
+import math
 import re
 
 from django.db import transaction
@@ -15,10 +18,12 @@ from django.http import HttpResponseForbidden, JsonResponse
 from django.utils import translation
 from django.utils.translation import gettext as _
 from psycopg2 import sql as sqlbuilder
-from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.decorators import api_view, permission_classes, throttle_classes
+from rest_framework.permissions import AllowAny, IsAuthenticated
 
 from gvsigol import settings
+from gvsigol_core.public_api.throttling import ClientAnonRateThrottle, client_key
+from gvsigol_core.format_conversion.service import setting as conversion_setting
 from gvsigol_core.models import ProjectLayerGroup
 from gvsigol_services import geographic_servers, utils
 from gvsigol_services.backend_geoserver import _valid_sql_name_regex
@@ -149,7 +154,93 @@ def _request_user(request):
 
 
 def _can_read(request, layer):
-    return utils.can_read_layer(_request_user(request), layer)
+    user = getattr(request, 'user', None)
+    if user is None or not user.is_authenticated:
+        # Sin sesión (cálculo temporal) solo cuentan las capas públicas
+        return bool(layer.public)
+    return utils.can_read_layer(user, layer)
+
+
+def _is_temporary(data):
+    """La petición es del cálculo temporal (solo lectura, también sin sesión)."""
+    value = data.get('temporary') if data is not None else None
+    if isinstance(value, bool):
+        return value
+    return str(value or '').strip().lower() in ('1', 'true', 'yes')
+
+
+def _ensure_readable_postgis(request, layer):
+    """
+    Comprobaciones del cálculo temporal: no se escribe nada en la capa, así que
+    basta con poder leerla (sin sesión, que sea pública). El interruptor de
+    atributos calculados de la capa tiene que estar activo igualmente.
+    """
+    if layer.external or not layer.datastore or layer.datastore.type != 'v_PostGIS':
+        raise FormulaError(_('Only PostGIS layers support calculated attributes'))
+    if not layer.allow_calculated_fields:
+        raise FormulaError(_('Calculated attributes are not enabled for this layer'))
+    if not _can_read(request, layer):
+        raise PermissionError(_('Not authorized'))
+    _iconn, source_name, schema = layer.get_db_connection()
+    return source_name, schema
+
+
+def _control_field_names():
+    names = {f.get('name') for f in getattr(settings, 'CONTROL_FIELDS', []) if f.get('name')}
+    for attr in ('VERSION_FIELD', 'DATE_FIELD'):
+        if getattr(settings, attr, None):
+            names.add(getattr(settings, attr))
+    return names
+
+
+def _visible_columns(layer, columns):
+    """
+    Columnas que el cálculo temporal puede leer y devolver: las visibles en la
+    configuración de campos de la capa y nunca las de control (modified_by…).
+    Así una capa pública no expone campos ocultos a usuarios sin sesión.
+    """
+    control = _control_field_names()
+    conf_fields = _read_conf(layer).get('fields')
+    visible = None
+    if isinstance(conf_fields, list) and conf_fields:
+        visible = {f.get('name') for f in conf_fields
+                   if isinstance(f, dict) and f.get('visible', True)}
+    return [c for c in columns
+            if c not in control and (visible is None or c in visible)]
+
+
+def _preview_fields(layer, requested, columns, temporary, limit=20):
+    """
+    Campos de la capa base que el usuario quiere ver (y exportar) junto al
+    resultado. Sin escritura (cálculo temporal) solo se admiten los visibles.
+    """
+    if not requested:
+        return []
+    if not isinstance(requested, (list, tuple)):
+        raise FormulaError(_('Invalid list of fields'))
+    allowed = set(_visible_columns(layer, columns) if temporary else columns)
+    result = []
+    for name in requested[:limit]:
+        name = validate_identifier(str(name))
+        if name not in allowed:
+            raise FormulaError(_('Unknown field: {0}').format(name))
+        if name not in result:
+            result.append(name)
+    return result
+
+
+def _temporary_downloadable(layer):
+    """
+    Una capa temporal solo se puede descargar si su capa de origen permite la
+    descarga (allow_download).
+    """
+    return bool(getattr(layer, 'allow_download', False))
+
+
+def _ensure_base_layer(request, layer, temporary):
+    if temporary:
+        return _ensure_readable_postgis(request, layer)
+    return _ensure_manageable_postgis(request, layer, require_flag=True)
 
 
 def _can_write_calculated(request, layer):
@@ -214,15 +305,64 @@ def _get_numeric_fields(con, schema, table):
     return numeric, info
 
 
-def _ensure_join_fields(base_info, other_info, join_self, join_other):
+def _ensure_join_fields(base_info, other_info, join_self, join_other,
+                        base_layer=None, other_layer=None):
+    """
+    Join fields must exist. In a temporary calculation (also without a session)
+    they must also be visible: joining on a hidden field would reveal its values.
+    """
     base_fields = {
         field.get('name') or field.get('column_name') for field in base_info
     }
     other_fields = {
         field.get('name') or field.get('column_name') for field in other_info
     }
+    if base_layer is not None:
+        base_fields = set(_visible_columns(base_layer, base_fields))
+    if other_layer is not None:
+        other_fields = set(_visible_columns(other_layer, other_fields))
     if join_self not in base_fields or join_other not in other_fields:
         raise FormulaError(_('Unknown JOIN field'))
+
+
+class _readonly_scope(object):
+    """
+    Read-only transaction with a time limit for the calculator queries that
+    never write (preview, cardinality): no statement can modify data and a heavy
+    formula cannot keep the database busy.
+    """
+
+    def __init__(self, con):
+        self.con = con
+
+    def __enter__(self):
+        timeout_ms = int(getattr(settings, 'CALCULATED_TEMPORARY_TIMEOUT_S', 60)) * 1000
+        self.con.set_transaction()
+        self.con.cursor.execute('SET TRANSACTION READ ONLY')
+        self.con.cursor.execute(
+            sqlbuilder.SQL('SET LOCAL statement_timeout = {0}').format(
+                sqlbuilder.Literal(timeout_ms)))
+        return self.con
+
+    def __exit__(self, exc_type, exc, tb):
+        try:
+            self.con.end_transaction_rollback()
+        except Exception:
+            logger.exception('calculator read-only rollback')
+        return False
+
+
+def _filter_columns(con, layer, columns, source_name, schema, temporary):
+    """
+    Columns the table filter may use. In a temporary calculation only the
+    visible ones (plus the primary key, used by the row selection): filtering
+    on a hidden field and reading the counts would reveal its values.
+    """
+    columns = set(c for c in columns if c)
+    if not temporary:
+        return columns
+    pks = set(con.get_pk_columns(source_name, schema) or [])
+    return set(_visible_columns(layer, columns)) | (pks & columns)
 
 
 def _sql_ident(name):
@@ -410,6 +550,27 @@ def _configured_field_units(con, layer, schema, table, info):
         if code:
             units[name] = code
     return units
+
+
+def _enforce_configured_units(field_units, con, layers):
+    """
+    Units configured on the layers always win over the ones sent by the form:
+    once a field has a unit in the layer configuration it is mandatory and
+    cannot be removed or changed from the calculator.
+
+    layers: list of (prefix, layer, schema, table, info); prefix is '' when the
+    formula has no JOIN, or the alias ('t1', 't2'...) used in the formula.
+    """
+    merged = dict(field_units or {})
+    for prefix, layer, schema, table, info in layers:
+        try:
+            configured = _configured_field_units(con, layer, schema, table, info)
+        except Exception:
+            logger.exception('configured units')
+            continue
+        for name, code in configured.items():
+            merged['{0}.{1}'.format(prefix, name) if prefix else name] = {'unit': code}
+    return merged
 
 
 def _store_field_meta(layer, field_name, formula, unit=None, dimension=None,
@@ -680,8 +841,28 @@ def _safe_quote_ident(name):
     return '"{0}"'.format(name)
 
 
+class _CalculatorHelperThrottle(ClientAnonRateThrottle):
+    """
+    Limita sin sesión los endpoints de ayuda de la calculadora (vista previa,
+    cardinalidad, capas unibles, unidades). Con sesión no se limita.
+    """
+    scope = 'calculated_helper'
+
+    def get_rate(self):
+        return conversion_setting('CALCULATED_HELPER_RATE')
+
+
+class _TemporaryCalculationThrottle(ClientAnonRateThrottle):
+    """Limita el cálculo temporal sin sesión (con sesión no se limita)."""
+    scope = 'calculated_temporary'
+
+    def get_rate(self):
+        return conversion_setting('CALCULATED_TEMPORARY_RATE')
+
+
 @api_view(['GET'])
-@permission_classes([IsAuthenticated])
+@permission_classes([AllowAny])
+@throttle_classes([_CalculatorHelperThrottle])
 @_ui_language
 def calculated_field_joinable_layers(request):
     """List PostGIS layers on the same DB connection that the user can read/manage."""
@@ -696,7 +877,7 @@ def calculated_field_joinable_layers(request):
             return _json_error(str(exc))
         return _json_error(_('Layer not found'), 404)
     try:
-        _ensure_manageable_postgis(request, layer, require_flag=True)
+        _ensure_base_layer(request, layer, _is_temporary(params))
         params = _layer_params(layer)
         host, port, database = params.get('host'), str(params.get('port')), params.get('database')
         candidates = Layer.objects.filter(
@@ -749,7 +930,8 @@ _FORMULA_REF_RE = re.compile(r'\b([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9
 
 
 @api_view(['POST'])
-@permission_classes([IsAuthenticated])
+@permission_classes([AllowAny])
+@throttle_classes([_CalculatorHelperThrottle])
 @_ui_language
 def calculated_field_suggest_unit(request):
     """
@@ -779,7 +961,8 @@ def calculated_field_suggest_unit(request):
 
 
 @api_view(['POST'])
-@permission_classes([IsAuthenticated])
+@permission_classes([AllowAny])
+@throttle_classes([_CalculatorHelperThrottle])
 @_ui_language
 def calculated_field_join_cardinality(request):
     """
@@ -791,12 +974,13 @@ def calculated_field_join_cardinality(request):
         layer = Layer.objects.get(id=int(data.get('layer_id')))
         project_layer_ids = _project_layer_ids(data.get('project_id'))
         _ensure_layers_in_project(project_layer_ids, layer)
-        _ensure_manageable_postgis(request, layer, require_flag=True)
+        _ensure_base_layer(request, layer, _is_temporary(data))
         _validate_source_aliases(data.get('sources') or [])
 
         results = {}
+        temporary = _is_temporary(data) or not request.user.is_authenticated
         iconn, source_name, schema = layer.get_db_connection()
-        with iconn as con:
+        with iconn as con, _readonly_scope(con):
             _numeric, base_info = _get_numeric_fields(con, schema, source_name)
             for idx, src in enumerate(data.get('sources') or []):
                 if not src or not src.get('layer_id'):
@@ -814,7 +998,9 @@ def calculated_field_join_cardinality(request):
                 o_schema = _layer_params(other).get('schema', 'public')
                 _onum, other_info = _get_numeric_fields(con, o_schema, o_source)
                 _ensure_join_fields(
-                    base_info, other_info, join_self, join_other)
+                    base_info, other_info, join_self, join_other,
+                    base_layer=layer if temporary else None,
+                    other_layer=other if temporary else None)
                 results[alias] = not _join_key_is_unique(con, o_schema, o_source, join_other)
 
         return JsonResponse({
@@ -833,8 +1019,78 @@ def calculated_field_join_cardinality(request):
         return _json_error(str(exc))
 
 
+def _compile_request(con, request, layer, data, project_layer_ids, schema, source_name, state,
+                     temporary=False):
+    """
+    Compila la fórmula de la petición sobre la capa base (alias t1) y sus JOIN.
+    Lo comparten la validación y el cálculo temporal. state['join_sources']
+    queda con los JOIN resueltos para las pistas 1:N de los errores.
+    """
+    formula = data.get('formula') or ''
+    field_units = data.get('field_units') or {}
+    sources = data.get('sources') or []
+    numeric, info = _get_numeric_fields(con, schema, source_name)
+    if temporary:
+        # Sin escritura: las fórmulas solo pueden usar campos visibles
+        numeric = _visible_columns(layer, numeric)
+    allowed = set()
+    resolved = []
+    join_sources = None
+    unit_layers = [('t1' if sources else '', layer, schema, source_name, info)]
+
+    if sources:
+        base_alias = 't1'
+        for f in numeric:
+            allowed.add('{0}.{1}'.format(base_alias, f))
+        for idx, src in enumerate(sources):
+            other = Layer.objects.get(id=int(src['layer_id']))
+            _ensure_join_source(request, layer, other, project_layer_ids)
+            o_source = other.source_name or other.name
+            o_schema = _layer_params(other).get('schema', 'public')
+            alias = validate_identifier(src.get('alias') or ('t' + str(idx + 2)))
+            onum, oinfo = _get_numeric_fields(con, o_schema, o_source)
+            if temporary:
+                onum = _visible_columns(other, onum)
+            for f in onum:
+                allowed.add('{0}.{1}'.format(alias, f))
+            join_self = validate_identifier(
+                src.get('join_field_self') or src.get('join_field_current'))
+            join_other = validate_identifier(src.get('join_field_other'))
+            _ensure_join_fields(
+                info, oinfo, join_self, join_other,
+                base_layer=layer if temporary else None,
+                other_layer=other if temporary else None)
+            unit_layers.append((alias, other, o_schema, o_source, oinfo))
+            resolved.append({
+                'alias': alias,
+                'schema': o_schema,
+                'table': o_source,
+                'join_self': join_self,
+                'join_other': join_other,
+            })
+        join_sources = _build_join_sources(con, resolved)
+        state['join_sources'] = join_sources
+    else:
+        for f in numeric:
+            allowed.add(f)
+
+    def resolver(name):
+        if '.' not in name:
+            return _safe_quote_ident(name)
+        alias, field = name.split('.', 1)
+        return '"{0}"."{1}"'.format(alias, field)
+
+    field_units = _enforce_configured_units(field_units, con, unit_layers)
+    compiled = compile_formula(
+        formula, allowed, resolver,
+        field_units=field_units, result_unit=data.get('unit'),
+        join_sources=join_sources, base_alias='t1')
+    return compiled, info, join_sources
+
+
 @api_view(['POST'])
-@permission_classes([IsAuthenticated])
+@permission_classes([AllowAny])
+@throttle_classes([_CalculatorHelperThrottle])
 @_ui_language
 def calculated_field_validate(request):
     """Validate formula and optionally units; return compiled info / preview sample."""
@@ -844,101 +1100,61 @@ def calculated_field_validate(request):
         layer = Layer.objects.get(id=int(data.get('layer_id')))
         project_layer_ids = _project_layer_ids(data.get('project_id'))
         _ensure_layers_in_project(project_layer_ids, layer)
-        _ensure_manageable_postgis(request, layer, require_flag=True)
-        formula = data.get('formula') or ''
-        field_units = data.get('field_units') or {}
+        _ensure_base_layer(request, layer, _is_temporary(data))
         sources = data.get('sources') or []
         _validate_source_aliases(sources)
 
+        temporary = _is_temporary(data) or not request.user.is_authenticated
         iconn, source_name, schema = layer.get_db_connection()
-        with iconn as con:
-            numeric, info = _get_numeric_fields(con, schema, source_name)
-            allowed = set()
-            resolved = []
-
-            if sources:
-                base_alias = 't1'
-                for f in numeric:
-                    allowed.add('{0}.{1}'.format(base_alias, f))
-                for idx, src in enumerate(sources):
-                    other = Layer.objects.get(id=int(src['layer_id']))
-                    _ensure_join_source(request, layer, other, project_layer_ids)
-                    o_source = other.source_name or other.name
-                    o_schema = _layer_params(other).get('schema', 'public')
-                    alias = validate_identifier(src.get('alias') or ('t' + str(idx + 2)))
-                    onum, oinfo = _get_numeric_fields(con, o_schema, o_source)
-                    for f in onum:
-                        allowed.add('{0}.{1}'.format(alias, f))
-                    join_self = validate_identifier(
-                        src.get('join_field_self') or src.get('join_field_current'))
-                    join_other = validate_identifier(src.get('join_field_other'))
-                    _ensure_join_fields(info, oinfo, join_self, join_other)
-                    resolved.append({
-                        'alias': alias,
-                        'schema': o_schema,
-                        'table': o_source,
-                        'join_self': join_self,
-                        'join_other': join_other,
-                    })
-                join_sources = _build_join_sources(con, resolved)
-            else:
-                for f in numeric:
-                    allowed.add(f)
-
-            def resolver(name):
-                if '.' not in name:
-                    return _safe_quote_ident(name)
-                alias, field = name.split('.', 1)
-                return '"{0}"."{1}"'.format(alias, field)
-
-            compiled = compile_formula(
-                formula, allowed, resolver,
-                field_units=field_units, result_unit=data.get('unit'),
-                join_sources=join_sources, base_alias='t1')
+        with iconn as con, _readonly_scope(con):
+            state = {}
+            try:
+                compiled, info, join_sources = _compile_request(
+                    con, request, layer, data, project_layer_ids, schema, source_name, state,
+                    temporary=temporary)
+            finally:
+                join_sources = state.get('join_sources')
 
             # The preview must show the same rows the attribute table is showing
-            all_columns = {f.get('name') or f.get('column_name') for f in info}
+            all_columns = _filter_columns(
+                con, layer, {f.get('name') or f.get('column_name') for f in info},
+                source_name, schema, temporary)
             where = _build_filter_where(
                 data.get('filter'), all_columns, alias='t1' if sources else None)
 
-            # sample preview values (works with correlated join subqueries)
+            # sample preview values (works with correlated join subqueries).
+            # Always runs, also for a constant formula (e.g. "100"), and shows the
+            # fields chosen by the user next to the result (e.g. cod_ibge)
             preview_rows = []
             try:
-                if sources:
-                    q = sqlbuilder.SQL(
-                        'SELECT ({expr})::double precision AS __result '
-                        'FROM {schema}.{table} AS t1 {where} LIMIT 5'
-                    ).format(
-                        expr=sqlbuilder.SQL(compiled['sql']),
-                        schema=sqlbuilder.Identifier(schema),
-                        table=sqlbuilder.Identifier(source_name),
-                        where=sqlbuilder.SQL('WHERE {0}').format(where) if where
-                        else sqlbuilder.SQL(''),
-                    )
-                else:
-                    cols = [
-                        sqlbuilder.Identifier(f)
-                        for f in compiled['referenced_fields'] if '.' not in f
-                    ]
-                    if cols:
-                        q = sqlbuilder.SQL(
-                            'SELECT {cols}, ({expr})::double precision AS __result '
-                            'FROM {schema}.{table} {where} LIMIT 5'
-                        ).format(
-                            cols=sqlbuilder.SQL(', ').join(cols),
-                            expr=sqlbuilder.SQL(compiled['sql']),
-                            schema=sqlbuilder.Identifier(schema),
-                            table=sqlbuilder.Identifier(source_name),
-                            where=sqlbuilder.SQL('WHERE {0}').format(where) if where
-                            else sqlbuilder.SQL(''),
-                        )
-                    else:
-                        q = None
-                if q is not None:
-                    con.cursor.execute(q)
-                    colnames = [d[0] for d in con.cursor.description]
-                    for row in con.cursor.fetchall():
-                        preview_rows.append(dict(zip(colnames, row)))
+                preview_fields = _preview_fields(
+                    layer, data.get('preview_fields'), all_columns, temporary)
+                cols = list(preview_fields)
+                if not sources:
+                    cols += [f for f in compiled['referenced_fields']
+                             if '.' not in f and f not in cols]
+                select = [
+                    sqlbuilder.SQL('{0}.{1}').format(
+                        sqlbuilder.Identifier('t1'), sqlbuilder.Identifier(c))
+                    for c in cols
+                ]
+                select.append(sqlbuilder.SQL('({0})::double precision AS __result').format(
+                    sqlbuilder.SQL(compiled['sql'])))
+                q = sqlbuilder.SQL(
+                    'SELECT {cols} FROM {schema}.{table} AS t1 {where} LIMIT 5'
+                ).format(
+                    cols=sqlbuilder.SQL(', ').join(select),
+                    schema=sqlbuilder.Identifier(schema),
+                    table=sqlbuilder.Identifier(source_name),
+                    where=sqlbuilder.SQL('WHERE {0}').format(where) if where
+                    else sqlbuilder.SQL(''),
+                )
+                con.cursor.execute(q)
+                colnames = [d[0] for d in con.cursor.description]
+                for row in con.cursor.fetchall():
+                    preview_rows.append(dict(zip(colnames, row)))
+            except FormulaError:
+                raise
             except Exception:
                 logger.exception('preview failed')
 
@@ -1008,6 +1224,193 @@ def calculated_field_validate(request):
     except Exception as exc:
         logger.exception('validate calculated field')
         return _json_error(str(exc), extra=_one_to_many_hint(join_sources))
+
+
+def _json_value(value):
+    """Valor de una columna listo para las propiedades de un GeoJSON."""
+    if value is None or isinstance(value, (bool, int, str)):
+        return value
+    if isinstance(value, float):
+        return value if math.isfinite(value) else None
+    if isinstance(value, decimal.Decimal):
+        return float(value) if value.is_finite() else None
+    if isinstance(value, (datetime.date, datetime.time)):
+        return value.isoformat()
+    if isinstance(value, (bytes, memoryview)):
+        return None
+    if isinstance(value, (list, dict)):
+        return value
+    return str(value)
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+@throttle_classes([_TemporaryCalculationThrottle])
+@_ui_language
+def calculated_field_temporary(request):
+    """
+    Cálculo temporal: evalúa la fórmula (las mismas fórmulas y JOIN que la
+    calculadora) en una transacción de solo lectura y devuelve los elementos con
+    el resultado como GeoJSON (EPSG:4326), para crear una capa temporal en el
+    visor. No escribe nada en la base de datos, así que se permite sin sesión
+    sobre capas públicas; con sesión, sobre las capas que el usuario puede leer.
+
+    El GeoJSON también se guarda en la conversión de formatos del núcleo
+    (conversion_id): es lo único que se puede convertir sin sesión.
+
+    export=true: exportar el resultado de la vista previa sin geometría, solo
+    con los campos elegidos (preview_fields) y el resultado. No devuelve el
+    GeoJSON, solo el conversion_id; exige que la capa permita la descarga.
+    """
+    state = {}
+    try:
+        data = _parse_json_body(request)
+        layer = Layer.objects.select_related(
+            'datastore', 'datastore__workspace').get(id=int(data.get('layer_id')))
+        project_layer_ids = _project_layer_ids(data.get('project_id'))
+        _ensure_layers_in_project(project_layer_ids, layer)
+        source_name, schema = _ensure_readable_postgis(request, layer)
+        field_name = validate_identifier((data.get('field_name') or '').lower())
+        if _valid_sql_name_regex.search(field_name) is None:
+            raise FormulaError(_('Invalid field name: {0}').format(field_name))
+        _validate_source_aliases(data.get('sources') or [])
+        export = bool(data.get('export'))
+        if export and not _temporary_downloadable(layer):
+            raise PermissionError(_('The layer does not allow downloads'))
+        max_features = int(getattr(settings, 'CALCULATED_TEMPORARY_MAX_FEATURES', 50000))
+        timeout_ms = int(getattr(settings, 'CALCULATED_TEMPORARY_TIMEOUT_S', 60)) * 1000
+
+        iconn, _source, _schema = layer.get_db_connection()
+        with iconn as con:
+            compiled, info, _join = _compile_request(
+                con, request, layer, data, project_layer_ids, schema, source_name, state,
+                temporary=True)
+            columns = [f.get('name') or f.get('column_name') for f in info]
+            columns = [c for c in columns if c]
+            if field_name in columns and not export:
+                raise FormulaError(
+                    _('The layer already has a field called "{0}"').format(field_name))
+            geom_columns = con.get_geometry_columns(source_name, schema=schema)
+            # La exportación de la vista previa va sin geometría
+            geom_column = geom_columns[0] if geom_columns and not export else None
+            where = _build_filter_where(
+                data.get('filter'),
+                _filter_columns(con, layer, columns, source_name, schema, True),
+                alias='t1')
+
+            # Solo los campos visibles de la capa, sin los de control; al exportar,
+            # solo los elegidos por el usuario
+            if export:
+                out_columns = _preview_fields(
+                    layer, data.get('preview_fields'), columns, True)
+            else:
+                out_columns = _visible_columns(layer, columns)
+            select_parts = [
+                sqlbuilder.SQL('{0}.{1}').format(
+                    sqlbuilder.Identifier('t1'), sqlbuilder.Identifier(c))
+                for c in out_columns if c not in geom_columns
+            ]
+            if geom_column:
+                geom = sqlbuilder.SQL('{0}.{1}').format(
+                    sqlbuilder.Identifier('t1'), sqlbuilder.Identifier(geom_column))
+                select_parts.append(sqlbuilder.SQL(
+                    'CASE WHEN ST_SRID({g}) = 0 THEN ST_AsGeoJSON({g}, 8) '
+                    'ELSE ST_AsGeoJSON(ST_Transform({g}, 4326), 8) END AS __geojson'
+                ).format(g=geom))
+            select_parts.append(sqlbuilder.SQL(
+                '({expr})::double precision AS __result').format(
+                    expr=sqlbuilder.SQL(compiled['sql'])))
+            query = sqlbuilder.SQL(
+                'SELECT {cols} FROM {schema}.{table} AS t1 {where} LIMIT {limit}'
+            ).format(
+                cols=sqlbuilder.SQL(', ').join(select_parts),
+                schema=sqlbuilder.Identifier(schema),
+                table=sqlbuilder.Identifier(source_name),
+                where=sqlbuilder.SQL('WHERE {0}').format(where) if where
+                else sqlbuilder.SQL(''),
+                limit=sqlbuilder.Literal(max_features + 1),
+            )
+
+            # Solo lectura y con tiempo máximo: la consulta nunca modifica la capa
+            con.set_transaction()
+            try:
+                con.cursor.execute('SET TRANSACTION READ ONLY')
+                con.cursor.execute(
+                    sqlbuilder.SQL('SET LOCAL statement_timeout = {0}').format(
+                        sqlbuilder.Literal(timeout_ms)))
+                con.cursor.execute(query)
+                names = [d[0] for d in con.cursor.description]
+                rows = con.cursor.fetchall()
+            finally:
+                con.end_transaction_rollback()
+
+        if len(rows) > max_features:
+            raise FormulaError(_(
+                'The result has more than {0} features. Filter the layer before '
+                'calculating a temporary layer').format(max_features))
+
+        features = []
+        for row in rows:
+            values = dict(zip(names, row))
+            geometry = values.pop('__geojson', None)
+            result = values.pop('__result', None)
+            properties = {k: _json_value(v) for k, v in values.items()}
+            properties[field_name] = _json_value(result)
+            features.append({
+                'type': 'Feature',
+                'geometry': json.loads(geometry) if geometry else None,
+                'properties': properties,
+            })
+        collection = {'type': 'FeatureCollection', 'features': features}
+
+        from gvsigol_core.format_conversion import service as conversion
+        downloadable = _temporary_downloadable(layer)
+        conversion_id = None
+        try:
+            # Solo se guarda (y se puede convertir sin sesión) si se puede descargar
+            if downloadable:
+                conversion_id = conversion.store_generated(
+                    json.dumps(collection).encode('utf-8'),
+                    data.get('title') or '{0}_{1}'.format(layer.name, field_name),
+                    conversion.ORIGIN_CALCULATED_TEMPORARY,
+                    client=client_key(request))
+        except conversion.ConversionError as exc:
+            if exc.code == 'result_too_large':
+                raise FormulaError(_(
+                    'The result is too large. Filter the layer before calculating '
+                    'a temporary layer'))
+            if exc.code == 'server_busy':
+                return _json_error(
+                    _('The server is busy. Try again in a few minutes'), status=503)
+            if exc.code == 'quota_exceeded':
+                return _json_error(
+                    _('You have reached the space allowed for temporary results. '
+                      'Try again in a few minutes'), status=429)
+            raise
+
+        return JsonResponse({
+            'status': 'ok',
+            'field_name': field_name,
+            'feature_count': len(features),
+            'has_geometry': bool(geom_column),
+            'conversion_id': conversion_id,
+            'downloadable': downloadable,
+            'geojson': None if export else collection,
+            'one_to_many_aliases': [
+                alias for alias, meta in (state.get('join_sources') or {}).items()
+                if meta.get('is_many')
+            ],
+        })
+    except PermissionError as exc:
+        return HttpResponseForbidden(json.dumps({'status': 'error', 'message': str(exc)}),
+                                     content_type='application/json')
+    except (FormulaError, Layer.DoesNotExist, TypeError, ValueError) as exc:
+        return _json_error(str(exc), extra=_one_to_many_hint(state.get('join_sources')))
+    except Exception as exc:
+        logger.exception('temporary calculated field')
+        if 'statement timeout' in str(exc):
+            return _json_error(_('The calculation took too long. Filter the layer and try again'))
+        return _json_error(str(exc), extra=_one_to_many_hint(state.get('join_sources')))
 
 
 @api_view(['POST'])
@@ -1093,6 +1496,7 @@ def calculated_field_create(request):
             numeric, info = _get_numeric_fields(con, schema, source_name)
             allowed = set()
             field_map = {}  # qualified or bare -> (schema, table, field, alias)
+            unit_layers = [('t1' if sources else '', layer, schema, source_name, info)]
 
             if not sources:
                 for f in numeric:
@@ -1122,6 +1526,7 @@ def calculated_field_create(request):
                         src.get('join_field_self') or src.get('join_field_current'))
                     join_other = validate_identifier(src.get('join_field_other'))
                     _ensure_join_fields(info, oinfo, join_self, join_other)
+                    unit_layers.append((alias, other, o_schema, o_source, oinfo))
                     src['_resolved'] = {
                         'alias': alias,
                         'schema': o_schema,
@@ -1156,6 +1561,16 @@ def calculated_field_create(request):
                     return '"{0}"."{1}"'.format(alias, field)
                 return '"{0}"'.format(field)
 
+            field_units = _enforce_configured_units(field_units, con, unit_layers)
+            data['field_units'] = field_units
+            if mode == 'update':
+                # Overwriting a field with a configured unit: the result keeps it
+                t_info = info if target_layer.id == layer.id else _get_numeric_fields(con, t_schema, t_source)[1]
+                target_unit = _enforce_configured_units(
+                    {}, con, [('', target_layer, t_schema, t_source, t_info)]).get(field_name)
+                if target_unit:
+                    unit = target_unit['unit']
+                    data['unit'] = unit
             compiled = compile_formula(
                 formula, allowed, resolver,
                 field_units=field_units, result_unit=data.get('unit'),
@@ -1368,3 +1783,4 @@ def calculated_field_create(request):
         logger.exception('create calculated field')
         _drop_created_column(target_layer, created_column)
         return _json_error(str(exc), extra=_one_to_many_hint(join_sources))
+

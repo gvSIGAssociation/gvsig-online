@@ -55,7 +55,7 @@
           	<li class="active"><a href="#tab-layer-general" data-toggle="tab"><i class="fa fa-cog tab-icon"></i> {% trans "General" %}</a></li>
           	<li><a href="#tab-layer-properties" data-toggle="tab"><i class="fa fa-eye tab-icon"></i> {% trans "Layer properties" %}</a></li>
 			{% if MANAGE_PERMISSION_UI or user.is_superuser %} <li><a href="#tab-layer-permissions" data-toggle="tab"><i class="fa fa-lock tab-icon"></i> {% trans "Permissions" %}</a></li> {% endif %}
-          	{% if datastore_type|slice:":9" == "v_PostGIS" %}<li><a href="#tab-layer-clip" data-toggle="tab"><i class="fa fa-crop tab-icon"></i> {% trans "Clip" context "download" %}</a></li>{% endif %}
+          	{% if datastore_type|slice:":9" == "v_PostGIS" %}<li><a href="#tab-layer-clip" data-toggle="tab"><i class="fa fa-bolt tab-icon"></i> {% trans "Quick filter" context "download" %}</a></li>{% endif %}
           	<li><a href="#tab-layer-metadata" data-toggle="tab"><i class="fa fa-info-circle tab-icon"></i> {% trans "Metadata" %}</a></li>
           	<li><a href="#tab-layer-detailedinfo" data-toggle="tab"><i class="fa fa-file-text-o tab-icon"></i> {% trans "Detailed information" %}</a></li>
           	{% if 'gvsigol_plugin_geocopilot' in INSTALLED_APPS %}
@@ -195,6 +195,12 @@
 										<label for="allow_download">{% trans "Allow downloads" %}</label>
 									</div>
 									{% if layer.datastore.type == 'v_PostGIS' %}
+									{% if is_view %}
+									<div class="col-md-4 form-group">
+										<input type="checkbox" id="allow_calculated_fields" disabled/>
+										<label for="allow_calculated_fields" data-toggle="tooltip" data-placement="top" title="{% trans 'This layer is a SQL view: calculated attributes cannot be written to a view' %}">{% trans "Allow calculated attributes" %} <i class="fa fa-info-circle"></i></label>
+									</div>
+									{% else %}
 									<div class="col-md-4 form-group">
 										{% if layer.allow_calculated_fields %}
 										<input type="checkbox" name="allow_calculated_fields"  id="allow_calculated_fields" checked/>
@@ -203,6 +209,7 @@
 										{% endif %}
 										<label for="allow_calculated_fields">{% trans "Allow calculated attributes" %}</label>
 									</div>
+									{% endif %}
 									{% endif %}
 									{% if history %}
 									<div class="col-md-4 form-group">
@@ -759,6 +766,7 @@ $('#submenu-layers').addClass("active");
 	};
 
 	$(document).ready(function() {
+		$('[data-toggle="tooltip"]').tooltip({ container: 'body' });
 		var searcheableReadList = new List('read-list-box', {
 				valueNames: ['searchable-rolename', 'searchable-roledesc'],
 				listClass:'list',

@@ -120,6 +120,7 @@ import ast
 from django.conf import settings
 from .utils import paginate
 from django.db.models import Q
+from gvsigol_core.public_api.throttling import public_api_throttle
 
 logger = logging.getLogger("gvsigol")
 
@@ -1309,6 +1310,30 @@ def backend_resource_list_available(request):
 
 @login_required()
 @staff_required
+def backend_resource_is_view(request):
+    """Indica si un recurso de un datastore PostGIS es una vista SQL (para bloquear la calculadora)."""
+    id_ds = request.GET.get('id_datastore')
+    name = request.GET.get('name')
+    if not id_ds or not name:
+        return HttpResponseBadRequest()
+    ds = Datastore.objects.filter(id=id_ds).first()
+    if not ds or not utils.can_use_datastore(request.user, ds):
+        return HttpResponseForbidden()
+    is_view = False
+    if ds.type == 'v_PostGIS':
+        try:
+            params = json.loads(ds.connection_params)
+            schema = params.get('schema', 'public')
+            i = Introspect(database=params['database'], host=params['host'], port=params['port'],
+                           user=params['user'], password=params['passwd'])
+            with i as c:
+                is_view = bool(c.is_view(schema, name))
+        except Exception as e:
+            logger.warning("No se pudo comprobar si %s es vista: %s", name, e)
+    return JsonResponse({'is_view': is_view})
+
+@login_required()
+@staff_required
 def layergroup_list_editable(request):
     """
     Lists the layer groups editable by the current user
@@ -1699,7 +1724,8 @@ def layer_add_with_group(request, layergroup_id):
                 newRecord.visible = is_visible
                 newRecord.queryable = is_queryable
                 newRecord.allow_download = allow_download
-                newRecord.allow_calculated_fields = allow_calculated_fields if datastore.type == 'v_PostGIS' else False
+                # Una vista SQL no admite ALTER/UPDATE: la calculadora no puede escribir en ella
+                newRecord.allow_calculated_fields = allow_calculated_fields if (datastore.type == 'v_PostGIS' and not is_view) else False
                 newRecord.cached = cached
                 newRecord.single_image = single_image
                 newRecord.abstract = abstract
@@ -1740,7 +1766,7 @@ def layer_add_with_group(request, layergroup_id):
                 utils.set_layer_permissions(newRecord, is_public, assigned_read_roles, assigned_write_roles, assigned_manage_roles)
                 do_config_layer(server, newRecord, featuretype)
                 if not download_clip.save_layer_clip_config(newRecord, request.POST, allow_download, is_public):
-                    messages.warning(request, _('Only Polygon / MultiPolygon layers can be used as download clip layers.'))
+                    messages.warning(request, _('Only Polygon / MultiPolygon layers can be used as quick filters.'))
                 if newRecord.cached:
                     tasks.update_wmts_layer_info.apply_async(args=[newRecord.id])
 
@@ -2013,7 +2039,10 @@ def layer_update(request, layer_id):
             layer.abstract = abstract
             layer.queryable = is_queryable
             layer.allow_download = allow_download
-            layer.allow_calculated_fields = allow_calculated_fields if ds.type == 'v_PostGIS' else False
+            # Una vista SQL no admite ALTER/UPDATE: la calculadora no puede escribir en ella
+            layer.allow_calculated_fields = (
+                allow_calculated_fields and ds.type == 'v_PostGIS' and not _layer_source_is_view(layer)
+            )
             layer.single_image = single_image
             # Solo al cambiar de grupo se coloca al final del nuevo; si no, conserva su posición
             group_changed = layer.layer_group_id != layer_group.id
@@ -2139,7 +2168,7 @@ def layer_update(request, layer_id):
 
             utils.set_layer_permissions(layer, is_public, assigned_read_roles, assigned_write_roles, assigned_manage_roles)
             if not download_clip.save_layer_clip_config(layer, request.POST, allow_download, is_public):
-                messages.warning(request, _('Only Polygon / MultiPolygon layers can be used as download clip layers.'))
+                messages.warning(request, _('Only Polygon / MultiPolygon layers can be used as quick filters.'))
 
             # Histórico de cambios: activa/desactiva el disparador de histórico de la capa
             if ds.type == 'v_PostGIS' and 'layer_history_field' in request.POST:
@@ -2197,6 +2226,17 @@ def _layer_history_context(layer, is_view=False):
     except Exception:
         logger.exception('Error reading layer history state')
         return None
+
+
+def _layer_source_is_view(layer):
+    """True si la tabla de origen de la capa es una vista SQL (no se pueden calcular campos en ella)."""
+    try:
+        dbi, src, schema = layer.get_db_connection()
+        with dbi as c:
+            return bool(c.is_view(schema, src))
+    except Exception as e:
+        logger.warning("No se pudo comprobar si la capa %s es vista: %s", layer.id, e)
+        return False
 
 
 def _layer_update_build_render_context(request, layer, layer_id, layergroup_id, project_id, from_redirect, redirect_to_layergroup, form):
@@ -2302,6 +2342,7 @@ def get_date_fields(layer_id):
 
 
 @csrf_exempt
+@public_api_throttle()
 def get_date_fields_from_resource(request):
     if request.method == 'POST':
         resource_name = request.POST.get('name')
@@ -4017,6 +4058,7 @@ def convert_to_enumerate(request):
 
 @require_http_methods(["POST"])
 @csrf_exempt
+@public_api_throttle()
 def layers_get_temporal_properties(request):
     try:
         #layer = Layer.objects.get(pk=layer_id)
@@ -5224,6 +5266,7 @@ def enumeration_update(request, eid):
 
 
 @csrf_exempt
+@public_api_throttle()
 def get_enumeration(request):
     if request.method == 'POST':
         enumerations = []
@@ -5313,6 +5356,7 @@ def is_grouped_symbology_request(request, url, aux_response, styles, future_sess
     return aux_response
 
 @csrf_exempt
+@public_api_throttle('public_heavy', 'PUBLIC_API_HEAVY_RATE')
 def get_feature_info(request):
     if request.method == 'POST':
         results = []
@@ -5548,6 +5592,7 @@ def get_clustered_values(geojson, ds_name):
     return features
 
 @csrf_exempt
+@public_api_throttle()
 def get_unique_values(request):
     if request.method == 'POST':
         layer_name = request.POST.get('layer_name')
@@ -5588,6 +5633,7 @@ def is_string_type(type):
     return False;
 
 @csrf_exempt
+@public_api_throttle()
 def get_datatable_data(request):
     if request.method == 'POST':
         layer_name = request.POST.get('layer_name')
@@ -5764,6 +5810,7 @@ def get_datatable_data(request):
 
 
 @csrf_exempt
+@public_api_throttle()
 def get_feature_wfs(request):
     if request.method == 'POST':
         layer_name = request.POST.get('layer_name')
@@ -5836,6 +5883,7 @@ def get_feature_wfs(request):
 
 
 @csrf_exempt
+@public_api_throttle()
 def get_feature_resources(request):
     if request.method == 'POST':
         query_layer = request.POST.get('query_layer')
@@ -5870,6 +5918,7 @@ def get_feature_resources(request):
         return HttpResponse(json.dumps(response, indent=4), content_type='application/json')
 
 @require_safe
+@public_api_throttle()
 def get_resource(request, resource_id):
     try:
         resource = LayerResource.objects.get(id=resource_id)
@@ -6008,6 +6057,7 @@ def delete_resources(request):
 
 
 @csrf_exempt
+@public_api_throttle()
 def describe_layer_config(request):
     if request.method == 'POST':
         lyr = request.POST.get('layer')
@@ -6101,6 +6151,7 @@ def describe_layer_config(request):
         return HttpResponse(json.dumps(response, indent=4), content_type='application/json')
 
 @csrf_exempt
+@public_api_throttle()
 def describeFeatureType(request):
     if request.method == 'POST':
         lyr = request.POST.get('layer')
@@ -6204,6 +6255,7 @@ def describe_feature_type(lyr, workspace):
     return response
 
 @csrf_exempt
+@public_api_throttle()
 def describeFeatureTypeWithPk(request):
     if request.method == 'POST':
         lyr = request.POST.get('layer')
@@ -7354,6 +7406,7 @@ def get_json_tilematrix(matrix):
 
 
 @require_GET
+@public_api_throttle('public_heavy', 'PUBLIC_API_HEAVY_RATE')
 def get_capabilities(request):
     url = request.GET.get('url')
     service = request.GET.get('type')
@@ -9862,6 +9915,7 @@ def test_connection(request):
 
 #@login_required(login_url='/gvsigonline/auth/login_user/')
 @csrf_exempt
+@public_api_throttle()
 def register_action(request):
     if request.method == 'POST':
         layer_name = request.POST.get('layer_name')
@@ -10900,6 +10954,7 @@ def list_datastores_in_db(request):
         return HttpResponse(json.dumps(filtered_datastores))
     return HttpResponseBadRequest()
 
+@public_api_throttle()
 def test_dnie(request):
     cert_s_dn = request.META.get('HTTP_X_SSL_CLIENT_S_DN')
     print(request.META.get('HTTP_X_SSL_CLIENT_VERIFY'))
@@ -10917,6 +10972,7 @@ def test_dnie(request):
         return HttpResponse(response)
     return HttpResponse("No autenticado")
 
+@public_api_throttle()
 def test_dnie2(request):
     # este método debe mostrar no validado ya que se accede por una URL que no activa el certificado
     return test_dnie(request)
@@ -10928,6 +10984,7 @@ def test_dnie_external(request):
     return HttpResponse(response)
 
 @never_cache
+@public_api_throttle('public_heavy', 'PUBLIC_API_HEAVY_RATE')
 def download_layer_resources(request, workspace_name, layer_name):
     try:
         layer = Layer.objects.get(name=layer_name, datastore__workspace__name=workspace_name)
@@ -11762,6 +11819,7 @@ def attributions_clone(request, attr_id):
     return HttpResponseRedirect(reverse('attributions_add') + '?source={}'.format(attr_id))
 
 
+@public_api_throttle()
 def attributions_public_download(request, file_path):
     """
     Sirve sin autenticación un archivo adjunto de atribuciones. Replica el

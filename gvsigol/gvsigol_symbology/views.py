@@ -49,6 +49,7 @@ import logging
 from functools import wraps
 from django.views.decorators.http import require_POST, require_GET
 from . import geoserver_proxy, symbol_preview
+from gvsigol_core.public_api.throttling import public_api_throttle
 logger = logging.getLogger("gvsigol")
 
 
@@ -1990,6 +1991,7 @@ def symbol_delete(request):
             return HttpResponse(json.dumps({'message':message, 'success': False}, indent=4), content_type='application/json')
         
 @csrf_exempt
+@public_api_throttle()
 def get_wfs_style(request):
     if request.method == 'POST':
         layer_name = request.POST['layer_name']

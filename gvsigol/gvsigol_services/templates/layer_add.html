@@ -55,7 +55,7 @@
           	<li class="active"><a href="#tab-layer-general" data-toggle="tab"><i class="fa fa-cog tab-icon"></i> {% trans "General" %}</a></li>
           	<li><a href="#tab-layer-properties" data-toggle="tab"><i class="fa fa-eye tab-icon"></i> {% trans "Layer properties" %}</a></li>
 			{% if MANAGE_PERMISSION_UI or user.is_superuser %} <li><a href="#tab-layer-permissions" data-toggle="tab"><i class="fa fa-lock tab-icon"></i> {% trans "Permissions" %}</a></li> {% endif %}
-          	<li id="tab-layer-clip-link" style="display:none;"><a href="#tab-layer-clip" data-toggle="tab"><i class="fa fa-crop tab-icon"></i> {% trans "Clip" context "download" %}</a></li>
+          	<li id="tab-layer-clip-link" style="display:none;"><a href="#tab-layer-clip" data-toggle="tab"><i class="fa fa-bolt tab-icon"></i> {% trans "Quick filter" context "download" %}</a></li>
           	<li><a href="#tab-layer-metadata" data-toggle="tab"><i class="fa fa-info-circle tab-icon"></i> {% trans "Metadata" %}</a></li>
           	<li><a href="#tab-layer-detailedinfo" data-toggle="tab"><i class="fa fa-file-text-o tab-icon"></i> {% trans "Detailed information" %}</a></li>
         </ul>
@@ -147,7 +147,7 @@
 									</div>
 									<div class="col-md-4 form-group calculated_fields_property" style="display:none;">
 										<input type="checkbox" name="allow_calculated_fields"  id="allow_calculated_fields"/>
-										<label for="allow_calculated_fields">{% trans "Allow calculated attributes" %}</label>
+										<label for="allow_calculated_fields" id="calculated_fields_label" data-placement="top">{% trans "Allow calculated attributes" %} <i class="fa fa-info-circle calculated_fields_view_icon" style="display:none;"></i></label>
 									</div>
 								</div>
 
@@ -641,7 +641,37 @@
 			var id_resource = $('option:selected', $(this)).val();
 			var id_datastore = $('#id_datastore option:selected').val();
 			updateDateFieldList(id_resource, id_datastore);
+			updateCalculatedFieldsForView(id_resource, id_datastore);
 		});
+
+		// Una vista SQL no admite ALTER/UPDATE: bloquear "Permitir atributos calculados"
+		function setCalculatedFieldsBlocked(blocked) {
+			var wrap = $("#calculated_fields_label");
+			var input = $("#allow_calculated_fields");
+			input.prop('disabled', blocked);
+			if (blocked) {
+				input.prop('checked', false);
+			}
+			$(".calculated_fields_view_icon").toggle(blocked);
+			wrap.tooltip('destroy');
+			if (blocked) {
+				wrap.attr('title', "{% trans 'This layer is a SQL view: calculated attributes cannot be written to a view' %}").tooltip({ container: 'body' });
+			} else {
+				wrap.removeAttr('title');
+			}
+		}
+
+		function updateCalculatedFieldsForView(id_resource, id_datastore) {
+			setCalculatedFieldsBlocked(false);
+			if (!id_resource || !id_datastore || datastore_types[id_datastore] !== 'v_PostGIS') {
+				return;
+			}
+			$.getJSON("{% url 'backend_resource_is_view' %}", {id_datastore: id_datastore, name: id_resource}, function(data) {
+				if ($('#id_name').val() === id_resource) {
+					setCalculatedFieldsBlocked(!!(data && data.is_view));
+				}
+			});
+		}
 
 		// translate default layer group
 		var lgs = $("#id_layer_group");

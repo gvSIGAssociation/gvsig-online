@@ -810,6 +810,12 @@ REST_FRAMEWORK = {
         'rest_framework.permissions.IsAuthenticated',
     ),
     'DEFAULT_AUTHENTICATION_CLASSES': tuple (default_auth_classes_list),
+    # Límite de peticiones sin sesión por IP en toda la API (con sesión no se
+    # aplica): gvsigol_core/public_api. Los endpoints que generan datos o
+    # calculan declaran su propio límite, más estricto.
+    'DEFAULT_THROTTLE_CLASSES': (
+        'gvsigol_core.public_api.throttling.PublicApiThrottle',
+    ),
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': DRF_PAGE_SIZE
 }
@@ -884,11 +890,23 @@ CELERY_TASK_ALWAYS_EAGER = env('CELERY_TASK_ALWAYS_EAGER')
 # geocopilot_cache (la crea una migración del plugin). La caché por defecto
 # sigue siendo la de siempre (LocMemCache): el núcleo guarda en ella
 # respuestas HTTP completas y no deben ir a la base de datos.
+# Caché compartida de los endpoints públicos (límites de peticiones por IP del
+# cálculo temporal y de la conversión de sus resultados). Tabla public_api_cache,
+# creada por la migración 0060 de gvsigol_core. Siempre activa: con varios
+# procesos de uWSGI, una caché local a cada uno multiplicaría los límites.
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+    },
+    'public_api': {
+        'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
+        'LOCATION': 'public_api_cache',
+        'OPTIONS': {'MAX_ENTRIES': 20000},
+    },
+}
 if env('GEOCOPILOT_SHARED_CACHE'):
     CACHES = {
-        'default': {
-            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
-        },
+        **CACHES,
         'geocopilot': {
             'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
             'LOCATION': 'geocopilot_cache',

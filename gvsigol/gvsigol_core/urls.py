@@ -1,8 +1,15 @@
 from django.urls import path
 from gvsigol_core import views as core_views
 from gvsigol_core import views_docs
+from gvsigol_core.format_conversion import api as format_conversion_api
 
 urlpatterns = [
+    # Conversión de formatos (pública): descarga de capas temporales del visor y app de conversión
+    path('api/v1/format_conversion/formats/', format_conversion_api.FormatsView.as_view(), name='format_conversion_formats'),
+    path('api/v1/format_conversion/convert/', format_conversion_api.ConvertView.as_view(), name='format_conversion_convert'),
+    path('api/v1/format_conversion/results/<str:upload_id>/convert/', format_conversion_api.ResultConvertView.as_view(), name='format_conversion_result_convert'),
+    path('api/v1/format_conversion/jobs/<str:job_id>/', format_conversion_api.JobView.as_view(), name='format_conversion_job'),
+    path('api/v1/format_conversion/jobs/<str:job_id>/download/', format_conversion_api.JobDownloadView.as_view(), name='format_conversion_job_download'),
     path('', core_views.home, name='home'),
     path('project_list/', core_views.project_list, name='project_list'),
     path('project_add/', core_views.project_add, name='project_add'),

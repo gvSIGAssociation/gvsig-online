@@ -4202,3 +4202,6 @@ msgstr "Las capas vectoriales se clonarán apuntando a las tablas o vistas del d
 msgctxt "core"
 msgid "With an existing datastore, the workspace and datastore are not created: the project and its layers are published in the datastore's workspace."
 msgstr "Con un datastore existente no se crean el workspace ni el datastore: el proyecto y sus capas se publican en el workspace del datastore."
+
+msgid "Too many requests. Wait a moment and try again"
+msgstr "Demasiadas peticiones seguidas. Espera un momento y vuelve a intentarlo"

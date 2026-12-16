@@ -39,6 +39,7 @@ from gvsigol_services.shp2postgis import get_fields_from_shape, get_fields_from_
 from gvsigol_plugin_baseapi.validation import Validation, HttpException
 import re
 from .utils import export_redirect, safe_redirect
+from gvsigol_core.public_api.throttling import public_api_throttle
 
 logger = logging.getLogger("gvsigol")
 ABS_FILEMANAGER_DIRECTORY = os.path.abspath(FILEMANAGER_DIRECTORY)
@@ -627,6 +628,7 @@ class DirectoryCreateView(LoginRequiredMixin, UserPassesTestMixin, FilemanagerMi
         self.fm.create_directory(form.cleaned_data.get('directory_name'))
         return super(DirectoryCreateView, self).form_valid(form)
 
+@public_api_throttle()
 def download_file(request, filepath):
     """
     Django view to download files from the file manager.

@@ -19,7 +19,7 @@ class DownloadClipLayerAdmin(admin.ModelAdmin):
         layer = obj.layer
         if layer and not layer_has_polygon_geometry(layer):
             raise ValidationError(
-                _('Only polygonal layers (Polygon / MultiPolygon) can be used for clipping.')
+                _('Only polygonal layers (Polygon / MultiPolygon) can be used as quick filters.')
             )
         obj.label = resolve_clip_label(obj.label, layer) if layer else obj.label
         super().save_model(request, obj, form, change)
