@@ -128,6 +128,8 @@
 							{# Por encima de 768 px: «Mi perfil» abre en el inicio los detalles y el cambio de contraseña #}
 							<li class="gol-desktop-menu">
 								<a class="gol-desktop-menu__item" href="{% url 'home' %}#perfil"><i class="fa fa-user" aria-hidden="true"></i>{% trans "My profile" %}</a>
+								{# Portada pública (la del logo); «as» evita un error si ninguna app define «index» #}
+								{% url 'index' as gol_index_url %}{% if gol_index_url %}<a class="gol-desktop-menu__item" href="{{ gol_index_url }}" data-testid="core-user-menu-home"><i class="fa fa-home" aria-hidden="true"></i>{% trans "Back to home" %}</a>{% endif %}
 							</li>
 							{# Solo por debajo de 768 px (gol-layout.css): idioma, ayuda y perfil pasan al menú de usuario. Va en un <form> propio para que Bootstrap no cierre el menú al tocar el selector. #}
 							<li class="gol-mobile-menu">
@@ -141,6 +143,7 @@
 									</select>
 								</form>
 								<a class="gol-mobile-menu__item" href="{% url 'home' %}#perfil"><i class="fa fa-user" aria-hidden="true"></i>{% trans "My profile" %}</a>
+								{% if gol_index_url %}<a class="gol-mobile-menu__item" href="{{ gol_index_url }}"><i class="fa fa-home" aria-hidden="true"></i>{% trans "Back to home" %}</a>{% endif %}
 								<a class="gol-mobile-menu__item" href="{% url 'documentation' %}" target="_blank"><i class="fa fa-question-circle" aria-hidden="true"></i>{% trans "Help" %}</a>
 							</li>
 							<li class="user-footer">
