@@ -924,18 +924,41 @@ attributeTable.prototype.registerEvents = function() {
 };
 
 /**
- * TODO
+ * Builds the print request for the selected rows and sends it to MapFish.
+ * Any error removes the loading overlay so the viewer is not left blocked.
  */
 attributeTable.prototype.createPrintJob = function(featureType, selectedRows) {
-	var self = this;
 	$("body").overlay();
+	try {
+		this._createPrintJob(featureType, selectedRows);
+	} catch (e) {
+		$.overlayout();
+		console.error(e);
+	}
+};
+
+/**
+ * Returns the WMS URL of a layer, whatever its source type
+ * (ol.source.TileWMS has getUrls(), ol.source.ImageWMS only getUrl()).
+ */
+attributeTable.prototype.getLayerWmsUrl = function(mapLayer) {
+	var url = mapLayer.wms_url_no_auth || mapLayer.wms_url;
+	if (!url) {
+		var source = mapLayer.getSource();
+		url = (typeof source.getUrls === 'function') ? source.getUrls()[0] : source.getUrl();
+	}
+	return url;
+};
+
+attributeTable.prototype._createPrintJob = function(featureType, selectedRows) {
+	var self = this;
 	var mapLayers = this.map.getLayers().getArray();
 	var printLayers = new Array();
 	var legends = new Array();
 	for (var i=0; i<mapLayers.length; i++) {
 		if (!mapLayers[i].baselayer && mapLayers[i].layer_name != 'plg_catastro' && !(mapLayers[i] instanceof ol.layer.Vector)) {
 			if (mapLayers[i].getVisible()) {
-				var url = mapLayers[i].getSource().getUrls()[0];
+				var url = self.getLayerWmsUrl(mapLayers[i]);
 				if (url.indexOf('http') == -1) {
 					url = window.location.origin + url;
 				}
@@ -1129,7 +1152,9 @@ attributeTable.prototype.createPrintJob = function(featureType, selectedRows) {
 	  	success	:function(response){
 	  		self.getReport(response);
 	  	},
-	  	error: function(){}
+	  	error: function(){
+	  		$.overlayout();
+	  	}
 	});
 
 
