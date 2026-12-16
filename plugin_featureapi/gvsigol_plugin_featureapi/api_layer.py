@@ -1105,7 +1105,8 @@ class LayersSymbStyle(ListAPIView):
             return e.get_exception()
 
         
-        sty = Style.objects.filter(stylelayer__layer_id=lyr_id)
+        # Las vistas previas del editor (<nombre>__tmp) no son estilos de la capa
+        sty = Style.objects.filter(stylelayer__layer_id=lyr_id).exclude(name__endswith='__tmp')
         
         result = StyleSerializer(sty, many=True)
         

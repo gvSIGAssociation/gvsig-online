@@ -413,7 +413,26 @@ def equality_filter(prop, value):
     return ["any"] + exprs
 
 
-def convert_filter_to_mapbox(filter_json_str):
+def _between_upper_inclusive(f, between_tops):
+    if not between_tops:
+        return True
+    try:
+        from gvsigol_symbology.sld_builder import between_upper_inclusive
+    except ImportError:  # gvsigol anterior: [mín, máx] como antes
+        return True
+    return between_upper_inclusive(f, between_tops)
+
+
+def style_between_tops(rules):
+    '''Máximos de los intervalos del estilo (vacío con un gvsigol anterior).'''
+    try:
+        from gvsigol_symbology.sld_builder import between_tops
+    except ImportError:
+        return {}
+    return between_tops(rules)
+
+
+def convert_filter_to_mapbox(filter_json_str, between_tops=None):
     """
     Convierte un filtro JSON de gvSIG Online a formato de filtro Mapbox GL.
     
@@ -430,6 +449,10 @@ def convert_filter_to_mapbox(filter_json_str):
     
     Formato de salida (Mapbox GL):
     ["==", ["get", "campo"], "valor"]
+
+    between_tops: máximo de los intervalos por campo (sld_builder.between_tops de todas las reglas
+    del estilo). Con él, cada intervalo es [mín, máx) salvo el último, como en el SLD de GeoServer;
+    sin él, [mín, máx] (comportamiento anterior).
     """
     if not filter_json_str or filter_json_str.strip() == '':
         return None
@@ -500,15 +523,16 @@ def convert_filter_to_mapbox(filter_json_str):
             elif filter_type_lower in ['isbetween', 'propertyisbetween', 'between']:
                 lower = f.get('value', f.get('value1', f.get('lowerBoundary', '')))
                 upper = f.get('value2', f.get('upperBoundary', ''))
+                upper_op = "<=" if _between_upper_inclusive(f, between_tops) else "<"
                 try:
                     mapbox_filters.append(["all", 
                         [">=", ["get", prop], float(lower)],
-                        ["<=", ["get", prop], float(upper)]
+                        [upper_op, ["get", prop], float(upper)]
                     ])
                 except:
                     mapbox_filters.append(["all", 
                         [">=", ["get", prop], lower],
-                        ["<=", ["get", prop], upper]
+                        [upper_op, ["get", prop], upper]
                     ])
             else:
                 logger.warning(f"Unknown filter type: {filter_type} in filter: {f}")
@@ -551,7 +575,7 @@ def mapbox_else_filter(rules):
             continue
         if not (rule.filter or '').strip():
             return ["==", ["literal", 1], 0]
-        converted = convert_filter_to_mapbox(rule.filter)
+        converted = convert_filter_to_mapbox(rule.filter, style_between_tops(rules))
         if converted:
             parts.append(converted)
     if not parts:
@@ -1173,8 +1197,9 @@ def parse_ogc_filter_from_sld(filter_elem, namespaces):
             prop_name = prop_is_like.find('ogc:PropertyName', namespaces)
             literal = prop_is_like.find('ogc:Literal', namespaces)
             if prop_name is not None and literal is not None:
-                # Mapbox no soporta LIKE directamente, usar "in"
-                clean_value = literal.text.replace('%', '').replace('*', '')
+                # Mapbox no soporta LIKE directamente, usar "in" (sin comodines ni el escape «!»
+                # que pone el SLD de «Contiene»: %a!.b% -> a.b)
+                clean_value = re.sub(r'!(.)', r'\1', (literal.text or '').replace('%', '').replace('*', ''))
                 return ["in", clean_value, ["get", prop_name.text]]
         
         # PropertyIsNull
@@ -2226,7 +2251,8 @@ def convert_style_to_mapbox(layer_id, style_id=None, tms_base_url=None, style_ob
     else:
         style_layer = StyleLayer.objects.filter(layer=layer, style__is_default=True).first()
         if not style_layer:
-            style_layer = StyleLayer.objects.filter(layer=layer).first()
+            style_layer = (StyleLayer.objects.filter(layer=layer)
+                           .exclude(style__name__endswith='__tmp').first())
         if not style_layer:
             raise ValueError(f"No style found for layer {layer_id}")
         style = style_layer.style
@@ -2295,6 +2321,7 @@ def convert_style_to_mapbox(layer_id, style_id=None, tms_base_url=None, style_ob
     
     geom_kind_cache = {}
     else_filter = mapbox_else_filter(rules) if any(is_else_filter(r.filter) for r in rules) else None
+    between_tops = style_between_tops(rules)
     for rule in rules:
         rule_name = rule.name.replace(' ', '_').replace(':', '_')
         
@@ -2303,7 +2330,7 @@ def convert_style_to_mapbox(layer_id, style_id=None, tms_base_url=None, style_ob
         if is_else_filter(rule.filter):
             mapbox_filter = else_filter
         else:
-            mapbox_filter = convert_filter_to_mapbox(rule.filter)
+            mapbox_filter = convert_filter_to_mapbox(rule.filter, between_tops)
         logger.debug(f"Rule '{rule.name}' mapbox_filter: {mapbox_filter}")
         
         # Obtener symbolizers
@@ -2511,7 +2538,9 @@ def get_all_styles_for_layer(layer_id, tms_base_url=None, use_cache=True):
         
         # Obtener todos los StyleLayer asociados a esta capa
         # Ordenar para que el estilo por defecto (is_default=True) aparezca primero
-        style_layers = StyleLayer.objects.filter(layer=layer).select_related('style').order_by('-style__is_default', 'style__name')
+        # Las vistas previas del editor (<nombre>__tmp) no son estilos de la capa
+        style_layers = (StyleLayer.objects.filter(layer=layer).exclude(style__name__endswith='__tmp')
+                        .select_related('style').order_by('-style__is_default', 'style__name'))
         
         if not style_layers.exists():
             raise ValueError(f"No styles found for layer {layer_id}")

@@ -24,7 +24,8 @@ from rest_framework.views import APIView
 from gvsigol_plugin_baseapi.validation import Validation, HttpException
 from gvsigol_plugin_featureapi import serializers as feature_serializers
 from gvsigol_plugin_featureapi.api_area_aggregation import (SRS_RE, GEOM_CACHE_SECONDS, STATEMENT_TIMEOUT_MS,
-                                                             _hash, _number, _resolution_bucket)
+                                                             _hash, _number, _resolution_bucket,
+                                                             check_config_allowed)
 from gvsigol_plugin_featureapi.api_stats import _build_permission_where
 from gvsigol_services.models import Layer
 from gvsigol_symbology import area_aggregation as ag
@@ -69,6 +70,7 @@ class MultiscaleView(APIView):
             config, level_index, srid, resolution = _parse_body(request)
             validation.check_read_restrictions(lyr_id)
             layer = Layer.objects.select_related('datastore').get(id=int(lyr_id))
+            check_config_allowed(request, layer, config, level_index, normalize_fn=multiscale.normalize)
             level = config['levels'][level_index]
             restrictions = validation.check_read_restrictions(level['layer_id'])
             try:

@@ -103,6 +103,24 @@ def _parse_body(request):
     return config, level, filter_obj, srid, resolution
 
 
+def check_config_allowed(request, layer, config, level_index, normalize_fn=None):
+    """
+    Quien puede gestionar la capa previsualiza cualquier configuración (editor de estilos); el resto
+    solo la de los estilos guardados de la capa (ag.is_saved_level). Sin esa función (gvsigol sin
+    actualizar) no se comprueba nada, como antes.
+    """
+    is_saved_level = getattr(ag, 'is_saved_level', None)
+    if is_saved_level is None:
+        return
+    user = getattr(request, 'user', None)
+    if user is not None and user.is_authenticated:
+        from gvsigol_services import utils as services_utils
+        if services_utils.can_manage_layer(request, layer):
+            return
+    if not is_saved_level(layer, config, level_index, normalize_fn=normalize_fn):
+        raise HttpException(403, "The configuration is not one of the layer styles")
+
+
 class AreaAggregationView(APIView):
     '''
     POST {aggregation, level, filter, srs, resolution} -> zonas del nivel con su valor y cortes.
@@ -117,6 +135,7 @@ class AreaAggregationView(APIView):
             config, level_index, filter_obj, srid, resolution = _parse_body(request)
             restrictions = validation.check_read_restrictions(lyr_id)
             layer = Layer.objects.select_related('datastore').get(id=int(lyr_id))
+            check_config_allowed(request, layer, config, level_index)
             level = config['levels'][level_index]
             zone_restrictions = validation.check_read_restrictions(level['zone_layer_id'])
             try:
