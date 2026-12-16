@@ -25,6 +25,7 @@ from gvsigol_services import utils as services_utils
 
 from .models import Panel, PanelDataset, PanelRole, PanelWidget
 from . import utils
+from gvsigol_core.public_api.throttling import public_api_throttle
 
 logger = logging.getLogger(__name__)
 
@@ -53,6 +54,7 @@ def _panel_manual_path(lang):
 
 
 @require_http_methods(['GET'])
+@public_api_throttle()
 def panel_manual(request):
     lang = request.GET.get('lang') or getattr(request, 'LANGUAGE_CODE', None) or 'es'
     path = _panel_manual_path(lang)
@@ -446,6 +448,7 @@ def dashboard_panel_delete(request, panel_id):
 
 @api_auth
 @require_http_methods(['GET'])
+@public_api_throttle()
 def readable_panels(request):
     """Todos los paneles que el usuario puede abrir, con o sin proyecto."""
     panels = []
@@ -462,6 +465,7 @@ def readable_panels(request):
 @api_auth
 @ensure_csrf_cookie
 @require_http_methods(['GET', 'POST'])
+@public_api_throttle()
 def project_panels(request, project_id):
     project = _get_project(project_id=project_id)
     if request.method == 'GET':
@@ -503,6 +507,7 @@ def project_panels(request, project_id):
 
 @api_auth
 @require_http_methods(['GET', 'PUT', 'PATCH', 'DELETE'])
+@public_api_throttle()
 def panel_detail(request, panel_id):
     panel = get_object_or_404(Panel.objects.select_related('project'), pk=panel_id)
     if request.method == 'GET':
@@ -597,6 +602,7 @@ def panel_save(request, panel_id):
 
 @api_auth
 @require_http_methods(['GET'])
+@public_api_throttle()
 def panel_by_slug(request, project_name, slug):
     panel = get_object_or_404(
         Panel.objects.select_related('project'),
@@ -613,6 +619,7 @@ def panel_by_slug(request, project_name, slug):
 
 @api_auth
 @require_http_methods(['GET'])
+@public_api_throttle()
 def standalone_panel_by_slug(request, slug):
     panel = get_object_or_404(Panel.objects.select_related('project'), slug=slug)
     if not _can_view_panel(request, panel):
@@ -625,6 +632,7 @@ def standalone_panel_by_slug(request, slug):
 
 @api_auth
 @require_http_methods(['GET'])
+@public_api_throttle()
 def panel_project_config(request, project_name, slug):
     """Project configuration needed by the standalone panel route.
 
@@ -655,6 +663,7 @@ def panel_project_config(request, project_name, slug):
 
 @api_auth
 @require_http_methods(['GET'])
+@public_api_throttle()
 def standalone_panel_config(request, slug):
     """Configuración de mapa del panel, tenga proyecto o no.
 
@@ -689,6 +698,7 @@ def standalone_panel_config(request, slug):
 
 @api_auth
 @require_http_methods(['GET'])
+@public_api_throttle()
 def project_layers(request, project_id):
     project = _get_project(project_id=project_id)
     if not can_read_project(request, project) and not project.is_public:
@@ -699,6 +709,7 @@ def project_layers(request, project_id):
 
 @api_auth
 @require_http_methods(['GET'])
+@public_api_throttle()
 def panel_layers(request, panel_id):
     panel = get_object_or_404(Panel.objects.select_related('project'), pk=panel_id)
     if not panel.can_read(request):
@@ -717,6 +728,7 @@ def panel_layers(request, panel_id):
 
 @api_auth
 @require_http_methods(['GET'])
+@public_api_throttle()
 def layer_fields(request, project_id, layer_id):
     project = _get_project(project_id=project_id)
     if not can_read_project(request, project) and not project.is_public:
@@ -745,6 +757,7 @@ def panel_layer_fields(request, panel_id, layer_id):
 
 @api_auth
 @require_http_methods(['GET', 'POST'])
+@public_api_throttle()
 def project_datasets(request, project_id):
     project = _get_project(project_id=project_id)
     if request.method == 'GET':
@@ -781,6 +794,7 @@ def project_datasets(request, project_id):
 
 @api_auth
 @require_http_methods(['GET', 'POST'])
+@public_api_throttle()
 def panel_datasets(request, panel_id):
     panel = get_object_or_404(Panel, pk=panel_id)
     if request.method == 'GET':
@@ -829,6 +843,7 @@ def panel_datasets(request, panel_id):
 
 @api_auth
 @require_http_methods(['GET'])
+@public_api_throttle()
 def dataset_detail(request, dataset_id):
     dataset = get_object_or_404(
         PanelDataset.objects.select_related('project', 'panel', 'layer'), pk=dataset_id)
