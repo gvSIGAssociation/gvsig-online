@@ -166,7 +166,8 @@ Usar `msgctxt` cuando un texto corto choque con una traducción del core.
 ## Guía de estilo de la interfaz
 **Antes de crear o retocar cualquier pantalla (administración Django o SPA), leer
 `gvsigol/docs/claude/GUIA_ESTILO.md`.** Lo mínimo, aunque no se lea:
-- Colores de interfaz del tema (`var(--gol-accent)` en Django, tema de `@scolab/common` en la SPA), nunca hex fijos.
+- Colores de interfaz del tema (`var(--gol-accent)` en Django, `var(--spa-accent)` y tema de `@scolab/common` en la SPA),
+  nunca hex fijos. La marca del cliente solo en la administración: la SPA es neutra (acero) para todos.
 - Formularios Django con `gol-pg`, listados con `pl-panel`; nada de `.box` de AdminLTE ni `btn btn-*` de Bootstrap en código nuevo.
 - SPA: componentes de `@scolab/common` (`Window`…) y antd 4 (`Button`, `open=`); sin fuentes ni librerías de iconos nuevas.
 - Textos en tipo frase y traducibles; `aria-label` en botones de solo icono; `data-testid="<app>-<elemento>"`.

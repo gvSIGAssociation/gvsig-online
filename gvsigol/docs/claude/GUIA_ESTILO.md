@@ -15,7 +15,11 @@ Objetivo: que una pantalla nueva o retocada se vea igual venga del módulo que v
 
 ## 1. Reglas que no se saltan
 1. **Los colores de interfaz salen del tema**, nunca de un hex fijo:
-   administración `var(--gol-accent)` / `--gol-accent-dk` / `--gol-accent-lt`; SPA, el tema de `@scolab/common`.
+   administración `var(--gol-accent)` / `--gol-accent-dk` / `--gol-accent-lt`; SPA, `var(--spa-accent)` y el tema
+   de `@scolab/common`.
+   **La marca del cliente solo en la administración**: la SPA (visor 2D/3D, móvil, paneles, inicio de sesión y
+   publicaciones insertables) es neutra e igual para todos los clientes, en acero. Si no, cada cliente pediría
+   sus colores. Del cliente, en la SPA, solo el logotipo y el nombre.
 2. **No cambiar la paleta** de los skins ni los colores de datos (leyendas, estados de negocio, simbología).
 3. **Los PDF no se tocan** (plantilla de los manuales en `gvsig_doc/gvSIG/pdf/`, plantillas `@page` de plugins,
    impresión MapFish): colores y fuentes fijos a propósito.
@@ -59,16 +63,24 @@ Objetivo: que una pantalla nueva o retocada se vea igual venga del módulo que v
 Fondos de estado: el mismo color con `color-mix` al 10-12 %. Hasta que existan, usar esos hex
 (no inventar otros verdes/rojos).
 
-**SPA** — fuente única: el tema de `@scolab/common` (`apps/common/src/theme/themes.js`, accesible con
-`ThemeContext`) más `root-config/<proyecto>/src/theme-overrides.js` de cada proyecto.
-- Para que un proyecto case con su skin de Django, sus colores se ponen en `theme-overrides.js`
-  (la SPA no lee los skins de Django).
-- **[objetivo]** una utilidad en `common` que convierta el tema en variables CSS con los mismos nombres
-  que la administración (`--gol-accent`, `--gol-text`, `--gol-border`, `--gol-success`…), tomando como
-  modelo `apps/viewer/src/mobile/utils/buildMobileTheme.js`. Las apps nuevas usarán esas variables en su CSS.
-  Mientras no exista: leer el tema con `ThemeContext` (p. ej. `actionButtonColor`, `primaryBackgroundColor`)
-  y derivar las variables de la app desde ahí, como hace `geocopilotchatbot/src/utils/chatTheme.js`.
-- No fijar a mano el azul de un skin concreto (#285a8c, #4682b4, #3b6383, #54718c…) en CSS nuevo.
+**SPA** — neutra, igual para todos los clientes (ver regla 1). Fuente única: el tema por defecto de
+`@scolab/common` (`apps/common/src/theme/themes.js`, accesible con `ThemeContext`), con acento acero `#54718c`.
+- `ThemeProvider` publica el acento como variables CSS en `<html>`: `--spa-accent`, `--spa-accent-dk` (hover y
+  pulsado) y `--spa-accent-lt` (fondos suaves). En CSS: `var(--spa-accent, #54718c)` y tintes con
+  `color-mix(in srgb, var(--spa-accent, #54718c) 12%, transparent)`. Se llama distinto de `--gol-accent` a
+  propósito: la SPA no sigue el skin de Django.
+- **No se aplican los `theme-overrides.js` de color de los proyectos**: el visor (2D, móvil, paneles, 3D) y el
+  inicio de sesión no pasan `theme_overrides` al `ThemeProvider`. No volver a pasarlos ni añadir colores de
+  cliente en `root-config`. Los `theme-overrides.js` que quedan (alovera, almendralejo, castillalamancha, manises,
+  picanya) solo los lee la portada `goldefault`, que se va a retirar.
+- Las publicaciones insertables (`apps/embed`) van dentro de webs de terceros: también neutras.
+- **[objetivo]** completar en `ThemeProvider` el resto de variables CSS del tema con el prefijo `--spa-`
+  (`--spa-text`, `--spa-border`, `--spa-success`…), tomando como modelo
+  `apps/viewer/src/mobile/utils/buildMobileTheme.js`. Hoy solo existen `--spa-accent`, `-dk` y `-lt`.
+  Mientras tanto, lo demás se lee del tema con `ThemeContext` (p. ej. `controlColor`), como hace
+  `geocopilotchatbot/src/utils/chatTheme.js`; el acento, siempre con `var(--spa-accent)`.
+- No fijar a mano el azul de un skin concreto (#285a8c, #4682b4, #3b6383…) en CSS nuevo; el acero `#54718c`
+  solo como valor de reserva de `var(--spa-accent, #54718c)`.
 - Ni `#1890ff` (azul por defecto de antd) ni colores de antd sin pasar por el tema.
 
 ### 2.2 Tipografía
@@ -274,5 +286,8 @@ Pantallas antiguas que aún las usan (migrar cuando se toquen): `toc_update`, `o
 - 21 `var(--gol-accent, #285A8C)` con un valor de reserva que no es el por defecto.
 - `statistics_list.html` define `--st-*` fijos que no siguen el skin.
 - SPA: seis sistemas de variables por app (`--mobile-*`, `--gc-*`, `--pn-*`, `--dash-*`, `--gi-*`, `--ga-*`)
-  sin fuente común (ver §2.1 [objetivo]); `#54718c` fijo en `panels` (`tokens.css` y `MapWidget.js`).
+  sin fuente común (ver §2.1 [objetivo]); `#54718c` fijo en `panels` (`tokens.css` y `MapWidget.js`): pasar a
+  `var(--spa-accent, #54718c)`.
+- SPA: quedan azules sueltos (#4682b4, #1890ff…) en unos 40 ficheros de `common` y `viewer` y en otras apps
+  (simbología, dashboard…): pasarlos a `var(--spa-accent, #54718c)` al tocarlos.
 - Tokens de estado y botón destructivo propio aún no creados (§2.1, §3.3).
