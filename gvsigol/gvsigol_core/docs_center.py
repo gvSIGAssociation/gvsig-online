@@ -378,6 +378,47 @@ def _cached(manifest: str, parse, kind: str = 'manuals') -> list:
     return cached[1]
 
 
+# Apps de la SPA que no tienen paquete Django (p. ej. @scolab/download): sus manuales centrales llevan
+# app: spa_<nombre> en manuales.yml y aparecen solo si alguna app instalada (normalmente la de proyecto)
+# declara <nombre> en «spa_apps» de su docs.yml. Sin esa lista, ninguna instalación los muestra.
+SPA_APP_PREFIX = 'spa_'
+
+
+def _parse_spa_apps(root: str) -> List[str]:
+    with open(os.path.join(root, MANIFEST_NAME), encoding='utf-8') as f:
+        data = yaml.safe_load(f) or {}
+    names = []
+    for value in data.get('spa_apps') or []:
+        name = str(value or '').strip()
+        if name.startswith('@scolab/'):
+            name = name[len('@scolab/'):]
+        if _SLUG_RE.match(name):
+            names.append(name)
+        else:
+            logger.warning('%s: nombre no válido en «spa_apps»: %r', os.path.join(root, MANIFEST_NAME), value)
+    return names
+
+
+def spa_apps() -> set:
+    """Apps de la SPA declaradas en «spa_apps» del docs.yml de las apps instaladas."""
+    names = set()
+    for config in apps.get_app_configs():
+        if not config.name.startswith('gvsigol'):
+            continue
+        root = os.path.join(config.path, DOCS_DIRNAME)
+        names.update(_cached(os.path.join(root, MANIFEST_NAME), lambda r=root: _parse_spa_apps(r),
+                             kind='spa_apps'))
+    return names
+
+
+def app_enabled(app: str) -> bool:
+    """¿Está la app de un manual o pregunta en esta instalación? Un paquete Django, si está instalado;
+    spa_<nombre>, si alguna app instalada lo declara en «spa_apps»."""
+    if app.startswith(SPA_APP_PREFIX):
+        return app[len(SPA_APP_PREFIX):] in spa_apps()
+    return apps.is_installed(app)
+
+
 def all_manuals() -> List[Manual]:
     """Manuales de las apps instaladas: los centrales y los de la carpeta docs/ de cada app. Si un
     manual (app + slug) está en los dos sitios, manda el central."""
@@ -393,7 +434,7 @@ def all_manuals() -> List[Manual]:
     if docs_root:
         manifest = os.path.join(docs_root, CENTRAL_MANIFEST_NAME)
         for manual in _cached(manifest, lambda: _parse_central(docs_root)):
-            if apps.is_installed(manual.app):
+            if app_enabled(manual.app):
                 manuals[(manual.app, manual.slug)] = manual
     return sorted(manuals.values(), key=lambda m: (m.order, m.app, m.slug))
 
@@ -1441,7 +1482,7 @@ def faq() -> Optional[Faq]:
 
 def can_see_faq(user, item: FaqItem) -> bool:
     """Como un manual: la app instalada, la audiencia y el acceso del usuario a esa herramienta."""
-    return apps.is_installed(item.app) and can_see(user, item.audience) \
+    return app_enabled(item.app) and can_see(user, item.audience) \
         and app_allows_manual(user, item.app, item.audience)
 
 

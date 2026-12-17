@@ -45,6 +45,8 @@ Claude: al cerrar una tarea, recorre esta lista y termina con el bloque «Estado
 - [ ] Dependencias en el `package.json` de la app y en los `root-config/<proyecto>/package.spa*.json` que la construyan.
 - [ ] App nueva o renombrada: registrada en los importmap (`src/` y `public/`, cada entorno) y, si tiene ruta,
       en el layout (`src/` y `public/`) de cada root-config que deba cargarla.
+- [ ] App de la SPA sin plugin de backend añadida a un cliente: su nombre en `spa_apps` del `docs.yml` de la
+      app de proyecto de ese cliente, para que se vea su manual (`app: spa_<nombre>` en `manuales.yml`).
 - [ ] Contrato con el backend: si cambia una API, la SPA y el backend se suben juntos o el cambio es compatible
       hacia atrás (despliegues con versiones distintas, p. ej. el `common` externo de LIBRA).
 

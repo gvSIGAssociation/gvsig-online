@@ -159,6 +159,11 @@ env_plugin_<nombre> = environ.Env(
   mismo paquete también como `ca-es-valencia` (i18next prueba `ca-es-valencia` > `ca-es` > `ca` antes
   que `fallbackLng`, así que poner `va` en la reserva lo dejaría detrás del catalán).
 - Si el plugin solo debe verse en proyectos que lo activen, la SPA debe respetar `enabled_plugins`.
+- App de la SPA **sin plugin de backend** (p. ej. `@scolab/download`): su manual central lleva
+  `app: spa_<nombre>` en `gvSIG/manuales.yml` de `gvsig_doc`, y en cada cliente que la cargue hay que
+  añadir `<nombre>` a `spa_apps` en el `docs.yml` de su app de proyecto
+  (`app_<cliente>/gvsigol_app_<cliente>/docs/docs.yml`, p. ej. `spa_apps: [download]`). El backend no ve
+  los root-config: sin esa línea, el manual no aparece en ese despliegue.
 
 ## 12. Alta en un despliegue
 1. Checkout SVN del plugin junto a los demás (`/data/workspaces/<proyecto>/plugin_<nombre>`).

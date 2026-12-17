@@ -26,6 +26,12 @@
 # - Los textos con varios idiomas se escriben como {es: ..., en: ...}; si falta el idioma, se usa
 #   el principal del entorno y, después, es.
 #
+# Apps de la SPA sin paquete Django (p. ej. @scolab/download), normalmente en la app de proyecto:
+#
+#   spa_apps: [download]            opcional; sus manuales centrales (app: spa_<nombre> en
+#                                   manuales.yml de gvsig_doc) solo aparecen en las instalaciones
+#                                   cuya app los declare aquí. Sin la lista, no aparecen.
+#
 # Tarjetas PDF propias del entorno (normalmente en la app de proyecto, p. ej. gvsigol_app_tocantins):
 #
 #   cards:                          tarjetas que abren un PDF de esta carpeta docs/
