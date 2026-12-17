@@ -194,6 +194,71 @@ class LayerHistoryApiTest(LayerHistoryBase):
         data = r.json()
         self.assertTrue(data['available'] and data['active'] and data['can_restore'])
 
+    def test_attached_file_is_removed_when_undone_and_recovered_when_redone(self):
+        import os
+        from django.conf import settings
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from gvsigol_services.models import LayerResource
+        from gvsigol_services.tests.it_layer_history import use_temp_media_root
+        use_temp_media_root(self)
+        fid = 1
+        upload_url = reverse('get_list_attached_files,uploaded_attached_file', args=[self.layer.id, fid])
+        r = self.client.post(upload_url, {'title': 'imagen edicion 2',
+                                          'image': SimpleUploadedFile('foto.jpg', b'JPEGDATA', content_type='image/jpeg')})
+        self.assertEqual(r.status_code, 201, r.content)
+        res = LayerResource.objects.get(id=r.json()['id'])
+        path = os.path.join(settings.MEDIA_ROOT, res.path)
+        self.assertTrue(os.path.isfile(path))
+        ops = self.client.get(self.url('layer_history')).json()['operations']
+        op = ops[0]
+        self.assertEqual(op['resources'], 1)
+        self.assertEqual(op['label'], 'Recurso multimedia añadido: imagen edicion 2')
+        detail = self.client.get(self.url('layer_history_operation', op['txid'])).json()
+        self.assertEqual([(x['action'], x['title']) for x in detail['resources']], [('add', 'imagen edicion 2')])
+        # Deshacer la operación del fichero: desaparece el recurso y su fichero
+        r = self.post('layer_history_undo', {'txid': op['txid'], 'dry_run': True})
+        self.assertEqual(r.json()['resources_removed'], 1, r.content)
+        r = self.post('layer_history_undo', {'txid': op['txid']})
+        self.assertEqual(r.status_code, 200, r.content)
+        self.assertFalse(LayerResource.objects.filter(layer=self.layer, feature=fid).exists())
+        self.assertFalse(os.path.isfile(path))
+        # Deshacer la deshecha: vuelve con el mismo contenido
+        ops = self.client.get(self.url('layer_history')).json()['operations']
+        r = self.post('layer_history_undo', {'txid': ops[0]['txid']})
+        self.assertEqual(r.status_code, 200, r.content)
+        back = LayerResource.objects.get(layer=self.layer, feature=fid)
+        with open(os.path.join(settings.MEDIA_ROOT, back.path), 'rb') as f:
+            self.assertEqual(f.read(), b'JPEGDATA')
+        # Borrar el fichero por la API y restaurar a antes del borrado lo recupera
+        t = timezone.now()
+        r = self.client.delete(reverse('delete_attached_file', args=[self.layer.id, fid, back.id]))
+        self.assertEqual(r.status_code, 204, r.content)
+        self.assertFalse(LayerResource.objects.filter(layer=self.layer, feature=fid).exists())
+        r = self.post('layer_history_restore', {'date': timezone.localtime(t).isoformat()})
+        self.assertEqual((r.status_code, r.json().get('resources_restored')), (200, 1), r.content)
+        self.assertTrue(LayerResource.objects.filter(layer=self.layer, feature=fid, title='imagen edicion 2').exists())
+        LayerResource.objects.filter(layer=self.layer).delete()
+
+    def test_status_and_restore_show_history_gaps(self):
+        t = self.run_sql("SELECT now()", fetch=True)[0][0]
+        self.run_sql("UPDATE {t} SET valor = 10 WHERE ogc_fid = 1")
+        self.assertTrue(lh.set_layer_history(self.layer, False)[0])
+        self.run_sql("UPDATE {t} SET valor = 20 WHERE ogc_fid = 2")
+        self.assertTrue(lh.set_layer_history(self.layer, True)[0])
+        data = self.client.get(self.url('layer_history_status')).json()
+        gaps = data['untracked']['gaps']
+        self.assertEqual(len(gaps), 1)
+        self.assertIsInstance(gaps[0]['date_from'], str)
+        self.assertIsInstance(gaps[0]['date_to'], str)
+        self.assertFalse(gaps[0]['approx'])
+        # El inicio es la primera activación, anterior a la fecha a restaurar
+        self.assertLess(data['since'], timezone.localtime(t).isoformat())
+        r = self.post('layer_history_restore', {'date': timezone.localtime(t).isoformat(), 'dry_run': True})
+        self.assertEqual(r.status_code, 200, r.content)
+        warns = [w for w in r.json()['warnings'] if w['type'] == 'history_gap']
+        self.assertEqual(len(warns), 1)
+        self.assertIsInstance(warns[0]['date_to'], str)
+
     def test_list_operations_and_details(self):
         self.run_sql("UPDATE {t} SET valor = 10 WHERE ogc_fid = 1", user='luis', label='Calculadora: campo valor')
         r = self.client.get(self.url('layer_history'))

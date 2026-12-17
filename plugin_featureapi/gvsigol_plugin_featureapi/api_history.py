@@ -84,8 +84,9 @@ def _iso(value):
 def _serialize_warnings(warnings):
     """Avisos de cambios no controlados por el historial, con las fechas en hora local."""
     for w in warnings or []:
-        if w.get('date'):
-            w['date'] = _iso(w['date'])
+        for key in ('date', 'date_from', 'date_to'):
+            if w.get(key):
+                w[key] = _iso(w[key])
     return warnings or []
 
 
@@ -96,6 +97,7 @@ def _untracked(layer, lct):
     try:
         info = lh.untracked_changes(layer)
         _serialize_warnings(info['columns'])
+        _serialize_warnings(info.get('gaps'))
         return info
     except Exception:
         LOGGER.exception("Layer history: cannot check untracked changes")
@@ -253,25 +255,32 @@ LABEL_PATTERNS = (
     ('restore', re.compile(r'^Restauración a (?P<x>.+)$')),
     ('undo', re.compile(r'^Deshacer operación (?P<x>\d+)$')),
     ('delete_field', re.compile(r'^(?:Delete field|Borrar campo|Esborrar camp|Excluir campo): (?P<x>.+)$')),
+    ('resource_added', re.compile(r'^Recurso multimedia añadido: (?P<x>.*)$')),
+    ('resource_deleted', re.compile(r'^Recurso multimedia eliminado: (?P<x>.*)$')),
     ('outside', re.compile(r'^(?:Column changes made outside gvSIG Online|Cambios de columnas hechos fuera de gvSIG Online|'
                            r'Canvis de columnes fets fora de gvSIG Online|Alterações de colunas feitas fora do gvSIG Online)$')),
 )
 LABEL_TEXTS = {
     'es': {'calculator': 'Calculadora: campo {x}', 'restore': 'Restauración a {x}',
            'undo': 'Deshacer operación {x}', 'delete_field': 'Borrar campo: {x}',
+           'resource_added': 'Recurso multimedia añadido: {x}', 'resource_deleted': 'Recurso multimedia eliminado: {x}',
            'outside': 'Cambios de columnas hechos fuera de gvSIG Online'},
     'en': {'calculator': 'Calculator: field {x}', 'restore': 'Restore to {x}',
            'undo': 'Undo operation {x}', 'delete_field': 'Delete field: {x}',
+           'resource_added': 'Multimedia resource added: {x}', 'resource_deleted': 'Multimedia resource removed: {x}',
            'outside': 'Column changes made outside gvSIG Online'},
     'ca': {'calculator': 'Calculadora: camp {x}', 'restore': 'Restauració a {x}',
            'undo': 'Desfer operació {x}', 'delete_field': 'Esborrar camp: {x}',
+           'resource_added': 'Recurs multimèdia afegit: {x}', 'resource_deleted': 'Recurs multimèdia eliminat: {x}',
            'outside': 'Canvis de columnes fets fora de gvSIG Online'},
     'pt-pt': {'calculator': 'Calculadora: campo {x}', 'restore': 'Restauro para {x}',
            'undo': 'Anular operação {x}', 'delete_field': 'Eliminar campo: {x}',
+           'resource_added': 'Recurso multimédia adicionado: {x}', 'resource_deleted': 'Recurso multimédia eliminado: {x}',
            'outside': 'Alterações de colunas feitas fora do gvSIG Online'},
     'pt-br': {'calculator': 'Calculadora: campo {x}', 'restore': 'Restauração para {x}',
               'undo': 'Desfazer operação {x}', 'delete_field': 'Excluir campo: {x}',
-              'outside': 'Alterações de colunas feitas fora do gvSIG Online'},
+              'resource_added': 'Recurso multimídia adicionado: {x}', 'resource_deleted': 'Recurso multimídia removido: {x}',
+           'outside': 'Alterações de colunas feitas fora do gvSIG Online'},
 }
 
 
@@ -389,9 +398,12 @@ class LayerHistoryOperationView(APIView):
             columns = lh.operation_columns(layer, txid)
             if columns and columns.get('outside'):
                 _serialize_warnings(columns['outside'])
+            resources = lh.operation_resources(layer, txid)
+            for r in resources:
+                r['date'] = _iso(r['date'])
             return JsonResponse({'txid': int(txid), 'limit': limit, 'offset': offset,
                                  'changes': _serialize_changes(changes, _request_texts(request)),
-                                 'columns': columns})
+                                 'columns': columns, 'resources': resources})
         except Exception as e:
             return _error_response(e)
 
