@@ -1,0 +1,16 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: gvsigol_plugin_formatconverter\n"
+"Language: ca_ES-valencia\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Format converter"
+msgstr "Conversor de formats"
+
+msgid "Convert geographic data between formats and reference systems"
+msgstr "Convertix dades geogràfiques entre formats i sistemes de referència"
+
+msgid "Plugins"
+msgstr "Plugins"

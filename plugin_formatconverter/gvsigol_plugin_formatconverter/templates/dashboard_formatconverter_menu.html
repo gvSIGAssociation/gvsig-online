@@ -1,0 +1,25 @@
+{% load i18n %}
+{% if user.is_authenticated %}
+{# Entrada "Conversor de formatos" en el menú Plugins del backend: abre la app de conversión #}
+<script>
+(function() {
+	var href = '/spa/converter/';
+	var item = '<li id="submenu-formatconverter"><a href="' + href + '" target="_blank" rel="noopener" ' +
+		'title="{% trans "Convert geographic data between formats and reference systems" %}">' +
+		'<i class="fa fa-exchange"></i>{% trans "Format converter" %} ' +
+		'<i class="fa fa-external-link" style="font-size: 0.8em; opacity: 0.7;"></i></a></li>';
+	var menu = document.querySelector('#menu-manage-plugins ul.treeview-menu');
+	if (menu) {
+		menu.insertAdjacentHTML('beforeend', item);
+	} else {
+		var sidebar = document.querySelector('.sidebar-menu');
+		if (!sidebar) { return; }
+		sidebar.insertAdjacentHTML('beforeend',
+			'<li id="menu-manage-plugins" class="treeview"><a href="#">' +
+			'<i class="fa fa-puzzle-piece" aria-hidden="true"></i><span>{% trans "Plugins" %}</span> ' +
+			'<i class="fa fa-angle-left pull-right"></i></a>' +
+			'<ul class="treeview-menu">' + item + '</ul></li>');
+	}
+})();
+</script>
+{% endif %}
