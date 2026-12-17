@@ -25,7 +25,7 @@
 </style>
 {% endblock %}
 
-{% block breadcrumbs %}{% trans "Configure layer" as crumb_title %}{% include "_gol_crumbs_slot.html" with title=crumb_title %}{% endblock %}
+{% block breadcrumbs %}{% trans "Configure layer" as crumb_title %}{% with layer_label=layer.title|default:layer.name %}{% if layer.external %}{% url 'external_layer_update' layer.id as layer_url %}{% else %}{% url 'layer_update' layer.id as layer_url %}{% endif %}{% include "_gol_crumbs_slot.html" with parent_label=layer_label parent_url=layer_url title=crumb_title %}{% endwith %}{% endblock %}
 
 {% block content %}
 

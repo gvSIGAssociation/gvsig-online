@@ -18,6 +18,7 @@
 			<ol class="gol-pg-crumbs">
 				<li>{% trans "Layers" %}</li>
 				<li><a href="{% url 'enumeration_list' %}">{% trans "Enumerations" %}</a></li>
+				{% if enumeration %}<li>{{ enumeration.title|default:enumeration.name }}</li>{% endif %}
 				<li aria-current="page">{% trans "Update enumeration" %}</li>
 			</ol>
 		</nav>

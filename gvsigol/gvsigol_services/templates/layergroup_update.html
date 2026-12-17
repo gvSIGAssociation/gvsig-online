@@ -55,6 +55,7 @@
 							<ol class="gol-pg-crumbs">
 								<li>{% trans "Layers" %}</li>
 								<li><a href="{% url 'layergroup_list' %}">{% trans "Layer groups" %}</a></li>
+								{% if layergroup %}<li>{{ layergroup.title|default:layergroup.name }}</li>{% endif %}
 								<li aria-current="page">{% trans "Update layer group" %}</li>
 							</ol>
 						</nav>

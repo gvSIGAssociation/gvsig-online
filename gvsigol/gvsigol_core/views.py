@@ -3031,7 +3031,7 @@ def toc_update(request, pid):
             ordered_layers = sorted(iter(group.get('layers').items()), key=lambda x_y3: x_y3[1]['order'], reverse=True)
             group['layers'] = ordered_layers
         ordered_toc = sorted(iter(toc.items()), key=lambda x_y4: x_y4[1]['order'], reverse=True)
-        return render(request, 'toc_update.html', {'toc': ordered_toc, 'pid': pid})
+        return render(request, 'toc_update.html', {'toc': ordered_toc, 'pid': pid, 'project': project})
 
 @public_api_throttle()
 def export(request, pid):
@@ -3677,7 +3677,7 @@ def project_clone(request, pid):
         if not project:
             form.add_error(None, _('Operation not allowed on project: ')+str(pid))
     servers = Server.objects.all()
-    return render(request, 'project_clone.html', {'form': form, 'servers': servers})
+    return render(request, 'project_clone.html', {'form': form, 'servers': servers, 'project': project})
 
 @superuser_required
 def project_permissions_to_layer(request, pid):

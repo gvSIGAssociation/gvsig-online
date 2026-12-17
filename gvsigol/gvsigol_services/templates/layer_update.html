@@ -25,6 +25,7 @@
 					<nav aria-label="{% trans "Breadcrumb" context "services" %}">
 						<ol class="gol-pg-crumbs">
 							<li><a href="{% url 'layer_list' %}">{% trans "Layers" %}</a></li>
+							{% if layer %}<li>{{ layer.title|default:layer.name }}</li>{% endif %}
 							<li aria-current="page">{% trans "Update layer" %}</li>
 						</ol>
 					</nav>

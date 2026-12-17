@@ -75,6 +75,7 @@
 							<ol class="gol-pg-crumbs">
 								<li>{% trans "Services and data" %}</li>
 								<li><a href="{% url 'connection_list' %}">{% trans "Connections" %}</a></li>
+								{% if connection %}<li>{{ connection.name }}</li>{% endif %}
 								<li aria-current="page">{% trans "Update connection" context "services" %}</li>
 							</ol>
 						</nav>

@@ -25,6 +25,7 @@
 					<nav aria-label="{% trans "Breadcrumb" context "core" %}">
 						<ol class="gol-pg-crumbs">
 							<li><a href="{% url 'application_list' %}">{% trans "Applications" %}</a></li>
+							{% if application %}<li>{{ application.title|default:application.name }}</li>{% endif %}
 							<li aria-current="page">{% trans "Update application" %}</li>
 						</ol>
 					</nav>

@@ -27,6 +27,7 @@
 						<ol class="gol-pg-crumbs">
 							<li>{% trans "Layers" %}</li>
 							<li><a href="{% url 'external_layer_list' %}">{% trans "External layers" %}</a></li>
+							{% if external_layer %}<li>{{ external_layer.title|default:external_layer.name }}</li>{% endif %}
 							<li aria-current="page">{% trans "Update external layer" %}</li>
 						</ol>
 					</nav>

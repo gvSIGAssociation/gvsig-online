@@ -23,6 +23,7 @@
 							<ol class="gol-pg-crumbs">
 								<li>{% trans "Layers" %}</li>
 								<li><a href="{% url 'sqlview_list' %}">{% trans "SQL Views" %}</a></li>
+								{% if is_update and sql_view %}<li>{{ sql_view.name }}</li>{% endif %}
 								<li aria-current="page">{% if is_update %}{% trans "Update SQL view" context "services" %}{% else %}{% trans "Add SQL view" context "services" %}{% endif %}</li>
 							</ol>
 						</nav>

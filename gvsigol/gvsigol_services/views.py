@@ -7590,6 +7590,7 @@ def layer_cache_config(request, layer_id):
                 )
 
             response = {
+                "layer": layer,
                 "layer_id": layer_id,
                 "max_zoom_level": list(range(settings.MAX_ZOOM_LEVEL + 1)),
                 "grid_subsets": grid_subsets,
@@ -7669,6 +7670,7 @@ def group_cache_config(request, group_id):
 
             response = {
                 "message": message,
+                "layergroup": layer_group,
                 "group_id": group_id,
                 "max_zoom_level": list(range(settings.MAX_ZOOM_LEVEL + 1)),
                 "grid_subsets": grid_subsets,
@@ -7696,6 +7698,7 @@ def group_cache_config(request, group_id):
             )
 
             response = {
+                "layergroup": layer_group,
                 "group_id": group_id,
                 "max_zoom_level": list(range(settings.MAX_ZOOM_LEVEL + 1)),
                 "grid_subsets": grid_subsets,
@@ -7865,7 +7868,7 @@ def service_url_update(request, svid):
         service_url = ServiceUrl.objects.get(id=int(svid))
         form = ServiceUrlForm(instance=service_url)
 
-        return render(request, 'service_url_update.html', {'svid': svid, 'form': form})
+        return render(request, 'service_url_update.html', {'svid': svid, 'form': form, 'service_url': service_url})
 
 
 # ============================================================================
@@ -10851,7 +10854,8 @@ def _sqlview_update(request, is_update, sql_view=None):
     return render(request, 'sqlview_add.html', {
             'form': form,
             'view_id': view_id,
-            'is_update': is_update
+            'is_update': is_update,
+            'sql_view': sql_view,
         })
 
 @login_required()

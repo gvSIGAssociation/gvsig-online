@@ -19,6 +19,7 @@
 						<ol class="gol-pg-crumbs">
 							<li>{% trans "Services and data" %}</li>
 							<li><a href="{% url 'datastore_list' %}">{% trans "Datastores" %}</a></li>
+							{% if datastore %}<li>{{ datastore.name }}</li>{% endif %}
 							<li aria-current="page">{% trans "Update datastore" %}</li>
 						</ol>
 					</nav>

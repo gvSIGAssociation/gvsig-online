@@ -2,6 +2,8 @@
 {% load static %}
 {% load i18n %}
 
+{% block breadcrumbs %}{% url 'project_update' project.id as parent_url %}{% include "_gol_crumbs_slot.html" with parent_label=project.title|default:project.name parent_url=parent_url %}{% endblock %}
+
 {% block content %}	
 	<div class="row">
 		<div class="col-md-12">

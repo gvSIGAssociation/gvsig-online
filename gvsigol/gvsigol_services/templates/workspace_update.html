@@ -16,6 +16,7 @@
 			<ol class="gol-pg-crumbs">
 				<li>{% trans "Services and data" %}</li>
 				<li><a href="{% url 'workspace_list' %}">{% trans "Workspaces" %}</a></li>
+				{% if workspace %}<li>{{ workspace.name }}</li>{% endif %}
 				<li aria-current="page">{% trans "Update workspace" %}</li>
 			</ol>
 		</nav>
