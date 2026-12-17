@@ -1,0 +1,25 @@
+type: input_SensorThings
+label: SensorThings
+family: input
+summary: Lee las Things de un servicio OGC SensorThings con la última observación de cada magnitud (una columna
+  por ObservedProperty), su ubicación (wkb_geometry en EPSG:4326) y fecha_observacion.
+parameters:
+- name: api
+  summary: Nombre de una conexión «API con clave» del mismo servidor. Vacío si el servicio es abierto.
+  default: ''
+- name: url
+  required: true
+  summary: URL hasta la versión, p. ej. https://ejemplo.es/FROST-Server/v1.1
+- name: sta-filter
+  summary: $filter de las Things, p. ej. startswith(name,'Estación'). Opcional.
+  default: ''
+- name: max-items
+  summary: Máximo de Things. Vacío, el límite del servidor.
+  default: ''
+ports:
+- direction: output
+  label: Input
+connection_types:
+- api-key
+connection_parameter: api
+sql_parameters: []
