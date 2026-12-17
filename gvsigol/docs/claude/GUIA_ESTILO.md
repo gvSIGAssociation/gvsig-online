@@ -93,6 +93,12 @@ Fondos de estado: el mismo color con `color-mix` al 10-12 %. Hasta que existan, 
 - No fijar a mano el azul de un skin concreto (#285a8c, #4682b4, #3b6383…) en CSS nuevo; el acero `#54718c`
   solo como valor de reserva de `var(--spa-accent, #54718c)`.
 - Ni `#1890ff` (azul por defecto de antd) ni colores de antd sin pasar por el tema.
+- **antd sigue el acento**: `ThemeProvider` pasa `actionButtonColor` a antd como color primario e informativo
+  (`ConfigProvider.config`) y fija en `<html>` sus tonos claros (`antdLightShades` en `cssVars.js`: mezcla con
+  blanco, porque la escala que genera antd para el acero sale gris oscuro). Requiere que el `root-config` cargue
+  `antd.variable.min.css` en su `src/index.ejs` (los 39 actuales lo hacen; uno nuevo también debe hacerlo). Con
+  `antd.min.css` antd se queda en azul. Éxito, aviso y error: los de antd. No forzar el color de `Button`,
+  `Checkbox`, `Switch`, `Tabs`… con CSS propio: ya sale del tema.
 
 ### 2.2 Tipografía
 - **Administración**: Source Sans Pro (la carga la base). Título de página 22px/700; texto 13-14px;
@@ -299,6 +305,7 @@ Pantallas antiguas que aún las usan (migrar cuando se toquen): `toc_update`, `o
 - SPA: seis sistemas de variables por app (`--mobile-*`, `--gc-*`, `--pn-*`, `--dash-*`, `--gi-*`, `--ga-*`)
   sin fuente común (ver §2.1 [objetivo]); `#54718c` fijo en `panels` (`tokens.css` y `MapWidget.js`): pasar a
   `var(--spa-accent, #54718c)`.
-- SPA: quedan azules sueltos (#4682b4, #1890ff…) en unos 40 ficheros de `common` y `viewer` y en otras apps
-  (simbología, dashboard…): pasarlos a `var(--spa-accent, #54718c)` al tocarlos.
+- SPA: `common`, `viewer` y `routing` ya no tienen azules de interfaz sueltos (solo colores de datos y el chat
+  de GeoCopilot, `--gc-*`, pendiente aparte). Quedan en otras apps (simbología, dashboard…): pasarlos a
+  `var(--spa-accent, #54718c)` al tocarlos.
 - Tokens de estado y botón destructivo propio aún no creados (§2.1, §3.3).
