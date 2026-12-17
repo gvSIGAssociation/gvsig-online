@@ -196,6 +196,9 @@ def _projects_map_for_layers(layers, project_ids):
 
 
 def _build_groups(layers, group_by, projects_map, request, polygon_ids=None):
+    if group_by == 'layergroup':
+        # Dentro del grupo, el orden configurado en el grupo (el del visor), no el alfabético
+        layers = sorted(layers, key=lambda lyr: (-(lyr.order or 0), -lyr.id))
     groups = {}
     for layer in layers:
         serialized = _serialize_layer(
