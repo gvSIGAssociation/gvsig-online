@@ -37,7 +37,12 @@ import datetime
 import hashlib
 import json
 import logging
+import os
 import re
+import shutil
+import tempfile
+import threading
+import uuid
 
 from django.conf import settings
 from django.utils import timezone
@@ -54,6 +59,15 @@ HISTORY_FUNCTION = 'log_changes'
 COLUMNS_LOG = 'columns_log'
 # Definición y configuración de las columnas que borra gvSIG Online, para recuperarlas igual
 DROPPED_FIELDS = 'dropped_fields'
+# Periodos en los que el historial de una tabla estuvo desactivado (huecos)
+HISTORY_GAPS = 'history_gaps'
+# Recursos multimedia (LayerResource) añadidos y quitados en las capas con historial
+RESOURCE_LOG = 'resource_log'
+# Copias de los ficheros de los recursos quitados (para poder recuperarlos), en MEDIA_ROOT
+RESOURCE_COPIES_DIR = 'layer_history_resources'
+RESOURCE_ADDED_LABEL = 'Recurso multimedia añadido: {}'
+RESOURCE_DELETED_LABEL = 'Recurso multimedia eliminado: {}'
+_local = threading.local()
 LABEL_SETTING = 'gvsigol.label'
 USER_SETTING = 'gvsigol.user'
 
@@ -723,6 +737,445 @@ def _check_layer(layer):
         raise LayerHistoryError(_('Change history is only supported for PostGIS connections'))
 
 
+# --- Periodos sin historial (huecos) ----------------------------------------
+
+def ensure_history_gaps(cursor):
+    """Tabla (una por base de datos) con los periodos en que el historial estuvo desactivado."""
+    ident = sqlbuilder.Identifier(HISTORY_SCHEMA, HISTORY_GAPS)
+    cursor.execute(sqlbuilder.SQL('CREATE SCHEMA IF NOT EXISTS {}').format(sqlbuilder.Identifier(HISTORY_SCHEMA)))
+    cursor.execute(sqlbuilder.SQL("""
+        CREATE TABLE IF NOT EXISTS {t} (
+            id bigserial PRIMARY KEY,
+            hist_table text NOT NULL,
+            started_at timestamptz NOT NULL DEFAULT now(),
+            ended_at timestamptz,
+            approx boolean NOT NULL DEFAULT false
+        )""").format(t=ident))
+    cursor.execute(sqlbuilder.SQL('CREATE INDEX IF NOT EXISTS {idx} ON {t} (hist_table, started_at)').format(
+        idx=sqlbuilder.Identifier(HISTORY_GAPS + '_tbl'), t=ident))
+    cursor.execute(sqlbuilder.SQL('COMMENT ON TABLE {t} IS {c}').format(
+        t=ident, c=sqlbuilder.Literal(
+            'gvSIG Online: periodos en que el historial de cada tabla estuvo desactivado (sus cambios '
+            'no se guardaron). ended_at vacío: sigue desactivado. approx: inicio aproximado (último '
+            'cambio guardado), en huecos anteriores a que se anotaran')))
+
+
+def _relation_exists(cursor, schema, name):
+    cursor.execute('SELECT to_regclass(%s) IS NOT NULL',
+                   [sqlbuilder.Identifier(schema, name).as_string(cursor.connection)])
+    return cursor.fetchone()[0]
+
+
+def open_gap(cursor, hist_table):
+    """El historial de la tabla deja de guardar cambios: empieza un hueco (si no hay uno abierto)."""
+    if not hist_table or not _relation_exists(cursor, HISTORY_SCHEMA, hist_table):
+        return
+    ensure_history_gaps(cursor)
+    cursor.execute(sqlbuilder.SQL("""
+        INSERT INTO {t} (hist_table)
+        SELECT %s WHERE NOT EXISTS (SELECT 1 FROM {t} WHERE hist_table = %s AND ended_at IS NULL)""").format(
+            t=sqlbuilder.Identifier(HISTORY_SCHEMA, HISTORY_GAPS)), [hist_table, hist_table])
+
+
+def _last_activity(cursor, hist_table):
+    """Último momento con constancia de que el historial funcionaba (cambio o anotación)."""
+    cursor.execute(sqlbuilder.SQL('SELECT max(changed_at) FROM {h}').format(
+        h=sqlbuilder.Identifier(HISTORY_SCHEMA, hist_table)))
+    last = cursor.fetchone()[0]
+    if _relation_exists(cursor, HISTORY_SCHEMA, COLUMNS_LOG):
+        cursor.execute(sqlbuilder.SQL('SELECT max(changed_at) FROM {log} WHERE hist_table = %s').format(
+            log=sqlbuilder.Identifier(HISTORY_SCHEMA, COLUMNS_LOG)), [hist_table])
+        other = cursor.fetchone()[0]
+        if other is not None and (last is None or other > last):
+            last = other
+    return last
+
+
+def close_gap(cursor, hist_table, had_history):
+    """
+    El historial vuelve a guardar cambios: se cierra el hueco abierto. Si la tabla ya
+    tenía historial (``had_history``) pero no consta ningún hueco abierto, se estuvo
+    desactivado sin anotarlo (antes de existir esta tabla): se anota un hueco
+    aproximado desde el último cambio guardado. Devuelve True si había un hueco.
+    """
+    ensure_history_gaps(cursor)
+    gaps = sqlbuilder.Identifier(HISTORY_SCHEMA, HISTORY_GAPS)
+    cursor.execute(sqlbuilder.SQL(
+        'UPDATE {t} SET ended_at = now() WHERE hist_table = %s AND ended_at IS NULL').format(t=gaps),
+        [hist_table])
+    if cursor.rowcount:
+        return True
+    if not had_history:
+        return False
+    last = _last_activity(cursor, hist_table)
+    if last is None:
+        return False
+    cursor.execute(sqlbuilder.SQL(
+        'INSERT INTO {t} (hist_table, started_at, ended_at, approx) VALUES (%s, %s, now(), true)').format(t=gaps),
+        [hist_table, last])
+    return True
+
+
+def history_gaps(cursor, hist_table, after=None):
+    """
+    Huecos del historial de una tabla, del más antiguo al más reciente:
+    [{'date_from', 'date_to' (None: sigue desactivado), 'approx'}]. Con ``after``, solo
+    los que terminan después de esa fecha (los que afectan a restaurar a ella).
+    """
+    if not hist_table or not _relation_exists(cursor, HISTORY_SCHEMA, HISTORY_GAPS):
+        return []
+    where = sqlbuilder.SQL('')
+    params = [hist_table]
+    if after is not None:
+        where = sqlbuilder.SQL('AND (ended_at IS NULL OR ended_at > %s)')
+        params.append(_aware(after))
+    cursor.execute(sqlbuilder.SQL("""
+        SELECT started_at, ended_at, approx FROM {t}
+        WHERE hist_table = %s {w} ORDER BY started_at, id""").format(
+            t=sqlbuilder.Identifier(HISTORY_SCHEMA, HISTORY_GAPS), w=where), params)
+    return [{'date_from': r[0], 'date_to': r[1], 'approx': r[2]} for r in cursor.fetchall()]
+
+
+def backfill_gaps(layer_trigger, margin_seconds=60):
+    """
+    Anota los huecos de una capa que se desactivó antes de que se anotaran: si tiene
+    cambios guardados anteriores a la activación actual y ningún hueco anotado, estuvo
+    desactivada entre el último de esos cambios (aproximado) y la activación actual.
+    Si está instalada pero con los triggers desactivados, abre un hueco desde el último
+    cambio. Devuelve el número de huecos anotados.
+    """
+    hist_table = layer_trigger.history_table
+    if not hist_table or not layer_trigger.is_installed:
+        return 0
+    with _Tx(layer_trigger.layer) as tx:
+        cur = tx.con.cursor
+        if not _relation_exists(cur, HISTORY_SCHEMA, hist_table):
+            return 0
+        ensure_history_gaps(cur)
+        gaps = sqlbuilder.Identifier(HISTORY_SCHEMA, HISTORY_GAPS)
+        cur.execute(sqlbuilder.SQL('SELECT count(*) FROM {t} WHERE hist_table = %s').format(t=gaps), [hist_table])
+        if cur.fetchone()[0]:
+            return 0
+        added = 0
+        installed_at = layer_trigger.installed_at
+        if installed_at is not None:
+            limit = installed_at - datetime.timedelta(seconds=margin_seconds)
+            cur.execute(sqlbuilder.SQL('SELECT max(changed_at) FROM {h} WHERE changed_at < %s').format(
+                h=sqlbuilder.Identifier(HISTORY_SCHEMA, hist_table)), [limit])
+            last = cur.fetchone()[0]
+            if _relation_exists(cur, HISTORY_SCHEMA, COLUMNS_LOG):
+                cur.execute(sqlbuilder.SQL(
+                    'SELECT max(changed_at) FROM {log} WHERE hist_table = %s AND changed_at < %s').format(
+                        log=sqlbuilder.Identifier(HISTORY_SCHEMA, COLUMNS_LOG)), [hist_table, limit])
+                other = cur.fetchone()[0]
+                if other is not None and (last is None or other > last):
+                    last = other
+            if last is not None:
+                cur.execute(sqlbuilder.SQL(
+                    'INSERT INTO {t} (hist_table, started_at, ended_at, approx) VALUES (%s, %s, %s, true)').format(
+                        t=gaps), [hist_table, last, installed_at])
+                added += 1
+        if not layer_trigger.is_enabled:
+            last = _last_activity(cur, hist_table)
+            cur.execute(sqlbuilder.SQL(
+                'INSERT INTO {t} (hist_table, started_at, approx) VALUES (%s, coalesce(%s, now()), true)').format(
+                    t=gaps), [hist_table, last])
+            added += 1
+        return added
+
+
+def _gap_warnings(gaps):
+    return [dict(g, type='history_gap') for g in gaps]
+
+
+# --- Recursos multimedia (LayerResource) --------------------------------------
+#
+# Los recursos (imágenes, PDF...) de un registro no están en su tabla sino en la base de
+# datos de gvSIG Online y en ficheros. Cada vez que se añade o se quita uno en una capa
+# con historial se anota en gvsigol_history.resource_log (con una copia del fichero si
+# se quita) y al restaurar o deshacer se vuelve a quitar o a crear.
+
+def ensure_resource_log(cursor):
+    """Tabla (una por base de datos) con los recursos multimedia añadidos y quitados."""
+    ident = sqlbuilder.Identifier(HISTORY_SCHEMA, RESOURCE_LOG)
+    cursor.execute(sqlbuilder.SQL('CREATE SCHEMA IF NOT EXISTS {}').format(sqlbuilder.Identifier(HISTORY_SCHEMA)))
+    cursor.execute(sqlbuilder.SQL("""
+        CREATE TABLE IF NOT EXISTS {t} (
+            id bigserial PRIMARY KEY,
+            hist_table text NOT NULL,
+            changed_at timestamptz NOT NULL DEFAULT now(),
+            txid bigint NOT NULL DEFAULT txid_current(),
+            usr text DEFAULT coalesce(nullif(current_setting('gvsigol.user', true), ''), session_user::text),
+            label text DEFAULT nullif(current_setting('gvsigol.label', true), ''),
+            pk text NOT NULL,
+            action text NOT NULL CHECK (action IN ('add', 'delete')),
+            resource jsonb NOT NULL
+        )""").format(t=ident))
+    cursor.execute(sqlbuilder.SQL('CREATE INDEX IF NOT EXISTS {idx} ON {t} (hist_table, txid)').format(
+        idx=sqlbuilder.Identifier(RESOURCE_LOG + '_tbl'), t=ident))
+    cursor.execute(sqlbuilder.SQL('COMMENT ON TABLE {t} IS {c}').format(
+        t=ident, c=sqlbuilder.Literal(
+            'gvSIG Online: recursos multimedia (LayerResource) añadidos y quitados en las tablas con '
+            'historial. resource.copy: copia del fichero (en MEDIA_ROOT) para poder recuperarlo')))
+
+
+def _resource_log_exists(cursor):
+    return _relation_exists(cursor, HISTORY_SCHEMA, RESOURCE_LOG)
+
+
+def _media_root():
+    return settings.MEDIA_ROOT
+
+
+def _abs_media(rel_path):
+    if not rel_path:
+        return None
+    return rel_path if os.path.isabs(rel_path) else os.path.join(_media_root(), rel_path)
+
+
+def _copy_resource_file(rel_path, layer_id):
+    """Copia el fichero de un recurso al almacén del historial; devuelve la ruta relativa o None."""
+    src = _abs_media(rel_path)
+    if not src or not os.path.isfile(src):
+        return None
+    target_dir = os.path.join(_media_root(), RESOURCE_COPIES_DIR, str(layer_id))
+    os.makedirs(target_dir, exist_ok=True)
+    target = os.path.join(target_dir, '{}_{}'.format(uuid.uuid4().hex[:12], os.path.basename(src)))
+    shutil.copyfile(src, target)
+    try:
+        from gvsigol_services import utils as services_utils
+        services_utils.set_default_permissions(target)
+    except Exception:
+        pass
+    return os.path.relpath(target, _media_root())
+
+
+def _resource_data(res, copy=None):
+    return {
+        'id': res.pk, 'feature': res.feature, 'type': res.type, 'path': res.path,
+        'title': res.title or os.path.basename(res.path or ''),
+        'created': res.created.isoformat() if getattr(res, 'created', None) else None,
+        'copy': copy,
+    }
+
+
+def _write_resource_event(cursor, hist_table, action, data, label=None, username=None):
+    ensure_resource_log(cursor)
+    title = data.get('title') or ''
+    if label is None:
+        label = (RESOURCE_ADDED_LABEL if action == 'add' else RESOURCE_DELETED_LABEL).format(title)
+    cols = [sqlbuilder.Identifier(c) for c in ('hist_table', 'pk', 'action', 'resource', 'label')]
+    vals = [hist_table, str(data['feature']), action, json.dumps(data, default=str), label[:250]]
+    if username:
+        cols.append(sqlbuilder.Identifier('usr'))
+        vals.append(username)
+    cursor.execute(sqlbuilder.SQL('INSERT INTO {t} ({cols}) VALUES ({vals})').format(
+        t=sqlbuilder.Identifier(HISTORY_SCHEMA, RESOURCE_LOG),
+        cols=sqlbuilder.SQL(', ').join(cols),
+        vals=sqlbuilder.SQL(', ').join([sqlbuilder.Placeholder()] * len(vals))), vals)
+
+
+def _active_history(layer):
+    """LayerConnectionTrigger de histórico de la capa si está guardando cambios, o None."""
+    try:
+        lct = get_layer_history(layer)
+    except Exception:
+        return None
+    if lct is None or not lct.is_enabled or not lct.history_table:
+        return None
+    return lct
+
+
+def on_resource_saved(resource):
+    """Señal: se ha añadido un recurso multimedia a un registro."""
+    if getattr(_local, 'suppress', False):
+        return
+    lct = _active_history(resource.layer)
+    if lct is None:
+        return
+    try:
+        with _Tx(resource.layer) as tx:
+            _write_resource_event(tx.con.cursor, lct.history_table, 'add', _resource_data(resource))
+    except Exception:
+        logger.exception('Layer history: cannot log the resource added to layer %s', resource.layer_id)
+
+
+def on_resource_deleted(resource):
+    """Señal: se ha quitado un recurso multimedia (su fichero todavía existe: se copia)."""
+    if getattr(_local, 'suppress', False):
+        return
+    try:
+        layer = resource.layer
+    except Exception:
+        return  # se está borrando la capa
+    lct = _active_history(layer)
+    if lct is None:
+        return
+    try:
+        copy = _copy_resource_file(resource.path, layer.id)
+        with _Tx(layer) as tx:
+            _write_resource_event(tx.con.cursor, lct.history_table, 'delete', _resource_data(resource, copy))
+    except Exception:
+        logger.exception('Layer history: cannot log the resource deleted from layer %s', layer.id)
+
+
+def _resource_events(ctx, mode, value, pks=None, txid=None):
+    if not _resource_log_exists(ctx.cursor):
+        return []
+    where = [sqlbuilder.SQL('hist_table = %s')]
+    params = [ctx.lct.history_table]
+    if txid is not None:
+        where.append(sqlbuilder.SQL('txid = %s'))
+        params.append(int(txid))
+    elif mode == 'txid':
+        where.append(sqlbuilder.SQL('txid = %s'))
+        params.append(int(value))
+    else:
+        where.append(sqlbuilder.SQL('changed_at > %s'))
+        params.append(_aware(value))
+    if pks:
+        where.append(sqlbuilder.SQL('pk = ANY(%s)'))
+        params.append([str(p) for p in pks])
+    ctx.cursor.execute(sqlbuilder.SQL("""
+        SELECT id, changed_at, usr, label, pk, action, resource, txid FROM {t}
+        WHERE {w} ORDER BY id""").format(
+            t=sqlbuilder.Identifier(HISTORY_SCHEMA, RESOURCE_LOG), w=sqlbuilder.SQL(' AND ').join(where)), params)
+    return [{'id': r[0], 'date': r[1], 'usr': r[2], 'label': r[3], 'pk': r[4], 'action': r[5],
+             'resource': r[6], 'txid': r[7]} for r in ctx.cursor.fetchall()]
+
+
+def backfill_resource_events(layer_trigger):
+    """
+    Recursos multimedia añadidos o quitados antes de que se anotaran en resource_log, a
+    partir de lo que guardaba FeatureVersions (operaciones 4 y 5) desde la primera
+    activación del historial: así también se pueden quitar o recuperar al restaurar.
+    Cada uno es una operación propia (txid negativo). No hace nada si la capa ya tiene
+    recursos anotados. Devuelve cuántos anota.
+    """
+    try:
+        from gvsigol_plugin_featureapi.models import FeatureVersions
+    except Exception:
+        return 0
+    from gvsigol_services.models import LayerResource
+    hist_table = layer_trigger.history_table
+    if not hist_table:
+        return 0
+    layer = layer_trigger.layer
+    media_url = getattr(settings, 'MEDIA_URL', '') or ''
+    with _Tx(layer) as tx:
+        cur = tx.con.cursor
+        since = first_activation(cur, hist_table)
+        if since is None:
+            return 0
+        ensure_resource_log(cur)
+        rlog = sqlbuilder.Identifier(HISTORY_SCHEMA, RESOURCE_LOG)
+        cur.execute(sqlbuilder.SQL('SELECT count(*) FROM {t} WHERE hist_table = %s').format(t=rlog), [hist_table])
+        if cur.fetchone()[0]:
+            return 0
+        added = 0
+        for fv in FeatureVersions.objects.filter(layer=layer, operation__in=(4, 5), date__gte=since).order_by('date', 'id'):
+            rel = (fv.resource or '').strip()
+            if media_url and rel.startswith(media_url):
+                rel = rel[len(media_url):]
+            rel = rel.lstrip('/')
+            if not rel:
+                continue
+            if fv.operation == 4:
+                res = LayerResource.objects.filter(layer=layer, feature=fv.feat_id, path=rel).order_by('id').first()
+                if res is None:
+                    continue  # ya no existe: no hay nada que quitar
+                action, data = 'add', _resource_data(res)
+            else:
+                if not os.path.isfile(_abs_media(rel)):
+                    continue  # sin la copia del historial no se puede recuperar
+                ext = os.path.splitext(rel)[1].lower()
+                rtype = LayerResource.EXTERNAL_IMAGE if ext in ('.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.tif', '.tiff') \
+                    else LayerResource.EXTERNAL_PDF if ext == '.pdf' else LayerResource.EXTERNAL_FILE
+                data = {'id': -fv.id, 'feature': fv.feat_id, 'type': rtype, 'path': rel,
+                        'title': os.path.basename(rel), 'created': None, 'copy': rel}
+                action = 'delete'
+            label = (RESOURCE_ADDED_LABEL if action == 'add' else RESOURCE_DELETED_LABEL).format(data['title'])
+            cur.execute(sqlbuilder.SQL("""
+                INSERT INTO {t} (hist_table, changed_at, txid, usr, label, pk, action, resource)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""").format(t=rlog),
+                [hist_table, fv.date, -fv.id, fv.usr or '', label[:250], str(fv.feat_id), action,
+                 json.dumps(data, default=str)])
+            added += 1
+        return added
+
+
+def operation_resources(layer, txid):
+    """Recursos multimedia añadidos o quitados en una operación."""
+    with LayerHistoryContext(layer) as ctx:
+        return [{'action': e['action'], 'pk': e['pk'], 'title': e['resource'].get('title'),
+                 'type': e['resource'].get('type'), 'date': e['date']}
+                for e in _resource_events(ctx, None, None, txid=txid)]
+
+
+def _resource_plan(ctx, mode, value, pks):
+    """
+    Recursos que hay que quitar o volver a crear para dejar los registros como estaban:
+    {'remove': [recursos actuales], 'restore': [datos guardados], 'missing': [sin copia]}.
+    El estado de cada recurso es el anterior a su primer cambio desde el momento al que se vuelve.
+    """
+    from gvsigol_services.models import LayerResource
+    plan = {'remove': [], 'restore': [], 'missing': []}
+    first = {}
+    for e in _resource_events(ctx, mode, value, pks):
+        key = e['resource'].get('id')
+        if key is not None and key not in first:
+            first[key] = e
+    for key, e in first.items():
+        exists = LayerResource.objects.filter(id=key, layer_id=ctx.layer.id).first()
+        if e['action'] == 'add':
+            if exists is not None:
+                plan['remove'].append(exists)
+        elif exists is None:
+            data = e['resource']
+            src = _abs_media(data.get('copy'))
+            (plan['restore'] if src and os.path.isfile(src) else plan['missing']).append(data)
+    return plan
+
+
+def _apply_resource_plan(ctx, plan, username, label):
+    """Quita y vuelve a crear los recursos (anotándolo en la operación de la restauración)."""
+    from gvsigol_services.models import LayerResource
+    from gvsigol_services import utils as services_utils
+    _local.suppress = True
+    try:
+        for res in plan['remove']:
+            copy = _copy_resource_file(res.path, ctx.layer.id)
+            data = _resource_data(res, copy)
+            path = res.path
+            res.delete()
+            src = _abs_media(path)
+            if src and os.path.isfile(src) and not LayerResource.objects.filter(path=path).exists():
+                os.remove(src)
+            _write_resource_event(ctx.cursor, ctx.lct.history_table, 'delete', data,
+                                  label=label, username=username or None)
+        for data in plan['restore']:
+            src = _abs_media(data['copy'])
+            target_dir = services_utils.get_resources_dir(ctx.layer.id, data.get('type'))
+            name = os.path.basename(data.get('path') or src)
+            prefix, suffix = os.path.splitext(name)
+            fd, target = tempfile.mkstemp(suffix=suffix, prefix=prefix + '_', dir=target_dir)
+            os.close(fd)
+            shutil.copyfile(src, target)
+            try:
+                services_utils.set_default_permissions(target)
+            except Exception:
+                pass
+            res = LayerResource(layer=ctx.layer, feature=int(data['feature']), type=data.get('type') or 4,
+                                path=os.path.relpath(target, _media_root()), title=data.get('title') or '')
+            res.save()
+            _write_resource_event(ctx.cursor, ctx.lct.history_table, 'add', dict(_resource_data(res), restored_from=data.get('id')),
+                                  label=label, username=username or None)
+    finally:
+        _local.suppress = False
+
+
+# --- Instalación ---------------------------------------------------------------
+
 def install(layer_trigger):
     """
     Instala el histórico en la capa del LayerConnectionTrigger: infraestructura,
@@ -747,13 +1200,21 @@ def install(layer_trigger):
                 raise LayerHistoryError(_('Change history requires a single-column primary key'))
             geoms = tx.con.get_geometry_columns(tx.table, schema=tx.schema)
             hist_table = layer_trigger.history_table or history_table_name(tx.schema, tx.table)
+            # ¿Se vuelve a activar? (la tabla de historial ya existía y no tenía los triggers)
+            had_history = _relation_exists(cur, HISTORY_SCHEMA, hist_table)
+            was_active = any(installed_triggers(cur, tx.schema, tx.table).values())
             func = ensure_infrastructure(cur, layer_trigger.trigger)
             create_history_table(cur, hist_table, tx.schema, tx.table)
-            log_columns(cur, hist_table, tx.schema, tx.table)
+            reactivated = False
+            if not was_active and layer_trigger.is_enabled:
+                reactivated = close_gap(cur, hist_table, had_history)
+            # Lo que cambió en las columnas mientras estuvo desactivado no lo hizo el historial
+            log_columns(cur, hist_table, tx.schema, tx.table, tracked=not reactivated)
             drop_triggers(cur, tx.schema, tx.table)
             create_triggers(cur, tx.schema, tx.table, hist_table, pks[0], geoms, func)
             if not layer_trigger.is_enabled:
                 set_triggers_enabled(cur, tx.schema, tx.table, False)
+                open_gap(cur, hist_table)
         layer_trigger.history_table = hist_table
         layer_trigger.is_installed = True
         layer_trigger.installed_at = timezone.now()
@@ -776,6 +1237,9 @@ def uninstall(layer_trigger, force=False):
     try:
         _check_layer(layer)
         with _Tx(layer) as tx:
+            if installed_triggers(tx.con.cursor, tx.schema, tx.table):
+                open_gap(tx.con.cursor, layer_trigger.history_table or
+                         history_table_of(tx.con.cursor, tx.schema, tx.table))
             drop_triggers(tx.con.cursor, tx.schema, tx.table)
         if layer_trigger.pk:
             layer_trigger.is_installed = False
@@ -795,7 +1259,14 @@ def set_enabled(layer_trigger, enabled):
     try:
         _check_layer(layer_trigger.layer)
         with _Tx(layer_trigger.layer) as tx:
-            set_triggers_enabled(tx.con.cursor, tx.schema, tx.table, enabled)
+            cur = tx.con.cursor
+            hist_table = layer_trigger.history_table
+            if enabled:
+                if close_gap(cur, hist_table, False):
+                    log_columns(cur, hist_table, tx.schema, tx.table, tracked=False)
+            else:
+                open_gap(cur, hist_table)
+            set_triggers_enabled(cur, tx.schema, tx.table, enabled)
         return True, (_('Trigger enabled successfully') if enabled else _('Trigger disabled successfully'))
     except LayerHistoryError as e:
         return False, str(e)
@@ -1039,6 +1510,35 @@ def list_operations(layer, date_from=None, date_to=None, user=None, limit=50, of
         else:
             columns_ops, columns_params = sqlbuilder.SQL(''), []
             columns_flag, flag_params = sqlbuilder.SQL('FALSE, FALSE'), []
+        # Recursos multimedia: operación propia (subir la versión del registro no es un cambio
+        # de datos) o dentro de la operación en que se hicieron (p. ej. una restauración)
+        rlog = sqlbuilder.Identifier(HISTORY_SCHEMA, RESOURCE_LOG)
+        if _resource_log_exists(ctx.cursor):
+            r_where, r_params = filters('r.')
+            not_columns = sqlbuilder.SQL('')
+            nc_params = []
+            if with_log:
+                not_columns = sqlbuilder.SQL("""
+                  AND NOT EXISTS (SELECT 1 FROM {log} c WHERE c.hist_table = %s AND c.txid = r.txid AND {tracked}
+                                    AND c.id > (SELECT min(id) FROM {log} WHERE hist_table = %s))""").format(
+                    log=log, tracked=sqlbuilder.SQL(tracked))
+                nc_params = [ctx.lct.history_table, ctx.lct.history_table]
+            columns_ops = columns_ops + sqlbuilder.SQL("""
+                UNION ALL
+                SELECT r.txid, min(r.changed_at), string_agg(DISTINCT r.usr, ', '),
+                       string_agg(DISTINCT r.label, ', '), 0, 0, 0, 0, 0
+                FROM {rlog} r
+                WHERE r.hist_table = %s AND {w}
+                  AND NOT EXISTS (SELECT 1 FROM {h} x WHERE x.txid = r.txid) {nc}
+                GROUP BY r.txid""").format(rlog=rlog, h=ctx.hist_ident, w=r_where, nc=not_columns)
+            columns_params = columns_params + [ctx.lct.history_table] + r_params + nc_params
+            resource_cols = sqlbuilder.SQL("""
+                (SELECT count(*) FROM {rlog} r WHERE r.hist_table = %s AND r.txid = o.txid),
+                (SELECT string_agg(DISTINCT r.label, ', ') FROM {rlog} r WHERE r.hist_table = %s AND r.txid = o.txid)""").format(
+                rlog=rlog)
+            resource_params = [ctx.lct.history_table, ctx.lct.history_table]
+        else:
+            resource_cols, resource_params = sqlbuilder.SQL('0, NULL'), []
         ops_sql = sqlbuilder.SQL("""
             SELECT h.txid, min(h.changed_at) AS changed_at, string_agg(DISTINCT h.usr, ', ') AS usr,
                    string_agg(DISTINCT h.label, ', ') AS label,
@@ -1054,14 +1554,15 @@ def list_operations(layer, date_from=None, date_to=None, user=None, limit=50, of
         ctx.cursor.execute(sqlbuilder.SQL('SELECT count(*) FROM ({ops}) o').format(ops=ops_sql), ops_params)
         total = ctx.cursor.fetchone()[0]
         ctx.cursor.execute(sqlbuilder.SQL("""
-            SELECT o.*, {flag} FROM ({ops}) o
+            SELECT o.*, {flag}, {res} FROM ({ops}) o
             ORDER BY o.changed_at DESC, o.txid DESC
-            LIMIT %s OFFSET %s""").format(ops=ops_sql, flag=columns_flag),
-            flag_params + ops_params + [int(limit), int(offset)])
+            LIMIT %s OFFSET %s""").format(ops=ops_sql, flag=columns_flag, res=resource_cols),
+            flag_params + resource_params + ops_params + [int(limit), int(offset)])
         ops = [{
-            'txid': r[0], 'date': r[1], 'usr': r[2], 'label': r[3],
+            'txid': r[0], 'date': r[1], 'usr': r[2], 'label': r[3] or r[12],
             'inserted': r[4], 'updated': r[5], 'deleted': r[6], 'features': r[7],
             'saved_values': r[8], 'columns_changed': bool(r[9]), 'outside_columns': bool(r[10]),
+            'resources': r[11] or 0,
         } for r in ctx.cursor.fetchall()]
         return total, ops
 
@@ -1679,6 +2180,14 @@ def _column_plan(ctx, mode, value, pks):
     return plan
 
 
+def _columns_changed_at(ctx, txid):
+    if not _columns_log_exists(ctx):
+        return None
+    ctx.cursor.execute(sqlbuilder.SQL('SELECT min(changed_at) FROM {log} WHERE hist_table = %s AND txid = %s').format(
+        log=sqlbuilder.Identifier(HISTORY_SCHEMA, COLUMNS_LOG)), [ctx.lct.history_table, int(txid)])
+    return ctx.cursor.fetchone()[0]
+
+
 def _missing_features(ctx):
     """
     Registros que según el historial existen pero no están en la tabla: se borraron sin
@@ -1735,6 +2244,7 @@ def untracked_changes(layer):
         current = {c[1] for c in current_columns(ctx.cursor, ctx.schema, ctx.table)}
         return {
             'columns': _outside_warnings(outside, current),
+            'gaps': [g for g in history_gaps(ctx.cursor, ctx.lct.history_table) if g['date_to'] is not None],
             'missing_features': _missing_features(ctx),
             'triggers_off': _triggers_off(ctx),
         }
@@ -1977,6 +2487,17 @@ def _run_restore(layer, mode, value, pks, dry_run, username, label, check_confli
                 warnings.append({'type': 'features_deleted_outside', 'count': missing})
         if _triggers_off(ctx):
             warnings.append({'type': 'triggers_off'})
+        # Periodos sin historial entre el momento al que se vuelve y ahora
+        if mode == 'date':
+            point = value
+        else:
+            ctx.cursor.execute(sqlbuilder.SQL('SELECT min(changed_at) FROM {h} WHERE txid = %s').format(
+                h=ctx.hist_ident), [int(value)])
+            point = ctx.cursor.fetchone()[0]
+            if point is None:
+                point = (_columns_changed_at(ctx, value) or timezone.now())
+        warnings.extend(_gap_warnings(
+            [g for g in history_gaps(ctx.cursor, ctx.lct.history_table, after=point) if g['date_to'] is not None]))
         ctx.keep_columns = cplan['keep']
         _prepare(ctx)
         _build_plan(ctx, mode, value, pks, key_map=cplan['key_map'])
@@ -1991,6 +2512,12 @@ def _run_restore(layer, mode, value, pks, dry_run, username, label, check_confli
                 raise RestoreConflict(
                     _('Some features were modified after this operation; undoing it would overwrite those changes'),
                     conflicts)
+        rplan = _resource_plan(ctx, mode, value, pks)
+        if rplan['missing']:
+            warnings.append({'type': 'resources_not_restorable',
+                             'columns': [d.get('title') or '' for d in rplan['missing']],
+                             'count': len(rplan['missing'])})
+        resource_counts = {'resources_removed': len(rplan['remove']), 'resources_restored': len(rplan['restore'])}
         if dry_run:
             if _has_column_changes(changes):
                 # Vista previa con la estructura ya restaurada, sin confirmar nada
@@ -2007,7 +2534,7 @@ def _run_restore(layer, mode, value, pks, dry_run, username, label, check_confli
                 _apply_plan(ctx, username or '')
                 warnings.extend(_finish_readded(ctx))
             ctx.con.conn.rollback()
-            return dict(counts, dry_run=True, columns=_column_result(changes), warnings=warnings)
+            return dict(counts, dry_run=True, columns=_column_result(changes), warnings=warnings, **resource_counts)
         ctx.cursor.execute('SELECT set_config(%s, %s, true)', [LABEL_SETTING, label[:250]])
         if username:
             ctx.cursor.execute('SELECT set_config(%s, %s, true)', [USER_SETTING, username])
@@ -2021,6 +2548,8 @@ def _run_restore(layer, mode, value, pks, dry_run, username, label, check_confli
             warnings.append({'type': 'values_not_restorable', 'columns': lost})
         result = _apply_plan(ctx, username or '')
         warnings.extend(_finish_readded(ctx))
+        if rplan['remove'] or rplan['restore']:
+            _apply_resource_plan(ctx, rplan, username, label)
         if _has_column_changes(changes):
             # Se borran al final: antes, la restauración de los datos deja sus valores
             # en el histórico y la operación se puede deshacer
@@ -2028,16 +2557,43 @@ def _run_restore(layer, mode, value, pks, dry_run, username, label, check_confli
             log_columns(ctx.cursor, ctx.lct.history_table, ctx.schema, ctx.table)
     if _has_column_changes(changes):
         _refresh_layer_after_columns(ctx.layer, changes, getattr(ctx, 'readded', None))
-    return dict(result, dry_run=False, columns=_column_result(changes), warnings=warnings)
+    return dict(result, dry_run=False, columns=_column_result(changes), warnings=warnings, **resource_counts)
 
 
-def history_since(layer_trigger):
+def first_activation(cursor, hist_table):
+    """Primera activación del historial de una tabla: su primera anotación o cambio guardado."""
+    if not hist_table or not _relation_exists(cursor, HISTORY_SCHEMA, hist_table):
+        return None
+    cursor.execute(sqlbuilder.SQL('SELECT min(changed_at) FROM {h}').format(
+        h=sqlbuilder.Identifier(HISTORY_SCHEMA, hist_table)))
+    first = cursor.fetchone()[0]
+    if _relation_exists(cursor, HISTORY_SCHEMA, COLUMNS_LOG):
+        cursor.execute(sqlbuilder.SQL('SELECT min(changed_at) FROM {log} WHERE hist_table = %s').format(
+            log=sqlbuilder.Identifier(HISTORY_SCHEMA, COLUMNS_LOG)), [hist_table])
+        other = cursor.fetchone()[0]
+        if other is not None and (first is None or other < first):
+            first = other
+    return first
+
+
+def history_since(layer_trigger, cursor=None):
     """
-    Fecha más antigua a la que se puede restaurar: la activación del histórico o,
-    con retención, el corte de la purga. Antes no hay cambios guardados: restaurar
-    a una fecha anterior deja la capa como estaba en ese momento.
+    Fecha más antigua a la que se puede restaurar: la primera activación del historial
+    (aunque después se desactivara y se volviera a activar; los huecos se avisan) o,
+    con retención, el corte de la purga. Antes no hay cambios guardados: restaurar a
+    una fecha anterior deja la capa como estaba en ese momento.
     """
     since = layer_trigger.installed_at
+    try:
+        if cursor is not None:
+            first = first_activation(cursor, layer_trigger.history_table)
+        else:
+            with _Tx(layer_trigger.layer) as tx:
+                first = first_activation(tx.con.cursor, layer_trigger.history_table)
+        if first is not None and (since is None or first < since):
+            since = first
+    except Exception:
+        logger.exception('Error reading the first activation of the layer history')
     if layer_trigger.retention_days:
         cutoff = timezone.now() - datetime.timedelta(days=layer_trigger.retention_days)
         if since is None or cutoff > since:
@@ -2150,6 +2706,29 @@ def purge(layer_trigger, retention_days=None):
                 WHERE hist_table = %s AND changed_at < now() - make_interval(days => %s))""").format(
                     log=sqlbuilder.Identifier(HISTORY_SCHEMA, COLUMNS_LOG)),
             [layer_trigger.history_table, layer_trigger.history_table, int(days)])
+        if _resource_log_exists(tx.con.cursor):
+            rlog = sqlbuilder.Identifier(HISTORY_SCHEMA, RESOURCE_LOG)
+            tx.con.cursor.execute(sqlbuilder.SQL(
+                "DELETE FROM {t} WHERE hist_table = %s AND changed_at < now() - make_interval(days => %s) "
+                "RETURNING resource->>'copy'").format(t=rlog), [layer_trigger.history_table, int(days)])
+            copies = {r[0] for r in tx.con.cursor.fetchall() if r[0]}
+            if copies:
+                tx.con.cursor.execute(sqlbuilder.SQL(
+                    "SELECT DISTINCT resource->>'copy' FROM {t} WHERE resource->>'copy' = ANY(%s)").format(t=rlog),
+                    [list(copies)])
+                still_used = {r[0] for r in tx.con.cursor.fetchall()}
+                for rel in copies - still_used:
+                    try:
+                        path = _abs_media(rel)
+                        if path and os.path.isfile(path) and RESOURCE_COPIES_DIR in path:
+                            os.remove(path)
+                    except Exception:
+                        logger.exception('Layer history: cannot remove the resource copy %s', rel)
+        if _relation_exists(tx.con.cursor, HISTORY_SCHEMA, HISTORY_GAPS):
+            tx.con.cursor.execute(sqlbuilder.SQL(
+                "DELETE FROM {t} WHERE hist_table = %s AND ended_at < now() - make_interval(days => %s)").format(
+                    t=sqlbuilder.Identifier(HISTORY_SCHEMA, HISTORY_GAPS)),
+                [layer_trigger.history_table, int(days)])
         if _dropped_fields_exists(tx.con.cursor):
             tx.con.cursor.execute(sqlbuilder.SQL(
                 "DELETE FROM {t} WHERE hist_table = %s AND changed_at < now() - make_interval(days => %s)").format(

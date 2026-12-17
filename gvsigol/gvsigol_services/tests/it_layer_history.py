@@ -60,10 +60,31 @@ def make_test_layer(testcase, with_pk=True, extra_sql=None, pk_sql=None):
         c.cursor.execute("SELECT to_regclass('gvsigol_history.dropped_fields') IS NOT NULL")
         if c.cursor.fetchone()[0]:
             c.cursor.execute('DELETE FROM gvsigol_history.dropped_fields WHERE hist_table = %s', [hist])
+        c.cursor.execute("SELECT to_regclass('gvsigol_history.history_gaps') IS NOT NULL")
+        if c.cursor.fetchone()[0]:
+            c.cursor.execute('DELETE FROM gvsigol_history.history_gaps WHERE hist_table = %s', [hist])
         c.close()
         Layer.objects.filter(pk=layer.pk).delete()
     testcase.addCleanup(cleanup)
     return layer, schema, table
+
+
+def use_temp_media_root(testcase):
+    """MEDIA_ROOT temporal (gvsigol lo lee de django.conf, de gvsigol.settings y de utils)."""
+    import shutil
+    import tempfile
+    from unittest import mock
+    from django.test import override_settings
+    from gvsigol import settings as gvsigol_settings
+    from gvsigol_services import utils as services_utils
+    tmp = tempfile.mkdtemp(prefix='it_lh_media_')
+    for patcher in (override_settings(MEDIA_ROOT=tmp),
+                    mock.patch.object(gvsigol_settings, 'MEDIA_ROOT', tmp),
+                    mock.patch.object(services_utils, 'MEDIA_ROOT', tmp)):
+        patcher.enable() if hasattr(patcher, 'enable') else patcher.start()
+        testcase.addCleanup(patcher.disable if hasattr(patcher, 'disable') else patcher.stop)
+    testcase.addCleanup(shutil.rmtree, tmp, True)
+    return tmp
 
 
 class LayerHistoryBase(unittest.TestCase):
@@ -661,9 +682,11 @@ class RestoreTest(LayerHistoryBase):
         yesterday = self.now() - datetime.timedelta(days=1)
         preview = lh.restore_to_date(self.layer, yesterday, dry_run=True, username='admin')
         self.lct.refresh_from_db()
-        self.assertEqual(preview['date'], self.lct.installed_at)
+        since = lh.history_since(self.lct)
+        self.assertEqual(preview['date'], since)
+        self.assertLessEqual(since, self.lct.installed_at)
         # Igual que restaurar justo al inicio: los 3 registros se crearon después de activarlo
-        same = lh.restore_to_date(self.layer, self.lct.installed_at, dry_run=True, username='admin')
+        same = lh.restore_to_date(self.layer, since, dry_run=True, username='admin')
         self.assertEqual((preview['deleted'], preview['updated']), (same['deleted'], same['updated']))
         self.assertEqual(preview['deleted'], 3)
         result = lh.restore_to_date(self.layer, yesterday, username='admin')
@@ -1203,6 +1226,424 @@ class UntrackedChangesTest(LayerHistoryBase):
         self.assertEqual(self.warning(result, 'features_deleted_outside')['count'], 3)
         self.run_sql('ALTER TABLE {t} DISABLE TRIGGER "%supd"' % lh.TRIGGER_PREFIX)
         self.assertTrue(lh.untracked_changes(self.layer)['triggers_off'])
+
+
+class HistoryGapsTest(LayerHistoryBase):
+    """
+    Historial desactivado y vuelto a activar: se puede restaurar desde la primera
+    activación y se avisa de los periodos sin historial.
+    """
+
+    now = RestoreTest.now
+    columns = RestoreTest.columns
+    values = DroppedColumnTest.values
+
+    def setUp(self):
+        super().setUp()
+        self.lct = self.assign()
+        self.run_sql("INSERT INTO {t} (ogc_fid, nombre, valor) VALUES (1, 'uno', 1), (2, 'dos', 2), (3, 'tres', 3)",
+                     user='ana')
+
+    def current_lct(self):
+        return lh.get_layer_history(self.layer)
+
+    def gaps(self, hist_table=None):
+        con, _t, _s = self.layer.get_db_connection()
+        try:
+            return lh.history_gaps(con.cursor, hist_table or self.lct.history_table)
+        finally:
+            con.close()
+
+    def warning(self, result, wtype='history_gap'):
+        return [w for w in result['warnings'] if w['type'] == wtype]
+
+    def disable_and_enable(self, during=None):
+        """Quita la casilla del historial, hace ``during`` (sin historial) y la vuelve a marcar."""
+        ok, msg = lh.set_layer_history(self.layer, False)
+        self.assertTrue(ok, msg)
+        self.assertEqual(self.triggers(), {})
+        for sql in during or []:
+            self.run_sql(sql)
+        ok, msg = lh.set_layer_history(self.layer, True)
+        self.assertTrue(ok, msg)
+        lct = self.current_lct()
+        self.assertEqual(lct.history_table, self.lct.history_table)  # la misma tabla
+        return lct
+
+    def test_restore_from_before_reactivation(self):
+        t1 = self.now()
+        self.run_sql("UPDATE {t} SET valor = 10 WHERE ogc_fid = 1")  # primer periodo
+        lct = self.disable_and_enable(during=[
+            "UPDATE {t} SET valor = 20 WHERE ogc_fid = 2",
+            "INSERT INTO {t} (ogc_fid, nombre, valor) VALUES (4, 'cuatro', 4)",
+            "DELETE FROM {t} WHERE ogc_fid = 3",
+        ])
+        t_back = self.now()
+        self.run_sql("UPDATE {t} SET nombre = 'DOS' WHERE ogc_fid = 2")  # segundo periodo
+        # El inicio es la primera activación, no la segunda
+        since = lh.history_since(lct)
+        self.assertLess(since, t1)
+        self.assertGreater(lct.installed_at, t1)
+        preview = lh.restore_to_date(self.layer, t1, dry_run=True, username='admin')
+        self.assertEqual(preview['date'], t1)  # no se lleva a la segunda activación
+        gaps = self.warning(preview)
+        self.assertEqual(len(gaps), 1)
+        self.assertFalse(gaps[0]['approx'])
+        self.assertTrue(t1 < gaps[0]['date_from'] < gaps[0]['date_to'] <= t_back)
+        result = lh.restore_to_date(self.layer, t1, username='admin')
+        self.assertEqual(len(self.warning(result)), 1)
+        vals = dict(self.run_sql("SELECT ogc_fid, valor FROM {t}", fetch=True))
+        names = dict(self.run_sql("SELECT ogc_fid, nombre FROM {t}", fetch=True))
+        self.assertEqual(vals[1], 1)          # el cambio del primer periodo se deshace
+        self.assertEqual(names[2], 'dos')     # y el del segundo
+        # Lo hecho sin historial no se puede deshacer (de eso avisa el hueco)
+        self.assertEqual(vals[2], 20)
+        self.assertIn(4, vals)
+        self.assertNotIn(3, vals)
+
+    def test_restore_after_reactivation_has_no_gap_warning(self):
+        self.disable_and_enable(during=["UPDATE {t} SET valor = 20 WHERE ogc_fid = 2"])
+        t = self.now()
+        self.run_sql("UPDATE {t} SET valor = 30 WHERE ogc_fid = 2")
+        result = lh.restore_to_date(self.layer, t, username='admin')
+        self.assertEqual(self.warning(result), [])
+        self.assertEqual(self.values()[2], 20)
+
+    def test_undo_operation_before_a_gap_warns(self):
+        self.run_sql("UPDATE {t} SET valor = 10 WHERE ogc_fid = 1")
+        tx = self.history(self.lct)[-1][5]
+        self.disable_and_enable(during=["UPDATE {t} SET valor = 20 WHERE ogc_fid = 2"])
+        result = lh.undo_operation(self.layer, tx, username='admin')
+        self.assertEqual(len(self.warning(result)), 1)
+        self.assertEqual(self.values()[1], 1)
+        # Una operación posterior al hueco, no
+        self.run_sql("UPDATE {t} SET valor = 40 WHERE ogc_fid = 3")
+        tx2 = self.history(self.lct)[-1][5]
+        self.assertEqual(self.warning(lh.undo_operation(self.layer, tx2, dry_run=True, username='admin')), [])
+
+    def test_status_lists_the_gaps(self):
+        self.disable_and_enable()
+        self.disable_and_enable()
+        status = lh.untracked_changes(self.layer)
+        self.assertEqual(len(status['gaps']), 2)
+        self.assertTrue(all(g['date_to'] for g in status['gaps']))
+        self.assertFalse(status['triggers_off'])
+
+    def test_disabling_the_trigger_is_a_gap(self):
+        ok, _m = lh.set_enabled(self.lct, False)
+        self.assertTrue(ok)
+        t = self.now()
+        self.run_sql("UPDATE {t} SET valor = 20 WHERE ogc_fid = 2")
+        open_gaps = self.gaps()
+        self.assertEqual(len(open_gaps), 1)
+        self.assertIsNone(open_gaps[0]['date_to'])
+        # Mientras sigue desactivado no se avisa como hueco (ya se avisa de los triggers)
+        self.assertEqual(lh.untracked_changes(self.layer)['gaps'], [])
+        ok, _m = lh.set_enabled(self.lct, True)
+        self.assertTrue(ok)
+        gaps = self.gaps()
+        self.assertEqual(len(gaps), 1)
+        self.assertIsNotNone(gaps[0]['date_to'])
+        self.assertLess(gaps[0]['date_from'], t)
+        # Desactivar dos veces no abre dos huecos
+        lh.set_enabled(self.lct, False)
+        lh.set_enabled(self.lct, False)
+        lh.set_enabled(self.lct, True)
+        self.assertEqual(len(self.gaps()), 2)
+
+    def test_reinstall_while_active_is_not_a_gap(self):
+        ok, msg = lh.install(self.lct)  # p. ej. al actualizar el código del disparador
+        self.assertTrue(ok, msg)
+        self.assertEqual(self.gaps(), [])
+
+    def test_old_reactivation_without_gap_is_approximate(self):
+        # Desactivado antes de que se anotaran los huecos: se quitaron los triggers sin más
+        self.run_sql("UPDATE {t} SET valor = 10 WHERE ogc_fid = 1")
+        last_change = self.run_sql('SELECT max(changed_at) FROM "%s"."%s"' % (lh.HISTORY_SCHEMA,
+                                                                           self.lct.history_table), fetch=True)[0][0]
+        con, _t, _s = self.layer.get_db_connection()
+        try:
+            lh.drop_triggers(con.cursor, self.schema, self.table)
+        finally:
+            con.close()
+        self.lct.is_installed = False
+        self.lct.save()
+        self.run_sql("UPDATE {t} SET valor = 20 WHERE ogc_fid = 2")
+        ok, msg = lh.install(self.lct)
+        self.assertTrue(ok, msg)
+        gaps = self.gaps()
+        self.assertEqual(len(gaps), 1)
+        self.assertTrue(gaps[0]['approx'])
+        self.assertGreaterEqual(gaps[0]['date_from'], last_change)
+        self.assertIsNotNone(gaps[0]['date_to'])
+
+    def test_columns_changed_without_history_are_outside_changes(self):
+        t = self.now()
+        self.disable_and_enable(during=["ALTER TABLE {t} ADD COLUMN extra text", "UPDATE {t} SET extra = 'e'"])
+        result = lh.restore_to_date(self.layer, t, username='admin')
+        self.assertIn('extra', self.columns())  # no la creó gvSIG Online con el historial activo
+        self.assertEqual(self.warning(result, 'outside_added')[0]['columns'], ['extra'])
+        self.assertEqual(self.values('extra'), {1: 'e', 2: 'e', 3: 'e'})
+
+    def test_backfill_of_layers_reactivated_before_gaps_were_logged(self):
+        # Recién activada, sin cambios anteriores: no hay hueco
+        self.assertEqual(lh.backfill_gaps(self.lct), 0)
+        # Como la capa del ticket: cambios de una activación anterior (hace una hora)
+        hist = '"%s"."%s"' % (lh.HISTORY_SCHEMA, self.lct.history_table)
+        self.run_sql("UPDATE %s SET changed_at = changed_at - interval '1 hour'" % hist)
+        self.run_sql("UPDATE gvsigol_history.columns_log SET changed_at = changed_at - interval '1 hour' "
+                     "WHERE hist_table = %s", [self.lct.history_table])
+        last = self.run_sql('SELECT max(changed_at) FROM %s' % hist, fetch=True)[0][0]
+        self.assertEqual(lh.backfill_gaps(self.lct), 1)
+        self.assertEqual(lh.backfill_gaps(self.lct), 0)  # idempotente
+        gaps = self.gaps()
+        self.assertEqual(len(gaps), 1)
+        self.assertTrue(gaps[0]['approx'])
+        self.assertEqual(gaps[0]['date_from'], last)
+        self.assertEqual(gaps[0]['date_to'], self.lct.installed_at)
+        # Y se puede restaurar desde la primera activación, avisando
+        self.assertLess(lh.history_since(self.lct), last)
+        result = lh.restore_to_date(self.layer, last, dry_run=True, username='admin')
+        self.assertEqual(result['date'], last)
+        self.assertEqual(len(self.warning(result)), 1)
+
+    def test_backfill_of_installed_but_disabled_layer_opens_a_gap(self):
+        ok, _m = lh.set_enabled(self.lct, False)
+        self.run_sql("DELETE FROM gvsigol_history.history_gaps WHERE hist_table = %s", [self.lct.history_table])
+        self.lct.is_enabled = False
+        self.assertEqual(lh.backfill_gaps(self.lct), 1)
+        gaps = self.gaps()
+        self.assertIsNone(gaps[0]['date_to'])
+
+    def test_purge_removes_old_gaps(self):
+        self.disable_and_enable()
+        self.run_sql("UPDATE gvsigol_history.history_gaps SET started_at = now() - interval '41 days', "
+                     "ended_at = now() - interval '40 days' WHERE hist_table = %s", [self.lct.history_table])
+        lh.purge(self.current_lct(), retention_days=30)
+        self.assertEqual(self.gaps(), [])
+
+
+class ResourceHistoryTest(LayerHistoryBase):
+    """
+    Recursos multimedia (LayerResource): al restaurar o deshacer se quitan los añadidos
+    después y se recuperan los quitados, con su fichero.
+    """
+
+    now = RestoreTest.now
+
+    def setUp(self):
+        super().setUp()
+        use_temp_media_root(self)
+        self.lct = self.assign()
+        self.run_sql("INSERT INTO {t} (ogc_fid, nombre, valor) VALUES (1, 'uno', 1), (2, 'dos', 2)", user='ana')
+        self.addCleanup(self.cleanup_resources)
+
+    def cleanup_resources(self):
+        import os
+        import shutil
+        from django.conf import settings
+        from gvsigol_services.models import LayerResource
+        lh._local.suppress = True
+        try:
+            for res in LayerResource.objects.filter(layer=self.layer):
+                path = os.path.join(settings.MEDIA_ROOT, res.path)
+                res.delete()
+                if os.path.isfile(path):
+                    os.remove(path)
+        finally:
+            lh._local.suppress = False
+        shutil.rmtree(os.path.join(settings.MEDIA_ROOT, lh.RESOURCE_COPIES_DIR, str(self.layer.id)), ignore_errors=True)
+        if self.run_sql("SELECT to_regclass('gvsigol_history.resource_log') IS NOT NULL", fetch=True)[0][0]:
+            self.run_sql("DELETE FROM gvsigol_history.resource_log WHERE hist_table = %s", [self.lct.history_table])
+
+    def add_resource(self, feature, title='foto', content=b'imagen', bump=True):
+        """Como upload_resources: guarda el fichero, crea el LayerResource y sube la versión."""
+        import os
+        import tempfile
+        from django.conf import settings
+        from gvsigol_services import utils as services_utils
+        from gvsigol_services.models import LayerResource
+        target_dir = services_utils.get_resources_dir(self.layer.id, LayerResource.EXTERNAL_IMAGE)
+        fd, path = tempfile.mkstemp(suffix='.jpg', prefix=title + '_', dir=target_dir)
+        with os.fdopen(fd, 'wb') as f:
+            f.write(content)
+        res = LayerResource.objects.create(layer=self.layer, feature=feature, type=LayerResource.EXTERNAL_IMAGE,
+                                           path=os.path.relpath(path, settings.MEDIA_ROOT), title=title)
+        if bump:
+            services_utils.update_feat_version(self.layer, feature)
+        return res
+
+    def delete_resource(self, res, bump=True):
+        """Como delete_resource de la vista: borra el LayerResource, mueve el fichero y sube la versión."""
+        from gvsigol_services import utils as services_utils
+        from gvsigol_services.backend_resources import resource_manager
+        res.delete()
+        resource_manager.delete_resource(res)
+        if bump:
+            services_utils.update_feat_version(self.layer, res.feature)
+
+    def resources(self, feature=None):
+        from gvsigol_services.models import LayerResource
+        qs = LayerResource.objects.filter(layer=self.layer)
+        if feature is not None:
+            qs = qs.filter(feature=feature)
+        return list(qs.order_by('id'))
+
+    def content(self, res):
+        import os
+        from django.conf import settings
+        with open(os.path.join(settings.MEDIA_ROOT, res.path), 'rb') as f:
+            return f.read()
+
+    def file_exists(self, res):
+        import os
+        from django.conf import settings
+        return os.path.isfile(os.path.join(settings.MEDIA_ROOT, res.path))
+
+    def test_added_resource_is_an_operation(self):
+        self.add_resource(1, 'imagen edicion 2')
+        total, ops = lh.list_operations(self.layer)
+        self.assertEqual(total, 2)  # el alta de los registros y el recurso (subir la versión no cuenta)
+        op = ops[0]
+        self.assertEqual((op['resources'], op['updated']), (1, 0))
+        self.assertEqual(op['label'], 'Recurso multimedia añadido: imagen edicion 2')
+        res = lh.operation_resources(self.layer, op['txid'])
+        self.assertEqual([(r['action'], r['pk'], r['title']) for r in res], [('add', '1', 'imagen edicion 2')])
+
+    def test_undo_added_resource_removes_it_and_its_file(self):
+        res = self.add_resource(1, 'imagen')
+        tx = lh.list_operations(self.layer)[1][0]['txid']
+        preview = lh.undo_operation(self.layer, tx, dry_run=True, username='admin')
+        self.assertEqual((preview['resources_removed'], preview['resources_restored']), (1, 0))
+        self.assertEqual(len(self.resources()), 1)  # la vista previa no cambia nada
+        result = lh.undo_operation(self.layer, tx, username='admin')
+        self.assertEqual(result['resources_removed'], 1)
+        self.assertEqual(self.resources(), [])
+        self.assertFalse(self.file_exists(res))
+        # Deshacer la deshecha lo vuelve a poner, con el mismo contenido
+        _total, ops = lh.list_operations(self.layer)
+        self.assertEqual(ops[0]['resources'], 1)
+        lh.undo_operation(self.layer, ops[0]['txid'], username='admin')
+        back = self.resources()
+        self.assertEqual(len(back), 1)
+        self.assertEqual((back[0].feature, back[0].title, self.content(back[0])), (1, 'imagen', b'imagen'))
+
+    def test_restore_to_date_removes_added_and_recovers_deleted(self):
+        old = self.add_resource(2, 'antigua', b'contenido antiguo')
+        t = self.now()
+        self.add_resource(1, 'nueva')
+        self.delete_resource(old)
+        self.assertEqual([r.title for r in self.resources()], ['nueva'])
+        preview = lh.restore_to_date(self.layer, t, dry_run=True, username='admin')
+        self.assertEqual((preview['resources_removed'], preview['resources_restored']), (1, 1))
+        lh.restore_to_date(self.layer, t, username='admin')
+        now = self.resources()
+        self.assertEqual([(r.feature, r.title) for r in now], [(2, 'antigua')])
+        self.assertEqual(self.content(now[0]), b'contenido antiguo')
+
+    def test_restore_single_feature_only_touches_its_resources(self):
+        t = self.now()
+        self.add_resource(1, 'uno')
+        self.add_resource(2, 'dos')
+        lh.restore_to_date(self.layer, t, pks=[1], username='admin')
+        self.assertEqual([r.title for r in self.resources()], ['dos'])
+
+    def test_resource_without_version_bump_is_undone_too(self):
+        self.add_resource(1, 'suelta', bump=False)
+        _total, ops = lh.list_operations(self.layer)
+        self.assertEqual((ops[0]['resources'], ops[0]['updated']), (1, 0))
+        lh.undo_operation(self.layer, ops[0]['txid'], username='admin')
+        self.assertEqual(self.resources(), [])
+
+    def test_resource_added_and_removed_after_the_date_stays_removed(self):
+        t = self.now()
+        res = self.add_resource(1, 'efimera')
+        self.delete_resource(res)
+        preview = lh.restore_to_date(self.layer, t, dry_run=True, username='admin')
+        self.assertEqual((preview['resources_removed'], preview['resources_restored']), (0, 0))
+
+    def test_missing_copy_is_warned(self):
+        import os
+        from django.conf import settings
+        old = self.add_resource(1, 'perdida')
+        t = self.now()
+        self.delete_resource(old)
+        copy = self.run_sql("SELECT resource->>'copy' FROM gvsigol_history.resource_log WHERE hist_table = %s "
+                            "AND action = 'delete'", [self.lct.history_table], fetch=True)[0][0]
+        os.remove(os.path.join(settings.MEDIA_ROOT, copy))
+        result = lh.restore_to_date(self.layer, t, username='admin')
+        w = [w for w in result['warnings'] if w['type'] == 'resources_not_restorable']
+        self.assertEqual((w[0]['count'], w[0]['columns']), (1, ['perdida']))
+        self.assertEqual(self.resources(), [])
+
+    def test_without_active_history_nothing_is_logged(self):
+        lh.set_enabled(self.lct, False)
+        self.lct.is_enabled = False
+        self.lct.save()
+        self.add_resource(1, 'sin historial')
+        rows = self.run_sql("SELECT count(*) FROM gvsigol_history.resource_log WHERE hist_table = %s",
+                            [self.lct.history_table], fetch=True) \
+            if self.run_sql("SELECT to_regclass('gvsigol_history.resource_log') IS NOT NULL", fetch=True)[0][0] else [(0,)]
+        self.assertEqual(rows[0][0], 0)
+
+    def test_backfill_of_resources_logged_only_in_feature_versions(self):
+        import os
+        from django.conf import settings
+        from django.contrib.gis.geos import GEOSGeometry
+        from django.utils import timezone
+        try:
+            from gvsigol_plugin_featureapi.models import FeatureVersions
+        except ImportError:
+            self.skipTest('Sin featureapi')
+        t = self.now()
+        # Como antes de este cambio: sin anotar en resource_log, solo en FeatureVersions
+        lh._local.suppress = True
+        try:
+            added = self.add_resource(1, 'anadida', bump=False)
+            gone = self.add_resource(2, 'quitada', b'vieja', bump=False)
+        finally:
+            lh._local.suppress = False
+        hist_dir = os.path.join(settings.MEDIA_ROOT, 'historic_resources', str(self.layer.id))
+        os.makedirs(hist_dir, exist_ok=True)
+        copy = os.path.join(hist_dir, 'quitada_hist.jpg')
+        with open(copy, 'wb') as f:
+            f.write(b'vieja')
+        lh._local.suppress = True
+        try:
+            gone.delete()
+        finally:
+            lh._local.suppress = False
+        geom = GEOSGeometry('POINT(0 0)', srid=4326)
+        common = dict(layer=self.layer, wkb_geometry=geom, fields='{}', usr='luis', date=timezone.now())
+        FeatureVersions.objects.create(feat_id=1, operation=4, resource=settings.MEDIA_URL + added.path, **common)
+        FeatureVersions.objects.create(feat_id=2, operation=5, resource=os.path.relpath(copy, settings.MEDIA_ROOT), **common)
+        self.addCleanup(FeatureVersions.objects.filter(layer=self.layer).delete)
+        self.assertEqual(lh.backfill_resource_events(self.lct), 2)
+        self.assertEqual(lh.backfill_resource_events(self.lct), 0)  # idempotente
+        _total, ops = lh.list_operations(self.layer)
+        self.assertEqual(sorted(o['label'] for o in ops if o['resources']),
+                         ['Recurso multimedia añadido: anadida', 'Recurso multimedia eliminado: quitada_hist.jpg'])
+        result = lh.restore_to_date(self.layer, t, username='admin')
+        self.assertEqual((result['resources_removed'], result['resources_restored']), (1, 1))
+        now = self.resources()
+        self.assertEqual([r.feature for r in now], [2])
+        self.assertEqual(self.content(now[0]), b'vieja')
+
+    def test_purge_removes_events_and_copies(self):
+        import os
+        from django.conf import settings
+        res = self.add_resource(1, 'vieja')
+        self.delete_resource(res)
+        copy = self.run_sql("SELECT resource->>'copy' FROM gvsigol_history.resource_log WHERE hist_table = %s "
+                            "AND action = 'delete'", [self.lct.history_table], fetch=True)[0][0]
+        self.assertTrue(os.path.isfile(os.path.join(settings.MEDIA_ROOT, copy)))
+        self.run_sql("UPDATE gvsigol_history.resource_log SET changed_at = now() - interval '40 days' "
+                     "WHERE hist_table = %s", [self.lct.history_table])
+        lh.purge(self.lct, retention_days=30)
+        self.assertFalse(os.path.isfile(os.path.join(settings.MEDIA_ROOT, copy)))
+        rows = self.run_sql("SELECT count(*) FROM gvsigol_history.resource_log WHERE hist_table = %s",
+                            [self.lct.history_table], fetch=True)
+        self.assertEqual(rows[0][0], 0)
 
 
 class RestoreIdentityPkTest(LayerHistoryBase):

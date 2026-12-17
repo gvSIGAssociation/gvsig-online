@@ -2508,3 +2508,23 @@ class DownloadClipLayer(models.Model):
 
     def __str__(self):
         return self.label or (self.layer.title if self.layer_id else str(self.pk))
+
+
+# Historial de cambios: los recursos multimedia de las capas con historial se anotan
+# para poder quitarlos o recuperarlos al restaurar (gvsigol_services.layer_history)
+from django.db.models.signals import post_delete as _post_delete, post_save as _post_save  # noqa: E402
+
+
+def _layer_resource_saved(sender, instance, created, **kwargs):
+    if created:
+        from gvsigol_services import layer_history
+        layer_history.on_resource_saved(instance)
+
+
+def _layer_resource_deleted(sender, instance, **kwargs):
+    from gvsigol_services import layer_history
+    layer_history.on_resource_deleted(instance)
+
+
+_post_save.connect(_layer_resource_saved, sender=LayerResource, dispatch_uid='layer_history_resource_saved')
+_post_delete.connect(_layer_resource_deleted, sender=LayerResource, dispatch_uid='layer_history_resource_deleted')
