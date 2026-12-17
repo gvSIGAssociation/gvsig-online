@@ -65,20 +65,31 @@ Fondos de estado: el mismo color con `color-mix` al 10-12 %. Hasta que existan, 
 
 **SPA** — neutra, igual para todos los clientes (ver regla 1). Fuente única: el tema por defecto de
 `@scolab/common` (`apps/common/src/theme/themes.js`, accesible con `ThemeContext`), con acento acero `#54718c`.
-- `ThemeProvider` publica el acento como variables CSS en `<html>`: `--spa-accent`, `--spa-accent-dk` (hover y
-  pulsado) y `--spa-accent-lt` (fondos suaves). En CSS: `var(--spa-accent, #54718c)` y tintes con
-  `color-mix(in srgb, var(--spa-accent, #54718c) 12%, transparent)`. Se llama distinto de `--gol-accent` a
-  propósito: la SPA no sigue el skin de Django.
-- **No se aplican los `theme-overrides.js` de color de los proyectos**: el visor (2D, móvil, paneles, 3D) y el
-  inicio de sesión no pasan `theme_overrides` al `ThemeProvider`. No volver a pasarlos ni añadir colores de
-  cliente en `root-config`. Los `theme-overrides.js` que quedan (alovera, almendralejo, castillalamancha, manises,
-  picanya) solo los lee la portada `goldefault`, que se va a retirar.
+- `ThemeProvider` publica el tema como variables CSS en `<html>` (tabla en `apps/common/src/theme/cssVars.js`):
+
+  | Variable | Uso | Valor del tema |
+  |---|---|---|
+  | `--spa-accent`, `-dk`, `-lt` | Acento (botón principal, enlaces, selección); `-dk` hover y pulsado, `-lt` fondos suaves | `actionButtonColor` |
+  | `--spa-text`, `--spa-muted` | Texto principal y secundario | `uiTextColor`, `uiMutedColor` |
+  | `--spa-border`, `--spa-bg`, `--spa-surface` | Bordes, fondo, tarjetas | `uiBorderColor`, `uiBackgroundColor`, `uiSurfaceColor` |
+  | `--spa-success`, `--spa-danger`, `--spa-warning` | Estados | `successColor`, `dangerColor`, `warningColor` |
+
+  Valores neutros = los de `--gol-*` de la administración. Se llaman `--spa-*` y no `--gol-*` a propósito: la SPA no
+  sigue el skin de Django.
+- **Cómo usarlas**: en CSS y styled-components, `var(--spa-accent, #54718c)` y tintes con
+  `color-mix(in srgb, var(--spa-accent, #54718c) 12%, transparent)`; en estilos en línea de JS, la misma cadena;
+  donde no hay variables CSS (canvas de OpenLayers, ECharts), `spaColor("accent")` de `@scolab/common`.
+- **Colores de datos en el mapa** (resultados de análisis, resaltados, capas generadas): en
+  `apps/common/src/theme/mapColors.js` (`mapColors` de `@scolab/common`), no sueltos. No siguen el acento ni
+  `brand_colors`.
+- **Colores de cliente (`brand_colors`), apagado salvo decisión expresa**: `ThemeProvider` solo aplica los
+  `theme_overrides` del `root-config` si este exporta `brand_colors = true`; entonces el tema y las `--spa-*` salen
+  de ellos (la tabla de arriba dice qué clave cambia cada variable). Ningún proyecto lo tiene activado. Los
+  `theme-overrides.js` existentes (alovera, almendralejo, castillalamancha, manises, picanya) se conservan sin
+  efecto en el visor y el inicio de sesión; la portada `goldefault`, que se va a retirar, aún los aplica.
 - Las publicaciones insertables (`apps/embed`) van dentro de webs de terceros: también neutras.
-- **[objetivo]** completar en `ThemeProvider` el resto de variables CSS del tema con el prefijo `--spa-`
-  (`--spa-text`, `--spa-border`, `--spa-success`…), tomando como modelo
-  `apps/viewer/src/mobile/utils/buildMobileTheme.js`. Hoy solo existen `--spa-accent`, `-dk` y `-lt`.
-  Mientras tanto, lo demás se lee del tema con `ThemeContext` (p. ej. `controlColor`), como hace
-  `geocopilotchatbot/src/utils/chatTheme.js`; el acento, siempre con `var(--spa-accent)`.
+- Para un color que no está en la tabla, añadir la clave al tema por defecto (`themes.js`) y su fila en
+  `cssVars.js`, no un hex suelto.
 - No fijar a mano el azul de un skin concreto (#285a8c, #4682b4, #3b6383…) en CSS nuevo; el acero `#54718c`
   solo como valor de reserva de `var(--spa-accent, #54718c)`.
 - Ni `#1890ff` (azul por defecto de antd) ni colores de antd sin pasar por el tema.
