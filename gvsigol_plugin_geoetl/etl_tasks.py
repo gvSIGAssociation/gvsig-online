@@ -2729,6 +2729,128 @@ def trans_CadastralGeom(dicc):
 
     return [table_name_target]
 
+def _reserve_cadastral_slot(node, ref):
+    """Espera turno en el límite horario de Catastro (como trans_CadastralGeom). False si se agota."""
+    wait = reserve_cadastral_request()
+    waits = 0
+    while wait > 0 and waits < CADASTRAL_MAX_WAITS_PER_ROW:
+        wait = min(wait, CADASTRAL_WINDOW_SECONDS)
+        logger.info('%s: cuota horaria de catastro alcanzada, esperando %s minutos.' % (node, round(wait / 60.0, 1)))
+        print("The maximum number of requests to cadastre has been reached. The process will continue in "
+              + str(round(wait / 60.0, 1)) + " minutes.")
+        time.sleep(wait)
+        waits += 1
+        wait = reserve_cadastral_request()
+    if wait > 0:
+        logger.error('%s: cuota horaria de catastro agotada, se omite la referencia %s' % (node, ref))
+        return False
+    return True
+
+
+def trans_CadastralData(dicc):
+    """
+    «Datos catastrales»: añade a cada fila los datos de Catastro (Consulta_DNPRC) que elige el usuario
+    a partir de la columna con la referencia catastral. Ver catastro_data.py.
+
+    - Una petición por referencia distinta. Si una fila trae varias, o la referencia es de parcela con
+      varios inmuebles, los números se suman y los textos se unen con «; ».
+    - Referencia vacía o errónea, o error de Catastro: columnas vacías y aviso en el log; el proceso sigue.
+    - Si ya llega una columna con el mismo nombre, se sustituye.
+    """
+    from . import catastro_data
+
+    attr = dicc['attr']
+    fields = catastro_data.normalize_fields(dicc.get('fields'))
+
+    table_name_source = dicc['data'][0]
+    table_name_target = dicc['id']
+    schema = GEOETL_DB["schema"]
+
+    check_and_reset_cadastral_requests()
+
+    conn = psycopg2.connect(user=GEOETL_DB["user"], password=GEOETL_DB["password"], host=GEOETL_DB["host"],
+                            port=GEOETL_DB["port"], database=GEOETL_DB["database"])
+    try:
+        cur = conn.cursor()
+        cur.execute(sql.SQL("DROP TABLE IF EXISTS {}.{}").format(
+            sql.Identifier(schema), sql.Identifier(table_name_target)))
+        cur.execute(sql.SQL("CREATE TABLE {sch}.{tgt} AS (SELECT * FROM {sch}.{src})").format(
+            sch=sql.Identifier(schema), tgt=sql.Identifier(table_name_target),
+            src=sql.Identifier(table_name_source)))
+
+        cur.execute('SELECT column_name FROM information_schema.columns WHERE table_schema = %s AND table_name = %s',
+                    [schema, table_name_target])
+        existing = [r[0] for r in cur.fetchall()]
+        if attr not in existing:
+            raise Exception('Datos catastrales: la columna "%s" no está en los datos de entrada.' % attr)
+
+        for field in fields:
+            col_type = 'double precision' if field['type'] == catastro_data.NUMBER else 'text'
+            if field['column'] in existing:
+                if field['column'] == attr:
+                    raise Exception('Datos catastrales: la columna "%s" es la de la referencia; elige otro nombre.'
+                                    % attr)
+                logger.info('trans_CadastralData: se sustituye la columna %s' % field['column'])
+                cur.execute(sql.SQL("ALTER TABLE {}.{} DROP COLUMN {}").format(
+                    sql.Identifier(schema), sql.Identifier(table_name_target), sql.Identifier(field['column'])))
+            cur.execute(sql.SQL("ALTER TABLE {}.{} ADD COLUMN {} " + col_type).format(
+                sql.Identifier(schema), sql.Identifier(table_name_target), sql.Identifier(field['column'])))
+
+        cur.execute(sql.SQL('ALTER TABLE {}.{} ADD COLUMN "_id_temp" SERIAL').format(
+            sql.Identifier(schema), sql.Identifier(table_name_target)))
+        conn.commit()
+
+        cur.execute(sql.SQL('SELECT "_id_temp", {attr} FROM {sch}.{tgt}').format(
+            attr=sql.Identifier(attr), sch=sql.Identifier(schema), tgt=sql.Identifier(table_name_target)))
+        rows = cur.fetchall()
+
+        update_sql = sql.SQL('UPDATE {sch}.{tgt} SET {sets} WHERE "_id_temp" = %s').format(
+            sch=sql.Identifier(schema), tgt=sql.Identifier(table_name_target),
+            sets=sql.SQL(', ').join(sql.SQL('{} = %s').format(sql.Identifier(f['column'])) for f in fields))
+
+        cache = {}
+        session = requests.Session()
+        without_ref = failed = 0
+        for id_temp, value in rows:
+            refs = catastro_data.extract_refs(value)
+            if not refs:
+                without_ref += 1
+                continue
+            results = []
+            for ref in refs:
+                if ref not in cache:
+                    if not _reserve_cadastral_slot('trans_CadastralData', ref):
+                        cache[ref] = None
+                    else:
+                        try:
+                            root = catastro_data.fetch(ref, session=session)
+                            error = catastro_data.error_of(root)
+                            if error:
+                                logger.warning('trans_CadastralData: %s: %s' % (ref, error))
+                            cache[ref] = catastro_data.extract(root, fields)
+                        except Exception as e:
+                            logger.error('trans_CadastralData: error consultando %s: %s' % (ref, e))
+                            print('Cadastre error for %s: %s' % (ref, e))
+                            cache[ref] = None
+                if cache[ref] is None:
+                    failed += 1
+                else:
+                    results.append(cache[ref])
+            values = catastro_data.combine(results, fields)
+            cur.execute(update_sql, [values.get(f['column']) for f in fields] + [id_temp])
+        conn.commit()
+
+        cur.execute(sql.SQL('ALTER TABLE {}.{} DROP COLUMN "_id_temp"').format(
+            sql.Identifier(schema), sql.Identifier(table_name_target)))
+        conn.commit()
+    finally:
+        conn.close()
+
+    print('Cadastral data: %d rows, %d references queried, %d without reference, %d failed.'
+          % (len(rows), len(cache), without_ref, failed))
+    return [table_name_target]
+
+
 def trans_MGRS(dicc):
     
     table_name_source = dicc['data'][0]

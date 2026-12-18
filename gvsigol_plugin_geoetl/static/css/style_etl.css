@@ -1079,3 +1079,31 @@ table.dataTable.no-footer {
 .etl-pgout .etl-form-sentence > label { font-weight: 500; font-size: 13px; }
 .etl-pgout .etl-form-sentence__num { width: 80px; }
 .etl-pgout .etl-form-sentence__select { width: auto; min-width: 180px; flex: 1 1 180px; }
+
+/* =================================================================
+   Diálogo «Datos catastrales» (.etl-cadastral): lista de datos con
+   casilla · nombre de columna · valor de la referencia de prueba
+   ================================================================= */
+.etl-cadastral .etl-cadastral__fields { max-height: 340px; overflow-y: auto; }
+.etl-cadastral .etl-cadastral__fields:empty { display: none; }
+.etl-cadastral .etl-cadastral__group {
+  margin: 10px 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--pl-muted);
+}
+.etl-cadastral .etl-cadastral__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+}
+.etl-cadastral .etl-cadastral__row label.etl-check { margin: 0; }
+.etl-cadastral .etl-cadastral__sample {
+  font-size: 12px;
+  color: var(--pl-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

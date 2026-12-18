@@ -60,6 +60,8 @@ SUMMARIES = {
     'trans_Stats': 'Calcula estadísticas de un atributo, opcionalmente por grupos.',
     'trans_Buffer': 'Calcula un área de influencia. El radio puede ser fijo o un atributo.',
     'trans_CadastralGeom': 'Obtiene la geometría catastral a partir de la referencia catastral.',
+    'trans_CadastralData': ('Añade datos alfanuméricos de Catastro (superficie construida, uso, año, parcela, '
+                            'construcciones, cultivos…) a partir de la referencia catastral.'),
     'trans_CalcArea': 'Calcula el área y la guarda en un atributo.',
     'trans_CalcLength': 'Añade la longitud de la geometría en el atributo _length.',
     'trans_Difference': 'Diferencia geométrica. La entrada 0 es la geometría de la que se resta la 1.',

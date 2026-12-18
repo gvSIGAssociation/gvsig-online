@@ -75,6 +75,13 @@ def _plus_param(key):
     return lambda inputs, params: _cols(inputs) + ([params[key]] if params.get(key) else [])
 
 
+def _cadastral_data(inputs, params):
+    """Datos catastrales: añade las columnas elegidas; la que ya llega con ese nombre se sustituye."""
+    fields = params.get('fields') if isinstance(params.get('fields'), list) else []
+    new = [str(f.get('column')).strip() for f in fields if isinstance(f, dict) and f.get('column')]
+    return [c for c in _cols(inputs) if c not in new] + new
+
+
 def _names_from_schema_block(block):
     names = []
     items = block
@@ -323,6 +330,7 @@ HANDLERS = {
     'trans_Calculator': (_same, _fields('attr')),
     'trans_Reproject': (_same, _no_check),
     'trans_CadastralGeom': (_same, _fields('attr')),
+    'trans_CadastralData': (_cadastral_data, _fields('attr')),
     'trans_ExplodeGeom': (_same, _no_check),
     'trans_Buffer': (_same, _fields('radius-attr', 'current-area-attr', 'area-attr-reach')),
     'trans_RemoveGeom': (_same, _no_check),
