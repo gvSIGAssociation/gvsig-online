@@ -685,7 +685,7 @@ msgstr "Mode per defecte"
 #: gvsigol_services/templates/layer_create.html:288
 #: gvsigol_services/templates/layer_update.html:290
 msgid "Default value"
-msgstr "Value per defecte"
+msgstr "Valor per defecte"
 
 #: gvsigol_services/forms_geoserver.py:227
 msgid "Error: Invalid field definition"
@@ -1579,7 +1579,7 @@ msgstr "Llistat de capes base"
 
 #: gvsigol_services/templates/base_layer_list.html:95
 msgid "Add base layer"
-msgstr "Anyadir capa base"
+msgstr "Afegir capa base"
 
 #: gvsigol_services/templates/base_layer_list.html:138
 msgid "Delete base layer"
@@ -2155,10 +2155,8 @@ msgid "Search..."
 msgstr "Cercar..."
 
 #: gvsigol_services/templates/connection_config.html:122
-#, fuzzy
-#| msgid "Add server"
 msgid "Add trigger"
-msgstr "Afegir servidror"
+msgstr "Afegir disparador"
 
 #: gvsigol_services/templates/connection_config.html:133
 msgid "Event"
@@ -2558,10 +2556,8 @@ msgid "All staff users can use this trigger in their layers"
 msgstr ""
 
 #: gvsigol_services/templates/connection_trigger_add.html:266
-#, fuzzy
-#| msgid "kill all tasks"
 msgid "Allow all staff users"
-msgstr "Aturar totes les tasques"
+msgstr "Permetre a tots els usuaris staff"
 
 #: gvsigol_services/templates/connection_trigger_add.html:276
 #: gvsigol_services/templates/select_connection_permissions.html:130
@@ -2666,7 +2662,7 @@ msgstr "Gestió de la memòria cau"
 
 #: gvsigol_services/templates/dashboard_services_menu.html:16
 msgid "Services URLs"
-msgstr "URLs del serveis"
+msgstr "URLs dels serveis"
 
 #: gvsigol_services/templates/dashboard_services_menu.html:17
 msgid "SQL Views"
@@ -2998,7 +2994,7 @@ msgstr "Alguna descripció de la capa"
 #: gvsigol_services/templates/external_layer_add.html:309
 #: gvsigol_services/templates/external_layer_update.html:325
 msgid "Enable metaquality"
-msgstr "Activar metaqualitat"
+msgstr "Habilitar informació detallada"
 
 #: gvsigol_services/templates/external_layer_add.html:314
 #: gvsigol_services/templates/external_layer_update.html:334
@@ -3079,7 +3075,7 @@ msgstr "Eliminar capa externa"
 
 #: gvsigol_services/templates/external_layer_list.html:148
 msgid "External layer will be deleted"
-msgstr "La capa externa será eliminada"
+msgstr "La capa externa serà eliminada"
 
 #: gvsigol_services/templates/external_layer_list.html:193
 msgid "Remove external layer"
@@ -3393,7 +3389,7 @@ msgstr "Refrescar tasques"
 #: gvsigol_services/templates/group_cache_config.html:218
 #: gvsigol_services/templates/layer_cache_config.html:218
 msgid "kill all tasks"
-msgstr "Aturar totes les tasques"
+msgstr "Eliminar totes les tasques"
 
 #: gvsigol_services/templates/group_cache_config.html:225
 #: gvsigol_services/templates/layer_cache_config.html:225
@@ -3403,12 +3399,12 @@ msgstr "Tessel·les processades"
 #: gvsigol_services/templates/group_cache_config.html:226
 #: gvsigol_services/templates/layer_cache_config.html:226
 msgid "Total of tiles to process"
-msgstr "Total de tessel·es a processar"
+msgstr "Total de tessel·les a processar"
 
 #: gvsigol_services/templates/group_cache_config.html:227
 #: gvsigol_services/templates/layer_cache_config.html:227
 msgid "Total of remaining tiles"
-msgstr "Total de tesseles que falten"
+msgstr "Total de tessel·les que falten"
 
 #: gvsigol_services/templates/group_cache_config.html:228
 #: gvsigol_services/templates/layer_cache_config.html:228
@@ -3447,7 +3443,7 @@ msgstr "Paràmetre Temporal"
 #: gvsigol_services/templates/layer_add.html:181
 #: gvsigol_services/templates/layer_update.html:233
 msgid "View in real time"
-msgstr "Veure en temps real"
+msgstr "Actualitzar capa cada..."
 
 #: gvsigol_services/templates/layer_add.html:186
 #: gvsigol_services/templates/layer_update.html:238
@@ -3863,10 +3859,8 @@ msgid "Target field"
 msgstr "Donar format"
 
 #: gvsigol_services/templates/layer_config.html:536
-#, fuzzy
-#| msgid "Table"
 msgid "Enabled"
-msgstr "Taula"
+msgstr "Activat"
 
 #: gvsigol_services/templates/layer_config.html:570
 #: gvsigol_services/views.py:8497
@@ -3988,7 +3982,7 @@ msgstr "La capa serà eliminada, desitja continuar?"
 
 #: gvsigol_services/templates/layer_list.html:218
 msgid "Raster layers are not configurable"
-msgstr "Les capes raster no son configurables"
+msgstr "Les capes ràster no són configurables"
 
 #: gvsigol_services/templates/layer_list.html:233
 msgid ""
@@ -4357,7 +4351,7 @@ msgstr "Llista de servidors"
 
 #: gvsigol_services/templates/server_list.html:96
 msgid "Add server"
-msgstr "Afegir servidror"
+msgstr "Afegir servidor"
 
 #: gvsigol_services/templates/server_list.html:141
 #: gvsigol_services/templates/server_list.html:189
@@ -4631,7 +4625,7 @@ msgstr "Error al crear el camp. Causa: {0}"
 
 #: gvsigol_services/views.py:709
 msgid "Error: GeoTIFF is not georreferenced"
-msgstr "Error: GeoTIFF no està georreferenciat"
+msgstr "Error: el GeoTIFF no està georeferenciat"
 
 #: gvsigol_services/views.py:833 gvsigol_services/views.py:869
 msgid "Error updating datastore"
@@ -6905,3 +6899,226 @@ msgstr "Paperera"
 
 msgid "Delete permanently"
 msgstr "Esborra definitivament"
+
+msgid "Custom title"
+msgstr "Títol personalitzat"
+
+msgid "Custom text"
+msgstr "Text personalitzat"
+
+msgid "Logo internal path"
+msgstr "Ruta interna del logotip"
+
+msgid "Logo public URL"
+msgstr "URL pública del logotip"
+
+msgid "Associated project"
+msgstr "Projecte associat"
+
+msgid "Active for all projects"
+msgstr "Activa per a tots els projectes"
+
+msgid "Copyright notice"
+msgstr "Avís de copyright"
+
+msgid "Organization"
+msgstr "Organització"
+
+msgid "Contact person"
+msgstr "Persona de contacte"
+
+msgid "Address"
+msgstr "Adreça"
+
+msgid "Phone"
+msgstr "Telèfon"
+
+msgid "Legal notice"
+msgstr "Avís legal"
+
+msgid "Free text shown to viewer users. HTML tags are not allowed."
+msgstr ""
+"Text lliure que es mostrarà als usuaris del visor. No es permeten "
+"etiquetes HTML."
+
+msgid "Help text shown to viewer users. HTML tags are not allowed."
+msgstr ""
+"Text d'ajuda que es mostrarà als usuaris del visor. No es permeten "
+"etiquetes HTML."
+
+msgid "Plain text legal information. HTML tags are not allowed."
+msgstr "Informació legal en text pla. No es permeten etiquetes HTML."
+
+msgid "Invalid section order data."
+msgstr "Dades d'ordre de seccions no vàlides."
+
+msgid "A project must be selected for project specific configurations."
+msgstr "Has de seleccionar un projecte per a les configuracions específiques."
+
+msgid ""
+"A project specific attributions configuration already exists for this "
+"project."
+msgstr ""
+"Ja existix una configuració específica d'atribucions per a este "
+"projecte."
+
+msgid "HTML tags are not allowed in this field."
+msgstr "No es permeten etiquetes HTML en este camp."
+
+msgid "Generic"
+msgstr "Genèrica"
+
+msgid "Project specific"
+msgstr "Específica de projecte"
+
+msgid "Copy from generic..."
+msgstr "Copiar des de genèrica..."
+
+msgid ""
+"You are creating a new configuration starting from a generic one. "
+"Adjust whatever you need before saving."
+msgstr ""
+"Estàs creant una nova configuració a partir d'una genèrica. Ajusta el "
+"que necessites abans de guardar."
+
+msgid "General information"
+msgstr "Informació general"
+
+msgid ""
+"Recommended use: document copyright/licensing information, legal "
+"notices and complementary references for map viewers."
+msgstr ""
+"Ús recomanat: documentar informació de copyright/llicències, avisos "
+"legals i referències complementàries per als usuaris del visor."
+
+msgid "Associated projects"
+msgstr "Projectes associats"
+
+msgid ""
+"Project specific configurations always take precedence over generic "
+"ones."
+msgstr ""
+"Les configuracions específiques de projecte sempre tenen prioritat "
+"sobre les genèriques."
+
+msgid "Or select projects manually"
+msgstr "O selecciona projectes manualment"
+
+msgid "There are no projects to assign yet."
+msgstr "Encara no hi ha projectes disponibles per a assignar."
+
+msgid "No projects match your search."
+msgstr "Cap projecte no coincidix amb la busca."
+
+msgid "Modal content order"
+msgstr "Ordre del contingut del modal"
+
+msgid ""
+"Drag each row by the grip icon to set the order of blocks in the "
+"viewer modal. Empty sections are not shown."
+msgstr ""
+"Arrossega cada fila per la icona d'agafador per a definir l'ordre dels "
+"blocs en el modal del visor. Les seccions buides no es mostren."
+
+msgid "Drag to reorder"
+msgstr "Arrossegar per a reordenar"
+
+msgid "Notice text"
+msgstr "Text de l'avís"
+
+msgid "Others"
+msgstr "Altres"
+
+msgid "Help text"
+msgstr "Text d'ajuda"
+
+msgid "Contact information"
+msgstr "Informació de contacte"
+
+msgid "Useful links"
+msgstr "Enllaços d'interés"
+
+msgid "Add link"
+msgstr "Afegir enllaç"
+
+msgid "Attachments"
+msgstr "Arxius adjunts"
+
+msgid ""
+"Files are not uploaded here. Use the file manager selector to choose "
+"an existing file. The public download URL will be stored automatically "
+"so attachments can be downloaded even when the project is private."
+msgstr ""
+"Els arxius no es pugen des d'ací. Utilitza el selector de "
+"l'administrador d'arxius per a triar un fitxer ja existent. La URL "
+"pública de descàrrega es guardarà automàticament, així els adjunts es "
+"podran descarregar encara que el projecte siga privat."
+
+msgid "Internal path"
+msgstr "Ruta interna"
+
+msgid "Choose file..."
+msgstr "Seleccionar arxiu..."
+
+msgid "Add attachment"
+msgstr "Afegir adjunt"
+
+msgid "Logo"
+msgstr "Logotip"
+
+msgid ""
+"Optional. Select a logo from file manager. It will be shown inside the "
+"modal."
+msgstr ""
+"Opcional. Selecciona un logotip des de l'administrador d'arxius. Es "
+"mostrarà dins del modal."
+
+msgid ""
+"There is no generic attributions configuration yet. We recommend "
+"creating a generic configuration first; you can later create project "
+"specific configurations or copy from the generic one."
+msgstr ""
+"Encara no hi ha cap configuració genèrica d'atribucions. Et recomanem "
+"crear primer una configuració genèrica; després podràs crear "
+"configuracions específiques per projecte o copiar a partir de la "
+"genèrica."
+
+msgid "Attributions"
+msgstr "Atribucions"
+
+msgid "New configuration"
+msgstr "Nova configuració"
+
+msgid "State"
+msgstr "Estat"
+
+msgid "Last update"
+msgstr "Última modificació"
+
+msgid "Selected projects"
+msgstr "Projectes seleccionats"
+
+msgid "Disabled"
+msgstr "Desactivada"
+
+msgid "Use as template for project specific"
+msgstr "Usar com a plantilla per a una específica de projecte"
+
+msgid "No attributions configurations yet"
+msgstr "Encara no hi ha configuracions d'atribucions"
+
+msgid ""
+"Start by creating a generic configuration that can be reused across "
+"your projects."
+msgstr ""
+"Comença creant una configuració genèrica que puga reutilitzar-se en "
+"tots els teus projectes."
+
+msgid "Create generic configuration"
+msgstr "Crear configuració genèrica"
+
+msgid "Delete attributions configuration"
+msgstr "Eliminar configuració d'atribucions"
+
+msgid "The selected configuration will be permanently deleted."
+msgstr "La configuració seleccionada s'eliminarà de forma permanent."

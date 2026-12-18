@@ -68,7 +68,7 @@ msgstr "La capa serà pujada al magatzem seleccionat"
 
 #: gvsigol_filemanager/templates/browser/export_to_database.html:97
 msgid "Character encoding"
-msgstr "Codificació de caracters"
+msgstr "Codificació de caràcters"
 
 #: gvsigol_filemanager/templates/browser/export_to_database.html:101
 msgid "Coordinate reference system"
@@ -130,7 +130,7 @@ msgstr "Eliminar directori"
 
 #: gvsigol_filemanager/templates/browser/filemanager_list.html:77
 msgid "Export to database"
-msgstr "Exportar a bse de dades"
+msgstr "Exportar a base de dades"
 
 #: gvsigol_filemanager/templates/browser/filemanager_list.html:82
 msgid "Transform to database"

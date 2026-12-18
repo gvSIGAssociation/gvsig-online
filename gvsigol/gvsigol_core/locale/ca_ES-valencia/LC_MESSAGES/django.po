@@ -256,7 +256,7 @@ msgstr "És públic?"
 #: gvsigol_core/templates/application_add.html:299
 #: gvsigol_core/templates/application_update.html:347
 msgid "Assign user group"
-msgstr "Asignar grup d'usuari"
+msgstr "Assignar grup d'usuaris"
 
 #: gvsigol_core/templates/application_list.html:319
 msgid "Applications list"
@@ -756,7 +756,7 @@ msgstr "Seleccionar logo principal"
 #: gvsigol_core/templates/project_add.html:474
 #: gvsigol_core/templates/project_update.html:481
 msgid "Link for logo"
-msgstr "Link para el logo"
+msgstr "Enllaç per al logo"
 
 #: gvsigol_core/templates/project_add.html:481
 msgid "Project name"
@@ -903,7 +903,7 @@ msgstr "Marcar per defecte"
 #: gvsigol_core/templates/project_add.html:684
 #: gvsigol_core/templates/project_update.html:726
 msgid "Overview"
-msgstr "Previsualitzar"
+msgstr "Vista general"
 
 #: gvsigol_core/templates/project_add.html:731
 #: gvsigol_core/templates/project_update.html:774
@@ -1998,7 +1998,7 @@ msgstr "Mapa que mostra"
 #: gvsigol_core/templates/project_overview_options.html
 msgctxt "overview"
 msgid "Base layer marked as Overview"
-msgstr "Capa base marcada com a «Previsualitzar»"
+msgstr "Capa base marcada com a «Vista general»"
 
 #: gvsigol_core/templates/project_overview_options.html
 msgctxt "overview"
@@ -2043,7 +2043,7 @@ msgstr "Gran"
 #: gvsigol_core/templates/project_overview_options.html
 msgctxt "overview"
 msgid "If no base layer is marked as Overview, OpenStreetMap is shown. Each user can then expand, collapse or resize the overview map, and the viewer remembers it in their browser."
-msgstr "Si cap capa base no està marcada com a «Previsualitzar», es mostra OpenStreetMap. Després, cada usuari pot desplegar, plegar o canviar la grandària del localitzador, i el visor ho recorda en el seu navegador."
+msgstr "Si cap capa base no està marcada com a «Vista general», es mostra OpenStreetMap. Després, cada usuari pot desplegar, plegar o canviar la grandària del localitzador, i el visor ho recorda en el seu navegador."
 
 #: gvsigol_core/templates/home.html
 msgid "Hello"

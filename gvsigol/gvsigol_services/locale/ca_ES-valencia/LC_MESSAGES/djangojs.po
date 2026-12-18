@@ -154,11 +154,11 @@ msgstr "Tessel·les processades"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:3 gvsigol_services/static/js/lib/_trans.gvsigol.js:99
 msgid "Total of tiles to process"
-msgstr "Total de tessel·es a processar"
+msgstr "Total de tessel·les a processar"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:4 gvsigol_services/static/js/lib/_trans.gvsigol.js:100
 msgid "Total of remaining tiles"
-msgstr "Total de tesseles que falten"
+msgstr "Total de tessel·les que falten"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:5 gvsigol_services/static/js/lib/_trans.gvsigol.js:101
 msgid "Task ID"

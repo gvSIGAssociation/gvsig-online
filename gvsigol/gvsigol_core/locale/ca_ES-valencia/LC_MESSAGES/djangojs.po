@@ -380,7 +380,7 @@ msgstr ""
 
 #: gvsigol_core/static/js/lib/tools/attributeTable.js:274
 msgid "Print selection"
-msgstr "Selecció d'impressió"
+msgstr "Imprimir selecció"
 
 #: gvsigol_core/static/js/lib/tools/attributeTable.js:283
 #: gvsigol_core/static/js/lib/tools/attributeTable.js:297

@@ -343,13 +343,13 @@ msgstr "Pot gestionar projectes"
 #: gvsigol_auth/templates/user_add.html:115
 #: gvsigol_auth/templates/user_update.html:92
 msgid "Assign groups"
-msgstr "Asignar grups"
+msgstr "Assignar grups"
 
 #: gvsigol_auth/templates/user_add.html:128
 #: gvsigol_auth/templates/user_update.html:106
 #: gvsigol_auth/templates/user_update.html:108
 msgid "Assign group"
-msgstr "Asignar grup"
+msgstr "Assignar grup"
 
 #: gvsigol_auth/templates/user_add.html:148
 #: gvsigol_auth/templates/user_update.html:129
@@ -495,7 +495,7 @@ msgstr ""
 
 #: gvsigol_auth/views.py:667
 msgid "System roles can't be deleted"
-msgstr "El rols de sistema no es poden eliminar"
+msgstr "Els rols de sistema no es poden eliminar"
 
 #~ msgid "Users and groups"
 #~ msgstr "Usuaris i grups"

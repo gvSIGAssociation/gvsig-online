@@ -498,7 +498,7 @@ msgstr "Crea una nova regla basada en una expressió"
 
 #: gvsigol_symbology/templates/color_ramp_add.html:11
 msgid "Add new color ramp"
-msgstr "Afegir nova trampa de color"
+msgstr "Afegir nova rampa de color"
 
 #: gvsigol_symbology/templates/color_ramp_add.html:40
 #: gvsigol_symbology/templates/color_ramp_update.html:40
@@ -1168,7 +1168,7 @@ msgstr "Crea una llegenda per una capa raster definida per una taula de colors"
 
 #: gvsigol_symbology/templates/select_legend_type.html:120
 msgid "Clustered Points"
-msgstr "Agrupación de puntos"
+msgstr "Agrupació de punts"
 
 #: gvsigol_symbology/templates/select_legend_type.html:121
 msgid "Creates a legend for clustered points defined by expressions"

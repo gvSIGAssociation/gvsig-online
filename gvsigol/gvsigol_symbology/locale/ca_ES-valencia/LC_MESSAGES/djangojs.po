@@ -330,13 +330,11 @@ msgstr "Previsualitzar"
 
 #: gvsigol_symbology/static/js/lib/symbology/Rule.js:121
 msgid "Append symbolizer"
-msgstr "Anyadir simbolitzador"
+msgstr "Afegir simbolitzador"
 
 #: gvsigol_symbology/static/js/lib/symbology/Rule.js:123
-#, fuzzy
-#| msgid "Append symbolizer"
 msgid "Append textsymbolizer"
-msgstr "Anyadir simbolitzador"
+msgstr "Afegir simbolitzador de text"
 
 #: gvsigol_symbology/static/js/lib/symbology/Rule.js:126
 msgid "Import from library"
