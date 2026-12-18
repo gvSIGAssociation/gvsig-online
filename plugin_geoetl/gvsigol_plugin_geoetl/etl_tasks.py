@@ -6721,15 +6721,31 @@ def trans_CalcLength(dicc):
 
 
 def input_PadronAtm(dicc):
+    """
+    Descarga el padrón de habitantes (altas) desde el API de ATM/Maggioli.
+
+    El API limita el número de peticiones por periodo (HTTP 429). Todas las
+    peticiones se reintentan con espera ante 429, 5xx y errores de red, y
+    renuevan el token ante 401. Si el listado no se puede completar se lanza
+    una excepción en lugar de devolver una descarga parcial.
+
+    (Versión 4.3.3: sin parada a petición del usuario, que no existe en esta versión.)
+    """
+    import threading
+    from concurrent.futures import wait as futures_wait, FIRST_COMPLETED
+    from sqlalchemy import text as sa_text
+
+    class DescargaInterrumpida(Exception):
+        pass
+
     try:
         api = Connection.objects.get(name=dicc['api'])
-        params = json.loads(api.connection_params)
+        conn_params = json.loads(api.connection_params)
     except Exception as e:
-        print(f"Error al obtener credenciales de la API: {e}")
-        return None
+        raise Exception(f"Padrón ATM: error al obtener las credenciales de la conexión '{dicc.get('api')}': {e}")
 
     table_name = dicc['id']
-    entorno = (params.get('entorno') or 'PRO').upper()
+    entorno = (conn_params.get('entorno') or 'PRO').upper()
     if entorno == 'PRE':
         base_url = 'https://pre-pmcloudserver.atm-maggioli.es'
     else:
@@ -6738,162 +6754,269 @@ def input_PadronAtm(dicc):
     url_list = f"{base_url}/padron/api/habitante/GetList/"
     url_detalle = f"{base_url}/padron/api/habitante/GetPorDocumento/{{}}"
     credenciales = {
-        'email': params.get('email', ''),
-        'password': params.get('password', ''),
-        'idacceso': params.get('idacceso', '') or params.get('id_acceso', ''),
+        'email': conn_params.get('email', ''),
+        'password': conn_params.get('password', ''),
+        'idacceso': conn_params.get('idacceso', '') or conn_params.get('id_acceso', ''),
     }
 
+    PAGE_LENGTH = 1000
+    MAX_WORKERS = 3              # el API limita peticiones por periodo: poca concurrencia
+    MAX_INTENTOS = 30            # por petición (429 incluidos)
+    ESPERA_429_INICIAL = 30      # segundos; se duplica hasta ESPERA_429_MAX
+    ESPERA_429_MAX = 300
+    TOKEN_MARGEN = 600           # renovar el token 10 min antes de que caduque
+
+    # Estado compartido entre hilos: token y pausa global por límite de peticiones
+    estado = {'token': None, 'expiry': 0, 'pausa_hasta': 0.0, 'cancelado': False}
+    lock = threading.Lock()
+    def comprobar_parada():
+        """Si la descarga se ha interrumpido por un error, los hilos de detalle terminan."""
+        if estado['cancelado']:
+            raise DescargaInterrumpida("Padrón ATM: descarga interrumpida")
+
+    def dormir(segundos):
+        """time.sleep que termina antes si la descarga se ha interrumpido."""
+        fin = time.time() + segundos
+        while True:
+            comprobar_parada()
+            resto = fin - time.time()
+            if resto <= 0:
+                return
+            time.sleep(min(1.0, resto))
+
     def obtener_token():
+        response = requests.post(url_auth, json=credenciales, timeout=60)
+        response.raise_for_status()
+        accesstoken = response.json().get("accesstoken", {}) or {}
+        token = accesstoken.get("token")
+        if not token:
+            raise Exception("Padrón ATM: no se obtuvo el token de autenticación.")
+        estado['token'] = token
         try:
-            response = requests.post(url_auth, json=credenciales)
-            response.raise_for_status()
-            data = response.json()
-            token = data.get("accesstoken", {}).get("token")
-            if not token:
-                print("No se obtuvo el token de autenticación.")
-                return None
-            return token
-        except requests.RequestException as e:
-            print(f"Error en la solicitud de autenticación: {e}")
-            return None
+            estado['expiry'] = float(accesstoken.get('expiry') or 0)
+        except (TypeError, ValueError):
+            estado['expiry'] = 0
+        if not estado['expiry']:
+            estado['expiry'] = time.time() + 6 * 3600
 
-    token = obtener_token()
-    if not token:
+    def token_actual(forzar=False):
+        with lock:
+            if forzar or not estado['token'] or time.time() > estado['expiry'] - TOKEN_MARGEN:
+                obtener_token()
+            return estado['token']
+
+    def peticion(method, url, **kwargs):
+        """Petición con reintentos. Devuelve la respuesta 200 o la última respuesta/excepción."""
+        espera_429 = ESPERA_429_INICIAL
+        ultimo_error = None
+        token_renovado = False
+        for intento in range(1, MAX_INTENTOS + 1):
+            # Respetar la pausa global si otro hilo ha recibido un 429
+            comprobar_parada()
+            pausa = estado['pausa_hasta'] - time.time()
+            if pausa > 0:
+                dormir(pausa)
+            headers = {"Authorization": f"Bearer {token_actual()}"}
+            try:
+                response = requests.request(method, url, headers=headers, timeout=120, **kwargs)
+            except requests.RequestException as e:
+                ultimo_error = e
+                dormir(min(5 * intento, 60))
+                continue
+
+            if response.status_code == 200:
+                return response
+
+            ultimo_error = f"HTTP {response.status_code}: {response.text[:200]}"
+            if response.status_code == 429:
+                retry_after = response.headers.get('Retry-After')
+                try:
+                    espera = float(retry_after) if retry_after else espera_429
+                except ValueError:
+                    espera = espera_429
+                with lock:
+                    nueva_pausa = time.time() + espera
+                    if nueva_pausa > estado['pausa_hasta']:
+                        estado['pausa_hasta'] = nueva_pausa
+                        logger.info(f"Padrón ATM: límite de peticiones alcanzado, esperando {int(espera)} s.")
+                        print(f"Padrón ATM: límite de peticiones alcanzado, esperando {int(espera)} s.")
+                espera_429 = min(espera_429 * 2, ESPERA_429_MAX)
+                continue
+            if response.status_code == 401 and not token_renovado:
+                token_actual(forzar=True)
+                token_renovado = True
+                continue
+            if response.status_code >= 500:
+                dormir(min(5 * intento, 60))
+                continue
+            # Otros 4xx (p. ej. 404 documento no encontrado): no se reintenta
+            raise requests.HTTPError(ultimo_error, response=response)
+        raise Exception(f"Padrón ATM: agotados {MAX_INTENTOS} intentos en {url}: {ultimo_error}")
+
+    def obtener_documento(hab):
+        tipodocu = hab.get('tipodocu')
+        if tipodocu == '1':
+            return (hab.get('dni') or '') + (hab.get('nif') or '')
+        if tipodocu == '2':
+            return hab.get('pasaporte')
+        if tipodocu == '3':
+            return (hab.get('lextr') or '') + (hab.get('dni') or '') + (hab.get('nif') or '')
         return None
-
-    headers = {"Authorization": f"Bearer {token}"}
-    token_time = time.time()
-    start = 0
-    length = 1000  # MÁS registros por página para menos llamadas
-
-    conn_str = f"postgresql://{GEOETL_DB['user']}:{GEOETL_DB['password']}@{GEOETL_DB['host']}:{GEOETL_DB['port']}/{GEOETL_DB['database']}"
-    engine = create_engine(conn_str)
-
-    buffer = []
-    first = True
 
     def obtener_detalle(documento):
         try:
-            response = requests.get(url_detalle.format(documento), headers=headers, timeout=15)
-            response.raise_for_status()
-            return documento, response.json()
+            return documento, peticion('GET', url_detalle.format(documento)).json(), None
+        except DescargaInterrumpida:
+            raise
         except Exception as e:
-            print(f"Error con documento {documento}: {e}")
-            return documento, None
+            return documento, None, e
 
-    while True:
-        if time.time() - token_time > 21600:
-            print("Han pasado 6 horas, obteniendo un nuevo token...")
-            token = obtener_token()
-            if not token:
-                return None
-            headers = {"Authorization": f"Bearer {token}"}
-            token_time = time.time()
+    SECCIONES = (('habitante', ''), ('lastmovimiento', '_lastmovimiento'),
+                 ('vivienda', '_vivienda'), ('domicilio', '_domicilio'))
 
-        params = {
-            "id": 1,
-            "start": start,
-            "length": length,
-            "sort": None,
-            "order": None,
-            "gettotal": True,
-            "filtro": None,
-            "columns": [{"name": None, "data": None}]
-        }
+    def aplanar(data):
+        partes = {}
+        for clave, _ in SECCIONES:
+            d = data.get(clave) or {}
+            d = dict(d) if isinstance(d, dict) else {}
+            d.pop("tabla", None)
+            partes[clave] = d
+        conteo = defaultdict(int)
+        for d in partes.values():
+            for k in d:
+                conteo[k] += 1
+        duplicadas = {k for k, n in conteo.items() if n > 1 and not k.startswith("id")}
+        flat = {}
+        for clave, sufijo in SECCIONES:
+            for k, v in partes[clave].items():
+                nombre = f"{k}{sufijo}" if (sufijo and k in duplicadas) else k
+                if isinstance(v, (dict, list)):
+                    v = json.dumps(v, ensure_ascii=False, default=str)
+                flat[nombre] = v
+        return flat
 
-        try:
-            response_list = requests.post(url_list, headers=headers, json=params)
-            response_list.raise_for_status()
-            habitantes = response_list.json().get('data', [])
-        except requests.RequestException as e:
-            print(f"Error al obtener la lista de habitantes: {e}")
-            break
+    token_actual(forzar=True)
 
-        if not habitantes:
-            break
+    BATCH_SIZE = 500
+    conn_str = f"postgresql://{GEOETL_DB['user']}:{GEOETL_DB['password']}@{GEOETL_DB['host']}:{GEOETL_DB['port']}/{GEOETL_DB['database']}"
+    engine = create_engine(conn_str)
+    buffer = []
+    columnas_tabla = None   # columnas de la tabla destino tras el primer lote
+    insertados = 0
 
-        print(f'Consultando los habitantes del {start} al {length + start}')
-        documentos = []
+    def q(identificador):
+        return '"' + str(identificador).replace('"', '""') + '"'
 
-        for hab in habitantes:
-            if hab.get('bfechabaja') is True:
-                continue
-
-            tipodocu = hab.get('tipodocu')
-            documento = None
-
-            if tipodocu == '1':
-                documento = (hab.get('dni') or '') + (hab.get('nif') or '')
-            elif tipodocu == '2':
-                documento = hab.get('pasaporte')
-            elif tipodocu == '3':
-                documento = (hab.get('lextr') or '') + (hab.get('dni') or '') + (hab.get('nif') or '')
-
-            if documento:
-                documentos.append(documento)
-
-        with ThreadPoolExecutor(max_workers=10) as executor:
-            futures = [executor.submit(obtener_detalle, doc) for doc in documentos]
-
-            for future in as_completed(futures):
-                documento, data = future.result()
-                if not data:
-                    continue
-
-                habitante = data.get('habitante', {})
-                lastmov = data.get('lastmovimiento', {})
-                vivienda = data.get('vivienda', {})
-                domicilio = data.get('domicilio', {})
-
-                for dic in (habitante, lastmov, vivienda, domicilio):
-                    dic.pop("tabla", None)
-
-                all_keys = list(habitante.keys()) + list(lastmov.keys()) + list(vivienda.keys()) + list(domicilio.keys())
-                duplicated_keys = {k for k in all_keys if all_keys.count(k) > 1 and not k.startswith("id")}
-
-                def agregar_sufijo(diccionario, sufijo):
-                    return {
-                        (f"{k}{sufijo}" if k in duplicated_keys else k): v
-                        for k, v in diccionario.items()
-                    }
-
-                flat_data = {
-                    **habitante,
-                    **agregar_sufijo(lastmov, "_lastmovimiento"),
-                    **agregar_sufijo(vivienda, "_vivienda"),
-                    **agregar_sufijo(domicilio, "_domicilio")
-                }
-
-                buffer.append(flat_data)
-
-                if len(buffer) >= 500:
-                    df = pd.DataFrame(buffer)
-                    try:
-                        if first:
-                            df.to_sql(table_name, con=engine, schema=GEOETL_DB['schema'], if_exists='replace', index=False)
-                            first = False
-                        else:
-                            df.to_sql(table_name, con=engine, schema=GEOETL_DB['schema'], if_exists='append', index=False)
-                    except Exception as e:
-                        print(f"Error al insertar en base de datos: {e}")
-                    buffer.clear()
-
-        if len(habitantes) < length:
-            break
-
-        start += length
-
-    if buffer:
+    def volcar_lote():
+        """Inserta el buffer. Añade a la tabla las columnas nuevas antes de insertar."""
+        nonlocal columnas_tabla, insertados
+        if not buffer:
+            return
         df = pd.DataFrame(buffer)
         try:
-            if first:
+            if columnas_tabla is None:
                 df.to_sql(table_name, con=engine, schema=GEOETL_DB['schema'], if_exists='replace', index=False)
+                columnas_tabla = set(df.columns)
             else:
+                nuevas = [c for c in df.columns if c not in columnas_tabla]
+                if nuevas:
+                    with engine.begin() as con:
+                        for col in nuevas:
+                            con.execute(sa_text(
+                                f"ALTER TABLE {q(GEOETL_DB['schema'])}.{q(table_name)} ADD COLUMN IF NOT EXISTS {q(col)} text"))
+                    columnas_tabla.update(nuevas)
                 df.to_sql(table_name, con=engine, schema=GEOETL_DB['schema'], if_exists='append', index=False)
         except Exception as e:
-            print(f"Error al insertar en base de datos (final): {e}")
+            raise Exception(f"Padrón ATM: error al insertar un lote de {len(df)} registros: {e}")
+        insertados += len(df)
+        buffer.clear()
 
-    engine.dispose()
+    resumen = defaultdict(int)
+    total_api = None
+    start = 0
+
+    try:
+        while True:
+            body = {
+                "id": 1,
+                "start": start,
+                "length": PAGE_LENGTH,
+                "sort": None,
+                "order": None,
+                "gettotal": True,
+                "filtro": None,
+                "columns": [{"name": None, "data": None}]
+            }
+            try:
+                respuesta = peticion('POST', url_list, json=body).json()
+            except Exception as e:
+                raise Exception(f"Padrón ATM: error al obtener la lista de habitantes (start={start}): {e}")
+
+            comprobar_parada()
+            habitantes = respuesta.get('data', []) or []
+            if total_api is None:
+                total_api = respuesta.get('total')
+            if not habitantes:
+                break
+
+            resumen['listado'] += len(habitantes)
+            msg = f"Padrón ATM: habitantes {start}-{start + len(habitantes)} de {total_api} (insertados {insertados})"
+            logger.info(msg)
+            print(msg)
+
+            documentos = []
+            for hab in habitantes:
+                if hab.get('bfechabaja') is True:
+                    resumen['bajas'] += 1
+                    continue
+                documento = obtener_documento(hab)
+                if documento:
+                    documentos.append(documento)
+                else:
+                    resumen['sin_documento'] += 1
+
+            with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
+                pendientes = {executor.submit(obtener_detalle, doc) for doc in documentos}
+                try:
+                    while pendientes:
+                        hechos, pendientes = futures_wait(pendientes, timeout=2, return_when=FIRST_COMPLETED)
+                        comprobar_parada()
+                        for future in hechos:
+                            documento, data, error = future.result()
+                            if error is not None or not data:
+                                resumen['detalle_error'] += 1
+                                print(f"Padrón ATM: error con un documento: {error}")
+                                continue
+                            buffer.append(aplanar(data))
+                            resumen['detalle_ok'] += 1
+                            if len(buffer) >= BATCH_SIZE:
+                                volcar_lote()
+                except BaseException:
+                    # Error: que los hilos de detalle terminen enseguida
+                    estado['cancelado'] = True
+                    for future in pendientes:
+                        future.cancel()
+                    raise
+
+            if len(habitantes) < PAGE_LENGTH:
+                break
+            start += PAGE_LENGTH
+
+        volcar_lote()
+    finally:
+        engine.dispose()
+
+    msg = (f"Padrón ATM: total API={total_api}, listado={resumen['listado']}, bajas={resumen['bajas']}, "
+           f"sin documento={resumen['sin_documento']}, detalle OK={resumen['detalle_ok']}, "
+           f"detalle con error={resumen['detalle_error']}, insertados={insertados}")
+    logger.info(msg)
+    print(msg)
+
+    if total_api is not None and resumen['listado'] < int(total_api):
+        raise Exception(f"Padrón ATM: el listado devolvió {resumen['listado']} habitantes de {total_api} declarados por el API.")
+    if not insertados:
+        raise Exception(f"Padrón ATM: no se ha obtenido ningún habitante (total API={total_api}).")
+
     return [table_name]
 
 
