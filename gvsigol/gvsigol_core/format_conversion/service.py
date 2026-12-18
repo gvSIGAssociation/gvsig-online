@@ -19,6 +19,7 @@ import re
 import shutil
 import tempfile
 import time
+import unicodedata
 import uuid
 import zipfile
 
@@ -242,7 +243,11 @@ def discard_upload(upload_id):
 
 
 def safe_name(value, default='layer'):
-    name = re.sub(r'[^A-Za-z0-9_\-]+', '_', str(value or ''), flags=re.ASCII).strip('_')
+    # Las letras acentuadas pierden el acento (Polígonos -> Poligonos) en vez de
+    # convertirse en '_': el nombre sigue siendo ASCII, seguro en ZIP y Shapefile.
+    value = unicodedata.normalize('NFKD', str(value or ''))
+    value = ''.join(c for c in value if not unicodedata.combining(c))
+    name = re.sub(r'[^A-Za-z0-9_\-]+', '_', value, flags=re.ASCII).strip('_')
     return (name or default)[:60]
 
 
