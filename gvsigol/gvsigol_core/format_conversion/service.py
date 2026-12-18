@@ -12,6 +12,8 @@ Flujo:
 Las carpetas de trabajo caducan a los FORMATCONVERTER_TTL_MINUTES y se borran
 en cada petición (cleanup_expired), sin tareas programadas.
 """
+import contextlib
+import contextvars
 import json
 import logging
 import os
@@ -82,6 +84,11 @@ TIMEOUT_CMD = shutil.which('timeout')
 TIMEOUT_RETURN_CODES = (124, 137)
 
 
+# Opciones de configuración de GDAL añadidas mientras dura una operación (p. ej.
+# la codificación de un Shapefile elegida por el usuario).
+_EXTRA_CONFIG = contextvars.ContextVar('formatconverter_extra_config', default=None)
+
+
 def _harden(tool):
     """
     Envuelve la ejecución de una herramienta de gdaltools: corta la red de GDAL
@@ -94,7 +101,9 @@ def _harden(tool):
     def _do_execute(args):
         args = list(args)
         config = []
-        for key, value in SAFE_CONFIG_OPTIONS.items():
+        options = dict(_EXTRA_CONFIG.get() or {})
+        options.update(SAFE_CONFIG_OPTIONS)
+        for key, value in options.items():
             config += ['--config', key, value]
         command = [args[0]] + config + args[1:]
         if TIMEOUT_CMD and seconds:
@@ -793,6 +802,78 @@ def _source_srs(layer, s_srs):
     return None if layer['has_srs'] else s_srs
 
 
+# ---------------------------------------------------------------------------
+# Codificación de los datos alfanuméricos
+# ---------------------------------------------------------------------------
+# Solo Shapefile (.dbf) y CSV pueden no declarar cómo está codificado el texto.
+# 'auto': lo que detecta GDAL (en Shapefile, el .cpg/LDID o, si no hay, la
+# comprobación de _ensure_shapefile_encoding).
+ENCODINGS = {
+    'auto': None,
+    'utf-8': 'UTF-8',
+    'iso-8859-1': 'ISO-8859-1',
+    'windows-1252': 'CP1252',
+}
+ENCODING_DRIVERS = ('ESRI Shapefile', 'CSV')
+
+
+def _encoding_kind(path):
+    """'shp', 'csv' o None según el dataset subido."""
+    if os.path.isdir(path):
+        return 'shp'
+    ext = os.path.splitext(path)[1].lower()
+    if ext in ('.shp', '.dbf'):
+        return 'shp'
+    if ext == '.csv':
+        return 'csv'
+    return None
+
+
+def validate_encoding(value):
+    key = str(value or 'auto').strip().lower()
+    if key not in ENCODINGS:
+        raise ConversionError('invalid_encoding')
+    return key
+
+
+@contextlib.contextmanager
+def encoded_source(path, encoding, work_dir):
+    """
+    Ruta del dataset leído con la codificación indicada. Shapefile: opción
+    SHAPE_ENCODING de GDAL. CSV: GDAL lo lee siempre como UTF-8, así que se usa
+    una copia recodificada a UTF-8 en work_dir (que se borra al salir).
+    """
+    charset = ENCODINGS[validate_encoding(encoding)]
+    kind = _encoding_kind(path)
+    if not charset or not kind:
+        yield path
+        return
+    token = None
+    copy_dir = None
+    try:
+        if kind == 'shp':
+            token = _EXTRA_CONFIG.set({'SHAPE_ENCODING': charset})
+            yield path
+            return
+        copy_dir = os.path.join(work_dir, 'enc_' + uuid.uuid4().hex)
+        os.makedirs(copy_dir)
+        folder = os.path.dirname(path)
+        stem = os.path.splitext(os.path.basename(path))[0].lower()
+        for name in os.listdir(folder):  # .csvt, .prj... del mismo nombre
+            if os.path.splitext(name)[0].lower() == stem and name != os.path.basename(path):
+                shutil.copy2(os.path.join(folder, name), os.path.join(copy_dir, name))
+        target = os.path.join(copy_dir, os.path.basename(path))
+        with open(path, 'r', encoding=charset, errors='replace', newline='') as src, \
+                open(target, 'w', encoding='utf-8', newline='') as dst:
+            shutil.copyfileobj(src, dst, 1024 * 1024)
+        yield target
+    finally:
+        if token is not None:
+            _EXTRA_CONFIG.reset(token)
+        if copy_dir:
+            shutil.rmtree(copy_dir, ignore_errors=True)
+
+
 def inspect_dataset(path):
     text = _ogrinfo(path, 'ogrinfo', readonly=True, alltables=True, summary=True)
     driver = None
@@ -826,7 +907,8 @@ def inspect_dataset(path):
                 if not layer['has_srs']:
                     layer.update(has_srs=True, srs=epsg, srs_name=srs_name or epsg,
                                  sidecar_srs=epsg)
-    return {'driver': driver, 'layers': layers}
+    return {'driver': driver, 'layers': layers,
+            'encoding_selectable': driver in ENCODING_DRIVERS}
 
 
 # ---------------------------------------------------------------------------
@@ -924,11 +1006,37 @@ def convert(upload_id, output_format, layer_names=None, t_srs=None, s_srs=None,
     Convierte las capas pedidas. Devuelve (ruta_fichero, nombre_descarga, mime).
     El fichero está en una carpeta de salida propia que el llamador debe borrar.
     """
+    options = options or {}
+    path, base_name = source_path(upload_id)
+    with encoded_source(path, options.get('encoding'), upload_dir(upload_id)) as source:
+        if output_format == 'shp' and (_EXTRA_CONFIG.get() or {}).get('SHAPE_ENCODING'):
+            # SHAPE_ENCODING de GDAL afecta también a la escritura: el Shapefile de
+            # salida quedaría en esa codificación con un .cpg UTF-8. Se lee primero a
+            # un GeoPackage temporal y se convierte desde él, sin la opción.
+            tmp_dir = os.path.join(upload_dir(upload_id), 'enc_' + uuid.uuid4().hex)
+            os.makedirs(tmp_dir)
+            token = None
+            try:
+                gpkg = os.path.join(tmp_dir, 'data.gpkg')
+                names = [layer['name'] for layer in inspect_dataset(source)['layers']]
+                for index, name in enumerate(names):
+                    _ogr2ogr(source, gpkg, 'GPKG', in_table=name, out_table=name,
+                             update=index > 0)
+                token = _EXTRA_CONFIG.set(None)
+                return _convert(upload_id, gpkg, base_name, output_format, layer_names,
+                                t_srs, s_srs, options)
+            finally:
+                if token is not None:
+                    _EXTRA_CONFIG.reset(token)
+                shutil.rmtree(tmp_dir, ignore_errors=True)
+        return _convert(upload_id, source, base_name, output_format, layer_names,
+                        t_srs, s_srs, options)
+
+
+def _convert(upload_id, path, base_name, output_format, layer_names, t_srs, s_srs, options):
     spec = fmt.OUTPUT_FORMATS.get(output_format)
     if not spec:
         raise ConversionError('unsupported_output')
-    options = options or {}
-    path, base_name = source_path(upload_id)
     info = inspect_dataset(path)
     available = [layer['name'] for layer in info['layers']]
     selected = [name for name in (layer_names or available) if name in available]
@@ -1084,9 +1192,57 @@ def convert(upload_id, output_format, layer_names=None, t_srs=None, s_srs=None,
     return single, os.path.basename(single), spec['mime'], out_dir
 
 
-def preview(upload_id, layer_name, s_srs=None, geometry=None):
+def preview(upload_id, layer_name, s_srs=None, geometry=None, encoding=None):
     """GeoJSON (EPSG:4326) con los primeros elementos de una capa, para el mapa."""
     path, _ = source_path(upload_id)
+    with encoded_source(path, encoding, upload_dir(upload_id)) as source:
+        return _preview(upload_id, source, layer_name, s_srs, geometry)
+
+
+def inspect_upload(upload_id, encoding=None):
+    """Capas y campos de una subida, leídos con la codificación indicada."""
+    path, _ = source_path(upload_id)
+    with encoded_source(path, encoding, upload_dir(upload_id)) as source:
+        return inspect_dataset(source)
+
+
+DATA_PREVIEW_ROWS = 50
+
+
+def data_rows(upload_id, layer_name, encoding=None, limit=DATA_PREVIEW_ROWS):
+    """Primeras filas (solo atributos) de una capa, para revisar los datos."""
+    path, _ = source_path(upload_id)
+    with encoded_source(path, encoding, upload_dir(upload_id)) as source:
+        info = inspect_dataset(source)
+        layer = next((l for l in info['layers'] if l['name'] == layer_name), None)
+        if layer is None:
+            raise ConversionError('layer_not_found', status=404)
+        out_dir = os.path.join(upload_dir(upload_id), 'data_' + uuid.uuid4().hex)
+        os.makedirs(out_dir)
+        try:
+            out = os.path.join(out_dir, 'data.geojson')
+            _ogr2ogr(source, out, 'GeoJSON', out_table='data',
+                     sql='%s LIMIT %d' % (_layer_sql(layer_name), int(limit)),
+                     geom_type='NONE')
+            with open(out, 'rb') as fh:
+                raw = fh.read()
+        finally:
+            shutil.rmtree(out_dir, ignore_errors=True)
+    try:
+        text = raw.decode('utf-8')
+    except UnicodeDecodeError:
+        text = raw.decode('latin-1')
+    features = json.loads(text).get('features') or []
+    return {
+        'layer': layer_name,
+        'fields': [field['name'] for field in layer['fields']],
+        'rows': [feature.get('properties') or {} for feature in features],
+        'total': layer['feature_count'],
+        'limit': int(limit),
+    }
+
+
+def _preview(upload_id, path, layer_name, s_srs, geometry):
     info = inspect_dataset(path)
     layer = next((l for l in info['layers'] if l['name'] == layer_name), None)
     if layer is None:
