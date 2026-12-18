@@ -94,13 +94,13 @@ class GvsigolOIDCAuthenticationBackend(OIDCAuthenticationBackend):
             return None
          
     def create_user(self, claims):
-        email = claims.get('email')
+        email = claims.get('email') or '' # ensure None values are stored as empty string
         username = claims.get('username', '')
         django_roles = claims.get('gvsigol_roles', [])
         user = self.UserModel.objects.create_user(username,
             email=email,
-            first_name = claims.get('given_name', ''),
-            last_name = claims.get('family_name', ''),
+            first_name = claims.get('given_name') or '',
+            last_name = claims.get('family_name') or '',
             is_superuser = (MAIN_SUPERUSER_ROLE in django_roles),
             is_staff = (STAFF_ROLE in django_roles or MAIN_SUPERUSER_ROLE in django_roles)
         )
@@ -125,9 +125,9 @@ class GvsigolOIDCAuthenticationBackend(OIDCAuthenticationBackend):
         return user
 
     def default_update_user(self, user, claims):
-        user.email = claims.get('email', '')
-        user.first_name = claims.get('given_name', '')
-        user.last_name = claims.get('family_name', '')
+        user.email = claims.get('email') or '' # ensure None values are stored as empty string
+        user.first_name = claims.get('given_name') or ''
+        user.last_name = claims.get('family_name') or ''
         django_roles = claims.get('gvsigol_roles', [])
         was_staff = user.is_staff or user.is_superuser
         user.is_superuser = (MAIN_SUPERUSER_ROLE in django_roles)
