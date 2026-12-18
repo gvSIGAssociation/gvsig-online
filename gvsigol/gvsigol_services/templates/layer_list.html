@@ -126,6 +126,7 @@
 			</div>
 			<div class="modal-body">
 				<p>{% trans "The layer will be removed, Do you want continue?" %}</p>
+				{% include "_layer_delete_trash_option.html" %}
 			</div>
 			<div class="modal-footer">
 				<button id="button-delete-layer-cancel" type="button" class="btn btn-default" data-dismiss="modal">{% trans "Cancel" %}</button>
@@ -221,6 +222,7 @@ $(document).ready(function() {
 			updateThumbnail(data, row);
 
 		} else if (this.name == "button-delete-layer"){
+	        golLayerTrashOption.prepare(data[0]);
 	        deleteLayer(data, row);
 	        
 	    } else if (this.name == "button-refresh-extent"){
@@ -310,16 +312,27 @@ $(document).ready(function() {
 	}
 
 	function deleteLayer(data, row){
-		$('#button-delete-layer-accept').click( function() {
+		// off(): si no, al cancelar y borrar otra capa se borraban las dos
+		$('#button-delete-layer-accept').off('click').on('click', function() {
 			$("body").overlay();
 			$.ajax({
 				type: 'POST',
 				async: false,
 				url: '/gvsigonline/services/layer_delete/' + data[0] + '/',
+				data: golLayerTrashOption.postData(),
 				beforeSend:function(xhr){
 				    xhr.setRequestHeader('X-CSRFToken', Cookies.get('csrftoken'));
 				},
 				success	:function(response){
+					var trashWarning = golLayerTrashOption.warningOf(response);
+					if (trashWarning) {
+						// La capa se borró, pero su tabla no se pudo mover a la papelera
+						$('#modal-delete-layer').modal('hide');
+						$.overlayout();
+						row.remove().draw(false);
+						messageBox.show('warning', trashWarning);
+						return;
+					}
 					try{
 						var json_response = JSON.parse(response);
 						if( json_response.hasOwnProperty("status") && json_response["status"] == "ERROR"){

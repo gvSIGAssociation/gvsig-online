@@ -268,6 +268,7 @@
 			</div>
 			<div class="modal-body">
 				<p>{% trans "The layer will be removed, Do you want continue?" %}</p>
+				{% include "_layer_delete_trash_option.html" %}
 			</div>
 			<div class="modal-footer">
 				<button id="button-delete-layer-cancel" type="button" class="btn btn-default" data-dismiss="modal">{% trans "Cancel" %}</button>
@@ -373,6 +374,7 @@
 				type: 'POST',
 				async: false,
 				url: '/gvsigonline/services/layer_delete/' + data + '/',
+				data: golLayerTrashOption.postData(),
 				beforeSend:function(xhr){
 				    xhr.setRequestHeader('X-CSRFToken', Cookies.get('csrftoken'));
 				},
@@ -380,6 +382,10 @@
 					$('#modal-delete-layer').modal('hide');
 					removeLayerFromToc(data);
 					$.overlayout();
+					var trashWarning = golLayerTrashOption.warningOf(response);
+					if (trashWarning) {
+						messageBox.show('warning', trashWarning);
+					}
 				},
 				error: function(){
 					$.overlayout();
@@ -426,8 +432,10 @@
 				clearCache(data);
 
 			} else if (this.name == "button-delete-layer"){
+		        golLayerTrashOption.prepare(data);
 		        deleteLayer(data);
 		    } else if (this.name == "button-delete-externallayer"){
+		        golLayerTrashOption.prepare(data);
 		    	deleteExternalLayer(data);
 		    }
 		});

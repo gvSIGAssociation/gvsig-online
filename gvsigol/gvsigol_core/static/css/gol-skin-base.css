@@ -13,6 +13,18 @@
    ================================================================= */
 
 /* -----------------------------------------------------------------
+   Documento
+   ----------------------------------------------------------------- */
+/* Al pasarse con el scroll (rebote del touchpad en Firefox, Chrome en Mac,
+   Safari) se veía el fondo blanco de <body> como un recuadro encima de la
+   cabecera o debajo del pie. Sin rebote, y si algún navegador lo hace igual,
+   el fondo que asoma es el del contenido. */
+html:has(> body[class*="skin-"]) {
+	overscroll-behavior-y: none;
+	background-color: #f0f3f6;
+}
+
+/* -----------------------------------------------------------------
    Cabecera
    ----------------------------------------------------------------- */
 body[class*="skin-"] .main-header .navbar {

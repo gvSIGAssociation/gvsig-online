@@ -1,0 +1,501 @@
+{% extends "base.html" %}
+{% load static %}
+{% load i18n %}
+
+{% block header %}
+<link rel="stylesheet" href="{% static "css/gol-form-page.css" %}">
+<link rel="stylesheet" href="{% static "css/gol-list-page.css" %}">
+<link rel="stylesheet" href="{% static "css/gol-form-modal.css" %}">
+<link rel="stylesheet" href="{% static "css/gol-alerts.css" %}">
+<link rel="stylesheet" href="{% static "css/gol-datastore-resources.css" %}">
+{% endblock %}
+
+{% block breadcrumbs %}{% trans "Unpublished resources" as crumb_title %}{% url 'datastore_update' datastore.id as parent_url %}{% include "_gol_crumbs_slot.html" with parent_label=datastore.name parent_url=parent_url title=crumb_title %}{% endblock %}
+
+{% block content %}
+<div class="row">
+	<div class="col-md-12">
+		<div class="pf-topbar">
+			<a href="{% url 'datastore_list' %}" class="btn-pf-back"><i class="fa fa-chevron-left"></i> {% trans "Back" %}</a>
+		</div>
+
+		<div id="dr-results" class="pl-flash dr-results" style="display:none"></div>
+
+		{% if not managed %}
+		<div class="dr-callout dr-callout--info">
+			<i class="fa fa-info-circle" aria-hidden="true"></i>
+			<p>{% trans "Only the resources of PostGIS datastores in the gvSIG Online database can be removed, and never those of the public schema. This datastore does not meet these conditions." %}</p>
+		</div>
+		{% else %}
+
+		<!-- Recursos sin publicar -->
+		<div class="pl-panel dr-panel">
+			<div class="pl-panel__header">
+				<h3 class="pl-panel__title"><i class="fa fa-database"></i>{% trans "Unpublished resources" %}<span class="dr-count">{{ resources|length }}</span></h3>
+				{% if not resources_error and resources or not resources_error and published %}
+				<div class="pl-panel__actions">
+					<form class="pl-search-form" id="dr-search-form" role="search" onsubmit="return false;">
+						<input type="text" id="dr-search" class="form-control" placeholder="{% trans "Search..." %}" aria-label="{% trans "Search..." %}" autocomplete="off">
+						<button type="submit" class="btn-search" tabindex="-1" aria-hidden="true"><i class="fa fa-search"></i></button>
+						<button type="button" class="btn-clear" id="dr-search-clear" title="{% trans "Clear search" %}" aria-label="{% trans "Clear search" %}" hidden><i class="fa fa-times"></i></button>
+					</form>
+				</div>
+				{% endif %}
+			</div>
+			<div class="pl-panel__body">
+				<div class="dr-callout dr-callout--info">
+					<i class="fa fa-info-circle" aria-hidden="true"></i>
+					<p>{% blocktrans with schema=datastore.get_schema_name %}Tables and views of the schema «{{ schema }}» that are not published as a layer (the ones offered when publishing a layer). Moving them to the trash frees their name; they can be restored or deleted permanently from the trash below.{% endblocktrans %}</p>
+				</div>
+				{% if other_datastores %}
+				<div class="dr-callout dr-callout--info">
+					<i class="fa fa-link" aria-hidden="true"></i>
+					<p>{% blocktrans with names=other_datastores|join:", " %}Other datastores use this same schema: {{ names }}. Their layers and SQL views also count as published, and the trash is shared.{% endblocktrans %}</p>
+				</div>
+				{% endif %}
+				{% if resources_error %}
+				<div class="dr-callout dr-callout--warn"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i><p>{{ resources_error }}</p></div>
+				{% elif resources or published %}
+				<div class="dr-toolbar">
+					{% if published %}
+					<label class="dr-toggle" for="dr-show-published"><input type="checkbox" id="dr-show-published"> {% trans "Also show the published ones" %} <span class="dr-toggle-count">({{ published|length }})</span></label>
+					{% endif %}
+					<span class="dr-selected" id="dr-selected"></span>
+					<span class="dr-spacer"></span>
+					<button type="button" id="dr-trash-selected" class="btn-pl-outline dr-btn-danger" disabled><i class="fa fa-trash-o"></i> {% trans "Move to trash" %}</button>
+				</div>
+				<p class="dr-empty" id="dr-empty-unpublished"{% if resources %} style="display:none"{% endif %}><i class="fa fa-check-circle-o" aria-hidden="true"></i>{% trans "There are no unpublished resources." %}</p>
+				<table class="pl-table table" id="dr-resources-table"{% if not resources %} style="display:none"{% endif %}>
+					<thead>
+						<tr>
+							<th class="dr-col-check"><input type="checkbox" id="dr-check-all" aria-label="{% trans "Select all" %}"></th>
+							<th data-sort="text">{% trans "Name" %}</th>
+							<th data-sort="text">{% trans "Type" %}</th>
+							<th class="dr-col-num" data-sort="num">{% trans "Rows (approx.)" %}</th>
+							<th class="dr-col-num" data-sort="num">{% trans "Size" %}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{% for r in resources %}
+						<tr class="dr-row" data-name="{{ r.name|lower }}">
+							<td class="dr-col-check"><input type="checkbox" class="dr-check" value="{{ r.name }}" aria-label="{{ r.name }}"></td>
+							<td class="dr-name" data-sort="{{ r.name|lower }}">{{ r.name }}</td>
+							<td>{% if r.kind == 'view' %}<span class="dr-kind">{% trans "View" %}</span>{% elif r.kind == 'matview' %}<span class="dr-kind">{% trans "Materialized view" %}</span>{% elif r.kind %}<span class="dr-kind">{% trans "Table" %}</span>{% endif %}</td>
+							<td class="dr-col-num" data-sort="{{ r.rows|default_if_none:"-1" }}">{% if r.rows is not None %}{{ r.rows }}{% else %}—{% endif %}</td>
+							<td class="dr-col-num" data-sort="{{ r.size|default_if_none:"-1" }}">{% if r.size is not None %}{{ r.size|filesizeformat }}{% else %}—{% endif %}</td>
+						</tr>
+						{% endfor %}
+						{% for r in published %}
+						<tr class="dr-row dr-published" data-name="{{ r.name|lower }}" style="display:none">
+							<td class="dr-col-check"><i class="fa fa-lock" aria-hidden="true" title="{% trans "Published: it cannot be deleted" %}"></i><span class="sr-only">{% trans "Published: it cannot be deleted" %}</span></td>
+							<td data-sort="{{ r.name|lower }}"><span class="dr-name">{{ r.name }}</span> <span class="dr-pub-badge">{% trans "Published" %}</span>
+								<span class="pl-cell-note">{% if r.sqlview %}{% trans "SQL view of gvSIG Online" %}{% if r.layers %} · {% endif %}{% endif %}{% for l in r.layers %}{% if forloop.first %}{% trans "Layer" %}: {% else %}, {% endif %}<a href="{% url 'layer_update' l.id %}">{{ l.title }}</a>{% if l.datastore %} ({% blocktrans with name=l.datastore %}datastore {{ name }}{% endblocktrans %}){% endif %}{% endfor %}</span></td>
+							<td>{% if r.kind == 'view' %}<span class="dr-kind">{% trans "View" %}</span>{% elif r.kind == 'matview' %}<span class="dr-kind">{% trans "Materialized view" %}</span>{% elif r.kind %}<span class="dr-kind">{% trans "Table" %}</span>{% endif %}</td>
+							<td class="dr-col-num" data-sort="{{ r.rows|default_if_none:"-1" }}">{% if r.rows is not None %}{{ r.rows }}{% else %}—{% endif %}</td>
+							<td class="dr-col-num" data-sort="{{ r.size|default_if_none:"-1" }}">{% if r.size is not None %}{{ r.size|filesizeformat }}{% else %}—{% endif %}</td>
+						</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+				<div class="pl-server-pagination dr-pager" id="dr-resources-pager"></div>
+				<p class="dr-no-match" id="dr-no-match">{% trans "No resource matches the search." %}</p>
+				{% else %}
+				<p class="dr-empty"><i class="fa fa-check-circle-o" aria-hidden="true"></i>{% trans "There are no unpublished resources." %}</p>
+				{% endif %}
+			</div>
+		</div>
+
+		<!-- Papelera -->
+		<div class="pl-panel dr-panel">
+			<div class="pl-panel__header">
+				<h3 class="pl-panel__title"><i class="fa fa-trash"></i>{% trans "Trash" %}<span class="dr-count">{{ trashed|length }}</span></h3>
+				{% if trashed %}
+				<div class="pl-panel__actions">
+					<form class="pl-search-form" id="dr-trash-search-form" role="search" onsubmit="return false;">
+						<input type="text" id="dr-trash-search" class="form-control" placeholder="{% trans "Search..." %}" aria-label="{% trans "Search..." %}" autocomplete="off">
+						<button type="submit" class="btn-search" tabindex="-1" aria-hidden="true"><i class="fa fa-search"></i></button>
+						<button type="button" class="btn-clear" id="dr-trash-search-clear" title="{% trans "Clear search" %}" aria-label="{% trans "Clear search" %}" hidden><i class="fa fa-times"></i></button>
+					</form>
+				</div>
+				{% endif %}
+			</div>
+			<div class="pl-panel__body">
+				<div class="dr-callout dr-callout--warn">
+					<i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+					<p>{% blocktrans count days=retention_days %}What is in the trash is deleted automatically from the database after {{ days }} day.{% plural %}What is in the trash is deleted automatically from the database after {{ days }} days.{% endblocktrans %}
+					{% trans "Once deleted, it cannot be recovered." %}</p>
+				</div>
+				{% if trashed %}
+				<table class="pl-table table" id="dr-trash-table">
+					<thead>
+						<tr>
+							<th data-sort="text">{% trans "Name" %}</th>
+							<th class="dr-col-layer" data-sort="text">{% trans "Layer" %}</th>
+							<th data-sort="num">{% trans "Moved to the trash" %}</th>
+							<th data-sort="num">{% trans "Deleted on" %}</th>
+							<th class="dr-col-num" data-sort="num">{% trans "Size" %}</th>
+							<th class="pl-col-actions"></th>
+						</tr>
+					</thead>
+					<tbody>
+						{% for t in trashed %}
+						<tr data-id="{{ t.id }}" data-name="{{ t.name }}" data-search="{{ t.name|lower }} {{ t.trash_name|lower }} {{ t.layer_title|default:""|lower }}">
+							<td data-sort="{{ t.name|lower }}"><span class="dr-name">{{ t.name }}</span>{% if t.kind == 'view' %} <span class="dr-kind">{% trans "View" %}</span>{% elif t.kind == 'matview' %} <span class="dr-kind">{% trans "Materialized view" %}</span>{% endif %}
+								<span class="pl-cell-note">{{ trash_schema }}.{{ t.trash_name }}</span></td>
+							<td>{{ t.layer_title|default:"—" }}{% if t.datastore_id != datastore.id %}<span class="pl-cell-note">{% blocktrans with name=t.datastore.name %}From the datastore {{ name }}{% endblocktrans %}</span>{% endif %}</td>
+							<td data-sort="{{ t.trashed_at|date:"U" }}"><span class="dr-nowrap">{{ t.trashed_at|date:"SHORT_DATETIME_FORMAT" }}</span> <span class="pl-cell-note">{{ t.trashed_by }}</span></td>
+							<td class="dr-expiry" data-sort="{{ t.expires_at|date:"U" }}">{{ t.expires_at|date:"SHORT_DATE_FORMAT" }}
+								<span class="dr-days{% if t.days_left < 1 %} is-today{% elif t.days_left <= 7 %} is-soon{% endif %}">{% if t.days_left < 1 %}{% trans "today" %}{% else %}{% blocktrans count days=t.days_left %}{{ days }} day{% plural %}{{ days }} days{% endblocktrans %}{% endif %}</span></td>
+							<td class="dr-col-num" data-sort="{{ t.stats.size|default_if_none:"-1" }}">{% if t.stats.size is not None %}{{ t.stats.size|filesizeformat }}{% else %}—{% endif %}</td>
+							<td class="pl-col-actions">
+								<div class="pl-row-actions">
+									<button type="button" class="pl-row-btn dr-restore" title="{% trans "Restore" %}" aria-label="{% trans "Restore" %}"><i class="fa fa-undo" aria-hidden="true"></i></button>
+									<button type="button" class="pl-row-btn pl-row-btn--danger dr-purge" title="{% trans "Delete permanently" %}" aria-label="{% trans "Delete permanently" %}"><i class="fa fa-times" aria-hidden="true"></i></button>
+								</div>
+							</td>
+						</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+				<div class="pl-server-pagination dr-pager" id="dr-trash-pager"></div>
+				<p class="dr-no-match" id="dr-trash-no-match">{% trans "Nothing in the trash matches the search." %}</p>
+				{% else %}
+				<p class="dr-empty"><i class="fa fa-trash-o" aria-hidden="true"></i>{% trans "The trash is empty." %}</p>
+				{% endif %}
+			</div>
+		</div>
+		{% endif %}
+	</div>
+</div>
+
+<!-- Textos con fecha para el diálogo de confirmación (Django 2.2 no tiene blocktrans asvar) -->
+<span id="dr-showing-tpl" hidden>{% blocktrans with start="{start}" end="{end}" numrecords="{total}" %}Showing from {{ start }} to {{ end }} of {{ numrecords }} records{% endblocktrans %}</span>
+<span id="dr-trash-note" hidden>{% blocktrans with date=new_expiry|date:"SHORT_DATE_FORMAT" %}They will be deleted automatically from the database on {{ date }}. Until then they can be restored.{% endblocktrans %}</span>
+
+<div class="modal fade" id="dr-confirm" tabindex="-1" role="dialog" aria-labelledby="dr-confirm-title">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal" aria-label="{% trans "Close" %}"><span aria-hidden="true">&times;</span></button>
+				<h4 class="modal-title" id="dr-confirm-title"></h4>
+			</div>
+			<div class="modal-body">
+				<p class="dr-confirm-text js-text"></p>
+				<ul class="dr-confirm-list js-list"></ul>
+				<p class="dr-confirm-text text-muted js-note"></p>
+				<div class="dr-danger js-danger">
+					<p class="dr-danger-title"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i><span class="js-danger-text"></span></p>
+					<label class="dr-type-label" for="dr-type-input">{% trans "To confirm, type the name of the table:" %} <strong class="js-type-name"></strong></label>
+					<input type="text" id="dr-type-input" class="form-control dr-type-input" autocomplete="off" autocapitalize="off" spellcheck="false">
+				</div>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-default" data-dismiss="modal">{% trans "Cancel" %}</button>
+				<button type="button" class="btn btn-modal-accept js-accept">{% trans "Accept" %}</button>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block extra-scripts %}
+<script>
+	$('#menu-manage-services').addClass("active");
+	$('#submenu-datastores').addClass("active");
+</script>
+<script>
+$(document).ready(function () {
+	'use strict';
+	var RESULTS_KEY = 'gol-datastore-resources-results';
+	var MAX_LISTED = 10;
+	var PAGE_SIZE = 10;
+	{% trans "and {count} more" as t_and_more %}{% trans "{count} selected" as t_selected %}{% trans "1 selected" as t_selected_one %}
+	var T = {
+		accept: '{{ _("Accept")|escapejs }}',
+		trashTitle: '{{ _("Move to trash")|escapejs }}',
+		trashText: '{{ _("These resources will be moved to the trash:")|escapejs }}',
+		trashNote: $.trim($('#dr-trash-note').text()),
+		andMore: '{{ t_and_more|escapejs }}',
+		selected: '{{ t_selected|escapejs }}',
+		selectedOne: '{{ t_selected_one|escapejs }}',
+		showing: $.trim($('#dr-showing-tpl').text()),
+		first: '{{ _("First")|escapejs }}',
+		previous: '{{ _("Previous")|escapejs }}',
+		next: '{{ _("Next")|escapejs }}',
+		last: '{{ _("Last")|escapejs }}',
+		restoreTitle: '{{ _("Restore")|escapejs }}',
+		restoreText: '{{ _("The resource will be moved back to its schema with its original name. Continue?")|escapejs }}',
+		purgeTitle: '{{ _("Delete permanently")|escapejs }}',
+		purgeText: '{{ _("The table and all its data will be deleted from the database. You will not be able to recover them.")|escapejs }}',
+		moved: '{{ _("Moved to the trash")|escapejs }}',
+		restored: '{{ _("Restored")|escapejs }}',
+		purged: '{{ _("Deleted permanently")|escapejs }}',
+		failed: '{{ _("The action failed")|escapejs }}'
+	};
+
+	// Resultados de la última acción: se guardan antes de recargar y se muestran al volver
+	function showResults() {
+		var raw = window.sessionStorage.getItem(RESULTS_KEY);
+		if (!raw) { return; }
+		window.sessionStorage.removeItem(RESULTS_KEY);
+		var items = [];
+		try { items = JSON.parse(raw) || []; } catch (e) { return; }
+		var $box = $('#dr-results').empty();
+		function block(list, cls, icon) {
+			if (!list.length) { return; }
+			var $a = $('<div class="alert" role="alert"></div>').addClass(cls);
+			var $ul = $('<ul></ul>').toggleClass('is-single', list.length === 1);
+			list.forEach(function (r) { $ul.append($('<li></li>').text(r.text)); });
+			$a.append($('<i aria-hidden="true"></i>').addClass('fa ' + icon)).append($ul);
+			$box.append($a);
+		}
+		block(items.filter(function (r) { return r.ok; }), 'alert-success', 'fa-check');
+		block(items.filter(function (r) { return !r.ok; }), 'alert-danger', 'fa-exclamation-triangle');
+		$box.show();
+	}
+	function reloadWith(items) {
+		window.sessionStorage.setItem(RESULTS_KEY, JSON.stringify(items));
+		window.location.reload();
+	}
+	function errorText(xhr) {
+		return (xhr && xhr.responseJSON && xhr.responseJSON.message) || T.failed;
+	}
+	function post(url, data) {
+		return $.ajax({
+			type: 'POST', url: url, data: data, traditional: true, dataType: 'json',
+			beforeSend: function (xhr) { xhr.setRequestHeader('X-CSRFToken', Cookies.get('csrftoken')); }
+		});
+	}
+
+	/*
+	 * Diálogo de confirmación. opts: title, text, list (nombres), note, danger (texto del aviso
+	 * rojo), typeName (hay que escribir este nombre para aceptar), acceptLabel, onAccept.
+	 */
+	function confirmDialog(opts) {
+		var $m = $('#dr-confirm');
+		var $accept = $m.find('.js-accept');
+		var $input = $('#dr-type-input');
+		$m.find('.modal-title').text(opts.title);
+		$m.find('.js-text').text(opts.text || '').toggle(!!opts.text);
+		var $list = $m.find('.js-list').empty().toggle(!!(opts.list && opts.list.length));
+		(opts.list || []).slice(0, MAX_LISTED).forEach(function (n) { $list.append($('<li></li>').text(n)); });
+		if (opts.list && opts.list.length > MAX_LISTED) {
+			$list.append($('<li></li>').text(T.andMore.replace('{count}', opts.list.length - MAX_LISTED)));
+		}
+		$m.find('.js-note').text(opts.note || '').toggle(!!opts.note);
+		$m.find('.js-danger').toggle(!!opts.danger);
+		$m.find('.js-danger-text').text(opts.danger || '');
+		$m.find('.js-type-name').text(opts.typeName || '');
+		$input.val('').removeClass('is-ok');
+		$accept.text(opts.acceptLabel || T.accept)
+			.toggleClass('btn-danger', !!opts.danger)
+			.prop('disabled', !!opts.typeName);
+		$input.off('input').on('input', function () {
+			var ok = $.trim(this.value) === opts.typeName;
+			$input.toggleClass('is-ok', ok);
+			$accept.prop('disabled', !ok);
+		});
+		$accept.off('click').on('click', function () {
+			$m.modal('hide');
+			opts.onAccept();
+		});
+		$m.off('shown.bs.modal').on('shown.bs.modal', function () {
+			if (opts.typeName) { $input.trigger('focus'); }
+		});
+		$m.modal('show');
+	}
+
+	showResults();
+
+	/*
+	 * Paginación en el navegador: la página ya trae todas las filas (con sus estadísticas) y la
+	 * búsqueda y el orden también se hacen aquí. El pie usa el marcado de .pl-server-pagination.
+	 */
+	function Pager($table, $foot, onChange) {
+		this.$table = $table;
+		this.$foot = $foot;
+		this.rows = [];
+		this.page = 1;
+		this.onChange = onChange || $.noop;
+		var self = this;
+		$foot.on('click', 'a[data-page]', function (e) {
+			e.preventDefault();
+			self.page = parseInt($(this).attr('data-page'), 10);
+			self.render();
+			var top = self.$table.closest('.pl-panel').offset().top - 60;
+			if ($(window).scrollTop() > top) { $('html, body').scrollTop(top); }
+		});
+	}
+	Pager.prototype.set = function (rows, keepPage) {
+		this.rows = rows;
+		if (!keepPage) { this.page = 1; }
+		this.render();
+	};
+	Pager.prototype.render = function () {
+		var total = this.rows.length;
+		var pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+		this.page = Math.min(Math.max(1, this.page), pages);
+		var start = (this.page - 1) * PAGE_SIZE;
+		var end = Math.min(start + PAGE_SIZE, total);
+		this.$table.find('tbody > tr').hide();
+		$(this.rows.slice(start, end)).show();
+		this.$foot.empty();
+		if (total > PAGE_SIZE) {
+			var page = this.page;
+			var $ul = $('<ul class="pagination pagination-sm"></ul>');
+			var item = function (label, target, cls) {
+				var $li = $('<li></li>').addClass(cls || '');
+				if (cls) { $li.append($('<span></span>').text(label)); }
+				else { $li.append($('<a href="#"></a>').attr('data-page', target).text(label)); }
+				$ul.append($li);
+			};
+			item('\u00ab ' + T.first, 1, page === 1 ? 'disabled' : '');
+			item(T.previous, page - 1, page === 1 ? 'disabled' : '');
+			for (var n = Math.max(1, page - 2); n <= Math.min(pages, page + 2); n++) {
+				item(String(n), n, n === page ? 'active' : '');
+			}
+			item(T.next, page + 1, page === pages ? 'disabled' : '');
+			item(T.last + ' \u00bb', pages, page === pages ? 'disabled' : '');
+			this.$foot.append($('<div class="pagination-info"></div>').text(
+				T.showing.replace('{start}', start + 1).replace('{end}', end).replace('{total}', total)))
+				.append($ul);
+		}
+		this.onChange();
+	};
+
+	/* Orden al pulsar las cabeceras con data-sort (text|num); el valor sale del data-sort de la celda. */
+	function makeSortable($table, onSorted) {
+		var $ths = $table.find('thead th[data-sort]');
+		$ths.addClass('dr-sortable').attr({ tabindex: 0, 'aria-sort': 'none' });
+		$ths.on('click keydown', function (e) {
+			if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') { return; }
+			e.preventDefault();
+			var $th = $(this);
+			var idx = $th.index();
+			var numeric = $th.attr('data-sort') === 'num';
+			var dir = $th.attr('aria-sort') === 'ascending' ? -1 : 1;
+			$ths.attr('aria-sort', 'none');
+			$th.attr('aria-sort', dir === 1 ? 'ascending' : 'descending');
+			var value = function (tr) {
+				var $td = $(tr).children().eq(idx);
+				var v = $td.attr('data-sort');
+				if (v === undefined) { v = $.trim($td.text()).toLowerCase(); }
+				return numeric ? (parseFloat(v) || 0) : v;
+			};
+			var rows = $table.find('tbody > tr').get();
+			rows.sort(function (a, b) {
+				var va = value(a), vb = value(b);
+				return dir * (numeric ? va - vb : String(va).localeCompare(String(vb), undefined, { numeric: true }));
+			});
+			$table.children('tbody').append(rows);
+			onSorted();
+		});
+	}
+
+	// --- Recursos sin publicar ---
+	function $visibleChecks() { return $('#dr-resources-table tbody tr:visible .dr-check'); }
+	function selected() {
+		return $('.dr-check:checked').map(function () { return this.value; }).get();
+	}
+	function refreshSelection() {
+		var n = selected().length;
+		$('#dr-trash-selected').prop('disabled', n === 0);
+		$('#dr-selected').text(n === 1 ? T.selectedOne : (n ? T.selected.replace('{count}', n) : ''));
+		$('.dr-check').each(function () { $(this).closest('tr').toggleClass('is-selected', this.checked); });
+		var $v = $visibleChecks();
+		$('#dr-check-all').prop('checked', $v.length > 0 && $v.length === $v.filter(':checked').length);
+	}
+	$('#dr-check-all').on('change', function () {
+		$visibleChecks().prop('checked', this.checked);
+		refreshSelection();
+	});
+	$('#dr-resources-table').on('change', '.dr-check', refreshSelection);
+	// Búsqueda y filtro «Mostrar también las publicadas» (las publicadas no tienen casilla)
+	var resourcesPager = new Pager($('#dr-resources-table'), $('#dr-resources-pager'), refreshSelection);
+	function refreshRows(keepPage) {
+		var q = $.trim($('#dr-search').val() || '').toLowerCase();
+		var showPublished = $('#dr-show-published').is(':checked');
+		var hasUnpublished = $('#dr-resources-table tbody tr.dr-row').not('.dr-published').length > 0;
+		var matches = $('#dr-resources-table tbody tr.dr-row').filter(function () {
+			var $tr = $(this);
+			return (showPublished || !$tr.hasClass('dr-published')) &&
+				(!q || String($tr.attr('data-name')).indexOf(q) !== -1);
+		}).get();
+		$('#dr-resources-table').toggle(matches.length > 0);
+		$('#dr-empty-unpublished').toggle(!hasUnpublished && !showPublished);
+		$('#dr-no-match').toggle(matches.length === 0 && (hasUnpublished || showPublished));
+		resourcesPager.set(matches, keepPage === true);
+	}
+	makeSortable($('#dr-resources-table'), function () { refreshRows(); });
+	refreshRows();
+	$('#dr-search').on('input', function () {
+		$('#dr-search-clear').prop('hidden', !this.value);
+		refreshRows();
+	});
+	$('#dr-search-clear').on('click', function () {
+		$('#dr-search').val('').trigger('input').focus();
+	});
+	$('#dr-show-published').on('change', function () { refreshRows(); });
+	$('#dr-trash-selected').on('click', function () {
+		var names = selected();
+		if (!names.length) { return; }
+		confirmDialog({
+			title: T.trashTitle, text: T.trashText, list: names, note: T.trashNote, acceptLabel: T.trashTitle,
+			onAccept: function () {
+				$('body').overlay();
+				post('{% url "datastore_resources_trash" datastore.id %}', { names: names })
+					.done(function (resp) {
+						reloadWith((resp.results || []).map(function (r) {
+							return { ok: r.ok, text: r.ok ? (T.moved + ': ' + r.name) : r.message };
+						}));
+					})
+					.fail(function (xhr) { reloadWith([{ ok: false, text: errorText(xhr) }]); });
+			}
+		});
+	});
+
+	// --- Papelera ---
+	var trashPager = new Pager($('#dr-trash-table'), $('#dr-trash-pager'));
+	function refreshTrash(keepPage) {
+		var q = $.trim($('#dr-trash-search').val() || '').toLowerCase();
+		var matches = $('#dr-trash-table tbody > tr').filter(function () {
+			return !q || String($(this).attr('data-search')).indexOf(q) !== -1;
+		}).get();
+		$('#dr-trash-table').toggle(matches.length > 0);
+		$('#dr-trash-no-match').toggle(matches.length === 0);
+		trashPager.set(matches, keepPage === true);
+	}
+	if ($('#dr-trash-table').length) {
+		makeSortable($('#dr-trash-table'), function () { refreshTrash(); });
+		refreshTrash();
+	}
+	$('#dr-trash-search').on('input', function () {
+		$('#dr-trash-search-clear').prop('hidden', !this.value);
+		refreshTrash();
+	});
+	$('#dr-trash-search-clear').on('click', function () {
+		$('#dr-trash-search').val('').trigger('input').focus();
+	});
+	function trashAction(button, urlTemplate, opts, doneText) {
+		var $tr = $(button).closest('tr');
+		var id = $tr.data('id');
+		var name = String($tr.attr('data-name'));
+		opts.onAccept = function () {
+			$('body').overlay();
+			post(urlTemplate.replace('/0/', '/' + id + '/'), {})
+				.done(function () { reloadWith([{ ok: true, text: doneText + ': ' + name }]); })
+				.fail(function (xhr) { reloadWith([{ ok: false, text: errorText(xhr) }]); });
+		};
+		if (opts.typeName === true) { opts.typeName = name; }
+		confirmDialog(opts);
+	}
+	$('#dr-trash-table').on('click', '.dr-restore', function () {
+		trashAction(this, '{% url "trashed_resource_restore" 0 %}',
+			{ title: T.restoreTitle, text: T.restoreText, acceptLabel: T.restoreTitle }, T.restored);
+	}).on('click', '.dr-purge', function () {
+		trashAction(this, '{% url "trashed_resource_purge" 0 %}',
+			{ title: T.purgeTitle, danger: T.purgeText, typeName: true, acceptLabel: T.purgeTitle }, T.purged);
+	});
+});
+</script>
+{% endblock %}

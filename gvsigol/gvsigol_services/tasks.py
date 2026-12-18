@@ -184,6 +184,29 @@ def setup_periodic_tasks(sender, **kwargs):
         defaults={'crontab': purge_schedule}
     )
 
+    # Papelera de la base de datos: elimina lo que lleva más de 30 días (gvsigol_services.db_trash)
+    trash_task_name = 'gvsigol_services.tasks.purge_db_trash'
+    trash_schedule, _ = CrontabSchedule.objects.get_or_create(
+        minute='30',
+        hour='4',
+        day_of_week='*',
+        day_of_month='*',
+        month_of_year='*'
+    )
+    PeriodicTask.objects.get_or_create(
+        name=trash_task_name,
+        task=trash_task_name,
+        defaults={'crontab': trash_schedule}
+    )
+
+
+@celery_app.task(bind=True)
+def purge_db_trash(self):
+    from gvsigol_services import db_trash
+    purged, failed = db_trash.purge_expired()
+    logger.info('Database trash purged: %s removed, %s failed', purged, failed)
+    return {'purged': purged, 'failed': failed}
+
 
 @celery_app.task(bind=True)
 def purge_layer_history(self):

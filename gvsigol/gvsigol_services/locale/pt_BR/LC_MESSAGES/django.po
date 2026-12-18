@@ -6305,3 +6305,206 @@ msgstr "Você atingiu o espaço permitido para resultados temporários. Tente no
 
 
 
+
+msgid "No resource was given."
+msgstr "Nenhum recurso foi indicado."
+
+msgid "Only resources of gvSIG Online datastores (not in the public schema) can be removed."
+msgstr "Só é possível remover recursos de armazéns do gvSIG Online (fora do esquema public)."
+
+msgid "\"{name}\" is used by a layer."
+msgstr "«{name}» é usado por uma camada."
+
+msgid "\"{name}\" is a SQL view: remove it from the SQL views page."
+msgstr "«{name}» é uma visão SQL: remova-a na página de visões SQL."
+
+msgid "\"{name}\" does not exist in the database."
+msgstr "«{name}» não existe no banco de dados."
+
+msgid "\"{name}\" cannot be removed because other database objects depend on it: {deps}."
+msgstr "Não é possível remover «{name}» porque outros objetos do banco de dados dependem dele: {deps}."
+
+msgid "You are not allowed to remove resources from this datastore."
+msgstr "Você não tem permissão para remover recursos deste armazém."
+
+msgid "\"{name}\" could not be moved to the trash: {error}"
+msgstr "Não foi possível mover «{name}» para a lixeira: {error}"
+
+msgid "You are not allowed to manage the trash of this datastore."
+msgstr "Você não tem permissão para gerenciar a lixeira deste armazém."
+
+msgid "\"{name}\" is no longer in the trash."
+msgstr "«{name}» já não está na lixeira."
+
+msgid "\"{name}\" cannot be restored: there is already a table or view with that name."
+msgstr "Não é possível restaurar «{name}»: já existe uma tabela ou visão com esse nome."
+
+msgid "\"{name}\" cannot be restored: its change history table already exists."
+msgstr "Não é possível restaurar «{name}»: sua tabela de histórico de alterações já existe."
+
+msgid "\"{name}\" could not be restored: {error}"
+msgstr "Não foi possível restaurar «{name}»: {error}"
+
+msgid "\"{name}\" could not be deleted: {error}"
+msgstr "Não foi possível excluir «{name}»: {error}"
+
+msgid "The resources of the datastore could not be read from GeoServer."
+msgstr "Não foi possível ler os recursos do armazém no GeoServer."
+
+msgid "The layer was deleted, but its table was kept in the database: {error}"
+msgstr "A camada foi excluída, mas sua tabela foi mantida no banco de dados: {error}"
+
+msgid "The table is in an external database or in the public schema: it cannot be removed from gvSIG Online."
+msgstr "A tabela está em um banco de dados externo ou no esquema public: não pode ser removida pelo gvSIG Online."
+
+msgid "Other layers use the same table."
+msgstr "Outras camadas usam a mesma tabela."
+
+msgid "Other database objects depend on the table: {deps}."
+msgstr "Outros objetos do banco de dados dependem da tabela: {deps}."
+
+msgid "The database could not be checked."
+msgstr "Não foi possível verificar o banco de dados."
+
+msgid "\"{name}\" is not an unpublished resource of this datastore."
+msgstr "«{name}» não é um recurso não publicado deste armazém."
+
+msgid "The resource is no longer in the trash."
+msgstr "O recurso já não está na lixeira."
+
+msgid "Unpublished resources"
+msgstr "Recursos não publicados"
+
+msgid "Only the resources of PostGIS datastores in the gvSIG Online database can be removed, and never those of the public schema. This datastore does not meet these conditions."
+msgstr "Só é possível remover recursos de armazéns PostGIS do banco de dados do gvSIG Online, e nunca os do esquema public. Este armazém não cumpre essas condições."
+
+msgid "There are no unpublished resources."
+msgstr "Não há recursos não publicados."
+
+msgid "Moved to the trash"
+msgstr "Movido para a lixeira"
+
+msgid "By"
+msgstr "Por"
+
+msgid "View"
+msgstr "Visão"
+
+msgid "Materialized view"
+msgstr "Visão materializada"
+
+msgid "The trash is empty."
+msgstr "A lixeira está vazia."
+
+msgid "The resource will be moved back to its schema with its original name. Continue?"
+msgstr "O recurso voltará ao seu esquema com o nome original. Continuar?"
+
+msgid "The resource and its data will be deleted from the database. This cannot be undone. Continue?"
+msgstr "O recurso e seus dados serão excluídos do banco de dados. Isso não pode ser desfeito. Continuar?"
+
+msgid "Restored"
+msgstr "Restaurado"
+
+msgid "Deleted permanently"
+msgstr "Excluído definitivamente"
+
+msgid "The action failed"
+msgstr "A ação falhou"
+
+#, python-format
+msgid "Tables and views of the schema «%(schema)s» that are not published as a layer (the ones offered when publishing a layer). Moving them to the trash frees their name; they can be restored or deleted permanently from the trash below."
+msgstr "Tabelas e visões do esquema «%(schema)s» que não estão publicadas como camada (as que são oferecidas ao publicar uma camada). Ao movê-las para a lixeira, o nome fica livre; na lixeira abaixo é possível restaurá-las ou excluí-las definitivamente."
+
+msgid "Also delete the table from the database"
+msgstr "Excluir também a tabela do banco de dados"
+
+msgid "The table and all its data will be deleted from the database. You will not be able to recover them."
+msgstr "A tabela e todos os seus dados serão excluídos do banco de dados. Não será possível recuperá-los."
+
+msgid "To confirm, type the name of the table:"
+msgstr "Para confirmar, digite o nome da tabela:"
+
+msgid "{count} selected"
+msgstr "{count} selecionados"
+
+msgid "Deleted on"
+msgstr "Será excluído em"
+
+msgid "No resource matches the search."
+msgstr "Nenhum recurso corresponde à pesquisa."
+
+msgid "Once deleted, it cannot be recovered."
+msgstr "Depois de excluído, não pode ser recuperado."
+
+msgid "Rows (approx.)"
+msgstr "Linhas (aprox.)"
+
+msgid "These resources will be moved to the trash:"
+msgstr "Estes recursos serão movidos para a lixeira:"
+
+msgid "and {count} more"
+msgstr "e mais {count}"
+
+msgid "today"
+msgstr "hoje"
+
+#, python-format
+msgid "They will be deleted automatically from the database on %(date)s. Until then they can be restored."
+msgstr "Serão excluídos automaticamente do banco de dados em %(date)s. Até lá, podem ser restaurados."
+
+#, python-format
+msgid "What is in the trash is deleted automatically from the database after %(days)s day."
+msgid_plural "What is in the trash is deleted automatically from the database after %(days)s days."
+msgstr[0] "O que está na lixeira é excluído automaticamente do banco de dados após %(days)s dia."
+msgstr[1] "O que está na lixeira é excluído automaticamente do banco de dados após %(days)s dias."
+
+#, python-format
+msgid "%(days)s day"
+msgid_plural "%(days)s days"
+msgstr[0] "%(days)s dia"
+msgstr[1] "%(days)s dias"
+
+msgid "Also show the published ones"
+msgstr "Mostrar também as publicadas"
+
+msgid "Published: it cannot be deleted"
+msgstr "Publicada: não pode ser excluída"
+
+msgid "Published"
+msgstr "Publicada"
+
+msgid "SQL view of gvSIG Online"
+msgstr "Visão SQL do gvSIG Online"
+
+msgid "Clear search"
+msgstr "Limpar pesquisa"
+
+msgid "1 selected"
+msgstr "1 selecionado"
+
+msgid "Nothing in the trash matches the search."
+msgstr "Nada na lixeira corresponde à pesquisa."
+
+#, python-format
+msgid "Other datastores use this same schema: %(names)s. Their layers and SQL views also count as published, and the trash is shared."
+msgstr "Outros armazéns de dados usam este mesmo esquema: %(names)s. Suas camadas e visões SQL também contam como publicadas, e a lixeira é compartilhada."
+
+#, python-format
+msgid "datastore %(name)s"
+msgstr "armazém %(name)s"
+
+#, python-format
+msgid "From the datastore %(name)s"
+msgstr "Do armazém %(name)s"
+
+msgid "Move to trash"
+msgstr "Mover para a lixeira"
+
+msgid "Restore"
+msgstr "Restaurar"
+
+msgid "Trash"
+msgstr "Lixeira"
+
+msgid "Delete permanently"
+msgstr "Excluir definitivamente"

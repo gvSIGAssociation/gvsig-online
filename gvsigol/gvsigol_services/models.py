@@ -859,6 +859,11 @@ class Datastore(models.Model):
         """Indica si el datastore usa el nuevo modelo de conexiones."""
         return not self.legacy_mode and self.connection is not None
 
+    def is_gvsigol_database(self):
+        """Almacén PostGIS de la base de datos de gvSIG Online (no una externa): tiene papelera."""
+        from gvsigol_services.db_trash import is_gvsigol_datastore
+        return is_gvsigol_datastore(self)
+
     def get_schema_name(self):
         """Obtiene el nombre del esquema, soportando ambos modos."""
         # Nuevo modelo: usar campo schema directamente
@@ -2145,6 +2150,36 @@ class SqlView(models.Model):
         return ", ".join(tables)
 
 
+class TrashedResource(models.Model):
+    """
+    Tabla o vista de un almacén de gvSIG Online movida a la papelera (esquema
+    ``gvsigol_trash`` de su base de datos) en vez de borrarse. Se puede restaurar a su
+    esquema y nombre originales o eliminar definitivamente. Ver gvsigol_services.db_trash.
+    """
+    KIND_TABLE = 'table'
+    KIND_VIEW = 'view'
+    KIND_MATVIEW = 'matview'
+    KIND_CHOICES = ((KIND_TABLE, 'table'), (KIND_VIEW, 'view'), (KIND_MATVIEW, 'matview'))
+
+    datastore = models.ForeignKey(Datastore, on_delete=models.CASCADE)
+    schema = models.CharField(max_length=63)
+    name = models.CharField(max_length=63)
+    kind = models.CharField(max_length=10, choices=KIND_CHOICES, default=KIND_TABLE)
+    trash_name = models.CharField(max_length=63, unique=True)
+    # Tabla de histórico de cambios (gvsigol_history) que se movió con ella, si tenía
+    history_trash_name = models.CharField(max_length=63, null=True, blank=True)
+    # Capa que se borró junto con la tabla (solo informativo)
+    layer_title = models.CharField(max_length=500, null=True, blank=True)
+    trashed_by = models.CharField(max_length=150)
+    trashed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-trashed_at']
+
+    def __str__(self):
+        return '%s.%s' % (self.schema, self.name)
+
+
 class Category(models.Model):
     title = models.CharField(max_length=255)
     project = models.ForeignKey('gvsigol_core.Project', on_delete=models.CASCADE, related_name='categories')
@@ -2528,3 +2563,19 @@ def _layer_resource_deleted(sender, instance, **kwargs):
 
 _post_save.connect(_layer_resource_saved, sender=LayerResource, dispatch_uid='layer_history_resource_saved')
 _post_delete.connect(_layer_resource_deleted, sender=LayerResource, dispatch_uid='layer_history_resource_deleted')
+
+
+# Papelera de la base de datos: al borrar un almacén, lo que tenga en la papelera pasa a otro
+# almacén del mismo esquema o se elimina (gvsigol_services.db_trash)
+from django.db.models.signals import pre_delete as _pre_delete  # noqa: E402
+
+
+def _datastore_deleting(sender, instance, **kwargs):
+    from gvsigol_services import db_trash
+    try:
+        db_trash.on_datastore_deleted(instance)
+    except Exception:
+        logging.getLogger(__name__).exception('db_trash: error handling the trash of datastore %s', instance.pk)
+
+
+_pre_delete.connect(_datastore_deleting, sender=Datastore, dispatch_uid='db_trash_datastore_deleting')

@@ -4623,3 +4623,206 @@ msgstr "Ihre Sitzung ist abgelaufen oder Sie haben keine Berechtigung. Laden Sie
 msgctxt "detailed info"
 msgid "Suggested by AI"
 msgstr "Von der KI vorgeschlagen"
+
+msgid "No resource was given."
+msgstr "Es wurde keine Ressource angegeben."
+
+msgid "Only resources of gvSIG Online datastores (not in the public schema) can be removed."
+msgstr "Es können nur Ressourcen von gvSIG-Online-Datenspeichern (nicht im Schema public) entfernt werden."
+
+msgid "\"{name}\" is used by a layer."
+msgstr "„{name}“ wird von einem Layer verwendet."
+
+msgid "\"{name}\" is a SQL view: remove it from the SQL views page."
+msgstr "„{name}“ ist eine SQL-Ansicht: Entfernen Sie sie auf der Seite der SQL-Ansichten."
+
+msgid "\"{name}\" does not exist in the database."
+msgstr "„{name}“ existiert nicht in der Datenbank."
+
+msgid "\"{name}\" cannot be removed because other database objects depend on it: {deps}."
+msgstr "„{name}“ kann nicht entfernt werden, weil andere Datenbankobjekte davon abhängen: {deps}."
+
+msgid "You are not allowed to remove resources from this datastore."
+msgstr "Sie dürfen keine Ressourcen aus diesem Datenspeicher entfernen."
+
+msgid "\"{name}\" could not be moved to the trash: {error}"
+msgstr "„{name}“ konnte nicht in den Papierkorb verschoben werden: {error}"
+
+msgid "You are not allowed to manage the trash of this datastore."
+msgstr "Sie dürfen den Papierkorb dieses Datenspeichers nicht verwalten."
+
+msgid "\"{name}\" is no longer in the trash."
+msgstr "„{name}“ ist nicht mehr im Papierkorb."
+
+msgid "\"{name}\" cannot be restored: there is already a table or view with that name."
+msgstr "„{name}“ kann nicht wiederhergestellt werden: Es gibt bereits eine Tabelle oder Ansicht mit diesem Namen."
+
+msgid "\"{name}\" cannot be restored: its change history table already exists."
+msgstr "„{name}“ kann nicht wiederhergestellt werden: Seine Änderungsverlaufstabelle existiert bereits."
+
+msgid "\"{name}\" could not be restored: {error}"
+msgstr "„{name}“ konnte nicht wiederhergestellt werden: {error}"
+
+msgid "\"{name}\" could not be deleted: {error}"
+msgstr "„{name}“ konnte nicht gelöscht werden: {error}"
+
+msgid "The resources of the datastore could not be read from GeoServer."
+msgstr "Die Ressourcen des Datenspeichers konnten nicht aus GeoServer gelesen werden."
+
+msgid "The layer was deleted, but its table was kept in the database: {error}"
+msgstr "Der Layer wurde gelöscht, aber seine Tabelle wurde in der Datenbank behalten: {error}"
+
+msgid "The table is in an external database or in the public schema: it cannot be removed from gvSIG Online."
+msgstr "Die Tabelle liegt in einer externen Datenbank oder im Schema public: Sie kann nicht aus gvSIG Online entfernt werden."
+
+msgid "Other layers use the same table."
+msgstr "Andere Layer verwenden dieselbe Tabelle."
+
+msgid "Other database objects depend on the table: {deps}."
+msgstr "Andere Datenbankobjekte hängen von der Tabelle ab: {deps}."
+
+msgid "The database could not be checked."
+msgstr "Die Datenbank konnte nicht geprüft werden."
+
+msgid "\"{name}\" is not an unpublished resource of this datastore."
+msgstr "„{name}“ ist keine unveröffentlichte Ressource dieses Datenspeichers."
+
+msgid "The resource is no longer in the trash."
+msgstr "Die Ressource ist nicht mehr im Papierkorb."
+
+msgid "Unpublished resources"
+msgstr "Unveröffentlichte Ressourcen"
+
+msgid "Only the resources of PostGIS datastores in the gvSIG Online database can be removed, and never those of the public schema. This datastore does not meet these conditions."
+msgstr "Es können nur Ressourcen von PostGIS-Datenspeichern in der gvSIG-Online-Datenbank entfernt werden, niemals die des Schemas public. Dieser Datenspeicher erfüllt diese Bedingungen nicht."
+
+msgid "There are no unpublished resources."
+msgstr "Es gibt keine unveröffentlichten Ressourcen."
+
+msgid "Moved to the trash"
+msgstr "In den Papierkorb verschoben"
+
+msgid "By"
+msgstr "Von"
+
+msgid "View"
+msgstr "Ansicht"
+
+msgid "Materialized view"
+msgstr "Materialisierte Ansicht"
+
+msgid "The trash is empty."
+msgstr "Der Papierkorb ist leer."
+
+msgid "The resource will be moved back to its schema with its original name. Continue?"
+msgstr "Die Ressource wird mit ihrem ursprünglichen Namen in ihr Schema zurückverschoben. Fortfahren?"
+
+msgid "The resource and its data will be deleted from the database. This cannot be undone. Continue?"
+msgstr "Die Ressource und ihre Daten werden aus der Datenbank gelöscht. Dies kann nicht rückgängig gemacht werden. Fortfahren?"
+
+msgid "Restored"
+msgstr "Wiederhergestellt"
+
+msgid "Deleted permanently"
+msgstr "Endgültig gelöscht"
+
+msgid "The action failed"
+msgstr "Die Aktion ist fehlgeschlagen"
+
+#, python-format
+msgid "Tables and views of the schema «%(schema)s» that are not published as a layer (the ones offered when publishing a layer). Moving them to the trash frees their name; they can be restored or deleted permanently from the trash below."
+msgstr "Tabellen und Ansichten des Schemas „%(schema)s“, die nicht als Layer veröffentlicht sind (die beim Veröffentlichen eines Layers angeboten werden). Beim Verschieben in den Papierkorb wird ihr Name frei; im Papierkorb unten können sie wiederhergestellt oder endgültig gelöscht werden."
+
+msgid "Also delete the table from the database"
+msgstr "Auch die Tabelle aus der Datenbank löschen"
+
+msgid "The table and all its data will be deleted from the database. You will not be able to recover them."
+msgstr "Die Tabelle und alle ihre Daten werden aus der Datenbank gelöscht. Sie können sie nicht wiederherstellen."
+
+msgid "To confirm, type the name of the table:"
+msgstr "Geben Sie zur Bestätigung den Namen der Tabelle ein:"
+
+msgid "{count} selected"
+msgstr "{count} ausgewählt"
+
+msgid "Deleted on"
+msgstr "Wird gelöscht am"
+
+msgid "No resource matches the search."
+msgstr "Keine Ressource entspricht der Suche."
+
+msgid "Once deleted, it cannot be recovered."
+msgstr "Einmal gelöscht, kann es nicht wiederhergestellt werden."
+
+msgid "Rows (approx.)"
+msgstr "Zeilen (ca.)"
+
+msgid "These resources will be moved to the trash:"
+msgstr "Diese Ressourcen werden in den Papierkorb verschoben:"
+
+msgid "and {count} more"
+msgstr "und {count} weitere"
+
+msgid "today"
+msgstr "heute"
+
+#, python-format
+msgid "They will be deleted automatically from the database on %(date)s. Until then they can be restored."
+msgstr "Sie werden am %(date)s automatisch aus der Datenbank gelöscht. Bis dahin können sie wiederhergestellt werden."
+
+#, python-format
+msgid "What is in the trash is deleted automatically from the database after %(days)s day."
+msgid_plural "What is in the trash is deleted automatically from the database after %(days)s days."
+msgstr[0] "Was im Papierkorb liegt, wird nach %(days)s Tag automatisch aus der Datenbank gelöscht."
+msgstr[1] "Was im Papierkorb liegt, wird nach %(days)s Tagen automatisch aus der Datenbank gelöscht."
+
+#, python-format
+msgid "%(days)s day"
+msgid_plural "%(days)s days"
+msgstr[0] "%(days)s Tag"
+msgstr[1] "%(days)s Tage"
+
+msgid "Also show the published ones"
+msgstr "Auch die veröffentlichten anzeigen"
+
+msgid "Published: it cannot be deleted"
+msgstr "Veröffentlicht: kann nicht gelöscht werden"
+
+msgid "Published"
+msgstr "Veröffentlicht"
+
+msgid "SQL view of gvSIG Online"
+msgstr "SQL-Ansicht von gvSIG Online"
+
+msgid "Clear search"
+msgstr "Suche löschen"
+
+msgid "1 selected"
+msgstr "1 ausgewählt"
+
+msgid "Nothing in the trash matches the search."
+msgstr "Nichts im Papierkorb entspricht der Suche."
+
+#, python-format
+msgid "Other datastores use this same schema: %(names)s. Their layers and SQL views also count as published, and the trash is shared."
+msgstr "Andere Datenspeicher verwenden dasselbe Schema: %(names)s. Ihre Layer und SQL-Ansichten gelten ebenfalls als veröffentlicht, und der Papierkorb ist gemeinsam."
+
+#, python-format
+msgid "datastore %(name)s"
+msgstr "Datenspeicher %(name)s"
+
+#, python-format
+msgid "From the datastore %(name)s"
+msgstr "Aus dem Datenspeicher %(name)s"
+
+msgid "Move to trash"
+msgstr "In den Papierkorb verschieben"
+
+msgid "Restore"
+msgstr "Wiederherstellen"
+
+msgid "Trash"
+msgstr "Papierkorb"
+
+msgid "Delete permanently"
+msgstr "Endgültig löschen"

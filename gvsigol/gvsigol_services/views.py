@@ -22,7 +22,7 @@
 '''
 
 import ast
-from datetime import datetime
+from datetime import datetime, timedelta
 import copy
 import json
 import logging
@@ -88,6 +88,8 @@ from . import signals
 from . import utils
 from . import url_safety
 from . import basemap_catalog
+from . import db_trash
+from .models import TrashedResource
 from . import layer_effects
 from . import detailed_info as detailed_info_utils
 import psycopg2
@@ -1128,10 +1130,27 @@ def layer_refresh_conf(request, layer_id):
 @login_required()
 @staff_required
 def layer_delete(request, layer_id):
+    # «Mover también la tabla a la papelera»: hay que leer la capa antes de borrarla
+    table_to_trash = None
+    if request.POST.get('trash_table') == 'true':
+        layer = Layer.objects.filter(pk=layer_id).select_related('datastore').first()
+        if layer and not layer.external and layer.datastore_id:
+            table_to_trash = (layer.datastore, layer.source_name or layer.name, layer.title or layer.name)
     try:
         response = layer_delete_operation(request, layer_id)
         if response:
             return response
+        if table_to_trash:
+            datastore, table, title = table_to_trash
+            try:
+                # layer_delete_operation ya ha comprobado que el usuario puede gestionar la capa
+                db_trash.trash_resource(datastore, table, request.user, layer_title=title,
+                                        permission_checked=True)
+            except db_trash.TrashError as e:
+                return JsonResponse({
+                    'status': 'WARNING',
+                    'message': _('The layer was deleted, but its table was kept in the database: {error}').format(error=e),
+                })
         return HttpResponseRedirect(reverse('datastore_list'))
     except rest_geoserver.FailedRequestError as e:
         if e.status_code == 503:
@@ -1243,6 +1262,172 @@ def layer_delete_operation(request, layer_id):
                 'message': str(e),
             }
         return JsonResponse(data, status=400)
+
+
+@login_required()
+@staff_required
+@require_http_methods(["GET", "HEAD"])
+def layer_delete_table_info(request, layer_id):
+    """
+    Para el diálogo de borrar capa: si se puede mover también su tabla a la papelera.
+    available=False oculta la opción; reason explica por qué no se puede (si procede).
+    """
+    layer = Layer.objects.filter(pk=layer_id).select_related('datastore').first()
+    if layer is None:
+        return JsonResponse({'available': False}, status=404)
+    if not utils.can_manage_layer(request, layer):
+        return JsonResponse({'available': False}, status=403)
+    datastore = layer.datastore
+    if layer.external or datastore is None or datastore.type != 'v_PostGIS':
+        return JsonResponse({'available': False})
+    table = layer.source_name or layer.name
+    data = {'available': True, 'enabled': False, 'name': table,
+            'table': '%s.%s' % (datastore.get_schema_name(), table)}
+    if not db_trash.is_gvsigol_datastore(datastore):
+        data['reason'] = _('The table is in an external database or in the public schema: it cannot be removed from gvSIG Online.')
+    elif db_trash.layers_using(datastore, table).exclude(pk=layer.pk).exists():
+        data['reason'] = _('Other layers use the same table.')
+    else:
+        try:
+            i, _params = datastore.get_db_connection()
+            with i as conn:
+                deps = db_trash._dependents(conn.cursor, datastore.get_schema_name(), table)
+            if deps:
+                data['reason'] = _('Other database objects depend on the table: {deps}.').format(deps=', '.join(deps))
+            else:
+                data['enabled'] = True
+        except Exception:
+            logger.exception('Error checking the table of layer %s', layer_id)
+            data['reason'] = _('The database could not be checked.')
+    return JsonResponse(data)
+
+
+def _get_managed_datastore(request, datastore_id):
+    """Almacén cuyos recursos sin publicar y papelera puede gestionar el usuario (solo superusuario)."""
+    if not db_trash.can_manage_trash(request.user):
+        return None
+    return Datastore.objects.filter(pk=datastore_id).select_related('workspace').first()
+
+
+@login_required()
+@staff_required
+@require_http_methods(["GET", "HEAD"])
+def datastore_resources(request, datastore_id):
+    """
+    Recursos sin publicar del almacén (los que se ofrecen al publicar una capa) y su
+    papelera: se pueden mandar a la papelera, restaurar o eliminar definitivamente.
+    """
+    datastore = _get_managed_datastore(request, datastore_id)
+    if datastore is None:
+        return forbidden_view(request)
+    managed = db_trash.is_gvsigol_datastore(datastore)
+    resources = None
+    resources_error = None
+    if managed:
+        try:
+            resources = db_trash.unpublished_resources(datastore)
+        except Exception:
+            logger.exception('Error listing the unpublished resources of datastore %s', datastore_id)
+        if resources is None:
+            resources_error = _('The resources of the datastore could not be read from GeoServer.')
+    # Publicados (filtro «Mostrar también las publicadas»): se ven, pero no se pueden borrar
+    # (también las de otros almacenes que apuntan al mismo esquema)
+    published = {}
+    siblings = db_trash.same_schema_datastores(datastore) if managed else [datastore.pk]
+    if managed:
+        for layer in Layer.objects.filter(datastore__in=siblings, external=False).select_related(
+                'datastore').order_by('title'):
+            entry = published.setdefault(layer.source_name or layer.name, {'layers': [], 'sqlview': False})
+            entry['layers'].append({'id': layer.id, 'title': layer.title or layer.name,
+                                    'datastore': layer.datastore.name if layer.datastore_id != datastore.pk else None})
+        for name in SqlView.objects.filter(datastore__in=siblings).values_list('name', flat=True):
+            published.setdefault(name, {'layers': [], 'sqlview': False})['sqlview'] = True
+    # Tipo, filas aproximadas y tamaño, para decidir qué se borra
+    stats = db_trash.resource_stats(datastore, datastore.get_schema_name(),
+                                    list(resources or []) + list(published)) if managed else {}
+    resource_rows = [dict(name=name, **stats.get(name, {})) for name in (resources or [])]
+    published_rows = [dict(name=name, published=True, layers=info['layers'], sqlview=info['sqlview'],
+                           **stats.get(name, {})) for name, info in sorted(published.items())]
+    # La papelera es del esquema: también lo que se movió desde otro almacén del mismo esquema
+    trashed = list(TrashedResource.objects.filter(datastore__in=siblings).select_related('datastore'))
+    other_datastores = sorted({ds.name for ds in Datastore.objects.filter(pk__in=siblings).exclude(pk=datastore.pk)})
+    trash_stats = db_trash.resource_stats(datastore, db_trash.TRASH_SCHEMA, [t.trash_name for t in trashed])
+    now = timezone.now()
+    for t in trashed:
+        t.expires_at = db_trash.expires_at(t)
+        # Por fechas de calendario: lo movido hoy muestra los 30 días, no 29
+        t.days_left = max(0, (timezone.localtime(t.expires_at).date() - timezone.localtime(now).date()).days)
+        t.stats = trash_stats.get(t.trash_name, {})
+    return render(request, 'datastore_resources.html', {
+        'datastore': datastore,
+        'managed': managed,
+        'resources': resource_rows,
+        'published': published_rows,
+        'resources_error': resources_error,
+        'trashed': trashed,
+        'trash_schema': db_trash.TRASH_SCHEMA,
+        'other_datastores': other_datastores,
+        'retention_days': db_trash.retention_days(),
+        # Fecha en la que se eliminaría lo que se mande hoy a la papelera
+        'new_expiry': now + timedelta(days=db_trash.retention_days()),
+    })
+
+
+@login_required()
+@staff_required
+@require_http_methods(["POST"])
+def datastore_resources_trash(request, datastore_id):
+    """Manda a la papelera los recursos sin publicar indicados (names). Resultado por recurso."""
+    datastore = _get_managed_datastore(request, datastore_id)
+    if datastore is None:
+        return JsonResponse({'message': _('You are not allowed to remove resources from this datastore.')}, status=403)
+    names = request.POST.getlist('names')
+    if not names:
+        return JsonResponse({'message': _('No resource was given.')}, status=400)
+    try:
+        unpublished = db_trash.unpublished_resources(datastore)
+    except Exception:
+        logger.exception('Error listing the unpublished resources of datastore %s', datastore_id)
+        unpublished = None
+    if unpublished is None:
+        return JsonResponse({'message': _('The resources of the datastore could not be read from GeoServer.')}, status=502)
+    results = []
+    for name in names:
+        try:
+            if name not in unpublished:
+                raise db_trash.TrashError(_('"{name}" is not an unpublished resource of this datastore.').format(name=name))
+            db_trash.trash_resource(datastore, name, request.user)
+            results.append({'name': name, 'ok': True})
+        except db_trash.TrashError as e:
+            results.append({'name': name, 'ok': False, 'message': str(e)})
+    return JsonResponse({'results': results})
+
+
+def _trashed_operation(request, trashed_id, operation):
+    record = TrashedResource.objects.filter(pk=trashed_id).select_related('datastore').first()
+    if record is None:
+        return JsonResponse({'message': _('The resource is no longer in the trash.')}, status=404)
+    if not db_trash.can_manage_trash(request.user):
+        return JsonResponse({'message': _('You are not allowed to manage the trash of this datastore.')}, status=403)
+    try:
+        operation(record, request.user)
+    except db_trash.TrashError as e:
+        return JsonResponse({'message': str(e)}, status=409)
+    return JsonResponse({'ok': True})
+
+
+@login_required()
+@staff_required
+@require_http_methods(["POST"])
+def trashed_resource_restore(request, trashed_id):
+    return _trashed_operation(request, trashed_id, db_trash.restore)
+
+
+@login_required()
+@staff_required
+@require_http_methods(["POST"])
+def trashed_resource_purge(request, trashed_id):
+    return _trashed_operation(request, trashed_id, db_trash.purge)
 
 
 

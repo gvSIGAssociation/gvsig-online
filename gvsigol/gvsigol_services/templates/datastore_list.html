@@ -37,6 +37,7 @@
 							<th>{% trans "Connection" %}</th>
 							<th></th>
 							<th></th>
+							<th></th>
 						</tr>
 					</thead>
 					<tbody>
@@ -56,6 +57,7 @@
 									<small>{{ ws.connection_params|truncatechars:80 }}</small>
 								{% endif %}
 							</td>
+							<td>{% if user.is_superuser and ws.is_gvsigol_database %}<button type="button" name="button-datastore-resources" data-toggle="tooltip" data-placement="bottom" title="{% trans "Unpublished resources" %}" class="btn btn-default"><i class="fa fa-trash-o"></i></button>{% endif %}</td>
 							<td></td>
 							<td></td>
 						</tr>
@@ -162,7 +164,9 @@ $(document).ready(function() {
 	$('#datastores-table tbody').on('click', 'button', function (){
 		var row = table.row($(this).parents('tr'));
 	    var data = row.data();     
-	    if (this.name == "button-update-datastore") {
+	    if (this.name == "button-datastore-resources") {
+	    	location.href = '/gvsigonline/services/datastore_resources/' + data[0] + '/';
+	    } else if (this.name == "button-update-datastore") {
 	    	if (data[3] == 'c_GeoTIFF') {
 	    		messageBox.show('warning', gettext('You can not update a data store type GeoTIFF. Delete it and create it again'));
 	    		

@@ -1,0 +1,84 @@
+/* =================================================================
+   gvSIG Online — Recursos sin publicar y papelera de un almacén (prefijo dr-)
+   Pantalla datastore_resources. Requiere gol-tokens.css, gol-list-page.css
+   y gol-form-modal.css.
+   ================================================================= */
+
+/* ---- Recursos sin publicar y papelera del almacén (prefijo dr-) ---- */
+.dr-panel + .dr-panel { margin-top: 22px; }
+.dr-count { display: inline-block; min-width: 22px; margin-left: 8px; padding: 1px 8px; border-radius: 11px;
+	background: var(--pl-bg); border: 1px solid var(--pl-border); font-size: 12px; font-weight: 600;
+	color: var(--pl-muted); text-align: center; vertical-align: middle; }
+.dr-callout { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 14px; padding: 10px 14px;
+	border-radius: 8px; font-size: 13px; line-height: 1.5; }
+.dr-callout .fa { margin-top: 3px; flex: none; }
+.dr-callout p { margin: 0; }
+/* El cuerpo de .pl-panel no tiene relleno: avisos y barra se alinean con las celdas de la tabla */
+.pl-panel__body > .dr-callout { margin: 16px 20px; }
+.dr-col-layer { min-width: 150px; }
+.dr-callout--info { background: #f0f6fb; border-left: 4px solid var(--pl-accent); color: var(--pl-text); }
+.dr-callout--info .fa { color: var(--pl-accent); }
+.dr-callout--warn { background: #fef9ec; border-left: 4px solid #d08b00; color: #7a5300; }
+.dr-callout--warn .fa { color: #d08b00; }
+.dr-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 34px; padding: 0 20px 12px; }
+.dr-toolbar .dr-selected { color: var(--pl-muted); font-size: 12px; }
+.dr-toolbar .dr-spacer { flex: 1; }
+/* Botón de contorno de las listas (btn-pl-outline) en rojo: la acción borra */
+.btn-pl-outline.dr-btn-danger { color: #c0392b !important; border-color: #e8bebe; }
+.btn-pl-outline.dr-btn-danger:hover:not([disabled]) { background: #fde8e8; border-color: #c0392b; color: #c0392b !important; }
+.btn-pl-outline.dr-btn-danger[disabled] { opacity: .45; cursor: default; }
+.dr-col-check { width: 36px; }
+.dr-col-num { text-align: right; white-space: nowrap; color: var(--pl-muted); }
+.dr-name { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; word-break: break-all; }
+.pl-table tbody tr.is-selected td { background: #fdf1f0; }
+.dr-kind { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 11px; background: var(--pl-bg);
+	border: 1px solid var(--pl-border); color: var(--pl-muted); white-space: nowrap; }
+.dr-expiry { white-space: nowrap; }
+.dr-days { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 10px; font-size: 11px;
+	font-weight: 600; background: var(--pl-bg); color: var(--pl-muted); }
+.dr-days.is-soon { background: #fff1d6; color: #9a6200; }
+.dr-days.is-today { background: #fbe0dd; color: #a93226; }
+.dr-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0; padding: 26px 10px;
+	color: var(--pl-muted); text-align: center; }
+.dr-empty .fa { font-size: 22px; opacity: .5; }
+.dr-no-match { display: none; margin: 0; padding: 16px 20px; color: var(--pl-muted); }
+.dr-toggle { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 400; font-size: 12px;
+	color: var(--pl-text); cursor: pointer; text-transform: none; letter-spacing: normal; }
+.dr-toggle input { margin: 0; }
+.dr-toggle-count { color: var(--pl-muted); }
+.pl-table tbody tr.dr-published td { background: #fafbfc; color: var(--pl-muted); }
+.dr-published .dr-col-check .fa { color: var(--pl-muted); opacity: .7; }
+.dr-pub-badge { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 10px; font-size: 11px;
+	font-weight: 600; background: #e7f4ea; color: #2e7d46; white-space: nowrap; }
+.dr-results .alert { display: flex; gap: 8px; align-items: flex-start; }
+.dr-results .alert .fa { margin-top: 3px; }
+.dr-results ul { margin: 0; padding-left: 16px; }
+.dr-results ul.is-single { padding-left: 0; list-style: none; }
+/* Diálogo de confirmación (hay CSS de plugins que pone en mayúsculas las .modal-body label) */
+#dr-confirm .modal-body p, #dr-confirm label, #dr-confirm li, #dr-confirm strong { text-transform: none; letter-spacing: normal; }
+.dr-confirm-list { max-height: 180px; overflow: auto; margin: 8px 0 12px; padding: 8px 12px 8px 28px;
+	background: var(--pl-bg); border-radius: 6px; }
+.dr-confirm-list li { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; word-break: break-all; }
+.dr-danger { margin-top: 4px; padding: 12px 14px; border-radius: 6px; background: #fdf1f0; border: 1px solid #f3c9c4;
+	border-left: 4px solid #c0392b; }
+.dr-danger-title { margin: 0 0 10px; color: #a93226; font-weight: 600; font-size: 13px; line-height: 1.45; }
+.dr-danger-title .fa { margin-right: 6px; }
+#dr-confirm .dr-type-label { display: block; margin: 0 0 6px; font-weight: 400; font-size: 12px; color: var(--pl-text); }
+#dr-confirm .dr-type-label strong { font-family: SFMono-Regular, Menlo, Consolas, monospace; user-select: all; word-break: break-all; }
+.dr-type-input { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+.dr-type-input.is-ok { border-color: #27ae60; box-shadow: none; }
+.dr-confirm-text { margin: 0; }
+.dr-confirm-list:empty, .dr-confirm-text:empty { display: none; }
+#dr-confirm .js-danger { display: none; }
+
+/* ---- Orden por columnas y paginación ---- */
+.pl-table thead th.dr-sortable { cursor: pointer; user-select: none; white-space: nowrap; }
+.pl-table thead th.dr-sortable:hover { color: var(--pl-text); }
+.pl-table thead th.dr-sortable::after { font-family: FontAwesome; content: "\f0dc"; margin-left: 6px; opacity: .35; }
+.pl-table thead th.dr-sortable[aria-sort="ascending"]::after { content: "\f0de"; opacity: .8; }
+.pl-table thead th.dr-sortable[aria-sort="descending"]::after { content: "\f0dd"; opacity: .8; }
+.pl-table thead th.dr-sortable:focus-visible { outline: 2px solid var(--pl-accent); outline-offset: -2px; }
+.dr-pager:empty { display: none; }
+.dr-nowrap { white-space: nowrap; }
+/* [hidden] debe ganar a los display de .pl-search-form */
+.pl-search-form [hidden] { display: none !important; }
