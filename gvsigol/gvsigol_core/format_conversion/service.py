@@ -726,6 +726,68 @@ def _geometry_vrt(path, layer_name, geometry, srs, work_dir):
     return vrt_path
 
 
+# ---------------------------------------------------------------------------
+# .prj de un DXF
+# ---------------------------------------------------------------------------
+# DXF no guarda el sistema de referencia y GDAL no lee un .prj al lado (a
+# diferencia del Shapefile). Para que la ida y vuelta no pierda el dato, al
+# exportar a DXF se entrega un .prj y, al subir un DXF con su .prj, se usa.
+
+def _sidecar_prj(path):
+    """.prj del mismo nombre que el fichero (o el único .prj de la carpeta)."""
+    if not os.path.isfile(path):
+        return None
+    directory = os.path.dirname(path)
+    stem = os.path.splitext(os.path.basename(path))[0].lower()
+    prjs = [name for name in os.listdir(directory) if name.lower().endswith('.prj')]
+    same = [name for name in prjs if os.path.splitext(name)[0].lower() == stem]
+    chosen = same[0] if same else (prjs[0] if len(prjs) == 1 else None)
+    return os.path.join(directory, chosen) if chosen else None
+
+
+def _sidecar_srs(path):
+    """(EPSG, nombre) del .prj que acompaña al fichero, o (None, None)."""
+    prj = _sidecar_prj(path)
+    if not prj:
+        return None, None
+    try:
+        if os.path.getsize(prj) > 64 * 1024:
+            return None, None
+        with open(prj, encoding='utf-8', errors='replace') as fh:
+            wkt = fh.read().strip()
+    except OSError:
+        return None, None
+    epsg = _identify_srs(wkt) if wkt else None
+    if not epsg:
+        return None, None
+    name = re.match(r'^\w+\["([^"]*)"', wkt)
+    return epsg, (name.group(1) if name else None)
+
+
+def _write_prj(prj_path, srs):
+    """Escribe un .prj (WKT de ESRI, el que entienden CAD y SIG) para un EPSG."""
+    try:
+        from pyproj import CRS
+        crs = CRS.from_user_input(srs)
+        try:
+            wkt = crs.to_wkt('WKT1_ESRI')
+        except Exception:
+            wkt = crs.to_wkt('WKT1_GDAL')
+    except Exception as ex:
+        logger.warning('formatconverter: no se ha podido escribir el .prj de %s: %s', srs, ex)
+        return False
+    with open(prj_path, 'w', encoding='utf-8') as fh:
+        fh.write(wkt)
+    return True
+
+
+def _source_srs(layer, s_srs):
+    """SRS de origen que hay que indicar a GDAL para una capa."""
+    if layer.get('sidecar_srs'):
+        return layer['sidecar_srs']
+    return None if layer['has_srs'] else s_srs
+
+
 def inspect_dataset(path):
     text = _ogrinfo(path, 'ogrinfo', readonly=True, alltables=True, summary=True)
     driver = None
@@ -752,6 +814,13 @@ def inspect_dataset(path):
                 layer['geometry_kinds'] = []
     if not layers:
         raise ConversionError('no_layers')
+    if driver == 'DXF' and any(l['geometry_type'] and not l['has_srs'] for l in layers):
+        epsg, srs_name = _sidecar_srs(path)
+        if epsg:
+            for layer in layers:
+                if not layer['has_srs']:
+                    layer.update(has_srs=True, srs=epsg, srs_name=srs_name or epsg,
+                                 sidecar_srs=epsg)
     return {'driver': driver, 'layers': layers}
 
 
@@ -893,7 +962,7 @@ def convert(upload_id, output_format, layer_names=None, t_srs=None, s_srs=None,
             sources[name] = (vrt, None)
         else:
             # el SRS indicado solo se aplica a las capas que no traen el suyo
-            sources[name] = (path, None if layer['has_srs'] else s_srs)
+            sources[name] = (path, _source_srs(layer, s_srs))
     uses_vrt = any(src != path for src, _ in sources.values())
 
     if t_srs and any(layers[name]['geometry_type'] and not layers[name]['has_srs'] and not s_srs
@@ -948,7 +1017,8 @@ def convert(upload_id, output_format, layer_names=None, t_srs=None, s_srs=None,
         target = os.path.join(files_dir, '%s.%s' % (base_name, ext))
         if len(selected) == len(available) and not uses_vrt:
             # todas las capas en una sola ejecución (KML / GML no admiten -update)
-            _ogr2ogr(path, target, driver, s_srs=s_srs, t_srs=t_srs, lco=lco)
+            sidecar = next((l['sidecar_srs'] for l in layers.values() if l.get('sidecar_srs')), None)
+            _ogr2ogr(path, target, driver, s_srs=sidecar or s_srs, t_srs=t_srs, lco=lco)
             produced.append(target)
         elif output_format == 'gpkg':
             for index, name in enumerate(selected):
@@ -988,7 +1058,20 @@ def convert(upload_id, output_format, layer_names=None, t_srs=None, s_srs=None,
     if not os.listdir(files_dir):
         raise ConversionError('empty_result')
 
-    if spec.get('always_zip') or len(produced) > 1:
+    extra_files = False
+    if output_format == 'dxf':
+        # DXF no guarda el SRS: se entrega un .prj al lado, dentro de un ZIP
+        for out in produced:
+            name = os.path.splitext(os.path.basename(out))[0]
+            layer = next((layers[n] for n in selected if safe_name(n) == name),
+                         layers[selected[0]] if len(selected) == 1 else None)
+            out_srs = t_srs
+            if not out_srs and layer is not None:
+                out_srs = layer.get('srs') if layer['has_srs'] else s_srs
+            if out_srs and _write_prj(os.path.splitext(out)[0] + '.prj', out_srs):
+                extra_files = True
+
+    if spec.get('always_zip') or len(produced) > 1 or extra_files:
         zip_path = os.path.join(out_dir, '%s_%s.zip' % (base_name, output_format))
         _zip_dir(files_dir, zip_path)
         return zip_path, os.path.basename(zip_path), 'application/zip', out_dir
@@ -1012,7 +1095,7 @@ def preview(upload_id, layer_name, s_srs=None, geometry=None):
     out_dir = os.path.join(upload_dir(upload_id), 'preview_' + uuid.uuid4().hex)
     os.makedirs(out_dir)
     try:
-        src, src_srs = path, (None if layer['has_srs'] else s_srs)
+        src, src_srs = path, _source_srs(layer, s_srs)
         if geometry:
             src, src_srs = _geometry_vrt(path, layer_name, geometry, s_srs, out_dir), None
         out = os.path.join(out_dir, 'preview.geojson')
