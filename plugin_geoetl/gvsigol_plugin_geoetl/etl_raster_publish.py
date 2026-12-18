@@ -241,7 +241,8 @@ def publish_raster_layer(user, raster_path, workspace, layer_group, name, title=
 
         _refresh_extent(gs, layer)
 
-        primary_role = auth_backend.get_primary_role(user.username)
+        from gvsigol_auth.utils import get_existing_primary_role
+        primary_role = get_existing_primary_role(user.username)
         roles = [primary_role] if primary_role else []
         services_utils.set_layer_permissions(layer, bool(public), roles, roles, roles)
 
