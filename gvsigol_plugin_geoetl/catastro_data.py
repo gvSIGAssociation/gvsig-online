@@ -25,9 +25,8 @@ RETRY_DELAY = 1
 
 # Referencia de parcela (14) con o sin la del inmueble (+ 4 de cargo y 2 de control)
 # (5 dígitos de provincia+municipio o de manzana; descarta palabras sueltas como nombres de calle)
-REF_RE = re.compile(r'(?<![0-9A-Z])([0-9]{5}[0-9A-Z]{9}(?:[0-9]{4}[A-Z]{2})?)(?![0-9A-Z])')
 FULL_REF_RE = re.compile(r'^[0-9]{5}[0-9A-Z]{9}(?:[0-9]{4}[A-Z]{2})?$')
-REF_SEPARATORS = re.compile(r'[;|,\n]')
+REF_SEPARATORS = re.compile(r'[;|,/\n]')
 # Número con punto de miles y coma decimal opcional: «1.611», «12.345,5»
 THOUSANDS_RE = re.compile(r'^-?[0-9]{1,3}(?:\.[0-9]{3})+(?:,[0-9]+)?$')
 PATH_RE = re.compile(r'^[a-z0-9_]+(?:/[a-z0-9_]+)*$')
@@ -258,16 +257,45 @@ def catalog_for_client():
 # --------------------------------------------------------------------------------------------------
 
 def extract_refs(value):
-    """Referencias catastrales de un valor (puede traer varias, con «;» o «|» y espacios)."""
+    """Referencias catastrales de un valor.
+
+    Puede traer varias, separadas por «;», «,», «|», «/», saltos de línea o solo espacios, y cada una
+    puede venir partida en grupos («0367001 XJ0106E 0005 TA», «0367001-XJ0106E-0005-TA»).
+    """
     if value is None:
         return []
     refs = []
     for token in REF_SEPARATORS.split(str(value).upper()):
-        # «0367001 XJ0106E 0005 TA» → sin espacios; solo dentro de cada trozo, para no pegar palabras
-        for ref in REF_RE.findall(re.sub(r'\s+', '', token)):
+        for ref in _refs_in_words(re.findall(r'[0-9A-Z]+', token)):
             if ref not in refs:
                 refs.append(ref)
     return refs
+
+
+def _refs_in_words(words):
+    """Une palabras alfanuméricas seguidas mientras formen una referencia (prefiere la de 20 a la de 14).
+
+    Así «REF1 REF2» da dos referencias y «0367001 XJ0106E 0005 TA» una.
+    """
+    found = []
+    i = 0
+    while i < len(words):
+        best = None
+        joined = ''
+        for j in range(i, len(words)):
+            joined += words[j]
+            if len(joined) > 20:
+                break
+            if FULL_REF_RE.match(joined):
+                best = (j, joined)
+                if len(joined) == 20:
+                    break
+        if best:
+            found.append(best[1])
+            i = best[0] + 1
+        else:
+            i += 1
+    return found
 
 
 def is_valid_ref(value):
@@ -355,17 +383,54 @@ def extract(root, fields):
     return values
 
 
-def combine(rows, fields):
-    """Resume los valores de varias referencias de una misma fila."""
+PARCEL_GROUPS = (GROUP_PARCEL, GROUP_BUILDINGS, GROUP_CROPS)
+
+
+def parcel_of(ref):
+    """Parcela de una referencia: sus 14 primeros caracteres."""
+    return ref[:14] if ref else None
+
+
+def combine(rows, fields, refs=None):
+    """Resume los valores de varias referencias de una misma fila.
+
+    Con refs (la referencia de cada fila de rows, en el mismo orden) se evita contar dos veces lo mismo:
+    - Datos de parcela (suelo, construcciones, cultivos): una vez por parcela (14 primeros caracteres);
+      dos pisos del mismo edificio no suman dos veces el suelo, dos parcelas distintas sí se suman.
+    - Datos de inmueble: una referencia de 20 cuya parcela también viene con la de 14 no se cuenta,
+      porque la de 14 ya trae todos los inmuebles de la parcela.
+    """
     if not rows:
         return {f['column']: None for f in fields}
     if len(rows) == 1:
         return rows[0]
+    if refs is not None and len(refs) != len(rows):
+        raise ValueError('combine: refs y rows deben tener la misma longitud')
+    parcel_refs = set(r for r in (refs or []) if r and len(r) == 14)
+    covered = [bool(refs) and len(refs[i] or '') > 14 and parcel_of(refs[i]) in parcel_refs
+               for i in range(len(rows))]
     result = {}
     for field in fields:
         spec = CATALOG_BY_KEY.get(field.get('key')) if field.get('key') else None
         agg = spec['agg'] if spec else 'join'
-        result[field['column']] = _aggregate([r.get(field['column']) for r in rows], field['type'], agg)
+        column = field['column']
+        if spec and refs and spec['group'] in PARCEL_GROUPS:
+            # Primer valor no vacío de cada parcela (todas sus referencias dan los mismos datos de parcela)
+            per_parcel = {}
+            order = []
+            for ref, row in zip(refs, rows):
+                key = parcel_of(ref)
+                if key not in per_parcel:
+                    order.append(key)
+                    per_parcel[key] = None
+                if per_parcel[key] in (None, '') and row.get(column) not in (None, ''):
+                    per_parcel[key] = row.get(column)
+            values = [per_parcel[k] for k in order]
+        elif spec and spec['level'] == 'unit' or field.get('key') == 'n_inmueb':
+            values = [row.get(column) for row, skip in zip(rows, covered) if not skip]
+        else:
+            values = [row.get(column) for row in rows]
+        result[column] = _aggregate(values, field['type'], agg)
     return result
 
 

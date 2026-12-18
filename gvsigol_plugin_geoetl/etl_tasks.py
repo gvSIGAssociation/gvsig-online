@@ -2753,7 +2753,9 @@ def trans_CadastralData(dicc):
     a partir de la columna con la referencia catastral. Ver catastro_data.py.
 
     - Una petición por referencia distinta. Si una fila trae varias, o la referencia es de parcela con
-      varios inmuebles, los números se suman y los textos se unen con «; ».
+      varios inmuebles, los números se suman y los textos se unen con «; ». Los datos de parcela
+      (suelo, construcciones, cultivos) cuentan una vez por parcela, y una referencia de 20 cuya parcela
+      también viene con la de 14 no se suma dos veces (catastro_data.combine).
     - Referencia vacía o errónea, o error de Catastro: columnas vacías y aviso en el log; el proceso sigue.
     - Si ya llega una columna con el mismo nombre, se sustituye.
     """
@@ -2817,6 +2819,7 @@ def trans_CadastralData(dicc):
                 without_ref += 1
                 continue
             results = []
+            result_refs = []
             for ref in refs:
                 if ref not in cache:
                     if not _reserve_cadastral_slot('trans_CadastralData', ref):
@@ -2836,7 +2839,8 @@ def trans_CadastralData(dicc):
                     failed += 1
                 else:
                     results.append(cache[ref])
-            values = catastro_data.combine(results, fields)
+                    result_refs.append(ref)
+            values = catastro_data.combine(results, fields, refs=result_refs)
             cur.execute(update_sql, [values.get(f['column']) for f in fields] + [id_temp])
         conn.commit()
 
