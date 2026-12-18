@@ -37,7 +37,11 @@ env_plugin_oidc_mozilla = environ.Env(
     OIDC_STORE_ACCESS_TOKEN=(bool, True),
     OIDC_STORE_REFRESH_TOKEN=(bool, False),
     OIDC_MOBILE_CLIENT_ID=(str, 'gvsigmapps'),
-    OIDC_RENEW_ID_TOKEN_EXPIRY_SECONDS=(int, 900)
+    OIDC_RENEW_ID_TOKEN_EXPIRY_SECONDS=(int, 900),
+    # Vista o URL a la que se redirige si se rechaza el login OIDC. Por defecto 'home'.
+    # 'gvsigol_oidc_login_failure' muestra una página de acceso denegado y evita el bucle
+    # de redirecciones home -> login -> SSO -> callback cuando verify_claims rechaza al usuario.
+    LOGIN_REDIRECT_URL_FAILURE=(str, 'home')
  )
 OIDC_OP_BASE_URL = env_plugin_oidc_mozilla('OIDC_OP_BASE_URL')
 OIDC_OP_REALM_NAME = env_plugin_oidc_mozilla('OIDC_OP_REALM_NAME')
@@ -74,8 +78,8 @@ OIDC_STORE_ACCESS_TOKEN =  env_plugin_oidc_mozilla('OIDC_STORE_ACCESS_TOKEN')
 OIDC_STORE_REFRESH_TOKEN = env_plugin_oidc_mozilla('OIDC_STORE_REFRESH_TOKEN')
 OIDC_RP_SCOPES = env_plugin_oidc_mozilla('OIDC_RP_SCOPES') + " " + OIDC_RP_CLIENT_ID
 MANAGE_PASSWORD_URL = env_plugin_oidc_mozilla('MANAGE_PASSWORD_URL')
-OIDC_EXEMPT_URLS = ['gvsigol_authenticate_user', 'gvsigol_logout_user', 'gvsigol_logout_redirect', 'get-csrftoken']
-LOGIN_REDIRECT_URL_FAILURE = 'home'
+OIDC_EXEMPT_URLS = ['gvsigol_authenticate_user', 'gvsigol_logout_user', 'gvsigol_logout_redirect', 'get-csrftoken', 'gvsigol_oidc_login_failure']
+LOGIN_REDIRECT_URL_FAILURE = env_plugin_oidc_mozilla('LOGIN_REDIRECT_URL_FAILURE')
 OIDC_GVSIGOL_CONFIG_MODULE = env_plugin_oidc_mozilla('OIDC_GVSIGOL_CONFIG_MODULE')
 OIDC_GVSIGOL_EMAIL_LOGIN = env_plugin_oidc_mozilla('OIDC_GVSIGOL_EMAIL_LOGIN')
 ALLOW_LOGOUT_GET_METHOD = env_plugin_oidc_mozilla('ALLOW_LOGOUT_GET_METHOD')

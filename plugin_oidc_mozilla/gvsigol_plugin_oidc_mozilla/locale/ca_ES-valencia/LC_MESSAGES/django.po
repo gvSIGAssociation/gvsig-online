@@ -1,0 +1,28 @@
+# gvSIG Online plugin oidc_mozilla — django domain
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgctxt "oidc"
+msgid "Access denied"
+msgstr "Accés denegat"
+
+msgctxt "oidc"
+msgid "You have signed in correctly, but your user does not have permission to access this application. If you think this is an error, contact the administrator."
+msgstr "T'has identificat correctament, però el teu usuari no té permís per a accedir a esta aplicació. Si creus que és un error, contacta amb l'administrador."
+
+msgctxt "oidc"
+msgid "Try again"
+msgstr "Tornar a intentar-ho"
+
+msgctxt "oidc"
+msgid "Sign in with another user"
+msgstr "Entrar amb un altre usuari"
+
+msgctxt "oidc"
+msgid "Sign-in failed"
+msgstr "Error en iniciar la sessió"
+
+msgctxt "oidc"
+msgid "The sign-in could not be completed. Please try again."
+msgstr "No s'ha pogut completar l'inici de sessió. Torna-ho a intentar."

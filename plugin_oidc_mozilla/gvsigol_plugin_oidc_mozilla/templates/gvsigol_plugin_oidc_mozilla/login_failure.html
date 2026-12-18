@@ -1,0 +1,23 @@
+{% extends "_error_page.html" %}
+{% load i18n %}
+
+{% block title %}{% if login_error %}{% trans "Sign-in failed" context "oidc" %}{% else %}{% trans "Access denied" context "oidc" %}{% endif %}{% endblock %}
+
+{% block extra-style %}
+<style>
+	body { --err-tone: var(--gol-accent); --err-tone-lt: var(--gol-accent-lt); }
+	.err-card__icon { background: color-mix(in srgb, var(--gol-accent) 12%, transparent); }
+</style>
+{% endblock %}
+
+{% block icon %}{% if login_error %}fa-exclamation-triangle{% else %}fa-lock{% endif %}{% endblock %}
+{% block code %}{% if login_error %}400{% else %}403{% endif %}{% endblock %}
+{% block heading %}{% if login_error %}{% trans "Sign-in failed" context "oidc" %}{% else %}{% trans "Access denied" context "oidc" %}{% endif %}{% endblock %}
+{% block message %}{% if login_error %}{% trans "The sign-in could not be completed. Please try again." context "oidc" %}{% else %}{% trans "You have signed in correctly, but your user does not have permission to access this application. If you think this is an error, contact the administrator." context "oidc" %}{% endif %}{% endblock %}
+
+{% block actions %}
+	<a href="{% url 'gvsigol_authenticate_user' %}" class="err-btn err-btn--ghost"><i class="fa fa-refresh" aria-hidden="true"></i> {% trans "Try again" context "oidc" %}</a>
+	{% if provider_logout_url %}
+	<a href="{{ provider_logout_url }}" class="err-btn err-btn--primary"><i class="fa fa-sign-out" aria-hidden="true"></i> {% trans "Sign in with another user" context "oidc" %}</a>
+	{% endif %}
+{% endblock %}
