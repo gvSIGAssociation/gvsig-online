@@ -17,7 +17,7 @@ from django.views.decorators.http import require_http_methods
 
 from gvsigol_auth import auth_backend
 from gvsigol_auth import signals
-from gvsigol_auth.utils import staff_required
+from gvsigol_auth.utils import staff_required, get_existing_primary_role
 from gvsigol_core.models import Project
 from gvsigol_core.utils import can_read_project
 from gvsigol_services.models import Layer
@@ -290,7 +290,7 @@ def _save_panel_roles(request, panel):
         manage.add(admin_role)
         read.add(admin_role)
     if panel.created_by:
-        creator_role = auth_backend.get_primary_role(panel.created_by)
+        creator_role = get_existing_primary_role(panel.created_by)
         if creator_role:
             manage.add(creator_role)
             read.add(creator_role)

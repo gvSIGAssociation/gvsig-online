@@ -124,7 +124,11 @@ class GvsigolOIDCAuthenticationBackend(OIDCAuthenticationBackend):
         signals.user_updated.send(sender=None, username=username, user_obj=user, roles=django_roles)
         return user
 
-    def default_update_user(self, user, claims):
+    def default_update_user(self, user, claims, config_staff=True):
+        """
+        config_staff: if False, config_staff_user is not called when the user
+        becomes staff (useful for environments where roles are managed externally).
+        """
         user.email = claims.get('email') or '' # ensure None values are stored as empty string
         user.first_name = claims.get('given_name') or ''
         user.last_name = claims.get('family_name') or ''
@@ -133,7 +137,7 @@ class GvsigolOIDCAuthenticationBackend(OIDCAuthenticationBackend):
         user.is_superuser = (MAIN_SUPERUSER_ROLE in django_roles)
         user.is_staff = (STAFF_ROLE in django_roles or MAIN_SUPERUSER_ROLE in django_roles)
         user.save()
-        if user.is_staff and not was_staff:
+        if config_staff and user.is_staff and not was_staff:
             from gvsigol_auth.utils import config_staff_user
             try:
                 config_staff_user(user.username)

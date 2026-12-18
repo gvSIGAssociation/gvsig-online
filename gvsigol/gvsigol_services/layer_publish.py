@@ -85,7 +85,8 @@ def publish_postgis_resource(user, datastore, layer_group, name, title=None,
     # Empty multipart role fields must not mean "nobody can read". Prefer the
     # creator primary role plus the roles the user actually has (OIDC/classic).
     default_roles = []
-    primary_role = auth_backend.get_primary_role(user.username)
+    from gvsigol_auth.utils import get_existing_primary_role
+    primary_role = get_existing_primary_role(user.username)
     if primary_role:
         default_roles.append(primary_role)
     try:

@@ -162,6 +162,30 @@ def get_primary_user_role(request):
             return role
     return None
 
+def get_existing_primary_role(username):
+    """
+    Returns the primary role of the user only if the role exists in the
+    role provider, or None otherwise.
+
+    auth_backend.get_primary_role() always returns a role name, even if the
+    role has not been created (e.g. environments where roles are managed
+    externally and config_staff_user is never called). Use this function
+    when the role is going to be stored in permission tables.
+    """
+    if not username:
+        return None
+    role = auth_backend.get_primary_role(username)
+    if not role:
+        return None
+    try:
+        if auth_backend.get_role_details(role):
+            return role
+        return None
+    except Exception:
+        # backend not available: keep previous behaviour
+        logging.getLogger(LOGGER_NAME).exception("Error checking primary role existence: %s", role)
+        return role
+
 def get_primary_user_role_details(request):
     role = get_primary_user_role(request)
     role_details = auth_backend.get_role_details(role)
