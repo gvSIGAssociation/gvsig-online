@@ -31,10 +31,8 @@ msgstr ""
 "X-Generator: Poedit 2.4.3\n"
 
 #: static/js/lib/_trans.gvsigol.js:2
-#, fuzzy
-#| msgid "Edit feature"
 msgid "Edit layer"
-msgstr "Editar recurso"
+msgstr "Editar camada"
 
 #: static/js/lib/_trans.gvsigol.js:3
 msgid "You are editing the layer"
@@ -59,14 +57,12 @@ msgstr "Adicionar polígono"
 
 # editionBar.js
 #: static/js/lib/widgets/editionBar.js:128
-#, fuzzy
-#| msgid "Add point"
 msgid "Add point to center"
-msgstr "Adicionar ponto"
+msgstr "Adicionar ponto no centro"
 
 #: static/js/lib/widgets/editionBar.js:139
 msgid "Edit feature"
-msgstr "Editar recurso"
+msgstr "Editar elemento"
 
 #: static/js/lib/widgets/editionBar.js:150
 #: static/js/lib/widgets/editionBar.js:2270
