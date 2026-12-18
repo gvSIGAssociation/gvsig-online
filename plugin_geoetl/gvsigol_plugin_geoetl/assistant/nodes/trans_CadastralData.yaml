@@ -1,0 +1,26 @@
+type: trans_CadastralData
+label: Cadastral Data
+family: transform
+summary: Añade datos alfanuméricos de Catastro (superficie construida, uso, año, parcela,
+  construcciones, cultivos…) a partir de la referencia catastral.
+parameters:
+- name: attr
+  summary: Columna con la referencia catastral (20 caracteres el inmueble, 14 la parcela; si hay varias, se suman).
+- name: property-option
+  summary: Tipo de inmueble (solo filtra la lista de datos de la ventana; al ejecutar se consultan todas).
+  choices:
+  - both
+  - urban
+  - rustic
+- name: sample-ref
+  summary: Referencia de ejemplo para probar en la ventana; no se usa al ejecutar.
+- name: fields
+  summary: 'Lista [{key, column}] o [{path, column}]. Claves: clase, refcat, provincia, municipio, cod_ine, direccion, cod_postal, escalera, planta, puerta, uso, sup_const, coef_part, anyo_const, poligono, parcela, paraje, sup_suelo, tipo_finca, dir_parc, cartograf, n_constr, sup_constr, det_constr, n_cultivos, sup_cultiv, det_cultiv, n_inmueb, error_cat. path es una ruta de la respuesta de Consulta_DNPRC (p. ej. bico/bi/debi/sfc).'
+ports:
+- direction: input
+  label: Input
+- direction: output
+  label: Output
+connection_types: []
+connection_parameter: null
+sql_parameters: []

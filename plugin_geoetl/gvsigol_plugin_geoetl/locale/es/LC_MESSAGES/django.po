@@ -2014,3 +2014,151 @@ msgstr "Más opciones"
 
 msgid "Optional. One column per observed property, with the latest observation of each station."
 msgstr "Opcional. Una columna por magnitud observada, con la última observación de cada estación."
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Cadastral Data"
+msgstr "Datos catastrales"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Property"
+msgstr "Inmueble"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Parcel"
+msgstr "Parcela"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Buildings"
+msgstr "Construcciones"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Crops (rustic)"
+msgstr "Cultivos (rústico)"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Query"
+msgstr "Consulta"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Class (UR urban, RU rustic)"
+msgstr "Clase (UR urbano, RU rústico)"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Full cadastral reference"
+msgstr "Referencia catastral completa"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Province"
+msgstr "Provincia"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Municipality"
+msgstr "Municipio"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Municipality INE code"
+msgstr "Código INE del municipio"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Address"
+msgstr "Dirección"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Postal code"
+msgstr "Código postal"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Staircase"
+msgstr "Escalera"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Floor"
+msgstr "Planta"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Door"
+msgstr "Puerta"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Main use"
+msgstr "Uso principal"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Built area (m²)"
+msgstr "Superficie construida (m²)"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Participation coefficient (%)"
+msgstr "Coeficiente de participación (%)"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Year of construction"
+msgstr "Año de construcción"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Polygon"
+msgstr "Polígono"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Place name"
+msgstr "Paraje"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Land area of the parcel (m²)"
+msgstr "Superficie de suelo de la parcela (m²)"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Parcel type"
+msgstr "Tipo de finca"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Parcel address"
+msgstr "Dirección de la parcela"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Cadastral map link"
+msgstr "Enlace a la cartografía catastral"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Number of buildings"
+msgstr "Número de construcciones"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Total area of buildings (m²)"
+msgstr "Superficie total de las construcciones (m²)"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Buildings detail (use: m²)"
+msgstr "Detalle de construcciones (uso: m²)"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Number of crop subparcels"
+msgstr "Número de subparcelas de cultivo"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Total area of crops (m²)"
+msgstr "Superficie total de cultivos (m²)"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Crops detail (crop: m²)"
+msgstr "Detalle de cultivos (cultivo: m²)"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Number of properties returned"
+msgstr "Número de inmuebles devueltos"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Cadastre error message"
+msgstr "Mensaje de error de Catastro"
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "Enter one cadastral reference of 14 or 20 characters."
+msgstr "Escribe una referencia catastral de 14 o 20 caracteres."
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "The hourly limit of requests to the Cadastre has been reached. Try again later."
+msgstr "Se ha alcanzado el límite horario de peticiones a Catastro. Inténtalo más tarde."
+
+#: catastro_data.py, views.py, templates/etl.html
+msgid "The Cadastre did not respond. Try again later."
+msgstr "Catastro no ha respondido. Inténtalo más tarde."

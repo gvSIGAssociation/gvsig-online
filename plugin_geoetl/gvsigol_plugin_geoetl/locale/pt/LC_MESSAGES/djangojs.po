@@ -1608,3 +1608,106 @@ msgstr "Vazio: o limite do servidor."
 msgid "The source could not be read"
 msgstr "Não foi possível ler a fonte"
 
+#: static/js/TableShape.js
+msgid "Cadastral Data"
+msgstr "Dados cadastrais"
+
+#: static/js/TableShape.js
+msgid "Cadastral reference attribute"
+msgstr "Atributo com a referência cadastral"
+
+#: static/js/TableShape.js
+msgid "Reference of 20 characters (property) or 14 (parcel). Several references in the same value are added up."
+msgstr "Referência de 20 caracteres (imóvel) ou de 14 (parcela). Se um valor tiver várias referências, são somadas."
+
+#: static/js/TableShape.js
+msgid "Property type"
+msgstr "Tipo de imóvel"
+
+#: static/js/TableShape.js
+msgid "Urban and rustic"
+msgstr "Urbanos e rústicos"
+
+#: static/js/TableShape.js
+msgid "Urban"
+msgstr "Urbanos"
+
+#: static/js/TableShape.js
+msgid "Rustic"
+msgstr "Rústicos"
+
+#: static/js/TableShape.js
+msgid "Only filters the list of data. All the references are queried when running."
+msgstr "Apenas filtra a lista de dados. Ao executar, são consultadas todas as referências."
+
+#: static/js/TableShape.js
+msgid "Try with a reference"
+msgstr "Testar com uma referência"
+
+#: static/js/TableShape.js
+msgid "Sample cadastral reference"
+msgstr "Referência cadastral de exemplo"
+
+#: static/js/TableShape.js
+msgid "Try"
+msgstr "Testar"
+
+#: static/js/TableShape.js
+msgid "Data to add"
+msgstr "Dados a acrescentar"
+
+#: static/js/TableShape.js
+msgid "Tick the data and write the name of the new column (up to 10 characters if you are going to export to Shape)."
+msgstr "Marque os dados e escreva o nome da nova coluna (até 10 caracteres se for exportar para Shape)."
+
+#: static/js/TableShape.js
+msgid "Column name"
+msgstr "Nome da coluna"
+
+#: static/js/TableShape.js
+msgid "Other fields of the response"
+msgstr "Outros campos da resposta"
+
+#: static/js/TableShape.js
+msgid "Loading..."
+msgstr "A carregar..."
+
+#: static/js/TableShape.js
+msgid "Enter one cadastral reference of 14 or 20 characters."
+msgstr "Escreva uma referência cadastral de 14 ou 20 caracteres."
+
+#: static/js/TableShape.js
+msgid "Querying the Cadastre..."
+msgstr "A consultar o Cadastro..."
+
+#: static/js/TableShape.js
+msgid "Values of the reference {}"
+msgstr "Valores da referência {}"
+
+#: static/js/TableShape.js
+msgid "This reference is rustic and you have chosen urban."
+msgstr "Esta referência é rústica e escolheu urbanos."
+
+#: static/js/TableShape.js
+msgid "This reference is urban and you have chosen rustic."
+msgstr "Esta referência é urbana e escolheu rústicos."
+
+#: static/js/TableShape.js
+msgid "Column name not valid:"
+msgstr "Nome de coluna inválido:"
+
+#: static/js/TableShape.js
+msgid "Column name repeated:"
+msgstr "Nome de coluna repetido:"
+
+#: static/js/TableShape.js
+msgid "Choose at least one piece of data from the Cadastre."
+msgstr "Escolha pelo menos um dado do Cadastro."
+
+#: static/js/TableShape.js
+msgid "A new column cannot have the name of the reference attribute."
+msgstr "Uma nova coluna não pode ter o nome do atributo da referência."
+
+#: static/js/TableShape.js
+msgid "The Cadastre did not respond. Try again later."
+msgstr "O Cadastro não respondeu. Tente novamente mais tarde."

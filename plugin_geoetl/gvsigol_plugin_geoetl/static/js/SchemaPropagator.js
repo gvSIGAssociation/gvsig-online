@@ -565,6 +565,22 @@ var PARAM_SCHEMA_SOURCE = {
     SCHEMA_HANDLERS.trans_Calculator = passthroughKeepSchemaHandler(['attr']);
     SCHEMA_HANDLERS.trans_Reproject = passthroughHandler([]);
     SCHEMA_HANDLERS.trans_CadastralGeom = passthroughHandler(['attr']);
+    // Datos catastrales: añade las columnas elegidas; si ya llegaba una con ese nombre, se sustituye (al final)
+    SCHEMA_HANDLERS.trans_CadastralData = {
+        computeOutputSchema: function (inputSchemas, params) {
+            var cols = schemaAsColumnList(inputSchemas);
+            var p = params && params.parameters && params.parameters[0] ? params.parameters[0] : {};
+            var newCols = (Array.isArray(p.fields) ? p.fields : []).map(function (f) { return f && f.column; })
+                .filter(function (c) { return !!c; });
+            return cols.filter(function (c) { return newCols.indexOf(c) === -1; }).concat(newCols);
+        },
+        validateParams: function (inputSchemas, params) {
+            if (!params || !params.parameters || !params.parameters[0]) {
+                return true;
+            }
+            return validateAttrFields(params.parameters[0], inputSchemas, ['attr']);
+        }
+    };
     SCHEMA_HANDLERS.trans_ExplodeGeom = passthroughHandler([]);
     SCHEMA_HANDLERS.trans_Buffer = passthroughHandler(['radius-attr', 'current-area-attr', 'area-attr-reach']);
     SCHEMA_HANDLERS.trans_RemoveGeom = passthroughHandler([]);

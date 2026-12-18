@@ -15819,6 +15819,414 @@ trans_CadastralGeom = draw2d.shape.layout.VerticalLayout.extend({
 });
 
 
+//// CADASTRAL DATA ////
+// Catálogo de datos de Catastro (se pide una vez al servidor, ya traducido)
+var etlCadastralCatalog = null;
+
+function etlCadastralRequest(ref, onDone){
+    var formData = new FormData();
+    if (ref){
+        formData.append('ref', ref);
+    }
+    $.ajax({
+        type: 'POST',
+        url: '/gvsigonline/etl/etl_cadastral_data/',
+        data: formData,
+        beforeSend: function(xhr){
+            xhr.setRequestHeader('X-CSRFToken', Cookies.get('csrftoken'));
+        },
+        cache: false,
+        contentType: false,
+        processData: false,
+        success: function(data){
+            if (data && data.catalog){
+                etlCadastralCatalog = data.catalog;
+            }
+            onDone(data || {});
+        },
+        error: function(){
+            onDone({probe: {error: gettext('The Cadastre did not respond. Try again later.')}});
+        }
+    });
+}
+
+trans_CadastralData = draw2d.shape.layout.VerticalLayout.extend({
+
+	NAME: "trans_CadastralData",
+
+    init : function(attr)
+    {
+    	this._super($.extend({bgColor:"#dbddde", color:"#d7d7d7", stroke:1, radius:3},attr));
+
+        this.classLabel = new draw2d.shape.basic.Label({
+            text: gettext("Cadastral Data"),
+            stroke:1,
+            fontColor:"#ffffff",
+            bold:true,
+            bgColor:"#71c7ec",
+            radius: this.getRadius(),
+            padding:10,
+            resizeable:true,
+            editor:new draw2d.ui.LabelInplaceEditor()
+        });
+
+        var icon = new draw2d.shape.icon.Gear({
+            minWidth:13,
+            minHeight:13,
+            width:13,
+            height:13,
+            color:"#e2504c"
+        });
+
+        this.classLabel.add(icon, new draw2d.layout.locator.XYRelPortLocator(82, 8))
+
+        this.add(this.classLabel);
+
+        var context = this
+        var ID = this.id
+
+        setColorIfIsOpened(jsonParams, this.cssClass, ID, icon)
+
+        $('#canvas-parent').append('<div id="dialog-cadastral-data-'+ID+'" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">'+
+            '<div class="modal-dialog modal-lg etl-pgout etl-cadastral" role="document">'+
+                '<div class="modal-content">'+
+                    '<div class="modal-header">'+
+                        '<button type="button" class="close" data-dismiss="modal" aria-label="'+gettext('Close')+'">'+
+                            '<span aria-hidden="true">&times;</span>'+
+                        '</button>'+
+                        '<h4 class="modal-title">'+paramsTransTpl.replace('{}', gettext('Cadastral Data'))+'</h4>'+
+                    '</div>'+
+                    '<div class="modal-body">'+
+                        '<form>'+
+                            '<section class="etl-form-section">'+
+                                '<div class="etl-form-field">'+
+                                    '<label for="attr-'+ID+'">'+gettext('Cadastral reference attribute')+'</label>'+
+                                    '<select class="form-control" id="attr-'+ID+'" data-testid="geoetl-cadastral-attr"> </select>'+
+                                    '<p class="etl-form-help">'+gettext('Reference of 20 characters (property) or 14 (parcel). Several references in the same value are added up.')+'</p>'+
+                                '</div>'+
+                                '<div class="etl-form-field">'+
+                                    '<label for="property-option-'+ID+'">'+gettext('Property type')+'</label>'+
+                                    '<select class="form-control" id="property-option-'+ID+'" data-testid="geoetl-cadastral-type">'+
+                                        '<option value="both">'+gettext('Urban and rustic')+'</option>'+
+                                        '<option value="urban">'+gettext('Urban')+'</option>'+
+                                        '<option value="rustic">'+gettext('Rustic')+'</option>'+
+                                    '</select>'+
+                                    '<p class="etl-form-help">'+gettext('Only filters the list of data. All the references are queried when running.')+'</p>'+
+                                '</div>'+
+                            '</section>'+
+                            '<section class="etl-form-section">'+
+                                '<h5 class="etl-form-section__title">'+gettext('Try with a reference')+'</h5>'+
+                                '<div class="etl-form-inline">'+
+                                    '<input type="text" class="form-control etl-form-inline__grow" id="sample-ref-'+ID+'" maxlength="40" aria-label="'+gettext('Sample cadastral reference')+'" placeholder="'+gettext('Sample cadastral reference')+'" data-testid="geoetl-cadastral-sample">'+
+                                    '<button type="button" class="btn btn-default btn-sm" id="cadastral-data-probe-'+ID+'" data-testid="geoetl-cadastral-probe">'+gettext('Try')+'</button>'+
+                                '</div>'+
+                                '<p class="etl-form-help" id="cadastral-data-status-'+ID+'" aria-live="polite"></p>'+
+                            '</section>'+
+                            '<section class="etl-form-section">'+
+                                '<h5 class="etl-form-section__title">'+gettext('Data to add')+'</h5>'+
+                                '<p class="etl-form-help">'+gettext('Tick the data and write the name of the new column (up to 10 characters if you are going to export to Shape).')+'</p>'+
+                                '<div id="cadastral-data-fields-'+ID+'" class="etl-cadastral__fields" data-testid="geoetl-cadastral-fields"></div>'+
+                                '<div id="cadastral-data-paths-'+ID+'" class="etl-cadastral__fields"></div>'+
+                            '</section>'+
+                        '</form>'+
+                    '</div>'+
+                    '<div class="modal-footer">'+
+                        '<button type="button" class="btn btn-default btn-sm" data-dismiss="modal">'+gettext('Close')+'</button>'+
+                        '<button type="button" class="btn btn-default btn-sm" id="cadastral-data-accept-'+ID+'" data-testid="geoetl-cadastral-accept">'+gettext('Accept')+'</button>'+
+                    '</div>'+
+                '</div>'+
+            '</div>'+
+        '</div>')
+
+        var lastProbe = null;
+
+        // Campos guardados: {clave o ruta: columna}
+        var storedSelection = function(){
+            var stored = getStoredParamValue(ID, 'fields') || [];
+            var byKey = {}, byPath = {};
+            for (var i = 0; i < stored.length; i++){
+                if (stored[i].key){ byKey[stored[i].key] = stored[i].column; }
+                else if (stored[i].path){ byPath[stored[i].path] = stored[i].column; }
+            }
+            return {byKey: byKey, byPath: byPath};
+        };
+
+        // Selección actual de la ventana (para no perderla al refiltrar o al probar)
+        var currentSelection = function(){
+            var sel = {byKey: {}, byPath: {}};
+            $('#dialog-cadastral-data-'+ID+' .etl-cadastral__row').each(function(){
+                var row = $(this);
+                if (!row.find('input[type=checkbox]').prop('checked')){ return; }
+                var column = $.trim(row.find('input[type=text]').val());
+                if (row.data('key')){ sel.byKey[row.data('key')] = column; }
+                else if (row.data('path')){ sel.byPath[row.data('path')] = column; }
+            });
+            return sel;
+        };
+
+        var makeRow = function(kind, id, label, column, checked, sample){
+            var uid = 'cad-'+ID+'-'+String(id).replace(/[^A-Za-z0-9_]/g, '_');
+            var row = $('<div class="etl-cadastral__row"></div>').data(kind, id);
+            var check = $('<label class="etl-check"></label>').attr('for', uid);
+            check.append($('<input type="checkbox">').attr('id', uid).prop('checked', !!checked));
+            check.append($('<span></span>').text(label));
+            row.append(check);
+            row.append($('<input type="text" class="form-control input-sm" maxlength="63">')
+                .val(column).attr('aria-label', gettext('Column name')+': '+label));
+            var sampleText = sample === undefined || sample === null ? '' : String(sample);
+            row.append($('<span class="etl-cadastral__sample"></span>').text(sampleText).attr('title', sampleText));
+            return row;
+        };
+
+        var renderFields = function(selection){
+            var box = $('#cadastral-data-fields-'+ID).empty();
+            if (!etlCadastralCatalog){ return; }
+            var type = $('#property-option-'+ID).val() || 'both';
+            var values = lastProbe && lastProbe.values ? lastProbe.values : {};
+            var group = null;
+            for (var i = 0; i < etlCadastralCatalog.length; i++){
+                var item = etlCadastralCatalog[i];
+                var checked = Object.prototype.hasOwnProperty.call(selection.byKey, item.key);
+                // El filtro no oculta lo que ya está elegido
+                if (type !== 'both' && item.scope !== 'both' && item.scope !== type && !checked){ continue; }
+                if (item.group !== group){
+                    group = item.group;
+                    box.append($('<div class="etl-cadastral__group"></div>').text(item.group_label));
+                }
+                box.append(makeRow('key', item.key, item.label, checked ? selection.byKey[item.key] : item.key, checked, values[item.key]));
+            }
+        };
+
+        var renderPaths = function(selection){
+            var box = $('#cadastral-data-paths-'+ID).empty();
+            var paths = lastProbe && lastProbe.paths ? lastProbe.paths : [];
+            var shown = {};
+            var rows = [];
+            for (var i = 0; i < paths.length; i++){
+                shown[paths[i].path] = true;
+                var checked = Object.prototype.hasOwnProperty.call(selection.byPath, paths[i].path);
+                var column = checked ? selection.byPath[paths[i].path] : paths[i].path.split('/').pop();
+                rows.push(makeRow('path', paths[i].path, paths[i].path, column, checked, paths[i].value));
+            }
+            // Rutas elegidas que la referencia de prueba no trae
+            Object.keys(selection.byPath).forEach(function(path){
+                if (!shown[path]){
+                    rows.push(makeRow('path', path, path, selection.byPath[path], true));
+                }
+            });
+            if (rows.length){
+                box.append($('<div class="etl-cadastral__group"></div>').text(gettext('Other fields of the response')));
+                box.append(rows);
+            }
+        };
+
+        var render = function(selection){
+            renderFields(selection);
+            renderPaths(selection);
+        };
+
+        icon.on("click", function(){
+
+            setTimeout(function(){
+                try{
+                    schemas = getOwnSchemas(context.canvas, ID)
+                    schema = schemas[0]
+                    schemaOld = schemas[1]
+                }catch{
+                    schema=[]
+                    schemaOld =[]
+                }
+                schemaEdge = passSchemaWhenInputTask(context.canvas, listLabel, ID)
+                schema = schemaEdge
+                refillSelectPreserving($('#attr-'+ID), schema, getStoredParamValue(ID, 'attr'))
+            },100);
+
+            var selection = storedSelection();
+            if (etlCadastralCatalog){
+                render(selection);
+            } else {
+                $('#cadastral-data-status-'+ID).text(gettext('Loading...'));
+                etlCadastralRequest('', function(){
+                    $('#cadastral-data-status-'+ID).text('');
+                    render(selection);
+                });
+            }
+
+            $('#dialog-cadastral-data-'+ID).modal('show')
+        });
+
+        $('#property-option-'+ID).change(function(){
+            render(currentSelection());
+        });
+
+        $('#cadastral-data-probe-'+ID).click(function(){
+            var ref = $.trim($('#sample-ref-'+ID).val());
+            var status = $('#cadastral-data-status-'+ID);
+            if (!ref){
+                status.text(gettext('Enter one cadastral reference of 14 or 20 characters.'));
+                return;
+            }
+            var selection = currentSelection();
+            status.text(gettext('Querying the Cadastre...'));
+            etlCadastralRequest(ref, function(data){
+                var probe = data.probe || {};
+                if (probe.error && !probe.values){
+                    status.text(probe.error);
+                    return;
+                }
+                lastProbe = probe;
+                var msg = probe.error ? probe.error : gettext('Values of the reference {}').replace('{}', probe.ref);
+                var type = $('#property-option-'+ID).val();
+                var classes = probe.classes || [];
+                if (type === 'urban' && classes.indexOf('RU') !== -1){
+                    msg += '. ' + gettext('This reference is rustic and you have chosen urban.');
+                } else if (type === 'rustic' && classes.indexOf('UR') !== -1){
+                    msg += '. ' + gettext('This reference is urban and you have chosen rustic.');
+                }
+                status.text(msg);
+                render(selection);
+            });
+        });
+
+        $('#cadastral-data-accept-'+ID).click(function() {
+
+            var fields = [];
+            var used = {};
+            var error = null;
+            $('#dialog-cadastral-data-'+ID+' .etl-cadastral__row').each(function(){
+                var row = $(this);
+                if (error || !row.find('input[type=checkbox]').prop('checked')){ return; }
+                var column = $.trim(row.find('input[type=text]').val());
+                if (!/^[A-Za-z_][A-Za-z0-9_]{0,62}$/.test(column)){
+                    error = gettext('Column name not valid:') + ' ' + (column || '""');
+                    return;
+                }
+                if (used[column.toLowerCase()]){
+                    error = gettext('Column name repeated:') + ' ' + column;
+                    return;
+                }
+                used[column.toLowerCase()] = true;
+                if (row.data('key')){ fields.push({"key": row.data('key'), "column": column}); }
+                else { fields.push({"path": row.data('path'), "column": column}); }
+            });
+            if (!error && !fields.length){
+                error = gettext('Choose at least one piece of data from the Cadastre.');
+            }
+            var attrValue = getSelectValueOrStored($('#attr-'+ID), ID, 'attr');
+            if (!error && fields.some(function(f){ return f.column === attrValue; })){
+                error = gettext('A new column cannot have the name of the reference attribute.');
+            }
+            if (error){
+                messageBox.show('warning', error);
+                return;
+            }
+
+            var paramsCadData = {"id": ID,
+            "parameters": [
+                {"attr": attrValue,
+                 "property-option": $('#property-option-'+ID).val(),
+                 "sample-ref": $.trim($('#sample-ref-'+ID).val()),
+                 "fields": fields}
+            ]}
+
+            // Las columnas que ya llegan con el mismo nombre se sustituyen (van al final)
+            var newCols = fields.map(function(f){ return f.column; });
+            var schemaMod = schemaAsColumnList(schemaEdge).filter(function(c){ return newCols.indexOf(c) === -1; }).concat(newCols);
+
+            paramsCadData['schema-old'] = schemaEdge
+            paramsCadData['schema'] = schemaMod
+
+            passSchemaToEdgeConnected(ID, listLabel, schemaMod, context.canvas)
+            isAlreadyInCanvas(jsonParams, paramsCadData, ID)
+            if (typeof propagateSchemaFrom === 'function' && typeof context !== 'undefined' && context.canvas) { propagateSchemaFrom(ID, context.canvas, { skipStart: true }); }
+
+            icon.setColor('#4682B4')
+
+            $('#dialog-cadastral-data-'+ID).modal('hide')
+        });
+    },
+
+    addEntity: function( optionalIndex)
+    {
+	   	 var label1 =new draw2d.shape.basic.Label({
+	   	     text: gettext("Input"),
+	   	     stroke:0.2,
+	   	     radius:0,
+	   	     bgColor:"#ffffff",
+	   	     padding:{left:10, top:3, right:10, bottom:5},
+	   	     fontColor:"#111111",
+             resizeable:true
+	   	 });
+
+	   	 var label2 =new draw2d.shape.basic.Label({
+            text: gettext("Output"),
+            stroke:0.2,
+            radius:0,
+            bgColor:"#ffffff",
+            padding:{left:40, top:3, right:10, bottom:5},
+            fontColor:"#111111",
+            resizeable:true
+        });
+
+         var input = label1.createPort("input");
+         input.setName("input_"+label1.id);
+
+	     var output= label2.createPort("output");
+         output.setName("output_"+label2.id);
+
+	     if($.isNumeric(optionalIndex)){
+             this.add(label1, null, optionalIndex+1);
+             this.add(label2, null, optionalIndex+1);
+	     }
+	     else{
+             this.add(label1);
+             this.add(label2);
+         }
+
+         listLabel.push([this.id, [input.name], [output.name]])
+
+	     return label1, label2;
+    },
+
+    removeEntity: function(index)
+    {
+        this.remove(this.children.get(index+1).figure);
+    },
+
+    getEntity: function(index)
+    {
+        return this.children.get(index+1).figure;
+    },
+
+     setName: function(name)
+     {
+         this.classLabel.setText(name);
+         return this;
+     },
+
+     getPersistentAttributes :getPerAttr,
+
+     setPersistentAttributes : function(memento)
+     {
+         this._super(memento);
+
+         this.setName(memento.name);
+
+         if(typeof memento.entities !== "undefined"){
+             $.each(memento.entities, $.proxy(function(i,e){
+                 var entity =this.addEntity(e.text);
+                 entity.id = e.id;
+                 entity.getInputPort(0).setName("input_"+e.id);
+                 entity.getOutputPort(0).setName("output_"+e.id);
+             },this));
+         }
+
+         return this;
+     }
+
+});
+
+
 //// MGRS ////
 
 trans_MGRS = draw2d.shape.layout.VerticalLayout.extend({

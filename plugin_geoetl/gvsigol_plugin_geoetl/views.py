@@ -2110,6 +2110,51 @@ def etl_enterapi_last_download(request):
 
 @login_required()
 @staff_required
+def etl_cadastral_data(request):
+    """Ventana del nodo «Datos catastrales»: catálogo de datos y, con «ref», prueba con una referencia."""
+    if request.method != 'POST':
+        return HttpResponseNotAllowed(['POST'])
+    from . import catastro_data
+
+    catalog = []
+    for item in catastro_data.catalog_for_client():
+        item['label'] = _(item['label'])
+        item['group_label'] = _(item['group'])
+        catalog.append(item)
+    response = {'catalog': catalog, 'probe': None}
+
+    ref = (request.POST.get('ref') or '').strip()
+    if ref:
+        refs = catastro_data.extract_refs(ref)
+        if len(refs) != 1:
+            response['probe'] = {'error': _('Enter one cadastral reference of 14 or 20 characters.')}
+            return JsonResponse(response)
+        ref = refs[0]
+        if etl_tasks.reserve_cadastral_request() > 0:
+            response['probe'] = {'error': _('The hourly limit of requests to the Cadastre has been reached. Try again later.')}
+            return JsonResponse(response)
+        try:
+            root = catastro_data.fetch(ref)
+        except Exception as e:
+            logger.warning('etl_cadastral_data: %s: %s', ref, e)
+            response['probe'] = {'error': _('The Cadastre did not respond. Try again later.')}
+            return JsonResponse(response)
+        fields = [{'key': f['key'], 'path': None, 'column': f['key'], 'type': f['type']}
+                  for f in catastro_data.CATALOG]
+        values = catastro_data.extract(root, fields)
+        units = catastro_data.units_of(root)
+        classes = sorted(set(filter(None, (catastro_data.CATALOG_BY_KEY['clase']['get'](u) for u in units))))
+        response['probe'] = {
+            'ref': ref,
+            'error': catastro_data.error_of(root),
+            'classes': classes,
+            'values': values,
+            'paths': [{'path': p, 'value': v} for p, v in catastro_data.leaf_paths(root)],
+        }
+    return JsonResponse(response)
+
+@login_required()
+@staff_required
 def etl_schema_json(request):
     if request.method == 'POST':
         form = UploadFileForm(request.POST)
