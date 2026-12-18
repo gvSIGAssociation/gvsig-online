@@ -5209,6 +5209,18 @@ msgstr "Atingiu o espaço permitido para resultados temporários. Tente novament
 
 
 
+msgid "Invalid previous calculations"
+msgstr "Os cálculos anteriores não são válidos"
+
+msgid "A temporary layer can have at most {0} calculated fields"
+msgstr "Uma camada temporária pode ter no máximo {0} campos calculados"
+
+msgid "The temporary layer already has a field called \"{0}\""
+msgstr "A camada temporária já tem um campo chamado \"{0}\""
+
+msgid "The layer has no single primary key: a calculation cannot be added to its temporary layer"
+msgstr "A camada não tem uma chave primária simples: não é possível adicionar um cálculo à sua camada temporária"
+
 msgid "No resource was given."
 msgstr "Não foi indicado nenhum recurso."
 

@@ -1243,6 +1243,46 @@ def _json_value(value):
     return str(value)
 
 
+def _temporary_previous(value, field_name):
+    """
+    Cálculos anteriores de una capa temporal (la receta que guarda el visor).
+    Se validan como uno nuevo; con un tope de columnas para que nadie encadene
+    cientos de expresiones en una sola consulta.
+    """
+    if not value:
+        return []
+    if not isinstance(value, list):
+        raise FormulaError(_('Invalid previous calculations'))
+    max_columns = int(getattr(settings, 'CALCULATED_TEMPORARY_MAX_COLUMNS', 10))
+    if len(value) + 1 > max_columns:
+        raise FormulaError(_(
+            'A temporary layer can have at most {0} calculated fields').format(max_columns))
+    names = {field_name}
+    result = []
+    for item in value:
+        if not isinstance(item, dict):
+            raise FormulaError(_('Invalid previous calculations'))
+        name = validate_identifier((item.get('field_name') or '').lower())
+        if _valid_sql_name_regex.search(name) is None:
+            raise FormulaError(_('Invalid field name: {0}').format(name))
+        if name in names:
+            raise FormulaError(
+                _('The temporary layer already has a field called "{0}"').format(name))
+        names.add(name)
+        sources = item.get('sources') or []
+        if not isinstance(sources, list) or not all(isinstance(x, dict) for x in sources):
+            raise FormulaError(_('Invalid previous calculations'))
+        _validate_source_aliases(sources)
+        result.append({
+            'field_name': name,
+            'formula': str(item.get('formula') or ''),
+            'sources': sources,
+            'field_units': item.get('field_units') if isinstance(item.get('field_units'), dict) else {},
+            'unit': item.get('unit') or None,
+        })
+    return result
+
+
 @api_view(['POST'])
 @permission_classes([AllowAny])
 @throttle_classes([_TemporaryCalculationThrottle])
@@ -1261,6 +1301,13 @@ def calculated_field_temporary(request):
     export=true: exportar el resultado de la vista previa sin geometría, solo
     con los campos elegidos (preview_fields) y el resultado. No devuelve el
     GeoJSON, solo el conversion_id; exige que la capa permita la descarga.
+
+    previous=[{field_name, formula, sources, field_units, unit}, ...]: añadir una
+    columna a una capa temporal ya creada. El servidor no guarda nada: recibe la
+    receta de la capa (los cálculos anteriores y su filtro), la valida y la
+    recalcula entera en la misma consulta. Devuelve solo los valores de la
+    columna nueva por clave primaria (values) y el conversion_id del resultado
+    completo, con todas las columnas, para la descarga.
     """
     state = {}
     try:
@@ -1277,6 +1324,8 @@ def calculated_field_temporary(request):
         export = bool(data.get('export'))
         if export and not _temporary_downloadable(layer):
             raise PermissionError(_('The layer does not allow downloads'))
+        previous = [] if export else _temporary_previous(data.get('previous'), field_name)
+        appending = bool(previous)
         max_features = int(getattr(settings, 'CALCULATED_TEMPORARY_MAX_FEATURES', 50000))
         timeout_ms = int(getattr(settings, 'CALCULATED_TEMPORARY_TIMEOUT_S', 60)) * 1000
 
@@ -1287,9 +1336,24 @@ def calculated_field_temporary(request):
                 temporary=True)
             columns = [f.get('name') or f.get('column_name') for f in info]
             columns = [c for c in columns if c]
-            if field_name in columns and not export:
-                raise FormulaError(
-                    _('The layer already has a field called "{0}"').format(field_name))
+            for name in [field_name] + [p['field_name'] for p in previous]:
+                if name in columns and not export:
+                    raise FormulaError(
+                        _('The layer already has a field called "{0}"').format(name))
+            # Cálculos anteriores de la capa temporal: cada uno es una expresión
+            # independiente (los JOIN son subconsultas), se compilan igual
+            previous_sql = []
+            for item in previous:
+                compiled_prev, _info, _j = _compile_request(
+                    con, request, layer, item, project_layer_ids, schema, source_name,
+                    {}, temporary=True)
+                previous_sql.append(compiled_prev['sql'])
+            pk_columns = con.get_pk_columns(source_name, schema) or []
+            pk_column = pk_columns[0] if len(pk_columns) == 1 else None
+            if appending and not pk_column:
+                raise FormulaError(_(
+                    'The layer has no single primary key: a calculation cannot be added '
+                    'to its temporary layer'))
             geom_columns = con.get_geometry_columns(source_name, schema=schema)
             # La exportación de la vista previa va sin geometría
             geom_column = geom_columns[0] if geom_columns and not export else None
@@ -1317,17 +1381,29 @@ def calculated_field_temporary(request):
                     'CASE WHEN ST_SRID({g}) = 0 THEN ST_AsGeoJSON({g}, 8) '
                     'ELSE ST_AsGeoJSON(ST_Transform({g}, 4326), 8) END AS __geojson'
                 ).format(g=geom))
+            for index, expr in enumerate(previous_sql):
+                select_parts.append(sqlbuilder.SQL(
+                    '({expr})::double precision AS {alias}').format(
+                        expr=sqlbuilder.SQL(expr),
+                        alias=sqlbuilder.Identifier('__prev_%d' % index)))
             select_parts.append(sqlbuilder.SQL(
                 '({expr})::double precision AS __result').format(
                     expr=sqlbuilder.SQL(compiled['sql'])))
+            if pk_column:
+                # Identificador de cada elemento: para añadir columnas después
+                select_parts.append(sqlbuilder.SQL('{0}.{1} AS __pk').format(
+                    sqlbuilder.Identifier('t1'), sqlbuilder.Identifier(pk_column)))
             query = sqlbuilder.SQL(
-                'SELECT {cols} FROM {schema}.{table} AS t1 {where} LIMIT {limit}'
+                'SELECT {cols} FROM {schema}.{table} AS t1 {where} {order} LIMIT {limit}'
             ).format(
                 cols=sqlbuilder.SQL(', ').join(select_parts),
                 schema=sqlbuilder.Identifier(schema),
                 table=sqlbuilder.Identifier(source_name),
                 where=sqlbuilder.SQL('WHERE {0}').format(where) if where
                 else sqlbuilder.SQL(''),
+                order=sqlbuilder.SQL('ORDER BY {0}.{1}').format(
+                    sqlbuilder.Identifier('t1'), sqlbuilder.Identifier(pk_column))
+                if pk_column else sqlbuilder.SQL(''),
                 limit=sqlbuilder.Literal(max_features + 1),
             )
 
@@ -1350,17 +1426,27 @@ def calculated_field_temporary(request):
                 'calculating a temporary layer').format(max_features))
 
         features = []
+        new_values = []
         for row in rows:
             values = dict(zip(names, row))
             geometry = values.pop('__geojson', None)
             result = values.pop('__result', None)
+            pk_value = _json_value(values.pop('__pk', None))
+            prev_values = [values.pop('__prev_%d' % i, None) for i in range(len(previous))]
             properties = {k: _json_value(v) for k, v in values.items()}
+            for item, value in zip(previous, prev_values):
+                properties[item['field_name']] = _json_value(value)
             properties[field_name] = _json_value(result)
-            features.append({
+            feature = {
                 'type': 'Feature',
                 'geometry': json.loads(geometry) if geometry else None,
                 'properties': properties,
-            })
+            }
+            if pk_value is not None:
+                feature['id'] = pk_value
+            features.append(feature)
+            if appending:
+                new_values.append([pk_value, properties[field_name]])
         collection = {'type': 'FeatureCollection', 'features': features}
 
         from gvsigol_core.format_conversion import service as conversion
@@ -1395,7 +1481,9 @@ def calculated_field_temporary(request):
             'has_geometry': bool(geom_column),
             'conversion_id': conversion_id,
             'downloadable': downloadable,
-            'geojson': None if export else collection,
+            # Al añadir una columna solo viajan sus valores, no la capa otra vez
+            'geojson': None if export or appending else collection,
+            'values': new_values if appending else None,
             'one_to_many_aliases': [
                 alias for alias, meta in (state.get('join_sources') or {}).items()
                 if meta.get('is_many')

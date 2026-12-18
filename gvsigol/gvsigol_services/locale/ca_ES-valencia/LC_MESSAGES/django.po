@@ -6706,6 +6706,18 @@ msgstr "Només es poden eliminar recursos de magatzems de gvSIG Online (fora de 
 msgid "\"{name}\" is used by a layer."
 msgstr "«{name}» l'utilitza una capa."
 
+
+msgid "Invalid previous calculations"
+msgstr "Els càlculs anteriors no són vàlids"
+
+msgid "A temporary layer can have at most {0} calculated fields"
+msgstr "Una capa temporal pot tindre com a màxim {0} camps calculats"
+
+msgid "The temporary layer already has a field called \"{0}\""
+msgstr "La capa temporal ja té un camp anomenat \"{0}\""
+
+msgid "The layer has no single primary key: a calculation cannot be added to its temporary layer"
+msgstr "La capa no té una clau primària simple: no es pot afegir un càlcul a la seua capa temporal"
 msgid "\"{name}\" is a SQL view: remove it from the SQL views page."
 msgstr "«{name}» és una vista SQL: elimina-la des de la pàgina de vistes SQL."
 
