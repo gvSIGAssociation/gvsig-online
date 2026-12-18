@@ -9,7 +9,7 @@ import gvsigol_auth.services as auth_services
 from gvsigol_auth import signals
 import logging, importlib
 from django.db.models import Q
-from gvsigol_auth.settings import GEOSERVER_LEGACY_ROLE_NAME_FORMAT
+from gvsigol_auth.settings import GEOSERVER_LEGACY_ROLE_NAME_FORMAT, GVSIGOL_STAFF_ROLE, GVSIGOL_SUPERUSER_ROLE
 #from django.conf import settings
 
 __conf_cache = {}
@@ -36,14 +36,14 @@ def get_admin_role():
     Gets the name of the admin role, that is, a role that is always
     assigned to superusers.
     """
-    return 'admin'
+    return GVSIGOL_SUPERUSER_ROLE
 
 def get_staff_role():
     """
     Gets the name of the staff role, that is, a role that is always
     assigned to staff users.
     """
-    return 'staff'
+    return GVSIGOL_STAFF_ROLE
 
 def get_system_users():
     # TODO parametrize?
