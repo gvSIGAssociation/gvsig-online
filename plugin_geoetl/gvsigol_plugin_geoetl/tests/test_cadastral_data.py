@@ -73,6 +73,22 @@ class CatastroDataTest(SimpleTestCase):
         self.assertEqual(cd.extract_refs(None), [])
         self.assertEqual(cd.extract_refs('%s; %s' % (URBAN_REF, URBAN_REF)), [URBAN_REF])
 
+    def test_extract_refs_separators(self):
+        other = '0367001XJ0106E0005TA'
+        both = [URBAN_REF, other]
+        for sep in (';', '; ', ',', ' | ', '/', ' / ', ' ', '   ', '\t', '\n', ' ;  '):
+            self.assertEqual(cd.extract_refs(URBAN_REF + sep + other), both, repr(sep))
+        # Partidas en grupos y separadas solo por espacios
+        self.assertEqual(cd.extract_refs('1234567 AB1234C 0003 XY 0367001 XJ0106E 0005 TA'), both)
+        self.assertEqual(cd.extract_refs('1234567-AB1234C-0003-XY / RC:0367001 XJ0106E 0005 TA'), both)
+        # Palabras sueltas entre referencias («y», «(PARTE)»): se ignoran
+        self.assertEqual(cd.extract_refs('( %s y %s)' % (URBAN_REF, other)), both)
+        self.assertEqual(cd.extract_refs('%s (PARTE)' % URBAN_REF), [URBAN_REF])
+        # Parcela (14) seguida de otra referencia
+        self.assertEqual(cd.extract_refs('46001A00200003 ' + URBAN_REF), ['46001A00200003', URBAN_REF])
+        self.assertEqual(cd.extract_refs('1234567AB1234C 0367001XJ0106E0005TA'),
+                         ['1234567AB1234C', other])
+
     def test_normalize_fields(self):
         self.assertEqual(cd.normalize_fields([{'key': 'sup_const', 'column': 'sup_catas'}]),
                          [{'key': 'sup_const', 'path': None, 'column': 'sup_catas', 'type': cd.NUMBER}])
@@ -173,6 +189,48 @@ class CatastroDataTest(SimpleTestCase):
                 {'sup_const': None, 'uso': 'A', 'anyo_const': None}]
         self.assertEqual(cd.combine(rows, f), {'sup_const': 15.0, 'uso': 'A; B', 'anyo_const': 1990.0})
         self.assertEqual(cd.combine([], f), {'sup_const': None, 'uso': None, 'anyo_const': None})
+
+    # Referencias de ejemplo: A y B son parcelas distintas; A1/A2 son pisos de A
+    A, B = '1234567AB1234C', '7654321AB1234C'
+    A1, A2, B1 = A + '0001XX', A + '0002YY', B + '0001ZZ'
+
+    def test_combine_parcel_once_same_parcel(self):
+        f = fields('sup_suelo', 'sup_constr', 'n_constr', 'sup_const')
+        rows = [{'sup_suelo': 784.0, 'sup_constr': 900.0, 'n_constr': 3.0, 'sup_const': 115.0},
+                {'sup_suelo': 784.0, 'sup_constr': 900.0, 'n_constr': 3.0, 'sup_const': 96.0}]
+        self.assertEqual(cd.combine(rows, f, refs=[self.A1, self.A2]),
+                         {'sup_suelo': 784.0, 'sup_constr': 900.0, 'n_constr': 3.0, 'sup_const': 211.0})
+
+    def test_combine_parcel_once_distinct_parcels(self):
+        f = fields('sup_suelo', 'sup_const')
+        rows = [{'sup_suelo': 79.0, 'sup_const': 60.0}, {'sup_suelo': 38.0, 'sup_const': 30.0}]
+        self.assertEqual(cd.combine(rows, f, refs=[self.A1, self.B1]), {'sup_suelo': 117.0, 'sup_const': 90.0})
+
+    def test_combine_parcel_once_mixed(self):
+        f = fields('sup_suelo', 'tipo_finca')
+        rows = [{'sup_suelo': 784.0, 'tipo_finca': 'DH'}, {'sup_suelo': 784.0, 'tipo_finca': 'DH'},
+                {'sup_suelo': 38.0, 'tipo_finca': 'Sin DH'}]
+        self.assertEqual(cd.combine(rows, f, refs=[self.A1, self.A2, self.B1]),
+                         {'sup_suelo': 822.0, 'tipo_finca': 'DH; Sin DH'})
+
+    def test_combine_parcel_ref_covers_unit_ref(self):
+        # La de 14 (división horizontal: lista sin finca) ya trae todos los pisos; la de 20 aporta el suelo
+        f = fields('sup_suelo', 'sup_const', 'n_inmueb')
+        rows = [{'sup_suelo': None, 'sup_const': 634.0, 'n_inmueb': 6.0},
+                {'sup_suelo': 784.0, 'sup_const': 115.0, 'n_inmueb': 1.0}]
+        self.assertEqual(cd.combine(rows, f, refs=[self.A, self.A1]),
+                         {'sup_suelo': 784.0, 'sup_const': 634.0, 'n_inmueb': 6.0})
+        # Una de 20 de otra parcela sí se suma
+        rows.append({'sup_suelo': 38.0, 'sup_const': 30.0, 'n_inmueb': 1.0})
+        self.assertEqual(cd.combine(rows, f, refs=[self.A, self.A1, self.B1]),
+                         {'sup_suelo': 822.0, 'sup_const': 664.0, 'n_inmueb': 7.0})
+
+    def test_combine_without_refs_keeps_old_behaviour(self):
+        f = fields('sup_suelo')
+        rows = [{'sup_suelo': 784.0}, {'sup_suelo': 784.0}]
+        self.assertEqual(cd.combine(rows, f), {'sup_suelo': 1568.0})
+        with self.assertRaises(ValueError):
+            cd.combine(rows, f, refs=[self.A1])
 
     def test_fetch_retries_server_errors(self):
         session = mock.Mock()
