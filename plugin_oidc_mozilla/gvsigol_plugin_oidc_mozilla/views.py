@@ -11,7 +11,7 @@ from mozilla_django_oidc.views import OIDCAuthenticationCallbackView, OIDCLogout
 
 LOGGER_NAME = 'gvsigol'
 
-# Motivo de login_failure: fallo del propio inicio de sesión (no de permisos)
+# login_failure reason: the sign-in itself failed (not a permissions problem)
 LOGIN_FAILURE_ERROR = 'error'
 
 
@@ -26,16 +26,17 @@ class GvsigolOIDCAuthenticationCallbackView(OIDCAuthenticationCallbackView):
 
     def get(self, request):
         """
-        mozilla-django-oidc lanza SuspiciousOperation cuando el state del callback
-        no está en la sesión (callback recargado, botón atrás, cookie de sesión
-        perdida o peticiones que se pisan) y cuando el nonce del id_token no
-        coincide (posible reutilización de un token). Django lo convierte en un
-        400 sin interfaz.
+        mozilla-django-oidc raises SuspiciousOperation when the callback state is
+        not in the session (reloaded callback, back button, lost session cookie or
+        concurrent requests overwriting each other) and when the id_token nonce
+        does not match (possible token replay). Django turns it into a bare 400
+        page.
 
-        En ambos casos no se autentica a nadie, pero tampoco mantenemos una sesión
-        previa: si el usuario intentaba entrar con otra cuenta, seguiría con la
-        anterior sin saberlo. Cerramos la sesión de Django y redirigimos a la
-        página de fallo indicando que ha sido un error del inicio de sesión.
+        In neither case is anyone authenticated, but we do not keep a previous
+        session either: if the user was trying to sign in with another account,
+        they would silently remain signed in with the old one. We log out the
+        Django session and redirect to the failure page, flagging it as a
+        sign-in error.
         """
         try:
             return super().get(request)
@@ -57,17 +58,18 @@ class GvsigolOIDCLogoutView(OIDCLogoutView):
 
 def login_failure(request):
     """
-    Página para un login OIDC rechazado: el proveedor autenticó al usuario,
-    pero la aplicación no lo admite (p. ej. verify_claims de
-    OIDC_GVSIGOL_CONFIG_MODULE devolvió False).
+    Page for a rejected OIDC login: the provider authenticated the user, but
+    the application does not accept them (e.g. verify_claims from
+    OIDC_GVSIGOL_CONFIG_MODULE returned False).
 
-    No requiere login. Si redirigiéramos a una vista con @login_required, la
-    sesión SSO del proveedor devolvería al usuario al callback, se volvería a
-    rechazar y se entraría en un bucle de redirecciones.
+    It does not require login. If we redirected to a view decorated with
+    @login_required, the provider's SSO session would send the user back to
+    the callback, the login would be rejected again and we would get a
+    redirect loop.
 
-    Con ?reason=error indica que no se pudo completar el inicio de sesión
-    (ver GvsigolOIDCAuthenticationCallbackView.get). El parámetro solo cambia
-    el texto que se muestra.
+    With ?reason=error it reports that the sign-in could not be completed
+    (see GvsigolOIDCAuthenticationCallbackView.get). The parameter only
+    changes the text shown.
     """
     login_error = request.GET.get('reason') == LOGIN_FAILURE_ERROR
     logout_url = None
@@ -77,7 +79,7 @@ def login_failure(request):
             logout_url = import_string(logout_url_method)(request)
         except Exception:
             logging.getLogger(LOGGER_NAME).exception('Error building the OIDC provider logout URL')
-    # El backend guarda en sesión los tokens del intento fallido: los descartamos
+    # The backend stores the tokens of the failed attempt in the session: discard them
     auth.logout(request)
     return render(request, 'gvsigol_plugin_oidc_mozilla/login_failure.html', {
         'provider_logout_url': logout_url,

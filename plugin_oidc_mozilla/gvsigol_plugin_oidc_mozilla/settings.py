@@ -38,10 +38,11 @@ env_plugin_oidc_mozilla = environ.Env(
     OIDC_STORE_REFRESH_TOKEN=(bool, False),
     OIDC_MOBILE_CLIENT_ID=(str, 'gvsigmapps'),
     OIDC_RENEW_ID_TOKEN_EXPIRY_SECONDS=(int, 900),
-    # Vista o URL a la que se redirige si se rechaza el login OIDC. Por defecto 'home'.
-    # 'gvsigol_oidc_login_failure' muestra una página de acceso denegado y evita el bucle
-    # de redirecciones home -> login -> SSO -> callback cuando verify_claims rechaza al usuario.
-    LOGIN_REDIRECT_URL_FAILURE=(str, 'home')
+    # View name or URL to redirect to when the OIDC login is rejected. Defaults to
+    # 'gvsigol_oidc_login_failure': an access denied page that does not require login.
+    # Do not use a view decorated with @login_required (e.g. 'home'): while the SSO session
+    # is open, it causes a redirect loop home -> login -> SSO -> rejected callback -> home.
+    LOGIN_REDIRECT_URL_FAILURE=(str, 'gvsigol_oidc_login_failure')
  )
 OIDC_OP_BASE_URL = env_plugin_oidc_mozilla('OIDC_OP_BASE_URL')
 OIDC_OP_REALM_NAME = env_plugin_oidc_mozilla('OIDC_OP_REALM_NAME')
