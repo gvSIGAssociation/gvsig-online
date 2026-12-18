@@ -153,6 +153,8 @@ def _apply_search_and_facets(qs, params):
             | Q(name__icontains=q)
             | Q(abstract__icontains=q)
             | Q(datastore__workspace__name__icontains=q)
+            | Q(datastore__name__icontains=q)
+            | Q(datastore__description__icontains=q)
             | Q(layer_group__name__icontains=q)
             | Q(layer_group__title__icontains=q)
         )
