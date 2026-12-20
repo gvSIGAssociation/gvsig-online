@@ -1,0 +1,271 @@
+/*
+ * Novedades de la versión: ventana de la administración (_gol_whats_new.html, gol-whats-new.js) y
+ * pantalla del superusuario para ocultarlas (whats_new_manage.html).
+ * Colores del tema (--gol-*): siguen el skin activo.
+ */
+
+/* ---- Ventana ---- */
+/* hidden también sobre los bloques con display: flex */
+.gol-wn [hidden] { display: none !important; }
+.gol-wn .modal-dialog { width: auto; max-width: 880px; margin: 48px auto; padding: 0 16px; }
+.gol-wn .modal-content {
+	border: 0;
+	border-radius: 12px;
+	box-shadow: 0 20px 50px rgba(20, 30, 40, 0.28);
+	overflow: hidden;
+	color: var(--gol-text);
+}
+
+/* Cabecera de estreno: banda con el acento del skin (degradado suave) y el número de versión grande
+   de fondo, decorativo */
+.gol-wn__header {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 22px 20px 22px 24px;
+	overflow: hidden;
+	color: #fff;
+	background:
+		radial-gradient(circle at 88% -30%, rgba(255, 255, 255, 0.18) 0, rgba(255, 255, 255, 0) 55%),
+		linear-gradient(135deg, var(--gol-accent) 0%, var(--gol-accent-dk) 100%);
+}
+.gol-wn__icon {
+	flex: 0 0 auto;
+	width: 48px;
+	height: 48px;
+	border-radius: 12px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: rgba(255, 255, 255, 0.18);
+	box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+	color: #fff;
+	font-size: 22px;
+}
+.gol-wn__heading { position: relative; z-index: 1; flex: 1 1 auto; min-width: 0; }
+.gol-wn__kicker {
+	margin: 0 0 2px;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 1.2px;
+	text-transform: uppercase;
+	color: rgba(255, 255, 255, 0.85);
+}
+.gol-wn__title { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.25; color: #fff; }
+.gol-wn__lead { margin: 4px 0 0; font-size: 13px; color: rgba(255, 255, 255, 0.85); }
+/* Versión grande, decorativa (aria-hidden): en el flujo, antes del contador, para no solaparse con él;
+   los márgenes negativos la dejan sobresalir y la banda la recorta */
+.gol-wn__release {
+	flex: 0 0 auto;
+	margin: -24px 4px -24px 0;
+	font-size: 84px;
+	font-weight: 800;
+	line-height: 1;
+	letter-spacing: -2px;
+	color: rgba(255, 255, 255, 0.14);
+	pointer-events: none;
+	user-select: none;
+}
+.gol-wn__count {
+	position: relative;
+	flex: 0 0 auto;
+	font-size: 12px;
+	font-weight: 600;
+	padding: 4px 10px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.2);
+	color: #fff;
+	font-variant-numeric: tabular-nums;
+}
+.gol-wn__close {
+	position: relative;
+	flex: 0 0 auto;
+	width: 36px;
+	height: 36px;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	color: rgba(255, 255, 255, 0.9);
+	font-size: 22px;
+	line-height: 1;
+	cursor: pointer;
+}
+.gol-wn__close:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
+
+.gol-wn__body { display: flex; min-height: 400px; }
+
+.gol-wn__index {
+	flex: 0 0 230px;
+	border-right: 1px solid var(--gol-border);
+	background: var(--gol-bg);
+	padding: 12px;
+	margin: 0;
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+.gol-wn__index-title { font-size: 12px; font-weight: 600; color: var(--gol-muted); padding: 4px 8px 8px; }
+.gol-wn__index-list { counter-reset: gol-wn; display: flex; flex-direction: column; gap: 4px; }
+.gol-wn__index-btn {
+	counter-increment: gol-wn;
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	width: 100%;
+	text-align: left;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	color: var(--gol-text);
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.35;
+	padding: 8px 10px;
+	cursor: pointer;
+}
+.gol-wn__index-btn:hover { background: color-mix(in srgb, var(--gol-accent) 6%, var(--gol-white)); }
+.gol-wn__index-btn[aria-current="true"] {
+	background: color-mix(in srgb, var(--gol-accent) 12%, var(--gol-white));
+	color: var(--gol-accent-dk);
+}
+.gol-wn__index-btn::before {
+	content: counter(gol-wn);
+	flex: 0 0 auto;
+	width: 22px;
+	height: 22px;
+	margin-top: -1px;
+	border-radius: 999px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 12px;
+	font-weight: 700;
+	background: var(--gol-white);
+	box-shadow: inset 0 0 0 1px var(--gol-border);
+	color: var(--gol-muted);
+	transition: background var(--gol-transition), color var(--gol-transition);
+}
+.gol-wn__index-btn[aria-current="true"]::before {
+	background: var(--gol-accent);
+	box-shadow: none;
+	color: #fff;
+}
+
+.gol-wn__slide {
+	flex: 1 1 auto;
+	min-width: 0;
+	padding: 20px 24px;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+.gol-wn__figure {
+	margin: 0;
+	height: 230px;
+	border-radius: 10px;
+	border: 1px solid color-mix(in srgb, var(--gol-accent) 18%, var(--gol-border));
+	background:
+		radial-gradient(circle at 15% 0%, color-mix(in srgb, var(--gol-accent) 14%, transparent) 0, transparent 60%),
+		color-mix(in srgb, var(--gol-accent) 6%, var(--gol-white));
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+}
+.gol-wn__figure img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.gol-wn__slide--in { animation: gol-wn-in 0.28s ease-out; }
+@keyframes gol-wn-in {
+	from { opacity: 0; transform: translateX(12px); }
+	to { opacity: 1; transform: none; }
+}
+.gol-wn__item-title { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.3; }
+.gol-wn__text { font-size: 15px; line-height: 1.55; color: var(--gol-text); }
+.gol-wn__text p { margin: 0 0 8px; }
+.gol-wn__text p:last-child { margin-bottom: 0; }
+.gol-wn__text a, .gol-wn__manual, .gol-wn__footer a { color: var(--gol-accent-dk); }
+.gol-wn__manual { font-size: 14px; font-weight: 600; }
+
+.gol-wn__footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	padding: 12px 20px;
+	border-top: 1px solid var(--gol-border);
+	font-size: 14px;
+}
+.gol-wn__footer-links { display: flex; flex-wrap: wrap; gap: 16px; flex: 1 1 auto; }
+
+/* Botones de la ventana: el aspecto de btn-pf-secondary y btn-pf-save, que solo cargan las páginas de
+   formulario (la ventana sale en cualquier página de la administración) */
+.gol-wn__btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	border-radius: 6px;
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: 0.2px;
+	padding: 8px 18px;
+	cursor: pointer;
+	white-space: nowrap;
+	transition: background var(--gol-transition), color var(--gol-transition), border-color var(--gol-transition);
+}
+.gol-wn__btn--secondary { background: var(--gol-white); color: var(--gol-muted); border: 1px solid var(--gol-border); }
+.gol-wn__btn--secondary:hover {
+	background: var(--gol-accent-lt);
+	color: var(--gol-accent);
+	border-color: var(--gol-accent);
+}
+.gol-wn__btn--secondary[disabled] { opacity: 0.5; cursor: default; }
+.gol-wn__btn--primary { background: var(--gol-accent); color: #fff; border: 1px solid var(--gol-accent); }
+.gol-wn__btn--primary:hover { background: var(--gol-accent-dk); border-color: var(--gol-accent-dk); }
+
+.gol-wn button:focus-visible,
+.gol-wn a:focus-visible {
+	outline: 2px solid var(--gol-accent);
+	outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+	.gol-wn .modal-dialog { margin: 16px auto; }
+	.gol-wn__body { flex-direction: column; min-height: 0; }
+	.gol-wn__index { flex: 0 0 auto; border-right: 0; border-bottom: 1px solid var(--gol-border);
+		flex-direction: row; overflow-x: auto; }
+	.gol-wn__index-title { display: none; }
+	.gol-wn__index-btn { width: auto; white-space: nowrap; }
+	.gol-wn__figure { height: 160px; }
+	.gol-wn__header { padding: 16px 12px 16px 16px; gap: 10px; }
+	.gol-wn__icon { width: 40px; height: 40px; font-size: 18px; }
+	.gol-wn__title { font-size: 18px; }
+	.gol-wn__release { display: none; }
+	.gol-wn__index-list { flex-direction: row; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.gol-wn.fade .modal-dialog { transition: none; transform: none; }
+	.gol-wn__slide--in { animation: none; }
+}
+
+/* ---- Enlace del pie ---- */
+.gol-wn-footer-link { margin-left: 12px; color: var(--gol-accent-dk); }
+
+/* ---- Pantalla del superusuario ---- */
+.gol-wn-manage__note { margin: 0; padding: 12px 20px; font-size: 13px; color: var(--gol-muted); }
+.gol-wn-manage__chip {
+	display: inline-block;
+	font-size: 12px;
+	font-weight: 600;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: var(--gol-bg);
+	color: var(--gol-text);
+	white-space: nowrap;
+}
+.gol-wn-manage__chip--on { background: color-mix(in srgb, #28a064 14%, transparent); }
+.gol-wn-manage__chip--off { background: color-mix(in srgb, #d08b00 12%, transparent); color: #9a6800; }
+.gol-wn-manage__warn { margin: 12px 20px 0; padding: 10px 12px; border-radius: var(--gol-radius); font-size: 13px; background: color-mix(in srgb, #d08b00 12%, transparent); color: #9a6800; }
+.gol-wn-manage__id { font-size: 12px; color: var(--gol-muted); }
+.gol-wn-manage form { display: inline; }

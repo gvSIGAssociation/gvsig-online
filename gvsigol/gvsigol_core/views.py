@@ -3177,6 +3177,14 @@ def _find_plugin_manual(app_name, lang, plugins_base_path, base_docs_url):
     return None, None
 
 
+def _whats_new_url(request):
+    """Página «Novedades» para la portada de documentación (con sesión y la función activa)."""
+    from gvsigol_core import whats_new
+    if request.user.is_authenticated and whats_new.enabled() and whats_new.installed_release():
+        return reverse('whats_new_history')
+    return None
+
+
 @public_api_throttle()
 def documentation(request):
     lang = request.LANGUAGE_CODE
@@ -3332,6 +3340,7 @@ def documentation(request):
         'md_plugin_manuals': md_cards['plugins'],
         'md_mobile_manuals': md_cards['mobile'],
         'faq_url': reverse('documentation_faq') if docs_center.visible_faq(request.user) else None,
+        'whats_new_url': _whats_new_url(request),
     }
     
     if admin:

@@ -51,11 +51,15 @@ def _lang(request):
     return getattr(request, 'LANGUAGE_CODE', None) or dc.main_lang()
 
 
-def _navigation(request, current_manual, current_page, faq_current=False):
-    """Índice lateral: las preguntas frecuentes (si el usuario ve alguna) y los manuales visibles con
-    sus páginas."""
+def _navigation(request, current_manual, current_page, faq_current=False, whats_new_current=False):
+    """Índice lateral: las novedades de la versión y las preguntas frecuentes (si el usuario las ve)
+    y los manuales visibles con sus páginas."""
     lang = _lang(request)
     nav = []
+    from gvsigol_core import whats_new
+    if request.user.is_authenticated and whats_new.enabled() and whats_new.installed_release():
+        nav.append({'title': pgettext('whats_new', "What's new"), 'icon': 'fa-star',
+                    'current': whats_new_current, 'url': reverse('whats_new_history'), 'pages': []})
     if dc.visible_faq(request.user):
         nav.append({'title': pgettext('documentation', 'Frequently asked questions'), 'icon': 'fa-question-circle',
                     'current': faq_current, 'url': reverse('documentation_faq'), 'pages': []})

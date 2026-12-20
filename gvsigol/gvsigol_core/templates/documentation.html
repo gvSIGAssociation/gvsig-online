@@ -207,6 +207,7 @@
 			<h1 class="doc-hero__title">{% trans "Documentation" context "documentation" %}</h1>
 			<p class="doc-hero__lead">{% blocktrans with name=GVSIGOL_NAME context "documentation" %}User and administration manuals of {{ name }}. They open in a new tab.{% endblocktrans %}</p>
 			{% if faq_url %}<a class="doc-hero__faq" href="{{ faq_url }}" data-testid="documentation-faq-link"><i class="fa fa-question-circle" aria-hidden="true"></i> {% trans "Frequently asked questions" context "documentation" %}</a>{% endif %}
+			{% if whats_new_url %}<a class="doc-hero__faq" href="{{ whats_new_url }}" data-testid="documentation-whatsnew-link"><i class="fa fa-star-o" aria-hidden="true"></i> {% trans "What's new" context "whats_new" %}</a>{% endif %}
 		</div>
 	</section>
 

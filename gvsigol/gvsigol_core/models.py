@@ -714,3 +714,18 @@ class ProjectPackageExportJob(models.Model):
 
     def __str__(self):
         return 'ProjectPackageExportJob %s (%s)' % (self.id, self.status)
+
+
+class WhatsNewSeen(models.Model):
+    """Novedades de la versión (ids de novedades.yml, ver whats_new) que ha visto cada usuario: una fila
+    por usuario y novedad, para que una novedad nueva de un parche salga aunque las demás ya se vieran."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='whats_new_seen')
+    item_id = models.CharField(max_length=100)
+    seen_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        app_label = 'gvsigol_core'
+        unique_together = ('user', 'item_id')
+
+    def __str__(self):
+        return '%s: %s' % (self.user_id, self.item_id)

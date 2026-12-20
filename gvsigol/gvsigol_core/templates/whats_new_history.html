@@ -1,0 +1,172 @@
+{% extends "documentation_page.html" %}
+{% load i18n %}
+{# Página «Novedades» (whats_new): la versión instalada y las anteriores, de gvsig_doc/gvSIG/novedades.yml. #}
+{# Las destacadas van como tarjetas y el resto en «Otras mejoras». Filtro por lado (visor / administración). #}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_style %}
+	.wn-history { max-width: 900px; }
+	.wn-history__title { margin: 0 0 8px; font-size: 32px; font-weight: 700; line-height: 1.2; color: var(--pl-text); }
+	.wn-history__lead { margin: 0 0 22px; max-width: 70ch; font-size: 15px; line-height: 1.55; color: var(--pl-muted); }
+	.wn-history__filter { display: inline-flex; gap: 0; margin: 0 0 26px; border: 1px solid var(--pl-border); border-radius: 8px; overflow: hidden; background: var(--pl-white); }
+	.wn-history__filter button {
+		padding: 6px 14px; border: 0; border-right: 1px solid var(--pl-border); background: transparent;
+		font: inherit; font-size: 14px; color: var(--pl-text); cursor: pointer;
+	}
+	.wn-history__filter button:last-child { border-right: 0; }
+	.wn-history__filter button:hover { color: var(--pl-accent); }
+	.wn-history__filter button[aria-pressed="true"] { background: var(--pl-accent); color: #fff; }
+	.wn-history__filter button:focus-visible { outline: 2px solid var(--pl-accent); outline-offset: -2px; }
+	.wn-release { margin: 0 0 40px; scroll-margin-top: 74px; }
+	.wn-release[hidden] { display: none; }
+	.wn-release__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 4px; }
+	.wn-release__title { margin: 0; font-size: 24px; font-weight: 700; color: var(--pl-text); }
+	.wn-release__current { padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, var(--pl-accent) 12%, transparent); font-size: 12px; font-weight: 600; color: var(--pl-accent); }
+	.wn-release__meta { margin: 0 0 16px; font-size: 13px; color: var(--pl-muted); }
+	.wn-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+	.wn-card { display: flex; flex-direction: column; border: 1px solid var(--pl-border); border-radius: 10px; background: var(--pl-white); overflow: hidden; }
+	.wn-card[hidden], .wn-other[hidden] { display: none; }
+	.wn-card__media { height: 150px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--pl-accent) 7%, var(--pl-white)); }
+	.wn-card__media img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+	.wn-card__media--plain { height: 72px; }
+	.wn-card__media--plain .fa { font-size: 22px; color: var(--pl-accent); }
+	.wn-card__body { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 16px; flex: 1; }
+	.wn-card__title { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.3; color: var(--pl-text); }
+	.wn-card__text.doc-body { font-size: 14px; line-height: 1.55; }
+	.wn-card__text.doc-body p { margin: 0 0 6px; }
+	.wn-card__text.doc-body p:last-child { margin-bottom: 0; }
+	.wn-card__manual { margin-top: auto; padding-top: 4px; font-size: 14px; }
+	.wn-side { align-self: flex-start; padding: 1px 8px; border-radius: 999px; background: var(--pl-bg); font-size: 12px; color: var(--pl-muted); }
+	.wn-others__title { margin: 24px 0 8px; font-size: 16px; font-weight: 600; color: var(--pl-text); }
+	.wn-others__title[hidden] { display: none; }
+	.wn-others { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--pl-border); }
+	.wn-other { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0; border-bottom: 1px solid var(--pl-border); }
+	.wn-other__title { font-weight: 600; color: var(--pl-text); }
+	.wn-other__text.doc-body { grid-column: 1 / -1; font-size: 14px; line-height: 1.5; color: var(--pl-muted); }
+	.wn-other__text.doc-body p { margin: 0; }
+	.wn-other__manual { grid-column: 1 / -1; font-size: 13px; }
+	.wn-history__empty { color: var(--pl-muted); }
+	@media (max-width: 767px) { .wn-history__title { font-size: 26px; } .wn-cards { grid-template-columns: minmax(0, 1fr); } }
+	@media print {
+		.wn-history__filter { display: none !important; }
+		.wn-card, .wn-other { break-inside: avoid; }
+		.wn-release[hidden], .wn-card[hidden], .wn-other[hidden] { display: block; }
+	}
+{% endblock %}
+
+{% block main %}
+<div class="wn-history" data-testid="whatsnew-history-page">
+	<ol class="doc-breadcrumb">
+		<li><a href="{% url 'documentation' %}">{% trans "Documentation" context "documentation" %}</a></li>
+		<li>{{ title }}</li>
+	</ol>
+	<h1 class="wn-history__title">{% blocktrans with name=GVSIGOL_NAME context "whats_new" %}What's new in {{ name }}{% endblocktrans %}</h1>
+	<p class="wn-history__lead">{% blocktrans with version=GVSIGOL_VERSION context "whats_new" %}You are using version {{ version }}. This is what's new in each version.{% endblocktrans %}</p>
+
+	{% if filter_sides %}
+	<div class="wn-history__filter" role="group" aria-label="{% trans "Show" context "whats_new" %}">
+		<button type="button" data-side="" aria-pressed="true" data-testid="whatsnew-history-filter-all">{% trans "All" context "whats_new" %}</button>
+		<button type="button" data-side="viewer" aria-pressed="false" data-testid="whatsnew-history-filter-viewer">{% trans "Viewer" context "whats_new" %}</button>
+		<button type="button" data-side="admin" aria-pressed="false" data-testid="whatsnew-history-filter-admin">{% trans "Administration" context "whats_new" %}</button>
+	</div>
+	{% endif %}
+
+	{% for block in releases %}
+	<section class="wn-release" id="version-{{ block.release|slugify }}" data-testid="whatsnew-history-release" data-release="{{ block.release }}">
+		<div class="wn-release__head">
+			<h2 class="wn-release__title">{% blocktrans with release=block.release context "whats_new" %}Version {{ release }}{% endblocktrans %}</h2>
+			{% if block.current %}<span class="wn-release__current">{% trans "Installed" context "whats_new" %}</span>{% endif %}
+		</div>
+		{% if block.current and block.since %}
+		<p class="wn-release__meta">{% blocktrans with date=block.since|date:"DATE_FORMAT" context "whats_new" %}Installed on this server on {{ date }}{% endblocktrans %}</p>
+		{% elif block.date_value %}
+		<p class="wn-release__meta">{% blocktrans with date=block.date_value|date:"DATE_FORMAT" context "whats_new" %}Released on {{ date }}{% endblocktrans %}</p>
+		{% endif %}
+
+		{% if block.featured %}
+		<div class="wn-cards">
+			{% for item in block.featured %}
+			<article class="wn-card" id="{{ item.id }}" data-side="{{ item.side }}" data-testid="whatsnew-history-card">
+				<div class="wn-card__media{% if not item.image_src %} wn-card__media--plain{% endif %}">
+					{% if item.image_src %}<img src="{{ item.image_src }}" alt="" loading="lazy">{% else %}<i class="fa fa-star-o" aria-hidden="true"></i>{% endif %}
+				</div>
+				<div class="wn-card__body">
+					<span class="wn-side">{% if item.side == "viewer" %}{% trans "Viewer" context "whats_new" %}{% else %}{% trans "Administration" context "whats_new" %}{% endif %}</span>
+					<h3 class="wn-card__title">{{ item.title }}</h3>
+					<div class="wn-card__text doc-body">{{ item.html|safe }}</div>
+					{% if item.manual_url %}<a class="wn-card__manual" href="{{ item.manual_url }}">{% trans "Read in the manual" context "whats_new" %}</a>{% endif %}
+				</div>
+			</article>
+			{% endfor %}
+		</div>
+		{% endif %}
+
+		{% if block.others %}
+		<h3 class="wn-others__title">{% trans "Other improvements" context "whats_new" %}</h3>
+		<ul class="wn-others">
+			{% for item in block.others %}
+			<li class="wn-other" id="{{ item.id }}" data-side="{{ item.side }}" data-testid="whatsnew-history-item">
+				<span class="wn-other__title">{{ item.title }}</span>
+				<span class="wn-side">{% if item.side == "viewer" %}{% trans "Viewer" context "whats_new" %}{% else %}{% trans "Administration" context "whats_new" %}{% endif %}</span>
+				<div class="wn-other__text doc-body">{{ item.html|safe }}</div>
+				{% if item.manual_url %}<a class="wn-other__manual" href="{{ item.manual_url }}">{% trans "Read in the manual" context "whats_new" %}</a>{% endif %}
+			</li>
+			{% endfor %}
+		</ul>
+		{% endif %}
+	</section>
+	{% empty %}
+	<p class="wn-history__empty" data-testid="whatsnew-history-empty">{% trans "There are no news for the installed version." context "whats_new" %}</p>
+	{% endfor %}
+	<p class="wn-history__empty" id="wn-history-none" role="status" aria-live="polite" data-empty="{% trans "There are no news for this part in any version." context "whats_new" %}"></p>
+</div>
+{% endblock %}
+
+{% block aside %}
+{% if releases|length > 1 %}
+<aside class="doc-toc" aria-label="{% trans "Versions" context "whats_new" %}">
+	<p class="doc-toc__title">{% trans "Versions" context "whats_new" %}</p>
+	<ul>
+		{% for block in releases %}
+		<li><a href="#version-{{ block.release|slugify }}" data-release="{{ block.release }}">{{ block.release }}{% if block.current %} · {% trans "Installed" context "whats_new" %}{% endif %}</a></li>
+		{% endfor %}
+	</ul>
+</aside>
+{% endif %}
+{% endblock %}
+
+{% block extra_script %}
+<script>
+	// Filtro por lado: oculta tarjetas y elementos de la otra parte, y las versiones que se quedan vacías
+	(function () {
+		var buttons = Array.prototype.slice.call(document.querySelectorAll('.wn-history__filter button'));
+		if (!buttons.length) { return; }
+		var none = document.getElementById('wn-history-none');
+		var apply = function (side) {
+			var total = 0;
+			Array.prototype.forEach.call(document.querySelectorAll('.wn-release'), function (release) {
+				var shown = 0;
+				Array.prototype.forEach.call(release.querySelectorAll('.wn-card, .wn-other'), function (item) {
+					item.hidden = Boolean(side) && item.getAttribute('data-side') !== side;
+					if (!item.hidden) { shown++; }
+				});
+				var others = release.querySelectorAll('.wn-other:not([hidden])').length;
+				var title = release.querySelector('.wn-others__title');
+				if (title) { title.hidden = !others; }
+				release.hidden = !shown;
+				var link = document.querySelector('.doc-toc a[data-release="' + release.getAttribute('data-release') + '"]');
+				if (link) { link.parentNode.hidden = !shown; }
+				total += shown;
+			});
+			none.textContent = total ? '' : none.getAttribute('data-empty');
+		};
+		buttons.forEach(function (button) {
+			button.addEventListener('click', function () {
+				buttons.forEach(function (b) { b.setAttribute('aria-pressed', b === button ? 'true' : 'false'); });
+				apply(button.getAttribute('data-side'));
+			});
+		});
+	})();
+</script>
+{% endblock %}

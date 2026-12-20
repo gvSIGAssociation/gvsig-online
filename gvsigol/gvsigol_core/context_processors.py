@@ -27,6 +27,12 @@ def global_settings(request):
     # the sidebar is hidden instead of shown empty
     user = getattr(request, 'user', None)
     hide_dashboard_sidebar = not (user is not None and (user.is_staff or user.is_superuser))
+    # Ventana de novedades de la versión: import diferido (whats_new carga docs_center)
+    try:
+        from gvsigol_core import whats_new
+        whats_new_on = whats_new.enabled()
+    except Exception:
+        whats_new_on = False
     # return any necessary values
     return {
         'GVSIGOL_VERSION': gvsigol.settings.GVSIGOL_VERSION,
@@ -48,4 +54,5 @@ def global_settings(request):
         'GVSIGOL_CUSTOMER_NAME': gvsigol.settings.GVSIGOL_CUSTOMER_NAME,
         'HIDE_DASHBOARD_SIDEBAR': hide_dashboard_sidebar,
         'MEDIA_ROOT': gvsigol.settings.MEDIA_ROOT,
+        'WHATS_NEW_ON': whats_new_on,
     }

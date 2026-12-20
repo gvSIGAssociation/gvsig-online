@@ -215,6 +215,8 @@ env = environ.Env(
     DOCS_BUNDLE_URL=(str, 'https://docs.gvsig-services.com/paquete/{release}/manuales.tar.gz'),  # paquete que descarga docs_fetch; {release} = release de GVSIGOL_VERSION (4.4, 4.5… o dev)
     DOCS_PUBLIC_URL=(str, 'https://docs.gvsig-services.com'),  # web pública de la documentación: la abren los manuales externos (gvSIG Mapps)
     DOCS_FEEDBACK_EMAIL=(str, ''),  # dirección para comentarios sobre los manuales (botón en el lector); vacío = sin botón
+    WHATS_NEW_ENABLED=(str, 'auto'),  # ventana de novedades de la versión: auto (sí, salvo en LIBRA) | true | false
+    WHATS_NEW_HIDDEN=(list, []),  # ids de novedades.yml que no se muestran en este despliegue, separados por comas
     FILEMANAGER_NEW_POPUP=(bool, False),  # selector de ficheros (?popup=1) con la interfaz nueva
     FILEMANAGER_UPLOAD_MAX_SIZE=(_parse_size, 50 * 1024 ** 3),  # tamaño máximo por fichero en la subida por trozos
     GDALTOOLS_BASEPATH=(str,''),
@@ -714,6 +716,8 @@ DOCS_ROOT = env('DOCS_ROOT')
 DOCS_BUNDLE_URL = env('DOCS_BUNDLE_URL')
 DOCS_PUBLIC_URL = env('DOCS_PUBLIC_URL').strip().rstrip('/')
 DOCS_FEEDBACK_EMAIL = env('DOCS_FEEDBACK_EMAIL').strip()
+WHATS_NEW_ENABLED = env('WHATS_NEW_ENABLED').strip().lower()
+WHATS_NEW_HIDDEN = [i.strip() for i in env('WHATS_NEW_HIDDEN') if i.strip()]
 # Lo mismo para el selector que abren otras pantallas (?popup=1); se activa por separado.
 FILEMANAGER_NEW_POPUP = env('FILEMANAGER_NEW_POPUP')
 # Tamaño máximo de cada fichero subido (la subida por trozos de la nueva y la subida clásica).

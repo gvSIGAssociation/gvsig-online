@@ -1795,3 +1795,229 @@ msgstr "Auf öffentlichen Seiten ausgeblendet"
 #: gvsigol_core/templates/base.html
 msgid "Back to front page"
 msgstr "Zurück zur Startseite"
+
+#: gvsigol_core/templates/_gol_whats_new.html
+#, python-format
+msgctxt "whats_new"
+msgid "%(name)s has been updated. This is what's new for you."
+msgstr "%(name)s wurde aktualisiert. Das ist neu für Sie."
+
+#: gvsigol_core/templates/whats_new_manage.html
+#, python-format
+msgctxt "whats_new"
+msgid "What's new in version %(release)s"
+msgstr "Neu in Version %(release)s"
+
+#: gvsigol_core/views_whats_new.py
+msgctxt "whats_new"
+msgid "What's new in this version"
+msgstr "Neu in dieser Version"
+
+#: gvsigol_core/templates/whats_new_manage.html
+msgctxt "whats_new"
+msgid "Administration"
+msgstr "Verwaltung"
+
+#: gvsigol_core/templates/whats_new_manage.html
+msgctxt "whats_new"
+msgid "Administrators"
+msgstr "Administratoren"
+
+#: gvsigol_core/templates/whats_new_manage.html
+msgctxt "whats_new"
+msgid "All users"
+msgstr "Alle Benutzer"
+
+#: gvsigol_core/templates/_gol_whats_new.html
+msgctxt "whats_new"
+msgid "Choose which news are shown"
+msgstr "Auswählen, welche Neuerungen angezeigt werden"
+
+#: gvsigol_core/templates/_gol_whats_new.html
+msgctxt "whats_new"
+msgid "Close"
+msgstr "Schließen"
+
+#: gvsigol_core/templates/whats_new_manage.html
+msgctxt "whats_new"
+msgid "Featured"
+msgstr "Hervorgehoben"
+
+#: gvsigol_core/templates/whats_new_manage.html
+msgctxt "whats_new"
+msgid "For"
+msgstr "Für"
+
+#: gvsigol_core/templates/_gol_whats_new.html
+msgctxt "whats_new"
+msgid "Got it"
+msgstr "Verstanden"
+
+#: gvsigol_core/templates/whats_new_manage.html
+msgctxt "whats_new"
+msgid "Hidden by configuration"
+msgstr "Durch Konfiguration ausgeblendet"
+
+#: gvsigol_core/templates/whats_new_manage.html
+msgctxt "whats_new"
+msgid "Hidden"
+msgstr "Ausgeblendet"
+
+#: gvsigol_core/templates/whats_new_manage.html
+msgctxt "whats_new"
+msgid "Hide"
+msgstr "Ausblenden"
+
+#: gvsigol_core/templates/_gol_whats_new.html
+msgctxt "whats_new"
+msgid "New version"
+msgstr "Neue Version"
+
+msgctxt "whats_new"
+msgid "In this version"
+msgstr "In dieser Version"
+
+#: gvsigol_core/templates/whats_new_manage.html
+msgctxt "whats_new"
+msgid "News"
+msgstr "Neuerung"
+
+#: gvsigol_core/templates/_gol_whats_new.html
+msgctxt "whats_new"
+msgid "Next"
+msgstr "Weiter"
+
+#: gvsigol_core/templates/_gol_whats_new.html
+msgctxt "whats_new"
+msgid "{n} of {total}"
+msgstr "{n} von {total}"
+
+#: gvsigol_core/templates/whats_new_manage.html
+msgctxt "whats_new"
+msgid "Plugin not installed"
+msgstr "Plugin nicht installiert"
+
+#: gvsigol_core/templates/_gol_whats_new.html
+msgctxt "whats_new"
+msgid "Previous"
+msgstr "Zurück"
+
+#: gvsigol_core/templates/_gol_whats_new.html
+msgctxt "whats_new"
+msgid "Read in the manual"
+msgstr "Im Handbuch lesen"
+
+#: gvsigol_core/templates/_gol_whats_new.html
+msgctxt "whats_new"
+msgid "See all the news and previous versions"
+msgstr "Alle Neuerungen und früheren Versionen ansehen"
+
+#: gvsigol_core/templates/whats_new_manage.html
+msgctxt "whats_new"
+msgid "Show"
+msgstr "Einblenden"
+
+#: gvsigol_core/templates/whats_new_manage.html
+msgctxt "whats_new"
+msgid "Shown"
+msgstr "Sichtbar"
+
+#: gvsigol_core/templates/whats_new_manage.html
+msgctxt "whats_new"
+msgid "Shown in"
+msgstr "Angezeigt in"
+
+#: gvsigol_core/templates/whats_new_manage.html
+msgctxt "whats_new"
+msgid "Status"
+msgstr "Status"
+
+#: gvsigol_core/templates/whats_new_manage.html
+msgctxt "whats_new"
+msgid "Superusers"
+msgstr "Superuser"
+
+#: gvsigol_core/templates/whats_new_manage.html
+msgctxt "whats_new"
+msgid "There are no news for the installed version."
+msgstr "Für die installierte Version gibt es keine Neuerungen."
+
+#: gvsigol_core/templates/whats_new_manage.html
+msgctxt "whats_new"
+msgid "The window with what's new is turned off in this deployment (WHATS_NEW_ENABLED)."
+msgstr "Das Fenster mit den Neuerungen ist in dieser Installation deaktiviert (WHATS_NEW_ENABLED)."
+
+#: gvsigol_core/templates/whats_new_manage.html
+msgctxt "whats_new"
+msgid "Users see these news in a window when they sign in after an update. Hide the ones that do not apply to this deployment."
+msgstr "Benutzer sehen diese Neuerungen in einem Fenster, wenn sie sich nach einem Update anmelden. Blenden Sie die aus, die für diese Installation nicht gelten."
+
+#: gvsigol_core/templates/whats_new_manage.html
+msgctxt "whats_new"
+msgid "Viewer"
+msgstr "Viewer"
+
+#: gvsigol_core/templates/base.html
+msgctxt "whats_new"
+msgid "What's new"
+msgstr "Neuigkeiten"
+
+#: gvsigol_core/templates/_gol_whats_new.html
+msgctxt "whats_new"
+msgid "What's new in version {release}"
+msgstr "Neu in Version {release}"
+
+#: gvsigol_core/templates/whats_new_history.html
+#, python-format
+msgctxt "whats_new"
+msgid "What's new in %(name)s"
+msgstr "Neu in %(name)s"
+
+#: gvsigol_core/templates/whats_new_history.html
+#, python-format
+msgctxt "whats_new"
+msgid "You are using version %(version)s. This is what's new in each version."
+msgstr "Sie verwenden Version %(version)s. Hier sehen Sie, was in jeder Version neu ist."
+
+#: gvsigol_core/templates/whats_new_history.html
+msgctxt "whats_new"
+msgid "All"
+msgstr "Alle"
+
+#: gvsigol_core/templates/whats_new_history.html
+#, python-format
+msgctxt "whats_new"
+msgid "Version %(release)s"
+msgstr "Version %(release)s"
+
+#: gvsigol_core/templates/whats_new_history.html
+msgctxt "whats_new"
+msgid "Installed"
+msgstr "Installiert"
+
+#: gvsigol_core/templates/whats_new_history.html
+#, python-format
+msgctxt "whats_new"
+msgid "Installed on this server on %(date)s"
+msgstr "Auf diesem Server installiert am %(date)s"
+
+#: gvsigol_core/templates/whats_new_history.html
+#, python-format
+msgctxt "whats_new"
+msgid "Released on %(date)s"
+msgstr "Veröffentlicht am %(date)s"
+
+#: gvsigol_core/templates/whats_new_history.html
+msgctxt "whats_new"
+msgid "Other improvements"
+msgstr "Weitere Verbesserungen"
+
+#: gvsigol_core/templates/whats_new_history.html
+msgctxt "whats_new"
+msgid "There are no news for this part in any version."
+msgstr "In keiner Version gibt es Neuerungen für diesen Bereich."
+
+#: gvsigol_core/templates/whats_new_history.html
+msgctxt "whats_new"
+msgid "Versions"
+msgstr "Versionen"

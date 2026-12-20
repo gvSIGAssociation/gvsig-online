@@ -1,0 +1,50 @@
+{% load i18n %}{% comment %}
+Ventana de novedades de la versión (whats_new). La incluyen base.html y base_compress.html con sesión
+y fuera del modo iframe. La rellena gol-whats-new.js con la API (side=admin); los textos fijos van aquí
+para traducirlos con Django.
+{% endcomment %}
+<div class="modal fade gol-wn" id="gol-wn" tabindex="-1" role="dialog" aria-labelledby="gol-wn-title"
+     data-testid="whatsnew-dialog"
+     data-api="{% url 'whats_new' %}" data-seen="{% url 'whats_new_seen' %}"
+     data-version="{{ GVSIGOL_VERSION }}"
+     data-title-tpl="{% trans "What's new in version {release}" context "whats_new" %}"
+     data-count-tpl="{% trans "{n} of {total}" context "whats_new" %}"
+     data-next="{% trans "Next" context "whats_new" %}" data-done="{% trans "Got it" context "whats_new" %}">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+			<div class="gol-wn__header">
+				<span class="gol-wn__icon" aria-hidden="true"><i class="fa fa-star"></i></span>
+				<div class="gol-wn__heading">
+					<p class="gol-wn__kicker">{% trans "New version" context "whats_new" %}</p>
+					<h2 class="gol-wn__title" id="gol-wn-title"></h2>
+					<p class="gol-wn__lead">{% blocktrans with name=GVSIGOL_NAME context "whats_new" %}{{ name }} has been updated. This is what's new for you.{% endblocktrans %}</p>
+				</div>
+				<span class="gol-wn__release" data-role="release" aria-hidden="true"></span>
+				<span class="gol-wn__count" data-role="count" aria-live="polite"></span>
+				<button type="button" class="gol-wn__close" data-dismiss="modal" data-testid="whatsnew-close"
+				        aria-label="{% trans "Close" context "whats_new" %}" title="{% trans "Close" context "whats_new" %}"><span aria-hidden="true">&times;</span></button>
+			</div>
+			<div class="gol-wn__body">
+				<nav class="gol-wn__index" data-role="index" aria-label="{% trans "In this version" context "whats_new" %}">
+					<div class="gol-wn__index-title">{% trans "In this version" context "whats_new" %}</div>
+					<div class="gol-wn__index-list" data-role="index-list"></div>
+				</nav>
+				<div class="gol-wn__slide" data-role="slide" data-testid="whatsnew-slide">
+					<figure class="gol-wn__figure" data-role="figure" hidden><img data-role="image" alt=""></figure>
+					<h3 class="gol-wn__item-title" data-role="item-title"></h3>
+					<div class="gol-wn__text" data-role="text"></div>
+					<a class="gol-wn__manual" data-role="manual" href="#" target="_blank" rel="noopener" hidden
+					   data-testid="whatsnew-manual">{% trans "Read in the manual" context "whats_new" %} <i class="fa fa-external-link" aria-hidden="true"></i></a>
+				</div>
+			</div>
+			<div class="gol-wn__footer">
+				<div class="gol-wn__footer-links">
+					<a href="#" data-role="history" target="_blank" rel="noopener" hidden data-testid="whatsnew-history">{% trans "See all the news and previous versions" context "whats_new" %}</a>
+					{% if user.is_superuser %}<a href="{% url 'whats_new_manage' %}" data-testid="whatsnew-manage">{% trans "Choose which news are shown" context "whats_new" %}</a>{% endif %}
+				</div>
+				<button type="button" class="gol-wn__btn gol-wn__btn--secondary" data-role="prev" data-testid="whatsnew-prev">{% trans "Previous" context "whats_new" %}</button>
+				<button type="button" class="gol-wn__btn gol-wn__btn--primary" data-role="next" data-testid="whatsnew-next">{% trans "Next" context "whats_new" %}</button>
+			</div>
+		</div>
+	</div>
+</div>
