@@ -114,6 +114,17 @@ _IN_TOKEN = re.compile(r"\s*('(?:[^']|'')*'|[^,\s]+)\s*(?:,|$)")
 _IN_NUMBER = re.compile(r'^-?\d+(\.\d+)?$')
 
 
+# Tope de claves de list_ids (el mismo que admite priority_ids)
+ONLY_IDS_LIMIT = 5000
+
+
+def _json_pk_value(value):
+    """Clave primaria tal cual si es número o texto; cualquier otro tipo (uuid, Decimal...) como texto."""
+    if value is None or isinstance(value, (bool, int, float, str)):
+        return value
+    return str(value)
+
+
 def _in_values_sql(value):
     """
     Lista de valores de un filtro IN como literales SQL.
@@ -1118,6 +1129,93 @@ class FeatureSerializer(serializers.Serializer):
                 raise e
             raise HttpException(400, "Features cannot be queried. Unexpected error: " + format(e))
             
+
+    def _list_where_components(self, con, schema, table, geom_cols, date=None, filter=None, text=None,
+                               strict_search=False, cql_filter_read=None):
+        """
+        Condiciones WHERE del recuento de list(): permisos de lectura, fecha, filtro y búsqueda, en el
+        mismo orden y con las mismas funciones. La búsqueda por trigramas va sin su ORDER BY (como en el
+        recuento de list()). Si list() cambia su WHERE, este método debe cambiar con él: el test de
+        test_list_ids.py compara los dos totales.
+        """
+        components = []
+        if cql_filter_read:
+            components.append(self._get_cql_permissions_filter(cql_filter_read))
+        if date is not None:
+            # +00 para que la fecha de entrada se tome como UTC, como en list()
+            components.append(sqlbuilder.SQL("({date_field} >= {date_val})").format(
+                date_field=sqlbuilder.Identifier(settings.DATE_FIELD),
+                date_val=sqlbuilder.Literal(str(date) + "+00")))
+        if filter is not None:
+            components.append(self._get_filter_where(filter))
+        if text is not None:
+            excluded = (geom_cols[:1] if geom_cols else []) + ['modified_by', 'feat_date_gvol', 'feat_version_gvol', 'last_modification']
+            if strict_search == True:
+                components.append(self._get_strict_search_where(con, schema, table, text, exclude_cols=excluded))
+            elif self._exists_trigram_extension(con):
+                components.append(self._get_search_where_trigram(con, False, schema, table, text, exclude_cols=excluded))
+                self._set_limit_trigram(con)
+            else:
+                components.append(self._get_search_where_tsvector(con, schema, table, text, exclude_cols=excluded))
+        return components
+
+    def list_ids(self, lyr_id, strict_search=False, text=None, filter=None, cql_filter_read=None, date=None,
+                 limit=ONLY_IDS_LIMIT):
+        """
+        Claves primarias de todas las entidades que devolvería list() con el mismo filtro y la misma
+        búsqueda, sin paginar (para «seleccionar todos los resultados» de la tabla de datos).
+        Como mucho `limit` claves, ordenadas por la clave para que sean siempre las mismas.
+
+        Devuelve {"content": {"ids": [...], "total": N, "truncated": bool, "limit": limit}}; total es el
+        número de entidades que cumplen, aunque haya más que el límite.
+        """
+        layer = Layer.objects.get(id=int(lyr_id))
+        if layer.type != 'v_PostGIS':
+            raise HttpException(400, "La capa no es del tipo correcto. Debería ser una capa PostGIS")
+        try:
+            limit = max(1, min(int(limit), ONLY_IDS_LIMIT))
+            i, table, schema = services_utils.get_db_connect_from_layer(layer)
+            with i as con:
+                pks = con.get_pk_columns(table, schema=schema)
+                if not pks:
+                    raise HttpException(400, "La capa no tiene clave primaria")
+                pk_field = pks[0]
+                geom_cols = con.get_geometry_columns(table, schema=schema)
+                components = self._list_where_components(
+                    con, schema, table, geom_cols, date=date, filter=filter, text=text,
+                    strict_search=strict_search, cql_filter_read=cql_filter_read)
+                where = sqlbuilder.SQL('')
+                if components:
+                    where = sqlbuilder.SQL(" WHERE {conditions}").format(
+                        conditions=sqlbuilder.SQL(" AND ").join(components))
+
+                con.cursor.execute(sqlbuilder.SQL("SELECT count(*) FROM {schema}.{table}{where}").format(
+                    schema=sqlbuilder.Identifier(schema),
+                    table=sqlbuilder.Identifier(table),
+                    where=where))
+                total = con.cursor.fetchone()[0]
+
+                con.cursor.execute(sqlbuilder.SQL(
+                    "SELECT {pk} FROM {schema}.{table}{where} ORDER BY {pk} LIMIT {limit}").format(
+                    pk=sqlbuilder.Identifier(pk_field),
+                    schema=sqlbuilder.Identifier(schema),
+                    table=sqlbuilder.Identifier(table),
+                    where=where,
+                    limit=sqlbuilder.Literal(limit)))
+                ids = [_json_pk_value(row[0]) for row in con.cursor.fetchall()]
+                return {
+                    "content": {
+                        "ids": ids,
+                        "total": total,
+                        "truncated": total > len(ids),
+                        "limit": limit,
+                    }
+                }
+        except Exception as e:
+            logger.exception("Error listing feature ids")
+            if isinstance(e, HttpException):
+                raise e
+            raise HttpException(400, "Features cannot be queried. Unexpected error: " + format(e))
 
     def list_field_options(self, lyr_id, fieldSelected):
         """

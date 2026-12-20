@@ -426,6 +426,16 @@ class BBoxFeatureFilter(BaseFilterBackend):
 
 
 
+def _get_onlyids_param(request):
+    """onlyids=true: el listado devuelve solo las claves de todos los resultados (ver list_ids)."""
+    value = request.GET.get('onlyids')
+    if value is None:
+        return False
+    if value not in ('true', 'false'):
+        raise HttpException(400, "Bad parameter onlyids. The value must be a value true or false")
+    return value == 'true'
+
+
 class PaginationFeatureFilter(BaseFilterBackend):
     def get_schema_fields(self, view):
         fields = [
@@ -437,6 +447,7 @@ class PaginationFeatureFilter(BaseFilterBackend):
             coreapi.Field(name="sortfield", description="Field name to sort by", required=False, location='query', example='nombre'),
             coreapi.Field(name="sortorder", description="Sort order: 'ascend' or 'descend'", required=False, location='query', example='ascend'),
             coreapi.Field(name="priority_ids", description="Comma-separated primary key values to return first", required=False, location='query', example='1,2,3'),
+            coreapi.Field(name="onlyids", description="true to get only the primary keys of every matching feature (max 5000), ignoring max, page and sorting", required=False, location='query', example='true'),
         ]
         return fields
 
@@ -587,6 +598,11 @@ class FeaturesView(CreateAPIView):
                     raise HttpException(400, "Bad parameter priority_ids. Too many values (max 5000)")
                     
             restrictions = validation.check_read_restrictions(lyr_id)
+            if _get_onlyids_param(self.request):
+                # Claves de todos los resultados (mismo filtro y búsqueda), sin paginar
+                result = serializers.FeatureSerializer().list_ids(
+                    lyr_id, strict_search, text, filter, restrictions.get('cql_filter_read'), date)
+                return JsonResponse(result, safe=False)
             result = serializers.FeatureSerializer().list(
                 validation, lyr_id, pagination, source_epsg, date, strict_search,
                 onlyprops, text, filter, restrictions.get('cql_filter_read'),
@@ -908,6 +924,9 @@ class PublicFeaturesView(CreateAPIView):
                 except Exception:
                     raise HttpException(400, "Bad parameter source_epsg")
 
+            if _get_onlyids_param(self.request):
+                result = serializers.FeatureSerializer().list_ids(lyr_id, strict_search, text, filter, None, date)
+                return JsonResponse(result, safe=False)
             result = serializers.FeatureSerializer().list(None, lyr_id, pagination, source_epsg, date, strict_search, onlyprops, text, filter)
             return JsonResponse(result, safe=False)
         except HttpException as e:
