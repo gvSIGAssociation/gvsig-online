@@ -4207,11 +4207,6 @@ msgstr "Erro ao excluir vista: {0}"
 #~ msgid "Assign permissions on the layer for the following groups"
 #~ msgstr "Tornar a camada gravável apenas para os seguintes grupos"
 
-#, fuzzy
-#~| msgid "Publish layer"
-#~ msgid "Public layer"
-#~ msgstr "Publicar camada"
-
 #~ msgid "Warning: Layer will be public if no read group is assigned"
 #~ msgstr ""
 #~ "Aviso: A camada será pública se nenhum grupo de leitura for atribuído"
@@ -5423,3 +5418,56 @@ msgstr "Lixo"
 
 msgid "Delete permanently"
 msgstr "Eliminar definitivamente"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit"
+msgid "persons"
+msgstr "pessoas"
+
+msgid "Public layer"
+msgstr "Camada pública"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "length"
+msgstr "comprimento"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "area"
+msgstr "área"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "volume"
+msgstr "volume"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "population"
+msgstr "população"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "density"
+msgstr "densidade"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "mass"
+msgstr "massa"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "time"
+msgstr "tempo"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "percent"
+msgstr "percentagem"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "currency ({0})"
+msgstr "moeda ({0})"

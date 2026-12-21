@@ -6,6 +6,10 @@ Cada formato de salida:
   driver      nombre del driver OGR
   ext         extensión del fichero
   multi_layer True si un único fichero admite varias capas
+  whole_file  True si las varias capas solo van en un fichero cuando se convierten
+              todas las del original en una pasada (KML y GML no admiten -update):
+              con una parte de las capas, o con geometría desde columnas, cada capa
+              va en su fichero y se descarga un ZIP
   single_geom True si cada capa solo admite un tipo de geometría (Shapefile)
   always_zip  True si el resultado son varios ficheros (Shapefile)
   wkt         True si el driver descarta la geometría: se añade como texto WKT
@@ -53,11 +57,11 @@ OUTPUT_FORMATS = {
     'kml': {
         'label': 'KML', 'driver': 'KML', 'ext': 'kml',
         'mime': 'application/vnd.google-earth.kml+xml', 'multi_layer': True,
-        'fixed_srs': 'EPSG:4326',
+        'whole_file': True, 'fixed_srs': 'EPSG:4326',
     },
     'gml': {
         'label': 'GML', 'driver': 'GML', 'ext': 'gml',
-        'mime': 'application/gml+xml', 'multi_layer': True,
+        'mime': 'application/gml+xml', 'multi_layer': True, 'whole_file': True,
     },
     'fgb': {
         'label': 'FlatGeobuf', 'driver': 'FlatGeobuf', 'ext': 'fgb',
@@ -98,7 +102,10 @@ def public_formats(max_upload_mb):
                 'multi_layer': spec['multi_layer'],
                 'options': spec.get('options', []),
                 'fixed_srs': spec.get('fixed_srs'),
-                'geometry_as_wkt': bool(spec.get('wkt')),
+                'multi_layer_whole_file': bool(spec.get('whole_file')),
+                # XLS: sin geometría (ver legacy_xls); el resto de hojas de cálculo, como WKT
+                'geometry_as_wkt': bool(spec.get('wkt')) and not spec.get('legacy_xls'),
+                'drops_geometry': bool(spec.get('legacy_xls')),
             }
             for key, spec in OUTPUT_FORMATS.items()
         ],

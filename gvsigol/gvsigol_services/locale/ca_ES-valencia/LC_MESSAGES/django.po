@@ -6343,10 +6343,6 @@ msgstr "Canvis de columnes fets fora de la plataforma"
 #~ msgid "Assign permissions on the layer for the following groups"
 #~ msgstr "Fer la capa editable només per als següents grups"
 
-#, fuzzy
-#~ msgid "Public layer"
-#~ msgstr "Publicar capa"
-
 #~ msgid "Warning: Layer will be public if no read group is assigned"
 #~ msgstr "Avís: La capa serà pública si no se l'assigna un grup de lectura"
 
@@ -7134,3 +7130,68 @@ msgstr "Eliminar configuració d'atribucions"
 
 msgid "The selected configuration will be permanently deleted."
 msgstr "La configuració seleccionada s'eliminarà de forma permanent."
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit"
+msgid "persons"
+msgstr "persones"
+
+msgid "Public layer"
+msgstr "Capa pública"
+
+msgid "Field units"
+msgstr "Unitats dels camps"
+
+msgid "Unit taken from field"
+msgstr "Unitat presa del camp"
+
+msgid "Apply to selected"
+msgstr "Aplica als seleccionats"
+
+msgid "Remove unit"
+msgstr "Lleva la unitat"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "length"
+msgstr "longitud"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "area"
+msgstr "àrea"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "volume"
+msgstr "volum"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "population"
+msgstr "població"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "density"
+msgstr "densitat"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "mass"
+msgstr "massa"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "time"
+msgstr "temps"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "percent"
+msgstr "percentatge"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "currency ({0})"
+msgstr "moneda ({0})"
