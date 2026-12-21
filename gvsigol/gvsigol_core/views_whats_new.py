@@ -3,11 +3,10 @@ Django) y la del visor (token OIDC/JWT de la SPA)."""
 import logging
 import mimetypes
 
-from django.contrib.auth.decorators import login_required
 from django.http import FileResponse, Http404
-from django.shortcuts import redirect, render
+from django.shortcuts import render
 from django.utils.translation import pgettext
-from django.views.decorators.http import require_http_methods, require_safe
+from django.views.decorators.http import require_safe
 from rest_framework import status
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -17,7 +16,6 @@ from rest_framework.views import APIView
 
 from gvsigol_core import docs_center as dc
 from gvsigol_core import whats_new
-from gvsigol_auth.utils import superuser_required
 from gvsigol_core.public_api.throttling import public_api_throttle
 
 logger = logging.getLogger('gvsigol')
@@ -70,31 +68,6 @@ class WhatsNewSeenView(APIView):
         return Response({'seen': whats_new.mark_seen(request.user, ids)})
 
 
-class IsSuperuser(IsAuthenticated):
-    def has_permission(self, request, view):
-        return super().has_permission(request, view) and request.user.is_superuser
-
-
-class WhatsNewAdminView(APIView):
-    """Superusuario: GET → novedades de la release instalada con su estado; POST {"id", "hidden"} →
-    ocultar o volver a mostrar una novedad en este despliegue."""
-    authentication_classes = _auth_classes()
-    permission_classes = [IsSuperuser]
-
-    def get(self, request):
-        return Response(whats_new.admin_listing(_lang(request)))
-
-    def post(self, request):
-        data = request.data if isinstance(request.data, dict) else {}
-        item_id, hidden = data.get('id'), data.get('hidden')
-        if not isinstance(item_id, str) or not isinstance(hidden, bool) or not whats_new.find_item(item_id):
-            return Response({'error': 'bad_request'}, status=status.HTTP_400_BAD_REQUEST)
-        if not hidden and item_id in whats_new.env_hidden_ids():
-            return Response({'error': 'hidden_by_env'}, status=status.HTTP_409_CONFLICT)
-        whats_new.set_hidden(item_id, hidden)
-        return Response(whats_new.admin_listing(_lang(request)))
-
-
 @public_api_throttle()
 @require_safe
 def whats_new_file(request, path):
@@ -109,26 +82,6 @@ def whats_new_file(request, path):
     response['Content-Security-Policy'] = "default-src 'none'; style-src 'unsafe-inline'; img-src data:"
     response['Cache-Control'] = 'public, max-age=3600'
     return response
-
-
-@login_required()
-@superuser_required
-@require_http_methods(['GET', 'POST'])
-def whats_new_manage(request):
-    """Superusuario: qué novedades de la release instalada ven los usuarios de este despliegue.
-
-    POST id + hidden (1/0): oculta o vuelve a mostrar una novedad. Las ocultas por WHATS_NEW_HIDDEN se
-    quedan ocultas (se cambian en la configuración del despliegue)."""
-    if request.method == 'POST':
-        item_id = request.POST.get('id', '')
-        hidden = request.POST.get('hidden') == '1'
-        if whats_new.find_item(item_id) and (hidden or item_id not in whats_new.env_hidden_ids()):
-            whats_new.set_hidden(item_id, hidden)
-        return redirect('whats_new_manage')
-    return render(request, 'whats_new_manage.html', {
-        'listing': whats_new.admin_listing(_lang(request)),
-        'title': pgettext('whats_new', "What's new in this version"),
-    })
 
 
 @public_api_throttle()

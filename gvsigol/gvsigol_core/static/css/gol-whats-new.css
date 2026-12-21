@@ -1,6 +1,5 @@
 /*
- * Novedades de la versión: ventana de la administración (_gol_whats_new.html, gol-whats-new.js) y
- * pantalla del superusuario para ocultarlas (whats_new_manage.html).
+ * Novedades de la versión: ventana de la administración (_gol_whats_new.html, gol-whats-new.js).
  * Colores del tema (--gol-*): siguen el skin activo.
  */
 
@@ -251,21 +250,3 @@
 
 /* ---- Enlace del pie ---- */
 .gol-wn-footer-link { margin-left: 12px; color: var(--gol-accent-dk); }
-
-/* ---- Pantalla del superusuario ---- */
-.gol-wn-manage__note { margin: 0; padding: 12px 20px; font-size: 13px; color: var(--gol-muted); }
-.gol-wn-manage__chip {
-	display: inline-block;
-	font-size: 12px;
-	font-weight: 600;
-	padding: 2px 8px;
-	border-radius: 999px;
-	background: var(--gol-bg);
-	color: var(--gol-text);
-	white-space: nowrap;
-}
-.gol-wn-manage__chip--on { background: color-mix(in srgb, #28a064 14%, transparent); }
-.gol-wn-manage__chip--off { background: color-mix(in srgb, #d08b00 12%, transparent); color: #9a6800; }
-.gol-wn-manage__warn { margin: 12px 20px 0; padding: 10px 12px; border-radius: var(--gol-radius); font-size: 13px; background: color-mix(in srgb, #d08b00 12%, transparent); color: #9a6800; }
-.gol-wn-manage__id { font-size: 12px; color: var(--gol-muted); }
-.gol-wn-manage form { display: inline; }

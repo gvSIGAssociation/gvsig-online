@@ -15,8 +15,8 @@ Reglas:
   novedades se le marcan como vistas;
 - sin sesión no hay novedades;
 - WHATS_NEW_ENABLED (auto | true | false): auto = activadas salvo en LIBRA (gvsigol_app_libra);
-- se ocultan las novedades de WHATS_NEW_HIDDEN (variable de entorno) y las que un superusuario oculta
-  desde la administración (GolSettings).
+- se ocultan las novedades de WHATS_NEW_HIDDEN (variable de entorno del despliegue; la fija quien
+  despliega, no el cliente: no hay pantalla para ocultarlas desde la administración).
 
 Compatible con Python 3.6 y Django 2.2 (el core también se usa en LIBRA).
 """
@@ -43,12 +43,13 @@ SIDES = ('viewer', 'admin')
 AUDIENCES = ('user', 'staff', 'superuser')
 IMAGE_TYPES = ('.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg')
 SETTINGS_PLUGIN = 'gvsigol_core'
-HIDDEN_KEY = 'whats_new_hidden'
 SINCE_KEY = 'whats_new_since_%s'
 LIBRA_APP = 'gvsigol_app_libra'
 
 _RELEASE_RE = re.compile(r'^\d+\.\d+$')
 _ID_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$')
+_VERSION_RE = re.compile(r'^(\d+)\.(\d+)\.(\d+)$')
+_INSTALLED_RE = re.compile(r'^v?(\d+)\.(\d+)(?:\.(\d+))?')
 
 
 # --------------------------------------------------------------------------------------------
@@ -57,7 +58,8 @@ _ID_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$')
 
 class Item:
     def __init__(self, id: str, release: str, side: str, featured: bool, app: str, audience: str,
-                 title: Dict[str, str], text: Dict[str, str], image: str, manual: Optional[dict]):
+                 title: Dict[str, str], text: Dict[str, str], image: str, manual: Optional[dict],
+                 version: Optional[tuple] = None):
         self.id = id
         self.release = release
         self.side = side
@@ -68,6 +70,7 @@ class Item:
         self.text = text
         self.image = image          # relativa a docs/<idioma>/; vacío = sin imagen
         self.manual = manual        # {'app', 'slug', 'page'} o None
+        self.version = version      # (X, Y, Z) desde la que aparece (novedades de un parche) o None
 
     def __repr__(self):
         return 'Item(%r)' % self.id
@@ -114,8 +117,14 @@ def _item_from(data: dict, release: str) -> Item:
         if not isinstance(manual, dict) or not manual.get('app') or not manual.get('slug'):
             raise ValueError('manual no válido')
         manual = {'app': str(manual['app']), 'slug': str(manual['slug']), 'page': str(manual.get('page') or '')}
+    version = None
+    if data.get('version') is not None:
+        match = _VERSION_RE.match(str(data['version']))
+        if not match or '%s.%s' % match.groups()[:2] != release:
+            raise ValueError('version no válida')
+        version = tuple(int(n) for n in match.groups())
     return Item(item_id, release, side, bool(data.get('featured')), str(data.get('app') or ''), audience,
-                title, text, image, manual)
+                title, text, image, manual, version)
 
 
 def _parse(path: str) -> List[Release]:
@@ -205,31 +214,36 @@ def env_hidden_ids() -> set:
     return {str(v).strip() for v in value if str(v).strip()}
 
 
-def admin_hidden_ids() -> set:
-    value = _settings_manager().get_value(SETTINGS_PLUGIN, HIDDEN_KEY, '')
-    return {v.strip() for v in str(value or '').split(',') if v.strip()}
-
-
 def hidden_ids() -> set:
-    return env_hidden_ids() | admin_hidden_ids()
+    return env_hidden_ids()
 
 
-def set_hidden(item_id: str, hidden: bool) -> None:
-    """Oculta o vuelve a mostrar una novedad en este despliegue (las de WHATS_NEW_HIDDEN no cambian)."""
-    ids = admin_hidden_ids()
-    if hidden:
-        ids.add(item_id)
-    else:
-        ids.discard(item_id)
-    _settings_manager().set_value(SETTINGS_PLUGIN, HIDDEN_KEY, ','.join(sorted(ids)))
+def installed_version() -> Optional[tuple]:
+    """(X, Y, Z) de GVSIGOL_VERSION (4.5 → 4.5.0; 4.5.2-rc1 → 4.5.2). None en desarrollo (dev) o si
+    no se entiende: entonces no se filtra por version."""
+    value = str(getattr(settings, 'GVSIGOL_VERSION', '') or '').strip()
+    match = _INSTALLED_RE.match(value)
+    if not match or 'dev' in value.lower():
+        return None
+    return tuple(int(n or 0) for n in match.groups())
+
+
+def reached(item: Item) -> bool:
+    """¿Tiene ya esta instalación la versión desde la que aparece la novedad?"""
+    if not item.version:
+        return True
+    current = installed_version()
+    return current is None or current >= item.version
 
 
 def is_visible(user, item: Item, hidden: Optional[set] = None) -> bool:
-    """¿Ve este usuario la novedad? Con sesión, con el perfil de su audience, con su app instalada y
-    sin ocultar en el despliegue."""
+    """¿Ve este usuario la novedad? Con sesión, con el perfil de su audience, con su app instalada,
+    con la versión desde la que aparece ya instalada y sin ocultar en el despliegue."""
     if not getattr(user, 'is_authenticated', False) or not dc.can_see(user, item.audience):
         return False
     if item.app and not dc.app_enabled(item.app):
+        return False
+    if not reached(item):
         return False
     return item.id not in (hidden_ids() if hidden is None else hidden)
 
@@ -422,22 +436,3 @@ def history(user, lang: str) -> List[dict]:
         })
     return result
 
-
-def admin_listing(lang: str) -> dict:
-    """Para el superusuario: las novedades de la release instalada, con si su app está instalada y si
-    están ocultas (y por qué: desde la administración o por WHATS_NEW_HIDDEN)."""
-    block = installed_release()
-    env_hidden, admin_hidden = env_hidden_ids(), admin_hidden_ids()
-    items = []
-    for item in (block.items if block else []):
-        items.append({
-            'id': item.id,
-            'side': item.side,
-            'featured': item.featured,
-            'audience': item.audience,
-            'title': dc.text_for(item.title, lang),
-            'installed': not item.app or dc.app_enabled(item.app),
-            'hidden': item.id in env_hidden or item.id in admin_hidden,
-            'hidden_by_env': item.id in env_hidden,
-        })
-    return {'enabled': enabled(), 'release': block.release if block else None, 'items': items}

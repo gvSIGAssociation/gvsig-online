@@ -1993,45 +1993,14 @@ msgid "%(name)s has been updated. This is what's new for you."
 msgstr "%(name)s has been updated. This is what's new for you."
 
 #: gvsigol_core/templates/whats_new_manage.html
-#, python-format
-msgctxt "whats_new"
-msgid "What's new in version %(release)s"
-msgstr "What's new in version %(release)s"
-
-#: gvsigol_core/views_whats_new.py
-msgctxt "whats_new"
-msgid "What's new in this version"
-msgstr "What's new in this version"
-
-#: gvsigol_core/templates/whats_new_manage.html
 msgctxt "whats_new"
 msgid "Administration"
 msgstr "Administration"
-
-#: gvsigol_core/templates/whats_new_manage.html
-msgctxt "whats_new"
-msgid "Administrators"
-msgstr "Administrators"
-
-#: gvsigol_core/templates/whats_new_manage.html
-msgctxt "whats_new"
-msgid "All users"
-msgstr "All users"
-
-#: gvsigol_core/templates/_gol_whats_new.html
-msgctxt "whats_new"
-msgid "Choose which news are shown"
-msgstr "Choose which news are shown"
 
 #: gvsigol_core/templates/_gol_whats_new.html
 msgctxt "whats_new"
 msgid "Close"
 msgstr "Close"
-
-#: gvsigol_core/templates/whats_new_manage.html
-msgctxt "whats_new"
-msgid "Featured"
-msgstr "Featured"
 
 #: gvsigol_core/templates/whats_new_manage.html
 msgctxt "whats_new"
@@ -2045,18 +2014,8 @@ msgstr "Got it"
 
 #: gvsigol_core/templates/whats_new_manage.html
 msgctxt "whats_new"
-msgid "Hidden by configuration"
-msgstr "Hidden by configuration"
-
-#: gvsigol_core/templates/whats_new_manage.html
-msgctxt "whats_new"
 msgid "Hidden"
 msgstr "Hidden"
-
-#: gvsigol_core/templates/whats_new_manage.html
-msgctxt "whats_new"
-msgid "Hide"
-msgstr "Hide"
 
 #: gvsigol_core/templates/_gol_whats_new.html
 msgctxt "whats_new"
@@ -2067,11 +2026,6 @@ msgctxt "whats_new"
 msgid "In this version"
 msgstr "In this version"
 
-#: gvsigol_core/templates/whats_new_manage.html
-msgctxt "whats_new"
-msgid "News"
-msgstr "News"
-
 #: gvsigol_core/templates/_gol_whats_new.html
 msgctxt "whats_new"
 msgid "Next"
@@ -2081,11 +2035,6 @@ msgstr "Next"
 msgctxt "whats_new"
 msgid "{n} of {total}"
 msgstr "{n} of {total}"
-
-#: gvsigol_core/templates/whats_new_manage.html
-msgctxt "whats_new"
-msgid "Plugin not installed"
-msgstr "Plugin not installed"
 
 #: gvsigol_core/templates/_gol_whats_new.html
 msgctxt "whats_new"
@@ -2109,38 +2058,13 @@ msgstr "Show"
 
 #: gvsigol_core/templates/whats_new_manage.html
 msgctxt "whats_new"
-msgid "Shown"
-msgstr "Shown"
-
-#: gvsigol_core/templates/whats_new_manage.html
-msgctxt "whats_new"
-msgid "Shown in"
-msgstr "Shown in"
-
-#: gvsigol_core/templates/whats_new_manage.html
-msgctxt "whats_new"
 msgid "Status"
 msgstr "Status"
 
 #: gvsigol_core/templates/whats_new_manage.html
 msgctxt "whats_new"
-msgid "Superusers"
-msgstr "Superusers"
-
-#: gvsigol_core/templates/whats_new_manage.html
-msgctxt "whats_new"
 msgid "There are no news for the installed version."
 msgstr "There are no news for the installed version."
-
-#: gvsigol_core/templates/whats_new_manage.html
-msgctxt "whats_new"
-msgid "The window with what's new is turned off in this deployment (WHATS_NEW_ENABLED)."
-msgstr "The window with what's new is turned off in this deployment (WHATS_NEW_ENABLED)."
-
-#: gvsigol_core/templates/whats_new_manage.html
-msgctxt "whats_new"
-msgid "Users see these news in a window when they sign in after an update. Hide the ones that do not apply to this deployment."
-msgstr "Users see these news in a window when they sign in after an update. Hide the ones that do not apply to this deployment."
 
 #: gvsigol_core/templates/whats_new_manage.html
 msgctxt "whats_new"

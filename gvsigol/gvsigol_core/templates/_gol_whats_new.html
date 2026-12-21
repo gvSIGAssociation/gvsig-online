@@ -40,7 +40,6 @@ para traducirlos con Django.
 			<div class="gol-wn__footer">
 				<div class="gol-wn__footer-links">
 					<a href="#" data-role="history" target="_blank" rel="noopener" hidden data-testid="whatsnew-history">{% trans "See all the news and previous versions" context "whats_new" %}</a>
-					{% if user.is_superuser %}<a href="{% url 'whats_new_manage' %}" data-testid="whatsnew-manage">{% trans "Choose which news are shown" context "whats_new" %}</a>{% endif %}
 				</div>
 				<button type="button" class="gol-wn__btn gol-wn__btn--secondary" data-role="prev" data-testid="whatsnew-prev">{% trans "Previous" context "whats_new" %}</button>
 				<button type="button" class="gol-wn__btn gol-wn__btn--primary" data-role="next" data-testid="whatsnew-next">{% trans "Next" context "whats_new" %}</button>

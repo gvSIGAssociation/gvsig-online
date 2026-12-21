@@ -1679,45 +1679,14 @@ msgid "%(name)s has been updated. This is what's new for you."
 msgstr "%(name)s eguneratu da. Hauek dira zuretzako berritasunak."
 
 #: gvsigol_core/templates/whats_new_manage.html
-#, python-format
-msgctxt "whats_new"
-msgid "What's new in version %(release)s"
-msgstr "%(release)s bertsioko berritasunak"
-
-#: gvsigol_core/views_whats_new.py
-msgctxt "whats_new"
-msgid "What's new in this version"
-msgstr "Bertsio honetako berritasunak"
-
-#: gvsigol_core/templates/whats_new_manage.html
 msgctxt "whats_new"
 msgid "Administration"
 msgstr "Administrazioa"
-
-#: gvsigol_core/templates/whats_new_manage.html
-msgctxt "whats_new"
-msgid "Administrators"
-msgstr "Administratzaileak"
-
-#: gvsigol_core/templates/whats_new_manage.html
-msgctxt "whats_new"
-msgid "All users"
-msgstr "Erabiltzaile guztiak"
-
-#: gvsigol_core/templates/_gol_whats_new.html
-msgctxt "whats_new"
-msgid "Choose which news are shown"
-msgstr "Aukeratu zein berritasun erakusten diren"
 
 #: gvsigol_core/templates/_gol_whats_new.html
 msgctxt "whats_new"
 msgid "Close"
 msgstr "Itxi"
-
-#: gvsigol_core/templates/whats_new_manage.html
-msgctxt "whats_new"
-msgid "Featured"
-msgstr "Nabarmendua"
 
 #: gvsigol_core/templates/whats_new_manage.html
 msgctxt "whats_new"
@@ -1731,18 +1700,8 @@ msgstr "Ulertuta"
 
 #: gvsigol_core/templates/whats_new_manage.html
 msgctxt "whats_new"
-msgid "Hidden by configuration"
-msgstr "Konfigurazioaren bidez ezkutatua"
-
-#: gvsigol_core/templates/whats_new_manage.html
-msgctxt "whats_new"
 msgid "Hidden"
 msgstr "Ezkutatua"
-
-#: gvsigol_core/templates/whats_new_manage.html
-msgctxt "whats_new"
-msgid "Hide"
-msgstr "Ezkutatu"
 
 #: gvsigol_core/templates/_gol_whats_new.html
 msgctxt "whats_new"
@@ -1753,11 +1712,6 @@ msgctxt "whats_new"
 msgid "In this version"
 msgstr "Bertsio honetan"
 
-#: gvsigol_core/templates/whats_new_manage.html
-msgctxt "whats_new"
-msgid "News"
-msgstr "Berritasuna"
-
 #: gvsigol_core/templates/_gol_whats_new.html
 msgctxt "whats_new"
 msgid "Next"
@@ -1767,11 +1721,6 @@ msgstr "Hurrengoa"
 msgctxt "whats_new"
 msgid "{n} of {total}"
 msgstr "{n} / {total}"
-
-#: gvsigol_core/templates/whats_new_manage.html
-msgctxt "whats_new"
-msgid "Plugin not installed"
-msgstr "Plugina ez dago instalatuta"
 
 #: gvsigol_core/templates/_gol_whats_new.html
 msgctxt "whats_new"
@@ -1795,38 +1744,13 @@ msgstr "Erakutsi"
 
 #: gvsigol_core/templates/whats_new_manage.html
 msgctxt "whats_new"
-msgid "Shown"
-msgstr "Ikusgai"
-
-#: gvsigol_core/templates/whats_new_manage.html
-msgctxt "whats_new"
-msgid "Shown in"
-msgstr "Non"
-
-#: gvsigol_core/templates/whats_new_manage.html
-msgctxt "whats_new"
 msgid "Status"
 msgstr "Egoera"
 
 #: gvsigol_core/templates/whats_new_manage.html
 msgctxt "whats_new"
-msgid "Superusers"
-msgstr "Supererabiltzaileak"
-
-#: gvsigol_core/templates/whats_new_manage.html
-msgctxt "whats_new"
 msgid "There are no news for the installed version."
 msgstr "Ez dago berritasunik instalatutako bertsiorako."
-
-#: gvsigol_core/templates/whats_new_manage.html
-msgctxt "whats_new"
-msgid "The window with what's new is turned off in this deployment (WHATS_NEW_ENABLED)."
-msgstr "Berritasunen leihoa desgaituta dago hedapen honetan (WHATS_NEW_ENABLED)."
-
-#: gvsigol_core/templates/whats_new_manage.html
-msgctxt "whats_new"
-msgid "Users see these news in a window when they sign in after an update. Hide the ones that do not apply to this deployment."
-msgstr "Erabiltzaileek berritasun hauek leiho batean ikusten dituzte eguneratze baten ondoren sartzean. Ezkutatu hedapen honi aplikatzen ez zaizkionak."
 
 #: gvsigol_core/templates/whats_new_manage.html
 msgctxt "whats_new"

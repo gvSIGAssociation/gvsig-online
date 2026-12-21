@@ -13,7 +13,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from gvsigol_core import whats_new as wn
-from gvsigol_core.models import GolSettings, WhatsNewSeen
+from gvsigol_core.models import WhatsNewSeen
 
 MANUALS = """
 manuals:
@@ -182,6 +182,27 @@ class PayloadTests(WhatsNewBase):
         self.assertTrue(data['show'])
         self.assertEqual([i['id'] for i in data['items'] if not i['seen']], ['4.5-lista', '4.5-parche'])
 
+    def test_version_del_parche(self):
+        # La documentación se actualiza antes que el código: la novedad de la 4.5.2 no sale en la 4.5.1
+        patch = PATCH_ITEM + '        version: "4.5.2"\n'
+        self.write('novedades.yml', NEWS.replace('  - release: "4.4"', patch.lstrip('\n') + '  - release: "4.4"'))
+        for version, expected in (('4.5.1', False), ('4.5.2', True), ('4.5.10', True), ('4.5.2-rc1', True),
+                                  ('4.6.0-dev', True), ('4.5', False)):
+            with override_settings(GVSIGOL_VERSION=version):
+                ids = [i['id'] for i in wn.payload(self.user, 'es', 'viewer')['items']]
+                self.assertEqual('4.5-parche' in ids, expected, version)
+                if version == '4.5.1':
+                    self.assertEqual(wn.mark_seen(self.user, ['4.5-parche']), [])
+                    self.assertNotIn('4.5-parche', [i['id'] for i in wn.history(self.user, 'es')[0]['items']])
+
+    def test_version_no_valida_se_descarta(self):
+        for bad in ('4.6.1', '4.5', 'x'):
+            patch = PATCH_ITEM + '        version: "%s"\n' % bad
+            self.write('novedades.yml', NEWS.replace('  - release: "4.4"', patch.lstrip('\n') + '  - release: "4.4"'))
+            with self.assertLogs('gvsigol', level='WARNING'):
+                ids = [i.id for i in wn.releases()[0].items]
+            self.assertNotIn('4.5-parche', ids, bad)
+
     def test_usuario_nuevo_no_ve_la_ventana(self):
         wn.payload(self.user, 'es')          # el servidor empieza a servir la 4.5
         nuevo = User.objects.create_user('wn-test-luis', password='x')
@@ -194,13 +215,11 @@ class PayloadTests(WhatsNewBase):
         self.assertTrue(data['show'])
         self.assertEqual([i['id'] for i in data['items'] if not i['seen']], ['4.5-parche'])
 
-    def test_ocultas_por_entorno_y_administracion(self):
-        with override_settings(WHATS_NEW_HIDDEN=['4.5-lista']):
-            wn.set_hidden('4.5-dibujo', True)
+    def test_ocultas_por_entorno(self):
+        with override_settings(WHATS_NEW_HIDDEN=['4.5-lista', '4.5-dibujo']):
             self.assertEqual(self.ids(wn.payload(self.user, 'es', 'viewer')), [])
-            wn.set_hidden('4.5-dibujo', False)
-            self.assertEqual(self.ids(wn.payload(self.user, 'es', 'viewer')), ['4.5-dibujo'])
-        self.assertEqual(GolSettings.objects.get_value(wn.SETTINGS_PLUGIN, wn.HIDDEN_KEY), '')
+            self.assertFalse(wn.is_visible(self.user, wn.find_item('4.5-lista')))
+        self.assertEqual(self.ids(wn.payload(self.user, 'es', 'viewer')), ['4.5-dibujo', '4.5-lista'])
 
     def test_activacion(self):
         with override_settings(WHATS_NEW_ENABLED='false'):
@@ -267,62 +286,38 @@ class ApiTests(WhatsNewBase):
         response = self.client.post(reverse('whats_new_seen'), {'ids': ['4.5-dibujo']}, format='json')
         self.assertIn(response.status_code, (401, 403))
 
-    def test_administracion_solo_superusuario(self):
-        self.client.force_authenticate(self.staff)
-        self.assertEqual(self.client.get(reverse('whats_new_admin')).status_code, 403)
-        admin = User.objects.create_superuser('wn-test-root', 'wn-test-root@example.org', 'x')
-        self.client.force_authenticate(admin)
-        data = self.client.get(reverse('whats_new_admin')).json()
-        self.assertEqual(data['release'], '4.5')
-        plugin = next(i for i in data['items'] if i['id'] == '4.5-plugin')
-        self.assertFalse(plugin['installed'])
-        response = self.client.post(reverse('whats_new_admin'), {'id': '4.5-menu', 'hidden': True}, format='json')
-        self.assertTrue(next(i for i in response.json()['items'] if i['id'] == '4.5-menu')['hidden'])
-        self.assertEqual(self.client.post(reverse('whats_new_admin'), {'id': 'no-existe', 'hidden': True},
-                                          format='json').status_code, 400)
-        with override_settings(WHATS_NEW_HIDDEN=['4.5-lista']):
-            response = self.client.post(reverse('whats_new_admin'), {'id': '4.5-lista', 'hidden': False}, format='json')
-            self.assertEqual(response.status_code, 409)
+    def test_sin_api_para_ocultar(self):
+        # Ocultar novedades es cosa del despliegue (WHATS_NEW_HIDDEN), no de la administración
+        from django.urls import NoReverseMatch
+        for name in ('whats_new_admin', 'whats_new_manage'):
+            with self.assertRaises(NoReverseMatch):
+                reverse(name)
 
 
-class ManageTests(WhatsNewBase):
-    """Pantalla del superusuario (whats_new_manage) y ventana en las plantillas base."""
+class BaseTemplateTests(WhatsNewBase):
+    """Ventana en las plantillas base de la administración (base.html; base_compress.html es su pareja)."""
 
     def setUp(self):
         super().setUp()
         self.admin = User.objects.create_superuser('wn-test-root', 'wn-test-root@example.org', 'x')
 
-    def test_solo_superusuario(self):
-        self.client.force_login(self.staff)
-        response = self.client.get(reverse('whats_new_manage'))
-        self.assertNotContains(response, 'data-testid="whatsnew-manage-table"', status_code=response.status_code)
-
-    def test_listado_ocultar_y_mostrar(self):
-        self.client.force_login(self.admin)
-        response = self.client.get(reverse('whats_new_manage'))
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'data-id="4.5-menu"')
-        self.assertContains(response, 'data-id="4.5-plugin"')
-        response = self.client.post(reverse('whats_new_manage'), {'id': '4.5-menu', 'hidden': '1'})
-        self.assertRedirects(response, reverse('whats_new_manage'), fetch_redirect_response=False)
-        self.assertIn('4.5-menu', wn.admin_hidden_ids())
-        self.client.post(reverse('whats_new_manage'), {'id': '4.5-menu', 'hidden': '0'})
-        self.assertNotIn('4.5-menu', wn.admin_hidden_ids())
-        with override_settings(WHATS_NEW_HIDDEN=['4.5-lista']):
-            self.client.post(reverse('whats_new_manage'), {'id': '4.5-lista', 'hidden': '0'})
-            self.assertNotIn('4.5-lista', wn.admin_hidden_ids())
-            self.assertFalse(wn.is_visible(self.user, wn.find_item('4.5-lista')))
+    def render_base(self, template='base.html'):
+        from django.template.loader import render_to_string
+        from django.test import RequestFactory
+        request = RequestFactory().get('/gvsigonline/core/')
+        request.user = self.admin
+        request.session = self.client.session
+        return render_to_string(template, {}, request=request)
 
     def test_ventana_en_la_base(self):
-        self.client.force_login(self.admin)
-        page = self.client.get(reverse('whats_new_manage')).content.decode()
-        self.assertIn('id="gol-wn"', page)
-        self.assertIn('id="gol-wn-open"', page)
-        self.assertIn('js/gol-whats-new.js', page)
+        for template in ('base.html', 'base_compress.html'):
+            page = self.render_base(template)
+            self.assertIn('id="gol-wn"', page)
+            self.assertIn('id="gol-wn-open"', page)
+            self.assertIn('js/gol-whats-new.js', page)
+            self.assertNotIn('whatsnew-manage', page)
         with override_settings(WHATS_NEW_ENABLED='false'):
-            page = self.client.get(reverse('whats_new_manage')).content.decode()
-            self.assertNotIn('id="gol-wn"', page)
-            self.assertIn('data-testid="whatsnew-manage-disabled"', page)
+            self.assertNotIn('id="gol-wn"', self.render_base())
 
 
 class HistoryPageTests(WhatsNewBase):

@@ -14,9 +14,7 @@ urlpatterns = [
     # Novedades de la versión (whats_new): ventana de la administración y del visor
     path('api/v1/whats_new/', views_whats_new.WhatsNewView.as_view(), name='whats_new'),
     path('api/v1/whats_new/seen/', views_whats_new.WhatsNewSeenView.as_view(), name='whats_new_seen'),
-    path('api/v1/whats_new/admin/', views_whats_new.WhatsNewAdminView.as_view(), name='whats_new_admin'),
     path('whats_new/_files/<path:path>', views_whats_new.whats_new_file, name='whats_new_file'),
-    path('whats_new/manage/', views_whats_new.whats_new_manage, name='whats_new_manage'),
     path('documentation/whats_new/', views_whats_new.whats_new_history, name='whats_new_history'),
     path('', core_views.home, name='home'),
     path('project_list/', core_views.project_list, name='project_list'),
