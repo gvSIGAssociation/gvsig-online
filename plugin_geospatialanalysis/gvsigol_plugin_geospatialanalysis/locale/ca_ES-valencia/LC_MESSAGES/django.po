@@ -1,0 +1,12 @@
+# Traducciones de gvsigol_plugin_geospatialanalysis.
+msgid ""
+msgstr ""
+"Project-Id-Version: gvsigol_plugin_geospatialanalysis\n"
+"Language: ca@valencia\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: apps.py:8
+msgid "Análisis geoespacial"
+msgstr "Anàlisi geoespacial"
