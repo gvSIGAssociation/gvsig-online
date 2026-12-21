@@ -11,6 +11,10 @@ gvsigol_core.format_conversion (core/api/v1/format_conversion/...).
   GET    formatconverter/api/v1/uploads/<id>/preview/?layer=&s_srs=&geometry={json}&encoding=
   GET    formatconverter/api/v1/uploads/<id>/data/?layer=&encoding=   (primeras filas, solo atributos)
   POST   formatconverter/api/v1/uploads/<id>/convert/        (JSON; asíncrono, 202 con el trabajo)
+
+Además de la sesión, exigen acceso a la aplicación «converter» de Aplicaciones (la registra la
+migración 0001): pública, o con alguno de los roles asignados en su ficha. El superusuario,
+siempre. Sin acceso, 403 con el error app_forbidden.
 """
 import json
 
@@ -21,6 +25,23 @@ from rest_framework.response import Response
 from gvsigol_core.format_conversion import service
 from gvsigol_core.format_conversion.api import (
     AuthenticatedConverterView, start_conversion)
+from gvsigol_core.utils import get_user_applications
+
+APP_NAME = 'converter'
+
+
+def can_use_converter(request):
+    """La misma regla que la lista de aplicaciones del usuario (get_user_applications)."""
+    return get_user_applications(request).filter(name=APP_NAME).exists()
+
+
+class ConverterAppView(AuthenticatedConverterView):
+    """Endpoints de la app de conversión: sesión y acceso a la aplicación."""
+
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)
+        if not can_use_converter(request):
+            raise service.ConversionError('app_forbidden', status=403)
 
 
 def _upload_payload(upload_id, encoding=None):
@@ -31,7 +52,7 @@ def _upload_payload(upload_id, encoding=None):
             'encoding': service.validate_encoding(encoding)}
 
 
-class UploadView(AuthenticatedConverterView):
+class UploadView(ConverterAppView):
     parser_classes = [MultiPartParser, FormParser]
 
     def post(self, request):
@@ -46,7 +67,7 @@ class UploadView(AuthenticatedConverterView):
             raise
 
 
-class UploadDetailView(AuthenticatedConverterView):
+class UploadDetailView(ConverterAppView):
     def get(self, request, upload_id):
         return Response(_upload_payload(upload_id, request.query_params.get('encoding')))
 
@@ -55,7 +76,7 @@ class UploadDetailView(AuthenticatedConverterView):
         return Response(status=204)
 
 
-class UploadPreviewView(AuthenticatedConverterView):
+class UploadPreviewView(ConverterAppView):
     def get(self, request, upload_id):
         geometry = request.query_params.get('geometry')
         if geometry:
@@ -71,13 +92,13 @@ class UploadPreviewView(AuthenticatedConverterView):
         return HttpResponse(data, content_type='application/geo+json')
 
 
-class UploadDataView(AuthenticatedConverterView):
+class UploadDataView(ConverterAppView):
     def get(self, request, upload_id):
         return Response(service.data_rows(upload_id, request.query_params.get('layer'),
                                           request.query_params.get('encoding')))
 
 
-class UploadConvertView(AuthenticatedConverterView):
+class UploadConvertView(ConverterAppView):
     parser_classes = [JSONParser, FormParser, MultiPartParser]
 
     def post(self, request, upload_id):
