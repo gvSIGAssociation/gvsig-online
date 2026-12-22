@@ -30,7 +30,9 @@ def global_settings(request):
     # Ventana de novedades de la versión: import diferido (whats_new carga docs_center)
     try:
         from gvsigol_core import whats_new
-        whats_new_on = whats_new.enabled()
+        # Solo con novedades de la versión instalada: sin documentación central (o sin novedades.yml)
+        # el enlace del pie no abriría nada
+        whats_new_on = whats_new.enabled() and whats_new.installed_release() is not None
     except Exception:
         whats_new_on = False
     # return any necessary values
