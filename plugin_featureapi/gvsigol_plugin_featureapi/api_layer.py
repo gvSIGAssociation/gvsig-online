@@ -1106,7 +1106,8 @@ class LayersSymbStyle(ListAPIView):
 
         
         # Las vistas previas del editor (<nombre>__tmp) no son estilos de la capa
-        sty = Style.objects.filter(stylelayer__layer_id=lyr_id).exclude(name__endswith='__tmp')
+        # Por orden de creación, como en la administración
+        sty = Style.objects.filter(stylelayer__layer_id=lyr_id).exclude(name__endswith='__tmp').order_by('id')
         
         result = StyleSerializer(sty, many=True)
         

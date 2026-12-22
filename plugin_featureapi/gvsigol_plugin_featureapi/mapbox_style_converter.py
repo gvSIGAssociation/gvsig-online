@@ -2537,10 +2537,11 @@ def get_all_styles_for_layer(layer_id, tms_base_url=None, use_cache=True):
         maxzoom = 22
         
         # Obtener todos los StyleLayer asociados a esta capa
-        # Ordenar para que el estilo por defecto (is_default=True) aparezca primero
+        # El estilo por defecto (is_default=True) primero y el resto por orden de creación, como en
+        # la administración (por nombre, «_10» quedaba antes que «_3»)
         # Las vistas previas del editor (<nombre>__tmp) no son estilos de la capa
         style_layers = (StyleLayer.objects.filter(layer=layer).exclude(style__name__endswith='__tmp')
-                        .select_related('style').order_by('-style__is_default', 'style__name'))
+                        .select_related('style').order_by('-style__is_default', 'style_id'))
         
         if not style_layers.exists():
             raise ValueError(f"No styles found for layer {layer_id}")
