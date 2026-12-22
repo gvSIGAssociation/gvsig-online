@@ -2162,3 +2162,9 @@ msgstr "Se ha alcanzado el límite horario de peticiones a Catastro. Inténtalo 
 #: catastro_data.py, views.py, templates/etl.html
 msgid "The Cadastre did not respond. Try again later."
 msgstr "Catastro no ha respondido. Inténtalo más tarde."
+
+msgid "Execution time"
+msgstr "Tiempo de ejecución"
+
+msgid "Finished at"
+msgstr "Finalizado el"

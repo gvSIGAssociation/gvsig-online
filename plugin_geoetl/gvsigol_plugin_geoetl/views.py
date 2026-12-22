@@ -1038,6 +1038,7 @@ def etl_current_canvas_status(request):
             'task_id': statusModel.celery_task_id or '',
             'visualizer_session_id': str(statusModel.visualizer_session_id) if statusModel.visualizer_session_id else None,
         }
+        response['last_end'], response['duration'] = _etl_run_end(statusModel)
     else:
         response = {
             'status': '',
@@ -1045,9 +1046,21 @@ def etl_current_canvas_status(request):
             'progress': 0,
             'task_id': '',
             'visualizer_session_id': None,
+            'last_end': None,
+            'duration': None,
         }
 
     return HttpResponse(json.dumps(response, indent=4), content_type='application/json')
+
+def _etl_run_end(sm):
+    """Fin de la última ejecución y lo que duró en segundos; (None, None) si sigue en marcha o no consta."""
+    if sm.status not in ETLstatus.FINISHED_STATUSES or not sm.last_end:
+        return None, None
+    duration = None
+    if sm.last_exec and sm.last_end >= sm.last_exec:
+        duration = int(round((sm.last_end - sm.last_exec).total_seconds()))
+    return sm.last_end.isoformat(), duration
+
 
 @login_required()
 @staff_required
@@ -1068,6 +1081,7 @@ def etl_list_canvas_status(request):
             workspace['progress'] = progress
             workspace['task_id'] = sm.celery_task_id or ''
             workspace['last_exec'] = sm.last_exec.isoformat() if sm.last_exec else None
+            workspace['last_end'], workspace['duration'] = _etl_run_end(sm)
             workspace['visualizer_session_id'] = str(sm.visualizer_session_id) if sm.visualizer_session_id else None
             workspaces.append(workspace)
 

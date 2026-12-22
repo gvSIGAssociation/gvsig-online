@@ -1,5 +1,6 @@
 import uuid
 from django.db import models
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from gvsigol_auth import auth_backend
 from django.contrib.auth.models import User
@@ -91,6 +92,8 @@ class ETLstatus(models.Model):
     status = models.CharField(max_length=50, null=True, blank=True)
     id_ws = models.IntegerField(null=True, blank=True)
     last_exec = models.DateTimeField(auto_now_add=False, null=True, blank=True)
+    # Fin de la última ejecución (correcta, con error o parada). Vacío mientras se ejecuta.
+    last_end = models.DateTimeField(null=True, blank=True)
     visualizer_session_id = models.UUIDField(null=True, blank=True)
     celery_task_id = models.CharField(max_length=250, null=True, blank=True, default='')
 
@@ -103,6 +106,24 @@ class ETLstatus(models.Model):
                 name='unique_etlstatus_per_workspace'
             )
         ]
+
+    RUNNING_STATUSES = ('Running', 'Stopping')
+    FINISHED_STATUSES = ('Success', 'Error', 'Cancelled')
+
+    def save(self, *args, **kwargs):
+        # El fin lo pone el estado: al lanzar se borra y al acabar se anota (solo la primera vez, para que
+        # retocar el mensaje de un proceso ya acabado no mueva la hora). Un fin anterior al inicio es de la
+        # ejecución pasada.
+        before = self.last_end
+        if self.status == 'Running':
+            self.last_end = None
+        elif self.status in self.FINISHED_STATUSES and (
+                self.last_end is None or (self.last_exec and self.last_end < self.last_exec)):
+            self.last_end = timezone.now()
+        update_fields = kwargs.get('update_fields')
+        if update_fields is not None and self.last_end != before:
+            kwargs['update_fields'] = list(set(update_fields) | {'last_end'})
+        super().save(*args, **kwargs)
     
     def __str__(self):
         return self.name

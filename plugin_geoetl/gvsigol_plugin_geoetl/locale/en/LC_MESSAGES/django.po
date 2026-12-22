@@ -1405,3 +1405,9 @@ msgstr "More options"
 
 msgid "Optional. One column per observed property, with the latest observation of each station."
 msgstr "Optional. One column per observed property, with the latest observation of each station."
+
+msgid "Execution time"
+msgstr "Execution time"
+
+msgid "Finished at"
+msgstr "Finished at"

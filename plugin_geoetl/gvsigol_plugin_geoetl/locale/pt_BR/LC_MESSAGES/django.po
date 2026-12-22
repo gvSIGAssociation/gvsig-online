@@ -1865,3 +1865,9 @@ msgstr "Foi atingido o limite horário de solicitações ao Cadastro. Tente nova
 #: catastro_data.py, views.py, templates/etl.html
 msgid "The Cadastre did not respond. Try again later."
 msgstr "O Cadastro não respondeu. Tente novamente mais tarde."
+
+msgid "Execution time"
+msgstr "Tempo de execução"
+
+msgid "Finished at"
+msgstr "Finalizado em"

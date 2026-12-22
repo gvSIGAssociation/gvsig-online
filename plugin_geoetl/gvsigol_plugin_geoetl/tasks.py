@@ -125,6 +125,7 @@ def _mark_cancelled(status_id):
         status=etl_cancel.CANCELLED,
         message=etl_cancel.CANCELLED_MESSAGE,
         visualizer_session_id=None,
+        last_end=timezone.now(),
     )
     logger.info('ETL run stopped by user (ETLstatus %s)', status_id)
 

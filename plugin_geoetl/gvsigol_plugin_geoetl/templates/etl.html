@@ -174,7 +174,7 @@
 #etl-run-status-dock.is-error { border-right-color: #c0392b; }
 #etl-run-status-dock.is-cancelled { border-right-color: #e8832a; }
 #etl-run-stop { height: 22px; padding: 0 8px; font-size: 11px; gap: 4px; flex-shrink: 0; }
-#etl-run-status-dock.is-collapsed { width: auto; max-width: 220px; }
+#etl-run-status-dock.is-collapsed { width: auto; max-width: 260px; }
 #etl-run-status-dock__header {
 	display: flex; align-items: center; gap: 7px; padding: 6px 8px;
 	background: #fff; cursor: pointer; user-select: none;
@@ -1107,6 +1107,53 @@
 
     var _etlStopPending = false;
 
+    // «45 s», «3 min 05 s», «1 h 02 min» (igual que en la lista de procesos)
+    function etlFormatDuration(seconds){
+        if(seconds == null || isNaN(seconds) || seconds < 0){
+            return '';
+        }
+        seconds = Math.round(seconds);
+        if(seconds < 1){
+            return '< 1 s';
+        }
+        var h = Math.floor(seconds / 3600);
+        var m = Math.floor((seconds % 3600) / 60);
+        var s = seconds % 60;
+        if(h > 0){
+            return h + ' h ' + ("0" + m).slice(-2) + ' min';
+        }
+        if(m > 0){
+            return m + ' min ' + ("0" + s).slice(-2) + ' s';
+        }
+        return s + ' s';
+    }
+
+    function etlFormatDateTime(value){
+        var d = value ? new Date(value) : null;
+        if(!d || isNaN(d.getTime())){
+            return '';
+        }
+        var pad = function(n){ return ("0" + n).slice(-2); };
+        return pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + d.getFullYear() + " "
+            + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+    }
+
+    // Al acabar (bien, con error o parado), el título lleva lo que duró: «Success · 3 min 05 s»
+    function setEtlRunStatusDockDuration(data){
+        var title = $("#etl-run-status-dock__title");
+        var finished = data.status == 'Success' || data.status == 'Error' || data.status == 'Cancelled';
+        var duration = finished ? etlFormatDuration(data.duration) : '';
+        var end = finished ? etlFormatDateTime(data.last_end) : '';
+        if(duration){
+            title.text(title.text() + " \u00b7 " + duration);
+        }
+        if(end){
+            title.attr("title", "{% trans 'Finished at' %} " + end);
+        } else {
+            title.removeAttr("title");
+        }
+    }
+
     function setEtlRunStatusDock(data){
         var dock = $("#etl-run-status-dock");
         if(!dock.length){
@@ -1180,6 +1227,8 @@
             }
         }
 
+        setEtlRunStatusDockDuration(data);
+
         if(message){
             $("#etl-run-status-dock__message").text(message);
         }
@@ -1198,14 +1247,18 @@
             setEtlRunStatusDock({
                 status: data.status,
                 message: data.message || '',
-                progress: data.progress || 0
+                progress: data.progress || 0,
+                duration: data.duration,
+                last_end: data.last_end
             });
         }
         if(data.status == 'Success'){
             setEtlRunStatusDock({
                 status: 'Success',
                 message: data.message || '',
-                progress: 100
+                progress: 100,
+                duration: data.duration,
+                last_end: data.last_end
             });
 
             if(data.visualizer_session_id){
@@ -1220,7 +1273,9 @@
             setEtlRunStatusDock({
                 status: 'Error',
                 message: data.message || '',
-                progress: 0
+                progress: 0,
+                duration: data.duration,
+                last_end: data.last_end
             });
         }
         if (window.EtlRunError) {

@@ -1435,3 +1435,9 @@ msgstr "Aukera gehiago"
 
 msgid "Optional. One column per observed property, with the latest observation of each station."
 msgstr "Aukerakoa. Zutabe bat behatutako magnitude bakoitzeko, estazio bakoitzaren azken behaketarekin."
+
+msgid "Execution time"
+msgstr "Exekuzio-denbora"
+
+msgid "Finished at"
+msgstr "Amaiera"

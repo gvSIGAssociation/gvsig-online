@@ -85,6 +85,16 @@ table.dataTable.no-footer { border-bottom: none !important; }
 .etl-ws-progress { display: none; width: 110px; }
 .etl-ws-progress .progress { height: 10px; margin: 0; background: #e8eef3; border-radius: 5px; overflow: hidden; }
 .etl-ws-progress .progress-bar { background-color: var(--pl-accent, #4a7fa5); transition: width 0.35s ease; }
+/* Última ejecución: fecha arriba y hora debajo; tiempo de ejecución en su columna */
+.etl-last-run, .etl-duration { white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Anchos por contenido: los datos cortos (fechas, tiempos, usuario, botones) se ajustan a lo que muestran y
+   no se cortan; nombre y descripción se reparten el resto, la descripción en varias líneas si hace falta. */
+.pl-table th.etl-col-fit, .pl-table td.etl-col-fit { width: 1%; white-space: nowrap; }
+.pl-table th.etl-col-fit.etl-col-head-wrap { white-space: normal; min-width: 6.5em; }
+.pl-table td.etl-col-name { min-width: 10em; }
+.pl-table td.etl-col-desc { min-width: 14em; white-space: normal; overflow-wrap: anywhere; }
+.pl-table td.etl-col-concat { min-width: 10em; white-space: normal; overflow-wrap: anywhere; }
+.etl-last-run span { display: block; }
 .etl-ws-progress-label { font-size: 11px; font-weight: 600; color: var(--pl-muted, #667); margin-left: 4px; min-width: 30px; }
 .modal-content { border-radius: var(--pl-radius); border: none; box-shadow: 0 8px 32px rgba(0,0,0,0.18); }
 .modal-header { border-bottom: 1px solid var(--pl-border); padding: 16px 20px; }
@@ -217,6 +227,7 @@ table.dataTable.no-footer { border-bottom: none !important; }
 							<th></th>
 							<th>{% trans "Status" %}</th>
 							<th>{% trans "Last execution" %}</th>
+							<th>{% trans "Execution time" %}</th>
 							<th>{% trans "Name" %}</th>
 							<th>{% trans "Description" %}</th>
 							<th>{% trans "Periodicity" %}</th>
@@ -249,13 +260,15 @@ table.dataTable.no-footer { border-bottom: none !important; }
 								</div>
 							</td>
 							<td>
-								<div id="last-run-{{ workspace.id }}">
-									{% load tz %}
-									{% timezone "Europe/Madrid" %}
-										{{ workspace.last_run|date:"d/m/Y H:i:s" }}
-									{% endtimezone %}
+								{% load tz %}
+								{% timezone "Europe/Madrid" %}
+								<div class="etl-last-run">
+									<span id="last-run-{{ workspace.id }}">{{ workspace.last_run|date:"d/m/Y" }}</span>
+									<span id="last-run-time-{{ workspace.id }}">{{ workspace.last_run|date:"H:i:s" }}</span>
 								</div>
+								{% endtimezone %}
 							</td>
+							<td><span id="last-end-{{ workspace.id }}" class="etl-duration"></span></td>
 							<td>{{ workspace.name }}</td>
 							<td>{{ workspace.description }}</td>
 							<td>{{ workspace.periodicity }}</td>
@@ -264,7 +277,7 @@ table.dataTable.no-footer { border-bottom: none !important; }
 							<td></td>
 							<td></td>
 							<td></td>
-							<th></th>
+							<td></td>
 						</tr>
 						{% endfor %}
 					</tbody>
@@ -283,6 +296,7 @@ table.dataTable.no-footer { border-bottom: none !important; }
 							<th></th>
 							<th>{% trans "Status" %}</th>
 							<th>{% trans "Last execution" %}</th>
+							<th>{% trans "Execution time" %}</th>
 							<th>{% trans "Name" %}</th>
 							<th>{% trans "Description" %}</th>
 							<th>{% trans "Periodicity" %}</th>
@@ -312,13 +326,15 @@ table.dataTable.no-footer { border-bottom: none !important; }
 								</div>
 							</td>
 							<td>
-								<div id="last-run-{{ workspace.id }}">
-									{% load tz %}
-									{% timezone "Europe/Madrid" %}
-										{{ workspace.last_run|date:"d/m/Y H:i:s" }}
-									{% endtimezone %}
+								{% load tz %}
+								{% timezone "Europe/Madrid" %}
+								<div class="etl-last-run">
+									<span id="last-run-{{ workspace.id }}">{{ workspace.last_run|date:"d/m/Y" }}</span>
+									<span id="last-run-time-{{ workspace.id }}">{{ workspace.last_run|date:"H:i:s" }}</span>
 								</div>
+								{% endtimezone %}
 							</td>
+							<td><span id="last-end-{{ workspace.id }}" class="etl-duration"></span></td>
 							<td>{{ workspace.name }}</td>
 							<td>{{ workspace.description }}</td>
 							<td>{{ workspace.periodicity }}</td>
@@ -1840,7 +1856,12 @@ function setSqlAfterValue(val) {
 			"targets": 2,
 			"orderable": false,
 			"searchable": false
-		}],
+		},
+		{ "targets": [0, 1, 2, 3, 8, 9, -1, -2, -3, -4, -5], "className": "etl-col-fit" },
+		{ "targets": [4, 5], "className": "etl-col-fit etl-col-head-wrap" },
+		{ "targets": 6, "className": "etl-col-name" },
+		{ "targets": 7, "className": "etl-col-desc" }],
+			"autoWidth": false,
 			"dom": 'T<"clear">rt',
 			"paging": true,
 			"pageLength": 10,
@@ -1957,7 +1978,13 @@ function setSqlAfterValue(val) {
 				targets: 1,
 				data: null,
 				defaultContent: '<button type="button" name="button-run-concat-workspace" data-toggle="tooltip" data-placement="bottom" title="{% trans "Run workflow" %}" class="btn btn-light"><i class="fa fa-play"></i></button>'
-			}],
+			},
+			{ targets: [0, 1, 2, 7, 8, -1, -2], className: 'etl-col-fit' },
+			{ targets: [3, 4], className: 'etl-col-fit etl-col-head-wrap' },
+			{ targets: 5, className: 'etl-col-name' },
+			{ targets: 6, className: 'etl-col-desc' },
+			{ targets: 9, className: 'etl-col-concat' }],
+			autoWidth: false,
 			dom: 'T<"clear">rt',
 			paging: true,
 			pageLength: 10,
@@ -2251,23 +2278,24 @@ function setSqlAfterValue(val) {
 			var data = row.data();
 			if (this.name === 'button-update-concat-workspace') {
 				$('#concat-etl-id').val(data[0]);
-				$('#concat-etl-name').val(data[4]);
-				$('#concat-etl-desc').val(data[5]);
-				$('#wks-concatenated').val(data[8] || '[]');
-				if (data[6]) {
+				// Columnas: 0=ID, 1=ejecutar, 2=estado, 3=última ejecución, 4=tiempo de ejecución, 5=nombre, 6=descripción, 7=periodicidad, 8=usuario, 9=concatenación
+				$('#concat-etl-name').val(data[5]);
+				$('#concat-etl-desc').val(data[6]);
+				$('#wks-concatenated').val(data[9] || '[]');
+				if (data[7]) {
 					$('#concat-repeat-periodically').prop('checked', true);
 					$('.concat-repeat-periodically-time').slideDown('slow');
-					if (String(data[6]).indexOf(':') !== -1) {
+					if (String(data[7]).indexOf(':') !== -1) {
 						$('.concat-more-options').slideUp('slow');
 						$('.concat-more-hour-options').slideDown('slow');
-						$('#concat-ws-program-day').val(String(data[6]).split(' ')[0]);
-						$('#concat-ws-program-time').val(String(data[6]).split(' ')[1] + ':00');
+						$('#concat-ws-program-day').val(String(data[7]).split(' ')[0]);
+						$('#concat-ws-program-time').val(String(data[7]).split(' ')[1] + ':00');
 					} else {
 						$('.concat-more-options').slideDown('slow');
 						$('.concat-more-hour-options').slideUp('slow');
 						$('#concat-ws-program-day').val('every');
-						$('#concat-ws-program-interval').val(String(data[6]).split(' ')[0]);
-						$('#concat-ws-program-unit').val(String(data[6]).split(' ')[1]);
+						$('#concat-ws-program-interval').val(String(data[7]).split(' ')[0]);
+						$('#concat-ws-program-unit').val(String(data[7]).split(' ')[1]);
 					}
 				} else {
 					$('#concat-repeat-periodically').prop('checked', false);
@@ -2412,10 +2440,10 @@ function setSqlAfterValue(val) {
 			var row = table.row($(this).parents('tr'));
 			var data = row.data();
 			if (this.name == "button-update-workspace-etl") {
-				// Column order: 0=ID, 1-2=actions, 3=Status, 4=Last run, 5=Name, 6=Description, 7=Periodicity, 8=User
-				var wsName = $('<div>').html(data[5] || '').text().trim();
-				var wsDesc = $('<div>').html(data[6] || '').text().trim();
-				var wsPeriodicity = $('<div>').html(data[7] || '').text().trim();
+				// Column order: 0=ID, 1-2=actions, 3=Status, 4=Last run, 5=Execution time, 6=Name, 7=Description, 8=Periodicity, 9=User
+				var wsName = $('<div>').html(data[6] || '').text().trim();
+				var wsDesc = $('<div>').html(data[7] || '').text().trim();
+				var wsPeriodicity = $('<div>').html(data[8] || '').text().trim();
 
 				$("#modal-update-workspace-etl #etl_id").val(data[0]);
 				$("#modal-update-workspace-etl #etl_name").val(wsName);
@@ -2806,6 +2834,7 @@ function setSqlAfterValue(val) {
 
 		function runWorkspace(data){
 			var id = data[0];
+			setLastEnd(id, null, null);
 			$("#icon-success-"+id).hide();
 			$("#icon-error-"+id).hide();
 			$("#btn-open-visualizer-"+id).hide();
@@ -3109,6 +3138,42 @@ function setSqlAfterValue(val) {
 		}
 	}
 
+	// «45 s», «3 min 05 s», «1 h 02 min»
+	function formatDuration(seconds) {
+		if (seconds == null || isNaN(seconds) || seconds < 0) {
+			return '';
+		}
+		seconds = Math.round(seconds);
+		if (seconds < 1) {
+			return '< 1 s';
+		}
+		var h = Math.floor(seconds / 3600);
+		var m = Math.floor((seconds % 3600) / 60);
+		var s = seconds % 60;
+		if (h > 0) {
+			return h + ' h ' + ("0" + m).slice(-2) + ' min';
+		}
+		if (m > 0) {
+			return m + ' min ' + ("0" + s).slice(-2) + ' s';
+		}
+		return s + ' s';
+	}
+
+	// Columna «Tiempo de ejecución»: lo que duró, con la hora de fin en el tooltip. Vacía mientras se ejecuta.
+	function setLastEnd(id, lastEnd, duration) {
+		var el = $("#last-end-" + id);
+		if (!el.length) {
+			return;
+		}
+		var end = formatDate(lastEnd);
+		if (!end) {
+			el.empty().removeAttr("title");
+			return;
+		}
+		el.text(formatDuration(duration) || '\u2014')
+			.attr("title", '{% trans "Finished at" %} ' + end);
+	}
+
     function actualizarInfoPanel(data){
 
 		for(var i=0;i<data["workspaces"].length; i++){
@@ -3189,8 +3254,12 @@ function setSqlAfterValue(val) {
 
 			var formattedLastExec = formatDate(last_exec);
 			if (formattedLastExec) {
-				$("#last-run-" + id).text(formattedLastExec);
+				// «dd/mm/aaaa hh:mm:ss»: fecha arriba, hora debajo
+				var parts = formattedLastExec.split(" ");
+				$("#last-run-" + id).text(parts[0]);
+				$("#last-run-time-" + id).text(parts[1] || "");
 			}
+			setLastEnd(id, workspace['last_end'], workspace['duration']);
 		}
 
     }
