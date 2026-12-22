@@ -45,7 +45,8 @@ var	ui = '<ul class="nav nav-tabs">';
 	ui += 		'</div>';
 	ui += 		'<div class="col-md-8 form-group">';
 	ui += 			'<label>' + gettext('Nombre vía') + '(*)</label>';
-	ui += 			'<select id="road-name-input" class="form-control form-sel location-sel urban-sel js-example-basic-single"></select>';
+	// Campo oculto sobre el que va el buscador de vías (select2 3.5 solo busca por ajax sobre un input)
+	ui += 			'<input type="hidden" id="road-name-input" class="form-control form-sel location-sel urban-sel">';
 	ui += 		'</div>';
 	ui += 		'<div class="col-md-2 form-group">';
 	ui += 			'<label>' + gettext('Número') + '(**)</label>';
@@ -98,6 +99,7 @@ var	ui = '<ul class="nav nav-tabs">';
 
 	$('#float-modal .modal-body').empty();
 	$('#float-modal .modal-body').append(ui);
+	self.initStreetSelect();
 
 	var buttons = '';
 	buttons += '<button id="float-modal-cancel-coordcalc" type="button" class="btn btn-default" data-dismiss="modal">' + gettext('Cancel') + '</button>';
@@ -152,7 +154,7 @@ var	ui = '<ul class="nav nav-tabs">';
 			if($("#urban_radio").is(":checked")){
 				params['urban_radio'] = true;
 				params['tipovia'] = $("#road-type-input").val();
-				params['nombrevia'] = $("#road-name-input option:selected").text();
+				params['nombrevia'] = catastroSelectedStreetName();
 				params['numerovia'] = $("#road-number-input").val();
 				params['kmvia'] = $("#road-km-input").val();
 				params['bloquevia'] = $("#road-block-input").val();
@@ -519,6 +521,8 @@ CatastroForm.prototype.getRefCatastralPolygon = function(ref_catastral, showPopu
 // Opción "sin selección" de los desplegables. Va deshabilitada para que el
 // usuario no la pueda elegir, y el JS no llama al backend con ese valor.
 var CATASTRO_PLACEHOLDER_OPTION = '<option value="" disabled selected>---</option>';
+// Letras mínimas para buscar una vía en Catastro (igual que MIN_STREET_CHARS en views.py)
+var CATASTRO_MIN_STREET_CHARS = 3;
 
 function isCatastroPlaceholder(value) {
 	return !value || value === '---';
@@ -535,61 +539,148 @@ function showCatastroFormError(message) {
 }
 
 CatastroForm.prototype.onAddressKeyPress = function(){
-	var self = this;
-	var component = $("#provincia-input").select2('data');
-	var province = "";
-	if(Array.isArray(component)){
-		province = component[0].text;
-	}else{
-		province = component.text;
-	}
-	var component2 = $("#municipio-input").select2('data');
-	var municipio = "";
-	if(Array.isArray(component2)){
-		municipio = component2[0].text;
-	}else{
-		municipio = component2.text;
-	}
+	// Al cambiar de municipio la vía elegida deja de valer; la búsqueda lee provincia y municipio
+	// en cada consulta (ver initStreetSelect)
+	resetCatastroStreet();
+}
 
-	if (isCatastroPlaceholder(province) || isCatastroPlaceholder(municipio)) {
-		$("#road-name-input").empty().html(CATASTRO_PLACEHOLDER_OPTION);
-		$("#road-type-input").val('');
-		return;
-	}
+/**
+ * Buscador de vías. La vía se busca en Catastro mientras se escribe (Catastro filtra por nombre).
+ * Antes se descargaba el callejero entero al elegir el municipio con una petición síncrona: en los
+ * municipios grandes el visor quedaba congelado decenas de segundos y a veces sin vías (#8122).
+ * El visor clásico carga select2 3.5 con este plugin, de ahí las opciones format* y query.
+ */
+CatastroForm.prototype.initStreetSelect = function(){
+	var $road = $("#road-name-input");
+	var timer = null;
+	var request = null;
+	var lastError = false;
 
-	var address_url = '/gvsigonline/catastro/get_vias/';
-
-	$.ajax({
-		type: 'POST',
-		async: false,
-	  	url: address_url,
-	  	data: {
-	  		'provincia': province,
-	  		'municipio': municipio
+	$road.select2({
+		placeholder: '---',
+		minimumInputLength: CATASTRO_MIN_STREET_CHARS,
+		formatInputTooShort: function() {
+			return catastroLocation() ? gettext('Escriba al menos 3 letras del nombre de la vía') : gettext('Elija primero la provincia y el municipio');
 		},
-		success: function(data){
-	  		var options = CATASTRO_PLACEHOLDER_OPTION;
-
-	  		$(data).find('dir').each(function() {
-                var key = $(this).find("cv").text();
-                var type = $(this).find("tv").text();
-                var value = $(this).find("nv").text();
-                options += "<option data-name=\""+value+"\" data-type=\""+type+"\" value=\""+key+"\">"+value+"</option>";
-            });
-	  		$("#road-name-input").empty().html(options)
-
-	  		$("#road-name-input.js-example-basic-single").select2();
-
-	  		$("#road-name-input").unbind("change").change(function(){
-				var type = "";
-				type = $( "#road-name-input option:selected" ).attr('data-type');
-	  			$("#road-type-input").val(type);
-	  		})
+		formatSearching: function() { return gettext('Buscando vías...'); },
+		formatNoMatches: function() {
+			if (!catastroLocation()) {
+				return gettext('Elija primero la provincia y el municipio');
+			}
+			return lastError ? gettext('No se han podido obtener las vías de Catastro') : gettext('No se encontró ninguna vía');
 		},
-	  	error: function(){
-	  		console.log("Can't get addresses")
-	  	}
+		// En la lista se ve también el tipo de vía (hay nombres repetidos: CL MAYOR, TR MAYOR...);
+		// el texto sigue siendo el nombre, que es lo que se envía a Catastro
+		formatResult: function(item) {
+			return catastroEscape(item.text) + (item.tipo ? ' (' + catastroEscape(item.tipo) + ')' : '');
+		},
+		formatSelection: function(item) { return catastroEscape(item.text); },
+		query: function(options) {
+			clearTimeout(timer);
+			if (request) {
+				request.abort();
+				request = null;
+			}
+			var location = catastroLocation();
+			if (!location) {
+				lastError = false;
+				options.callback({ results: [] });
+				return;
+			}
+			timer = setTimeout(function() {
+				request = $.ajax({
+					type: 'POST',
+					url: '/gvsigonline/catastro/get_vias/',
+					dataType: 'xml',
+					data: {
+						'provincia': location.provincia,
+						'municipio': location.municipio,
+						'nombrevia': $.trim(options.term || '')
+					},
+					success: function(data) {
+						lastError = false;
+						options.callback({ results: catastroStreetResults(data) });
+					},
+					error: function(xhr, status) {
+						if (status === 'abort') {
+							return;
+						}
+						lastError = true;
+						options.callback({ results: [] });
+					},
+					complete: function() {
+						request = null;
+					}
+				});
+			}, 400);
+		}
 	});
+
+	$road.on('change', function() {
+		var data = $road.select2('data');
+		$("#road-type-input").val(data && data.tipo ? data.tipo : '');
+	});
+}
+
+// Provincia y municipio elegidos, o null si falta alguno
+function catastroLocation() {
+	var provincia = catastroSelectedText("provincia-input");
+	var municipio = catastroSelectedText("municipio-input");
+	if (isCatastroPlaceholder(provincia) || isCatastroPlaceholder(municipio)) {
+		return null;
+	}
+	return { provincia: provincia, municipio: municipio };
+}
+
+function catastroSelectedText(id) {
+	var $el = $("#" + id);
+	var data = $el.data('select2') ? $el.select2('data') : null;
+	if (Array.isArray(data)) {
+		data = data[0];
+	}
+	return data && data.text ? data.text : '';
+}
+
+// Nombre de la vía elegida, tal como lo devuelve Catastro (es lo que espera Consulta_DNPLOC)
+function catastroSelectedStreetName() {
+	var $road = $("#road-name-input");
+	var data = $road.data('select2') ? $road.select2('data') : null;
+	return data && data.text ? data.text : '';
+}
+
+function resetCatastroStreet() {
+	var $road = $("#road-name-input");
+	if ($road.data('select2')) {
+		// select2('data', null) falla en el select2 3.5 del plugin (usa una variable opts inexistente)
+		$road.select2('val', '');
+	} else {
+		$road.val('');
+	}
+	$("#road-type-input").val('');
+}
+
+function catastroEscape(text) {
+	return $('<div>').text(text || '').html();
+}
+
+/**
+ * Vías de una respuesta XML de ObtenerCallejero para select2, sin repetir tipo + nombre.
+ */
+function catastroStreetResults(data) {
+	var results = [];
+	var seen = {};
+	$(data).find('dir').each(function() {
+		var code = $(this).find("cv").text();
+		var type = $(this).find("tv").text();
+		var name = $(this).find("nv").text();
+		var key = type + '|' + name;
+		if (!name || seen[key]) {
+			return;
+		}
+		seen[key] = true;
+		results.push({ id: code, text: name, tipo: type });
+	});
+	return results;
 }
 
 
@@ -607,7 +698,7 @@ CatastroForm.prototype.onMunicipallyKeyPress = function(id){
 
 	if (isCatastroPlaceholder(province)) {
 		$("#municipio-" + suffix).empty().html(CATASTRO_PLACEHOLDER_OPTION);
-		$("#road-name-input").empty().html(CATASTRO_PLACEHOLDER_OPTION);
+		resetCatastroStreet();
 		return;
 	}
 
@@ -615,7 +706,7 @@ CatastroForm.prototype.onMunicipallyKeyPress = function(id){
 
 	$.ajax({
 		type: 'POST',
-		async: false,
+		async: true,
 	  	url: municipio_url,
 	  	data: {
 	  		'provincia': province

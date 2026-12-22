@@ -38,6 +38,8 @@ from gvsigol_core.public_api.throttling import public_api_throttle
 
 logger = logging.getLogger('gvsigol')
 
+# Letras mínimas del nombre de vía para buscar en el callejero (get_vias)
+MIN_STREET_CHARS = 3
 CATASTRO_ATTEMPTS = 2
 CATASTRO_RETRY_DELAY = 1  # segundos entre intentos
 
@@ -83,6 +85,26 @@ def _parse_catastro_xml(content):
             des = next((d.text for d in root.iter() if _local_name(d.tag) == 'des'), None)
             raise CatastroResponseError(des or 'error en la respuesta de Catastro')
     return root
+
+
+# Código de Catastro para «NO HAY COINCIDENCIAS EN LA BÚSQUEDA DE VÍAS»: al buscar mientras se
+# escribe no es un error, es una lista vacía
+CATASTRO_NO_STREET_MATCHES = '10'
+EMPTY_CALLEJERO_XML = ('<?xml version="1.0" encoding="utf-8"?>'
+                       '<consulta_callejero xmlns="http://www.catastro.meh.es/">'
+                       '<control><cuca>0</cuca></control></consulta_callejero>')
+
+
+def _catastro_error_code(content):
+    """Código del primer error (lerr/err/cod) de una respuesta de Catastro, o None."""
+    try:
+        root = ElementTree.fromstring(content)
+    except ElementTree.ParseError:
+        return None
+    for el in root.iter():
+        if _local_name(el.tag) == 'lerr':
+            return next((c.text for c in el.iter() if _local_name(c.tag) == 'cod'), None)
+    return None
 
 
 # Errores que las vistas de Catastro capturan y convierten en respuesta JSON
@@ -149,8 +171,20 @@ def get_vias(request):
         # address_url = settings.URL_API_CATASTRO + '/OVCCallejero.asmx/ConsultaVia?Provincia='+provincia+'&Municipio='+municipio+"&TipoVia="+"&NombreVia=";
         address_url = settings.URL_API_CATASTRO + '/COVCCallejero.svc/rest/ObtenerCallejero';
 
+        # El visor busca la vía mientras se escribe: Catastro filtra por nombre parcial (NomVia) y
+        # responde enseguida. Sin filtro devuelve el callejero entero y en los municipios grandes
+        # tarda más que el timeout (Cartagena ~17 s hasta el primer byte, Murcia ~30 s) (#8122).
+        nombre_via = ' '.join((request.POST.get('nombrevia') or '').split())
+        if nombre_via and len(nombre_via) < MIN_STREET_CHARS:
+            return JsonResponse({'error': 'Nombre de vía demasiado corto'}, status=400)
+        params = {'Provincia': provincia, 'Municipio': municipio}
+        if nombre_via:
+            params['NomVia'] = nombre_via
+
         try:
-            r = _catastro_get(address_url, params={'Provincia': provincia, 'Municipio': municipio, 'TipoVia': '', 'NombreVia': ''})
+            r = _catastro_get(address_url, params=params)
+            if nombre_via and _catastro_error_code(r.content) == CATASTRO_NO_STREET_MATCHES:
+                return HttpResponse(EMPTY_CALLEJERO_XML, content_type='text/xml', charset='utf-8')
             _parse_catastro_xml(r.content)
         except CATASTRO_ERRORS as e:
             logger.exception('get_vias failed')
