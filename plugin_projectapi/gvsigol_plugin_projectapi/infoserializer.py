@@ -564,7 +564,8 @@ class LayerSerializer(serializers.ModelSerializer):
     def get_styles_(self, obj):
         styles = []
         try:
-            stllyrs = list(StyleLayer.objects.filter(layer_id=obj.id).select_related('style'))
+            # Por orden de creación, como en la administración
+            stllyrs = list(StyleLayer.objects.filter(layer_id=obj.id).select_related('style').order_by('style_id'))
             # Rango de escalas en que dibuja cada estilo: el visor no pide teselas fuera de él
             # (gvsigol_symbology/scale_range.py; sin el campo, sin límite)
             rule_scales = self._rule_scales_by_style([s.style_id for s in stllyrs])
