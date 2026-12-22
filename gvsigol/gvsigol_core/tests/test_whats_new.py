@@ -316,6 +316,10 @@ class BaseTemplateTests(WhatsNewBase):
             self.assertIn('id="gol-wn-open"', page)
             self.assertIn('js/gol-whats-new.js', page)
             self.assertNotIn('whatsnew-manage', page)
+            # Último paso con las no destacadas: contenedor de la lista y sus textos
+            self.assertIn('data-testid="whatsnew-others"', page)
+            self.assertIn('data-others-tpl="', page)
+            self.assertIn('data-others-index="', page)
         with override_settings(WHATS_NEW_ENABLED='false'):
             self.assertNotIn('id="gol-wn"', self.render_base())
 

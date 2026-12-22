@@ -3445,6 +3445,14 @@ msgid "New version"
 msgstr "Nova versió"
 
 msgctxt "whats_new"
+msgid "Also in {release}"
+msgstr "I a més, en la {release}"
+
+msgctxt "whats_new"
+msgid "More improvements"
+msgstr "Altres millores"
+
+msgctxt "whats_new"
 msgid "In this version"
 msgstr "En aquesta versió"
 

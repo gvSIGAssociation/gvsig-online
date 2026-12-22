@@ -1714,6 +1714,14 @@ msgid "New version"
 msgstr "Bertsio berria"
 
 msgctxt "whats_new"
+msgid "Also in {release}"
+msgstr "Gainera, {release} bertsioan"
+
+msgctxt "whats_new"
+msgid "More improvements"
+msgstr "Beste hobekuntza batzuk"
+
+msgctxt "whats_new"
 msgid "In this version"
 msgstr "Bertsio honetan"
 

@@ -9,7 +9,9 @@ para traducirlos con Django.
      data-version="{{ GVSIGOL_VERSION }}"
      data-title-tpl="{% trans "What's new in version {release}" context "whats_new" %}"
      data-count-tpl="{% trans "{n} of {total}" context "whats_new" %}"
-     data-next="{% trans "Next" context "whats_new" %}" data-done="{% trans "Got it" context "whats_new" %}">
+     data-next="{% trans "Next" context "whats_new" %}" data-done="{% trans "Got it" context "whats_new" %}"
+     data-others-tpl="{% trans "Also in {release}" context "whats_new" %}"
+     data-others-index="{% trans "More improvements" context "whats_new" %}">
 	<div class="modal-dialog" role="document">
 		<div class="modal-content">
 			<div class="gol-wn__header">
@@ -35,6 +37,9 @@ para traducirlos con Django.
 					<div class="gol-wn__text" data-role="text"></div>
 					<a class="gol-wn__manual" data-role="manual" href="#" target="_blank" rel="noopener" hidden
 					   data-testid="whatsnew-manual">{% trans "Read in the manual" context "whats_new" %} <i class="fa fa-external-link" aria-hidden="true"></i></a>
+					{# Último paso: las novedades no destacadas, en lista (las rellena gol-whats-new.js) #}
+					<ul class="gol-wn__others" data-role="others" hidden data-testid="whatsnew-others"
+					    data-manual="{% trans "Read in the manual" context "whats_new" %}"></ul>
 				</div>
 			</div>
 			<div class="gol-wn__footer">

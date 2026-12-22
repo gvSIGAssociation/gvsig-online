@@ -2028,6 +2028,14 @@ msgid "New version"
 msgstr "New version"
 
 msgctxt "whats_new"
+msgid "Also in {release}"
+msgstr "Also in {release}"
+
+msgctxt "whats_new"
+msgid "More improvements"
+msgstr "More improvements"
+
+msgctxt "whats_new"
 msgid "In this version"
 msgstr "In this version"
 

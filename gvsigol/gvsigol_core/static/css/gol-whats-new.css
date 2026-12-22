@@ -186,6 +186,35 @@
 .gol-wn__text a, .gol-wn__manual, .gol-wn__footer a { color: var(--gol-accent-dk); }
 .gol-wn__manual { font-size: 14px; font-weight: 600; }
 
+/* Último paso: lista de las no destacadas (título y el texto en dos líneas como mucho) */
+.gol-wn__others {
+	list-style: none;
+	margin: 0;
+	padding: 0 4px 0 0;
+	max-height: 420px;
+	overflow-y: auto;
+}
+.gol-wn__other { padding: 12px 0; border-top: 1px solid var(--gol-border); }
+.gol-wn__other:first-child { border-top: 0; padding-top: 0; }
+.gol-wn__other-title { margin: 0 0 2px; font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--gol-text); }
+.gol-wn__other-text {
+	font-size: 14px;
+	line-height: 1.5;
+	color: var(--gol-text);
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+}
+.gol-wn__other-text p, .gol-wn__other-text ul { margin: 0; display: inline; }
+.gol-wn__other-text li { display: inline; }
+.gol-wn__other-text li + li::before { content: " · "; }
+.gol-wn__other-manual { font-size: 13px; font-weight: 600; color: var(--gol-accent-dk); }
+
+/* Entrada del índice para la lista: «+» en lugar del número */
+.gol-wn__index-btn--others { counter-increment: none; }
+.gol-wn__index-btn--others::before { content: "+"; }
+
 .gol-wn__footer {
 	display: flex;
 	flex-wrap: wrap;
@@ -236,6 +265,7 @@
 	.gol-wn__index-title { display: none; }
 	.gol-wn__index-btn { width: auto; white-space: nowrap; }
 	.gol-wn__figure { height: 160px; }
+	.gol-wn__others { max-height: 50vh; }
 	.gol-wn__header { padding: 16px 12px 16px 16px; gap: 10px; }
 	.gol-wn__icon { width: 40px; height: 40px; font-size: 18px; }
 	.gol-wn__title { font-size: 18px; }
