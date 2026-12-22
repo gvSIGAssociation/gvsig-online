@@ -8323,3 +8323,9 @@ def output_Visualizer(dicc):
         con.close()
 
     return []
+
+
+def trans_CheckData(dicc):
+    """Comprobar datos: reglas de calidad antes de escribir (ver etl_quality)."""
+    from . import etl_quality
+    return etl_quality.run(dicc)

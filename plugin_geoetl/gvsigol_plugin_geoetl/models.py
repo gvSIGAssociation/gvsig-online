@@ -13,6 +13,13 @@ class ETLworkspaces(models.Model):
     username = models.CharField(max_length=250)
     parameters = models.TextField(null=True, blank=True)
     concat = models.BooleanField(default=False)
+    # Lanzar el proceso desde fuera (etl_api): solo si está activado y con su token.
+    # Del token solo se guarda el hash; el usuario lo ve una vez, al generarlo.
+    api_enabled = models.BooleanField(default=False)
+    api_token_hash = models.CharField(max_length=64, blank=True, default='')
+    api_token_hint = models.CharField(max_length=8, blank=True, default='')
+    api_token_created = models.DateTimeField(null=True, blank=True)
+    api_last_call = models.DateTimeField(null=True, blank=True)
     
     def __str__(self):
         return self.name
@@ -96,6 +103,8 @@ class ETLstatus(models.Model):
     last_end = models.DateTimeField(null=True, blank=True)
     visualizer_session_id = models.UUIDField(null=True, blank=True)
     celery_task_id = models.CharField(max_length=250, null=True, blank=True, default='')
+    # Filas que han salido por cada puerto en la ejecución en curso o la última (etl_rowcount).
+    node_counts = models.JSONField(null=True, blank=True)
 
     
     class Meta:
@@ -127,6 +136,80 @@ class ETLstatus(models.Model):
     
     def __str__(self):
         return self.name
+
+
+class ETLrun(models.Model):
+    """Una ejecución de un proceso, para el historial. Se conservan las ETL_RUN_HISTORY_KEEP más recientes."""
+
+    TRIGGER_LIST = 'list'
+    TRIGGER_EDITOR = 'editor'
+    TRIGGER_SCHEDULED = 'scheduled'
+    TRIGGER_API = 'api'
+
+    status_row = models.IntegerField(null=True, blank=True, db_index=True)   # ETLstatus.pk
+    id_ws = models.IntegerField(null=True, blank=True, db_index=True)        # vacío: canvas sin guardar
+    name = models.CharField(max_length=250)
+    concat = models.BooleanField(default=False)
+    trigger = models.CharField(max_length=20, default=TRIGGER_EDITOR)
+    launched_by = models.CharField(max_length=150, blank=True, default='')
+    started_at = models.DateTimeField(db_index=True)
+    ended_at = models.DateTimeField(null=True, blank=True)
+    status = models.CharField(max_length=50, default='Running')
+    message = models.TextField(blank=True, default='')
+    node_counts = models.JSONField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-started_at', '-id']
+
+    def duration(self):
+        if not self.ended_at or not self.started_at or self.ended_at < self.started_at:
+            return None
+        return int(round((self.ended_at - self.started_at).total_seconds()))
+
+    def __str__(self):
+        return '%s (%s)' % (self.name, self.started_at)
+
+
+class ETLworkspaceVersion(models.Model):
+    """Una versión guardada del canvas de un proceso (etl_versions). Se conservan las últimas de cada proceso."""
+
+    ORIGIN_SAVE = 'save'
+    ORIGIN_RESTORE = 'restore'
+    ORIGIN_INITIAL = 'initial'   # lo que había guardado antes de que existieran las versiones
+    ORIGIN_UPLOAD = 'upload'
+
+    etl_ws = models.ForeignKey(ETLworkspaces, on_delete=models.CASCADE, related_name='versions')
+    number = models.PositiveIntegerField()
+    name = models.CharField(max_length=250)
+    description = models.CharField(max_length=500, null=True, blank=True)
+    workspace = models.TextField()
+    author = models.CharField(max_length=150, blank=True, default='')
+    created_at = models.DateTimeField(default=timezone.now)
+    origin = models.CharField(max_length=20, default=ORIGIN_SAVE)
+    restored_from = models.PositiveIntegerField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-number']
+        constraints = [
+            models.UniqueConstraint(fields=['etl_ws', 'number'], name='unique_etl_version_number'),
+        ]
+
+    def __str__(self):
+        return '%s v%s' % (self.name, self.number)
+
+
+class ETLcheckBaseline(models.Model):
+    """Filas que dejó pasar un nodo «Comprobar datos» la última vez, para la regla de variación (etl_quality)."""
+
+    id_ws = models.IntegerField(db_index=True)
+    node_id = models.CharField(max_length=64)
+    row_count = models.BigIntegerField()
+    updated_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['id_ws', 'node_id'], name='unique_etl_check_baseline'),
+        ]
 
 
 class segex_FechaFinGarantizada(models.Model):

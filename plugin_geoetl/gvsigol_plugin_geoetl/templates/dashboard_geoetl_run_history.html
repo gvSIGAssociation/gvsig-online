@@ -1,0 +1,320 @@
+{% extends "base.html" %}
+{% load static %}
+{% load i18n %}
+
+{% block header %}
+<style>
+:root {
+	--pl-accent:    #4a7fa5;
+	--pl-accent-dk: #2d5f80;
+	--pl-text:      #2e3a45;
+	--pl-muted:     #7b8a96;
+	--pl-border:    #e8ecef;
+	--pl-bg:        #f4f6f8;
+	--pl-white:     #ffffff;
+	--pl-radius:    10px;
+	--pl-shadow:    0 2px 12px rgba(0,0,0,0.08);
+	--pl-transition: 0.2s ease;
+}
+.pl-panel { background: var(--pl-white); border-radius: var(--pl-radius); box-shadow: var(--pl-shadow); border: 1px solid var(--pl-border); overflow: hidden; }
+.pl-panel__header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--pl-border); gap: 12px; flex-wrap: wrap; }
+.pl-panel__title { font-size: 15px; font-weight: 700; color: var(--pl-text); display: flex; align-items: center; gap: 8px; margin: 0; }
+.pl-panel__title i { color: var(--pl-accent); }
+.pl-panel__actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pl-panel__body { padding: 0; }
+.pl-panel__footer { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; border-top: 1px solid var(--pl-border); flex-wrap: wrap; gap: 8px; }
+.pl-panel__footer .pagination { margin: 0; }
+.pl-panel__footer .text-muted { font-size: 12px; }
+.btn-pl-add { display: inline-flex; align-items: center; gap: 6px; background: var(--pl-accent); color: #fff !important; border: none; border-radius: 6px; font-size: 12px; font-weight: 600; padding: 6px 14px; height: 34px; cursor: pointer; transition: background 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease, filter 0.12s ease; text-decoration: none !important; white-space: nowrap; letter-spacing: 0.2px; }
+.btn-pl-add { display: inline-flex; align-items: center; gap: 6px; background: var(--pl-accent); color: #fff !important; border: none; border-radius: 6px; font-size: 12px; font-weight: 600; padding: 6px 14px; height: 34px; cursor: pointer; transition: background 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease, filter 0.12s ease; text-decoration: none !important; white-space: nowrap; letter-spacing: 0.2px; }
+.btn-pl-add:hover { background: var(--pl-accent-dk); }
+.btn-pl-add:active:not(:disabled):not(.disabled) { background: #244d68; transform: translateY(1px); box-shadow: inset 0 2px 5px rgba(0,0,0,0.32); }
+.btn-pl-add--secondary { background: var(--pl-muted); }
+.btn-pl-add--secondary:hover { background: #5a6b78; }
+.btn-pl-add--secondary:active:not(:disabled):not(.disabled) { background: #4a5965; }
+.btn-pl-add--outline { background: transparent; color: var(--pl-muted) !important; border: 1px solid var(--pl-border); }
+.btn-pl-add--outline:hover { background: var(--pl-bg); border-color: var(--pl-accent); color: var(--pl-accent) !important; }
+.btn-pl-add--outline:active:not(:disabled):not(.disabled) { background: #e8eef3; }
+
+/* Historial de ejecuciones */
+.etl-history-bar { display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-bottom: 1px solid var(--pl-border); flex-wrap: wrap; }
+.etl-history-bar select { max-width: 340px; height: 32px; font-size: 13px; }
+.etl-history-bar__note { color: var(--pl-muted); font-size: 12px; margin-left: auto; }
+.etl-history-wrap { overflow: auto; }
+.etl-history-table { width: 100%; border-collapse: collapse; font-size: 13px; color: var(--pl-text); }
+.etl-history-table th { position: sticky; top: 0; background: var(--pl-bg); z-index: 1; text-align: left; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; color: var(--pl-muted); padding: 8px 10px; border-bottom: 1px solid var(--pl-border); white-space: nowrap; }
+.etl-history-table td { padding: 8px 10px; border-bottom: 1px solid var(--pl-border); vertical-align: top; }
+.etl-history-table tr:last-child td { border-bottom: none; }
+.etl-history-table .etl-h-fit { width: 1%; white-space: nowrap; }
+.etl-history-table .etl-h-num { font-variant-numeric: tabular-nums; }
+.etl-history-table .etl-h-sub { display: block; color: var(--pl-muted); font-size: 12px; }
+.etl-history-table .etl-h-name { min-width: 12em; font-weight: 600; }
+.etl-history-table .etl-h-name .fa { color: var(--pl-muted); margin-right: 4px; }
+.etl-history-table .etl-h-msg { min-width: 16em; color: var(--pl-muted); font-size: 12px; }
+.etl-history-table .etl-h-msg span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; cursor: pointer; }
+.etl-history-table .etl-h-msg span.is-open { display: block; -webkit-line-clamp: unset; white-space: pre-wrap; }
+.etl-h-status { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; white-space: nowrap; }
+.etl-h-status--Success { color: #1a7a45; }
+.etl-h-status--Error { color: #c0392b; }
+.etl-h-status--Cancelled { color: #c2671b; }
+.etl-h-status--Running { color: var(--pl-accent); }
+.etl-history-empty { padding: 28px 12px; text-align: center; color: var(--pl-muted); }
+.etl-history-table { border: 0; }
+.etl-history-table th:first-child, .etl-history-table td:first-child { padding-left: 20px; }
+.etl-history-table th:last-child, .etl-history-table td:last-child { padding-right: 20px; }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if user.is_staff %}
+<div class="row">
+	<div class="col-md-12">
+		<div class="pl-panel">
+			<div class="pl-panel__header">
+				<h3 class="pl-panel__title">
+					<i class="fa fa-history"></i> {% trans "Execution history" %}
+				</h3>
+				<div class="pl-panel__actions">
+					<a href="{% url 'etl_workspace_list' %}" class="btn-pl-add btn-pl-add--outline">
+						<i class="fa fa-arrow-left"></i> {% trans "Workflows list" %}
+					</a>
+					<button id="etl-history-refresh" type="button" class="btn-pl-add">
+						<i class="fa fa-refresh"></i> {% trans "Refresh" %}
+					</button>
+				</div>
+			</div>
+			<div class="etl-history-bar">
+				<select id="etl-history-filter" class="form-control" aria-label="{% trans 'Workflow' %}">
+					<option value="">{% trans "All workflows" %}</option>
+				</select>
+				<span class="etl-history-bar__note">{% blocktrans with n=history_keep %}The last {{ n }} runs of all workflows are kept.{% endblocktrans %}</span>
+			</div>
+			<div class="etl-history-wrap">
+				<table class="etl-history-table">
+					<thead>
+						<tr>
+							<th>{% trans "Workflow" %}</th>
+							<th class="etl-h-fit">{% trans "Launched" %}</th>
+							<th class="etl-h-fit">{% trans "Start" %}</th>
+							<th class="etl-h-fit">{% trans "Execution time" %}</th>
+							<th class="etl-h-fit">{% trans "Status" %}</th>
+							<th>{% trans "Message" %}</th>
+						</tr>
+					</thead>
+					<tbody id="etl-history-body"></tbody>
+				</table>
+				<div id="etl-history-empty" class="etl-history-empty" hidden></div>
+			</div>
+			<div class="pl-panel__footer" id="etl-history-footer" hidden>
+				<span class="text-muted" id="etl-history-range"></span>
+				<ul class="pagination pagination-sm" id="etl-history-pages"></ul>
+			</div>
+		</div>
+	</div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra-scripts %}
+<script>
+	$('#menu-plugin-etl').addClass("active");
+	$('#submenu-etl').addClass("active");
+</script>
+<script>
+// Historial de ejecuciones (todas las de los procesos que ve el usuario; el servidor guarda las últimas)
+(function () {
+	var TXT = {
+		unsaved: '{% filter escapejs %}{% trans "Unsaved canvas" %}{% endfilter %}',
+		list: '{% filter escapejs %}{% trans "Manual" %}{% endfilter %}',
+		editor: '{% filter escapejs %}{% trans "From the editor" %}{% endfilter %}',
+		scheduled: '{% filter escapejs %}{% trans "Scheduled" %}{% endfilter %}',
+		preview: '{% filter escapejs %}{% trans "Preview" %}{% endfilter %}',
+		api: '{% filter escapejs %}{% trans "API" %}{% endfilter %}',
+		running: '{% filter escapejs %}{% trans "Running" %}{% endfilter %}',
+		Success: '{% filter escapejs %}{% trans "Success" %}{% endfilter %}',
+		Error: '{% filter escapejs %}{% trans "Error" %}{% endfilter %}',
+		Cancelled: '{% filter escapejs %}{% trans "Stopped" %}{% endfilter %}',
+		Running: '{% filter escapejs %}{% trans "Running" %}{% endfilter %}',
+		Stopping: '{% filter escapejs %}{% trans "Stopping…" %}{% endfilter %}',
+		empty: '{% filter escapejs %}{% trans "No runs yet." %}{% endfilter %}',
+		emptyFilter: '{% filter escapejs %}{% trans "This workflow has no runs in the history." %}{% endfilter %}',
+		error: '{% filter escapejs %}{% trans "Could not load the history." %}{% endfilter %}',
+		finished: '{% filter escapejs %}{% trans "Finished at" %}{% endfilter %}',
+		concat: '{% filter escapejs %}{% trans "Concatenation" %}{% endfilter %}',
+		range: '{% filter escapejs %}{% trans "{from}–{to} of {count} runs" %}{% endfilter %}',
+		previous: '{% filter escapejs %}{% trans "Previous" %}{% endfilter %}',
+		next: '{% filter escapejs %}{% trans "Next" %}{% endfilter %}'
+	};
+	var ICONS = {Success: 'fa-check', Error: 'fa-times', Cancelled: 'fa-stop-circle', Running: 'fa-circle-o-notch fa-spin', Stopping: 'fa-circle-o-notch fa-spin'};
+	var TRIGGER_ICONS = {list: 'fa-play', editor: 'fa-pencil', scheduled: 'fa-clock-o', preview: 'fa-eye', api: 'fa-plug'};
+	var runs = [];
+	var PAGE_SIZE = 10;
+	var page = 1;
+	var timer = null;
+
+	function pad(n) { return ('0' + n).slice(-2); }
+	function fmtDate(iso) {
+		if (!iso) { return ''; }
+		var d = new Date(iso);
+		if (isNaN(d.getTime())) { return ''; }
+		return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
+	}
+	function fmtTime(iso) {
+		if (!iso) { return ''; }
+		var d = new Date(iso);
+		if (isNaN(d.getTime())) { return ''; }
+		return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+	}
+	function fmtDuration(seconds) {
+		if (seconds == null || isNaN(seconds) || seconds < 0) { return ''; }
+		seconds = Math.round(seconds);
+		if (seconds < 1) { return '< 1 s'; }
+		var h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60), s = seconds % 60;
+		if (h > 0) { return h + ' h ' + pad(m) + ' min'; }
+		if (m > 0) { return m + ' min ' + pad(s) + ' s'; }
+		return s + ' s';
+	}
+
+	function render() {
+		var filter = $('#etl-history-filter').val();
+		var body = $('#etl-history-body').empty();
+		var all = runs.filter(function (r) { return !filter || String(r.id_ws) === filter; });
+		$('#etl-history-empty').prop('hidden', all.length > 0).text(filter ? TXT.emptyFilter : TXT.empty);
+		var pages = Math.max(1, Math.ceil(all.length / PAGE_SIZE));
+		page = Math.min(Math.max(1, page), pages);
+		var shown = all.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+		renderPager(all.length, pages);
+		shown.forEach(function (r) {
+			var running = !r.ended_at;
+			var status = running ? 'Running' : r.status;
+			var tr = $('<tr></tr>');
+
+			var name = $('<td class="etl-h-name"></td>');
+			if (r.concat) {
+				name.append($('<i class="fa fa-link"></i>').attr('title', TXT.concat));
+			}
+			name.append(document.createTextNode(r.id_ws ? r.name : TXT.unsaved));
+			tr.append(name);
+
+			var who = $('<td class="etl-h-fit"></td>');
+			who.append($('<span></span>')
+				.append($('<i class="fa"></i>').addClass(TRIGGER_ICONS[r.trigger] || 'fa-play'))
+				.append(' ' + (TXT[r.trigger] || r.trigger || '')));
+			if (r.launched_by) {
+				who.append($('<span class="etl-h-sub"></span>').text(r.launched_by));
+			}
+			tr.append(who);
+
+			tr.append($('<td class="etl-h-fit etl-h-num"></td>')
+				.append(document.createTextNode(fmtDate(r.started_at)))
+				.append($('<span class="etl-h-sub"></span>').text(fmtTime(r.started_at))));
+
+			var dur = $('<td class="etl-h-fit etl-h-num"></td>');
+			if (running) {
+				dur.text(fmtDuration(r.elapsed) + ' …');
+			} else {
+				dur.text(fmtDuration(r.duration) || '\u2014')
+					.attr('title', TXT.finished + ' ' + fmtDate(r.ended_at) + ' ' + fmtTime(r.ended_at));
+			}
+			tr.append(dur);
+
+			tr.append($('<td class="etl-h-fit"></td>').append(
+				$('<span class="etl-h-status"></span>').addClass('etl-h-status--' + (running ? 'Running' : status))
+					.append($('<i class="fa"></i>').addClass(ICONS[status] || 'fa-question'))
+					.append(document.createTextNode(TXT[status] || status))));
+
+			var msg = $('<td class="etl-h-msg"></td>');
+			if (!running && r.status !== 'Success' && r.message) {
+				msg.append($('<span></span>').text(r.message).attr('title', r.message));
+			}
+			tr.append(msg);
+			body.append(tr);
+		});
+	}
+
+	// Paginación de 10 en 10 (como la lista de procesos: paginación de Bootstrap en el pie)
+	function renderPager(count, pages) {
+		var footer = $('#etl-history-footer');
+		var list = $('#etl-history-pages').empty();
+		footer.prop('hidden', count === 0);
+		var from = count ? (page - 1) * PAGE_SIZE + 1 : 0;
+		var to = Math.min(count, page * PAGE_SIZE);
+		$('#etl-history-range').text(TXT.range.replace('{from}', from).replace('{to}', to).replace('{count}', count));
+		function item(label, target, disabled, active, aria) {
+			var li = $('<li></li>').toggleClass('disabled', !!disabled).toggleClass('active', !!active);
+			var a = $('<a href="#"></a>').html(label).attr('data-page', target);
+			if (aria) {
+				a.attr('aria-label', aria);
+			}
+			return li.append(a);
+		}
+		list.append(item('&laquo;', page - 1, page <= 1, false, TXT.previous));
+		for (var i = 1; i <= pages; i++) {
+			list.append(item(String(i), i, false, i === page));
+		}
+		list.append(item('&raquo;', page + 1, page >= pages, false, TXT.next));
+	}
+
+	function fillFilter() {
+		var select = $('#etl-history-filter');
+		var current = select.val();
+		var seen = {};
+		select.find('option:not(:first)').remove();
+		runs.forEach(function (r) {
+			if (r.id_ws && !seen[r.id_ws]) {
+				seen[r.id_ws] = true;
+				select.append($('<option></option>').val(String(r.id_ws)).text(r.name));
+			}
+		});
+		if (current && seen[current]) {
+			select.val(current);
+		} else {
+			select.val('');
+		}
+	}
+
+	function load() {
+		$.ajax({
+			type: 'GET',
+			url: '/gvsigonline/etl/etl_run_history/',
+			cache: false,
+			success: function (resp) {
+				runs = resp.runs || [];
+				fillFilter();
+				render();
+				clearTimeout(timer);
+				var anyRunning = runs.some(function (r) { return !r.ended_at; });
+				if (anyRunning) {
+					timer = setTimeout(load, 5000);
+				}
+			},
+			error: function () {
+				$('#etl-history-body').empty();
+				$('#etl-history-empty').prop('hidden', false).text(TXT.error);
+			}
+		});
+	}
+
+	$(load);
+	$(document).on('click', '#etl-history-refresh', function (e) {
+		e.preventDefault();
+		load();
+	});
+	$(document).on('change', '#etl-history-filter', function () {
+		page = 1;
+		render();
+	});
+	$(document).on('click', '#etl-history-pages a', function (e) {
+		e.preventDefault();
+		if ($(this).parent().hasClass('disabled') || $(this).parent().hasClass('active')) {
+			return;
+		}
+		page = parseInt($(this).attr('data-page'), 10) || 1;
+		render();
+	});
+	$(document).on('click', '.etl-h-msg span', function () {
+		$(this).toggleClass('is-open');
+	});
+})();
+</script>
+{% endblock %}

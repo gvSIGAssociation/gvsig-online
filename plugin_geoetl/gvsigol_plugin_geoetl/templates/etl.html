@@ -34,7 +34,7 @@
 .pl-panel__actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
 /* Botón "Volver" */
-#toolbar-button-back {
+#toolbar-button-back, #toolbar-button-versions {
 	display: inline-flex; align-items: center; gap: 6px;
 	background: transparent; color: var(--pl-muted);
 	border: 1px solid var(--pl-border); border-radius: 6px;
@@ -42,7 +42,8 @@
 	cursor: pointer; transition: background var(--pl-transition), border-color var(--pl-transition), color var(--pl-transition);
 	white-space: nowrap;
 }
-#toolbar-button-back:hover { background: var(--pl-bg); border-color: var(--pl-accent); color: var(--pl-accent); }
+#toolbar-button-back:hover, #toolbar-button-versions:hover { background: var(--pl-bg); border-color: var(--pl-accent); color: var(--pl-accent); text-decoration: none; }
+#toolbar-button-versions { text-decoration: none; }
 
 /* Barra de paleta ETL */
 .pl-panel__toolbar {
@@ -386,6 +387,16 @@
 	text-align: center;
 	cursor: default;
 }
+
+/* Menú del clic derecho sobre un nodo */
+.etl-node-menu { position: absolute; z-index: 2000; list-style: none; margin: 0; padding: 4px; min-width: 230px; background: #fff; border: 1px solid #dde3e8; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.16); }
+.etl-node-menu li { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: 6px; cursor: pointer; outline: none; }
+.etl-node-menu li:hover, .etl-node-menu li:focus { background: #eef4f8; }
+.etl-node-menu li .fa { color: #4a7fa5; margin-top: 2px; width: 14px; text-align: center; }
+.etl-node-menu li span { display: flex; flex-direction: column; }
+.etl-node-menu li strong { font-size: 13px; color: #2e3a45; }
+.etl-node-menu li small { font-size: 11px; color: #7b8a96; }
+
 </style>
 {% endblock %}
 
@@ -400,6 +411,9 @@
                     </h3>
                     <div class="pl-panel__actions">
                         <button id="toolbar-button-back"><i class="fa fa-list"></i> {% trans "Workflows" %}</button>
+                        {% if id %}
+                        <a id="toolbar-button-versions" href="{% url 'etl_versions_page' id %}" title="{% trans 'Saved versions of this workflow' %}"><i class="fa fa-code-fork"></i> {% trans "Versions" %}</a>
+                        {% endif %}
                         <div id="toolbar-etl"></div>
                         {% if etl_assistant_enabled %}
                         <button type="button" id="etl-assistant-open" aria-expanded="false" aria-controls="etl-assistant">
@@ -457,6 +471,7 @@
                             <li><a data-shape="trans_CadastralData" class="palette_node_element draw2d_droppable dropdown-item">{% trans "Cadastral Data" %}</a></li>
                             <li><a data-shape="trans_Calculator" class="palette_node_element draw2d_droppable dropdown-item">{% trans "Calculator" %}</a></li>
                             <li><a data-shape="trans_ChangeAttrType" class="palette_node_element draw2d_droppable dropdown-item">{% trans "Change Attribute Type" %}</a></li>
+                            <li><a data-shape="trans_CheckData" class="palette_node_element draw2d_droppable dropdown-item">{% trans "Check Data" %}</a></li>
                             <li><a data-shape="trans_CompareRows" class="palette_node_element draw2d_droppable dropdown-item">{% trans "Compare Rows" %}</a></li>
                             <li><a data-shape="trans_ConcatAttr" class="palette_node_element draw2d_droppable dropdown-item">{% trans "Concatenate Attributes" %}</a></li>
                             <li><a data-shape="trans_Counter" class="palette_node_element draw2d_droppable dropdown-item">{% trans "Counter" %}</a></li>
@@ -1145,7 +1160,10 @@
         var duration = finished ? etlFormatDuration(data.duration) : '';
         var end = finished ? etlFormatDateTime(data.last_end) : '';
         if(duration){
-            title.text(title.text() + " \u00b7 " + duration);
+            // «Success · ⏱ 3 min 05 s»: reloj a la izquierda de lo que duró
+            title.append(document.createTextNode(" \u00b7 "))
+                .append($('<i class="fa fa-clock-o" aria-hidden="true"></i>'))
+                .append(document.createTextNode(" " + duration));
         }
         if(end){
             title.attr("title", "{% trans 'Finished at' %} " + end);
@@ -1236,6 +1254,12 @@
     window.setEtlRunStatusDock = setEtlRunStatusDock;
 
     function actualizarInfoPanel(data){
+        if (window.EtlRowCounts) {
+            EtlRowCounts.update(data.node_counts);
+        }
+        if (window.EtlPreview) {
+            EtlPreview.onStatus(data);
+        }
         if(data.status == ''){
             $("#button-open-inspector").hide();
             setEtlRunStatusDock({ status: '', message: '', progress: 0 });
@@ -1572,12 +1596,27 @@ window.refreshEtlSqlEditor = function(textareaId) {
 
 <script type="text/javascript" src="{% static "js/Application.js" %}"></script>
 <script type="text/javascript" src="{% static "js/View.js" %}?v=etl-chrome-16"></script>
-<script type="text/javascript" src="{% static "js/Toolbar.js" %}?v=etl-chrome-24"></script>
+<script type="text/javascript" src="{% static "js/Toolbar.js" %}?v=etl-chrome-25"></script>
 <script type="text/javascript" src="{% static "js/TableShape.js" %}?v=etl-chrome-59"></script>
 <script type="text/javascript" src="{% static "js/SchemaPropagator.js" %}?v=etl-chrome-35"></script>
-<script type="text/javascript" src="{% static "js/PredictiveShapes.js" %}?v=etl-chrome-20"></script>
+<script type="text/javascript" src="{% static "js/PredictiveShapes.js" %}?v=etl-chrome-21"></script>
 <script type="text/javascript" src="{% static "js/DrawNodes.js" %}?v=etl-chrome-30"></script>
 <script type="text/javascript" src="{% static "js/SchemaCanvas.js" %}?v=etl-chrome-19"></script>
+<script>
+// Textos de EtlRunData.js (recuento en las conexiones y vista previa)
+window.ETL_RUN_DATA_TXT = {
+    rows: '{% filter escapejs %}{% trans "Rows" %}{% endfilter %}',
+    rowsSoFar: '{% filter escapejs %}{% trans "Rows so far" %}{% endfilter %}',
+    rowsEstimated: '{% filter escapejs %}{% trans "Estimated rows (the table was too big to count in time)" %}{% endfilter %}',
+    previewMenu: '{% filter escapejs %}{% trans "Preview data" %}{% endfilter %}',
+    previewMenuHint: '{% filter escapejs %}{% trans "Run up to here with the first rows" %}{% endfilter %}',
+    title: '{% filter escapejs %}{% trans "Preview" %}{% endfilter %}',
+    running: '{% filter escapejs %}{% trans "Running…" %}{% endfilter %}',
+    waiting: '{% filter escapejs %}{% trans "Running the preview… The ETL Visualizer will open here when it finishes." %}{% endfilter %}'
+};
+window.ETL_VISUALIZER_BASE = '{{ FRONTEND_BASE_URL|escapejs }}/etl-visualizer/';
+</script>
+<script type="text/javascript" src="{% static "js/EtlRunData.js" %}?v=etl-run-data-2"></script>
 {% if etl_assistant_enabled %}
 <script type="text/javascript" src="{% static "js/lib/marked.min.js" %}"></script>
 <script type="text/javascript" src="{% static "js/lib/purify.min.js" %}"></script>

@@ -1,0 +1,445 @@
+{% extends "base.html" %}
+{% load static %}
+{% load i18n %}
+
+{% block header %}
+<style>
+:root {
+	--pl-accent:    #4a7fa5;
+	--pl-accent-dk: #2d5f80;
+	--pl-text:      #2e3a45;
+	--pl-muted:     #7b8a96;
+	--pl-border:    #e8ecef;
+	--pl-bg:        #f4f6f8;
+	--pl-white:     #ffffff;
+	--pl-radius:    10px;
+	--pl-shadow:    0 2px 12px rgba(0,0,0,0.08);
+}
+.pl-panel { background: var(--pl-white); border-radius: var(--pl-radius); box-shadow: var(--pl-shadow); border: 1px solid var(--pl-border); overflow: hidden; margin-bottom: 20px; }
+.pl-panel__header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--pl-border); gap: 12px; flex-wrap: wrap; }
+.pl-panel__title { font-size: 15px; font-weight: 700; color: var(--pl-text); display: flex; align-items: center; gap: 8px; margin: 0; }
+.pl-panel__title i { color: var(--pl-accent); }
+.pl-panel__title small { font-weight: 400; color: var(--pl-muted); font-size: 13px; }
+.pl-panel__actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pl-panel__footer { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; border-top: 1px solid var(--pl-border); flex-wrap: wrap; gap: 8px; }
+.pl-panel__footer .pagination { margin: 0; }
+.pl-panel__footer .text-muted { font-size: 12px; }
+.btn-pl-add { display: inline-flex; align-items: center; gap: 6px; background: var(--pl-accent); color: #fff !important; border: none; border-radius: 6px; font-size: 12px; font-weight: 600; padding: 6px 14px; height: 34px; cursor: pointer; transition: background 0.12s ease; text-decoration: none !important; white-space: nowrap; letter-spacing: 0.2px; }
+.btn-pl-add:hover { background: var(--pl-accent-dk); }
+.btn-pl-add--outline { background: transparent; color: var(--pl-muted) !important; border: 1px solid var(--pl-border); }
+.btn-pl-add--outline:hover { background: var(--pl-bg); border-color: var(--pl-accent); color: var(--pl-accent) !important; }
+
+.etl-v-bar { display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-bottom: 1px solid var(--pl-border); flex-wrap: wrap; color: var(--pl-muted); font-size: 12px; }
+.etl-v-wrap { overflow: auto; }
+.etl-v-table { width: 100%; border-collapse: collapse; font-size: 13px; color: var(--pl-text); }
+.etl-v-table th { background: var(--pl-bg); text-align: left; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; color: var(--pl-muted); padding: 8px 10px; border-bottom: 1px solid var(--pl-border); white-space: nowrap; }
+.etl-v-table td { padding: 8px 10px; border-bottom: 1px solid var(--pl-border); vertical-align: middle; }
+.etl-v-table tr:last-child td { border-bottom: none; }
+.etl-v-table th:first-child, .etl-v-table td:first-child { padding-left: 20px; }
+.etl-v-table th:last-child, .etl-v-table td:last-child { padding-right: 20px; }
+.etl-v-table .etl-v-fit { width: 1%; white-space: nowrap; }
+.etl-v-table .etl-v-num { font-variant-numeric: tabular-nums; }
+.etl-v-table .etl-v-sub { display: block; color: var(--pl-muted); font-size: 12px; }
+.etl-v-table tr.is-selected td { background: #eef4f9; }
+.etl-v-number { font-weight: 700; }
+.etl-v-current { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 10px; background: #e3f1e8; color: #1a7a45; font-size: 11px; font-weight: 600; }
+.etl-v-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.etl-v-chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; background: var(--pl-bg); color: var(--pl-muted); white-space: nowrap; }
+.etl-v-chip--added { background: #e3f1e8; color: #1a7a45; }
+.etl-v-chip--removed { background: #fbe7e5; color: #c0392b; }
+.etl-v-chip--changed { background: #fdf1e1; color: #b0601a; }
+.etl-v-actions { display: flex; gap: 4px; justify-content: flex-end; }
+.etl-v-actions .btn { padding: 4px 9px; }
+.etl-v-empty { padding: 28px 12px; text-align: center; color: var(--pl-muted); }
+
+/* Qué ha cambiado */
+.etl-v-compare { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 20px; border-bottom: 1px solid var(--pl-border); }
+.etl-v-compare select { width: auto; min-width: 230px; height: 32px; font-size: 13px; }
+.etl-v-compare .fa-long-arrow-right { color: var(--pl-muted); }
+.etl-v-diff { padding: 4px 20px 16px; }
+.etl-v-section { margin-top: 14px; }
+.etl-v-section h4 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; color: var(--pl-muted); margin: 0 0 6px; display: flex; align-items: center; gap: 6px; }
+.etl-v-section h4 .badge { background: var(--pl-bg); color: var(--pl-text); font-weight: 600; }
+.etl-v-node { display: flex; align-items: baseline; gap: 8px; padding: 6px 10px; border: 1px solid var(--pl-border); border-radius: 6px; margin-bottom: 6px; font-size: 13px; }
+.etl-v-node__alias { font-family: monospace; color: var(--pl-muted); font-size: 12px; }
+.etl-v-node__name { font-weight: 600; color: var(--pl-text); }
+.etl-v-node__type { color: var(--pl-muted); font-size: 12px; }
+.etl-v-node--added { border-left: 3px solid #1a7a45; }
+.etl-v-node--removed { border-left: 3px solid #c0392b; }
+.etl-v-node--changed { border-left: 3px solid #e08a2e; display: block; }
+.etl-v-params { width: 100%; margin-top: 6px; border-collapse: collapse; font-size: 12px; table-layout: fixed; }
+.etl-v-params td { padding: 4px 6px; border-top: 1px solid var(--pl-border); vertical-align: top; overflow-wrap: anywhere; }
+.etl-v-params td:first-child { width: 22%; font-family: monospace; color: var(--pl-muted); }
+.etl-v-old { color: #c0392b; text-decoration: line-through; }
+.etl-v-new { color: #1a7a45; }
+.etl-v-none { color: var(--pl-muted); font-style: italic; }
+.etl-v-note { color: var(--pl-muted); font-size: 12px; margin-top: 12px; }
+.etl-v-alert { margin: 12px 20px 0; }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if user.is_staff %}
+<div class="row">
+	<div class="col-md-12">
+		<div class="pl-panel">
+			<div class="pl-panel__header">
+				<h3 class="pl-panel__title">
+					<i class="fa fa-code-fork"></i> {% trans "Versions" %} <small>· {{ ws_name }}</small>
+				</h3>
+				<div class="pl-panel__actions">
+					<a href="{% url 'etl_workspace_list' %}" class="btn-pl-add btn-pl-add--outline">
+						<i class="fa fa-arrow-left"></i> {% trans "Workflows list" %}
+					</a>
+					<a href="{% url 'etl_canvas' %}?lgid={{ ws_id }}" class="btn-pl-add btn-pl-add--outline">
+						<i class="fa fa-folder-open"></i> {% trans "Open workflow" %}
+					</a>
+				</div>
+			</div>
+			<div class="etl-v-bar">
+				<i class="fa fa-info-circle"></i>
+				<span>{% blocktrans with n=versions_keep %}A version is kept every time the workflow is saved (the last {{ n }}). Restoring a version creates a new one with its content: nothing is deleted.{% endblocktrans %}</span>
+			</div>
+			<div id="etl-v-message" class="alert etl-v-alert" hidden></div>
+			<div class="etl-v-wrap">
+				<table class="etl-v-table">
+					<thead>
+						<tr>
+							<th class="etl-v-fit">{% trans "Version" %}</th>
+							<th class="etl-v-fit">{% trans "Date" %}</th>
+							<th class="etl-v-fit">{% trans "Author" %}</th>
+							<th class="etl-v-fit">{% trans "Origin" %}</th>
+							<th>{% trans "Changes" %}</th>
+							<th class="etl-v-fit"></th>
+						</tr>
+					</thead>
+					<tbody id="etl-v-body"></tbody>
+				</table>
+				<div id="etl-v-empty" class="etl-v-empty" hidden></div>
+			</div>
+			<div class="pl-panel__footer" id="etl-v-footer" hidden>
+				<span class="text-muted" id="etl-v-range"></span>
+				<ul class="pagination pagination-sm" id="etl-v-pages"></ul>
+			</div>
+		</div>
+
+		<div class="pl-panel" id="etl-v-diff-panel" hidden>
+			<div class="pl-panel__header">
+				<h3 class="pl-panel__title"><i class="fa fa-exchange"></i> {% trans "What has changed" %}</h3>
+			</div>
+			<div class="etl-v-compare">
+				<select id="etl-v-from" class="form-control" aria-label="{% trans 'From version' %}"></select>
+				<i class="fa fa-long-arrow-right"></i>
+				<select id="etl-v-to" class="form-control" aria-label="{% trans 'To version' %}"></select>
+			</div>
+			<div class="etl-v-diff" id="etl-v-diff"></div>
+		</div>
+	</div>
+</div>
+
+<div id="etl-v-restore-modal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
+	<div class="modal-dialog modal-sm" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+				<h4 class="modal-title">{% trans "Restore version" %}</h4>
+			</div>
+			<div class="modal-body" id="etl-v-restore-text"></div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-default" data-dismiss="modal">{% trans "Cancel" %}</button>
+				<button type="button" class="btn btn-primary" id="etl-v-restore-ok">{% trans "Restore" %}</button>
+			</div>
+		</div>
+	</div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra-scripts %}
+<script>
+	$('#menu-plugin-etl').addClass("active");
+	$('#submenu-etl').addClass("active");
+</script>
+<script>
+// Versiones de un proceso: lista paginada, «qué ha cambiado» entre dos versiones y restaurar
+(function () {
+	var WS = {{ ws_id }};
+	var CAN_RESTORE = {{ can_restore|yesno:"true,false" }};
+	var BASE = '/gvsigonline/etl/versions/' + WS + '/';
+	var TXT = {
+		save: '{% filter escapejs %}{% trans "Saved" %}{% endfilter %}',
+		restore: '{% filter escapejs %}{% trans "Restored from v{n}" %}{% endfilter %}',
+		initial: '{% filter escapejs %}{% trans "Before versions existed" %}{% endfilter %}',
+		upload: '{% filter escapejs %}{% trans "Uploaded" %}{% endfilter %}',
+		current: '{% filter escapejs %}{% trans "Current" %}{% endfilter %}',
+		nodes: '{% filter escapejs %}{% trans "{n} nodes" %}{% endfilter %}',
+		first: '{% filter escapejs %}{% trans "First version" %}{% endfilter %}',
+		noChanges: '{% filter escapejs %}{% trans "No changes" %}{% endfilter %}',
+		added: '{% filter escapejs %}{% trans "+{n} nodes" %}{% endfilter %}',
+		removed: '{% filter escapejs %}{% trans "−{n} nodes" %}{% endfilter %}',
+		changed: '{% filter escapejs %}{% trans "{n} modified" %}{% endfilter %}',
+		connections: '{% filter escapejs %}{% trans "{n} connections" %}{% endfilter %}',
+		moved: '{% filter escapejs %}{% trans "{n} moved" %}{% endfilter %}',
+		seeChanges: '{% filter escapejs %}{% trans "See changes" %}{% endfilter %}',
+		download: '{% filter escapejs %}{% trans "Download" %}{% endfilter %}',
+		restoreBtn: '{% filter escapejs %}{% trans "Restore" %}{% endfilter %}',
+		restoreAsk: '{% filter escapejs %}{% trans "The workflow will get the content of version {n}. It is saved as a new version, so you can undo it by restoring the current one." %}{% endfilter %}',
+		restored: '{% filter escapejs %}{% trans "Version {n} restored as version {m}." %}{% endfilter %}',
+		running: '{% filter escapejs %}{% trans "The workflow is running. Wait until it finishes to restore a version." %}{% endfilter %}',
+		error: '{% filter escapejs %}{% trans "Could not load the versions." %}{% endfilter %}',
+		restoreError: '{% filter escapejs %}{% trans "Could not restore the version." %}{% endfilter %}',
+		empty: '{% filter escapejs %}{% trans "This workflow has no versions yet." %}{% endfilter %}',
+		range: '{% filter escapejs %}{% trans "{from}–{to} of {count} versions" %}{% endfilter %}',
+		previous: '{% filter escapejs %}{% trans "Previous" %}{% endfilter %}',
+		next: '{% filter escapejs %}{% trans "Next" %}{% endfilter %}',
+		version: '{% filter escapejs %}{% trans "Version {n}" %}{% endfilter %}',
+		addedNodes: '{% filter escapejs %}{% trans "Added nodes" %}{% endfilter %}',
+		removedNodes: '{% filter escapejs %}{% trans "Removed nodes" %}{% endfilter %}',
+		changedNodes: '{% filter escapejs %}{% trans "Nodes with different parameters" %}{% endfilter %}',
+		renamedNodes: '{% filter escapejs %}{% trans "Renamed nodes" %}{% endfilter %}',
+		addedConn: '{% filter escapejs %}{% trans "Added connections" %}{% endfilter %}',
+		removedConn: '{% filter escapejs %}{% trans "Removed connections" %}{% endfilter %}',
+		movedNote: '{% filter escapejs %}{% trans "{n} nodes have only been moved on the canvas." %}{% endfilter %}',
+		identical: '{% filter escapejs %}{% trans "The two versions are identical." %}{% endfilter %}',
+		same: '{% filter escapejs %}{% trans "Choose two different versions." %}{% endfilter %}',
+		emptyValue: '{% filter escapejs %}{% trans "(empty)" %}{% endfilter %}',
+		diffError: '{% filter escapejs %}{% trans "Could not compare the versions." %}{% endfilter %}'
+	};
+	var versions = [];
+	var PAGE_SIZE = 10;
+	var page = 1;
+	var restoring = null;
+
+	function pad(n) { return ('0' + n).slice(-2); }
+	function fmtDate(iso) {
+		var d = new Date(iso);
+		return isNaN(d.getTime()) ? '' : pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
+	}
+	function fmtTime(iso) {
+		var d = new Date(iso);
+		return isNaN(d.getTime()) ? '' : pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+	}
+	function t(key, values) {
+		var text = TXT[key];
+		$.each(values || {}, function (k, v) { text = text.split('{' + k + '}').join(v); });
+		return text;
+	}
+	function originText(v) {
+		if (v.origin === 'restore') { return t('restore', {n: v.restored_from}); }
+		return TXT[v.origin] || v.origin;
+	}
+	function versionLabel(v) {
+		return t('version', {n: v.number}) + ' · ' + fmtDate(v.created_at) + ' ' + fmtTime(v.created_at) +
+			(v.author ? ' · ' + v.author : '');
+	}
+	function message(kind, text) {
+		$('#etl-v-message').removeClass('alert-success alert-danger alert-warning').addClass('alert-' + kind)
+			.text(text).prop('hidden', !text);
+	}
+
+	function chips(v) {
+		var box = $('<div class="etl-v-chips"></div>');
+		var s = v.summary;
+		if (!s) {
+			return box.append($('<span class="etl-v-chip"></span>').text(TXT.first + ' · ' + t('nodes', {n: v.nodes})));
+		}
+		if (s.added) { box.append($('<span class="etl-v-chip etl-v-chip--added"></span>').text(t('added', {n: s.added}))); }
+		if (s.removed) { box.append($('<span class="etl-v-chip etl-v-chip--removed"></span>').text(t('removed', {n: s.removed}))); }
+		if (s.changed) { box.append($('<span class="etl-v-chip etl-v-chip--changed"></span>').text(t('changed', {n: s.changed}))); }
+		if (s.connections) { box.append($('<span class="etl-v-chip"></span>').text(t('connections', {n: s.connections}))); }
+		if (s.moved) { box.append($('<span class="etl-v-chip"></span>').text(t('moved', {n: s.moved}))); }
+		if (!box.children().length) { box.append($('<span class="etl-v-chip"></span>').text(TXT.noChanges)); }
+		return box;
+	}
+
+	function render() {
+		var body = $('#etl-v-body').empty();
+		$('#etl-v-empty').prop('hidden', versions.length > 0).text(TXT.empty);
+		var pages = Math.max(1, Math.ceil(versions.length / PAGE_SIZE));
+		page = Math.min(Math.max(1, page), pages);
+		renderPager(versions.length, pages);
+		var selected = parseInt($('#etl-v-to').val(), 10);
+		versions.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).forEach(function (v, i) {
+			var isCurrent = v.number === versions[0].number;
+			var tr = $('<tr></tr>').attr('data-number', v.number).toggleClass('is-selected', v.number === selected);
+			var num = $('<td class="etl-v-fit"></td>').append($('<span class="etl-v-number"></span>').text('v' + v.number));
+			if (isCurrent) { num.append($('<span class="etl-v-current"></span>').text(TXT.current)); }
+			tr.append(num);
+			tr.append($('<td class="etl-v-fit etl-v-num"></td>').text(fmtDate(v.created_at))
+				.append($('<span class="etl-v-sub"></span>').text(fmtTime(v.created_at))));
+			tr.append($('<td class="etl-v-fit"></td>').text(v.author || '\u2014'));
+			tr.append($('<td class="etl-v-fit"></td>').text(originText(v)));
+			tr.append($('<td></td>').append(chips(v)));
+			var actions = $('<div class="etl-v-actions"></div>');
+			if (v.previous) {
+				actions.append($('<button type="button" class="btn btn-default btn-sm etl-v-see"></button>')
+					.attr('title', TXT.seeChanges).attr('data-from', v.previous).attr('data-to', v.number)
+					.append('<i class="fa fa-exchange"></i>'));
+			}
+			actions.append($('<a class="btn btn-default btn-sm"></a>').attr('title', TXT.download)
+				.attr('href', BASE + v.number + '/download/').append('<i class="fa fa-download"></i>'));
+			if (CAN_RESTORE && !isCurrent) {
+				actions.append($('<button type="button" class="btn btn-default btn-sm etl-v-restore"></button>')
+					.attr('title', TXT.restoreBtn).attr('data-number', v.number)
+					.append('<i class="fa fa-undo"></i> ').append(document.createTextNode(TXT.restoreBtn)));
+			}
+			tr.append($('<td class="etl-v-fit"></td>').append(actions));
+			body.append(tr);
+		});
+		$('#etl-v-body [title]').tooltip({container: 'body'});
+	}
+
+	function renderPager(count, pages) {
+		var list = $('#etl-v-pages').empty();
+		$('#etl-v-footer').prop('hidden', count === 0);
+		var from = count ? (page - 1) * PAGE_SIZE + 1 : 0;
+		$('#etl-v-range').text(t('range', {from: from, to: Math.min(count, page * PAGE_SIZE), count: count}));
+		function item(label, target, disabled, active, aria) {
+			var a = $('<a href="#"></a>').html(label).attr('data-page', target);
+			if (aria) { a.attr('aria-label', aria); }
+			return $('<li></li>').toggleClass('disabled', !!disabled).toggleClass('active', !!active).append(a);
+		}
+		list.append(item('&laquo;', page - 1, page <= 1, false, TXT.previous));
+		for (var i = 1; i <= pages; i++) { list.append(item(String(i), i, false, i === page)); }
+		list.append(item('&raquo;', page + 1, page >= pages, false, TXT.next));
+	}
+
+	function fillCompare(from, to) {
+		var $from = $('#etl-v-from').empty();
+		var $to = $('#etl-v-to').empty();
+		versions.forEach(function (v) {
+			$from.append($('<option></option>').val(v.number).text(versionLabel(v)));
+			$to.append($('<option></option>').val(v.number).text(versionLabel(v)));
+		});
+		$('#etl-v-diff-panel').prop('hidden', versions.length < 2);
+		if (versions.length >= 2) {
+			$to.val(String(to || versions[0].number));
+			$from.val(String(from || versions[1].number));
+			loadDiff();
+		}
+	}
+
+	// ---- Qué ha cambiado ----
+	function nodeLine(n, kind) {
+		var line = $('<div class="etl-v-node"></div>').addClass('etl-v-node--' + kind);
+		line.append($('<span class="etl-v-node__alias"></span>').text(n.alias || ''));
+		line.append($('<span class="etl-v-node__name"></span>').text(n.name || n.type_label || n.type || n.id));
+		if (n.name && n.type_label) { line.append($('<span class="etl-v-node__type"></span>').text(n.type_label)); }
+		return line;
+	}
+	function nodeText(n) {
+		return (n.alias ? n.alias + ' ' : '') + (n.name || n.type_label || n.type || n.id || '');
+	}
+	function valueCell(text, cls) {
+		return text ? $('<span></span>').addClass(cls).text(text) : $('<span class="etl-v-none"></span>').text(TXT.emptyValue);
+	}
+	function section(title, items, build) {
+		if (!items.length) { return null; }
+		var box = $('<div class="etl-v-section"></div>');
+		box.append($('<h4></h4>').text(title).append($('<span class="badge"></span>').text(items.length)));
+		items.forEach(function (it) { box.append(build(it)); });
+		return box;
+	}
+	function renderDiff(change) {
+		var box = $('#etl-v-diff').empty();
+		if (change.identical) {
+			box.append($('<p class="etl-v-note"></p>').text(TXT.identical));
+			return;
+		}
+		[section(TXT.addedNodes, change.added, function (n) { return nodeLine(n, 'added'); }),
+		 section(TXT.removedNodes, change.removed, function (n) { return nodeLine(n, 'removed'); }),
+		 section(TXT.changedNodes, change.changed, function (n) {
+			var line = nodeLine(n, 'changed');
+			var table = $('<table class="etl-v-params"></table>');
+			n.params.forEach(function (p) {
+				table.append($('<tr></tr>').append($('<td></td>').text(p.key))
+					.append($('<td></td>').append(valueCell(p.old, 'etl-v-old')))
+					.append($('<td></td>').append(valueCell(p['new'], 'etl-v-new'))));
+			});
+			return line.append(table);
+		 }),
+		 section(TXT.renamedNodes, change.renamed, function (n) {
+			return nodeLine(n, 'changed').prepend($('<span class="etl-v-old"></span>').text(n.old_name || TXT.emptyValue))
+				.prepend('<i class="fa fa-pencil"></i>');
+		 }),
+		 section(TXT.addedConn, change.connections_added, function (c) {
+			return $('<div class="etl-v-node etl-v-node--added"></div>').text(nodeText(c.from) + '  \u2192  ' + nodeText(c.to));
+		 }),
+		 section(TXT.removedConn, change.connections_removed, function (c) {
+			return $('<div class="etl-v-node etl-v-node--removed"></div>').text(nodeText(c.from) + '  \u2192  ' + nodeText(c.to));
+		 })
+		].forEach(function (s) { if (s) { box.append(s); } });
+		if (change.moved) {
+			box.append($('<p class="etl-v-note"></p>').text(t('movedNote', {n: change.moved})));
+		}
+	}
+	function loadDiff() {
+		var from = $('#etl-v-from').val();
+		var to = $('#etl-v-to').val();
+		$('#etl-v-body tr').each(function () {
+			$(this).toggleClass('is-selected', String($(this).data('number')) === String(to));
+		});
+		if (from === to) {
+			$('#etl-v-diff').empty().append($('<p class="etl-v-note"></p>').text(TXT.same));
+			return;
+		}
+		$.ajax({url: BASE + 'diff/', data: {from: from, to: to}, cache: false})
+			.done(function (resp) { renderDiff(resp.changes); })
+			.fail(function () { $('#etl-v-diff').empty().append($('<p class="etl-v-note"></p>').text(TXT.diffError)); });
+	}
+
+	function load(from, to) {
+		$.ajax({url: BASE + 'list/', cache: false})
+			.done(function (resp) {
+				versions = resp.versions || [];
+				CAN_RESTORE = !!resp.can_restore;
+				fillCompare(from, to);
+				render();
+			})
+			.fail(function () {
+				$('#etl-v-empty').prop('hidden', false).text(TXT.error);
+			});
+	}
+
+	$(function () { load(); });
+	$(document).on('change', '#etl-v-from, #etl-v-to', loadDiff);
+	$(document).on('click', '.etl-v-see', function () {
+		$('.tooltip').remove();
+		$('#etl-v-from').val(String($(this).data('from')));
+		$('#etl-v-to').val(String($(this).data('to')));
+		loadDiff();
+		$('html, body').animate({scrollTop: $('#etl-v-diff-panel').offset().top - 70}, 200);
+	});
+	$(document).on('click', '#etl-v-pages a', function (e) {
+		e.preventDefault();
+		if ($(this).parent().is('.disabled, .active')) { return; }
+		page = parseInt($(this).attr('data-page'), 10) || 1;
+		render();
+	});
+	$(document).on('click', '.etl-v-restore', function () {
+		$('.tooltip').remove();
+		restoring = $(this).data('number');
+		$('#etl-v-restore-text').text(t('restoreAsk', {n: restoring}));
+		$('#etl-v-restore-modal').modal('show');
+	});
+	$('#etl-v-restore-ok').on('click', function () {
+		var btn = $(this).prop('disabled', true);
+		var before = versions.length ? versions[0].number : null;
+		$.ajax({
+			type: 'POST', url: BASE + 'restore/', data: {number: restoring},
+			beforeSend: function (xhr) { xhr.setRequestHeader('X-CSRFToken', Cookies.get('csrftoken')); }
+		}).done(function (resp) {
+			message('success', t('restored', {n: resp.restored, m: resp.version.number}));
+			page = 1;
+			// Qué ha cambiado al restaurar: de la versión que había a la nueva
+			load(before, resp.version.number);
+		}).fail(function (xhr) {
+			message('danger', xhr.status === 409 ? TXT.running : TXT.restoreError);
+		}).always(function () {
+			btn.prop('disabled', false);
+			$('#etl-v-restore-modal').modal('hide');
+		});
+	});
+})();
+</script>
+{% endblock %}

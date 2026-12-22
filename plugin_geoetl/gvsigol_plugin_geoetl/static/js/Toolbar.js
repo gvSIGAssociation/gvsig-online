@@ -280,6 +280,10 @@ gvsigolETL.Toolbar = Class.extend({
 
 		this.runButton.click(function(){
 
+            // Los números de las conexiones son de la ejecución anterior
+            if (window.EtlRowCounts) {
+                window.EtlRowCounts.clear();
+            }
             if (typeof window.setEtlRunStatusDock === 'function') {
                 window.setEtlRunStatusDock({
                     status: 'Running',

@@ -95,6 +95,8 @@ from . import settings as settings_geoetl
 from . import etl_tasks
 from . import etl_schema
 from .tasks import run_canvas_background
+from . import etl_history
+from . import etl_versions
 from .settings import GEOETL_DB
 from celery.result import AsyncResult
 from django.utils import timezone
@@ -149,6 +151,7 @@ def _mark_etl_running(id_ws, username, ws_name=None):
                 'status': 'Running',
                 'last_exec': timezone.now(),
                 'visualizer_session_id': None,
+                'node_counts': None,
             },
         )
     else:
@@ -160,6 +163,7 @@ def _mark_etl_running(id_ws, username, ws_name=None):
                 'id_ws': None,
                 'last_exec': timezone.now(),
                 'visualizer_session_id': None,
+                'node_counts': None,
             },
         )
 
@@ -817,12 +821,18 @@ def _etl_workspace_update(instance, request, name, description, workspace, param
     if request.user.is_superuser and set_superuser:
         username = request.user.username
     else:
-        if instance.username is None or instance.can_edit_restrictedly(request):
+        # Un proceso nuevo es de quien lo crea. Con Django 4 no se pueden consultar los roles de un proceso sin
+        # guardar (ValueError), así que solo se mira el permiso restringido de los que ya existen.
+        if instance.pk is not None and (instance.username is None or instance.can_edit_restrictedly(request)):
             username = instance.username
         else:
             username = request.user.username
     if name_user_exists(instance.id, name, username):
         raise EtlWorkspaceExists
+
+    # Versiones: si el proceso aún no tiene ninguna, lo guardado hasta ahora queda como versión inicial
+    if instance.pk is not None:
+        etl_versions.safe_baseline(instance)
 
     instance.username = username
     instance.name = name
@@ -831,6 +841,8 @@ def _etl_workspace_update(instance, request, name, description, workspace, param
     instance.workspace = workspace
     instance.concat = concat
     instance.save()
+
+    etl_versions.safe_record(instance, request.user.username)
 
     if instance.id is not None:
         delete_periodic_workspace(instance)
@@ -1037,6 +1049,7 @@ def etl_current_canvas_status(request):
             'progress': progress,
             'task_id': statusModel.celery_task_id or '',
             'visualizer_session_id': str(statusModel.visualizer_session_id) if statusModel.visualizer_session_id else None,
+            'node_counts': statusModel.node_counts,
         }
         response['last_end'], response['duration'] = _etl_run_end(statusModel)
     else:
@@ -1048,6 +1061,7 @@ def etl_current_canvas_status(request):
             'visualizer_session_id': None,
             'last_end': None,
             'duration': None,
+            'node_counts': None,
         }
 
     return HttpResponse(json.dumps(response, indent=4), content_type='application/json')
@@ -1091,6 +1105,157 @@ def etl_list_canvas_status(request):
 
 
     return HttpResponse(json.dumps(response, indent=4), content_type='application/json')
+
+
+@login_required()
+@staff_required
+def etl_run_history_page(request):
+    """Página del historial de ejecuciones (los datos los pide a etl_run_history)."""
+    return render(request, 'dashboard_geoetl_run_history.html', _ctx({
+        'history_keep': settings_geoetl.ETL_RUN_HISTORY_KEEP,
+    }))
+
+
+@login_required()
+@staff_required
+def etl_run_history(request):
+    """Últimas ejecuciones de los procesos que ve el usuario (y de su canvas sin guardar)."""
+    visible = {w['id']: w['name'] for w in get_list(request) + get_list(request, True)}
+    runs = etl_history.runs_for(request.user, visible.keys())
+    return JsonResponse({
+        'runs': [etl_history.as_dict(r, visible) for r in runs],
+        'keep': settings_geoetl.ETL_RUN_HISTORY_KEEP,
+    })
+
+
+_TYPE_LABELS = None
+
+
+def _node_type_labels():
+    """Nombre de cada tipo de nodo como en la paleta del editor (traducido al idioma de la petición)."""
+    global _TYPE_LABELS
+    if _TYPE_LABELS is None:
+        try:
+            from .assistant.shapes import palette_labels
+            _TYPE_LABELS = palette_labels()
+        except Exception:
+            logger.exception('ETL versions: could not read the node palette')
+            _TYPE_LABELS = {}
+    return {k: _(v) for k, v in _TYPE_LABELS.items()}
+
+
+def _versioned_workspace(request, id_ws, restore=False):
+    """El proceso, si el usuario puede ver sus versiones (o restaurarlas). None si no."""
+    ws = ETLworkspaces.objects.filter(pk=id_ws, concat=False).first()
+    if ws is None:
+        return None
+    if restore:
+        return ws if ws.can_edit(request) else None
+    return ws if (ws.can_edit(request) or ws.can_edit_restrictedly(request)) else None
+
+
+@login_required()
+@staff_required
+def etl_versions_page(request, id_ws):
+    """Página de versiones de un proceso (los datos los pide a etl_versions_list)."""
+    ws = _versioned_workspace(request, id_ws)
+    if ws is None:
+        return redirect('etl_workspace_list')
+    etl_versions.safe_baseline(ws)
+    return render(request, 'dashboard_geoetl_versions.html', _ctx({
+        'ws_id': ws.pk,
+        'ws_name': ws.name,
+        'can_restore': ws.can_edit(request),
+        'versions_keep': settings_geoetl.ETL_WORKSPACE_VERSIONS_KEEP,
+    }))
+
+
+@login_required()
+@staff_required
+def etl_versions_list(request, id_ws):
+    """Versiones del proceso, de la más reciente a la más antigua, con un resumen de lo que cambió cada una."""
+    ws = _versioned_workspace(request, id_ws)
+    if ws is None:
+        return JsonResponse({'error': 'not allowed'}, status=403)
+    from .models import ETLworkspaceVersion
+    versions = list(ETLworkspaceVersion.objects.filter(etl_ws=ws).order_by('-number'))
+    items = []
+    for i, version in enumerate(versions):
+        item = etl_versions.as_dict(version)
+        older = versions[i + 1] if i + 1 < len(versions) else None
+        item['previous'] = older.number if older else None
+        item['summary'] = etl_versions.summary(etl_versions.diff(older.workspace, version.workspace)) if older else None
+        items.append(item)
+    return JsonResponse({
+        'versions': items,
+        'keep': settings_geoetl.ETL_WORKSPACE_VERSIONS_KEEP,
+        'can_restore': ws.can_edit(request),
+    })
+
+
+@login_required()
+@staff_required
+def etl_versions_diff(request, id_ws):
+    """Qué ha cambiado de la versión `from` a la versión `to`."""
+    ws = _versioned_workspace(request, id_ws)
+    if ws is None:
+        return JsonResponse({'error': 'not allowed'}, status=403)
+    from .models import ETLworkspaceVersion
+    try:
+        old = ETLworkspaceVersion.objects.get(etl_ws=ws, number=int(request.GET.get('from')))
+        new = ETLworkspaceVersion.objects.get(etl_ws=ws, number=int(request.GET.get('to')))
+    except (TypeError, ValueError, ETLworkspaceVersion.DoesNotExist):
+        return JsonResponse({'error': 'version not found'}, status=404)
+    return JsonResponse({
+        'from': etl_versions.as_dict(old),
+        'to': etl_versions.as_dict(new),
+        'changes': etl_versions.diff(old.workspace, new.workspace, labels=_node_type_labels()),
+    })
+
+
+@login_required()
+@staff_required
+def etl_versions_restore(request, id_ws):
+    """Restaura una versión: crea otra nueva con su contenido. No borra nada."""
+    if request.method != 'POST':
+        return HttpResponseNotAllowed(['POST'])
+    ws = _versioned_workspace(request, id_ws, restore=True)
+    if ws is None:
+        return JsonResponse({'error': 'not allowed'}, status=403)
+    from .models import ETLworkspaceVersion
+    try:
+        version = ETLworkspaceVersion.objects.get(etl_ws=ws, number=int(request.POST.get('number')))
+    except (TypeError, ValueError, ETLworkspaceVersion.DoesNotExist):
+        return JsonResponse({'error': 'version not found'}, status=404)
+    status_row = ETLstatus.objects.filter(id_ws=ws.pk).first()
+    if status_row is not None and status_row.status in ('Running', etl_cancel.STOPPING):
+        return JsonResponse({'error': 'running'}, status=409)
+    new = etl_versions.restore(ws, version, request.user.username)
+    logger.info('ETL workspace %s: version %s restored as %s by %s', ws.pk, version.number, new.number,
+                request.user.username)
+    return JsonResponse({'restored': version.number, 'version': etl_versions.as_dict(new)})
+
+
+@login_required()
+@staff_required
+def etl_versions_download(request, id_ws, number):
+    """JSON de una versión, como «Descargar proceso»."""
+    ws = _versioned_workspace(request, id_ws)
+    if ws is None:
+        return JsonResponse({'error': 'not allowed'}, status=403)
+    from .models import ETLworkspaceVersion
+    version = ETLworkspaceVersion.objects.filter(etl_ws=ws, number=number).first()
+    if version is None:
+        return JsonResponse({'error': 'version not found'}, status=404)
+    response = HttpResponse(version.workspace, content_type='application/json')
+    filename = '%s_v%s.json' % (_re_safe_name(ws.name), version.number)
+    response['Content-Disposition'] = 'attachment; filename="%s"' % filename
+    return response
+
+
+def _re_safe_name(name):
+    import re
+    return re.sub(r'[^0-9A-Za-z_-]+', '_', name or 'workflow').strip('_') or 'workflow'
 
 
 @login_required()
@@ -1439,6 +1604,15 @@ def etl_read_canvas(request):
             else: # executing a workspace that has not been saved yet
                 enqueue = True
 
+            # Vista previa de un nodo («ejecutar hasta aquí»), solo desde el editor
+            preview = None
+            trigger = 'list' if request.POST['jsonCanvas'] == 'false' else 'editor'
+            preview_node = (request.POST.get('preview_node') or '').strip()
+            if preview_node and request.POST['jsonCanvas'] != 'false':
+                preview = {'node_id': preview_node, 'limit': settings_geoetl.ETL_PREVIEW_ROWS}
+                trigger = 'preview'
+                concat = False
+
             if enqueue:
                 # Mark Running BEFORE apply_async. With CELERY_TASK_ALWAYS_EAGER the
                 # task finishes inside apply_async and sets Success/Error; writing
@@ -1455,6 +1629,8 @@ def etl_read_canvas(request):
                     'auth_username': auth_username,
                     'parameters': params,
                     'concat': concat,
+                    'trigger': trigger,
+                    'preview': preview,
                 })
                 task_id = str(async_result.id)
                 _store_etl_celery_task_id(id_ws, request.user.username, task_id)
@@ -1796,6 +1972,7 @@ def etl_workspace_upload(request):
         username = user
     )
     workspace.save()
+    etl_versions.safe_record(workspace, request.user.username, origin='upload')
 
     f.close()
 

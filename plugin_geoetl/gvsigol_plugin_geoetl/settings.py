@@ -24,6 +24,18 @@ env_plugin_geoetl = environ.Env(
     ETL_EXCEL_READ_CHUNKSIZE=(int, 10000),
     ETL_EXCEL_SQL_CHUNKSIZE=(int, 5000),
     ETL_CANVAS_MAX_DELIVERIES=(int, 2),
+    # Historial de ejecuciones: cuántas se conservan, de todos los procesos juntos (las más recientes).
+    ETL_RUN_HISTORY_KEEP=(int, 30),
+    # Recuento de filas en las conexiones del canvas. Al acabar cada nodo cuenta sus tablas de salida.
+    ETL_ROW_COUNTS=(bool, True),
+    # Tiempo máximo del recuento exacto de una tabla (s). Si se pasa, se muestra una estimación (~).
+    ETL_ROW_COUNT_TIMEOUT=(int, 20),
+    # Vista previa de un nodo («ejecutar hasta aquí»): filas que se toman de cada nodo fuente.
+    ETL_PREVIEW_ROWS=(int, 100),
+    # Versiones de cada proceso: cuántas se conservan por proceso (las más recientes).
+    ETL_WORKSPACE_VERSIONS_KEEP=(int, 50),
+    # Lanzar procesos desde fuera (API): segundos mínimos entre dos llamadas al mismo proceso.
+    ETL_API_MIN_INTERVAL=(int, 60),
     # El asistente del canvas está apagado hasta que la instalación lo active.
     ETL_ASSISTANT_ENABLED=(bool, False),
     # Traza de cada turno del asistente en el log (herramientas, tiempos, resultado). Sin textos del usuario.
@@ -112,6 +124,12 @@ ETL_EXCEL_READ_CHUNKSIZE = env_plugin_geoetl('ETL_EXCEL_READ_CHUNKSIZE')
 ETL_EXCEL_SQL_CHUNKSIZE = env_plugin_geoetl('ETL_EXCEL_SQL_CHUNKSIZE')
 # After this many Celery deliveries of the same task id, ack and mark Error (poison pill).
 ETL_CANVAS_MAX_DELIVERIES = env_plugin_geoetl('ETL_CANVAS_MAX_DELIVERIES')
+ETL_RUN_HISTORY_KEEP = max(1, env_plugin_geoetl('ETL_RUN_HISTORY_KEEP'))
+ETL_ROW_COUNTS = env_plugin_geoetl('ETL_ROW_COUNTS')
+ETL_ROW_COUNT_TIMEOUT = max(1, env_plugin_geoetl('ETL_ROW_COUNT_TIMEOUT'))
+ETL_PREVIEW_ROWS = min(1000, max(1, env_plugin_geoetl('ETL_PREVIEW_ROWS')))
+ETL_WORKSPACE_VERSIONS_KEEP = max(2, env_plugin_geoetl('ETL_WORKSPACE_VERSIONS_KEEP'))
+ETL_API_MIN_INTERVAL = max(0, env_plugin_geoetl('ETL_API_MIN_INTERVAL'))
 ETL_ASSISTANT_ENABLED = env_plugin_geoetl('ETL_ASSISTANT_ENABLED')
 ETL_ASSISTANT_TRACE = env_plugin_geoetl('ETL_ASSISTANT_TRACE')
 

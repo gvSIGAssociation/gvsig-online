@@ -1416,3 +1416,83 @@ msgstr "Leer: das Serverlimit."
 msgid "The source could not be read"
 msgstr "Die Quelle konnte nicht gelesen werden"
 
+
+# Versiones, Comprobar datos y llamadas externas (API)
+
+msgid "Add a column"
+msgstr "Spalte hinzufügen"
+
+msgid "Any"
+msgstr "Beliebig"
+
+msgid "Check Data"
+msgstr "Daten prüfen"
+
+msgid "Checks the data before it goes on to the next nodes. Put it just before the output: if a rule fails, the workflow can stop before writing anything. Every rule is optional."
+msgstr "Prüft die Daten, bevor sie an die nächsten Knoten gehen. Setzen Sie ihn direkt vor die Ausgabe: Schlägt eine Regel fehl, kann der Prozess anhalten, bevor etwas geschrieben wird. Alle Regeln sind optional."
+
+msgid "Choose a column…"
+msgstr "Spalte wählen…"
+
+msgid "Columns whose combination cannot be repeated. Ctrl+click to choose several."
+msgstr "Spalten, deren Kombination sich nicht wiederholen darf. Strg+Klick, um mehrere zu wählen."
+
+msgid "Compared with the last time the data went through this node. The first run is not compared."
+msgstr "Im Vergleich zum letzten Mal, als die Daten diesen Knoten durchlaufen haben. Die erste Ausführung wird nicht verglichen."
+
+msgid "Each column can only have one rule of empty values."
+msgstr "Jede Spalte kann nur eine Regel für leere Werte haben."
+
+msgid "Expected geometry type"
+msgstr "Erwarteter Geometrietyp"
+
+msgid "Go on and warn"
+msgstr "Weitermachen und warnen"
+
+msgid "If a rule fails"
+msgstr "Wenn eine Regel fehlschlägt"
+
+msgid "Line"
+msgstr "Linie"
+
+msgid "Maximum change in rows (%)"
+msgstr "Maximale Änderung der Zeilen (%)"
+
+msgid "Maximum empty values per column"
+msgstr "Maximale leere Werte pro Spalte"
+
+msgid "Minimum number of rows"
+msgstr "Mindestanzahl Zeilen"
+
+msgid "Point"
+msgstr "Punkt"
+
+msgid "Polygon"
+msgstr "Polygon"
+
+msgid "Set at least one rule."
+msgstr "Legen Sie mindestens eine Regel fest."
+
+msgid "Stop the workflow before writing"
+msgstr "Prozess vor dem Schreiben anhalten"
+
+msgid "The maximum change must be a percentage, 0 or more."
+msgstr "Die maximale Änderung muss ein Prozentsatz von 0 oder mehr sein."
+
+msgid "The minimum number of rows must be a whole number, 0 or more."
+msgstr "Die Mindestanzahl Zeilen muss eine ganze Zahl von 0 oder mehr sein."
+
+msgid "The percentage of empty values must be between 0 and 100."
+msgstr "Der Anteil leerer Werte muss zwischen 0 und 100 liegen."
+
+msgid "These columns are not in the input:"
+msgstr "Diese Spalten sind nicht in der Eingabe:"
+
+msgid "Unique key"
+msgstr "Eindeutiger Schlüssel"
+
+msgid "Valid geometries (none empty or invalid)"
+msgstr "Gültige Geometrien (keine leer oder ungültig)"
+
+msgid "Warnings go to the e-mails and the endpoint set up for errors in the workflow parameters."
+msgstr "Warnungen gehen an die E-Mails und den Endpunkt, die in den Prozessparametern für Fehler eingerichtet sind."

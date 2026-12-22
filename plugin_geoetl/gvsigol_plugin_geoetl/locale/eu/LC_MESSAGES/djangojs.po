@@ -1540,3 +1540,83 @@ msgstr "Hutsik: zerbitzariaren muga."
 msgid "The source could not be read"
 msgstr "Ezin izan da iturria irakurri"
 
+
+# Versiones, Comprobar datos y llamadas externas (API)
+
+msgid "Add a column"
+msgstr "Gehitu zutabe bat"
+
+msgid "Any"
+msgstr "Edozein"
+
+msgid "Check Data"
+msgstr "Datuak egiaztatu"
+
+msgid "Checks the data before it goes on to the next nodes. Put it just before the output: if a rule fails, the workflow can stop before writing anything. Every rule is optional."
+msgstr "Datuak egiaztatzen ditu hurrengo nodoetara joan aurretik. Jarri irteeraren aurrean: arau batek huts egiten badu, prozesua gelditu daiteke ezer idatzi aurretik. Arau guztiak aukerakoak dira."
+
+msgid "Choose a column…"
+msgstr "Aukeratu zutabe bat…"
+
+msgid "Columns whose combination cannot be repeated. Ctrl+click to choose several."
+msgstr "Konbinazioa errepikatu ezin den zutabeak. Ktrl+klik batzuk aukeratzeko."
+
+msgid "Compared with the last time the data went through this node. The first run is not compared."
+msgstr "Datuak nodo honetatik azken aldiz pasatu zirenarekin alderatuta. Lehen exekuzioa ez da alderatzen."
+
+msgid "Each column can only have one rule of empty values."
+msgstr "Zutabe bakoitzak hutsen arau bakarra izan dezake."
+
+msgid "Expected geometry type"
+msgstr "Espero den geometria mota"
+
+msgid "Go on and warn"
+msgstr "Jarraitu eta abisatu"
+
+msgid "If a rule fails"
+msgstr "Arau batek huts egiten badu"
+
+msgid "Line"
+msgstr "Lerroa"
+
+msgid "Maximum change in rows (%)"
+msgstr "Errenkaden gehieneko aldaketa (%)"
+
+msgid "Maximum empty values per column"
+msgstr "Zutabeko gehieneko hutsak"
+
+msgid "Minimum number of rows"
+msgstr "Gutxieneko errenkadak"
+
+msgid "Point"
+msgstr "Puntua"
+
+msgid "Polygon"
+msgstr "Poligonoa"
+
+msgid "Set at least one rule."
+msgstr "Konfiguratu arau bat gutxienez."
+
+msgid "Stop the workflow before writing"
+msgstr "Gelditu prozesua idatzi aurretik"
+
+msgid "The maximum change must be a percentage, 0 or more."
+msgstr "Gehieneko aldaketak ehuneko bat izan behar du, 0 edo gehiago."
+
+msgid "The minimum number of rows must be a whole number, 0 or more."
+msgstr "Gutxieneko errenkadek zenbaki oso bat izan behar dute, 0 edo gehiago."
+
+msgid "The percentage of empty values must be between 0 and 100."
+msgstr "Hutsen ehunekoak 0 eta 100 artean egon behar du."
+
+msgid "These columns are not in the input:"
+msgstr "Zutabe hauek ez daude sarreran:"
+
+msgid "Unique key"
+msgstr "Gako bakarra"
+
+msgid "Valid geometries (none empty or invalid)"
+msgstr "Geometria baliodunak (bat ere ez huts edo baliogabe)"
+
+msgid "Warnings go to the e-mails and the endpoint set up for errors in the workflow parameters."
+msgstr "Abisuak prozesuaren parametroetan erroreetarako konfiguratutako posta elektronikoetara eta endpointera doaz."

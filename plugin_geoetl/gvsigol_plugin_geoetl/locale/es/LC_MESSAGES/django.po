@@ -2168,3 +2168,294 @@ msgstr "Tiempo de ejecución"
 
 msgid "Finished at"
 msgstr "Finalizado el"
+
+# GeoETL: historial de ejecuciones, recuento de filas y vista previa
+msgid "Last runs of all workflows"
+msgstr "Últimas ejecuciones de todos los procesos"
+
+msgid "History"
+msgstr "Historial"
+
+msgid "Execution history"
+msgstr "Historial de ejecuciones"
+
+msgid "Refresh"
+msgstr "Actualizar"
+
+msgid "All workflows"
+msgstr "Todos los procesos"
+
+#, python-format
+msgid "The last %(n)s runs of all workflows are kept."
+msgstr "Se guardan las últimas %(n)s ejecuciones de todos los procesos."
+
+msgid "Launched"
+msgstr "Lanzada"
+
+msgid "Start"
+msgstr "Inicio"
+
+msgid "Unsaved canvas"
+msgstr "Canvas sin guardar"
+
+msgid "Manual"
+msgstr "Manual"
+
+msgid "From the editor"
+msgstr "Desde el editor"
+
+msgid "Scheduled"
+msgstr "Programada"
+
+msgid "Preview"
+msgstr "Vista previa"
+
+msgid "No runs yet."
+msgstr "Todavía no hay ejecuciones."
+
+msgid "This workflow has no runs in the history."
+msgstr "Este proceso no tiene ejecuciones en el historial."
+
+msgid "Could not load the history."
+msgstr "No se ha podido cargar el historial."
+
+msgid "Rows"
+msgstr "Filas"
+
+msgid "Rows so far"
+msgstr "Filas hasta ahora"
+
+msgid "Estimated rows (the table was too big to count in time)"
+msgstr "Filas estimadas (la tabla era demasiado grande para contarla a tiempo)"
+
+msgid "Preview data"
+msgstr "Vista previa de datos"
+
+msgid "Run up to here with the first rows"
+msgstr "Ejecutar hasta aquí con las primeras filas"
+
+msgid "Running…"
+msgstr "Ejecutando…"
+
+msgid "Running the preview… The ETL Visualizer will open here when it finishes."
+msgstr "Ejecutando la vista previa… El ETL Visualizer se abrirá aquí cuando acabe."
+
+msgid "{from}–{to} of {count} runs"
+msgstr "{from}–{to} de {count} ejecuciones"
+
+
+# Versiones, Comprobar datos y llamadas externas (API)
+
+msgid "(empty)"
+msgstr "(vacío)"
+
+msgid "+{n} nodes"
+msgstr "+{n} nodos"
+
+msgid "A concatenation does not take parameters."
+msgstr "Una concatenación no admite parámetros."
+
+#, python-format
+msgid "A version is kept every time the workflow is saved (the last %(n)s). Restoring a version creates a new one with its content: nothing is deleted."
+msgstr "Cada vez que se guarda el proceso se conserva una versión (las últimas %(n)s). Restaurar una versión crea otra nueva con su contenido: no se borra nada."
+
+msgid "API"
+msgstr "API"
+
+msgid "Added connections"
+msgstr "Conexiones añadidas"
+
+msgid "Added nodes"
+msgstr "Nodos añadidos"
+
+msgid "Allow running this workflow from other systems"
+msgstr "Permitir que otros sistemas lancen este proceso"
+
+msgid "At most one call every {n} s (otherwise 429)."
+msgstr "Como máximo una llamada cada {n} s (si no, 429)."
+
+msgid "Author"
+msgstr "Autor"
+
+msgid "Before versions existed"
+msgstr "Antes de las versiones"
+
+msgid "Changes"
+msgstr "Cambios"
+
+msgid "Check Data"
+msgstr "Comprobar datos"
+
+msgid "Choose two different versions."
+msgstr "Elige dos versiones distintas."
+
+msgid "Copied"
+msgstr "Copiado"
+
+msgid "Copy"
+msgstr "Copiar"
+
+msgid "Copy the token now: it will not be shown again."
+msgstr "Copia el token ahora: no se volverá a mostrar."
+
+msgid "Could not change the external calls of this workflow."
+msgstr "No se han podido cambiar las llamadas externas de este proceso."
+
+msgid "Could not compare the versions."
+msgstr "No se han podido comparar las versiones."
+
+msgid "Could not load the versions."
+msgstr "No se han podido cargar las versiones."
+
+msgid "Could not restore the version."
+msgstr "No se ha podido restaurar la versión."
+
+msgid "Current"
+msgstr "Actual"
+
+msgid "Date"
+msgstr "Fecha"
+
+msgid "Download"
+msgstr "Descargar"
+
+msgid "Example"
+msgstr "Ejemplo"
+
+msgid "External calls (API)"
+msgstr "Llamadas externas (API)"
+
+msgid "First version"
+msgstr "Primera versión"
+
+msgid "From version"
+msgstr "Desde la versión"
+
+msgid "If the workflow is already running, the call is rejected (409). The run appears in the history as launched by the API."
+msgstr "Si el proceso ya se está ejecutando, la llamada se rechaza (409). La ejecución aparece en el historial como lanzada por la API."
+
+msgid "No changes"
+msgstr "Sin cambios"
+
+msgid "Nodes with different parameters"
+msgstr "Nodos con parámetros distintos"
+
+msgid "Origin"
+msgstr "Origen"
+
+msgid "Other systems can run this workflow with a call to its URL. The call must always be authenticated with a gvSIG Online user who can run the workflow (JWT, Basic or OpenID token) and carry this workflow's own token. Saved changes here apply at once: they do not depend on the «Set parameters» button."
+msgstr "Otros sistemas pueden lanzar este proceso con una llamada a su URL. La llamada siempre debe ir autenticada con un usuario de gvSIG Online que pueda ejecutar el proceso (JWT, Basic o token de OpenID) y llevar el token propio de este proceso. Lo que cambies aquí se aplica al momento: no depende del botón «Establecer parámetros»."
+
+msgid "Parameters you can send: {list}. Texts cannot contain quotes, semicolons, backslashes, «--», «/*» or «..»."
+msgstr "Parámetros que puedes enviar: {list}. Los textos no pueden llevar comillas, punto y coma, barras invertidas, «--», «/*» ni «..»."
+
+msgid "Regenerate"
+msgstr "Regenerar"
+
+msgid "Removed connections"
+msgstr "Conexiones quitadas"
+
+msgid "Removed nodes"
+msgstr "Nodos quitados"
+
+msgid "Renamed nodes"
+msgstr "Nodos renombrados"
+
+msgid "Restore"
+msgstr "Restaurar"
+
+msgid "Restore version"
+msgstr "Restaurar versión"
+
+msgid "Restored from v{n}"
+msgstr "Restaurada desde v{n}"
+
+msgid "Revoke"
+msgstr "Revocar"
+
+msgid "Saved"
+msgstr "Guardado"
+
+msgid "Saved versions of this workflow"
+msgstr "Versiones guardadas de este proceso"
+
+msgid "See changes"
+msgstr "Ver cambios"
+
+msgid "Status of the last run (GET, same authentication): {url}"
+msgstr "Estado de la última ejecución (GET, misma autenticación): {url}"
+
+msgid "The current token will stop working. Continue?"
+msgstr "El token actual dejará de funcionar. ¿Continuar?"
+
+msgid "The token is deleted and the workflow stops accepting calls. Continue?"
+msgstr "Se borra el token y el proceso deja de aceptar llamadas. ¿Continuar?"
+
+msgid "The two versions are identical."
+msgstr "Las dos versiones son iguales."
+
+msgid "The workflow is running. Wait until it finishes to restore a version."
+msgstr "El proceso se está ejecutando. Espera a que acabe para restaurar una versión."
+
+msgid "The workflow will get the content of version {n}. It is saved as a new version, so you can undo it by restoring the current one."
+msgstr "El proceso tomará el contenido de la versión {n}. Se guarda como una versión nueva, así que puedes deshacerlo restaurando la actual."
+
+msgid "There is no token: regenerate one to accept calls."
+msgstr "No hay token: regenera uno para aceptar llamadas."
+
+msgid "This workflow has no user parameters: the call runs it as it is saved."
+msgstr "Este proceso no tiene parámetros de usuario: la llamada lo ejecuta tal como está guardado."
+
+msgid "This workflow has no versions yet."
+msgstr "Este proceso aún no tiene versiones."
+
+msgid "To version"
+msgstr "Hasta la versión"
+
+msgid "Token"
+msgstr "Token"
+
+msgid "Token ending in …{hint}, created on {date}."
+msgstr "Token acabado en …{hint}, creado el {date}."
+
+msgid "URL to run it (POST)"
+msgstr "URL para lanzarlo (POST)"
+
+msgid "Uploaded"
+msgstr "Importado"
+
+msgid "Version"
+msgstr "Versión"
+
+msgid "Version {n}"
+msgstr "Versión {n}"
+
+msgid "Version {n} restored as version {m}."
+msgstr "Versión {n} restaurada como versión {m}."
+
+msgid "Versions"
+msgstr "Versiones"
+
+msgid "What has changed"
+msgstr "Qué ha cambiado"
+
+msgid "{from}–{to} of {count} versions"
+msgstr "{from}–{to} de {count} versiones"
+
+msgid "{n} connections"
+msgstr "{n} conexiones"
+
+msgid "{n} modified"
+msgstr "{n} modificados"
+
+msgid "{n} moved"
+msgstr "{n} movidos"
+
+msgid "{n} nodes"
+msgstr "{n} nodos"
+
+msgid "{n} nodes have only been moved on the canvas."
+msgstr "{n} nodos solo se han movido de sitio en el canvas."
+
+msgid "−{n} nodes"
+msgstr "−{n} nodos"

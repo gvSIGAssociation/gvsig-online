@@ -1,0 +1,44 @@
+type: trans_CheckData
+label: Check Data
+family: transform
+summary: Comprueba los datos antes de seguir y deja pasar la tabla tal cual. Se pone justo antes de la salida
+  para que un proceso no vacíe ni estropee una capa con datos rotos. Si alguna regla falla, para el proceso
+  (on-fail stop, por defecto) o sigue y avisa por el email y el endpoint de errores del proceso (on-fail
+  warn). Todas las reglas son opcionales, pero hace falta al menos una.
+parameters:
+- name: on-fail
+  summary: Qué hacer si alguna regla falla.
+  choices:
+  - stop
+  - warn
+- name: min-rows
+  summary: Mínimo de filas (entero, vacío para no comprobarlo).
+- name: null-rules
+  summary: Porcentaje máximo de valores vacíos por columna, como lista de objetos {"column", "max-pct"}.
+  example:
+  - column: cod_mun
+    max-pct: '0'
+- name: geom-valid
+  summary: '"true" para exigir geometrías válidas y no vacías.'
+- name: geom-type
+  summary: Tipo de geometría esperado (también sus MULTI); vacío para cualquiera.
+  choices:
+  - POINT
+  - LINESTRING
+  - POLYGON
+- name: unique-columns
+  summary: Columnas cuya combinación no se puede repetir.
+  format: list
+  example:
+  - id_parcela
+  column: 0
+- name: max-change-pct
+  summary: Variación máxima de filas (%) respecto a la última vez que los datos pasaron por este nodo.
+ports:
+- direction: input
+  label: Input
+- direction: output
+  label: Output
+connection_types: []
+connection_parameter: null
+sql_parameters: []

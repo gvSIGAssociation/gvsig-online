@@ -3253,3 +3253,83 @@ msgstr "Una columna nueva no puede llamarse como el atributo de la referencia."
 #: static/js/TableShape.js
 msgid "The Cadastre did not respond. Try again later."
 msgstr "Catastro no ha respondido. Inténtalo más tarde."
+
+# Versiones, Comprobar datos y llamadas externas (API)
+
+msgid "Add a column"
+msgstr "Añadir una columna"
+
+msgid "Any"
+msgstr "Cualquiera"
+
+msgid "Check Data"
+msgstr "Comprobar datos"
+
+msgid "Checks the data before it goes on to the next nodes. Put it just before the output: if a rule fails, the workflow can stop before writing anything. Every rule is optional."
+msgstr "Comprueba los datos antes de que sigan a los siguientes nodos. Ponlo justo antes de la salida: si una regla falla, el proceso puede pararse antes de escribir nada. Todas las reglas son opcionales."
+
+msgid "Choose a column…"
+msgstr "Elige una columna…"
+
+msgid "Columns whose combination cannot be repeated. Ctrl+click to choose several."
+msgstr "Columnas cuya combinación no se puede repetir. Ctrl+clic para elegir varias."
+
+msgid "Compared with the last time the data went through this node. The first run is not compared."
+msgstr "Respecto a la última vez que los datos pasaron por este nodo. La primera ejecución no se compara."
+
+msgid "Each column can only have one rule of empty values."
+msgstr "Cada columna solo puede tener una regla de vacíos."
+
+msgid "Expected geometry type"
+msgstr "Tipo de geometría esperado"
+
+msgid "Go on and warn"
+msgstr "Seguir y avisar"
+
+msgid "If a rule fails"
+msgstr "Si una regla falla"
+
+msgid "Line"
+msgstr "Línea"
+
+msgid "Maximum change in rows (%)"
+msgstr "Variación máxima de filas (%)"
+
+msgid "Maximum empty values per column"
+msgstr "Máximo de vacíos por columna"
+
+msgid "Minimum number of rows"
+msgstr "Mínimo de filas"
+
+msgid "Point"
+msgstr "Punto"
+
+msgid "Polygon"
+msgstr "Polígono"
+
+msgid "Set at least one rule."
+msgstr "Configura al menos una regla."
+
+msgid "Stop the workflow before writing"
+msgstr "Parar el proceso antes de escribir"
+
+msgid "The maximum change must be a percentage, 0 or more."
+msgstr "La variación máxima debe ser un porcentaje, 0 o más."
+
+msgid "The minimum number of rows must be a whole number, 0 or more."
+msgstr "El mínimo de filas debe ser un número entero, 0 o más."
+
+msgid "The percentage of empty values must be between 0 and 100."
+msgstr "El porcentaje de vacíos debe estar entre 0 y 100."
+
+msgid "These columns are not in the input:"
+msgstr "Estas columnas no están en la entrada:"
+
+msgid "Unique key"
+msgstr "Clave única"
+
+msgid "Valid geometries (none empty or invalid)"
+msgstr "Geometrías válidas (ninguna vacía ni inválida)"
+
+msgid "Warnings go to the e-mails and the endpoint set up for errors in the workflow parameters."
+msgstr "Los avisos van a los correos y al endpoint configurados para los errores en los parámetros del proceso."

@@ -1910,3 +1910,83 @@ msgstr "Una columna nova no es pot dir com l'atribut de la referència."
 #: static/js/TableShape.js
 msgid "The Cadastre did not respond. Try again later."
 msgstr "El Cadastre no ha respost. Torna-ho a provar més tard."
+
+# Versiones, Comprobar datos y llamadas externas (API)
+
+msgid "Add a column"
+msgstr "Afig una columna"
+
+msgid "Any"
+msgstr "Qualsevol"
+
+msgid "Check Data"
+msgstr "Comprovar dades"
+
+msgid "Checks the data before it goes on to the next nodes. Put it just before the output: if a rule fails, the workflow can stop before writing anything. Every rule is optional."
+msgstr "Comprova les dades abans que continuen cap als nodes següents. Posa'l just abans de l'eixida: si una regla falla, el procés es pot parar abans d'escriure res. Totes les regles són opcionals."
+
+msgid "Choose a column…"
+msgstr "Tria una columna…"
+
+msgid "Columns whose combination cannot be repeated. Ctrl+click to choose several."
+msgstr "Columnes la combinació de les quals no es pot repetir. Ctrl+clic per a triar-ne diverses."
+
+msgid "Compared with the last time the data went through this node. The first run is not compared."
+msgstr "Respecte a l'última vegada que les dades van passar per este node. La primera execució no es compara."
+
+msgid "Each column can only have one rule of empty values."
+msgstr "Cada columna només pot tindre una regla de buits."
+
+msgid "Expected geometry type"
+msgstr "Tipus de geometria esperat"
+
+msgid "Go on and warn"
+msgstr "Continuar i avisar"
+
+msgid "If a rule fails"
+msgstr "Si una regla falla"
+
+msgid "Line"
+msgstr "Línia"
+
+msgid "Maximum change in rows (%)"
+msgstr "Variació màxima de files (%)"
+
+msgid "Maximum empty values per column"
+msgstr "Màxim de buits per columna"
+
+msgid "Minimum number of rows"
+msgstr "Mínim de files"
+
+msgid "Point"
+msgstr "Punt"
+
+msgid "Polygon"
+msgstr "Polígon"
+
+msgid "Set at least one rule."
+msgstr "Configura almenys una regla."
+
+msgid "Stop the workflow before writing"
+msgstr "Parar el procés abans d'escriure"
+
+msgid "The maximum change must be a percentage, 0 or more."
+msgstr "La variació màxima ha de ser un percentatge, 0 o més."
+
+msgid "The minimum number of rows must be a whole number, 0 or more."
+msgstr "El mínim de files ha de ser un nombre enter, 0 o més."
+
+msgid "The percentage of empty values must be between 0 and 100."
+msgstr "El percentatge de buits ha d'estar entre 0 i 100."
+
+msgid "These columns are not in the input:"
+msgstr "Estes columnes no són en l'entrada:"
+
+msgid "Unique key"
+msgstr "Clau única"
+
+msgid "Valid geometries (none empty or invalid)"
+msgstr "Geometries vàlides (cap de buida ni invàlida)"
+
+msgid "Warnings go to the e-mails and the endpoint set up for errors in the workflow parameters."
+msgstr "Els avisos van als correus i a l'endpoint configurats per als errors en els paràmetres del procés."

@@ -80,6 +80,14 @@ class _StatusTestCase(SimpleTestCase):
             patcher = mock.patch.object(target, 'ETLstatus', fake_model)
             patcher.start()
             self.addCleanup(patcher.stop)
+        # Sin BD: el historial no se guarda y el recuento no consulta PostgreSQL
+        for name in ('start_run', 'finish_run'):
+            patcher = mock.patch.object(tasks.etl_history, name, return_value=None)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        patcher = mock.patch.object(tasks.etl_rowcount, 'ETL_ROW_COUNTS', False)
+        patcher.start()
+        self.addCleanup(patcher.stop)
         self.addCleanup(etl_cancel.end)
 
     def row(self, username='ana'):

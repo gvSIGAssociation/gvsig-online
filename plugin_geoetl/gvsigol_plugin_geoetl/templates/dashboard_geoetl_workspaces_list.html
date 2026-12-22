@@ -81,17 +81,33 @@ table.dataTable.no-footer { border-bottom: none !important; }
 #etl-table .btn-secondary:hover { background: #f5f0fb; border-color: #7b5ea7; }
 #etl-table .btn-secondary:active:not(:disabled):not(.disabled) { background: #e8dcf5; }
 #etl-table .btn-light .fa-play { color: var(--pl-accent); }
-.etl-status-icons { display: flex; align-items: center; gap: 6px; white-space: nowrap; min-width: 120px; }
-.etl-ws-progress { display: none; width: 110px; }
+.etl-status-icons { display: flex; align-items: center; gap: 6px; white-space: nowrap; min-width: 96px; }
+.etl-ws-progress { display: none; width: 80px; }
 .etl-ws-progress .progress { height: 10px; margin: 0; background: #e8eef3; border-radius: 5px; overflow: hidden; }
 .etl-ws-progress .progress-bar { background-color: var(--pl-accent, #4a7fa5); transition: width 0.35s ease; }
 /* Última ejecución: fecha arriba y hora debajo; tiempo de ejecución en su columna */
 .etl-last-run, .etl-duration { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.etl-duration .fa-clock-o { color: #7b8a96; margin-right: 2px; }
+/* Pestaña «Llamadas externas (API)» */
+.etl-api-intro { font-size: 12px; }
+.etl-api-switch { font-weight: 600 !important; text-transform: none !important; letter-spacing: 0 !important; display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.etl-api-mono { font-family: monospace; font-size: 12px; }
+.etl-api-token-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.etl-api-token-row #etl-api-token-info { flex: 1; min-width: 12em; font-size: 12px; }
+.etl-api-example { font-size: 11px; white-space: pre-wrap; word-break: break-all; background: #f4f6f8; border: 1px solid #e8ecef; max-height: 180px; }
+.etl-api-notes { font-size: 12px; padding-left: 18px; margin: 8px 0 0; }
 /* Anchos por contenido: los datos cortos (fechas, tiempos, usuario, botones) se ajustan a lo que muestran y
    no se cortan; nombre y descripción se reparten el resto, la descripción en varias líneas si hace falta. */
 .pl-table th.etl-col-fit, .pl-table td.etl-col-fit { width: 1%; white-space: nowrap; }
 .pl-table th.etl-col-fit.etl-col-head-wrap { white-space: normal; min-width: 6.5em; }
 .pl-table td.etl-col-name { min-width: 10em; }
+/* 16 columnas: menos relleno lateral que el resto de listas para que quepan sin desbordar */
+#etl-table thead th, #etl-table tbody td, #etl-concat-table thead th, #etl-concat-table tbody td { padding-left: 8px; padding-right: 8px; }
+#etl-table thead th.sorting, #etl-table thead th.sorting_asc, #etl-table thead th.sorting_desc,
+#etl-concat-table thead th.sorting, #etl-concat-table thead th.sorting_asc, #etl-concat-table thead th.sorting_desc { padding-right: 18px; }
+#etl-table tbody td .btn, #etl-concat-table tbody td .btn { padding: 4px 8px; }
+.pl-table th.etl-col-action, .pl-table td.etl-col-action { padding-left: 3px !important; padding-right: 3px !important; }
+.pl-table th.etl-col-action.sorting_disabled::after, .pl-table th.etl-col-action.sorting_disabled::before { display: none; }
 .pl-table td.etl-col-desc { min-width: 14em; white-space: normal; overflow-wrap: anywhere; }
 .pl-table td.etl-col-concat { min-width: 10em; white-space: normal; overflow-wrap: anywhere; }
 .etl-last-run span { display: block; }
@@ -158,6 +174,7 @@ table.dataTable.no-footer { border-bottom: none !important; }
 #etl-concat-table .btn-warning { background: transparent; border: 1px solid #f5d79e; color: #d08b00; }
 #etl-concat-table .btn-danger { background: transparent; border: 1px solid #e8bebe; color: #c0392b; }
 #etl-concat-table .btn-light .fa-play { color: var(--pl-accent); }
+
 </style>
 {% endblock %}
 
@@ -175,6 +192,9 @@ table.dataTable.no-footer { border-bottom: none !important; }
 						<input type="text" class="form-control" id="etl-search" placeholder="{% trans 'Search...' %}">
 						<button class="btn-search" type="button" id="etl-search-btn"><i class="fa fa-search"></i></button>
 					</div>
+					<a id="button-run-history" href="{% url 'etl_run_history_page' %}" class="btn-pl-add btn-pl-add--outline" title='{% trans "Last runs of all workflows" %}'>
+						<i class="fa fa-history"></i> {% trans "History" %}
+					</a>
 					<div class="pl-actions-tab {% if active_tab != 'concat' %}active{% endif %}" data-tab-actions="workflows">
 						<button id="button-clean" class="btn-pl-add btn-pl-add--outline" data-toggle="tooltip" data-placement="top" title='{% trans "Clean temporal tables" %}'>
 							<i class="fa fa-trash"></i> {% trans "Clean" %}
@@ -237,6 +257,7 @@ table.dataTable.no-footer { border-bottom: none !important; }
 							<th></th>
 							<th></th>
 							<th></th>
+							<th></th>
 						</tr>
 					</thead>
 					<tbody>
@@ -273,6 +294,7 @@ table.dataTable.no-footer { border-bottom: none !important; }
 							<td>{{ workspace.description }}</td>
 							<td>{{ workspace.periodicity }}</td>
 							<td>{{ workspace.username }}</td>
+							<td></td>
 							<td></td>
 							<td></td>
 							<td></td>
@@ -957,6 +979,7 @@ table.dataTable.no-footer { border-bottom: none !important; }
 						<li><a data-toggle="tab" href="#userparams">{% trans "User Parameters" %}</a></li>
 						<li><a data-toggle="tab" href="#schedulemails">{% trans "Schedule e-mails" %}</a></li>
 						<li><a data-toggle="tab" href="#endpoint">{% trans "Endpoint Parameters" %}</a></li>
+						<li><a data-toggle="tab" href="#apiparams">{% trans "External calls (API)" %}</a></li>
 					</ul>
 										<div class="tab-content" style="padding-top:16px;">
 						<div id="sqlparams" class="tab-pane active">
@@ -1154,6 +1177,42 @@ table.dataTable.no-footer { border-bottom: none !important; }
 										{% trans "Send to endpoint if process fails" %}
 									</label>
 								</div>
+							</div>
+						</div>
+						<div id="apiparams" class="tab-pane">
+							<p class="text-muted etl-api-intro">{% trans "Other systems can run this workflow with a call to its URL. The call must always be authenticated with a gvSIG Online user who can run the workflow (JWT, Basic or OpenID token) and carry this workflow's own token. Saved changes here apply at once: they do not depend on the «Set parameters» button." %}</p>
+							<label class="etl-api-switch">
+								<input type="checkbox" id="etl-api-enabled">
+								{% trans "Allow running this workflow from other systems" %}
+							</label>
+							<div id="etl-api-error" class="alert alert-danger" style="display:none"></div>
+							<div id="etl-api-details" style="display:none">
+								<div id="etl-api-new-token" class="alert alert-warning" style="display:none">
+									<strong>{% trans "Copy the token now: it will not be shown again." %}</strong>
+									<div class="input-group input-group-sm" style="margin-top:6px">
+										<input type="text" id="etl-api-token" class="form-control etl-api-mono" readonly>
+										<span class="input-group-btn"><button type="button" class="btn btn-default etl-api-copy" data-target="#etl-api-token" title="{% trans 'Copy' %}"><i class="fa fa-clipboard"></i></button></span>
+									</div>
+								</div>
+								<label>{% trans "URL to run it (POST)" %}</label>
+								<div class="input-group input-group-sm">
+									<input type="text" id="etl-api-url" class="form-control etl-api-mono" readonly>
+									<span class="input-group-btn"><button type="button" class="btn btn-default etl-api-copy" data-target="#etl-api-url" title="{% trans 'Copy' %}"><i class="fa fa-clipboard"></i></button></span>
+								</div>
+								<label style="margin-top:10px">{% trans "Token" %}</label>
+								<div class="etl-api-token-row">
+									<span id="etl-api-token-info" class="text-muted"></span>
+									<button type="button" class="btn btn-default btn-sm" id="etl-api-regenerate"><i class="fa fa-refresh"></i> {% trans "Regenerate" %}</button>
+									<button type="button" class="btn btn-default btn-sm" id="etl-api-revoke" style="color:#c0392b"><i class="fa fa-ban"></i> {% trans "Revoke" %}</button>
+								</div>
+								<label style="margin-top:10px">{% trans "Example" %}</label>
+								<pre id="etl-api-example" class="etl-api-example"></pre>
+								<ul class="etl-api-notes text-muted">
+									<li id="etl-api-note-params"></li>
+									<li id="etl-api-note-interval"></li>
+									<li>{% trans "If the workflow is already running, the call is rejected (409). The run appears in the history as launched by the API." %}</li>
+									<li id="etl-api-note-status"></li>
+								</ul>
 							</div>
 						</div>
 					</div>
@@ -1815,6 +1874,19 @@ function setSqlAfterValue(val) {
 			"render": function ( data, type, row ) {
 				var filter = 'tr[data-workspaceid="' + data[0] + '"]';
 				var dataset = $('#etl-table').find(filter).data();
+				if (dataset['editable'] || dataset['editablerestrictedly']) {
+					return '<a name="button-versions-workspace-etl" href="/gvsigonline/etl/versions/' + data[0] + '/" data-toggle="tooltip" data-placement="bottom" title="' + '{% trans "Versions" %}' + '" class="btn btn-default"><i class="fa fa-code-fork"></i></a>';
+				}
+				else {
+					return '';
+				}
+			}
+		},{
+			"targets": -4,
+			"data": null,
+			"render": function ( data, type, row ) {
+				var filter = 'tr[data-workspaceid="' + data[0] + '"]';
+				var dataset = $('#etl-table').find(filter).data();
 				if (dataset['editable']) {
 					return '<button type="button" name="button-update-workspace-etl" data-toggle="tooltip" data-placement="bottom" title="' + '{% trans "Update workflow" %}' + '" class="btn btn-warning"><i class="fa fa-edit"></i></button>';
 				}
@@ -1823,7 +1895,7 @@ function setSqlAfterValue(val) {
 				}
 			}
 		},{
-			"targets": -4,
+			"targets": -5,
 			"data": null,
 			"render": function ( data, type, row ) {
 				var filter = 'tr[data-workspaceid="' + data[0] + '"]';
@@ -1836,7 +1908,7 @@ function setSqlAfterValue(val) {
 				}
 			}
 		},{
-			"targets": -5,
+			"targets": -6,
 			"data": null,
 			"render": function ( data, type, row ) {
 				var filter = 'tr[data-workspaceid="' + data[0] + '"]';
@@ -1857,7 +1929,9 @@ function setSqlAfterValue(val) {
 			"orderable": false,
 			"searchable": false
 		},
-		{ "targets": [0, 1, 2, 3, 8, 9, -1, -2, -3, -4, -5], "className": "etl-col-fit" },
+		{ "targets": [0, 1, 2, 3, 8, 9], "className": "etl-col-fit" },
+		{ "targets": [1, -1, -2, -3, -4, -5, -6], "orderable": false },
+		{ "targets": [-1, -2, -3, -4, -5, -6], "className": "etl-col-fit etl-col-action" },
 		{ "targets": [4, 5], "className": "etl-col-fit etl-col-head-wrap" },
 		{ "targets": 6, "className": "etl-col-name" },
 		{ "targets": 7, "className": "etl-col-desc" }],
@@ -1979,7 +2053,9 @@ function setSqlAfterValue(val) {
 				data: null,
 				defaultContent: '<button type="button" name="button-run-concat-workspace" data-toggle="tooltip" data-placement="bottom" title="{% trans "Run workflow" %}" class="btn btn-light"><i class="fa fa-play"></i></button>'
 			},
-			{ targets: [0, 1, 2, 7, 8, -1, -2], className: 'etl-col-fit' },
+			{ targets: [0, 1, 2, 7, 8], className: 'etl-col-fit' },
+			{ targets: [1, -1, -2], orderable: false },
+			{ targets: [-1, -2], className: 'etl-col-fit etl-col-action' },
 			{ targets: [3, 4], className: 'etl-col-fit etl-col-head-wrap' },
 			{ targets: 5, className: 'etl-col-name' },
 			{ targets: 6, className: 'etl-col-desc' },
@@ -3170,8 +3246,14 @@ function setSqlAfterValue(val) {
 			el.empty().removeAttr("title");
 			return;
 		}
-		el.text(formatDuration(duration) || '\u2014')
-			.attr("title", '{% trans "Finished at" %} ' + end);
+		var text = formatDuration(duration);
+		el.empty().attr("title", '{% trans "Finished at" %} ' + end);
+		if (text) {
+			// Reloj a la izquierda de lo que duró
+			el.append('<i class="fa fa-clock-o" aria-hidden="true"></i> ').append(document.createTextNode(text));
+		} else {
+			el.text('\u2014');
+		}
 	}
 
     function actualizarInfoPanel(data){
@@ -3354,4 +3436,94 @@ function setSqlAfterValue(val) {
 <script type="text/javascript" src="{% static "js/TableShape.js" %}"></script>
 <script type="text/javascript" src="{% static "js/etl_templates.js" %}?v=rt-search-1"></script>
 
+<script>
+// Pestaña «Llamadas externas (API)» de «Establecer parámetros»: se guarda al momento, no con el botón del modal
+(function () {
+	var TXT = {
+		tokenInfo: '{% filter escapejs %}{% trans "Token ending in …{hint}, created on {date}." %}{% endfilter %}',
+		noToken: '{% filter escapejs %}{% trans "There is no token: regenerate one to accept calls." %}{% endfilter %}',
+		params: '{% filter escapejs %}{% trans "Parameters you can send: {list}. Texts cannot contain quotes, semicolons, backslashes, «--», «/*» or «..»." %}{% endfilter %}',
+		noParams: '{% filter escapejs %}{% trans "This workflow has no user parameters: the call runs it as it is saved." %}{% endfilter %}',
+		concat: '{% filter escapejs %}{% trans "A concatenation does not take parameters." %}{% endfilter %}',
+		interval: '{% filter escapejs %}{% trans "At most one call every {n} s (otherwise 429)." %}{% endfilter %}',
+		status: '{% filter escapejs %}{% trans "Status of the last run (GET, same authentication): {url}" %}{% endfilter %}',
+		confirmRegenerate: '{% filter escapejs %}{% trans "The current token will stop working. Continue?" %}{% endfilter %}',
+		confirmRevoke: '{% filter escapejs %}{% trans "The token is deleted and the workflow stops accepting calls. Continue?" %}{% endfilter %}',
+		error: '{% filter escapejs %}{% trans "Could not change the external calls of this workflow." %}{% endfilter %}',
+		copied: '{% filter escapejs %}{% trans "Copied" %}{% endfilter %}'
+	};
+	var state = null;
+
+	function wsId() { return $('#modal-set-parameters-workspace #etl_id').val(); }
+	function pad(n) { return ('0' + n).slice(-2); }
+	function fmtDate(iso) {
+		var d = new Date(iso);
+		return isNaN(d.getTime()) ? '' : pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
+	}
+
+	function render(data, token) {
+		state = data;
+		$('#etl-api-error').hide();
+		$('#etl-api-enabled').prop('checked', !!data.enabled);
+		$('#etl-api-details').toggle(!!data.enabled || !!data.has_token);
+		$('#etl-api-url').val(data.run_url);
+		$('#etl-api-new-token').toggle(!!token);
+		$('#etl-api-token').val(token || '');
+		$('#etl-api-token-info').text(data.has_token
+			? TXT.tokenInfo.replace('{hint}', data.hint).replace('{date}', fmtDate(data.token_created))
+			: TXT.noToken);
+		$('#etl-api-revoke').toggle(!!data.has_token);
+		var body = '';
+		if (data.parameters.length && !data.concat) {
+			var example = {};
+			data.parameters.forEach(function (p) { example[p] = '…'; });
+			body = " \\\n  -H 'Content-Type: application/json' \\\n  -d '" + JSON.stringify({parameters: example}) + "'";
+		}
+		$('#etl-api-example').text("curl -X POST '" + data.run_url + "' \\\n  -u <user>:<password> \\\n  -H '" +
+			data.header + ": " + (token || '<token>') + "'" + body);
+		$('#etl-api-note-params').text(data.concat ? TXT.concat : (data.parameters.length
+			? TXT.params.replace('{list}', data.parameters.join(', ')) : TXT.noParams));
+		$('#etl-api-note-interval').text(TXT.interval.replace('{n}', data.min_interval)).toggle(data.min_interval > 0);
+		$('#etl-api-note-status').text(TXT.status.replace('{url}', data.status_url));
+	}
+
+	function call(action) {
+		return $.ajax({
+			type: 'POST', url: '/gvsigonline/etl/etl_api_settings/', data: {id: wsId(), action: action},
+			beforeSend: function (xhr) { xhr.setRequestHeader('X-CSRFToken', Cookies.get('csrftoken')); }
+		}).done(function (data) {
+			render(data, data.token);
+		}).fail(function () {
+			$('#etl-api-error').text(TXT.error).show();
+			if (state) { $('#etl-api-enabled').prop('checked', !!state.enabled); }
+		});
+	}
+
+	$('#modal-set-parameters-workspace').on('show.bs.modal', function () {
+		state = null;
+		$('#etl-api-details, #etl-api-new-token, #etl-api-error').hide();
+		$('#etl-api-enabled').prop('checked', false);
+		if (wsId()) { call('get'); }
+	});
+	$('#etl-api-enabled').on('change', function () { call(this.checked ? 'enable' : 'disable'); });
+	$('#etl-api-regenerate').on('click', function () {
+		if (!state || !state.has_token || window.confirm(TXT.confirmRegenerate)) { call('regenerate'); }
+	});
+	$('#etl-api-revoke').on('click', function () {
+		if (window.confirm(TXT.confirmRevoke)) { call('revoke'); }
+	});
+	$('#apiparams').on('click', '.etl-api-copy', function () {
+		var input = $($(this).data('target'));
+		input.trigger('select');
+		var btn = $(this);
+		var done = function () { btn.attr('data-original-title', TXT.copied).tooltip('show'); setTimeout(function () { btn.tooltip('hide'); }, 1200); };
+		if (navigator.clipboard && window.isSecureContext) {
+			navigator.clipboard.writeText(input.val()).then(done);
+		} else {
+			document.execCommand('copy');
+			done();
+		}
+	});
+})();
+</script>
 {% endblock %}

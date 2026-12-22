@@ -17,6 +17,7 @@ class UUIDConverter:
 register_converter(UUIDConverter, 'uuid')
 
 from gvsigol_plugin_geoetl import views_templates
+from gvsigol_plugin_geoetl import views_api
 from gvsigol_plugin_geoetl.assistant.views import (
     etl_assistant, etl_assistant_cancel, etl_assistant_columns, etl_assistant_options, etl_assistant_stream,
 )
@@ -60,6 +61,18 @@ urlpatterns = [
     path('etl/etl_list_canvas_status/', views.etl_list_canvas_status, name='etl_list_canvas_status'),
     path('etl/etl_task_status/<str:task_id>/', views.etl_task_status, name='etl_task_status'),
     path('etl/etl_stop_canvas/', views.etl_stop_canvas, name='etl_stop_canvas'),
+    path('etl/etl_run_history/', views.etl_run_history, name='etl_run_history'),
+    path('etl/history/', views.etl_run_history_page, name='etl_run_history_page'),
+    # Versiones de cada proceso
+    path('etl/versions/<int:id_ws>/', views.etl_versions_page, name='etl_versions_page'),
+    path('etl/versions/<int:id_ws>/list/', views.etl_versions_list, name='etl_versions_list'),
+    path('etl/versions/<int:id_ws>/diff/', views.etl_versions_diff, name='etl_versions_diff'),
+    path('etl/versions/<int:id_ws>/restore/', views.etl_versions_restore, name='etl_versions_restore'),
+    path('etl/versions/<int:id_ws>/<int:number>/download/', views.etl_versions_download, name='etl_versions_download'),
+    # Lanzar procesos desde fuera (API con token por proceso) y su gestión desde la lista
+    path('etl/api/workflows/<int:id_ws>/run/', views_api.WorkflowRunView.as_view(), name='etl_api_workflow_run'),
+    path('etl/api/workflows/<int:id_ws>/status/', views_api.WorkflowStatusView.as_view(), name='etl_api_workflow_status'),
+    path('etl/etl_api_settings/', views_api.etl_api_settings, name='etl_api_settings'),
     path('etl/etl_ai_action_generate/', views.etl_ai_action_generate, name='etl_ai_action_generate'),
     path('etl/etl_ai_action_suggest_schema/', views.etl_ai_action_suggest_schema, name='etl_ai_action_suggest_schema'),
     path('etl/etl_ai_action_suggest_from_instruction/', views.etl_ai_action_suggest_from_instruction, name='etl_ai_action_suggest_from_instruction'),

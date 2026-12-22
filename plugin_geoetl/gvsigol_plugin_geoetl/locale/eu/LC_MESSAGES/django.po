@@ -1441,3 +1441,303 @@ msgstr "Exekuzio-denbora"
 
 msgid "Finished at"
 msgstr "Amaiera"
+
+# GeoETL: historial de ejecuciones, recuento de filas y vista previa
+msgid "Last runs of all workflows"
+msgstr "Prozesu guztien azken exekuzioak"
+
+msgid "History"
+msgstr "Historia"
+
+msgid "Execution history"
+msgstr "Exekuzioen historia"
+
+msgid "Refresh"
+msgstr "Freskatu"
+
+msgid "All workflows"
+msgstr "Prozesu guztiak"
+
+#, python-format
+msgid "The last %(n)s runs of all workflows are kept."
+msgstr "Prozesu guztien azken %(n)s exekuzioak gordetzen dira."
+
+msgid "Launched"
+msgstr "Abiarazlea"
+
+msgid "Start"
+msgstr "Hasiera"
+
+msgid "Message"
+msgstr "Mezua"
+
+msgid "Unsaved canvas"
+msgstr "Gorde gabeko oihala"
+
+msgid "Manual"
+msgstr "Eskuz"
+
+msgid "From the editor"
+msgstr "Editoretik"
+
+msgid "Scheduled"
+msgstr "Programatua"
+
+msgid "Preview"
+msgstr "Aurrebista"
+
+msgid "Stopped"
+msgstr "Geldituta"
+
+msgid "Stopping…"
+msgstr "Gelditzen…"
+
+msgid "No runs yet."
+msgstr "Oraindik ez dago exekuziorik."
+
+msgid "This workflow has no runs in the history."
+msgstr "Prozesu honek ez du exekuziorik historian."
+
+msgid "Could not load the history."
+msgstr "Ezin izan da historia kargatu."
+
+msgid "Rows"
+msgstr "Errenkadak"
+
+msgid "Rows so far"
+msgstr "Orain arteko errenkadak"
+
+msgid "Estimated rows (the table was too big to count in time)"
+msgstr "Errenkada kopuru estimatua (taula handiegia zen garaiz zenbatzeko)"
+
+msgid "Preview data"
+msgstr "Datuen aurrebista"
+
+msgid "Run up to here with the first rows"
+msgstr "Exekutatu hona arte lehen errenkadekin"
+
+msgid "Running…"
+msgstr "Exekutatzen…"
+
+msgid "Running the preview… The ETL Visualizer will open here when it finishes."
+msgstr "Aurrebista exekutatzen… ETL Visualizer hemen irekiko da amaitzean."
+
+msgid "{from}–{to} of {count} runs"
+msgstr "{count} exekuziotatik {from}–{to}"
+
+
+# Versiones, Comprobar datos y llamadas externas (API)
+
+msgid "(empty)"
+msgstr "(hutsik)"
+
+msgid "+{n} nodes"
+msgstr "+{n} nodo"
+
+msgid "A concatenation does not take parameters."
+msgstr "Kateatze batek ez du parametrorik onartzen."
+
+#, python-format
+msgid "A version is kept every time the workflow is saved (the last %(n)s). Restoring a version creates a new one with its content: nothing is deleted."
+msgstr "Prozesua gordetzen den bakoitzean bertsio bat gordetzen da (azken %(n)s). Bertsio bat leheneratzeak beste bat sortzen du haren edukiarekin: ez da ezer ezabatzen."
+
+msgid "API"
+msgstr "APIa"
+
+msgid "Added connections"
+msgstr "Gehitutako konexioak"
+
+msgid "Added nodes"
+msgstr "Gehitutako nodoak"
+
+msgid "Allow running this workflow from other systems"
+msgstr "Baimendu beste sistemek prozesu hau abiaraztea"
+
+msgid "At most one call every {n} s (otherwise 429)."
+msgstr "Gehienez dei bat {n} s-ro (bestela, 429)."
+
+msgid "Author"
+msgstr "Egilea"
+
+msgid "Before versions existed"
+msgstr "Bertsioen aurretik"
+
+msgid "Changes"
+msgstr "Aldaketak"
+
+msgid "Check Data"
+msgstr "Datuak egiaztatu"
+
+msgid "Choose two different versions."
+msgstr "Aukeratu bi bertsio desberdin."
+
+msgid "Copied"
+msgstr "Kopiatuta"
+
+msgid "Copy"
+msgstr "Kopiatu"
+
+msgid "Copy the token now: it will not be shown again."
+msgstr "Kopiatu tokena orain: ez da berriro erakutsiko."
+
+msgid "Could not change the external calls of this workflow."
+msgstr "Ezin izan dira aldatu prozesu honen kanpoko deiak."
+
+msgid "Could not compare the versions."
+msgstr "Ezin izan dira bertsioak alderatu."
+
+msgid "Could not load the versions."
+msgstr "Ezin izan dira bertsioak kargatu."
+
+msgid "Could not restore the version."
+msgstr "Ezin izan da bertsioa leheneratu."
+
+msgid "Current"
+msgstr "Uneko"
+
+msgid "Date"
+msgstr "Data"
+
+msgid "Download"
+msgstr "Deskargatu"
+
+msgid "Example"
+msgstr "Adibidea"
+
+msgid "External calls (API)"
+msgstr "Kanpoko deiak (APIa)"
+
+msgid "First version"
+msgstr "Lehen bertsioa"
+
+msgid "From version"
+msgstr "Bertsio honetatik"
+
+msgid "If the workflow is already running, the call is rejected (409). The run appears in the history as launched by the API."
+msgstr "Prozesua dagoeneko exekutatzen ari bada, deia baztertu egiten da (409). Exekuzioa APIak abiarazitako gisa agertzen da historian."
+
+msgid "No changes"
+msgstr "Aldaketarik ez"
+
+msgid "Nodes with different parameters"
+msgstr "Parametro desberdinak dituzten nodoak"
+
+msgid "Origin"
+msgstr "Jatorria"
+
+msgid "Other systems can run this workflow with a call to its URL. The call must always be authenticated with a gvSIG Online user who can run the workflow (JWT, Basic or OpenID token) and carry this workflow's own token. Saved changes here apply at once: they do not depend on the «Set parameters» button."
+msgstr "Beste sistema batzuek prozesu hau abiaraz dezakete haren URLari deituz. Deiak beti egon behar du autentifikatuta prozesua exekutatu dezakeen gvSIG Online erabiltzaile batekin (JWT, Basic edo OpenID tokena), eta prozesu honen token propioa eraman behar du. Hemen aldatzen duzuna berehala aplikatzen da: ez dago «Ezarri parametroak» botoiaren menpe."
+
+msgid "Parameters you can send: {list}. Texts cannot contain quotes, semicolons, backslashes, «--», «/*» or «..»."
+msgstr "Bidal ditzakezun parametroak: {list}. Testuek ezin dute izan komatxorik, puntu eta komarik, alderantzizko barrarik, «--», «/*» edo «..»."
+
+msgid "Regenerate"
+msgstr "Birsortu"
+
+msgid "Removed connections"
+msgstr "Kendutako konexioak"
+
+msgid "Removed nodes"
+msgstr "Kendutako nodoak"
+
+msgid "Renamed nodes"
+msgstr "Izena aldatutako nodoak"
+
+msgid "Restore"
+msgstr "Leheneratu"
+
+msgid "Restore version"
+msgstr "Leheneratu bertsioa"
+
+msgid "Restored from v{n}"
+msgstr "v{n}-tik leheneratua"
+
+msgid "Revoke"
+msgstr "Baliogabetu"
+
+msgid "Saved"
+msgstr "Gordeta"
+
+msgid "Saved versions of this workflow"
+msgstr "Prozesu honen gordetako bertsioak"
+
+msgid "See changes"
+msgstr "Ikusi aldaketak"
+
+msgid "Status of the last run (GET, same authentication): {url}"
+msgstr "Azken exekuzioaren egoera (GET, autentifikazio bera): {url}"
+
+msgid "The current token will stop working. Continue?"
+msgstr "Uneko tokenak funtzionatzeari utziko dio. Jarraitu?"
+
+msgid "The token is deleted and the workflow stops accepting calls. Continue?"
+msgstr "Tokena ezabatu egiten da eta prozesuak deiak onartzeari uzten dio. Jarraitu?"
+
+msgid "The two versions are identical."
+msgstr "Bi bertsioak berdinak dira."
+
+msgid "The workflow is running. Wait until it finishes to restore a version."
+msgstr "Prozesua exekutatzen ari da. Itxaron amaitu arte bertsio bat leheneratzeko."
+
+msgid "The workflow will get the content of version {n}. It is saved as a new version, so you can undo it by restoring the current one."
+msgstr "Prozesuak {n}. bertsioaren edukia hartuko du. Bertsio berri gisa gordetzen da; beraz, desegin dezakezu unekoa leheneratuz."
+
+msgid "There is no token: regenerate one to accept calls."
+msgstr "Ez dago tokenik: birsortu bat deiak onartzeko."
+
+msgid "This workflow has no user parameters: the call runs it as it is saved."
+msgstr "Prozesu honek ez du erabiltzaile-parametrorik: deiak gordeta dagoen bezala exekutatzen du."
+
+msgid "This workflow has no versions yet."
+msgstr "Prozesu honek ez du bertsiorik oraindik."
+
+msgid "To version"
+msgstr "Bertsio honetara"
+
+msgid "Token"
+msgstr "Tokena"
+
+msgid "Token ending in …{hint}, created on {date}."
+msgstr "…{hint} amaierako tokena, {date} egunean sortua."
+
+msgid "URL to run it (POST)"
+msgstr "Abiarazteko URLa (POST)"
+
+msgid "Uploaded"
+msgstr "Inportatua"
+
+msgid "Version"
+msgstr "Bertsioa"
+
+msgid "Version {n}"
+msgstr "{n}. bertsioa"
+
+msgid "Version {n} restored as version {m}."
+msgstr "{n}. bertsioa {m}. bertsio gisa leheneratu da."
+
+msgid "Versions"
+msgstr "Bertsioak"
+
+msgid "What has changed"
+msgstr "Zer aldatu den"
+
+msgid "{from}–{to} of {count} versions"
+msgstr "{from}–{to} / {count} bertsio"
+
+msgid "{n} connections"
+msgstr "{n} konexio"
+
+msgid "{n} modified"
+msgstr "{n} aldatuta"
+
+msgid "{n} moved"
+msgstr "{n} mugituta"
+
+msgid "{n} nodes"
+msgstr "{n} nodo"
+
+msgid "{n} nodes have only been moved on the canvas."
+msgstr "{n} nodo mihisean lekuz aldatu dira soilik."
+
+msgid "−{n} nodes"
+msgstr "−{n} nodo"

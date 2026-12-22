@@ -326,6 +326,7 @@ HANDLERS = {
     'trans_PadAttr': (_moved_to_end, _fields('attr')),
     'trans_FilterDupli': (_copies(2), _fields('attr')),
     'trans_Filter': (_same, _fields('attr')),
+    'trans_CheckData': (_same, _fields('unique-columns')),
     'trans_ModifyValue': (_same, _fields('attr')),
     'trans_Calculator': (_same, _fields('attr')),
     'trans_Reproject': (_same, _no_check),

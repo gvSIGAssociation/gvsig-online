@@ -1967,3 +1967,297 @@ msgstr "Temps d'execució"
 
 msgid "Finished at"
 msgstr "Acabat el"
+
+# GeoETL: historial de ejecuciones, recuento de filas y vista previa
+msgid "Last runs of all workflows"
+msgstr "Últimes execucions de tots els processos"
+
+msgid "History"
+msgstr "Historial"
+
+msgid "Execution history"
+msgstr "Historial d'execucions"
+
+msgid "Refresh"
+msgstr "Actualitza"
+
+msgid "All workflows"
+msgstr "Tots els processos"
+
+#, python-format
+msgid "The last %(n)s runs of all workflows are kept."
+msgstr "Es guarden les últimes %(n)s execucions de tots els processos."
+
+msgid "Launched"
+msgstr "Llançada"
+
+msgid "Start"
+msgstr "Inici"
+
+msgid "Message"
+msgstr "Missatge"
+
+msgid "Unsaved canvas"
+msgstr "Llenç sense guardar"
+
+msgid "Manual"
+msgstr "Manual"
+
+msgid "From the editor"
+msgstr "Des de l'editor"
+
+msgid "Scheduled"
+msgstr "Programada"
+
+msgid "Preview"
+msgstr "Previsualització"
+
+msgid "No runs yet."
+msgstr "Encara no hi ha execucions."
+
+msgid "This workflow has no runs in the history."
+msgstr "Este procés no té execucions en l'historial."
+
+msgid "Could not load the history."
+msgstr "No s'ha pogut carregar l'historial."
+
+msgid "Rows"
+msgstr "Files"
+
+msgid "Rows so far"
+msgstr "Files fins ara"
+
+msgid "Estimated rows (the table was too big to count in time)"
+msgstr "Files estimades (la taula era massa gran per a comptar-la a temps)"
+
+msgid "Preview data"
+msgstr "Previsualització de dades"
+
+msgid "Run up to here with the first rows"
+msgstr "Executar fins ací amb les primeres files"
+
+msgid "Running…"
+msgstr "Executant…"
+
+msgid "Running the preview… The ETL Visualizer will open here when it finishes."
+msgstr "Executant la previsualització… L'ETL Visualizer s'obrirà ací quan acabe."
+
+msgid "{from}–{to} of {count} runs"
+msgstr "{from}–{to} de {count} execucions"
+
+
+# Versiones, Comprobar datos y llamadas externas (API)
+
+msgid "(empty)"
+msgstr "(buit)"
+
+msgid "+{n} nodes"
+msgstr "+{n} nodes"
+
+msgid "A concatenation does not take parameters."
+msgstr "Una concatenació no admet paràmetres."
+
+#, python-format
+msgid "A version is kept every time the workflow is saved (the last %(n)s). Restoring a version creates a new one with its content: nothing is deleted."
+msgstr "Cada vegada que es guarda el procés es conserva una versió (les últimes %(n)s). Restaurar una versió en crea una de nova amb el seu contingut: no s'esborra res."
+
+msgid "API"
+msgstr "API"
+
+msgid "Added connections"
+msgstr "Connexions afegides"
+
+msgid "Added nodes"
+msgstr "Nodes afegits"
+
+msgid "Allow running this workflow from other systems"
+msgstr "Permetre que altres sistemes llancen este procés"
+
+msgid "At most one call every {n} s (otherwise 429)."
+msgstr "Com a màxim una crida cada {n} s (si no, 429)."
+
+msgid "Author"
+msgstr "Autor"
+
+msgid "Before versions existed"
+msgstr "Abans de les versions"
+
+msgid "Changes"
+msgstr "Canvis"
+
+msgid "Check Data"
+msgstr "Comprovar dades"
+
+msgid "Choose two different versions."
+msgstr "Tria dues versions diferents."
+
+msgid "Copied"
+msgstr "Copiat"
+
+msgid "Copy"
+msgstr "Copia"
+
+msgid "Copy the token now: it will not be shown again."
+msgstr "Copia el token ara: no es tornarà a mostrar."
+
+msgid "Could not change the external calls of this workflow."
+msgstr "No s'han pogut canviar les crides externes d'este procés."
+
+msgid "Could not compare the versions."
+msgstr "No s'han pogut comparar les versions."
+
+msgid "Could not load the versions."
+msgstr "No s'han pogut carregar les versions."
+
+msgid "Could not restore the version."
+msgstr "No s'ha pogut restaurar la versió."
+
+msgid "Current"
+msgstr "Actual"
+
+msgid "Date"
+msgstr "Data"
+
+msgid "Download"
+msgstr "Descarrega"
+
+msgid "Example"
+msgstr "Exemple"
+
+msgid "External calls (API)"
+msgstr "Crides externes (API)"
+
+msgid "First version"
+msgstr "Primera versió"
+
+msgid "From version"
+msgstr "Des de la versió"
+
+msgid "If the workflow is already running, the call is rejected (409). The run appears in the history as launched by the API."
+msgstr "Si el procés ja s'està executant, la crida es rebutja (409). L'execució apareix en l'historial com a llançada per l'API."
+
+msgid "No changes"
+msgstr "Sense canvis"
+
+msgid "Nodes with different parameters"
+msgstr "Nodes amb paràmetres diferents"
+
+msgid "Origin"
+msgstr "Origen"
+
+msgid "Other systems can run this workflow with a call to its URL. The call must always be authenticated with a gvSIG Online user who can run the workflow (JWT, Basic or OpenID token) and carry this workflow's own token. Saved changes here apply at once: they do not depend on the «Set parameters» button."
+msgstr "Altres sistemes poden llançar este procés amb una crida a la seua URL. La crida sempre ha d'anar autenticada amb un usuari de gvSIG Online que puga executar el procés (JWT, Basic o token d'OpenID) i portar el token propi d'este procés. El que canvies ací s'aplica al moment: no depén del botó «Establir paràmetres»."
+
+msgid "Parameters you can send: {list}. Texts cannot contain quotes, semicolons, backslashes, «--», «/*» or «..»."
+msgstr "Paràmetres que pots enviar: {list}. Els textos no poden portar cometes, punt i coma, barres invertides, «--», «/*» ni «..»."
+
+msgid "Regenerate"
+msgstr "Regenera"
+
+msgid "Removed connections"
+msgstr "Connexions eliminades"
+
+msgid "Removed nodes"
+msgstr "Nodes eliminats"
+
+msgid "Renamed nodes"
+msgstr "Nodes reanomenats"
+
+msgid "Restore"
+msgstr "Restaura"
+
+msgid "Restore version"
+msgstr "Restaurar versió"
+
+msgid "Restored from v{n}"
+msgstr "Restaurada des de v{n}"
+
+msgid "Revoke"
+msgstr "Revoca"
+
+msgid "Saved"
+msgstr "Guardat"
+
+msgid "Saved versions of this workflow"
+msgstr "Versions guardades d'este procés"
+
+msgid "See changes"
+msgstr "Veure canvis"
+
+msgid "Status of the last run (GET, same authentication): {url}"
+msgstr "Estat de l'última execució (GET, mateixa autenticació): {url}"
+
+msgid "The current token will stop working. Continue?"
+msgstr "El token actual deixarà de funcionar. Vols continuar?"
+
+msgid "The token is deleted and the workflow stops accepting calls. Continue?"
+msgstr "S'esborra el token i el procés deixa d'acceptar crides. Vols continuar?"
+
+msgid "The two versions are identical."
+msgstr "Les dues versions són iguals."
+
+msgid "The workflow is running. Wait until it finishes to restore a version."
+msgstr "El procés s'està executant. Espera que acabe per a restaurar una versió."
+
+msgid "The workflow will get the content of version {n}. It is saved as a new version, so you can undo it by restoring the current one."
+msgstr "El procés prendrà el contingut de la versió {n}. Es guarda com una versió nova, així que pots desfer-ho restaurant l'actual."
+
+msgid "There is no token: regenerate one to accept calls."
+msgstr "No hi ha cap token: regenera'n un per a acceptar crides."
+
+msgid "This workflow has no user parameters: the call runs it as it is saved."
+msgstr "Este procés no té paràmetres d'usuari: la crida l'executa tal com està guardat."
+
+msgid "This workflow has no versions yet."
+msgstr "Este procés encara no té versions."
+
+msgid "To version"
+msgstr "Fins a la versió"
+
+msgid "Token"
+msgstr "Token"
+
+msgid "Token ending in …{hint}, created on {date}."
+msgstr "Token acabat en …{hint}, creat el {date}."
+
+msgid "URL to run it (POST)"
+msgstr "URL per a llançar-lo (POST)"
+
+msgid "Uploaded"
+msgstr "Importat"
+
+msgid "Version"
+msgstr "Versió"
+
+msgid "Version {n}"
+msgstr "Versió {n}"
+
+msgid "Version {n} restored as version {m}."
+msgstr "Versió {n} restaurada com a versió {m}."
+
+msgid "Versions"
+msgstr "Versions"
+
+msgid "What has changed"
+msgstr "Què ha canviat"
+
+msgid "{from}–{to} of {count} versions"
+msgstr "{from}–{to} de {count} versions"
+
+msgid "{n} connections"
+msgstr "{n} connexions"
+
+msgid "{n} modified"
+msgstr "{n} modificats"
+
+msgid "{n} moved"
+msgstr "{n} moguts"
+
+msgid "{n} nodes"
+msgstr "{n} nodes"
+
+msgid "{n} nodes have only been moved on the canvas."
+msgstr "{n} nodes només s'han mogut de lloc en el canvas."
+
+msgid "−{n} nodes"
+msgstr "−{n} nodes"

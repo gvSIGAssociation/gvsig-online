@@ -10,8 +10,8 @@ from .models import (ETLworkspaces, ETLstatus, cadastral_requests, SendEmails, S
 from gvsigol_services.models import Connection
 from gvsigol import settings
 
-from . import etl_tasks, views, etl_raster, etl_cancel, etl_security
-from .settings import GEOETL_DB, ETL_CANVAS_MAX_DELIVERIES
+from . import etl_tasks, views, etl_raster, etl_cancel, etl_security, etl_graph, etl_history, etl_rowcount, etl_preview, etl_quality
+from .settings import GEOETL_DB, ETL_CANVAS_MAX_DELIVERIES, ETL_PREVIEW_ROWS
 
 import psycopg2
 from psycopg2 import sql
@@ -132,6 +132,11 @@ def _mark_cancelled(status_id):
 
 def _run_canvas_background_impl(kwargs, task=None):
 
+    # Vista previa de un nodo («ejecutar hasta aquí»): ver etl_preview
+    preview = kwargs.get('preview') or None
+    if preview:
+        kwargs = dict(kwargs, concat=False)
+
     if kwargs["concat"]:
         listConcatIds = kwargs["jsonCanvas"]
 
@@ -141,472 +146,467 @@ def _run_canvas_background_impl(kwargs, task=None):
 
     errormsg = ''
     
-    for wspc in listConcatIds:
+    # Historial y recuento de filas: uno por ejecución, también en una concatenación
+    run = {'first': True, 'id': None, 'counter': None}
+    try:
+        for wspc in listConcatIds:
         
-        if kwargs["concat"]:
-            id_ws = kwargs["id_ws"]
-            etl_ws  = ETLworkspaces.objects.get(id=int(wspc))
-            jsonCanvas = json.loads(etl_ws.workspace)
-            username = kwargs["username"]
-            if etl_ws.parameters:
-                params = json.loads(etl_ws.parameters)
+            if kwargs["concat"]:
+                id_ws = kwargs["id_ws"]
+                etl_ws  = ETLworkspaces.objects.get(id=int(wspc))
+                jsonCanvas = json.loads(etl_ws.workspace)
+                username = kwargs["username"]
+                if etl_ws.parameters:
+                    params = json.loads(etl_ws.parameters)
+                else:
+                    params = etl_ws.parameters
             else:
-                params = etl_ws.parameters
-        else:
-            jsonCanvas = kwargs["jsonCanvas"]
-            id_ws = kwargs["id_ws"]
-            username = kwargs["username"]
-            params = kwargs["parameters"]
+                jsonCanvas = kwargs["jsonCanvas"]
+                id_ws = kwargs["id_ws"]
+                username = kwargs["username"]
+                params = kwargs["parameters"]
 
-        # Detenido mientras esperaba en la cola: el Stop va ligado a este task id
-        # para que un STOPPING antiguo no anule una ejecución programada posterior.
-        own_task_id = getattr(getattr(task, 'request', None), 'id', None) if task else None
-        previous = _status_row(id_ws, username)
-        if (previous and previous.status == etl_cancel.STOPPING and own_task_id
-                and previous.celery_task_id == str(own_task_id)):
-            _mark_cancelled(previous.pk)
-            break
-
-        if id_ws:
-            # Obtener el nombre del workspace para usar en el status
-            try:
-                etl_ws = ETLworkspaces.objects.get(id=int(wspc) if kwargs["concat"] else int(id_ws))
-                ws_name = etl_ws.name
-            except:
-                ws_name = 'workspace_' + str(id_ws)
-            
-            celery_task_id = getattr(getattr(task, 'request', None), 'id', None) if task else None
-            # Usar update_or_create para evitar duplicados (thread-safe)
-            defaults = {
-                'name': ws_name,
-                'message': 'Running',
-                'status': 'Running',
-                'last_exec': timezone.now(),
-                'visualizer_session_id': None,
-            }
-            if celery_task_id:
-                defaults['celery_task_id'] = str(celery_task_id)
-            statusModel, created = ETLstatus.objects.update_or_create(
-                id_ws=id_ws,
-                defaults=defaults,
-            )
-        else:
-            celery_task_id = getattr(getattr(task, 'request', None), 'id', None) if task else None
-            # Para canvas actuales (no guardados), usar get_or_create
-            defaults = {
-                'message': 'Running',
-                'status': 'Running',
-                'id_ws': None,
-                'last_exec': timezone.now(),
-                'visualizer_session_id': None,
-            }
-            if celery_task_id:
-                defaults['celery_task_id'] = str(celery_task_id)
-            statusModel, created = ETLstatus.objects.get_or_create(
-                name='current_canvas.' + username,
-                defaults=defaults,
-            )
-            if not created:
-                statusModel.message = 'Running'
-                statusModel.status = 'Running'
-                statusModel.last_exec = timezone.now()
-                statusModel.visualizer_session_id = None
-                if celery_task_id:
-                    statusModel.celery_task_id = str(celery_task_id)
-                statusModel.save()
-        
-        # Un nodo que no se ha aceptado en el editor llega como null: se avisa en lugar de romper el motor
-        # (antes la tarea fallaba al instante y el editor se quedaba en "Running" para siempre).
-        if any(item is None for item in jsonCanvas):
-            statusModel.message = ('ERROR: Hay nodos sin configurar. Abre los nodos cuya rueda esté en rojo, '
-                                   'revisa sus parámetros y pulsa Aceptar.')
-            statusModel.status = 'Error'
-            statusModel.save()
-            logger.error('ETL canvas con nodos sin configurar (elementos null)')
-            continue
-
-        _set_etl_celery_progress(task, 5, 'Running')
-        status_id = statusModel.pk
-        etl_cancel.begin(status_id)
-
-        # Propietario de los modelos guardados: el dueño del workspace (quien lo comparte da permiso de
-        # ejecución) o, en un canvas sin guardar, el usuario que ejecuta.
-        models_owner = username
-        if id_ws:
-            try:
-                workspace_owner = ETLworkspaces.objects.filter(id=id_ws).values_list('username', flat=True).first()
-                if workspace_owner:
-                    models_owner = workspace_owner
-            except Exception:
-                logger.exception('No se pudo determinar el propietario del workspace %s', id_ws)
-
-        # Permisos de conexión: quien envía el JSON desde el editor, o el dueño del workspace guardado
-        # (ejecuciones desde la lista y tareas programadas).
-        auth_username = kwargs.get('auth_username') or models_owner
-
-        nodes=[]
-        edges =[]
-
-        count = 0
-        for i in jsonCanvas:            
-            if i['type'] != 'draw2d.Connection':
-                nodes.append([count,i])
-                count+=1
-            else:
-                del i['id']
-                if i not in edges:
-                    edges.append(i)
-
-        g = etl_tasks.Graph(len(nodes))
-
-        for e in edges:
-            source = -1
-            target = -1
-            for n in nodes:
-                if e['source']['node'] == n[1]['id']:
-                    source = n[0]
-                elif e['target']['node'] == n[1]['id']:
-                    target = n[0]
-                elif source !=-1 and target !=-1:
-                    break
-            g.addEdge(source, target)
-
-        sortedList = g.topologicalSort()
-
-        tables_list_name =[]
-
-        move = []
-
-        loop_list = ['sin parámetro de usuario variable']
-
-        #### ordena ejecucion de salidas postgres ####
-        tupleOutputOrder = []
-        for s in sortedList:
-            for n in nodes:
-                if s == n[0]:
-                    if n[1]['type'].startswith('output_Postgis'):
-                        if 'order' in n[1]['entities'][0]['parameters'][0]:
-                            tupleOutputOrder.append((n[1]['entities'][0]['parameters'][0]['order'], n[0]))
-        
-        tupleOutputOrder.sort()
-
-        for ord in tupleOutputOrder:
-            sortedList.remove(ord[1])
-            sortedList.append(ord[1])
-        #### ####
-
-        #### Visualizer: layer order only. Session is created lazily when data
-        #### actually arrives at an output_Visualizer node.
-        visualizer_session = None
-        visualizer_node_order = {}   # node_id -> layer_order (0-based)
-        _vis_idx = 0
-        for s in sortedList:
-            for n in nodes:
-                if s == n[0] and n[1]['type'] == 'output_Visualizer':
-                    visualizer_node_order[n[1]['id']] = _vis_idx
-                    _vis_idx += 1
-        #### ####
-
-        try:
-
-            # El JSON del canvas llega del cliente: tipos de nodo y conexiones se validan aquí,
-            # no solo en el editor.
-            errormsg = 'ERROR: '
-            for n in nodes:
-                etl_security.resolve_node_function(etl_tasks, n[1].get('type'))
-            node_params = []
-            for n in nodes:
-                try:
-                    node_params.append(n[1]['entities'][0]['parameters'][0])
-                except (KeyError, IndexError, TypeError):
-                    pass
-            etl_security.assert_connections_allowed(
-                auth_username,
-                etl_security.canvas_connection_names(
-                    node_params,
-                    params if params and not statusModel.name.startswith('current_canvas') else None,
-                ),
-            )
-
-            if params and not statusModel.name.startswith('current_canvas'):
-                if len(params['sql-before']) > 0:
-                    executeSQL(params['db'], params['sql-before'])
-            
-                if params['checkbox-user-params'] == 'True':
-
-                    if params['radio-params-user'] == 'integer':
-                        loop_list = [*range(params['init-loop-integer-user-params'], params['end-loop-integer-user-params']+1, 1)]
-                    elif params['radio-params-user'] == 'postgres':
-                        loop_list = getLoopListFromPostgres(params)
-
-                json_user_params = params['json-user-params']
-
-            for iter_value in loop_list:
-
-                if params and not statusModel.name.startswith('current_canvas'):
-                    print('Valor del parámetro de usuario variable: '+str(iter_value))
-                    if params['checkbox-user-params'] == 'True':                    
-                        json_user_params[params['loop-user-params']] = iter_value
-
-                #going down the sorted list of tasks and executing them
-                total_nodes = max(len(sortedList), 1)
-                node_idx = 0
-                for s in sortedList:
-                    for n in nodes:
-                        if s == n[0]:
-                            
-                            #get parameters for the task
-                            try:
-                                parameters_copy = n[1]['entities'][0]['parameters'][0]
-                                parameters_copy['id'] = n[1]['id']
-                                tables_list_name.append(n[1]['id'])
-                                
-                            except:
-                                parameters_copy = {}
-
-                            if parameters_copy and wspc not in (None, ''):
-                                try:
-                                    parameters_copy['id_ws'] = int(wspc)
-                                except (TypeError, ValueError):
-                                    pass
-
-                            parameters = copy.deepcopy(parameters_copy)
-                            if n[1]['type'] in ('input_Model', 'output_ModelSave'):
-                                parameters['_models_owner'] = models_owner
-
-                            if params and not statusModel.name.startswith('current_canvas'):
-                                if json_user_params !={}:
-                                    for key in json_user_params:
-                                        for key2 in parameters:
-                                            if isinstance(parameters[key2], list):
-                                                for x in range (0, len(parameters[key2])):
-                                                    if '@@'+key+'@@' in parameters[key2][x]:
-                                                        if isinstance(parameters[key2][x], list):
-                                                            parameters[key2][x] = [
-                                                                item.replace('@@' + key + '@@', str(json_user_params[key]))
-                                                                if isinstance(item, str) else item
-                                                                for item in parameters[key2][x]
-                                                            ]
-                                                        else:
-                                                            parameters[key2][x] = parameters[key2][x].replace('@@' + key + '@@', str(json_user_params[key]))
-                                            else:
-                                                if '@@'+key+'@@' in str(parameters[key2]):
-                                                    parameters[key2] = parameters[key2].replace('@@'+key+'@@', str(json_user_params[key]))
-
-                            etl_cancel.check(force=True)
-                            print('Task ' + n[1]['type'] +' ('+n[1]['id']+ ') starts.')
-                            errormsg = 'ERROR: In '+n[1]['type'] +' ('+n[1]['id']+ ')' +' Node. '
-                            node_idx += 1
-                            pct = min(95, int(10 + (80 * node_idx / total_nodes)))
-                            step_msg = 'Running: n%s %s (%s/%s)' % (
-                                node_idx, n[1]['type'], node_idx, total_nodes
-                            )
-                            _set_etl_celery_progress(task, pct, step_msg)
-                            try:
-                                statusModel.message = step_msg
-                                statusModel.save(update_fields=['message'])
-                            except Exception:
-                                pass
-
-                            #execute input task
-                            if n[1]['type'].startswith('input'):
-
-                                if 'move' in parameters:
-                                    if parameters['move'] != '':
-                                        move.append(n[1])
-
-                                method_to_call = etl_security.resolve_node_function(etl_tasks, n[1]['type'])
-                                result = method_to_call(parameters)
-                                n.append(result)
-                                tables_list_name.append(result)
-                            
-                            #execute trasnformers or outputs tasks    
-                            else:
-                                # Orden de entradas: puertos del nodo + cualquier cable
-                                # a este nodo cuyo puerto no esté en la lista (caché draw2d stale).
-                                node_id = n[1]['id']
-                                input_port_names = [
-                                    ip['name'] for ip in (n[1].get('ports') or [])
-                                    if str(ip.get('name') or '').startswith('input')
-                                ]
-                                for e in edges:
-                                    tgt = e.get('target') or {}
-                                    if tgt.get('node') != node_id:
-                                        continue
-                                    tp = str(tgt.get('port') or '')
-                                    if tp.startswith('input') and tp not in input_port_names:
-                                        input_port_names.append(tp)
-
-                                for targetPort in input_port_names:
-                                    targetPortRepeated = False
-                                    for e in edges:
-                                        if e['target']['port'] != targetPort:
-                                            continue
-                                        if e['target'].get('node') and e['target']['node'] != node_id:
-                                            continue
-
-                                        sourceNode = e['source']['node']
-                                        sourcePort = e['source']['port']
-
-                                        for nd in nodes:
-                                            if nd[1]['id'] == sourceNode:
-
-                                                outputPortCounter = -1
-                                                for op in nd[1]['ports']:
-
-                                                    if op['name'].startswith('output'):
-                                                        outputPortCounter += 1
-                                                    if op['name'] == sourcePort:
-                                                        break
-                                                if 'data' in parameters:
-                                                    parameters['data'].append(nd[2][outputPortCounter])
-                                                else:
-                                                    parameters['data'] = [nd[2][outputPortCounter]]
-
-                                                break
-
-                                        # if more than one edge have the end in the same port
-                                        if targetPortRepeated is True:
-
-                                            result = etl_tasks.merge_tables(parameters['data'])
-                                            parameters['data'] = result
-                                            tables_list_name.append(result)
-
-                                        targetPortRepeated = True
-
-                                method_to_call = etl_security.resolve_node_function(etl_tasks, n[1]['type'])
-                                parameters['id'] = n[1]['id']
-
-                                if n[1]['type'] == 'output_Visualizer':
-                                    if not parameters.get('data'):
-                                        print('Task output_Visualizer ('+n[1]['id']+') skipped: no incoming data.')
-                                        continue
-
-                                    if visualizer_session is None:
-                                        run_key = f"{id_ws}_{username}_{timezone.now().isoformat()}"
-                                        visualizer_session = ETLVisualizerSession.objects.create(
-                                            run_key=run_key,
-                                            expires_at=timezone.now() + timedelta(hours=get_ttl_hours()),
-                                        )
-
-                                    layer_order = visualizer_node_order.get(n[1]['id'], 0)
-                                    parameters['_session_id'] = str(visualizer_session.session_id)
-                                    parameters['_layer_order'] = layer_order
-                                    if not parameters.get('layer-name', '').strip():
-                                        parameters['layer-name'] = f'Layer {layer_order + 1}'
-                                    if not parameters.get('layer-group', '').strip():
-                                        parameters['layer-group'] = 'Visualizer'
-
-                                if n[1]['type'] in ('output_RasterPublish', 'output_LayerPublish'):
-                                    parameters['_username'] = username
-
-                                result = method_to_call(parameters)
-                                tables_list_name.append(result)
-                                
-                                if not n[1]['type'].startswith('output'):
-                                    n.append(result)
-                                    
-                                    for table_name in result:
-                                        # Los ráster y modelos viajan como ruta de fichero: los limpia clean_old_temp_tables
-                                        if etl_raster.is_artifact_ref(table_name):
-                                            continue
-                                        TempETLTable.objects.update_or_create(table_name=table_name)
-
-            etl_cancel.check(force=True)
-
-            if move:
-                for m in move:
-                    parameters = m['entities'][0]['parameters'][0]
-                    method_to_call = etl_tasks.move (m['type'], parameters)
-
-            if params:
-                if len(params['sql-after']) > 0:
-                    executeSQL(params['db'], params['sql-after'])
-
-            _set_etl_celery_progress(task, 100, 'Process has been executed successfully')
-
-            if id_ws:
-                # Actualizar el status a Success (usar filter().first() por si hay duplicados residuales)
-                statusModel = ETLstatus.objects.filter(id_ws=id_ws).first()
-                if statusModel:
-                    statusModel.message = 'Process has been executed successfully'
-                    statusModel.status = 'Success'
-                    statusModel.visualizer_session_id = visualizer_session.session_id if visualizer_session else None
-                    statusModel.save()
-                
-                try:
-                    send_mail_params = SendEmails.objects.get(etl_ws_id = id_ws)
-                    if send_mail_params.send_after:
-                        em = send_mail_params.emails
-                        sendEmail(id_ws, 'Process has been executed successfully', 'Success', em.split(' '))
-                except Exception as ex:
-                    print('No se ha podido enviar el mail por: '+str(ex))
-                    
-                try:
-                    send_endpoint = SendEndpoint.objects.get(etl_ws_id = id_ws)
-                    if send_endpoint.send_after:
-                        requestEndpoint(id_ws)
-                except Exception as ex:
-                    print('No se ha podido hacer el request por: '+str(ex))
-            
-            
-            else:
-                statusModel = ETLstatus.objects.filter(name='current_canvas.'+username).first()
-                if statusModel:
-                    statusModel.message = 'Process has been executed successfully'
-                    statusModel.status = 'Success'
-                    statusModel.visualizer_session_id = visualizer_session.session_id if visualizer_session else None
-                    statusModel.save()
-            
-            delete_tables(tables_list_name)
-        
-        except Exception as e:
-            # Al cancelar su consulta, el nodo falla con QueryCanceled: también es una parada
-            if isinstance(e, etl_cancel.EtlCancelled) or etl_cancel.stop_requested(status_id):
-                _mark_cancelled(status_id)
-                delete_tables(tables_list_name)
+            # Detenido mientras esperaba en la cola: el Stop va ligado a este task id
+            # para que un STOPPING antiguo no anule una ejecución programada posterior.
+            own_task_id = getattr(getattr(task, 'request', None), 'id', None) if task else None
+            previous = _status_row(id_ws, username)
+            if (previous and previous.status == etl_cancel.STOPPING and own_task_id
+                    and previous.celery_task_id == str(own_task_id)):
+                _mark_cancelled(previous.pk)
                 break
 
-            logger.exception('Error running workspace')
-            
             if id_ws:
-                # Actualizar el status a Error (usar filter().first() por si hay duplicados residuales)
-                statusModel = ETLstatus.objects.filter(id_ws=id_ws).first()
-                if statusModel:
-                    statusModel.message = errormsg + str(e)
-                    statusModel.status = 'Error'
-                    statusModel.save()
-                
+                # Obtener el nombre del workspace para usar en el status
                 try:
-                    send_mail_params = SendEmails.objects.get(etl_ws_id = id_ws)
-                    if send_mail_params.send_fails:
-                        em = send_mail_params.emails
-                        sendEmail(id_ws, errormsg  + str(e), 'Error', em.split(' '))
-                except Exception as ex:
-                    print('No se ha podido enviar el mail por: '+str(ex))
-                    
-                    
-                try:
-                    send_endpoint = SendEndpoint.objects.get(etl_ws_id = id_ws)
-                    if send_endpoint.send_fails:
-                        requestEndpoint(id_ws)
-                except Exception as ex:
-                    print('No se ha podido hacer el request por: '+str(ex))
-
+                    etl_ws = ETLworkspaces.objects.get(id=int(wspc) if kwargs["concat"] else int(id_ws))
+                    ws_name = etl_ws.name
+                except:
+                    ws_name = 'workspace_' + str(id_ws)
+            
+                celery_task_id = getattr(getattr(task, 'request', None), 'id', None) if task else None
+                # Usar update_or_create para evitar duplicados (thread-safe)
+                defaults = {
+                    'name': ws_name,
+                    'message': 'Running',
+                    'status': 'Running',
+                    'visualizer_session_id': None,
+                }
+                if run['first']:
+                    # En una concatenación cada proceso vuelve a pasar por aquí: el inicio es el del primero
+                    defaults['last_exec'] = timezone.now()
+                    defaults['node_counts'] = None
+                if celery_task_id:
+                    defaults['celery_task_id'] = str(celery_task_id)
+                statusModel, created = ETLstatus.objects.update_or_create(
+                    id_ws=id_ws,
+                    defaults=defaults,
+                )
             else:
-                statusModel = ETLstatus.objects.filter(name='current_canvas.'+username).first()
-                if statusModel:
-                    statusModel.message = errormsg + str(e)
-                    statusModel.status = 'Error'
+                celery_task_id = getattr(getattr(task, 'request', None), 'id', None) if task else None
+                # Para canvas actuales (no guardados), usar get_or_create
+                defaults = {
+                    'message': 'Running',
+                    'status': 'Running',
+                    'id_ws': None,
+                    'last_exec': timezone.now(),
+                    'visualizer_session_id': None,
+                    'node_counts': None,
+                }
+                if celery_task_id:
+                    defaults['celery_task_id'] = str(celery_task_id)
+                statusModel, created = ETLstatus.objects.get_or_create(
+                    name='current_canvas.' + username,
+                    defaults=defaults,
+                )
+                if not created:
+                    statusModel.message = 'Running'
+                    statusModel.status = 'Running'
+                    statusModel.last_exec = timezone.now()
+                    statusModel.visualizer_session_id = None
+                    statusModel.node_counts = None
+                    if celery_task_id:
+                        statusModel.celery_task_id = str(celery_task_id)
                     statusModel.save()
-            
-            delete_tables(tables_list_name)
-            
-            logger.error('ERROR: In '+n[1]['type']+' Node. '+ str(e))
-            print('ERROR: In '+n[1]['type']+' Node. '+ str(e))
-            break
         
-    
+            if run['first']:
+                run['first'] = False
+                run_name = ''
+                if id_ws:
+                    run_name = ETLworkspaces.objects.filter(id=id_ws).values_list('name', flat=True).first() or statusModel.name
+                run['id'] = etl_history.start_run(
+                    statusModel, run_name, etl_history.trigger_of(kwargs), username, concat=kwargs['concat'])
+                run['counter'] = etl_rowcount.RunCounter(statusModel.pk)
+            counter = run['counter']
+
+            # Un nodo que no se ha aceptado en el editor llega como null: se avisa en lugar de romper el motor
+            # (antes la tarea fallaba al instante y el editor se quedaba en "Running" para siempre).
+            if any(item is None for item in jsonCanvas):
+                statusModel.message = ('ERROR: Hay nodos sin configurar. Abre los nodos cuya rueda esté en rojo, '
+                                       'revisa sus parámetros y pulsa Aceptar.')
+                statusModel.status = 'Error'
+                statusModel.save()
+                logger.error('ETL canvas con nodos sin configurar (elementos null)')
+                continue
+
+            _set_etl_celery_progress(task, 5, 'Running')
+            status_id = statusModel.pk
+            # Avisos de los nodos «Comprobar datos» configurados para avisar (no para parar)
+            etl_quality.reset_warnings()
+            etl_cancel.begin(status_id)
+
+            # Propietario de los modelos guardados: el dueño del workspace (quien lo comparte da permiso de
+            # ejecución) o, en un canvas sin guardar, el usuario que ejecuta.
+            models_owner = username
+            if id_ws:
+                try:
+                    workspace_owner = ETLworkspaces.objects.filter(id=id_ws).values_list('username', flat=True).first()
+                    if workspace_owner:
+                        models_owner = workspace_owner
+                except Exception:
+                    logger.exception('No se pudo determinar el propietario del workspace %s', id_ws)
+
+            # Permisos de conexión: quien envía el JSON desde el editor, o el dueño del workspace guardado
+            # (ejecuciones desde la lista y tareas programadas).
+            auth_username = kwargs.get('auth_username') or models_owner
+
+            nodes, edges, sortedList = etl_graph.build_graph(jsonCanvas)
+
+            tables_list_name =[]
+
+            move = []
+
+            loop_list = ['sin parámetro de usuario variable']
+
+            #### Visualizer: layer order only. Session is created lazily when data
+            #### actually arrives at an output_Visualizer node.
+            visualizer_session = None
+            visualizer_node_order = {}   # node_id -> layer_order (0-based)
+            _vis_idx = 0
+            for s in sortedList:
+                for n in nodes:
+                    if s == n[0] and n[1]['type'] == 'output_Visualizer':
+                        visualizer_node_order[n[1]['id']] = _vis_idx
+                        _vis_idx += 1
+            #### ####
+
+            try:
+
+                # El JSON del canvas llega del cliente: tipos de nodo y conexiones se validan aquí,
+                # no solo en el editor.
+                errormsg = 'ERROR: '
+                for n in nodes:
+                    etl_security.resolve_node_function(etl_tasks, n[1].get('type'))
+                node_params = []
+                for n in nodes:
+                    try:
+                        node_params.append(n[1]['entities'][0]['parameters'][0])
+                    except (KeyError, IndexError, TypeError):
+                        pass
+                etl_security.assert_connections_allowed(
+                    auth_username,
+                    etl_security.canvas_connection_names(
+                        node_params,
+                        params if params and not statusModel.name.startswith('current_canvas') else None,
+                    ),
+                )
+
+                if preview:
+                    preview_idx, preview_included, preview_incoming = etl_preview.plan(
+                        nodes, edges, preview['node_id'])
+                    sortedList = [x for x in sortedList if x in preview_included]
+                    preview_tables = None
+
+                if params and not statusModel.name.startswith('current_canvas'):
+                    if len(params['sql-before']) > 0 and not preview:
+                        executeSQL(params['db'], params['sql-before'])
+            
+                    if params['checkbox-user-params'] == 'True':
+
+                        if params['radio-params-user'] == 'integer':
+                            loop_list = [*range(params['init-loop-integer-user-params'], params['end-loop-integer-user-params']+1, 1)]
+                        elif params['radio-params-user'] == 'postgres':
+                            loop_list = getLoopListFromPostgres(params)
+
+                    json_user_params = params['json-user-params']
+
+                if preview:
+                    # Con bucle de parámetros, la vista previa usa el primer valor
+                    loop_list = loop_list[:1]
+
+                for iter_value in loop_list:
+
+                    if params and not statusModel.name.startswith('current_canvas'):
+                        print('Valor del parámetro de usuario variable: '+str(iter_value))
+                        if params['checkbox-user-params'] == 'True':                    
+                            json_user_params[params['loop-user-params']] = iter_value
+
+                    #going down the sorted list of tasks and executing them
+                    total_nodes = max(len(sortedList), 1)
+                    node_idx = 0
+                    for s in sortedList:
+                        for n in nodes:
+                            if s == n[0]:
+                            
+                                #get parameters for the task
+                                try:
+                                    parameters_copy = n[1]['entities'][0]['parameters'][0]
+                                    parameters_copy['id'] = n[1]['id']
+                                    tables_list_name.append(n[1]['id'])
+                                
+                                except:
+                                    parameters_copy = {}
+
+                                if parameters_copy and wspc not in (None, ''):
+                                    try:
+                                        parameters_copy['id_ws'] = int(wspc)
+                                    except (TypeError, ValueError):
+                                        pass
+
+                                parameters = copy.deepcopy(parameters_copy)
+                                if n[1]['type'] in ('input_Model', 'output_ModelSave'):
+                                    parameters['_models_owner'] = models_owner
+                                if n[1]['type'] == 'trans_CheckData':
+                                    parameters['_preview'] = bool(preview)
+                                    parameters['_alias'] = n[1].get('alias') or n[1].get('name') or n[1]['id']
+                                    parameters['_node_key'] = n[1].get('alias') or n[1]['id']
+
+                                if params and not statusModel.name.startswith('current_canvas'):
+                                    if json_user_params !={}:
+                                        etl_graph.apply_user_params(parameters, json_user_params)
+
+                                etl_cancel.check(force=True)
+                                print('Task ' + n[1]['type'] +' ('+n[1]['id']+ ') starts.')
+                                errormsg = 'ERROR: In '+n[1]['type'] +' ('+n[1]['id']+ ')' +' Node. '
+                                node_idx += 1
+                                pct = min(95, int(10 + (80 * node_idx / total_nodes)))
+                                step_msg = 'Running: n%s %s (%s/%s)' % (
+                                    node_idx, n[1]['type'], node_idx, total_nodes
+                                )
+                                _set_etl_celery_progress(task, pct, step_msg)
+                                try:
+                                    statusModel.message = step_msg
+                                    statusModel.save(update_fields=['message'])
+                                except Exception:
+                                    pass
+
+                                #execute input task
+                                if n[1]['type'].startswith('input'):
+
+                                    if 'move' in parameters and not preview:
+                                        if parameters['move'] != '':
+                                            move.append(n[1])
+
+                                    method_to_call = etl_security.resolve_node_function(etl_tasks, n[1]['type'])
+                                    out_ports = etl_rowcount.output_port_names(n[1])
+                                    counter.node_started(n[1]['id'], out_ports)
+                                    result = method_to_call(parameters)
+                                    n.append(result)
+                                    tables_list_name.append(result)
+                                    if preview:
+                                        etl_preview.limit_tables(result, preview.get('limit'))
+                                        if s == preview_idx:
+                                            preview_tables = result
+                                    counter.node_finished(n[1]['id'], out_ports, result)
+                            
+                                #execute trasnformers or outputs tasks    
+                                else:
+                                    etl_graph.collect_input_data(n[1], nodes, edges, parameters, tables_list_name)
+
+                                    if preview and n[1]['type'].startswith('output'):
+                                        # Una salida no escribe en la vista previa: se enseña lo que le llega
+                                        if s == preview_idx:
+                                            preview_tables = parameters.get('data') or []
+                                        continue
+
+                                    method_to_call = etl_security.resolve_node_function(etl_tasks, n[1]['type'])
+                                    parameters['id'] = n[1]['id']
+
+                                    if n[1]['type'] == 'output_Visualizer':
+                                        if not parameters.get('data'):
+                                            print('Task output_Visualizer ('+n[1]['id']+') skipped: no incoming data.')
+                                            continue
+
+                                        if visualizer_session is None:
+                                            run_key = f"{id_ws}_{username}_{timezone.now().isoformat()}"
+                                            visualizer_session = ETLVisualizerSession.objects.create(
+                                                run_key=run_key,
+                                                expires_at=timezone.now() + timedelta(hours=get_ttl_hours()),
+                                            )
+
+                                        layer_order = visualizer_node_order.get(n[1]['id'], 0)
+                                        parameters['_session_id'] = str(visualizer_session.session_id)
+                                        parameters['_layer_order'] = layer_order
+                                        if not parameters.get('layer-name', '').strip():
+                                            parameters['layer-name'] = f'Layer {layer_order + 1}'
+                                        if not parameters.get('layer-group', '').strip():
+                                            parameters['layer-group'] = 'Visualizer'
+
+                                    if n[1]['type'] in ('output_RasterPublish', 'output_LayerPublish'):
+                                        parameters['_username'] = username
+
+                                    out_ports = etl_rowcount.output_port_names(n[1])
+                                    counter.node_started(n[1]['id'], out_ports)
+                                    result = method_to_call(parameters)
+                                    tables_list_name.append(result)
+                                
+                                    if not n[1]['type'].startswith('output'):
+                                        n.append(result)
+                                        if preview:
+                                            if not preview_incoming.get(s):
+                                                etl_preview.limit_tables(result, preview.get('limit'))
+                                            if s == preview_idx:
+                                                preview_tables = result
+                                        counter.node_finished(n[1]['id'], out_ports, result)
+                                    
+                                        for table_name in result:
+                                            # Los ráster y modelos viajan como ruta de fichero: los limpia clean_old_temp_tables
+                                            if etl_raster.is_artifact_ref(table_name):
+                                                continue
+                                            TempETLTable.objects.update_or_create(table_name=table_name)
+
+                etl_cancel.check(force=True)
+
+                if move:
+                    for m in move:
+                        parameters = m['entities'][0]['parameters'][0]
+                        method_to_call = etl_tasks.move (m['type'], parameters)
+
+                if params and not preview:
+                    if len(params['sql-after']) > 0:
+                        executeSQL(params['db'], params['sql-after'])
+
+                if preview:
+                    target_json = next(nd[1] for nd in nodes if nd[0] == preview_idx)
+                    visualizer_session = etl_preview.publish(
+                        target_json, etl_preview._tables(preview_tables or []),
+                        'preview_%s_%s_%s' % (id_ws, username, timezone.now().isoformat()), get_ttl_hours())
+                    done_msg = ('Preview ready: first %s rows of each input. Nothing has been written.'
+                                % (preview.get('limit') or ETL_PREVIEW_ROWS))
+                    if visualizer_session is None:
+                        done_msg = 'Preview ready: the node produced no table to show.'
+                    statusModel = _status_row(id_ws, username)
+                    if statusModel:
+                        statusModel.message = done_msg
+                        statusModel.status = 'Success'
+                        statusModel.visualizer_session_id = visualizer_session.session_id if visualizer_session else None
+                        statusModel.save()
+                    _set_etl_celery_progress(task, 100, done_msg)
+                    delete_tables(tables_list_name)
+                    continue
+
+                done_msg = 'Process has been executed successfully'
+                check_warnings = etl_quality.warnings()
+                if check_warnings:
+                    done_msg += '. Warnings: ' + ' '.join(check_warnings)
+                _set_etl_celery_progress(task, 100, done_msg)
+
+                if id_ws:
+                    # Actualizar el status a Success (usar filter().first() por si hay duplicados residuales)
+                    statusModel = ETLstatus.objects.filter(id_ws=id_ws).first()
+                    if statusModel:
+                        statusModel.message = done_msg
+                        statusModel.status = 'Success'
+                        statusModel.visualizer_session_id = visualizer_session.session_id if visualizer_session else None
+                        statusModel.save()
+                
+                    try:
+                        send_mail_params = SendEmails.objects.get(etl_ws_id = id_ws)
+                        if send_mail_params.send_after:
+                            em = send_mail_params.emails
+                            sendEmail(id_ws, 'Process has been executed successfully', 'Success', em.split(' '))
+                    except Exception as ex:
+                        print('No se ha podido enviar el mail por: '+str(ex))
+                    
+                    try:
+                        send_endpoint = SendEndpoint.objects.get(etl_ws_id = id_ws)
+                        if send_endpoint.send_after:
+                            requestEndpoint(id_ws)
+                    except Exception as ex:
+                        print('No se ha podido hacer el request por: '+str(ex))
+
+                    if check_warnings:
+                        # Los avisos de «Comprobar datos» van por el mismo camino que los errores
+                        try:
+                            send_mail_params = SendEmails.objects.get(etl_ws_id = id_ws)
+                            if send_mail_params.send_fails:
+                                sendEmail(id_ws, ' '.join(check_warnings), 'Warning', send_mail_params.emails.split(' '))
+                        except Exception as ex:
+                            print('No se ha podido enviar el mail por: '+str(ex))
+                        try:
+                            send_endpoint = SendEndpoint.objects.get(etl_ws_id = id_ws)
+                            if send_endpoint.send_fails:
+                                requestEndpoint(id_ws)
+                        except Exception as ex:
+                            print('No se ha podido hacer el request por: '+str(ex))
+            
+            
+                else:
+                    statusModel = ETLstatus.objects.filter(name='current_canvas.'+username).first()
+                    if statusModel:
+                        statusModel.message = done_msg
+                        statusModel.status = 'Success'
+                        statusModel.visualizer_session_id = visualizer_session.session_id if visualizer_session else None
+                        statusModel.save()
+            
+                delete_tables(tables_list_name)
+        
+            except Exception as e:
+                try:
+                    counter.node_failed(n[1]['id'])
+                except Exception:
+                    pass
+                if isinstance(e, etl_preview.PreviewError):
+                    errormsg = 'ERROR: '
+                # Al cancelar su consulta, el nodo falla con QueryCanceled: también es una parada
+                if isinstance(e, etl_cancel.EtlCancelled) or etl_cancel.stop_requested(status_id):
+                    _mark_cancelled(status_id)
+                    delete_tables(tables_list_name)
+                    break
+
+                logger.exception('Error running workspace')
+            
+                if id_ws:
+                    # Actualizar el status a Error (usar filter().first() por si hay duplicados residuales)
+                    statusModel = ETLstatus.objects.filter(id_ws=id_ws).first()
+                    if statusModel:
+                        statusModel.message = errormsg + str(e)
+                        statusModel.status = 'Error'
+                        statusModel.save()
+                
+                    try:
+                        send_mail_params = SendEmails.objects.get(etl_ws_id = id_ws)
+                        if send_mail_params.send_fails and not preview:
+                            em = send_mail_params.emails
+                            sendEmail(id_ws, errormsg  + str(e), 'Error', em.split(' '))
+                    except Exception as ex:
+                        print('No se ha podido enviar el mail por: '+str(ex))
+                    
+                    
+                    try:
+                        send_endpoint = SendEndpoint.objects.get(etl_ws_id = id_ws)
+                        if send_endpoint.send_fails and not preview:
+                            requestEndpoint(id_ws)
+                    except Exception as ex:
+                        print('No se ha podido hacer el request por: '+str(ex))
+
+                else:
+                    statusModel = ETLstatus.objects.filter(name='current_canvas.'+username).first()
+                    if statusModel:
+                        statusModel.message = errormsg + str(e)
+                        statusModel.status = 'Error'
+                        statusModel.save()
+            
+                delete_tables(tables_list_name)
+            
+                logger.error('ERROR: In '+n[1]['type']+' Node. '+ str(e))
+                print('ERROR: In '+n[1]['type']+' Node. '+ str(e))
+                break
+    finally:
+        if run['counter'] is not None:
+            run['counter'].close()
+        etl_history.finish_run(run['id'], run['counter'].snapshot() if run['counter'] is not None else None)
+
+
 def delete_tables(nodes):
     conn_ = psycopg2.connect(user = GEOETL_DB["user"], password = GEOETL_DB["password"], host = GEOETL_DB["host"], port = GEOETL_DB["port"], database = GEOETL_DB["database"])
     cur_ = conn_.cursor()
@@ -835,6 +835,11 @@ def sendEmail(id, msg, sub, listMails):
             subject = 'Error en ejecución ETL'
             body = 'Estás recibiendo este email porque el proceso ETL '+str(id)+ ' ha fallado con el siguiente error: '+ '\n\n'
             body += msg
+
+        elif sub == 'Warning':
+            subject = 'Aviso en ejecución ETL'
+            body = ('Estás recibiendo este email porque el proceso ETL ' + str(id) + ' ha terminado, pero la '
+                    'comprobación de datos ha avisado de lo siguiente:\n\n' + msg)
 
 
         else:

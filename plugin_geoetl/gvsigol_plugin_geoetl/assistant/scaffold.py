@@ -36,6 +36,8 @@ SUMMARIES = {
     'trans_Calculator': 'Actualiza un atributo o la geometría con una expresión SQL de PostgreSQL/PostGIS en cada fila; '
                         'es la alternativa para cualquier cálculo por fila que no tenga nodo propio.',
     'trans_ChangeAttrType': 'Cambia el tipo de un atributo.',
+    'trans_CheckData': 'Comprueba los datos antes de escribir (filas, vacíos, geometrías, clave única, variación) y '
+                       'para el proceso o avisa si no son razonables.',
     'trans_CompareRows': 'Compara filas de dos entradas por un atributo. Tiene dos entradas y varias salidas.',
     'trans_AIAction': 'Procesa datos con IA: acción libre (joins, varias salidas, geo custom…) cuando '
                       'ningún otro nodo la resuelve; hasta 5 entradas y 10 salidas; cada salida puede '

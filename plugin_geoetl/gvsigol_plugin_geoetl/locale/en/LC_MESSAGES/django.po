@@ -1411,3 +1411,87 @@ msgstr "Execution time"
 
 msgid "Finished at"
 msgstr "Finished at"
+
+# GeoETL: historial de ejecuciones, recuento de filas y vista previa
+msgid "Last runs of all workflows"
+msgstr "Last runs of all workflows"
+
+msgid "History"
+msgstr "History"
+
+msgid "Execution history"
+msgstr "Execution history"
+
+msgid "Refresh"
+msgstr "Refresh"
+
+msgid "All workflows"
+msgstr "All workflows"
+
+#, python-format
+msgid "The last %(n)s runs of all workflows are kept."
+msgstr "The last %(n)s runs of all workflows are kept."
+
+msgid "Launched"
+msgstr "Launched"
+
+msgid "Start"
+msgstr "Start"
+
+msgid "Message"
+msgstr "Message"
+
+msgid "Unsaved canvas"
+msgstr "Unsaved canvas"
+
+msgid "Manual"
+msgstr "Manual"
+
+msgid "From the editor"
+msgstr "From the editor"
+
+msgid "Scheduled"
+msgstr "Scheduled"
+
+msgid "Preview"
+msgstr "Preview"
+
+msgid "Stopped"
+msgstr "Stopped"
+
+msgid "Stopping…"
+msgstr "Stopping…"
+
+msgid "No runs yet."
+msgstr "No runs yet."
+
+msgid "This workflow has no runs in the history."
+msgstr "This workflow has no runs in the history."
+
+msgid "Could not load the history."
+msgstr "Could not load the history."
+
+msgid "Rows"
+msgstr "Rows"
+
+msgid "Rows so far"
+msgstr "Rows so far"
+
+msgid "Estimated rows (the table was too big to count in time)"
+msgstr "Estimated rows (the table was too big to count in time)"
+
+msgid "Preview data"
+msgstr "Preview data"
+
+msgid "Run up to here with the first rows"
+msgstr "Run up to here with the first rows"
+
+msgid "Running…"
+msgstr "Running…"
+
+msgid "Running the preview… The ETL Visualizer will open here when it finishes."
+msgstr "Running the preview… The ETL Visualizer will open here when it finishes."
+
+msgid "{from}–{to} of {count} runs"
+msgstr "{from}–{to} of {count} runs"
+

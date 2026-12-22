@@ -1881,6 +1881,150 @@ defineEtlNode({
     outputSchema: function () { return []; }
 });
 
+/* ---------- Comprobar datos (reglas de calidad antes de escribir) ---------- */
+
+/** Reglas de vacíos del diálogo: [{column, 'max-pct'}] (las filas sin columna se ignoran). */
+function etlCheckNullRows(ID) {
+    var rules = [];
+    $('#null-rules-' + ID + ' .etl-check-null-row').each(function () {
+        var column = $(this).find('select').val();
+        var pct = $(this).find('input').val();
+        if (column) {
+            rules.push({column: column, 'max-pct': String(pct === undefined ? '' : pct).trim()});
+        }
+    });
+    return rules;
+}
+
+function etlCheckAddNullRow(ID, columns, rule) {
+    var $row = $('<div class="row etl-check-null-row" style="margin-top:4px">' +
+        '<div class="col-xs-7"><select class="form-control input-sm"></select></div>' +
+        '<div class="col-xs-4"><div class="input-group input-group-sm">' +
+        '<input type="number" min="0" max="100" step="any" class="form-control"><span class="input-group-addon">%</span></div></div>' +
+        '<div class="col-xs-1" style="padding-left:0"><button type="button" class="btn btn-link btn-sm etl-check-null-remove" title="' +
+        etlEscape(gettext('Remove')) + '"><i class="fa fa-times"></i></button></div></div>');
+    etlFillSelect($row.find('select'), columns, rule && rule.column, gettext('Choose a column…'));
+    $row.find('input').val(rule && rule['max-pct'] !== undefined ? rule['max-pct'] : '0');
+    $('#null-rules-' + ID).append($row);
+}
+
+/** Valida y normaliza los parámetros del nodo; lanza Error con el mensaje para el usuario. */
+function etlCheckDataParams(raw, columns) {
+    var p = {
+        'on-fail': raw['on-fail'] === 'warn' ? 'warn' : 'stop',
+        'min-rows': '', 'null-rules': [], 'geom-valid': raw['geom-valid'] ? 'true' : '',
+        'geom-type': raw['geom-type'] || '', 'unique-columns': (raw['unique-columns'] || []).slice(),
+        'max-change-pct': ''
+    };
+    var minRows = etlParseInt(raw['min-rows'], 0);
+    if (minRows === undefined) { throw new Error(gettext('The minimum number of rows must be a whole number, 0 or more.')); }
+    p['min-rows'] = minRows === null ? '' : String(minRows);
+    var change = etlParseFloat(raw['max-change-pct'], 0);
+    if (change === undefined) { throw new Error(gettext('The maximum change must be a percentage, 0 or more.')); }
+    p['max-change-pct'] = change === null ? '' : String(change);
+    var seen = {};
+    (raw['null-rules'] || []).forEach(function (rule) {
+        var pct = etlParseFloat(rule['max-pct'], 0);
+        if (pct === undefined || pct === null || pct > 100) {
+            throw new Error(gettext('The percentage of empty values must be between 0 and 100.'));
+        }
+        if (seen[rule.column]) {
+            throw new Error(gettext('Each column can only have one rule of empty values.'));
+        }
+        seen[rule.column] = true;
+        p['null-rules'].push({column: rule.column, 'max-pct': String(pct)});
+    });
+    var missing = etlMissing(p['null-rules'].map(function (r) { return r.column; }).concat(p['unique-columns']), columns);
+    if (columns.length && missing.length) {
+        throw new Error(gettext('These columns are not in the input:') + ' ' + missing.join(', '));
+    }
+    if (p['min-rows'] === '' && !p['null-rules'].length && !p['geom-valid'] && !p['geom-type'] &&
+        !p['unique-columns'].length && p['max-change-pct'] === '') {
+        throw new Error(gettext('Set at least one rule.'));
+    }
+    return p;
+}
+
+defineEtlNode({
+    name: 'trans_CheckData',
+    // Claves que devuelve collect(): las lee el catálogo del asistente (assistant/shapes.py)
+    paramKeys: ['on-fail', 'min-rows', 'null-rules', 'geom-valid', 'geom-type', 'unique-columns', 'max-change-pct'],
+    title: function () { return gettext('Check Data'); },
+    headerColor: (window.ETL_NODE_STYLE && window.ETL_NODE_STYLE.transform.header) || '#71c7ec',
+    gearColor: (window.ETL_NODE_STYLE && window.ETL_NODE_STYLE.transform.gear) || '#4682B4',
+    inputs: [{label: function () { return gettext('Input'); }}],
+    outputs: [{label: function () { return gettext('Output'); }}],
+    body: function (ID) {
+        return '<p class="text-muted">' +
+            gettext('Checks the data before it goes on to the next nodes. Put it just before the output: if a rule fails, the workflow can stop before writing anything. Every rule is optional.') + '</p>' +
+            etlRow(gettext('If a rule fails'), '<select id="on-fail-' + ID + '" class="form-control"></select>',
+                gettext('Warnings go to the e-mails and the endpoint set up for errors in the workflow parameters.')) +
+            '<div class="row"><div class="col-md-6">' +
+            etlRow(gettext('Minimum number of rows'), '<input type="number" min="0" step="1" id="min-rows-' + ID + '" class="form-control">') +
+            '</div><div class="col-md-6">' +
+            etlRow(gettext('Maximum change in rows (%)'), '<input type="number" min="0" step="any" id="max-change-pct-' + ID + '" class="form-control">',
+                gettext('Compared with the last time the data went through this node. The first run is not compared.')) +
+            '</div></div>' +
+            '<div class="form-group" style="margin-top:8px"><label class="col-form-label">' + gettext('Maximum empty values per column') + '</label>' +
+            '<div id="null-rules-' + ID + '"></div>' +
+            '<a href="#" id="null-add-' + ID + '"><i class="fa fa-plus"></i> ' + gettext('Add a column') + '</a></div>' +
+            '<div class="row"><div class="col-md-6">' +
+            '<div class="checkbox" style="margin-top:26px"><label><input type="checkbox" id="geom-valid-' + ID + '"> ' +
+            gettext('Valid geometries (none empty or invalid)') + '</label></div>' +
+            '</div><div class="col-md-6">' +
+            etlRow(gettext('Expected geometry type'), '<select id="geom-type-' + ID + '" class="form-control"></select>') +
+            '</div></div>' +
+            etlRow(gettext('Unique key'), '<select id="unique-columns-' + ID + '" class="form-control" multiple size="5"></select>',
+                gettext('Columns whose combination cannot be repeated. Ctrl+click to choose several.'));
+    },
+    setup: function (ID) {
+        $('#null-add-' + ID).on('click', function (e) {
+            e.preventDefault();
+            etlCheckAddNullRow(ID, $(this).data('columns') || [], null);
+        });
+        $('#null-rules-' + ID).on('click', '.etl-check-null-remove', function () {
+            $(this).closest('.etl-check-null-row').remove();
+        });
+    },
+    populate: function (ID, inputs, saved) {
+        var columns = etlUserColumns(inputs[0]);
+        etlFillSelect($('#on-fail-' + ID), [
+            {value: 'stop', text: gettext('Stop the workflow before writing')},
+            {value: 'warn', text: gettext('Go on and warn')}], saved['on-fail'] || 'stop');
+        $('#min-rows-' + ID).val(saved['min-rows'] || '');
+        $('#max-change-pct-' + ID).val(saved['max-change-pct'] || '');
+        $('#geom-valid-' + ID).prop('checked', saved['geom-valid'] === 'true');
+        etlFillSelect($('#geom-type-' + ID), [
+            {value: '', text: gettext('Any')},
+            {value: 'POINT', text: gettext('Point')},
+            {value: 'LINESTRING', text: gettext('Line')},
+            {value: 'POLYGON', text: gettext('Polygon')}], saved['geom-type'] || '');
+        var $unique = $('#unique-columns-' + ID).empty();
+        etlUnique(columns.concat(saved['unique-columns'] || [])).forEach(function (c) {
+            $unique.append($('<option>').val(c).text(c));
+        });
+        $unique.val(saved['unique-columns'] || []);
+        $('#null-add-' + ID).data('columns', columns);
+        $('#null-rules-' + ID).empty();
+        (saved['null-rules'] || []).forEach(function (rule) {
+            etlCheckAddNullRow(ID, etlUnique(columns.concat([rule.column])), rule);
+        });
+    },
+    collect: function (ID, inputs) {
+        if (!inputs[0].length) { throw new Error(gettext('Connect a table first.')); }
+        return etlCheckDataParams({
+            'on-fail': $('#on-fail-' + ID).val(),
+            'min-rows': $('#min-rows-' + ID).val(),
+            'max-change-pct': $('#max-change-pct-' + ID).val(),
+            'null-rules': etlCheckNullRows(ID),
+            'geom-valid': $('#geom-valid-' + ID).is(':checked'),
+            'geom-type': $('#geom-type-' + ID).val(),
+            'unique-columns': $('#unique-columns-' + ID).val() || []
+        }, inputs[0]);
+    },
+    outputSchema: function (inputs) { return inputs[0].slice(); }
+});
+
 etlInstallConnectionGuard();
 
 /* ------------------------------------------------------------------ */
@@ -1894,6 +2038,12 @@ etlInstallConnectionGuard();
     function params0(params) {
         return params && params.parameters && params.parameters[0] ? params.parameters[0] : {};
     }
+
+    // Comprobar datos deja pasar la tabla tal cual
+    SCHEMA_HANDLERS.trans_CheckData = {
+        computeOutputSchema: function (inputs) { return schemaAsColumnList(inputs); },
+        validateParams: function () { return true; }
+    };
 
     SCHEMA_HANDLERS.input_Raster = {
         computeOutputSchema: function (inputs, params) { return (params && params.schema) || []; },
