@@ -1,6 +1,7 @@
 {% load static %}
 {% load i18n %}
-{% if user.is_superuser %}
+{% comment %}STATISTICS_DASHBOARD_UI=False hides this entry; undefined or True shows it.{% endcomment %}
+{% if user.is_superuser and STATISTICS_DASHBOARD_UI is not False %}
 <li id="menu-manage-statistics">
 	<a href="{% url 'statistics:statistics_list' %}"><i class="fa fa-line-chart"></i><span>{% trans "Statistics" %}</span></a>
 </li>

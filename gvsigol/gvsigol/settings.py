@@ -135,6 +135,9 @@ env = environ.Env(
     USE_X_FORWARDED_HOST=(bool,True),
     SECURE_PROXY_SSL_HEADER=(tuple,('HTTP_X_FORWARDED_PROTO', 'https')),
     AUTH_DASHBOARD_UI=(bool,True),
+    # If false, the "Statistics" entry (gvsigol_statistics) is not shown in the dashboard menu.
+    # Statistics are still recorded and the views keep working.
+    STATISTICS_DASHBOARD_UI=(bool,True),
     # If true, user info cannot be edited from the dashboard, although setting roles, groups
     # or superuser or staff flags can be changed.
     AUTH_READONLY_USERS=(bool,False),
@@ -518,6 +521,7 @@ AUTH_LDAP_CONNECTION_OPTIONS = {
     ldap.OPT_TIMEOUT: 30.0,
 }
 AUTH_DASHBOARD_UI = env('AUTH_DASHBOARD_UI')
+STATISTICS_DASHBOARD_UI = env('STATISTICS_DASHBOARD_UI')
 AUTH_READONLY_USERS = env('AUTH_READONLY_USERS')
 OIDC_VERIFY_SSL = env('OIDC_VERIFY_SSL')
 

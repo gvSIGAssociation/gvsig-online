@@ -41,6 +41,8 @@ def global_settings(request):
         'TEMPORAL_ADVANCED_PARAMETERS': gvsigol.settings.TEMPORAL_ADVANCED_PARAMETERS,
         'AUTH_GROUPS': auth_backend.check_group_support(),
         'AUTH_DASHBOARD_UI': gvsigol.settings.AUTH_DASHBOARD_UI,
+        # getattr: settings.py generated before this option existed keep showing the menu
+        'STATISTICS_DASHBOARD_UI': getattr(gvsigol.settings, 'STATISTICS_DASHBOARD_UI', True),
         'IFRAME_MODE_UI':  gvsigol.settings.IFRAME_MODE_UI,
         'MANAGE_PERMISSION_UI': gvsigol.settings.MANAGE_PERMISSION_UI,
         'GVSIGOL_CUSTOMER_NAME': gvsigol.settings.GVSIGOL_CUSTOMER_NAME,
