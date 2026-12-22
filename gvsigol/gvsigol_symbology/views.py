@@ -24,7 +24,7 @@
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse, HttpResponseForbidden
-from django.db.models import Q
+from django.db.models import Prefetch, Q
 from gvsigol_services import geographic_servers
 from gvsigol_services.models import Workspace, Datastore, Layer, Server
 from gvsigol_services import utils as service_utils
@@ -175,8 +175,9 @@ def style_layer_list(request):
         layers_qs = (Layer.objects.filter(created_by=request.user.username, external=False)
             | Layer.objects.filter(layermanagerole__role__in=user_roles, external=False)).distinct().select_related('layer_group')
     
-    # Prefetch relacionado para evitar N+1 queries
-    layers_qs = layers_qs.prefetch_related('stylelayer_set__style')
+    # Prefetch relacionado para evitar N+1 queries; estilos por orden de creación (el visor usa el mismo)
+    layers_qs = layers_qs.prefetch_related(
+        Prefetch('stylelayer_set', queryset=StyleLayer.objects.select_related('style').order_by('style_id')))
     
     # Aplicar búsqueda si se proporciona el parámetro 'search'
     search_query = request.GET.get('search', '').strip()

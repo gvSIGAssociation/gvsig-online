@@ -2447,7 +2447,8 @@ def blank_page(request):
 
 def get_layer_styles(layer):
     styles = []
-    stllyrs = list(StyleLayer.objects.filter(layer_id = layer.id).select_related('style'))
+    # Por orden de creación, como en la administración
+    stllyrs = list(StyleLayer.objects.filter(layer_id = layer.id).select_related('style').order_by('style_id'))
     # Escalas de las reglas de todos los estilos de la capa en una sola consulta: el visor no pide
     # teselas fuera del rango en que el estilo dibuja algo (gvsigol_symbology/scale_range.py)
     rule_scales = {}
