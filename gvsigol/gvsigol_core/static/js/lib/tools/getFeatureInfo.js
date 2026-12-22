@@ -369,87 +369,66 @@ getFeatureInfo.prototype.clickHandler = function(evt) {
 				} else {
 					queryLayer['external'] = false;
 				}
-				layers_info.push(queryLayer);
+				layers_info.push({info: queryLayer, layer: qLayer});
 			}
 
 		}
 
 		self.showPopup();
 		var count = 0;
-		if(layers_info.length > 0){
-			for (var k=0; k<layers_info.length; k++) {
-				$.ajax({
-					type: 'POST',
-					async: true,
-				  	url: '/gvsigonline/services/get_feature_info/',
-					beforeSend: function(xhr){
-						if (self.conf.user && self.conf.user.token && !layers_info[k].external) {
-							xhr.setRequestHeader('Authorization', 'Bearer ' + self.conf.user.token);
-						};
-						xhr.setRequestHeader('X-CSRFToken', Cookies.get('csrftoken'));
-					},
-				  	data: {
-				  		layers_json: JSON.stringify([layers_info[k]])
-				  	},
-				  	success	:function(response){
-				  		var features = new Array();
-				  		if (response.features && response.features.length > 0) {
-				  			for (var k in response.features) {
-					  			if (response.features[k].type == 'catastro') {
-					  				var qLayer = null;
-					  				for (var i=0; i<queryLayers.length; i++) {
-					  					if(response.features[k].query_layer == queryLayers[i].layer_name){
-					  						qLayer =  queryLayers[i]
-					  					}
-					  				}
-					  				if(qLayer != null){
-						  				features.push({
-						  					type: 'catastro',
-						  					text: response.features[k].text,
-						  					href: response.features[k].href,
-						  					layer: qLayer
-						  				});
-					  				}
-					  				
-					  			} else if (response.features[k].type == 'plain_or_html') {
-					  				var qLayer = null;
-					  				for (var i=0; i<queryLayers.length; i++) {
-					  					if(response.features[k].query_layer == queryLayers[i].layer_name){
-					  						qLayer =  queryLayers[i]
-					  					}
-					  				}
-					  				if(qLayer != null){
-						  				features.push({
-						  					type: 'plain_or_html',
-						  					text: response.features[k].text,
-						  					layer: qLayer
-						  				});
-					  				}
-					  				
-					  			} else {
-				  					var qLayer = null;
-					  				for (var j=0; j<queryLayers.length; j++) {
-					  					if(response.features[k].layer_name == queryLayers[j].layer_name){
-					  						qLayer =  queryLayers[j]
-					  					}
-					  				}
-					  				if(qLayer != null){
-						  				features.push({
-						  					type: 'feature',
-						  					crs: response.crs,
-						  					feature: response.features[k],
-						  					layer:  qLayer
-						  				});
-					  				}
-					  			}
+		// Una petición por capa: su respuesta se asigna a la capa que la pidió. Antes se buscaba la
+		// capa por layer_name y, con dos capas del mismo nombre en espacios de trabajo distintos,
+		// todos los resultados acababan en una de ellas y la otra no salía en el popup (#6161).
+		var requestFeatureInfo = function(layerInfo, reqLayer) {
+			$.ajax({
+				type: 'POST',
+				async: true,
+			  	url: '/gvsigonline/services/get_feature_info/',
+				beforeSend: function(xhr){
+					if (self.conf.user && self.conf.user.token && !layerInfo.external) {
+						xhr.setRequestHeader('Authorization', 'Bearer ' + self.conf.user.token);
+					};
+					xhr.setRequestHeader('X-CSRFToken', Cookies.get('csrftoken'));
+				},
+			  	data: {
+			  		layers_json: JSON.stringify([layerInfo])
+			  	},
+			  	success	:function(response){
+			  		var features = new Array();
+			  		if (response.features && response.features.length > 0) {
+			  			for (var f=0; f<response.features.length; f++) {
+			  				var respFeature = response.features[f];
+				  			if (respFeature.type == 'catastro') {
+				  				features.push({
+				  					type: 'catastro',
+				  					text: respFeature.text,
+				  					href: respFeature.href,
+				  					layer: reqLayer
+				  				});
+				  			} else if (respFeature.type == 'plain_or_html') {
+				  				features.push({
+				  					type: 'plain_or_html',
+				  					text: respFeature.text,
+				  					layer: reqLayer
+				  				});
+				  			} else {
+				  				features.push({
+				  					type: 'feature',
+				  					crs: response.crs,
+				  					feature: respFeature,
+				  					layer: reqLayer
+				  				});
 				  			}
-				  		}
-				  		self.appendInfo(features, count);
-				  		count++;
-				  	},
-				  	error: function(){}
-				});
-			}
+			  			}
+			  		}
+			  		self.appendInfo(features, count);
+			  		count++;
+			  	},
+			  	error: function(){}
+			});
+		};
+		for (var k=0; k<layers_info.length; k++) {
+			requestFeatureInfo(layers_info[k].info, layers_info[k].layer);
 		}
 
 	}
