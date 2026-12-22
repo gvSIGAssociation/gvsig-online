@@ -1455,6 +1455,11 @@ msgstr "Bisorea ireki"
 
 #: gvsigol_core/templates/home.html
 msgctxt "home"
+msgid "Open"
+msgstr "Ireki"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
 msgid "Sort"
 msgstr "Ordenatu"
 

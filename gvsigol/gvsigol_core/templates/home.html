@@ -5,7 +5,7 @@
 {% load i18n %}
 
 {% block header %}
-<link rel="stylesheet" href="{% static "css/gol-home.css" %}?v=20261216p">
+<link rel="stylesheet" href="{% static "css/gol-home.css" %}?v=20261222c">
 {% endblock %}
 
 {% block content %}
@@ -212,7 +212,7 @@
 			<li data-item-type="{{ item.item_type }}" data-item-id="{{ item.id }}">
 				<div class="project-card">
 					<span class="drag-handle"><i class="fa fa-bars"></i></span>
-					<img class="project-card__thumb{% if item.image_is_photo %} project-card__thumb--photo{% endif %}" src="{{ item.image }}" alt="">
+					{% if item.icon_svg %}<span class="project-card__thumb project-card__thumb--icon">{{ item.icon_svg }}</span>{% else %}<img class="project-card__thumb{% if item.image_is_photo %} project-card__thumb--photo{% endif %}" src="{{ item.image }}" alt="">{% endif %}
 					<div class="project-card__body">
 						<span class="item-title" style="display:none;">{{ item.title }}</span>
 						{% if item.item_type == 'private' %}
@@ -234,20 +234,20 @@
 					{% if item.edit_url %}<a href="{{ item.edit_url }}" class="project-card__edit" aria-label="{% filter force_escape %}{% trans "Edit" context "home" %}{% endfilter %}"><i class="fa fa-pencil" aria-hidden="true"></i></a>{% endif %}
 					{% if item.item_type == 'app' %}
 					<a href="{{ item.url }}" class="project-card__btn">
-						<i class="fa fa-rocket"></i> {% trans "Open application" %}
+						<i class="fa fa-rocket"></i> <span class="sr-only">{% trans "Open application" %}</span><span aria-hidden="true">{% trans "Open" context "home" %}</span>
 					</a>
 					{% elif item.item_type == 'panel' %}
 					<a href="{{ item.url }}" class="project-card__btn">
-						<i class="fa fa-dashboard"></i> {% trans "Open panel" %}
+						<i class="fa fa-dashboard"></i> <span class="sr-only">{% trans "Open panel" %}</span><span aria-hidden="true">{% trans "Open" context "home" %}</span>
 					</a>
 					{% elif item.item_type == 'publication' %}
 					{# Caducada: la página pública no la sirve, así que no se ofrece abrirla #}
 					{% if item.url %}<a href="{{ item.url }}" class="project-card__btn" target="_blank" rel="noopener">
-						<i class="fa fa-external-link"></i> {% trans "Open publication" context "home" %}
+						<i class="fa fa-external-link"></i> <span class="sr-only">{% trans "Open publication" context "home" %}</span><span aria-hidden="true">{% trans "Open" context "home" %}</span>
 					</a>{% endif %}
 					{% else %}
 					<a href="{{ item.url }}" class="project-card__btn">
-						<i class="fa fa-map-o"></i> {% trans "Open viewer" context "home" %}
+						<i class="fa fa-map-o"></i> <span class="sr-only">{% trans "Open viewer" context "home" %}</span><span aria-hidden="true">{% trans "Open" context "home" %}</span>
 					</a>
 					{% endif %}
 					</div>
@@ -270,7 +270,7 @@
 						{# Lápiz de edición: solo si el usuario puede editarlo (edit_url lo calcula la vista) #}
 						{% if project.edit_url %}<a href="{{ project.edit_url }}" class="project-card__edit" aria-label="{% filter force_escape %}{% trans "Edit" context "home" %}{% endfilter %}"><i class="fa fa-pencil" aria-hidden="true"></i></a>{% endif %}
 						<a href="{{project.url}}" class="project-card__btn">
-							<i class="fa fa-map-o"></i> {% trans "Open viewer" context "home" %}
+							<i class="fa fa-map-o"></i> <span class="sr-only">{% trans "Open viewer" context "home" %}</span><span aria-hidden="true">{% trans "Open" context "home" %}</span>
 						</a>
 					</div>
 				</div>
@@ -291,7 +291,7 @@
 						{# Lápiz de edición: solo si el usuario puede editarlo (edit_url lo calcula la vista) #}
 						{% if project.edit_url %}<a href="{{ project.edit_url }}" class="project-card__edit" aria-label="{% filter force_escape %}{% trans "Edit" context "home" %}{% endfilter %}"><i class="fa fa-pencil" aria-hidden="true"></i></a>{% endif %}
 						<a href="{{project.url}}" class="project-card__btn">
-							<i class="fa fa-map-o"></i> {% trans "Open viewer" context "home" %}
+							<i class="fa fa-map-o"></i> <span class="sr-only">{% trans "Open viewer" context "home" %}</span><span aria-hidden="true">{% trans "Open" context "home" %}</span>
 						</a>
 					</div>
 				</div>
@@ -312,7 +312,7 @@
 						{# Lápiz de edición: solo si el usuario puede editarlo (edit_url lo calcula la vista) #}
 						{% if app.edit_url %}<a href="{{ app.edit_url }}" class="project-card__edit" aria-label="{% filter force_escape %}{% trans "Edit" context "home" %}{% endfilter %}"><i class="fa fa-pencil" aria-hidden="true"></i></a>{% endif %}
 						<a href="{{app.url}}" class="project-card__btn">
-							<i class="fa fa-rocket"></i> {% trans "Open application" %}
+							<i class="fa fa-rocket"></i> <span class="sr-only">{% trans "Open application" %}</span><span aria-hidden="true">{% trans "Open" context "home" %}</span>
 						</a>
 					</div>
 				</div>
@@ -333,7 +333,7 @@
 						{# Lápiz de edición: solo si el usuario puede editarlo (edit_url lo calcula la vista) #}
 						{% if item.edit_url %}<a href="{{ item.edit_url }}" class="project-card__edit" aria-label="{% filter force_escape %}{% trans "Edit" context "home" %}{% endfilter %}"><i class="fa fa-pencil" aria-hidden="true"></i></a>{% endif %}
 						<a href="{{ item.url }}" class="project-card__btn">
-							<i class="fa fa-dashboard"></i> {% trans "Open panel" %}
+							<i class="fa fa-dashboard"></i> <span class="sr-only">{% trans "Open panel" %}</span><span aria-hidden="true">{% trans "Open" context "home" %}</span>
 						</a>
 					</div>
 				</div>
@@ -343,7 +343,7 @@
 			<li data-item-type="publication" data-item-id="{{ item.id }}">
 				<div class="project-card">
 					<span class="drag-handle"><i class="fa fa-bars"></i></span>
-					<img class="project-card__thumb{% if item.image_is_photo %} project-card__thumb--photo{% endif %}" src="{{ item.image }}" alt="">
+					{% if item.icon_svg %}<span class="project-card__thumb project-card__thumb--icon">{{ item.icon_svg }}</span>{% else %}<img class="project-card__thumb{% if item.image_is_photo %} project-card__thumb--photo{% endif %}" src="{{ item.image }}" alt="">{% endif %}
 					<div class="project-card__body">
 						<span class="item-title" style="display:none;">{{ item.title }}</span>
 						<span class="project-card__type-tag project-card__type-tag--publication"><i class="fa fa-code"></i> {% trans "Publication" context "home" %}</span>
@@ -353,7 +353,7 @@
 					<div class="project-card__footer">
 						{% if item.edit_url %}<a href="{{ item.edit_url }}" class="project-card__edit" aria-label="{% filter force_escape %}{% trans "Edit" context "home" %}{% endfilter %}"><i class="fa fa-pencil" aria-hidden="true"></i></a>{% endif %}
 						{% if item.url %}<a href="{{ item.url }}" class="project-card__btn" target="_blank" rel="noopener">
-							<i class="fa fa-external-link"></i> {% trans "Open publication" context "home" %}
+							<i class="fa fa-external-link"></i> <span class="sr-only">{% trans "Open publication" context "home" %}</span><span aria-hidden="true">{% trans "Open" context "home" %}</span>
 						</a>{% endif %}
 					</div>
 				</div>
@@ -453,7 +453,7 @@
 		}
 	})();
 
-	// Descripción recortada (una línea con «…»): al pasar el ratón por encima
+	// Nombre o descripción recortados (una línea con «…»): al pasar el ratón por encima
 	// aparece un tooltip con el texto completo. El enlace cubre la tarjeta, así
 	// que no se escucha en la descripción (le quitaría los clics): se mira si
 	// el puntero cae dentro de su rectángulo. Solo con ratón y solo si el texto
@@ -517,12 +517,17 @@
 				return;
 			}
 			var card = e.target.closest ? e.target.closest('.project-card') : null;
-			var desc = card ? card.querySelector('.project-card__desc') : null;
+			// Nombre o descripción recortados (los dos van en una línea con «…»)
+			var desc = null;
 			var over = false;
-			if (desc && desc.scrollWidth > desc.clientWidth + 1) {
-				var r = desc.getBoundingClientRect();
-				over = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top - 2 && e.clientY <= r.bottom + 2;
-			}
+			$(card ? card.querySelectorAll('.project-card__name, .project-card__desc') : []).each(function() {
+				if (over || this.scrollWidth <= this.clientWidth + 1) { return; }
+				var r = this.getBoundingClientRect();
+				if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top - 2 && e.clientY <= r.bottom + 2) {
+					over = true;
+					desc = this;
+				}
+			});
 			if (!over) {
 				if (current) { hide(); }
 				return;
@@ -1114,7 +1119,9 @@
 				helper: function(e, $item) {
 					var $pill = $('<div class="home-drag-pill" style="width:auto;height:auto"></div>');
 					var $logo = $item.find('.project-card__thumb').first();
-					if ($logo.length) { $('<img alt="">').attr('src', $logo.attr('src')).appendTo($pill); }
+					if ($logo.is('img')) { $('<img alt="">').attr('src', $logo.attr('src')).appendTo($pill); }
+					// Icono en línea (publicaciones): se copia el SVG, que toma el color del tema
+					else if ($logo.length) { $logo.find('svg').first().clone().appendTo($pill); }
 					$('<span></span>').text($.trim($item.find('.project-card__name').first().text())).appendTo($pill);
 					return $pill;
 				},
@@ -1307,6 +1314,7 @@
 				btnLabel  = '{% trans "Open application" %}';
 			}
 			var editLabel = '{% filter escapejs %}{% trans "Edit" context "home" %}{% endfilter %}';
+			var btnShort  = '{% filter escapejs %}{% trans "Open" context "home" %}{% endfilter %}';
 			var safeTitle = $('<span>').text(item.title).html();
 			var safeDesc  = $('<span>').text(item.description).html();
 			return '<li data-item-type="' + item.item_type + '" data-item-id="' + item.id + '">' +
@@ -1321,7 +1329,8 @@
 					'<div class="project-card__footer">' +
 						(item.edit_url ? '<a href="' + $('<span>').text(item.edit_url).html() + '" class="project-card__edit" aria-label="' + editLabel + '"><i class="fa fa-pencil" aria-hidden="true"></i></a>' : '') +
 						'<a href="' + item.url + '" class="project-card__btn">' +
-							'<i class="fa ' + btnIcon + '"></i> ' + btnLabel +
+							'<i class="fa ' + btnIcon + '"></i> <span class="sr-only">' + btnLabel + '</span>' +
+							'<span aria-hidden="true">' + btnShort + '</span>' +
 						'</a>' +
 					'</div>' +
 				'</div>' +

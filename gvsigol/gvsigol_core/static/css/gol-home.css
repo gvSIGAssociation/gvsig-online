@@ -551,6 +551,9 @@
 .project-card__type-tag--publication { background: #fdf0dc; color: #7a4a00; }
 /* Miniatura de una publicación: foto o captura a sangre, no un logotipo centrado */
 .project-card__thumb--photo { object-fit: cover; padding: 0; }
+/* Icono en línea (SVG) de una publicación: ocupa la caja como un logo y toma el color del tema */
+.project-card__thumb--icon { display: flex; align-items: center; justify-content: center; }
+.project-card__thumb--icon svg { display: block; width: 100%; height: 100%; max-width: 50px; max-height: 50px; }
 /* Estado que pide atención en la línea de descripción (publicaciones con cambios o caducadas) */
 .project-card__status { font-weight: 600; color: #7a4a00; }
 .project-card__status--expired { color: var(--h-muted); }
@@ -608,11 +611,14 @@
 
 	.projects-grid:not(.projects-grid--list) .project-card {
 		display: grid;
-		grid-template-columns: 48px minmax(0, 1fr) auto;
-		grid-template-rows: auto 1fr auto;
+		grid-template-columns: 56px minmax(0, 1fr) auto;
+		/* Dos filas de 28 px a la altura del logo (nombre abajo y
+		   descripción arriba = bloque centrado), hueco flexible y pie */
+		grid-template-rows: minmax(28px, auto) minmax(28px, auto) 1fr auto;
 		grid-template-areas:
 			"thumb name name"
 			"thumb desc desc"
+			".     .    .  "
 			"tag   tag  btn";
 		column-gap: 12px;
 		padding: 14px 14px 10px;
@@ -625,9 +631,9 @@
 
 	.projects-grid:not(.projects-grid--list) .project-card__thumb {
 		grid-area: thumb;
-		width: 48px;
-		height: 48px;
-		padding: 5px;
+		width: 56px;
+		height: 56px;
+		padding: 3px;
 		border: 1px solid var(--h-border);
 		border-radius: 10px;
 		background: var(--h-white);
@@ -638,7 +644,12 @@
 		font-size: 15px;
 		font-weight: 600;
 		line-height: 1.3;
-		align-self: center;
+		align-self: end;
+		min-width: 0;
+		padding-right: 8px;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 	/* Descripcion en una sola linea con puntos suspensivos */
 	.projects-grid:not(.projects-grid--list) .project-card__desc {
@@ -647,7 +658,8 @@
 		min-width: 0;
 		padding-right: 20px; /* que los puntos no queden pegados al borde */
 		font-size: 13px;
-		margin-top: 3px;
+		margin-top: 2px;
+		align-self: start;
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -734,10 +746,11 @@
 	   ocupa una columna a la izquierda del logo, a toda la altura */
 	.projects-grid.sortable-mode:not(.projects-grid--list) .project-card__btn::after { display: none; }
 	.projects-grid.sortable-mode:not(.projects-grid--list) .project-card {
-		grid-template-columns: 14px 48px minmax(0, 1fr) auto;
+		grid-template-columns: 14px 56px minmax(0, 1fr) auto;
 		grid-template-areas:
 			"grip thumb name name"
 			"grip thumb desc desc"
+			"grip .     .    .   "
 			"grip tag   tag  btn";
 		padding-left: 8px;
 	}
@@ -747,7 +760,7 @@
 		align-self: center;
 		justify-self: center;
 		height: 100%;
-		max-height: 48px;
+		max-height: 56px;
 	}
 }
 
@@ -946,6 +959,13 @@
 	object-fit: contain;
 	padding: 2px;
 }
+.home-drag-pill svg {
+	width: 24px;
+	height: 24px;
+	flex: none;
+	border-radius: 50%;
+	background: #fff;
+}
 .home-drag-pill span { overflow: hidden; text-overflow: ellipsis; }
 body.home-dragging,
 body.home-dragging * { cursor: grabbing !important; }
@@ -1075,37 +1095,20 @@ body.home-dragging #home-pager { display: none !important; }
 	}
 	.project-card__edit:focus-visible { outline: 2px solid var(--h-accent); outline-offset: 2px; }
 
-	/* Pie de tarjetas estrechas (portátil, 3-4 columnas): la pastilla de
-	   tipo nunca parte su texto, y la de los cuadros de mando («Cuadro de
-	   mando · Público», la más larga) baja a su propia fila con lápiz y
-	   botón debajo, alineados a la derecha, cuando la tarjeta no llega al
-	   ancho de las dos piezas juntas. */
-	.projects-grid:not(.projects-grid--list) .project-card__type-tag { white-space: nowrap; }
-	.projects-grid:not(.projects-grid--list) > li { container-type: inline-size; }
+	/* Todas las tarjetas miden lo mismo: nombre, descripción y pastilla en
+	   una sola línea; si no caben, se recortan con «…» (el nombre y la
+	   descripción enseñan el texto completo en un tooltip). La pastilla
+	   nunca baja a otra fila: cede ancho al lápiz y al botón. */
+	.projects-grid:not(.projects-grid--list) .project-card__type-tag {
+		display: inline-block;
+		max-width: 100%;
+		min-width: 0;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.projects-grid:not(.projects-grid--list) .project-card__type-tag .fa { margin-right: 5px; }
 }
-@container (max-width: 479px) {
-	.projects-grid:not(.projects-grid--list) .project-card:has(.project-card__type-tag--panel) {
-		grid-template-rows: auto 1fr auto auto;
-		grid-template-areas:
-			"thumb name name"
-			"thumb desc desc"
-			"tag   tag  tag"
-			"btn   btn  btn";
-	}
-	/* En modo orden hay una columna más a la izquierda para el asa */
-	.projects-grid.sortable-mode:not(.projects-grid--list) .project-card:has(.project-card__type-tag--panel) {
-		grid-template-areas:
-			"grip thumb name name"
-			"grip thumb desc desc"
-			"grip tag   tag  tag"
-			"grip btn   btn  btn";
-	}
-	.projects-grid:not(.projects-grid--list) .project-card:has(.project-card__type-tag--panel) .project-card__footer {
-		justify-self: end;
-		margin-top: 8px;
-	}
-}
-
 /* Elemento recién llevado a otra página */
 #all-items-panel ul.items-list > li.home-moved .project-card {
 	box-shadow: 0 0 0 2px var(--h-accent), 0 6px 18px rgba(20, 30, 40, 0.12);

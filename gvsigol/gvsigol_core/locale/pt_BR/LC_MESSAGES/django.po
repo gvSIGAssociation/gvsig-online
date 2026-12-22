@@ -2451,6 +2451,11 @@ msgstr "Abrir visualizador"
 
 #: gvsigol_core/templates/home.html
 msgctxt "home"
+msgid "Open"
+msgstr "Abrir"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
 msgid "Sort"
 msgstr "Ordenar"
 

@@ -1579,6 +1579,11 @@ msgstr "Viewer öffnen"
 
 #: gvsigol_core/templates/home.html
 msgctxt "home"
+msgid "Open"
+msgstr "Öffnen"
+
+#: gvsigol_core/templates/home.html
+msgctxt "home"
 msgid "Sort"
 msgstr "Sortieren"
 
