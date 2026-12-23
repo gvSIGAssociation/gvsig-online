@@ -44,6 +44,8 @@ from gvsigol_plugin_baseapi.validation import Validation, HttpException
 from gvsigol_services.models import Layer, LayerResource
 from . import serializers
 from . import util
+from . import feature_batch
+from .edit_tx import FeatureEditTransaction
 from os import path
 from django.utils import timezone
 from gvsigol_services.backend_resources import resource_manager
@@ -54,6 +56,49 @@ import json
 import logging
 
 LOGGER_NAME='gvsigol'
+
+
+HISTORY_TXID_HEADER = 'X-History-Txid'
+
+
+def _edit_with_history_txid(lyr_id, run):
+    """
+    Edición suelta. Con el histórico de capa activo va en una transacción explícita para
+    conocer su txid (cabecera X-History-Txid, para enlazar con el histórico); sin él, igual
+    que siempre. ``run(tx)`` llama al serializador con ``tx=tx``.
+    """
+    if not util.handled_by_layer_history(lyr_id, 2):
+        return run(None), None
+    with FeatureEditTransaction(lyr_id) as tx:
+        result = run(tx)
+        txid = tx.commit()
+    return result, txid
+
+
+def _set_history_txid(resp, txid):
+    if txid is not None:
+        resp[HISTORY_TXID_HEADER] = str(txid)
+    return resp
+
+
+def _geometries_extent_polygon(geometries):
+    """Rectángulo GeoJSON que cubre varias geometrías (para regenerar la caché una sola vez)."""
+    from gvsigol_services.cache_utils import get_geojson_geometry_extent
+    box = None
+    for geom in geometries:
+        try:
+            extent = get_geojson_geometry_extent(geom)
+        except Exception:
+            extent = None
+        if not extent:
+            continue
+        box = list(extent) if box is None else [min(box[0], extent[0]), min(box[1], extent[1]),
+                                                max(box[2], extent[2]), max(box[3], extent[3])]
+    if box is None:
+        return None
+    minx, miny, maxx, maxy = box
+    return {'type': 'Polygon', 'coordinates': [[[minx, miny], [maxx, miny], [maxx, maxy], [minx, maxy], [minx, miny]]]}
+
 
 
 def _read_wms_time_param(request):
@@ -661,16 +706,19 @@ class FeaturesView(CreateAPIView):
                     except (ValueError, KeyError, AttributeError):
                         pass
             
-            feat = serializers.FeatureSerializer().create(validation, lyr_id, content, username, epsg)
+            feat, txid = _edit_with_history_txid(lyr_id, lambda tx: serializers.FeatureSerializer().create(
+                validation, lyr_id, content, username, epsg, tx=tx))
             cache_task_id = None
             if 'geometry' in content and content['geometry'] and _layer_or_group_is_cached(lyr_id):
                 cache_task_id = _trigger_cache_regeneration_for_edit(lyr_id, content['geometry'], source_epsg=epsg)
             if cache_task_id:
                 feat['cache_task_id'] = cache_task_id
+            if txid is not None:
+                feat['history_txid'] = txid
             resp = JsonResponse(feat, safe=False)
             if cache_task_id:
                 resp['X-Cache-Task-Id'] = cache_task_id
-            return resp
+            return _set_history_txid(resp, txid)
         except HttpException as e:
             # Log del error para diagnóstico
             logging.getLogger(LOGGER_NAME).warning(f"Error creating feature in layer {lyr_id}: [{e.code}] {e.msg}")
@@ -735,16 +783,19 @@ class FeaturesView(CreateAPIView):
                     except (ValueError, KeyError, AttributeError):
                         pass
             
-            feat = serializers.FeatureSerializer().update(validation, lyr_id, data, override, version_to_overwrite, username, epsg)
+            feat, txid = _edit_with_history_txid(lyr_id, lambda tx: serializers.FeatureSerializer().update(
+                validation, lyr_id, data, override, version_to_overwrite, username, epsg, tx=tx))
             cache_task_id = None
             if 'geometry' in data and data['geometry'] and _layer_or_group_is_cached(lyr_id):
                 cache_task_id = _trigger_cache_regeneration_for_edit(lyr_id, data['geometry'], source_epsg=epsg)
             if cache_task_id:
                 feat['cache_task_id'] = cache_task_id
+            if txid is not None:
+                feat['history_txid'] = txid
             resp = JsonResponse(feat, safe=False)
             if cache_task_id:
                 resp['X-Cache-Task-Id'] = cache_task_id
-            return resp
+            return _set_history_txid(resp, txid)
         except HttpException as e:
             # Log del error para diagnóstico
             logging.getLogger(LOGGER_NAME).warning(f"Error updating feature in layer {lyr_id}: [{e.code}] {e.msg}")
@@ -755,6 +806,75 @@ class FeaturesView(CreateAPIView):
                 return error_response
             
             # Para errores no reconocidos
+            return e.get_exception()
+
+
+#--------------------------------------------------
+#              FeaturesBatchView
+#--------------------------------------------------
+class FeaturesBatchView(APIView):
+    """
+    Guardado por lotes (partir, unir, dividir): todas las operaciones en una transacción.
+    Contrato en feature_batch.py. Mismas comprobaciones de usuario y permisos que FeaturesView.
+    """
+    permission_classes = [AllowAny]
+
+    @swagger_auto_schema(operation_id='save_feature_batch', operation_summary='Saves several feature changes in one transaction',
+                         responses={400: "Batch malformed<br>Topology, trigger or validation error (with index)",
+                                    403: "The user does not have permission to edit this layer",
+                                    409: "Version conflict (with index)",
+                                    413: "Too many operations"})
+    def post(self, request, lyr_id):
+        epsg = 4326
+        try:
+            if 'epsg' in request.GET:
+                try:
+                    epsg = int(request.GET['epsg'])
+                except Exception:
+                    raise HttpException(400, "Bad parameter epsg. The value must be an integer")
+            content = util.get_content(request)
+            validation = Validation(request)
+            kind, ops, resources = feature_batch.parse_batch(content)
+            if kind == 'attributes':
+                # Clave primaria y versión de cada elemento (los permisos se comprueban con ellas)
+                feature_batch.prepare_attributes(lyr_id, ops)
+            feature_batch.validate_operations(validation, lyr_id, ops)
+
+            cached = _layer_or_group_is_cached(lyr_id)
+            geometries = []
+            if cached:
+                for op in ops:
+                    if op['op'] == 'delete':
+                        try:
+                            feat = serializers.FeatureSerializer().get(validation, lyr_id, op['id'], epsg)
+                            geometries.append(feat.get('geometry') if feat else None)
+                        except Exception:
+                            pass
+                    else:
+                        geometries.append(op['feature'].get('geometry'))
+
+            body = feature_batch.run_batch(validation, lyr_id, kind, ops, resources, request.user.username, epsg,
+                                          source=feature_batch.copy_source(content))
+
+            cache_task_id = None
+            if cached:
+                # Atributos en lote: la petición no trae geometrías; valen las que devuelve la BD
+                geometries += [(r.get('feature') or {}).get('geometry') for r in body.get('results', [])
+                               if r.get('op') == 'update' and r.get('feature')]
+                extent = _geometries_extent_polygon([g for g in geometries if g])
+                if extent:
+                    cache_task_id = _trigger_cache_regeneration_for_edit(lyr_id, extent, source_epsg=epsg)
+            if cache_task_id:
+                body['cache_task_id'] = cache_task_id
+            resp = JsonResponse(body)
+            if cache_task_id:
+                resp['X-Cache-Task-Id'] = cache_task_id
+            return _set_history_txid(resp, body.get('txid'))
+        except feature_batch.BatchError as e:
+            logging.getLogger(LOGGER_NAME).warning(
+                "Error in feature batch of layer %s, operation %s: %s", lyr_id, e.index, e)
+            return feature_batch.error_response(e, lyr_id, epsg, handle_feature_error)
+        except HttpException as e:
             return e.get_exception()
 
 
@@ -1102,12 +1222,13 @@ class FeaturesDeleteView(RetrieveDestroyAPIView):
                     geom = feat.get('geometry') if feat else None
                 except Exception:
                     pass
-            serializers.FeatureSerializer().delete(validation, lyr_id, feat_id, version)
+            _none, txid = _edit_with_history_txid(lyr_id, lambda tx: serializers.FeatureSerializer().delete(
+                validation, lyr_id, feat_id, version, tx=tx))
             cache_task_id = _trigger_cache_regeneration_for_edit(lyr_id, geom, source_epsg=source_epsg) if geom else None
             resp = HttpException(204, "OK").get_exception()
             if cache_task_id:
                 resp['X-Cache-Task-Id'] = cache_task_id
-            return resp
+            return _set_history_txid(resp, txid)
         except HttpException as e:
             return e.get_exception() 
 

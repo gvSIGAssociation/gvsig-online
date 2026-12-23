@@ -29,6 +29,7 @@ from django.contrib.auth.models import User
 from gvsigol_symbology.models import Style
 from gvsigol_core.models import Project, ProjectLayerGroup, ProjectZone, ZoneLayers
 from gvsigol_plugin_featureapi import util
+from gvsigol_plugin_featureapi.edit_tx import edit_connection
 from gvsigol_plugin_featureapi.models import FeatureVersions
 from gvsigol_plugin_baseapi.validation import HttpException
 from gvsigol_services.models import LayerGroup, Layer, LayerResource, Server
@@ -123,6 +124,42 @@ def _json_pk_value(value):
     if value is None or isinstance(value, (bool, int, float, str)):
         return value
     return str(value)
+
+
+TEXT_COLUMN_TYPES = ('character varying', 'varchar', 'text', 'character', 'char', 'bpchar', 'citext', 'name')
+
+
+def _is_text_column(con, table, schema, column):
+    """True si la columna es de texto. Si no se puede saber el tipo, True (comportamiento anterior)."""
+    try:
+        info = con.get_table_info(table, schema=schema).get_column_info(column)
+    except Exception:
+        return True
+    db_type = (info or {}).get('type')
+    if not db_type:
+        return True
+    return str(db_type).lower().split('(')[0].strip() in TEXT_COLUMN_TYPES
+
+
+def _geometry_column_info(con, table, schema):
+    """
+    (columna de geometría, CRS) de la tabla, o (None, None) si no tiene geometría
+    (tablas alfanuméricas, F5i). Si falla al leerla, error (como antes: no se guarda sin geometría).
+    """
+    try:
+        info = con.get_geometry_columns_info(table=table, schema=schema)
+    except Exception as e:
+        logger.exception("Error getting CRS")
+        raise HttpException(400, "Error reading the geometry column: " + format(e))
+    if not info:
+        return None, None
+    (_, _, geom_column, _, target_crs, _, _, _) = info[0]
+    return geom_column, target_crs
+
+
+def _geom_sql(geom_column):
+    """La columna de geometría en una consulta, o NULL si la tabla no tiene."""
+    return sqlbuilder.Identifier(geom_column) if geom_column else sqlbuilder.SQL("NULL")
 
 
 def _in_values_sql(value):
@@ -833,6 +870,19 @@ class FeatureSerializer(serializers.Serializer):
             return feat
     
     def _get_sql_columns_for_get_operation(self, pk_col, col_names_query, geom_col, target_epsg_code):
+        if geom_col is None:
+            # Tabla sin geometría (F5i): las mismas columnas, con NULL donde va la geometría
+            sql = """
+            {pk_col} pk,
+            NULL geom,
+            row_to_json((SELECT d FROM (SELECT {col_names_query}) d)) props,
+            NULL simplegeom,
+            NULL numpoints
+            """
+            return sqlbuilder.SQL(sql).format(
+                pk_col=sqlbuilder.Identifier(pk_col),
+                col_names_query=col_names_query
+            )
         sql = """
             {pk_col} pk,
             ST_AsGeoJSON(ST_Transform({geom}, {epsg})) geom, 
@@ -860,7 +910,7 @@ class FeatureSerializer(serializers.Serializer):
             return sqlbuilder.SQL(sql).format(
                 sql_get_columns=self._get_sql_columns_for_get_operation(pk_col, col_names_query_with_id, geom_col, target_epsg_code),
                 col_names=col_names_query,
-                geom=sqlbuilder.Identifier(geom_col),
+                geom=_geom_sql(geom_col),
                 feat_version_gvol=sqlbuilder.Identifier(settings.VERSION_FIELD),
                 feat_date_gvol=sqlbuilder.Identifier(settings.DATE_FIELD),
             )
@@ -907,9 +957,9 @@ class FeatureSerializer(serializers.Serializer):
                             pk_col = sqlbuilder.Identifier(pk_field),
                             feat_id=sqlbuilder.Literal(feat_id)
                 )
-                geom_cols = con.get_geometry_columns(table, schema=schema)
+                geom_cols = con.get_geometry_columns(table, schema=schema) or []
                 properties_query = self._get_properties_names(con, schema, table, exclude_cols=geom_cols, fields=table_info.get_columns())
-                geom_col = geom_cols[0]
+                geom_col = geom_cols[0] if geom_cols else None
                 #De este serializador no ha modelo. Hay que hacerlo por consulta
                 sql = sqlbuilder.SQL("SELECT {select_cols} FROM {schema}.{table} {where}")
                 query = sql.format(
@@ -1505,30 +1555,26 @@ class FeatureSerializer(serializers.Serializer):
             }
 
 
-    def delete(self, validation, lyr_id, feat_id, version):
-        i, table, schema = services_utils.get_db_connect_from_layer(lyr_id)
-        with i as con: # connection will autoclose
+    def delete(self, validation, lyr_id, feat_id, version, tx=None):
+        with edit_connection(lyr_id, tx) as (con, table, schema):
             table_info = con.get_table_info(table, schema=schema)
             use_versions = validation.check_version_and_date_columns(lyr_id, con, schema, table, table_info)
             try:
                 pk_field = util.get_default_pk_name(table_info)
             except:
                 raise HttpException(400, "Feature cannot be deleted. Tables without primary key are not supported")
-            try:
-                (_, _, geom_column, _, target_crs, _, _, _) = con.get_geometry_columns_info(table=table, schema=schema)[0]
-            except:
-                logger.exception("Error getting CRS")
-                target_crs = None
+            geom_column, target_crs = _geometry_column_info(con, table, schema)
             if use_versions and version:
                 # set a transaction to lock the row and avoid to be
                 # concurrently modified
-                con.conn.set_session(autocommit=False)
+                if tx is None:
+                    con.conn.set_session(autocommit=False)
                 validation.check_feature_version_for_update(con, schema, table, pk_field, feat_id, version)            
             try:
                 if use_versions:
                     exclude_cols = [ pk_field, geom_column, settings.VERSION_FIELD]
                     properties_query = self._get_properties_names(con, schema, table, exclude_cols=exclude_cols, fields=table_info.get_columns())
-                        
+
                     returning_sql = """
                         RETURNING {pk_col} pk,
                         {geom} wkbgeom,
@@ -1539,7 +1585,7 @@ class FeatureSerializer(serializers.Serializer):
                     returning_query = sqlbuilder.SQL(returning_sql).format(
                         pk_col = sqlbuilder.Identifier(pk_field),
                         col_names=properties_query,
-                        geom=sqlbuilder.Identifier(geom_column),
+                        geom=_geom_sql(geom_column),
                         feat_version_gvol=sqlbuilder.Identifier(settings.VERSION_FIELD),
                         feat_date_gvol=sqlbuilder.Identifier(settings.DATE_FIELD),
                     )
@@ -1559,13 +1605,14 @@ class FeatureSerializer(serializers.Serializer):
                     )
                 con.cursor.execute(query, [feat_id])
                 rows = con.cursor.fetchall()
-                con.conn.commit()
-                con.conn.set_session(autocommit=False)
+                if tx is None:
+                    con.conn.commit()
+                    con.conn.set_session(autocommit=False)
                 if len(rows) == 0:
                     raise HttpException(404, "Feature NOT found")
                 if use_versions:
                     for r in rows:
-                        util.save_feature_version(
+                        self._save_feature_version(tx,
                             lyr_id=lyr_id,
                             feat_id=r[0],
                             wkb_geom=r[1],
@@ -1578,21 +1625,22 @@ class FeatureSerializer(serializers.Serializer):
                 raise
             except Exception as e:
                 try:
-                    con.conn.rollback()
-                    con.conn.set_session(autocommit=False)
+                    if tx is None:
+                        con.conn.rollback()
+                        con.conn.set_session(autocommit=False)
                 except:
                     pass
                 raise HttpException(400, "Feature cannot be deleted. Unexpected error: " + format(e))
 
-    def update(self, validation, lyr_id, data, override, version_to_override, username, epsg=4326):
+    def update(self, validation, lyr_id, data, override, version_to_override, username, epsg=4326, tx=None):
         """
         Update and return a new Feature instance, given the validated data.
+        Con ``tx`` (edit_tx.FeatureEditTransaction) usa su conexión y no confirma.
         """
         layer = Layer.objects.get(id=int(lyr_id))
         
         #Hay que hacer inserciones en tabla con Introspect porque de las capas no hay modelo
-        i, table, schema = services_utils.get_db_connect_from_layer(lyr_id)
-        with i as con: # connection will autoclose
+        with edit_connection(lyr_id, tx) as (con, table, schema):
             table_info = con.get_table_info(table, schema=schema)
             try:
                 idfield = util.get_default_pk_name(table_info)
@@ -1612,7 +1660,8 @@ class FeatureSerializer(serializers.Serializer):
             if use_versions:
                 # set a transaction to lock the row and avoid to be
                 # concurrently modified
-                con.conn.set_session(autocommit=False)
+                if tx is None:
+                    con.conn.set_session(autocommit=False)
                 version = data['properties'][settings.VERSION_FIELD]
                 data['properties'][settings.DATE_FIELD] =  "now()"
                 if override:
@@ -1642,12 +1691,13 @@ class FeatureSerializer(serializers.Serializer):
                     previous = util.select_feature_state(con, schema, table, feat_id, lock=True)
                 con.cursor.execute(sql, values)
                 rows = con.cursor.fetchall()
-                con.conn.commit()
-                con.conn.set_session(autocommit=False)
+                if tx is None:
+                    con.conn.commit()
+                    con.conn.set_session(autocommit=False)
                 if use_versions and rows:
                     try:
                         for r in previous:
-                            util.save_feature_version(
+                            self._save_feature_version(tx,
                                 lyr_id=lyr_id,
                                 feat_id=r[1],
                                 wkb_geom=r[0],
@@ -1666,15 +1716,17 @@ class FeatureSerializer(serializers.Serializer):
                 raise
             except Exception as e:
                 try:
-                    con.conn.rollback()
-                    con.conn.set_session(autocommit=False)
+                    if tx is None:
+                        con.conn.rollback()
+                        con.conn.set_session(autocommit=False)
                 except:
                     pass
                 raise HttpException(400, "Feature cannot be updated in database. Unexpected error: " + format(e))
         
-    def create(self, validation, lyr_id, data, username, epsg=4326):
+    def create(self, validation, lyr_id, data, username, epsg=4326, tx=None):
         """
         Create and return a new Feature instance, given the validated data.
+        Con ``tx`` (edit_tx.FeatureEditTransaction) usa su conexión y no confirma.
         """
         
         layer = Layer.objects.get(id=int(lyr_id))
@@ -1682,8 +1734,7 @@ class FeatureSerializer(serializers.Serializer):
         # Como no tenemos feat_id aún pasamos None
         data = self._process_link_fields(layer, data, feat_id=None)
         
-        i, table, schema = services_utils.get_db_connect_from_layer(lyr_id)
-        with i as con: # connection will autoclose
+        with edit_connection(lyr_id, tx) as (con, table, schema):
             table_info = con.get_table_info(table, schema=schema)
             try:
                 idfield = util.get_default_pk_name(table_info)
@@ -1724,7 +1775,7 @@ class FeatureSerializer(serializers.Serializer):
                 if use_versions:
                     try:
                         for r in rows:
-                            util.save_feature_version(
+                            self._save_feature_version(tx,
                                 lyr_id=lyr_id,
                                 feat_id=r[0],
                                 wkb_geom=r[5],
@@ -1769,11 +1820,20 @@ class FeatureSerializer(serializers.Serializer):
                 raise HttpException(400, "Feature change cannot be inserted in database. Unexpected error: " + format(e))
             
 
+    def _save_feature_version(self, tx, **kwargs):
+        """FeatureVersions (BD de Django): dentro de un lote, solo tras su COMMIT."""
+        if tx is None:
+            util.save_feature_version(**kwargs)
+        else:
+            tx.defer(util.save_feature_version, **kwargs)
+
     def _add_user_to_props(self, username, table, schema, con, data):
         fields = con.get_fields(table, schema=schema)
-        #Si los datos tienen el campo modified_by pero este no viene en los datos de entrada se asigna el usuario
+        #Si la tabla tiene el campo modified_by se asigna el usuario. Solo si es de texto:
+        #una tabla cargada por el usuario puede traer su propio modified_by numerico o de
+        #fecha, y escribir el nombre ahi daria un 400 al guardar.
 
-        if 'properties' in data and 'modified_by' in fields:
+        if 'properties' in data and 'modified_by' in fields and _is_text_column(con, table, schema, 'modified_by'):
             data['properties']['modified_by'] = username
         return data
 
@@ -2101,18 +2161,16 @@ class FeatureSerializer(serializers.Serializer):
         #El CRS de origen si no viene se presupone en 4326. El de destino se lee de la capa
         #Ojo! esto es un problema pq se acostumbran a no meter CRS y luego meten coordenadas en otro sistema y ya está liada
 
-        try:
-            (_, _, geom_column, _, target_crs, _, _, _) = con.get_geometry_columns_info(table=table, schema=schema)[0]
-        except:
-            logger.exception("Error getting CRS")
-            target_crs = None
+        geom_column, target_crs = _geometry_column_info(con, table, schema)
         if geom is not None and "crs" not in geom:
             if return_crs is not None:
                 geom['crs'] = json.loads(f'{{"type":"name","properties":{{"name":"EPSG:{return_crs}"}}}}')
             else:
                 geom['crs'] = json.loads("{\"type\":\"name\",\"properties\":{\"name\":\"EPSG:4326\"}}")
+        if geom_column is None and geom is not None:
+            raise HttpException(400, "Feature malformed. The layer has no geometry column")
         self._check_geom(geom, con)
-        
+
         properties_query_with_id = self._get_properties_names(con, schema, table, exclude_cols=[geom_column], fields=table_info.get_columns())
         exclude_cols = [ pk_field, geom_column, settings.VERSION_FIELD]
         properties_query = self._get_properties_names(con, schema, table, exclude_cols=exclude_cols, fields=table_info.get_columns())
@@ -2135,10 +2193,13 @@ class FeatureSerializer(serializers.Serializer):
                     table=sqlbuilder.Identifier(table)
                 )
             ]
-        colnames.append(sqlbuilder.Identifier(geom_column))
-        if geom is None:
+        if geom_column is None:
+            pass  # tabla sin geometría (F5i)
+        elif geom is None:
+            colnames.append(sqlbuilder.Identifier(geom_column))
             colvalues.append(sqlbuilder.SQL("NULL"))
         else:
+            colnames.append(sqlbuilder.Identifier(geom_column))
             colvalues.append(sqlbuilder.SQL("ST_TRANSFORM(ST_GeomFromGeoJSON({geojson}),{crs})").format(
                         geojson=sqlbuilder.Literal(json.dumps(geom)),
                         crs=sqlbuilder.Literal(target_crs)
@@ -2147,6 +2208,13 @@ class FeatureSerializer(serializers.Serializer):
             colnames.append(sqlbuilder.Identifier(i))
             colvalues.append(sqlbuilder.Literal(props[i]))
 
+        if not colnames:
+            # Clave serial, sin geometría ni valores: la fila con los valores por defecto
+            return sqlbuilder.SQL("INSERT INTO {schema}.{table} DEFAULT VALUES {returning_sql}").format(
+                schema=sqlbuilder.Identifier(schema),
+                table=sqlbuilder.Identifier(table),
+                returning_sql=returning_sql
+            )
         sql = "INSERT INTO {schema}.{table} ({colnames}) VALUES ({colvalues}) {returning_sql}"
         query = sqlbuilder.SQL(sql).format(
             schema=sqlbuilder.Identifier(schema),
@@ -2159,18 +2227,18 @@ class FeatureSerializer(serializers.Serializer):
         return query
 
     def _get_sql_update(self, con, table, schema, props, id_feat, geom, table_info, pk_field, return_crs, use_versions):
-        try:
-            (_, _, geom_column, _, target_crs, _, _, _) = con.get_geometry_columns_info(table=table, schema=schema)[0]
-        except:
-            logger.exception("Error getting CRS")
-            target_crs = None
-        if "crs" not in geom:
-            if return_crs is not None:
-                geom['crs'] = json.loads(f'{{"type":"name","properties":{{"name":"EPSG:{return_crs}"}}}}')
-            else:
-                geom['crs'] = json.loads("{\"type\":\"name\",\"properties\":{\"name\":\"EPSG:4326\"}}")
+        geom_column, target_crs = _geometry_column_info(con, table, schema)
+        if geom_column is None and geom is not None:
+            raise HttpException(400, "Feature malformed. The layer has no geometry column")
+        # Sin geometría (atributos en lote): solo se actualizan los atributos que llegan
+        if geom is not None:
+            if "crs" not in geom:
+                if return_crs is not None:
+                    geom['crs'] = json.loads(f'{{"type":"name","properties":{{"name":"EPSG:{return_crs}"}}}}')
+                else:
+                    geom['crs'] = json.loads("{\"type\":\"name\",\"properties\":{\"name\":\"EPSG:4326\"}}")
 
-        self._check_geom(geom, con)
+            self._check_geom(geom, con)
         values = []
         col_values = []
         for i in list(props.keys()):
@@ -2183,13 +2251,14 @@ class FeatureSerializer(serializers.Serializer):
             else:
                 values.append(props[i])
             
-        value = sqlbuilder.SQL("ST_TRANSFORM(ST_GeomFromGeoJSON({geojson}),{crs})").format(
-            geojson=sqlbuilder.Literal(json.dumps(geom)),
-            crs=sqlbuilder.Literal(target_crs)
-            )
-        col_values.append(sqlbuilder.SQL("{field} = {value}").format(
-            field=sqlbuilder.Identifier(geom_column),
-            value=value))
+        if geom is not None:
+            value = sqlbuilder.SQL("ST_TRANSFORM(ST_GeomFromGeoJSON({geojson}),{crs})").format(
+                geojson=sqlbuilder.Literal(json.dumps(geom)),
+                crs=sqlbuilder.Literal(target_crs)
+                )
+            col_values.append(sqlbuilder.SQL("{field} = {value}").format(
+                field=sqlbuilder.Identifier(geom_column),
+                value=value))
         values.append(id_feat)
 
         properties_query_with_id = self._get_properties_names(con, schema, table, exclude_cols=[geom_column], fields=table_info.get_columns())

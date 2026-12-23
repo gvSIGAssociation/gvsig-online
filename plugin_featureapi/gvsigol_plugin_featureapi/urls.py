@@ -52,6 +52,7 @@ urlpatterns = [
     path('api/v1/layers/<int:lyr_id>/refresh/', api_layer.layer_refresh, name='refresh_layer'),
     path('api/v1/layers/<int:lyr_id>/cache/task/<str:task_id>/', api_feature.CacheTaskPollView.as_view(), name='cache_task_poll'),
     path('api/v1/layers/<int:lyr_id>/features/', api_feature.FeaturesView.as_view(), name='get_feature_list,create_feature,update_feature'),
+    path('api/v1/layers/<int:lyr_id>/features/batch/', api_feature.FeaturesBatchView.as_view(), name='save_feature_batch'),
     path('api/v1/layers/<int:lyr_id>/features/stats/', api_stats.FeatureStatsView.as_view(), name='get_feature_stats'),
     path('api/v1/layers/<int:lyr_id>/area-aggregation/', api_area_aggregation.AreaAggregationView.as_view(), name='area_aggregation'),
     path('api/v1/layers/<int:lyr_id>/multiscale/', api_multiscale.MultiscaleView.as_view(), name='multiscale_choropleth'),

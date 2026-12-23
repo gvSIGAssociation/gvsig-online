@@ -232,12 +232,13 @@ def select_feature_state(con, schema, table, feat_id, lock=False):
     exclude_cols = pks + geom_cols + [settings.VERSION_FIELD]
     properties = _get_properties_names(con, schema, table, exclude_cols=exclude_cols)
     idfield = pks[0] if len(pks)>0 else 'ogc_fid'
-    geom_column = geom_cols[0]
+    # Tabla sin geometría (F5i): NULL en su lugar (FeatureVersions guarda una geometría vacía)
+    geom_column = geom_cols[0] if geom_cols else None
     sql = "SELECT {geom_column}, {idfield}, {feat_version_gvol}, row_to_json((SELECT d FROM (SELECT {properties}) d)) as props, {feat_date_gvol} FROM {schema}.{table} WHERE {idfield}= %s"
     if lock:
         sql += " FOR UPDATE"
     query = sqlbuilder.SQL(sql).format(
-        geom_column=sqlbuilder.Identifier(geom_column),
+        geom_column=sqlbuilder.Identifier(geom_column) if geom_column else sqlbuilder.SQL("NULL"),
         idfield=sqlbuilder.Identifier(idfield),
         feat_version_gvol=sqlbuilder.Identifier(settings.VERSION_FIELD),
         feat_date_gvol=sqlbuilder.Identifier(settings.DATE_FIELD),
