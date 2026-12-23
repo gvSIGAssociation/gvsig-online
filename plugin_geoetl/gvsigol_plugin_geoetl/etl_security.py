@@ -196,6 +196,10 @@ class UnsafeUrl(Exception):
     """La dirección no se puede pedir (esquema, red interna, tamaño…); el mensaje es para el usuario."""
 
 
+class HostNotFound(UnsafeUrl):
+    """El nombre del servidor no se resuelve; puede ser un fallo pasajero del DNS."""
+
+
 def allowed_internal_hosts():
     """Servidores internos que el administrador permite (ETL_ALLOWED_INTERNAL_HOSTS), en minúsculas."""
     try:
@@ -222,7 +226,7 @@ def check_public_url(url):
         port = parsed.port or (443 if parsed.scheme == 'https' else 80)
         infos = socket.getaddrinfo(host, port, proto=socket.IPPROTO_TCP)
     except (socket.gaierror, ValueError):
-        raise UnsafeUrl('No se encuentra el servidor «%s».' % host)
+        raise HostNotFound('No se encuentra el servidor «%s».' % host)
     for info in infos:
         ip = ipaddress.ip_address(info[4][0].split('%')[0])
         if not ip.is_global or ip.is_multicast:

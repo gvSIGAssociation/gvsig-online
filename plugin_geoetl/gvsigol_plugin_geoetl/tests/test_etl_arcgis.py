@@ -7,10 +7,11 @@ from unittest import mock
 from urllib.parse import parse_qs, urlparse
 
 import pandas as pd
+import requests
 from django.test import RequestFactory, SimpleTestCase
 
 from gvsigol_plugin_geoetl import etl_arcgis, etl_json
-from gvsigol_plugin_geoetl.etl_security import UnsafeUrl
+from gvsigol_plugin_geoetl.etl_security import HostNotFound, UnsafeUrl
 
 SERVICE = 'https://gis.example.org/arcgis/rest/services/Vector/Salud/MapServer'
 FIELDS = [
@@ -118,6 +119,59 @@ class ReadTests(SimpleTestCase):
         _, df = read(limited)
         self.assertEqual(sorted(df['OBJECTID']), list(range(1, 9)))
 
+    def flaky(self, failures, error, retry=True):
+        """Lee 25 elementos con un servicio cuya segunda consulta de datos falla `failures` veces."""
+        service, failed, asked = FakeService(total=25), [], []
+
+        def fetch(url, **kwargs):
+            if 'OBJECTID+%3E%3D+11+' in url:
+                asked.append(url)
+                if len(failed) < failures:
+                    failed.append(1)
+                    raise error
+            return service(url)
+        with use(fetch), mock.patch.object(etl_arcgis, 'RETRY_WAITS', (0, 0, 0)):
+            layer = etl_arcgis.Layer({'url': SERVICE, 'layer': '1'}, retry=retry)
+            try:
+                return [i for page in layer.pages() for i in layer.frame(page)['OBJECTID']], asked
+            except etl_arcgis.ArcgisError as exc:
+                return exc, asked
+
+    def test_network_failures_are_retried_without_splitting(self):
+        response = mock.Mock(status_code=503)
+        for error in (requests.ConnectionError('Temporary failure in name resolution'),
+                      requests.ConnectTimeout('timed out'), HostNotFound('No se encuentra el servidor'),
+                      requests.HTTPError('503', response=response)):
+            ids, asked = self.flaky(3, error)
+            self.assertEqual(ids, list(range(1, 26)))
+            self.assertEqual((len(asked), len(set(asked))), (4, 1))
+
+    def test_a_lasting_network_failure_ends_the_node(self):
+        error, asked = self.flaky(99, requests.ConnectionError('sin red'))
+        self.assertIsInstance(error, etl_arcgis.ArcgisUnavailable)
+        self.assertEqual((len(asked), len(set(asked))), (4, 1))
+        self.assertEqual(len(self.flaky(99, requests.ConnectionError('sin red'), retry=False)[1]), 1)
+
+    def test_slow_responses_are_split(self):
+        ids, asked = self.flaky(1, requests.ReadTimeout('Read timed out.'))
+        self.assertEqual((ids, len(set(asked))), (list(range(1, 26)), 2))
+
+    def test_stop_interrupts_the_wait_between_retries(self):
+        import time
+        from gvsigol_plugin_geoetl import etl_cancel
+        service = FakeService(total=25)
+
+        def fetch(url, **kwargs):
+            if 'OBJECTID' in url:
+                raise requests.ConnectionError('sin red')
+            return service(url)
+        start = time.time()
+        with use(fetch), mock.patch.object(etl_arcgis, 'RETRY_WAITS', (60,)), \
+                mock.patch.object(etl_cancel, 'check', side_effect=etl_cancel.EtlCancelled()):
+            with self.assertRaises(etl_cancel.EtlCancelled):
+                list(etl_arcgis.Layer({'url': SERVICE, 'layer': '1'}, retry=True).pages())
+        self.assertLess(time.time() - start, 10)
+
     def test_missing_elements_fail(self):
         service = FakeService(total=25)
         service.hidden = {7}
@@ -209,6 +263,8 @@ class ReadTests(SimpleTestCase):
     def test_internal_network_is_blocked(self):
         with self.assertRaisesRegex(etl_arcgis.ArcgisError, 'red interna'):
             etl_arcgis.list_layers('http://127.0.0.1/arcgis/rest/services/X/MapServer')
+        with self.assertRaisesRegex(etl_arcgis.ArcgisError, 'red interna'):
+            etl_arcgis.schema({'url': 'http://127.0.0.1/arcgis/rest/services/X/MapServer', 'layer': '0'})
 
     def test_engine_resolves_the_node(self):
         from gvsigol_plugin_geoetl import etl_tasks

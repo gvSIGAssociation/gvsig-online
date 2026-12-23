@@ -17,20 +17,24 @@ capa) y geometry. Las descargas pasan por etl_security (no se puede apuntar a la
 import io
 import json
 import re
+import threading
 from collections import deque
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 from urllib.parse import unquote, urlencode, urlparse
 
 import pandas as pd
+import requests
 
 from . import etl_json
-from .etl_security import UnsafeUrl, fetch_public_url
+from .etl_security import HostNotFound, UnsafeUrl, fetch_public_url
 from .settings import GEOETL_DB
 
 PAGE_SIZE = 2000
 # Tramos que se piden a la vez: pocos, para no cargar servidores ajenos
 WORKERS = 3
 TIMEOUT = (10, 120)
+# Segundos de espera antes de cada reintento cuando se corta la red o el servicio está saturado
+RETRY_WAITS = (2, 5, 10, 20, 40)
 GEOMETRY_COLUMN = 'wkb_geometry'
 
 _SERVICE_RE = re.compile(r'^(?P<service>.*/(?:FeatureServer|MapServer))(?:/(?P<layer>\d+))?(?:/.*)?$', re.IGNORECASE)
@@ -50,18 +54,28 @@ class ArcgisError(Exception):
     """No se puede leer el servicio; el mensaje es para el usuario."""
 
 
+class ArcgisUnavailable(ArcgisError):
+    """No se llega al servicio (DNS, conexión, saturación): pedir menos elementos no lo arregla, esperar sí."""
+
+
 # ------------------------------------------------------------------ peticiones
 def _get(url, **params):
     params['f'] = 'json'
     try:
         text = fetch_public_url('%s?%s' % (url, urlencode(params)), timeout=TIMEOUT)
+    except HostNotFound as exc:
+        raise ArcgisUnavailable('No se ha podido conectar con el servicio ArcGIS: %s' % exc) from exc
     except UnsafeUrl:
         raise
     except Exception as exc:
         status = getattr(getattr(exc, 'response', None), 'status_code', None)
         if status:
-            raise ArcgisError('El servicio ArcGIS ha respondido con un error (HTTP %s).' % status) from exc
-        raise ArcgisError('No se ha podido conectar con el servicio ArcGIS: %s' % exc) from exc
+            kind = ArcgisUnavailable if status in (429, 503) else ArcgisError
+            raise kind('El servicio ArcGIS ha respondido con un error (HTTP %s).' % status) from exc
+        # Si conecta pero tarda demasiado en responder, sí puede ayudar pedir menos elementos
+        slow = isinstance(exc, requests.ReadTimeout) or 'Read timed out' in str(exc)
+        kind = ArcgisUnavailable if isinstance(exc, requests.ConnectionError) and not slow else ArcgisError
+        raise kind('No se ha podido conectar con el servicio ArcGIS: %s' % exc) from exc
     try:
         data = json.loads(text)
     except ValueError:
@@ -146,7 +160,10 @@ def _column_name(name, used):
 class Layer:
     """Una capa y lo que se va a leer de ella, según los parámetros del nodo."""
 
-    def __init__(self, dicc):
+    def __init__(self, dicc, retry=False):
+        # retry: en la ejecución se espera a que vuelva el servicio; el diálogo responde enseguida
+        self._waits = RETRY_WAITS if retry else ()
+        self._closing = threading.Event()
         service, url_layer = split_url(dicc.get('url'))
         layer = _text(dicc, 'layer')
         if not layer and url_layer is not None:
@@ -154,7 +171,7 @@ class Layer:
         if not layer.isdigit():
             raise ArcgisError('Falta elegir la capa del servicio ArcGIS.')
         self.url = '%s/%s' % (service, layer)
-        info = _public_get(self.url)
+        info = self._request(self.url)
         self.name = info.get('name') or layer
         self.where = _text(dicc, 'where') or '1=1'
         if 'Query' not in str(info.get('capabilities') or 'Query'):
@@ -192,6 +209,17 @@ class Layer:
         used = {GEOMETRY_COLUMN} if self.geometry_type else set()
         self.fields = [(f['name'], _column_name(f['name'], used), f.get('type')) for f in readable]
 
+    def _request(self, url, **params):
+        """_public_get con reintentos si no se llega al servicio."""
+        for seconds in self._waits:
+            try:
+                return _public_get(url, **params)
+            except ArcgisUnavailable as exc:
+                print('ArcGIS: %s Se reintenta en %d s.' % (exc, seconds))
+                if self._closing.wait(seconds):     # han detenido el proceso o ha fallado otro tramo
+                    raise
+        return _public_get(url, **params)
+
     @staticmethod
     def _srid(info, epsg):
         if epsg:
@@ -217,7 +245,7 @@ class Layer:
                   'returnGeometry': 'true' if self.geometry_type else 'false'}
         if self.geometry_type:
             params.update(outSR=self.srid, returnZ='false', returnM='false')
-        return _get(self.url + '/query', **params)
+        return self._request(self.url + '/query', **params)
 
     def _read_ids(self, ids):
         """Elementos de un tramo de identificadores; si la respuesta no cabe, lo parte por la mitad."""
@@ -230,6 +258,8 @@ class Layer:
                 yield data
                 return
             error = ArcgisError('El servicio no entrega completo el elemento %d.' % ids[0])
+        except ArcgisUnavailable:
+            raise
         except (UnsafeUrl, ArcgisError) as exc:
             error = exc
         if len(ids) == 1:
@@ -240,6 +270,7 @@ class Layer:
 
     def _read_ahead(self, chunks):
         """Respuestas de los tramos, en orden, con WORKERS peticiones adelantadas como mucho."""
+        from . import etl_cancel
         pending, waiting = deque(), iter(chunks)
         pool = ThreadPoolExecutor(WORKERS)
         try:
@@ -251,8 +282,12 @@ class Layer:
                     pending.append(pool.submit(lambda c: list(self._read_ids(c)), chunk))
                 if not pending:
                     return
+                # Se espera a ratos para atender el botón Detener también durante los reintentos
+                while not wait([pending[0]], timeout=2).done:
+                    etl_cancel.check()
                 yield from pending.popleft().result()
         finally:
+            self._closing.set()
             for future in pending:
                 future.cancel()
             pool.shutdown(wait=True)
@@ -261,7 +296,7 @@ class Layer:
         """Respuestas de consulta que, juntas, tienen todos los elementos; falla si falta alguno."""
         ids = None
         if self.oid:
-            ids = _public_get(self.url + '/query', where=self.where, returnIdsOnly='true').get('objectIds')
+            ids = self._request(self.url + '/query', where=self.where, returnIdsOnly='true').get('objectIds')
             ids = sorted(set(ids or []))
             expected, read = len(ids), 0
             self.total = expected
@@ -370,7 +405,7 @@ def input_Arcgis(dicc):
     from psycopg2 import sql
     from . import etl_cancel
 
-    layer = Layer(dicc)
+    layer = Layer(dicc, retry=True)
     table_name = dicc['id']
     table = sql.Identifier(GEOETL_DB['schema'], table_name)
     total = 0
