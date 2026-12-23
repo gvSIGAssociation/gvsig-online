@@ -4,6 +4,7 @@ from mozilla_django_oidc.auth import OIDCAuthenticationBackend
 import importlib
 import json
 import logging
+from django.conf import settings
 from django.core.exceptions import SuspiciousOperation, ImproperlyConfigured
 from django.utils.encoding import force_bytes
 from mozilla_django_oidc.utils import absolutify
@@ -25,6 +26,18 @@ class GvsigolOIDCAuthenticationBackend(OIDCAuthenticationBackend):
         else:
             self.gvsigol_oidc_config = None
         super().__init__(*args, **kwargs)
+
+    def _roles_for_cache(self, django_roles):
+        """
+        Roles to send with the user_updated signal, which the user cache stores.
+        The token roles are only the source of truth when this plugin is also
+        the role provider. Otherwise (e.g. GVSIGOL_ROLE_PROVIDER=gvsigol_auth,
+        where roles are defined in Django tables), return None so that the
+        cache reads the roles from the configured role provider.
+        """
+        if getattr(settings, 'GVSIGOL_ROLE_PROVIDER', None) == 'gvsigol_plugin_oidc_mozilla':
+            return django_roles
+        return None
 
     def describe_user_by_claims(self, claims):
             username = claims.get('username')
@@ -121,7 +134,7 @@ class GvsigolOIDCAuthenticationBackend(OIDCAuthenticationBackend):
                 except:
                     LOGGER.exception("Error configuring staff user: {user.username}")
 
-        signals.user_updated.send(sender=None, username=username, user_obj=user, roles=django_roles)
+        signals.user_updated.send(sender=None, username=username, user_obj=user, roles=self._roles_for_cache(django_roles))
         return user
 
     def default_update_user(self, user, claims, config_staff=True):
@@ -144,7 +157,7 @@ class GvsigolOIDCAuthenticationBackend(OIDCAuthenticationBackend):
             except Exception as e:
                 LOGGER.exception("Error configuring staff user: %s", user.username)
                 print(e)
-        signals.user_updated.send(sender=None, username=user.username, user_obj=user, roles=django_roles)
+        signals.user_updated.send(sender=None, username=user.username, user_obj=user, roles=self._roles_for_cache(django_roles))
         return user
 
 
