@@ -507,6 +507,24 @@ GVSIGOL_AUTH_BACKEND = env('GVSIGOL_AUTH_BACKEND')
 """
 GVSIGOL_AUTH_BACKEND is deprecated, use GVSIGOL_AUTH_PROVIDER and GVSIGOL_ROLE_PROVIDER instead
 """
+"""
+GVSIGOL_AUTH_PROVIDER: authentication only (login URLs and views, DRF authentication, middleware).
+
+GVSIGOL_ROLE_PROVIDER: despite its name, it selects the implementation of the whole
+gvsigol_auth.auth_backend API, i.e. user, group and role management (add_user, update_user,
+delete_user, get_users_details, set_roles, get_roles, has_role...), not only roles.
+Valid values:
+  - 'gvsigol_auth': Django tables (with LDAP sync if LDAP is enabled).
+  - The name of a plugin that defines backend_implementation (e.g. 'gvsigol_plugin_oidc_mozilla'
+    for Keycloak).
+Supported combinations (AUTH_PROVIDER / ROLE_PROVIDER):
+  - gvsigol_auth / gvsigol_auth: Django users and roles, optionally with LDAP.
+  - gvsigol_plugin_oidc_mozilla / gvsigol_plugin_oidc_mozilla: OIDC login, Keycloak manages users and roles.
+  - gvsigol_plugin_oidc_mozilla / gvsigol_auth: OIDC login (e.g. GVLOGIN), users and roles
+    in the Django tables (e.g. LIBRA, synchronized by GVCLAU). Users created from the admin UI
+    are local Django users.
+If the configured provider can't be loaded, startup fails with ImproperlyConfigured.
+"""
 GVSIGOL_AUTH_PROVIDER = env('GVSIGOL_AUTH_PROVIDER', default=GVSIGOL_AUTH_BACKEND)
 GVSIGOL_ROLE_PROVIDER = env('GVSIGOL_ROLE_PROVIDER', default=GVSIGOL_AUTH_BACKEND)
 LOGIN_REDIRECT_URL = "home"

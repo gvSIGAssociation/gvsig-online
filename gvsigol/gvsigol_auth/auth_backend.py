@@ -5,19 +5,35 @@ from gvsigol_auth import signals
 from gvsigol_auth.models import UserCache, UserProperties
 from django.contrib.auth import get_user_model
 from gvsigol_auth.settings import USE_USER_CACHE
+from django.core.exceptions import ImproperlyConfigured
+from gvsigol import settings
 
 LOGGER_NAME = 'gvsigol'
-try:
-    from gvsigol import settings
-    if settings.GVSIGOL_ROLE_PROVIDER == 'gvsigol_auth':
-        import gvsigol_auth
-        auth_backend = gvsigol_auth.django_auth
-    else:
-        auth_plugin = importlib.import_module(settings.GVSIGOL_ROLE_PROVIDER)
-        auth_backend = importlib.import_module(settings.GVSIGOL_ROLE_PROVIDER + '.' + auth_plugin.backend_implementation)
-except:
-    logging.getLogger(LOGGER_NAME).exception('Error importing GVSIGOL_ROLE_PROVIDER. Falling back to gvsigol_auth.django_auth')
-    auth_backend = importlib.import_module('gvsigol_auth.django_auth')
+
+# GVSIGOL_ROLE_PROVIDER selects the implementation of the whole auth_backend API:
+# user, group and role management (add_user, get_users_details, set_roles, get_roles...),
+# not only roles. See the GVSIGOL_ROLE_PROVIDER docs in gvsigol/settings.py.
+# Compatibility: old client settings may not define GVSIGOL_ROLE_PROVIDER. In that case,
+# fall back to the deprecated GVSIGOL_AUTH_BACKEND and then to 'gvsigol_auth'.
+ROLE_PROVIDER = getattr(settings, 'GVSIGOL_ROLE_PROVIDER', None) \
+    or getattr(settings, 'GVSIGOL_AUTH_BACKEND', None) \
+    or 'gvsigol_auth'
+
+if ROLE_PROVIDER == 'gvsigol_auth':
+    from gvsigol_auth import django_auth as auth_backend
+else:
+    # A configured provider that can't be loaded must not silently fall back to the
+    # Django tables: users, roles and permissions would come from the wrong source.
+    try:
+        auth_plugin = importlib.import_module(ROLE_PROVIDER)
+        auth_backend = importlib.import_module(ROLE_PROVIDER + '.' + auth_plugin.backend_implementation)
+    except Exception as e:
+        raise ImproperlyConfigured(
+            f"Unable to load GVSIGOL_ROLE_PROVIDER='{ROLE_PROVIDER}'. "
+            "Valid values: 'gvsigol_auth' (Django tables, with or without LDAP) "
+            "or the name of a plugin that defines backend_implementation "
+            "(e.g. 'gvsigol_plugin_oidc_mozilla')."
+        ) from e
 
 def role_deleted_handler(sender, **kwargs):
     try:
