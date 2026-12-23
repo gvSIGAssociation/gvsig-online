@@ -2359,6 +2359,34 @@ def etl_schema_json(request):
 
             return HttpResponse(response, content_type="application/json")
 
+@login_required()
+@staff_required
+def etl_arcgis_service(request):
+    """Diálogo del nodo ArcGIS: capas de un servicio, campos de una capa y columnas que dejará el nodo.
+
+    Si el servicio falla responde {"error": "..."} con estado 400 para enseñarlo en el diálogo.
+    """
+    from . import etl_arcgis
+    if request.method != 'POST':
+        return HttpResponse(status=405)
+    actions = {'layers': lambda p: etl_arcgis.list_layers(p.get('url')),
+               'layer': etl_arcgis.layer_info,
+               'schema': etl_arcgis.schema}
+    try:
+        payload = json.loads(request.POST.get('jsonParamsArcgis') or '{}')
+        action = actions[payload.get('action')]
+        params = dict((payload.get('parameters') or [{}])[0] or {})
+    except (ValueError, TypeError, KeyError, IndexError, AttributeError):
+        return JsonResponse({'error': _('Invalid parameters')}, status=400)
+    try:
+        return JsonResponse(action(params))
+    except etl_arcgis.ArcgisError as exc:
+        return JsonResponse({'error': str(exc)}, status=400)
+    except Exception:
+        logger.exception('Nodo ArcGIS: %s', payload.get('action'))
+        return JsonResponse({'error': _('The source could not be read')}, status=400)
+
+
 SENSOR_NODE_TYPES = ('input_Fiware', 'input_SensorThings', 'input_Sentilo')
 
 

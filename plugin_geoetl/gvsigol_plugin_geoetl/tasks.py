@@ -131,6 +131,16 @@ def _mark_cancelled(status_id):
     logger.info('ETL run stopped by user (ETLstatus %s)', status_id)
 
 
+def _node_reporter(task, status_id, step_msg, node_idx, total_nodes):
+    """Avance dentro de un nodo largo: «Running: n1 input_Arcgis (1/2) · 12000/448781 (3%)»."""
+    def report(done, total):
+        percent = int(100 * done / total)
+        text = '%s · %d/%d (%d%%)' % (step_msg, done, total, percent)
+        _set_etl_celery_progress(task, 10 + 80 * (node_idx - 1 + done / total) / total_nodes, text)
+        ETLstatus.objects.filter(pk=status_id).update(message=text)
+    return report
+
+
 def _run_canvas_background_impl(kwargs, task=None):
 
     # Vista previa de un nodo («ejecutar hasta aquí»): ver etl_preview
@@ -389,6 +399,8 @@ def _run_canvas_background_impl(kwargs, task=None):
                                     statusModel.save(update_fields=['message'])
                                 except Exception:
                                     pass
+                                etl_cancel.set_reporter(
+                                    _node_reporter(task, status_id, step_msg, node_idx, total_nodes))
 
                                 #execute input task
                                 if n[1]['type'].startswith('input'):

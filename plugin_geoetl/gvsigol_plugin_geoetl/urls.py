@@ -96,6 +96,7 @@ urlpatterns = [
     path('etl/etl_enterapi_last_download/', views.etl_enterapi_last_download, name='etl_enterapi_last_download'),
     path('etl/etl_cadastral_data/', views.etl_cadastral_data, name='etl_cadastral_data'),
     path('etl/etl_schema_json/', views.etl_schema_json, name='etl_schema_json'),
+    path('etl/etl_arcgis/', views.etl_arcgis_service, name='etl_arcgis'),
     path('etl/etl_schema_sensors/', views.etl_schema_sensors, name='etl_schema_sensors'),
     path('etl/etl_schema_padron_alba/', views.etl_schema_padron_alba, name='etl_schema_padron_alba'),
     path('etl/etl_xml_tags/', views.etl_xml_tags, name='etl_xml_tags'),

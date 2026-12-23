@@ -1,0 +1,33 @@
+type: input_Arcgis
+label: ArcGIS REST
+family: input
+summary: Lee entera una capa o tabla de un servicio ArcGIS REST público (FeatureServer o MapServer), aunque supere
+  el máximo por consulta. La geometría queda en wkb_geometry. Para una capa de ArcGIS, mejor que input_Json.
+parameters:
+- name: url
+  required: true
+  summary: URL del servicio, acabada en /FeatureServer o /MapServer (o la de una capa). No vale el enlace de un visor.
+- name: layer
+  required: true
+  summary: Número de la capa dentro del servicio, p. ej. '0'.
+- name: fields
+  summary: Lista de campos que se leen. Vacía, todos.
+  default: []
+- name: where
+  summary: Condición SQL del servicio, p. ej. PROVINCIA = 'CUENCA'. Vacía, todos los elementos.
+  default: ''
+- name: epsg
+  summary: EPSG de salida, p. ej. '25830'. Vacío, el de la capa.
+  default: ''
+- name: geometry
+  choices:
+  - 'true'
+  - 'false'
+  summary: "'true' para leer también la geometría; 'false', solo atributos."
+  default: 'true'
+ports:
+- direction: output
+  label: Input
+connection_types: []
+connection_parameter: null
+sql_parameters: []

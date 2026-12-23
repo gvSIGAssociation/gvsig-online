@@ -3481,3 +3481,39 @@ msgstr "Nodo ETL desconocido"
 #: static/js/EtlRunError.js:186
 msgid "The last run failed. See the details in the run status panel."
 msgstr "La última ejecución ha fallado. Consulta los detalles en el panel de estado de ejecución."
+
+#: static/js/TableShape.js
+msgid "ArcGIS service URL"
+msgstr "URL del servicio ArcGIS"
+
+#: static/js/TableShape.js
+msgid "It ends in /FeatureServer or /MapServer. The URL of a layer also works."
+msgstr "Acaba en /FeatureServer o /MapServer. También vale la URL de una capa."
+
+#: static/js/TableShape.js
+msgid "Show layers"
+msgstr "Ver capas"
+
+#: static/js/TableShape.js
+msgid "Fields to read"
+msgstr "Campos que se leen"
+
+#: static/js/TableShape.js
+msgid "None selected: all of them. Use Ctrl to select several."
+msgstr "Sin seleccionar ninguno, todos. Usa Ctrl para elegir varios."
+
+#: static/js/TableShape.js
+msgid "Optional. SQL condition of the service, for example PROVINCIA = 'CUENCA'."
+msgstr "Opcional. Condición SQL del servicio, por ejemplo PROVINCIA = 'CUENCA'."
+
+#: static/js/TableShape.js
+msgid "Empty: the one of the layer."
+msgstr "Vacío: el de la capa."
+
+#: static/js/TableShape.js
+msgid "Read the geometry too"
+msgstr "Leer también la geometría"
+
+#: static/js/TableShape.js
+msgid "Elements"
+msgstr "Elementos"

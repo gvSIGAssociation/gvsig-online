@@ -3522,3 +3522,39 @@ msgstr "Filtro personalizado"
 
 msgid "Keep only polygon features with area greater than 1000"
 msgstr "Manter apenas os polígonos com área maior que 1000"
+
+#: static/js/TableShape.js
+msgid "ArcGIS service URL"
+msgstr "URL do serviço ArcGIS"
+
+#: static/js/TableShape.js
+msgid "It ends in /FeatureServer or /MapServer. The URL of a layer also works."
+msgstr "Termina em /FeatureServer ou /MapServer. A URL de uma camada também serve."
+
+#: static/js/TableShape.js
+msgid "Show layers"
+msgstr "Ver camadas"
+
+#: static/js/TableShape.js
+msgid "Fields to read"
+msgstr "Campos a ler"
+
+#: static/js/TableShape.js
+msgid "None selected: all of them. Use Ctrl to select several."
+msgstr "Sem selecionar nenhum, todos. Use Ctrl para escolher vários."
+
+#: static/js/TableShape.js
+msgid "Optional. SQL condition of the service, for example PROVINCIA = 'CUENCA'."
+msgstr "Opcional. Condição SQL do serviço, por exemplo PROVINCIA = 'CUENCA'."
+
+#: static/js/TableShape.js
+msgid "Empty: the one of the layer."
+msgstr "Vazio: o da camada."
+
+#: static/js/TableShape.js
+msgid "Read the geometry too"
+msgstr "Ler também a geometria"
+
+#: static/js/TableShape.js
+msgid "Elements"
+msgstr "Elementos"

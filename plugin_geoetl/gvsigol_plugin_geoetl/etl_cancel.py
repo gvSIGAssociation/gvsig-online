@@ -57,6 +57,24 @@ def end():
     else:
         os.environ['PGAPPNAME'] = saved
     _local.status_id = None
+    _local.reporter = None
+
+
+def set_reporter(reporter):
+    """El motor deja aquí, antes de cada nodo, la función que enseña su avance: reporter(hechos, total)."""
+    _local.reporter = reporter
+    _local.last_report = 0.0
+
+
+def report(done, total):
+    """Para nodos largos, entre lotes: enseña el avance (como mucho cada pocos segundos) y mira si hay que parar."""
+    check()
+    reporter = getattr(_local, 'reporter', None)
+    now = time.monotonic()
+    if reporter is None or not total or now - _local.last_report < _CHECK_INTERVAL:
+        return
+    _local.last_report = now
+    reporter(min(done, total), total)
 
 
 def stop_requested(status_id):

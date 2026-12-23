@@ -21842,3 +21842,218 @@ input_Sentilo = draw2d.shape.layout.VerticalLayout.extend({
         return etlSensorRestore(this, memento);
     }
 });
+
+
+//////////////////////////////////////////// ARCGIS ////////////////////////////////////////////
+// Capa de un servicio ArcGIS REST (FeatureServer o MapServer). «Ver capas» llena el desplegable de capas y, al
+// elegir una, el de campos. Al aceptar, el servidor comprueba la capa y el filtro y devuelve las columnas.
+
+input_Arcgis = draw2d.shape.layout.VerticalLayout.extend({
+    NAME: "input_Arcgis",
+    PARAMS: ['url', 'get_layer', 'layer', 'get_fields', 'fields', 'where', 'epsg', 'geometry'],
+    init: function (attr) {
+        this._super($.extend({bgColor: "#dbddde", color: "#d7d7d7", stroke: 1, radius: 3}, attr));
+        etlArcgisInit(this);
+    },
+    addEntity: function (optionalIndex) {
+        var label = new draw2d.shape.basic.Label({text: gettext("Input"), stroke: 0.2, radius: 0, bgColor: "#ffffff",
+            padding: {left: 40, top: 3, right: 10, bottom: 5}, fontColor: "#111111", resizeable: true});
+        var output = label.createPort("output");
+        output.setName("output_" + label.id);
+        if ($.isNumeric(optionalIndex)) { this.add(label, null, optionalIndex + 1); } else { this.add(label); }
+        listLabel.push([this.id, [], [output.name]]);
+        return label;
+    },
+    removeEntity: ETL_SENSOR_METHODS.removeEntity,
+    getEntity: ETL_SENSOR_METHODS.getEntity,
+    setName: ETL_SENSOR_METHODS.setName,
+    getPersistentAttributes: ETL_SENSOR_METHODS.getPersistentAttributes,
+    setPersistentAttributes: function (memento) {
+        this._super(memento);
+        return etlSensorRestore(this, memento);
+    }
+});
+
+/* Cabecera, diálogo y «Aceptar» del nodo ArcGIS (se llama desde su init, tras this._super). */
+function etlArcgisInit(shape) {
+    shape.classLabel = new draw2d.shape.basic.Label({
+        text: 'ArcGIS REST',
+        stroke: 1,
+        fontColor: "#ffffff",
+        bold: true,
+        bgColor: "#83d0c9",
+        radius: shape.getRadius(),
+        padding: 10,
+        resizeable: true,
+        editor: new draw2d.ui.LabelInplaceEditor()
+    });
+    var icon = new draw2d.shape.icon.Gear({minWidth: 13, minHeight: 13, width: 13, height: 13, color: "#e2504c"});
+    shape.classLabel.add(icon, new draw2d.layout.locator.XYRelPortLocator(82, 8));
+    shape.add(shape.classLabel);
+
+    var ID = shape.id;
+    setColorIfIsOpened(jsonParams, shape.cssClass, ID, icon);
+
+    var dialogId = 'dialog-input-arcgis-' + ID;
+    $('#canvas-parent').append('<div id="' + dialogId + '" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">' +
+        '<div class="modal-dialog modal-lg" role="document">' +
+            '<div class="modal-content">' +
+                '<div class="modal-header">' +
+                    '<button type="button" class="close" data-dismiss="modal" aria-label="' + gettext('Close') + '">' +
+                        '<span aria-hidden="true">&times;</span>' +
+                    '</button>' +
+                    '<h4 class="modal-title">' + paramsTransTpl.replace('{}', 'ArcGIS REST') + '</h4>' +
+                '</div>' +
+                '<div class="modal-body">' +
+                    '<form class="row" onsubmit="return false">' +
+                        etlSensorField('url', ID, gettext('ArcGIS service URL'), gettext('It ends in /FeatureServer or /MapServer. The URL of a layer also works.'), {placeholder: 'https://', col: 'col-md-9'}) +
+                        '<div class="col-md-3" style="margin-top:32px">' +
+                            '<button type="button" class="btn btn-default btn-sm" id="arcgis-layers-' + ID + '"><i class="fa fa-refresh margin-r-5"></i> ' + gettext('Show layers') + '</button>' +
+                        '</div>' +
+                        etlSensorField('layer', ID, gettext('Layer'), '', {options: []}) +
+                        '<div class="col-md-12" style="margin-top:8px">' +
+                            '<label for="fields-' + ID + '" class="col-form-label">' + gettext('Fields to read') + '</label>' +
+                            '<select id="fields-' + ID + '" class="form-control" multiple size="7"></select>' +
+                            '<small class="text-muted" style="display:block">' + gettext('None selected: all of them. Use Ctrl to select several.') + '</small>' +
+                        '</div>' +
+                        etlSensorField('where', ID, gettext('Filter'), gettext("Optional. SQL condition of the service, for example PROVINCIA = 'CUENCA'."), {col: 'col-md-8'}) +
+                        etlSensorField('epsg', ID, 'EPSG', gettext('Empty: the one of the layer.'), {col: 'col-md-4', placeholder: '25830'}) +
+                        '<div class="col-md-12" style="margin-top:8px">' +
+                            '<input type="checkbox" id="geometry-' + ID + '" value="true" checked/> ' +
+                            '<label for="geometry-' + ID + '">' + gettext('Read the geometry too') + '</label>' +
+                        '</div>' +
+                    '</form>' +
+                    '<div id="arcgis-info-' + ID + '" class="text-muted" style="margin-top:8px"></div>' +
+                    '<div id="arcgis-error-' + ID + '" class="alert alert-warning" role="alert" style="display:none;margin-top:12px"></div>' +
+                '</div>' +
+                '<div class="modal-footer">' +
+                    '<button type="button" class="btn btn-default btn-sm" data-dismiss="modal">' + gettext('Close') + '</button>' +
+                    '<button type="button" class="btn btn-default btn-sm" id="input-arcgis-accept-' + ID + '">' + gettext('Accept') + '</button>' +
+                '</div>' +
+            '</div>' +
+        '</div>' +
+    '</div>');
+
+    var field = function (name) { return $('#' + name + '-' + ID); };
+    var lastRequest = 0;
+
+    function showError(message) {
+        field('arcgis-info').text('');
+        field('arcgis-error').text(message).show();
+    }
+
+    // Solo cuenta la última petición: al cambiar rápido de capa, las respuestas pueden llegar desordenadas
+    function ask(action, values, done) {
+        var request = ++lastRequest;
+        var formData = new FormData();
+        formData.append('jsonParamsArcgis', JSON.stringify({action: action, parameters: [values]}));
+        field('arcgis-error').hide();
+        field('arcgis-info').text(gettext('Loading...'));
+        field('input-arcgis-accept').prop('disabled', true);
+        $.ajax({
+            type: 'POST',
+            url: '/gvsigonline/etl/etl_arcgis/',
+            data: formData,
+            beforeSend: function (xhr) {
+                xhr.setRequestHeader('X-CSRFToken', Cookies.get('csrftoken'));
+            },
+            cache: false,
+            contentType: false,
+            processData: false,
+            success: function (data) {
+                if (request === lastRequest) {
+                    field('arcgis-info').text('');
+                    done(data);
+                }
+            },
+            error: function (xhr) {
+                if (request === lastRequest) {
+                    showError((xhr.responseJSON && xhr.responseJSON.error) || gettext('The source could not be read'));
+                }
+            },
+            complete: function () {
+                if (request === lastRequest) {
+                    field('input-arcgis-accept').prop('disabled', !!editablerestrictedly && editablerestrictedly !== 'false');
+                }
+            }
+        });
+    }
+
+    function options(name) {
+        return field(name).find('option').map(function () { return [[this.value, $(this).text()]]; }).get();
+    }
+
+    function loadFields() {
+        field('fields').empty();
+        if (!field('layer').val()) {
+            field('arcgis-info').text('');
+            return;
+        }
+        ask('layer', {url: $.trim(field('url').val()), layer: field('layer').val()}, function (data) {
+            for (var i = 0; i < data.fields.length; i++) {
+                field('fields').append($('<option></option>').val(data.fields[i]).text(data.fields[i]));
+            }
+            field('arcgis-info').text(gettext('Elements') + ': ' + data.count + (data.geometry ? ' · EPSG:' + data.srid : ''));
+        });
+    }
+
+    function loadLayers() {
+        field('layer').empty();
+        field('fields').empty();
+        ask('layers', {url: $.trim(field('url').val())}, function (data) {
+            field('layer').append($('<option></option>').val('').text(gettext('Select a layer')));
+            for (var i = 0; i < data.layers.length; i++) {
+                field('layer').append($('<option></option>').val(String(data.layers[i].id))
+                    .text(data.layers[i].id + ' - ' + data.layers[i].name));
+            }
+            var chosen = data.layer !== null ? data.layer : (data.layers.length === 1 ? data.layers[0].id : null);
+            if (chosen !== null) {
+                field('layer').val(String(chosen));
+                loadFields();
+            }
+        });
+    }
+
+    field('arcgis-layers').click(loadLayers);
+    field('layer').change(loadFields);
+    // Otra URL: la capa y los campos elegidos ya no valen
+    field('url').change(function () {
+        field('layer').empty();
+        field('fields').empty();
+        field('arcgis-info').text('');
+    });
+
+    icon.on("click", function () {
+        field('arcgis-error').hide();
+        $('#' + dialogId).modal('show');
+    });
+
+    field('input-arcgis-accept').click(function () {
+        var values = {
+            'url': $.trim(field('url').val()),
+            // Antes que layer y fields: al reabrir, las opciones se crean con su nombre
+            'get_layer': options('layer').filter(function (o) { return o[0] !== ''; }),
+            'layer': field('layer').val() || '',
+            'get_fields': options('fields').map(function (o) { return o[0]; }),
+            'fields': field('fields').val() || [],
+            'where': $.trim(field('where').val()),
+            'epsg': $.trim(field('epsg').val()),
+            'geometry': field('geometry').is(':checked') ? 'true' : 'false'
+        };
+        var params = {id: ID, parameters: [values]};
+        isAlreadyInCanvas(jsonParams, params, ID);
+
+        ask('schema', values, function (data) {
+            params.schema = data.schema;
+            values.schema = data.schema;
+            isAlreadyInCanvas(jsonParams, params, ID);
+            passSchemaToEdgeConnected(ID, listLabel, data.schema, shape.canvas);
+            if (typeof propagateSchemaFrom === 'function' && shape.canvas) {
+                propagateSchemaFrom(ID, shape.canvas, {skipStart: true});
+            }
+            icon.setColor('#1a9a6c');
+            field('arcgis-info').text(gettext('Elements') + ': ' + data.count);
+            $('#' + dialogId).modal('hide');
+        });
+    });
+}

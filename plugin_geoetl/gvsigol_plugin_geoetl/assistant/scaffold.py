@@ -26,6 +26,7 @@ SUMMARIES = {
     'input_Sharepoint': 'Lee ficheros Excel de una biblioteca de SharePoint.',
     'input_Indenova': 'Lee expedientes de InDenova entre dos fechas.',
     'input_Segex': 'Lee trámites de SEGEX.',
+    'input_Arcgis': 'Lee entera una capa de un servicio ArcGIS REST (FeatureServer o MapServer) con su geometría.',
     'input_Fiware': 'Lee entidades de un Context Broker FIWARE (NGSI v2 o NGSI-LD) con su ubicación.',
     'input_SensorThings': 'Lee las Things de un servicio OGC SensorThings con la última observación de cada magnitud.',
     'input_Sentilo': 'Lee los sensores de un proveedor de Sentilo con su última observación.',

@@ -434,6 +434,7 @@
                         <button class="btn btn-success" type="button" id="button-inputs"
                         {% if editablerestrictedly == 'true' %} disabled {% endif %}><i class="fa fa-sign-in"></i> {% trans "Inputs" %}</button>
                         <div class="dropdown-menu">
+                            <li><a data-shape="input_Arcgis" class="palette_node_element draw2d_droppable dropdown-item">ArcGIS REST</a></li>
                             <li><a data-shape="input_Csv" class="palette_node_element draw2d_droppable dropdown-item">CSV</a></li>
                             <li><a data-shape="input_EnterApi" class="palette_node_element draw2d_droppable dropdown-item">EnterApi</a></li>
                             <li><a data-shape="input_Excel" class="palette_node_element draw2d_droppable dropdown-item">Excel</a></li>
@@ -1115,7 +1116,9 @@
         // "Running: n2 trans_Union (2/3)" → "n2 · trans_Union"
         var m = String(message || '').match(/Running:\s*(n\d+)\s+(\S+)/i);
         if(m){
-            return m[1] + ' · ' + m[2];
+            // Un nodo largo añade su avance: "… (1/2) · 12000/448781 (3%)"
+            var done = String(message).match(/ · (\d+)\/(\d+) \(\d+%\)$/);
+            return m[1] + ' · ' + m[2] + (done ? ' · ' + done[1] + ' / ' + done[2] : '');
         }
         return '';
     }
@@ -1597,8 +1600,8 @@ window.refreshEtlSqlEditor = function(textareaId) {
 <script type="text/javascript" src="{% static "js/Application.js" %}"></script>
 <script type="text/javascript" src="{% static "js/View.js" %}?v=etl-chrome-16"></script>
 <script type="text/javascript" src="{% static "js/Toolbar.js" %}?v=etl-chrome-25"></script>
-<script type="text/javascript" src="{% static "js/TableShape.js" %}?v=etl-chrome-59"></script>
-<script type="text/javascript" src="{% static "js/SchemaPropagator.js" %}?v=etl-chrome-35"></script>
+<script type="text/javascript" src="{% static "js/TableShape.js" %}?v=etl-chrome-61"></script>
+<script type="text/javascript" src="{% static "js/SchemaPropagator.js" %}?v=etl-chrome-36"></script>
 <script type="text/javascript" src="{% static "js/PredictiveShapes.js" %}?v=etl-chrome-21"></script>
 <script type="text/javascript" src="{% static "js/DrawNodes.js" %}?v=etl-chrome-30"></script>
 <script type="text/javascript" src="{% static "js/SchemaCanvas.js" %}?v=etl-chrome-19"></script>

@@ -1652,3 +1652,47 @@ msgstr "Unbekannter ETL-Knoten"
 #: static/js/EtlRunError.js:186
 msgid "The last run failed. See the details in the run status panel."
 msgstr "Die letzte Ausführung ist fehlgeschlagen. Details finden Sie im Bereich Ausführungsstatus."
+
+#: static/js/TableShape.js
+msgid "ArcGIS service URL"
+msgstr "URL des ArcGIS-Dienstes"
+
+#: static/js/TableShape.js
+msgid "It ends in /FeatureServer or /MapServer. The URL of a layer also works."
+msgstr "Sie endet auf /FeatureServer oder /MapServer. Die URL eines Layers ist auch möglich."
+
+#: static/js/TableShape.js
+msgid "Show layers"
+msgstr "Layer anzeigen"
+
+#: static/js/TableShape.js
+msgid "Layer"
+msgstr "Layer"
+
+#: static/js/TableShape.js
+msgid "Fields to read"
+msgstr "Zu lesende Felder"
+
+#: static/js/TableShape.js
+msgid "None selected: all of them. Use Ctrl to select several."
+msgstr "Ohne Auswahl: alle. Mit Strg mehrere auswählen."
+
+#: static/js/TableShape.js
+msgid "Optional. SQL condition of the service, for example PROVINCIA = 'CUENCA'."
+msgstr "Optional. SQL-Bedingung des Dienstes, zum Beispiel PROVINCIA = 'CUENCA'."
+
+#: static/js/TableShape.js
+msgid "Empty: the one of the layer."
+msgstr "Leer: das des Layers."
+
+#: static/js/TableShape.js
+msgid "Read the geometry too"
+msgstr "Auch die Geometrie lesen"
+
+#: static/js/TableShape.js
+msgid "Elements"
+msgstr "Elemente"
+
+#: static/js/TableShape.js
+msgid "Loading..."
+msgstr "Wird geladen..."

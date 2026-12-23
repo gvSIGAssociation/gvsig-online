@@ -1772,3 +1772,47 @@ msgstr "ETL nodo ezezaguna"
 #: static/js/EtlRunError.js:186
 msgid "The last run failed. See the details in the run status panel."
 msgstr "Azken exekuzioak huts egin du. Ikusi xehetasunak exekuzio-egoeraren panelean."
+
+#: static/js/TableShape.js
+msgid "ArcGIS service URL"
+msgstr "ArcGIS zerbitzuaren URLa"
+
+#: static/js/TableShape.js
+msgid "It ends in /FeatureServer or /MapServer. The URL of a layer also works."
+msgstr "/FeatureServer edo /MapServer amaiera du. Geruza baten URLa ere balio du."
+
+#: static/js/TableShape.js
+msgid "Show layers"
+msgstr "Ikusi geruzak"
+
+#: static/js/TableShape.js
+msgid "Layer"
+msgstr "Geruza"
+
+#: static/js/TableShape.js
+msgid "Fields to read"
+msgstr "Irakurriko diren eremuak"
+
+#: static/js/TableShape.js
+msgid "None selected: all of them. Use Ctrl to select several."
+msgstr "Bat ere hautatu gabe, guztiak. Erabili Ctrl bat baino gehiago hautatzeko."
+
+#: static/js/TableShape.js
+msgid "Optional. SQL condition of the service, for example PROVINCIA = 'CUENCA'."
+msgstr "Aukerakoa. Zerbitzuaren SQL baldintza, adibidez PROVINCIA = 'CUENCA'."
+
+#: static/js/TableShape.js
+msgid "Empty: the one of the layer."
+msgstr "Hutsik: geruzarena."
+
+#: static/js/TableShape.js
+msgid "Read the geometry too"
+msgstr "Irakurri geometria ere"
+
+#: static/js/TableShape.js
+msgid "Elements"
+msgstr "Elementuak"
+
+#: static/js/TableShape.js
+msgid "Loading..."
+msgstr "Kargatzen..."

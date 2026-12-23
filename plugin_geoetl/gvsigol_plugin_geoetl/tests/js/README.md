@@ -53,3 +53,11 @@ modal relleno, prueba automática, identificador sugerido, sin crear nada y sin 
 ```bash
 NODE_PATH=/tmp/etl-js/node_modules node templates.js
 ```
+
+## Nodo ArcGIS
+
+`arcgis.js` carga el `TableShape.js` y el `DrawNodes.js` reales: ver capas, elegir capa y campos, aceptar, restaurar un flujo guardado, errores y respuestas atrasadas.
+
+```bash
+NODE_PATH=/tmp/etl-js/node_modules node arcgis.js
+```
