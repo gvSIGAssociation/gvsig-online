@@ -216,7 +216,7 @@ msgstr "Workflow ausführen alle..."
 #: templates/dashboard_geoetl_workspaces_list.html:195
 
 msgid "Select number of..."
-msgstr ""
+msgstr "Anzahl auswählen..."
 
 #: templates/dashboard_geoetl_concat_workspaces.html:181
 #: templates/dashboard_geoetl_workspaces_list.html:203 templates/etl.html:197
@@ -1637,3 +1637,98 @@ msgstr "{n} Knoten wurden nur auf der Arbeitsfläche verschoben."
 
 msgid "−{n} nodes"
 msgstr "−{n} Knoten"
+
+#: templates/dashboard_geoetl_workspaces_list.html:408 templates/etl.html:707
+msgid "General"
+msgstr "Allgemein"
+
+#: templates/dashboard_geoetl_workspaces_list.html:409 templates/etl.html:708
+msgid "Permissions"
+msgstr "Berechtigungen"
+
+#: templates/dashboard_geoetl_workspaces_list.html:1039
+msgid "Parameters JSON"
+msgstr "Parameter-JSON"
+
+#: templates/dashboard_geoetl_workspaces_list.html:981 templates/dashboard_geoetl_workspaces_list.html:1161
+msgid "Endpoint Parameters"
+msgstr "Endpoint-Parameter"
+
+#: templates/dashboard_geoetl_workspaces_list.html:1162
+msgid "Write parameters as JSON (optional). Example:"
+msgstr "Parameter als JSON schreiben (optional). Beispiel:"
+
+#: templates/dashboard_geoetl_concat_workspaces.html:321 templates/dashboard_geoetl_workspaces_list.html:508 templates/etl.html:878
+msgid "In database already exists a workflow with the same name and the same user"
+msgstr "In der Datenbank gibt es bereits einen Workflow mit demselben Namen und demselben Benutzer"
+
+#: templates/dashboard_geoetl_concat_workspaces.html:479 templates/dashboard_geoetl_workspaces_list.html:1971 templates/dashboard_geoetl_workspaces_list.html:2086
+msgid "Showing _START_ to _END_ of _TOTAL_ workflows"
+msgstr "_START_ bis _END_ von _TOTAL_ Workflows"
+
+#: templates/dashboard_geoetl_concat_workspaces.html:98 templates/dashboard_geoetl_workspaces_list.html:192
+msgid "Search..."
+msgstr "Suchen..."
+
+#: templates/dashboard_geoetl_workspaces_list.html:658
+msgid "Select file"
+msgstr "Datei auswählen"
+
+#: templates/dashboard_geoetl_concat_workspaces.html:795 templates/dashboard_geoetl_workspaces_list.html:2282 templates/dashboard_geoetl_workspaces_list.html:3150
+msgid "Select a time unit (minutes, hours or days)."
+msgstr "Wählen Sie eine Zeiteinheit (Minuten, Stunden oder Tage)."
+
+#: templates/dashboard_geoetl_concat_workspaces.html:800 templates/dashboard_geoetl_workspaces_list.html:2287 templates/dashboard_geoetl_workspaces_list.html:3155
+msgid "Enter a valid interval number (1 or greater)."
+msgstr "Geben Sie eine gültige Intervallzahl ein (1 oder größer)."
+
+#: templates/dashboard_geoetl_concat_workspaces.html:804 templates/dashboard_geoetl_workspaces_list.html:2291 templates/dashboard_geoetl_workspaces_list.html:3159
+msgid "Enter a time of day (HH:mm:ss)."
+msgstr "Geben Sie eine Uhrzeit ein (HH:mm:ss)."
+
+#: views.py:616
+msgid "A time unit (minutes, hours or days) is required."
+msgstr "Eine Zeiteinheit (Minuten, Stunden oder Tage) ist erforderlich."
+
+#: views.py:620
+msgid "A valid interval number is required (integer greater than or equal to 1)."
+msgstr "Eine gültige Intervallzahl ist erforderlich (ganze Zahl größer oder gleich 1)."
+
+#: views.py:622
+msgid "The interval number must be at least 1."
+msgstr "Die Intervallzahl muss mindestens 1 sein."
+
+#: views.py:647
+msgid "A time of day is required for scheduled execution (HH:mm:ss)."
+msgstr "Für die geplante Ausführung ist eine Uhrzeit erforderlich (HH:mm:ss)."
+
+#: views.py:1553
+msgid "Could not suggest the attributes."
+msgstr "Die Attribute konnten nicht vorgeschlagen werden."
+
+#: tasks.py:837
+msgid "ETL run error"
+msgstr "Fehler bei der ETL-Ausführung"
+
+#: tasks.py:842
+msgid "ETL run warning"
+msgstr "Warnung bei der ETL-Ausführung"
+
+#: tasks.py:847
+msgid "ETL run finished"
+msgstr "ETL-Ausführung abgeschlossen"
+
+#: tasks.py:838
+#, python-format
+msgid "You are receiving this email because the ETL workflow %(id)s has failed with the following error:"
+msgstr "Sie erhalten diese E-Mail, weil der ETL-Workflow %(id)s mit folgendem Fehler fehlgeschlagen ist:"
+
+#: tasks.py:843
+#, python-format
+msgid "You are receiving this email because the ETL workflow %(id)s has finished, but the data check has warned of the following:"
+msgstr "Sie erhalten diese E-Mail, weil der ETL-Workflow %(id)s beendet wurde, die Datenprüfung aber Folgendes gemeldet hat:"
+
+#: tasks.py:848
+#, python-format
+msgid "You are receiving this email because the ETL workflow %(id)s has finished successfully."
+msgstr "Sie erhalten diese E-Mail, weil der ETL-Workflow %(id)s erfolgreich abgeschlossen wurde."

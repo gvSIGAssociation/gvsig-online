@@ -216,7 +216,7 @@ msgstr "Vols carregar dades JSON des d'una API REST"
 
 #: static/js/TableShape.js:1442
 msgid "URL:"
-msgstr ""
+msgstr "URL:"
 
 #: static/js/TableShape.js:1939
 msgid "Excel"
@@ -604,7 +604,7 @@ msgstr "Detingues l'espai de treball si alguna geometria no és simple"
 
 #: static/js/TableShape.js:6715
 msgid "Simple"
-msgstr ""
+msgstr "Simple"
 
 #: static/js/TableShape.js:6725
 msgid "No simple"
@@ -1914,3 +1914,159 @@ msgstr "Geometries vàlides (cap de buida ni invàlida)"
 
 msgid "Warnings go to the e-mails and the endpoint set up for errors in the workflow parameters."
 msgstr "Els avisos van als correus i a l'endpoint configurats per als errors en els paràmetres del procés."
+
+#: static/js/TableShape.js:2206
+msgid "Service"
+msgstr "Servei"
+
+#: static/js/TableShape.js:2208
+msgid "Production"
+msgstr "Producció"
+
+#: static/js/TableShape.js:2209
+msgid "Pre-production"
+msgstr "Preproducció"
+
+#: static/js/TableShape.js:1310
+msgid "Real estate"
+msgstr "Immobles"
+
+#: static/js/PredictiveShapes.js:1691
+msgid "Workspace"
+msgstr "Espai de treball"
+
+#: static/js/Assistant.js:333
+msgid "Workflow"
+msgstr "Flux ETL"
+
+#: static/js/TableShape.js:4325
+msgid "Choose GeoPackage:"
+msgstr "Tria el GeoPackage:"
+
+#: static/js/TableShape.js:4335
+msgid "GeoPackage layer:"
+msgstr "Capa del GeoPackage:"
+
+#: static/js/TableShape.js:4354
+msgid "Insert if CRS is not detected"
+msgstr "Insereix si no es detecta el SRC"
+
+#: static/js/TableShape.js:4337 static/js/TableShape.js:4394
+msgid "Select a layer"
+msgstr "Selecciona una capa"
+
+#: static/js/TableShape.js:20851 static/js/TableShape.js:21144
+msgid "Must be a numeric attribute (measure). Text fields such as codes are not allowed even if they contain digits."
+msgstr "Ha de ser un atribut numèric (una mesura). No s'admeten camps de text, com els codis, encara que continguin dígits."
+
+#: static/js/TableShape.js:21153
+msgid "Spherical"
+msgstr "Esfèric"
+
+#: static/js/TableShape.js:21154
+msgid "Exponential"
+msgstr "Exponencial"
+
+#: static/js/TableShape.js:21155
+msgid "Gaussian"
+msgstr "Gaussià"
+
+#: static/js/TableShape.js:10640
+msgid "Not simple"
+msgstr "No simple"
+
+#: static/js/TableShape.js:3108
+msgid "Load sheets:"
+msgstr "Carrega fulles:"
+
+#: static/js/TableShape.js:4973
+msgid "Schema"
+msgstr "Esquema"
+
+#: static/js/TableShape.js:11581
+msgid "Concatenate string"
+msgstr "Concatenar textos"
+
+#: static/js/TableShape.js:11582
+msgid "Lower case"
+msgstr "Minúscules"
+
+#: static/js/TableShape.js:11583
+msgid "Upper case"
+msgstr "Majúscules"
+
+#: static/js/TableShape.js:11584
+msgid "Substring"
+msgstr "Subcadena"
+
+#: static/js/TableShape.js:11585
+msgid "Trim string"
+msgstr "Retallar text"
+
+#: static/js/TableShape.js:11586
+msgid "Length string"
+msgstr "Longitud del text"
+
+#: static/js/TableShape.js:11587
+msgid "Replace"
+msgstr "Substituir"
+
+#: static/js/TableShape.js:5558
+msgid "Select or type a table name"
+msgstr "Selecciona o escriu el nom d'una taula"
+
+#: static/js/TableShape.js:5573
+msgid "Select or type a schema name"
+msgstr "Selecciona o escriu el nom d'un esquema"
+
+#: static/js/TableShape.js:21440
+msgid "Layer 1"
+msgstr "Capa 1"
+
+#: static/js/TableShape.js:21400 static/js/TableShape.js:21434 static/js/TableShape.js:21444
+msgid "Visualizer"
+msgstr "Visualitzador"
+
+#: static/js/Toolbar.js:14
+msgid "Select a time unit (minutes, hours or days)."
+msgstr "Selecciona una unitat de temps (minuts, hores o dies)."
+
+#: static/js/Toolbar.js:19
+msgid "Enter a valid interval number (1 or greater)."
+msgstr "Introdueix un nombre d'interval vàlid (1 o més)."
+
+#: static/js/Toolbar.js:23
+msgid "Enter a time of day (HH:mm:ss)."
+msgstr "Introdueix una hora del dia (HH:mm:ss)."
+
+#: static/js/Toolbar.js:30 static/js/Toolbar.js:225 static/js/Toolbar.js:265
+msgid "Could not save the workspace."
+msgstr "No s'ha pogut desar el flux."
+
+#: static/js/EtlRunData.js:251 static/js/EtlRunData.js:300 static/js/EtlRunError.js:174 static/js/Toolbar.js:289 static/js/Toolbar.js:290
+msgid "Running"
+msgstr "En execució"
+
+#: static/js/TableShape.js:2895
+msgid "Could not read Excel schema. Check the file, sheet and columns."
+msgstr "No s'ha pogut llegir l'esquema de l'Excel. Revisa el fitxer, la fulla i les columnes."
+
+#: static/js/TableShape.js:2847
+msgid "Please load sheets and select a sheet before accepting."
+msgstr "Carrega les fulles i selecciona'n una abans d'acceptar."
+
+#: static/js/TableShape.js:2843
+msgid "Please select an Excel file path."
+msgstr "Selecciona la ruta d'un fitxer Excel."
+
+#: static/js/TableShape.js:15155
+msgid "Select or type options"
+msgstr "Selecciona o escriu opcions"
+
+#: static/js/View.js:55
+msgid "Unknown ETL node"
+msgstr "Node ETL desconegut"
+
+#: static/js/EtlRunError.js:186
+msgid "The last run failed. See the details in the run status panel."
+msgstr "L'última execució ha fallat. Consulta'n els detalls al tauler d'estat d'execució."

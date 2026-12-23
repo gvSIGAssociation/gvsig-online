@@ -216,7 +216,7 @@ msgstr "Exekutatu lan-fluxua hauetan..."
 #: templates/dashboard_geoetl_workspaces_list.html:194
 
 msgid "Select number of..."
-msgstr ""
+msgstr "Hautatu kopurua..."
 
 #: templates/dashboard_geoetl_concat_workspaces.html:181
 #: templates/dashboard_geoetl_workspaces_list.html:202 templates/etl.html:203
@@ -1741,3 +1741,98 @@ msgstr "{n} nodo mihisean lekuz aldatu dira soilik."
 
 msgid "−{n} nodes"
 msgstr "−{n} nodo"
+
+#: templates/dashboard_geoetl_workspaces_list.html:408 templates/etl.html:707
+msgid "General"
+msgstr "Orokorra"
+
+#: templates/dashboard_geoetl_workspaces_list.html:409 templates/etl.html:708
+msgid "Permissions"
+msgstr "Baimenak"
+
+#: templates/dashboard_geoetl_workspaces_list.html:1039
+msgid "Parameters JSON"
+msgstr "Parametroen JSONa"
+
+#: templates/dashboard_geoetl_workspaces_list.html:981 templates/dashboard_geoetl_workspaces_list.html:1161
+msgid "Endpoint Parameters"
+msgstr "Endpointaren parametroak"
+
+#: templates/dashboard_geoetl_workspaces_list.html:1162
+msgid "Write parameters as JSON (optional). Example:"
+msgstr "Idatzi parametroak JSON gisa (aukerakoa). Adibidea:"
+
+#: templates/dashboard_geoetl_concat_workspaces.html:321 templates/dashboard_geoetl_workspaces_list.html:508 templates/etl.html:878
+msgid "In database already exists a workflow with the same name and the same user"
+msgstr "Datu-basean badago izen eta erabiltzaile bereko lan-fluxu bat"
+
+#: templates/dashboard_geoetl_concat_workspaces.html:479 templates/dashboard_geoetl_workspaces_list.html:1971 templates/dashboard_geoetl_workspaces_list.html:2086
+msgid "Showing _START_ to _END_ of _TOTAL_ workflows"
+msgstr "_TOTAL_ lan-fluxuetatik _START_ - _END_"
+
+#: templates/dashboard_geoetl_concat_workspaces.html:98 templates/dashboard_geoetl_workspaces_list.html:192
+msgid "Search..."
+msgstr "Bilatu..."
+
+#: templates/dashboard_geoetl_workspaces_list.html:658
+msgid "Select file"
+msgstr "Hautatu fitxategia"
+
+#: templates/dashboard_geoetl_concat_workspaces.html:795 templates/dashboard_geoetl_workspaces_list.html:2282 templates/dashboard_geoetl_workspaces_list.html:3150
+msgid "Select a time unit (minutes, hours or days)."
+msgstr "Hautatu denbora-unitate bat (minutuak, orduak edo egunak)."
+
+#: templates/dashboard_geoetl_concat_workspaces.html:800 templates/dashboard_geoetl_workspaces_list.html:2287 templates/dashboard_geoetl_workspaces_list.html:3155
+msgid "Enter a valid interval number (1 or greater)."
+msgstr "Idatzi baliozko tarte-zenbaki bat (1 edo handiagoa)."
+
+#: templates/dashboard_geoetl_concat_workspaces.html:804 templates/dashboard_geoetl_workspaces_list.html:2291 templates/dashboard_geoetl_workspaces_list.html:3159
+msgid "Enter a time of day (HH:mm:ss)."
+msgstr "Idatzi eguneko ordu bat (HH:mm:ss)."
+
+#: views.py:616
+msgid "A time unit (minutes, hours or days) is required."
+msgstr "Denbora-unitate bat behar da (minutuak, orduak edo egunak)."
+
+#: views.py:620
+msgid "A valid interval number is required (integer greater than or equal to 1)."
+msgstr "Baliozko tarte-zenbaki bat behar da (1 edo handiagoa den zenbaki osoa)."
+
+#: views.py:622
+msgid "The interval number must be at least 1."
+msgstr "Tarte-zenbakiak gutxienez 1 izan behar du."
+
+#: views.py:647
+msgid "A time of day is required for scheduled execution (HH:mm:ss)."
+msgstr "Programatutako exekuzioak eguneko ordu bat behar du (HH:mm:ss)."
+
+#: views.py:1553
+msgid "Could not suggest the attributes."
+msgstr "Ezin izan dira atributuak iradoki."
+
+#: tasks.py:837
+msgid "ETL run error"
+msgstr "Errorea ETL exekuzioan"
+
+#: tasks.py:842
+msgid "ETL run warning"
+msgstr "Abisua ETL exekuzioan"
+
+#: tasks.py:847
+msgid "ETL run finished"
+msgstr "ETL exekuzioa amaitu da"
+
+#: tasks.py:838
+#, python-format
+msgid "You are receiving this email because the ETL workflow %(id)s has failed with the following error:"
+msgstr "Mezu hau jaso duzu %(id)s ETL lan-fluxuak errore hau eman duelako:"
+
+#: tasks.py:843
+#, python-format
+msgid "You are receiving this email because the ETL workflow %(id)s has finished, but the data check has warned of the following:"
+msgstr "Mezu hau jaso duzu %(id)s ETL lan-fluxua amaitu delako, baina datuen egiaztapenak honako abisu hau eman du:"
+
+#: tasks.py:848
+#, python-format
+msgid "You are receiving this email because the ETL workflow %(id)s has finished successfully."
+msgstr "Mezu hau jaso duzu %(id)s ETL lan-fluxua behar bezala amaitu delako."

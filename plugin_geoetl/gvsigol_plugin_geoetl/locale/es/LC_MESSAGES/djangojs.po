@@ -214,7 +214,7 @@ msgstr "¿Quieres cargar datos JSON desde una API REST"
 
 #: static/js/TableShape.js:1442
 msgid "URL:"
-msgstr ""
+msgstr "URL:"
 
 #: static/js/TableShape.js:1939
 msgid "Excel"
@@ -270,7 +270,7 @@ msgstr "Elige carpeta"
 
 #: static/js/TableShape.js:1993 static/js/TableShape.js:2375 static/js/TableShape.js:3806
 msgid "For removing files leave this input empty"
-msgstr "Para eliminarlos deja esta campo vacío"
+msgstr "Para eliminarlos deja este campo vacío"
 
 #: static/js/TableShape.js:2315
 msgid "XML"
@@ -601,7 +601,7 @@ msgstr "Detén el espacio de trabajo si alguna geometría no es simple"
 
 #: static/js/TableShape.js:6715
 msgid "Simple"
-msgstr ""
+msgstr "Simple"
 
 #: static/js/TableShape.js:6725
 msgid "No simple"
@@ -833,7 +833,7 @@ msgstr "Mantén Atributo"
 
 #: static/js/TableShape.js:10116
 msgid "Attribute to keep:"
-msgstr "Atributo a manetener:"
+msgstr "Atributo a mantener:"
 
 #: static/js/TableShape.js:10316 static/js/TableShape.js:10350
 msgid "Reproject"
@@ -3333,3 +3333,151 @@ msgstr "Geometrías válidas (ninguna vacía ni inválida)"
 
 msgid "Warnings go to the e-mails and the endpoint set up for errors in the workflow parameters."
 msgstr "Los avisos van a los correos y al endpoint configurados para los errores en los parámetros del proceso."
+
+#: static/js/TableShape.js:2206
+msgid "Service"
+msgstr "Servicio"
+
+#: static/js/TableShape.js:2208
+msgid "Production"
+msgstr "Producción"
+
+#: static/js/TableShape.js:2209
+msgid "Pre-production"
+msgstr "Preproducción"
+
+#: static/js/TableShape.js:1310
+msgid "Real estate"
+msgstr "Inmuebles"
+
+#: static/js/PredictiveShapes.js:1691
+msgid "Workspace"
+msgstr "Espacio de trabajo"
+
+#: static/js/TableShape.js:4325
+msgid "Choose GeoPackage:"
+msgstr "Elige GeoPackage:"
+
+#: static/js/TableShape.js:4335
+msgid "GeoPackage layer:"
+msgstr "Capa del GeoPackage:"
+
+#: static/js/TableShape.js:4354
+msgid "Insert if CRS is not detected"
+msgstr "Inserta si no se detecta el SRC"
+
+#: static/js/TableShape.js:4337 static/js/TableShape.js:4394
+msgid "Select a layer"
+msgstr "Selecciona una capa"
+
+#: static/js/TableShape.js:20851 static/js/TableShape.js:21144
+msgid "Must be a numeric attribute (measure). Text fields such as codes are not allowed even if they contain digits."
+msgstr "Debe ser un atributo numérico (una medida). No se admiten campos de texto, como los códigos, aunque contengan dígitos."
+
+#: static/js/TableShape.js:21153
+msgid "Spherical"
+msgstr "Esférico"
+
+#: static/js/TableShape.js:21154
+msgid "Exponential"
+msgstr "Exponencial"
+
+#: static/js/TableShape.js:21155
+msgid "Gaussian"
+msgstr "Gaussiano"
+
+#: static/js/TableShape.js:10640
+msgid "Not simple"
+msgstr "No simple"
+
+#: static/js/TableShape.js:3108
+msgid "Load sheets:"
+msgstr "Carga hojas:"
+
+#: static/js/TableShape.js:4973
+msgid "Schema"
+msgstr "Esquema"
+
+#: static/js/TableShape.js:11581
+msgid "Concatenate string"
+msgstr "Concatenar textos"
+
+#: static/js/TableShape.js:11582
+msgid "Lower case"
+msgstr "Minúsculas"
+
+#: static/js/TableShape.js:11583
+msgid "Upper case"
+msgstr "Mayúsculas"
+
+#: static/js/TableShape.js:11584
+msgid "Substring"
+msgstr "Subcadena"
+
+#: static/js/TableShape.js:11585
+msgid "Trim string"
+msgstr "Recortar texto"
+
+#: static/js/TableShape.js:11586
+msgid "Length string"
+msgstr "Longitud del texto"
+
+#: static/js/TableShape.js:11587
+msgid "Replace"
+msgstr "Reemplazar"
+
+#: static/js/TableShape.js:5558
+msgid "Select or type a table name"
+msgstr "Selecciona o escribe el nombre de una tabla"
+
+#: static/js/TableShape.js:5573
+msgid "Select or type a schema name"
+msgstr "Selecciona o escribe el nombre de un esquema"
+
+#: static/js/TableShape.js:21440
+msgid "Layer 1"
+msgstr "Capa 1"
+
+#: static/js/Toolbar.js:14
+msgid "Select a time unit (minutes, hours or days)."
+msgstr "Selecciona una unidad de tiempo (minutos, horas o días)."
+
+#: static/js/Toolbar.js:19
+msgid "Enter a valid interval number (1 or greater)."
+msgstr "Introduce un número de intervalo válido (1 o mayor)."
+
+#: static/js/Toolbar.js:23
+msgid "Enter a time of day (HH:mm:ss)."
+msgstr "Introduce una hora del día (HH:mm:ss)."
+
+#: static/js/Toolbar.js:30 static/js/Toolbar.js:225 static/js/Toolbar.js:265
+msgid "Could not save the workspace."
+msgstr "No se ha podido guardar el flujo."
+
+#: static/js/EtlRunData.js:251 static/js/EtlRunData.js:300 static/js/EtlRunError.js:174 static/js/Toolbar.js:289 static/js/Toolbar.js:290
+msgid "Running"
+msgstr "En ejecución"
+
+#: static/js/TableShape.js:2895
+msgid "Could not read Excel schema. Check the file, sheet and columns."
+msgstr "No se ha podido leer el esquema del Excel. Revisa el fichero, la hoja y las columnas."
+
+#: static/js/TableShape.js:2847
+msgid "Please load sheets and select a sheet before accepting."
+msgstr "Carga las hojas y selecciona una antes de aceptar."
+
+#: static/js/TableShape.js:2843
+msgid "Please select an Excel file path."
+msgstr "Selecciona la ruta de un fichero Excel."
+
+#: static/js/TableShape.js:15155
+msgid "Select or type options"
+msgstr "Selecciona o escribe opciones"
+
+#: static/js/View.js:55
+msgid "Unknown ETL node"
+msgstr "Nodo ETL desconocido"
+
+#: static/js/EtlRunError.js:186
+msgid "The last run failed. See the details in the run status panel."
+msgstr "La última ejecución ha fallado. Consulta los detalles en el panel de estado de ejecución."

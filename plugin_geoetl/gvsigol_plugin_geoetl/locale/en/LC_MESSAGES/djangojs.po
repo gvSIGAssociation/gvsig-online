@@ -544,7 +544,7 @@ msgstr ""
 
 #: static/js/TableShape.js:5824
 msgid "Length desired:"
-msgstr ""
+msgstr "Desired length:"
 
 #: static/js/TableShape.js:5828
 msgid "Side to pad:"
@@ -1221,7 +1221,7 @@ msgid "K-means"
 msgstr ""
 
 msgid "Desire distance"
-msgstr ""
+msgstr "Desired distance"
 
 msgid "Density (Minimum points)"
 msgstr ""
@@ -1575,3 +1575,158 @@ msgstr "Empty: the server limit."
 msgid "The source could not be read"
 msgstr "The source could not be read"
 
+#: static/js/TableShape.js:2206
+msgid "Service"
+msgstr "Service"
+
+#: static/js/TableShape.js:2208
+msgid "Production"
+msgstr "Production"
+
+#: static/js/TableShape.js:2209
+msgid "Pre-production"
+msgstr "Pre-production"
+
+#: static/js/TableShape.js:1310
+msgid "Real estate"
+msgstr "Real estate"
+
+#: static/js/PredictiveShapes.js:1691
+msgid "Workspace"
+msgstr "Workspace"
+
+#: static/js/Assistant.js:333
+msgid "Workflow"
+msgstr "Workflow"
+
+#: static/js/TableShape.js:4325
+msgid "Choose GeoPackage:"
+msgstr "Choose GeoPackage:"
+
+#: static/js/TableShape.js:4335
+msgid "GeoPackage layer:"
+msgstr "GeoPackage layer:"
+
+#: static/js/TableShape.js:4354
+msgid "Insert if CRS is not detected"
+msgstr "Insert if CRS is not detected"
+
+#: static/js/TableShape.js:4337 static/js/TableShape.js:4394
+msgid "Select a layer"
+msgstr "Select a layer"
+
+#: static/js/TableShape.js:20851 static/js/TableShape.js:21144
+msgid "Must be a numeric attribute (measure). Text fields such as codes are not allowed even if they contain digits."
+msgstr "Must be a numeric attribute (measure). Text fields such as codes are not allowed even if they contain digits."
+
+#: static/js/TableShape.js:21153
+msgid "Spherical"
+msgstr "Spherical"
+
+#: static/js/TableShape.js:21154
+msgid "Exponential"
+msgstr "Exponential"
+
+#: static/js/TableShape.js:21155
+msgid "Gaussian"
+msgstr "Gaussian"
+
+#: static/js/TableShape.js:10640
+msgid "Not simple"
+msgstr "Not simple"
+
+#: static/js/TableShape.js:3108
+msgid "Load sheets:"
+msgstr "Load sheets:"
+
+#: static/js/TableShape.js:4973
+msgid "Schema"
+msgstr "Schema"
+
+#: static/js/TableShape.js:11581
+msgid "Concatenate string"
+msgstr "Concatenate string"
+
+#: static/js/TableShape.js:11582
+msgid "Lower case"
+msgstr "Lower case"
+
+#: static/js/TableShape.js:11583
+msgid "Upper case"
+msgstr "Upper case"
+
+#: static/js/TableShape.js:11584
+msgid "Substring"
+msgstr "Substring"
+
+#: static/js/TableShape.js:11585
+msgid "Trim string"
+msgstr "Trim string"
+
+#: static/js/TableShape.js:11586
+msgid "Length string"
+msgstr "Length string"
+
+#: static/js/TableShape.js:11587
+msgid "Replace"
+msgstr "Replace"
+
+#: static/js/TableShape.js:5558
+msgid "Select or type a table name"
+msgstr "Select or type a table name"
+
+#: static/js/TableShape.js:5573
+msgid "Select or type a schema name"
+msgstr "Select or type a schema name"
+
+#: static/js/TableShape.js:21440
+msgid "Layer 1"
+msgstr "Layer 1"
+
+#: static/js/TableShape.js:21400 static/js/TableShape.js:21434 static/js/TableShape.js:21444
+msgid "Visualizer"
+msgstr "Visualizer"
+
+#: static/js/Toolbar.js:14
+msgid "Select a time unit (minutes, hours or days)."
+msgstr "Select a time unit (minutes, hours or days)."
+
+#: static/js/Toolbar.js:19
+msgid "Enter a valid interval number (1 or greater)."
+msgstr "Enter a valid interval number (1 or greater)."
+
+#: static/js/Toolbar.js:23
+msgid "Enter a time of day (HH:mm:ss)."
+msgstr "Enter a time of day (HH:mm:ss)."
+
+#: static/js/Toolbar.js:30 static/js/Toolbar.js:225 static/js/Toolbar.js:265
+msgid "Could not save the workspace."
+msgstr "Could not save the workspace."
+
+#: static/js/EtlRunData.js:251 static/js/EtlRunData.js:300 static/js/EtlRunError.js:174 static/js/Toolbar.js:289 static/js/Toolbar.js:290
+msgid "Running"
+msgstr "Running"
+
+#: static/js/TableShape.js:2895
+msgid "Could not read Excel schema. Check the file, sheet and columns."
+msgstr "Could not read Excel schema. Check the file, sheet and columns."
+
+#: static/js/TableShape.js:2847
+msgid "Please load sheets and select a sheet before accepting."
+msgstr "Please load sheets and select a sheet before accepting."
+
+#: static/js/TableShape.js:2843
+msgid "Please select an Excel file path."
+msgstr "Please select an Excel file path."
+
+#: static/js/TableShape.js:15155
+msgid "Select or type options"
+msgstr "Select or type options"
+
+#: static/js/View.js:55
+msgid "Unknown ETL node"
+msgstr "Unknown ETL node"
+
+#: static/js/EtlRunError.js:186
+msgid "The last run failed. See the details in the run status panel."
+msgstr "The last run failed. See the details in the run status panel."

@@ -240,22 +240,22 @@
 
 #attrs-execute-sql{
 	list-style-type: none;
-	width: 42%;
+	width: 100%;
 	background-color: #f1f1f1;
-	position: fixed;
-	height: 20%;
+	height: 100px;
 	overflow: auto;
 	cursor: pointer;
+	margin-bottom: 8px;
 }
 
 #attrs-values{
 	list-style-type: none;
-	width: 42%;
+	width: 100%;
 	background-color: #f1f1f1;
-	position: fixed;
-	height: 20%;
+	height: 100px;
 	overflow: auto;
 	cursor: pointer;
+	margin-bottom: 8px;
 }
 
 .right {

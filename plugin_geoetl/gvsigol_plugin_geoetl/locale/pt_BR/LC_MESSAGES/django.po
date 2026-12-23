@@ -217,12 +217,11 @@ msgstr "Obter fluxos ETL"
 
 #: templates/dashboard_geoetl_concat_workspaces.html:198
 msgid "Get workspaces"
-msgstr "Obtén esp. de trabajo"
+msgstr "Obter espaços de trabalho"
 
-#: templates/dashboard_geoetl_concat_workspaces.html:219
-#: templates/dashboard_geoetl_workspaces_list.html:215 templates/etl.html:209
+#: templates/dashboard_geoetl_concat_workspaces.html:219 templates/dashboard_geoetl_workspaces_list.html:215 templates/etl.html:209
 msgid "Change to superuser?"
-msgstr "Mudar a superusário"
+msgstr "Mudar para superusuário?"
 
 #: templates/dashboard_geoetl_concat_workspaces.html:226
 #: templates/dashboard_geoetl_workspaces_list.html:228
@@ -252,10 +251,9 @@ msgstr ""
 "Na base de dados já existe um espaço de trabalho com o mesmo nome e o mesmo "
 "usuário"
 
-#: templates/dashboard_geoetl_concat_workspaces.html:326
-#: templates/dashboard_geoetl_workspaces_list.html:756
+#: templates/dashboard_geoetl_concat_workspaces.html:326 templates/dashboard_geoetl_workspaces_list.html:756
 msgid "Processing request..."
-msgstr "Processando petição..."
+msgstr "Processando solicitação..."
 
 #: templates/dashboard_geoetl_concat_workspaces.html:327
 #: templates/dashboard_geoetl_workspaces_list.html:757
@@ -269,16 +267,14 @@ msgstr "Buscar%(sep)s"
 msgid "Showing %(numrecords)s records"
 msgstr "Mostrando %(numrecords)s registros"
 
-#: templates/dashboard_geoetl_concat_workspaces.html:329
-#: templates/dashboard_geoetl_workspaces_list.html:759
+#: templates/dashboard_geoetl_concat_workspaces.html:329 templates/dashboard_geoetl_workspaces_list.html:759
 #, python-format
 msgid "Showing from %(start)s to %(end)s of %(numrecords)s records"
-msgstr "Mostrando desde %(start)s a %(end)s de %(numrecords)s registros"
+msgstr "Mostrando de %(start)s a %(end)s de %(numrecords)s registros"
 
-#: templates/dashboard_geoetl_concat_workspaces.html:330
-#: templates/dashboard_geoetl_workspaces_list.html:760
+#: templates/dashboard_geoetl_concat_workspaces.html:330 templates/dashboard_geoetl_workspaces_list.html:760
 msgid "Showing from 0 to 0 of 0 records"
-msgstr "Mostrando desde 0 ao 0 de 0 registros"
+msgstr "Mostrando de 0 a 0 de 0 registros"
 
 #: templates/dashboard_geoetl_concat_workspaces.html:331
 #: templates/dashboard_geoetl_workspaces_list.html:761
@@ -308,32 +304,28 @@ msgstr "Primeiro"
 msgid "Previous"
 msgstr "Anterior"
 
-#: templates/dashboard_geoetl_concat_workspaces.html:339
-#: templates/dashboard_geoetl_workspaces_list.html:769
+#: templates/dashboard_geoetl_concat_workspaces.html:339 templates/dashboard_geoetl_workspaces_list.html:769
 msgid "Next"
-msgstr "Seguinte"
+msgstr "Próximo"
 
 #: templates/dashboard_geoetl_concat_workspaces.html:340
 #: templates/dashboard_geoetl_workspaces_list.html:770
 msgid "Last"
 msgstr "Último"
 
-#: templates/dashboard_geoetl_concat_workspaces.html:343
-#: templates/dashboard_geoetl_workspaces_list.html:773
+#: templates/dashboard_geoetl_concat_workspaces.html:343 templates/dashboard_geoetl_workspaces_list.html:773
 #, python-format
 msgid "%(sep)sSort ascending"
-msgstr "%(sep)sOrden ascendente"
+msgstr "%(sep)sOrdem crescente"
 
-#: templates/dashboard_geoetl_concat_workspaces.html:344
-#: templates/dashboard_geoetl_workspaces_list.html:774
+#: templates/dashboard_geoetl_concat_workspaces.html:344 templates/dashboard_geoetl_workspaces_list.html:774
 #, python-format
 msgid "%(sep)sSort descending"
-msgstr "%(sep)sOrden descendente"
+msgstr "%(sep)sOrdem decrescente"
 
-#: templates/dashboard_geoetl_concat_workspaces.html:367
-#: templates/dashboard_geoetl_workspaces_list.html:810
+#: templates/dashboard_geoetl_concat_workspaces.html:367 templates/dashboard_geoetl_workspaces_list.html:810
 msgid "Update workspace"
-msgstr "Atualiza espaço de trabalho"
+msgstr "Atualizar espaço de trabalho"
 
 #: templates/dashboard_geoetl_concat_workspaces.html:376
 #: templates/dashboard_geoetl_workspaces_list.html:845
@@ -354,10 +346,9 @@ msgstr "Plugins"
 msgid "Canvas"
 msgstr "Canvas"
 
-#: templates/dashboard_geoetl_workspaces_list.html:15
-#: templates/dashboard_geoetl_workspaces_list.html:304
+#: templates/dashboard_geoetl_workspaces_list.html:15 templates/dashboard_geoetl_workspaces_list.html:304
 msgid "Upload"
-msgstr "Subir"
+msgstr "Enviar"
 
 #: templates/dashboard_geoetl_workspaces_list.html:18
 #: templates/dashboard_geoetl_workspaces_list.html:319
@@ -371,7 +362,7 @@ msgstr "Limpar"
 
 #: templates/dashboard_geoetl_workspaces_list.html:21
 msgid "Concat. workspaces"
-msgstr "Espacio de trabajo concat."
+msgstr "Espaços de trabalho concat."
 
 #: templates/dashboard_geoetl_workspaces_list.html:27
 msgid "Workflows list"
@@ -392,40 +383,36 @@ msgid "ETL Workflow JSON"
 msgstr "JSON do fluxo ETL"
 
 #: templates/dashboard_geoetl_workspaces_list.html:325
-msgid ""
-"Some ETL workspace is running. Are you sure you want to drop the temporary "
-"tables?"
-msgstr ""
-"Algún espacio de trabajo ETL se está ejecutando. Tem certeza de que quer "
-"excluir las tabelas temporárias? "
+msgid "Some ETL workspace is running. Are you sure you want to drop the temporary tables?"
+msgstr "Algum espaço de trabalho ETL está em execução. Tem certeza de que deseja excluir as tabelas temporárias?"
 
 #: templates/dashboard_geoetl_workspaces_list.html:346
 msgid "Set parameters for workspace"
-msgstr "Configura parámetros para el espacio de trabajo"
+msgstr "Definir parâmetros do espaço de trabalho"
 
 #: templates/dashboard_geoetl_workspaces_list.html:361
 msgid "DB Connection"
-msgstr "Conexão BBDD"
+msgstr "Conexão de BD"
 
 #: templates/dashboard_geoetl_workspaces_list.html:367
 msgid "SQL Parameters"
-msgstr "Parámetros SQL"
+msgstr "Parâmetros SQL"
 
 #: templates/dashboard_geoetl_workspaces_list.html:374
 msgid "SQL before running workspace"
-msgstr "SQL antes de executar el espacio de trabajo"
+msgstr "SQL antes de executar o espaço de trabalho"
 
 #: templates/dashboard_geoetl_workspaces_list.html:381
 msgid "SQL after running workspace"
-msgstr "SQL depois de executar el espacio de trabajo"
+msgstr "SQL depois de executar o espaço de trabalho"
 
 #: templates/dashboard_geoetl_workspaces_list.html:388
 msgid "User Parameters"
-msgstr "Parámetros de Usuário"
+msgstr "Parâmetros de usuário"
 
 #: templates/dashboard_geoetl_workspaces_list.html:394
 msgid "Add user parameter"
-msgstr "Añade parámetro de usuário"
+msgstr "Adicionar parâmetro de usuário"
 
 #: templates/dashboard_geoetl_workspaces_list.html:404 templates/etl.html:319
 msgid "Type"
@@ -433,11 +420,11 @@ msgstr "Tipo"
 
 #: templates/dashboard_geoetl_workspaces_list.html:406
 msgid "Varchar"
-msgstr "Cadena de Texto"
+msgstr "Texto"
 
 #: templates/dashboard_geoetl_workspaces_list.html:407
 msgid "Integer"
-msgstr "Entero"
+msgstr "Inteiro"
 
 #: templates/dashboard_geoetl_workspaces_list.html:408
 msgid "Float"
@@ -448,18 +435,16 @@ msgid "Value"
 msgstr "Valor"
 
 #: templates/dashboard_geoetl_workspaces_list.html:433
-msgid ""
-"There are variable parameters (The workspace will be executed in a loop)"
-msgstr ""
-"Hay parámetros variables (El espacio de trabajo se ejecutará en bucle)"
+msgid "There are variable parameters (The workspace will be executed in a loop)"
+msgstr "Há parâmetros variáveis (o espaço de trabalho será executado em loop)"
 
 #: templates/dashboard_geoetl_workspaces_list.html:439
 msgid "Variable parameter"
-msgstr "Parámetro variable"
+msgstr "Parâmetro variável"
 
 #: templates/dashboard_geoetl_workspaces_list.html:450
 msgid "Integer iterative value from"
-msgstr "Valor iterativo entero de"
+msgstr "Valor iterativo inteiro de"
 
 #: templates/dashboard_geoetl_workspaces_list.html:450
 msgid " to "
@@ -467,43 +452,39 @@ msgstr " a "
 
 #: templates/dashboard_geoetl_workspaces_list.html:454
 msgid "Iterative value from a column of a PostgreSQL table"
-msgstr "Valor iterativo desde una columna de una tabela PostgreSQL"
+msgstr "Valor iterativo a partir de uma coluna de uma tabela PostgreSQL"
 
-#: templates/dashboard_geoetl_workspaces_list.html:461
-#: templates/dashboard_geoetl_workspaces_list.html:462
+#: templates/dashboard_geoetl_workspaces_list.html:461 templates/dashboard_geoetl_workspaces_list.html:462
 msgid "Get schemas"
-msgstr "Obtén esquemas"
+msgstr "Obter esquemas"
 
 #: templates/dashboard_geoetl_workspaces_list.html:465
 msgid "Schemas"
 msgstr "Esquemas"
 
-#: templates/dashboard_geoetl_workspaces_list.html:472
-#: templates/dashboard_geoetl_workspaces_list.html:473
+#: templates/dashboard_geoetl_workspaces_list.html:472 templates/dashboard_geoetl_workspaces_list.html:473
 msgid "Get tables"
-msgstr "Obtén tabelas"
+msgstr "Obter tabelas"
 
 #: templates/dashboard_geoetl_workspaces_list.html:476
 msgid "Tables"
 msgstr "Tabelas"
 
-#: templates/dashboard_geoetl_workspaces_list.html:483
-#: templates/dashboard_geoetl_workspaces_list.html:484
+#: templates/dashboard_geoetl_workspaces_list.html:483 templates/dashboard_geoetl_workspaces_list.html:484
 msgid "Get attributes"
-msgstr "Obtén atributos"
+msgstr "Obter atributos"
 
 #: templates/dashboard_geoetl_workspaces_list.html:487
 msgid "Attributes"
 msgstr "Atributos"
 
-#: templates/dashboard_geoetl_workspaces_list.html:498
-#: templates/dashboard_geoetl_workspaces_list.html:836
+#: templates/dashboard_geoetl_workspaces_list.html:498 templates/dashboard_geoetl_workspaces_list.html:836
 msgid "Set parameters"
-msgstr "Establece parámetros"
+msgstr "Definir parâmetros"
 
 #: templates/dashboard_geoetl_workspaces_list.html:784
 msgid "Download workspace"
-msgstr "Descargar espacio de trabajo"
+msgstr "Baixar espaço de trabalho"
 
 #: templates/dashboard_geoetl_workspaces_list.html:823
 msgid "Open workspace"
@@ -571,7 +552,7 @@ msgstr "Filtrar duplicados"
 
 #: templates/etl.html:55
 msgid "Join"
-msgstr "Join"
+msgstr "Junção"
 
 #: templates/etl.html:56
 msgid "Keep Attribute"
@@ -595,7 +576,7 @@ msgstr "Renomear atributo"
 
 #: templates/etl.html:64
 msgid "Geometric Transformers"
-msgstr "Transformadores Geométricos"
+msgstr "Transformadores geométricos"
 
 #: templates/etl.html:66
 msgid "Cadastral Geometry"
@@ -659,7 +640,7 @@ msgstr "WKT para geometria"
 
 #: templates/etl.html:85
 msgid "List Transformers"
-msgstr "Transformadores"
+msgstr "Transformadores de listas"
 
 #: templates/etl.html:87
 msgid "Explode List"
@@ -687,7 +668,7 @@ msgstr "Salvar fluxo ETL"
 
 #: templates/etl.html:224
 msgid "Set parameters of all tasks before save"
-msgstr "Configura los parámetros de todas las tareas antes de salvar"
+msgstr "Configure os parâmetros de todas as tarefas antes de salvar"
 
 #: templates/etl.html:236
 msgid "Overwrite workflow?"
@@ -698,9 +679,8 @@ msgid "Workflow"
 msgstr "Fluxo ETL"
 
 #: templates/etl.html:241
-msgid ""
-"will be overwritten. If you do not want to overwrite it the ID must be empty"
-msgstr "será sobrescrito. Si no quer sobrescribirlo deja el ID vacío"
+msgid "will be overwritten. If you do not want to overwrite it the ID must be empty"
+msgstr "será sobrescrito. Se não quiser sobrescrevê-lo, deixe o ID vazio"
 
 #: templates/etl.html:262
 msgid "Are you sure?"
@@ -724,15 +704,15 @@ msgstr "Servidor"
 
 #: templates/etl.html:346
 msgid "Port:"
-msgstr "Puerto:"
+msgstr "Porta:"
 
 #: templates/etl.html:353
 msgid "Database:"
-msgstr "Base de datos:"
+msgstr "Banco de dados:"
 
 #: templates/etl.html:354
 msgid "Name of your database"
-msgstr "Nome de tu base de datos"
+msgstr "Nome do seu banco de dados"
 
 #: templates/etl.html:360
 msgid "User:"
@@ -748,33 +728,31 @@ msgstr "Nome de usuário:"
 
 #: templates/etl.html:389
 msgid "Data source name:"
-msgstr "Nome de origen de datos:"
+msgstr "Nome da fonte de dados:"
 
 #: templates/etl.html:407
 msgid "Verify connection"
-msgstr "Verifica conexão"
+msgstr "Verificar conexão"
 
 #: templates/etl.html:430
 msgid "DataBase Connection not saved. Probably, database name already exists."
-msgstr ""
-"La conexão no se ha guardado. Probablemente, el nome de la base de datos já "
-"existe"
+msgstr "A conexão de banco de dados não foi salva. Provavelmente o nome do banco de dados já existe."
 
 #: templates/geoetl_workspaces_permissions.html:8
 msgid "Give the selected roles permissions to edit or execute"
-msgstr "Dar a los roles seleccionados permisos para editar o executar"
+msgstr "Dar aos papéis selecionados permissão para editar ou executar"
 
 #: templates/geoetl_workspaces_permissions.html:9
 msgid "Search user role..."
-msgstr "Buscar função..."
+msgstr "Buscar papel de usuário..."
 
 #: templates/geoetl_workspaces_permissions.html:27
 msgid "Edit permission"
-msgstr "Permiso para editar"
+msgstr "Permissão de edição"
 
 #: templates/geoetl_workspaces_permissions.html:32
 msgid "Execute permission"
-msgstr "Permiso para executar"
+msgstr "Permissão de execução"
 
 #: templates/etl.html:99
 msgid "IDW Interpolation"
@@ -890,13 +868,11 @@ msgstr "Saídas / Visualizador"
 
 #: gvsigol_plugin_geoetl/models.py:220
 msgid "gvsigol_plugin_geoetl manual title"
-msgstr "Plugin de Procesamiento GeoETL"
+msgstr "Plugin de processamento GeoETL"
 
 #: gvsigol_plugin_geoetl/models.py:221
 msgid "gvsigol_plugin_geoetl manual desc"
-msgstr ""
-"Documentación sobre el plugin de Extracción, Transformación y Carga (ETL) de"
-" datos geoespaciales."
+msgstr "Documentação do plugin de Extração, Transformação e Carga (ETL) de dados geoespaciais."
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:34
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:36
@@ -910,7 +886,7 @@ msgstr "Ver a mensagem do status"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:324
 msgid "Set time (in hours)"
-msgstr "Establece el tiempo (en horas)"
+msgstr "Definir o tempo (em horas)"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:330
 msgid "Hours to keep temporary tables"
@@ -926,12 +902,11 @@ msgstr "Limpar tabelas temporárias"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:347
 msgid "Save time"
-msgstr "Salvar tiempo"
+msgstr "Salvar tempo"
 
-#: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:415
-#: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:555
+#: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:415 gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:555
 msgid "Schedule e-mails"
-msgstr "Programa e-mails"
+msgstr "Programar e-mails"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:416
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:617
@@ -940,15 +915,15 @@ msgstr "Parâmetros do endpoint"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:561
 msgid "Get e-mails"
-msgstr "Obtén e-mails"
+msgstr "Obter e-mails"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:584
 msgid "Send e-mail after process finishes correctly"
-msgstr "Envía e-mail depois de que el proceso finalice correctamente"
+msgstr "Enviar e-mail quando o processo terminar corretamente"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:591
 msgid "Send e-mail if process fails"
-msgstr "Envía e-mail si el proceso falla"
+msgstr "Enviar e-mail se o processo falhar"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:599
 msgid "URL"
@@ -996,7 +971,7 @@ msgstr "Vizinho mais próximo"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:97
 msgid "Geostatistical Transformers"
-msgstr "Transformadores Geostatísticos"
+msgstr "Transformadores geoestatísticos"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:99
 msgid "Clustering"
@@ -1006,18 +981,17 @@ msgstr "Agrupamento"
 msgid "Voronoi Diagram"
 msgstr "Diagrama de Voronoi"
 
-#: gvsigol_plugin_geoetl/templates/etl.html:332
-#: gvsigol_plugin_geoetl/templates/etl.html:339
+#: gvsigol_plugin_geoetl/templates/etl.html:332 gvsigol_plugin_geoetl/templates/etl.html:339
 msgid "Add Connection"
-msgstr "Añade conexão"
+msgstr "Adicionar conexão"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:342
 msgid "Add DB"
-msgstr "Añade base de datos"
+msgstr "Adicionar banco de dados"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:343
 msgid "Add API"
-msgstr "Añade API"
+msgstr "Adicionar API"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:450
 msgid "Server"
@@ -1025,16 +999,15 @@ msgstr "Servidor"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:468
 msgid "Database"
-msgstr "Base de datos:"
+msgstr "Banco de dados"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:474
 msgid "TDS Version"
-msgstr "Versión TDS"
+msgstr "Versão do TDS"
 
-#: gvsigol_plugin_geoetl/templates/etl.html:497
-#: gvsigol_plugin_geoetl/templates/etl.html:530
+#: gvsigol_plugin_geoetl/templates/etl.html:497 gvsigol_plugin_geoetl/templates/etl.html:530
 msgid "Domain"
-msgstr "Dominio"
+msgstr "Domínio"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:504
 msgid "API Key"
@@ -1051,16 +1024,15 @@ msgstr "Segredo"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:541
 msgid "Entities with website in SEDIPUALB@"
-msgstr "Entidades con website en SEDIPUALB@"
+msgstr "Entidades com site em SEDIPUALB@"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:544
 msgid "Get entities"
 msgstr "Obter entidades"
 
-#: gvsigol_plugin_geoetl/templates/etl.html:563
-#: gvsigol_plugin_geoetl/templates/etl.html:581
+#: gvsigol_plugin_geoetl/templates/etl.html:563 gvsigol_plugin_geoetl/templates/etl.html:581
 msgid "Password"
-msgstr "Senha:"
+msgstr "Senha"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:574
 msgid "E-mail"
@@ -1068,7 +1040,7 @@ msgstr "E-mail"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:588
 msgid "Id Acceso"
-msgstr "Id Acceso"
+msgstr "ID de acesso"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:598
 msgid "Tenant ID"
@@ -1080,15 +1052,15 @@ msgstr "Segredo do cliente"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:619
 msgid "SharePoint Host"
-msgstr "Host de SharePoint"
+msgstr "Host do SharePoint"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:626
 msgid "Site Path"
-msgstr "Ruta del sitio"
+msgstr "Caminho do site"
 
 #: gvsigol_plugin_geoetl/templates/geoetl_workspaces_permissions.html:34
 msgid "Restricted edition permission"
-msgstr "Permiso para editar con restricciones"
+msgstr "Permissão de edição com restrições"
 
 msgid "Double-click to expand"
 msgstr "Duplo clique para expandir"
@@ -1128,92 +1100,79 @@ msgid "ETL assistant"
 msgstr "Assistente ETL"
 
 msgid "Resize assistant"
-msgstr "Cambiar el ancho del asistente"
+msgstr "Redimensionar o assistente"
 
 msgid "Clear conversation"
 msgstr "Limpar conversa"
 
 msgid "Close assistant"
-msgstr "Fechar el asistente"
+msgstr "Fechar o assistente"
 
 msgid "Message"
-msgstr "Mensaje"
+msgstr "Mensagem"
 
 msgid "Send"
 msgstr "Enviar"
 
 msgid "Describe the flow…"
-msgstr "Describe el flujo…"
+msgstr "Descreva o fluxo…"
 
-msgid ""
-"Describe the data you have and the result you want. The assistant draws the "
-"flow on the canvas and you review it before saving."
-msgstr ""
-"Describe qué datos tienes y qué resultado quer. El asistente dibuja el flujo"
-" en el canvas y tú lo revisas antes de salvar."
+msgid "Describe the data you have and the result you want. The assistant draws the flow on the canvas and you review it before saving."
+msgstr "Descreva os dados que você tem e o resultado que deseja. O assistente desenha o fluxo no canvas e você o revisa antes de salvar."
 
 msgid "CSV to PostGIS"
-msgstr "CSV a PostGIS"
+msgstr "CSV para PostGIS"
 
 msgid "Load a CSV file into a new PostGIS table."
-msgstr "Carga un arquivo CSV en una tabela nova de PostGIS."
+msgstr "Carregue um arquivo CSV em uma nova tabela do PostGIS."
 
 msgid "Join two tables"
-msgstr "Cruzar dos tabelas"
+msgstr "Unir duas tabelas"
 
-msgid ""
-"Join two PostGIS tables on a common field and save the result in a new "
-"table."
-msgstr ""
-"Cruza dos tabelas de PostGIS por un campo común y guarda el resultado en una"
-" tabela nova."
+msgid "Join two PostGIS tables on a common field and save the result in a new table."
+msgstr "Junte duas tabelas do PostGIS por um campo comum e salve o resultado em uma nova tabela."
 
 msgid "Geocode addresses"
-msgstr "Geocodificar direcciones"
+msgstr "Geocodificar endereços"
 
-msgid ""
-"Geocode the addresses in an Excel file and publish the result in the viewer."
-msgstr ""
-"Geocodifica las direcciones de un Excel y publica el resultado en el "
-"visualizador."
+msgid "Geocode the addresses in an Excel file and publish the result in the viewer."
+msgstr "Geocodifique os endereços de um arquivo Excel e publique o resultado no visualizador."
 
 msgid "Reproject a layer"
-msgstr "Reprojetar una camada"
+msgstr "Reprojetar uma camada"
 
 msgid "Read a shapefile, reproject it to EPSG:25830 and write it to PostGIS."
-msgstr "Lee un shapefile, reproyéctalo a EPSG:25830 y escríbelo en PostGIS."
+msgstr "Leia um shapefile, reprojete-o para EPSG:25830 e grave-o no PostGIS."
 
 msgid "Explain the flow"
-msgstr "Explicar el flujo"
+msgstr "Explicar o fluxo"
 
 msgid "Explain what the flow on the canvas does, step by step."
 msgstr "Explique o que o fluxo no canvas faz, passo a passo."
 
 msgid "Review the flow"
-msgstr "Revisar el flujo"
+msgstr "Revisar o fluxo"
 
-msgid ""
-"Review the flow and tell me which parameters are missing or may cause "
-"errors."
-msgstr "Revisa el flujo y dime qué parámetros faltan o pueden dar error."
+msgid "Review the flow and tell me which parameters are missing or may cause errors."
+msgstr "Revise o fluxo e me diga quais parâmetros faltam ou podem causar erros."
 
 msgid "Add after the selected node"
-msgstr "Adicionar tras el seleccionado"
+msgstr "Adicionar após o nó selecionado"
 
 msgid "Add a filter after the selected node."
-msgstr "Añade un filtro depois del nodo seleccionado."
+msgstr "Adicione um filtro após o nó selecionado."
 
 msgid "Complete the flow"
-msgstr "Completar el flujo"
+msgstr "Completar o fluxo"
 
 msgid "Add whatever is missing so that the flow ends in an output."
-msgstr "Añade lo que falte para que el flujo termine en una salida."
+msgstr "Adicione o que estiver faltando para que o fluxo termine em uma saída."
 
 msgid "Save to PostGIS"
-msgstr "Salvar en PostGIS"
+msgstr "Salvar no PostGIS"
 
 msgid "Add an output to a new PostGIS table at the end of the flow."
-msgstr "Añade al final del flujo una salida a una tabela nova de PostGIS."
+msgstr "Adicione ao final do fluxo uma saída para uma nova tabela do PostGIS."
 
 msgid "Predictive"
 msgstr "Preditivo"
@@ -1273,7 +1232,7 @@ msgid "Estimate Areas"
 msgstr "Estimar áreas"
 
 msgid "Download conversation"
-msgstr "Descargar la conversa"
+msgstr "Baixar a conversa"
 
 msgid "Publish Layer"
 msgstr "Publicar camada"
@@ -1315,7 +1274,7 @@ msgid "Could not stop the process"
 msgstr "Não foi possível parar o processo"
 
 msgid "Workspace not found"
-msgstr "Workspace não encontrado"
+msgstr "Espaço de trabalho não encontrado"
 
 msgid "Permission denied"
 msgstr "Permissão negada"
@@ -1330,7 +1289,7 @@ msgid "Number of inputs:"
 msgstr "Número de entradas:"
 
 msgid "Start from input 0 schema"
-msgstr "Partir do esquema de input 0"
+msgstr "Partir do esquema da entrada 0"
 
 msgid "Output columns:"
 msgstr "Colunas de saída:"
@@ -1342,7 +1301,7 @@ msgid "column name"
 msgstr "nome da coluna"
 
 msgid "e.g. unify street, number and municipality into address; or compute centroids as x and y"
-msgstr "ex.: unifica rua, número e município em endereco; ou calcula centroides como x e y"
+msgstr "ex.: unificar rua, número e município em endereço; ou calcular centroides como x e y"
 
 msgid "Generate"
 msgstr "Gerar"
@@ -1402,10 +1361,10 @@ msgid "Output columns (from input; edit freely):"
 msgstr "Colunas de saída (a partir da entrada; edite-as):"
 
 msgid "You can Accept with only inputs/outputs set (ports appear then). Output columns start from the incoming schema so you can remove or add. Instruction and SQL are needed to run, not to Accept."
-msgstr "Você pode Aceitar só com entradas/saídas (aí aparecem as portas). As colunas de saída partem do esquema que chega para remover ou adicionar. Instrução e SQL são necessários para executar, não para Aceitar."
+msgstr "Você pode Aceitar apenas com as entradas/saídas definidas (então as portas aparecem). As colunas de saída partem do esquema de entrada para que você possa remover ou adicionar. A instrução e o SQL são necessários para executar, não para Aceitar."
 
 msgid "You can Accept with only inputs/outputs set (ports appear then). Each output has its own schema tab. Instruction and SQL are needed to run, not to Accept."
-msgstr "Você pode Aceitar só com entradas/saídas (aí aparecem as portas). Cada saída tem sua aba de esquema. Instrução e SQL são necessários para executar, não para Aceitar."
+msgstr "Você pode Aceitar apenas com as entradas/saídas definidas (então as portas aparecem). Cada saída tem sua própria aba de esquema. A instrução e o SQL são necessários para executar, não para Aceitar."
 
 msgid "Output schemas:"
 msgstr "Esquemas de saída:"
@@ -1431,7 +1390,7 @@ msgstr "Um GeoJSON ou uma consulta do ArcGIS (…/query) que devolva geometria."
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "A ready-made workflow for a common case, filled in with a few details"
-msgstr "Um fluxo ETL já montado para um caso habitual, que se preenche com poucos dados"
+msgstr "Um fluxo ETL pronto para um caso comum, preenchido com poucos dados"
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Blank workflow"
@@ -1439,7 +1398,7 @@ msgstr "Fluxo ETL em branco"
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Both tables are created with the reading of the test as their first reading and the workflow is saved and opened in the editor. It is not run or scheduled: you do that from the editor, as with any workflow."
-msgstr "As duas tabelas são criadas com a leitura do teste como primeira leitura, e o fluxo ETL é guardado e aberto no editor. Não é executado nem programado: isso faz-se a partir do editor, como em qualquer fluxo."
+msgstr "As duas tabelas são criadas com a leitura do teste como primeira leitura, e o fluxo ETL é salvo e aberto no editor. Ele não é executado nem agendado: isso é feito a partir do editor, como em qualquer fluxo."
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Choose…"
@@ -1455,7 +1414,7 @@ msgstr "Criar fluxo ETL"
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Creating…"
-msgstr "A criar…"
+msgstr "Criando…"
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Current table"
@@ -1475,7 +1434,7 @@ msgstr "campos"
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Fields that are kept"
-msgstr "Campos que se guardam"
+msgstr "Campos que são mantidos"
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Fill in the name, the source, the identifier and the tables."
@@ -1521,11 +1480,11 @@ msgstr "Grupo de camadas"
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Lower case letters, numbers and «_». They must not exist in the data store."
-msgstr "Minúsculas, números e «_». Não podem existir no armazém."
+msgstr "Letras minúsculas, números e «_». Não podem existir no armazém de dados."
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "More templates will come later."
-msgstr "Mais modelos, mais à frente."
+msgstr "Mais modelos virão em breve."
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "New workflow from a template"
@@ -1545,11 +1504,11 @@ msgstr "Publicar as duas tabelas como camadas"
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Reading the source…"
-msgstr "A ler a fonte…"
+msgstr "Lendo a fonte…"
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Reads a source every few minutes: the latest reading in one table and every reading, with its date, in another."
-msgstr "Lê uma fonte a cada poucos minutos: a última leitura numa tabela e todas as leituras, com a sua data, noutra."
+msgstr "Lê uma fonte a cada poucos minutos: a última leitura em uma tabela e todas as leituras, com a respectiva data, em outra."
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Real-time data"
@@ -1557,7 +1516,7 @@ msgstr "Dados em tempo real"
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Something went wrong. Try again in a moment."
-msgstr "Algo falhou. Tente novamente dentro de momentos."
+msgstr "Algo deu errado. Tente novamente em instantes."
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Source (URL)"
@@ -1565,7 +1524,7 @@ msgstr "Fonte (URL)"
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Target data store"
-msgstr "Armazém de destino"
+msgstr "Armazém de dados de destino"
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "Templates"
@@ -1581,7 +1540,7 @@ msgstr "Teste primeiro a fonte."
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "The current one with «View in real time»; the history one with the time dimension, ready for the viewer time control."
-msgstr "A atual com «Ver em tempo real»; o histórico com a dimensão temporal, pronto para o controlo de tempo do visualizador."
+msgstr "A atual com «Ver em tempo real»; a de histórico com a dimensão temporal, pronta para o controle de tempo do visualizador."
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "The source responds"
@@ -1899,7 +1858,7 @@ msgid "Start"
 msgstr "Início"
 
 msgid "Unsaved canvas"
-msgstr "Tela não salva"
+msgstr "Canvas não salvo"
 
 msgid "Manual"
 msgstr "Manual"
@@ -1941,7 +1900,7 @@ msgid "Running…"
 msgstr "Executando…"
 
 msgid "Running the preview… The ETL Visualizer will open here when it finishes."
-msgstr "Executando a pré-visualização… O ETL Visualizer abrirá aqui quando terminar."
+msgstr "Executando a pré-visualização… O Visualizador ETL será aberto aqui quando terminar."
 
 msgid "{from}–{to} of {count} runs"
 msgstr "{from}–{to} de {count} execuções"
@@ -2158,7 +2117,133 @@ msgid "{n} nodes"
 msgstr "{n} nós"
 
 msgid "{n} nodes have only been moved on the canvas."
-msgstr "{n} nós apenas mudaram de posição na tela."
+msgstr "{n} nós apenas mudaram de posição no canvas."
 
 msgid "−{n} nodes"
 msgstr "−{n} nós"
+
+#: templates/dashboard_geoetl_workspaces_list.html:408 templates/etl.html:707
+msgid "General"
+msgstr "Geral"
+
+#: templates/dashboard_geoetl_workspaces_list.html:409 templates/etl.html:708
+msgid "Permissions"
+msgstr "Permissões"
+
+#: templates/dashboard_geoetl_workspaces_list.html:1039
+msgid "Parameters JSON"
+msgstr "JSON de parâmetros"
+
+#: templates/dashboard_geoetl_concat_workspaces.html:321 templates/dashboard_geoetl_workspaces_list.html:508 templates/etl.html:878
+msgid "In database already exists a workflow with the same name and the same user"
+msgstr "No banco de dados já existe um fluxo ETL com o mesmo nome e o mesmo usuário"
+
+#: templates/dashboard_geoetl_concat_workspaces.html:479 templates/dashboard_geoetl_workspaces_list.html:1971 templates/dashboard_geoetl_workspaces_list.html:2086
+msgid "Showing _START_ to _END_ of _TOTAL_ workflows"
+msgstr "Mostrando _START_ a _END_ de _TOTAL_ fluxos ETL"
+
+#: templates/dashboard_geoetl_concat_workspaces.html:98 templates/dashboard_geoetl_workspaces_list.html:192
+msgid "Search..."
+msgstr "Pesquisar..."
+
+#: templates/dashboard_geoetl_workspaces_list.html:658
+msgid "Select file"
+msgstr "Selecionar arquivo"
+
+#: templates/dashboard_geoetl_concat_workspaces.html:795 templates/dashboard_geoetl_workspaces_list.html:2282 templates/dashboard_geoetl_workspaces_list.html:3150
+msgid "Select a time unit (minutes, hours or days)."
+msgstr "Selecione uma unidade de tempo (minutos, horas ou dias)."
+
+#: templates/dashboard_geoetl_concat_workspaces.html:800 templates/dashboard_geoetl_workspaces_list.html:2287 templates/dashboard_geoetl_workspaces_list.html:3155
+msgid "Enter a valid interval number (1 or greater)."
+msgstr "Informe um número de intervalo válido (1 ou maior)."
+
+#: templates/dashboard_geoetl_concat_workspaces.html:804 templates/dashboard_geoetl_workspaces_list.html:2291 templates/dashboard_geoetl_workspaces_list.html:3159
+msgid "Enter a time of day (HH:mm:ss)."
+msgstr "Informe um horário (HH:mm:ss)."
+
+#: views.py:616
+msgid "A time unit (minutes, hours or days) is required."
+msgstr "É necessária uma unidade de tempo (minutos, horas ou dias)."
+
+#: views.py:620
+msgid "A valid interval number is required (integer greater than or equal to 1)."
+msgstr "É necessário um número de intervalo válido (inteiro maior ou igual a 1)."
+
+#: views.py:622
+msgid "The interval number must be at least 1."
+msgstr "O número de intervalo deve ser no mínimo 1."
+
+#: views.py:647
+msgid "A time of day is required for scheduled execution (HH:mm:ss)."
+msgstr "A execução agendada precisa de um horário (HH:mm:ss)."
+
+#: views.py:1553
+msgid "Could not suggest the attributes."
+msgstr "Não foi possível sugerir os atributos."
+
+#: tasks.py:837
+msgid "ETL run error"
+msgstr "Erro na execução ETL"
+
+#: tasks.py:842
+msgid "ETL run warning"
+msgstr "Aviso na execução ETL"
+
+#: tasks.py:847
+msgid "ETL run finished"
+msgstr "Execução ETL concluída"
+
+#: tasks.py:838
+#, python-format
+msgid "You are receiving this email because the ETL workflow %(id)s has failed with the following error:"
+msgstr "Você está recebendo este e-mail porque o processo ETL %(id)s falhou com o seguinte erro:"
+
+#: tasks.py:843
+#, python-format
+msgid "You are receiving this email because the ETL workflow %(id)s has finished, but the data check has warned of the following:"
+msgstr "Você está recebendo este e-mail porque o processo ETL %(id)s terminou, mas a verificação de dados emitiu o seguinte aviso:"
+
+#: tasks.py:848
+#, python-format
+msgid "You are receiving this email because the ETL workflow %(id)s has finished successfully."
+msgstr "Você está recebendo este e-mail porque o processo ETL %(id)s foi concluído com sucesso."
+
+msgid "AI"
+msgstr "IA"
+
+msgid "Process data with AI"
+msgstr "Processar dados com IA"
+
+msgid "e.g. join parcels with owners on owner_id and also return parcels without an owner (two outputs)"
+msgstr "ex.: cruzar lotes com proprietários por owner_id e também retornar os lotes sem proprietário (duas saídas)"
+
+msgid "Match + unmatched"
+msgstr "Cruzar + sem correspondência"
+
+msgid "Join parcels with owners on owner_id and also return parcels without an owner (two outputs)"
+msgstr "Cruzar lotes com proprietários por owner_id e também retornar os lotes sem proprietário (duas saídas)"
+
+msgid "Intersect or not"
+msgstr "Intersectam ou não"
+
+msgid "Keep features that intersect the second layer and also return those that do not (two outputs)"
+msgstr "Manter as feições que intersectam a segunda camada e também retornar as que não intersectam (duas saídas)"
+
+msgid "Enrich"
+msgstr "Enriquecer"
+
+msgid "Add columns from the second input matching on id; keep all rows of the first input"
+msgstr "Adicionar colunas da segunda entrada cruzando por id; manter todas as linhas da primeira entrada"
+
+msgid "Custom filter"
+msgstr "Filtro personalizado"
+
+msgid "Keep only polygon features with area greater than 1000"
+msgstr "Manter apenas os polígonos com área maior que 1000"
+
+msgid "Could not suggest from the instruction."
+msgstr "Não foi possível sugerir a partir da instrução."
+
+msgid "No output count found in the instruction. Write e.g. “two outputs”."
+msgstr "Não foi encontrado o número de saídas na instrução. Escreva, por exemplo, “duas saídas”."

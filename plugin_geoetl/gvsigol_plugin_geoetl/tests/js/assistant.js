@@ -302,7 +302,7 @@ const reply = (extra) => Object.assign({ reply: '', warnings: [], assumptions: [
             reader.onload = () => resolve(reader.result);
             reader.readAsText(blob);
         });
-        assert.ok(text.includes('**Workspace:** Mi flujo'));
+        assert.ok(text.includes('**Workflow:** Mi flujo'));
         assert.ok(text.includes('**You:** hola'));
         assert.ok(text.includes('**Assistant:** Buenas'));
         assert.ok(text.includes('- ojo'));

@@ -21,7 +21,7 @@ msgstr ""
 
 #: static/js/TableShape.js:7
 msgid "Parameters: {}"
-msgstr ""
+msgstr "Parâmetros: {}"
 
 #: static/js/TableShape.js:127
 msgid "File selected is not a "
@@ -205,7 +205,7 @@ msgstr ""
 
 #: static/js/TableShape.js:1442
 msgid "URL:"
-msgstr ""
+msgstr "URL:"
 
 #: static/js/TableShape.js:1939
 msgid "Excel"
@@ -593,7 +593,7 @@ msgstr ""
 
 #: static/js/TableShape.js:6715
 msgid "Simple"
-msgstr ""
+msgstr "Simples"
 
 #: static/js/TableShape.js:6725
 msgid "No simple"
@@ -821,7 +821,7 @@ msgstr ""
 
 #: static/js/TableShape.js:10116
 msgid "Attribute to keep:"
-msgstr ""
+msgstr "Atributo a manter:"
 
 #: static/js/TableShape.js:10316 static/js/TableShape.js:10350
 msgid "Reproject"
@@ -1791,3 +1791,155 @@ msgstr "Geometrias válidas (nenhuma vazia nem inválida)"
 
 msgid "Warnings go to the e-mails and the endpoint set up for errors in the workflow parameters."
 msgstr "Os avisos vão para os e-mails e o endpoint configurados para os erros nos parâmetros do processo."
+
+#: static/js/TableShape.js:2206
+msgid "Service"
+msgstr "Serviço"
+
+#: static/js/TableShape.js:2208
+msgid "Production"
+msgstr "Produção"
+
+#: static/js/TableShape.js:2209
+msgid "Pre-production"
+msgstr "Pré-produção"
+
+#: static/js/TableShape.js:1310
+msgid "Real estate"
+msgstr "Imóveis"
+
+#: static/js/PredictiveShapes.js:1691
+msgid "Workspace"
+msgstr "Espaço de trabalho"
+
+#: static/js/Assistant.js:333
+msgid "Workflow"
+msgstr "Fluxo ETL"
+
+#: static/js/TableShape.js:4325
+msgid "Choose GeoPackage:"
+msgstr "Escolha o GeoPackage:"
+
+#: static/js/TableShape.js:4335
+msgid "GeoPackage layer:"
+msgstr "Camada do GeoPackage:"
+
+#: static/js/TableShape.js:4354
+msgid "Insert if CRS is not detected"
+msgstr "Inserir se o SRC não for detetado"
+
+#: static/js/TableShape.js:4337 static/js/TableShape.js:4394
+msgid "Select a layer"
+msgstr "Selecione uma camada"
+
+#: static/js/TableShape.js:20851 static/js/TableShape.js:21144
+msgid "Must be a numeric attribute (measure). Text fields such as codes are not allowed even if they contain digits."
+msgstr "Tem de ser um atributo numérico (uma medida). Não são permitidos campos de texto, como códigos, mesmo que contenham dígitos."
+
+#: static/js/TableShape.js:21153
+msgid "Spherical"
+msgstr "Esférico"
+
+#: static/js/TableShape.js:21154
+msgid "Exponential"
+msgstr "Exponencial"
+
+#: static/js/TableShape.js:21155
+msgid "Gaussian"
+msgstr "Gaussiano"
+
+#: static/js/TableShape.js:10640
+msgid "Not simple"
+msgstr "Não simples"
+
+#: static/js/TableShape.js:3108
+msgid "Load sheets:"
+msgstr "Carregar folhas:"
+
+#: static/js/TableShape.js:4973
+msgid "Schema"
+msgstr "Esquema"
+
+#: static/js/TableShape.js:11581
+msgid "Concatenate string"
+msgstr "Concatenar textos"
+
+#: static/js/TableShape.js:11582
+msgid "Lower case"
+msgstr "Minúsculas"
+
+#: static/js/TableShape.js:11583
+msgid "Upper case"
+msgstr "Maiúsculas"
+
+#: static/js/TableShape.js:11584
+msgid "Substring"
+msgstr "Subcadeia"
+
+#: static/js/TableShape.js:11585
+msgid "Trim string"
+msgstr "Aparar texto"
+
+#: static/js/TableShape.js:11586
+msgid "Length string"
+msgstr "Comprimento do texto"
+
+#: static/js/TableShape.js:11587
+msgid "Replace"
+msgstr "Substituir"
+
+#: static/js/TableShape.js:5558
+msgid "Select or type a table name"
+msgstr "Selecione ou escreva o nome de uma tabela"
+
+#: static/js/TableShape.js:5573
+msgid "Select or type a schema name"
+msgstr "Selecione ou escreva o nome de um esquema"
+
+#: static/js/TableShape.js:21440
+msgid "Layer 1"
+msgstr "Camada 1"
+
+#: static/js/Toolbar.js:14
+msgid "Select a time unit (minutes, hours or days)."
+msgstr "Selecione uma unidade de tempo (minutos, horas ou dias)."
+
+#: static/js/Toolbar.js:19
+msgid "Enter a valid interval number (1 or greater)."
+msgstr "Introduza um número de intervalo válido (1 ou superior)."
+
+#: static/js/Toolbar.js:23
+msgid "Enter a time of day (HH:mm:ss)."
+msgstr "Introduza uma hora do dia (HH:mm:ss)."
+
+#: static/js/Toolbar.js:30 static/js/Toolbar.js:225 static/js/Toolbar.js:265
+msgid "Could not save the workspace."
+msgstr "Não foi possível guardar o fluxo."
+
+#: static/js/EtlRunData.js:251 static/js/EtlRunData.js:300 static/js/EtlRunError.js:174 static/js/Toolbar.js:289 static/js/Toolbar.js:290
+msgid "Running"
+msgstr "Em execução"
+
+#: static/js/TableShape.js:2895
+msgid "Could not read Excel schema. Check the file, sheet and columns."
+msgstr "Não foi possível ler o esquema do Excel. Verifique o ficheiro, a folha e as colunas."
+
+#: static/js/TableShape.js:2847
+msgid "Please load sheets and select a sheet before accepting."
+msgstr "Carregue as folhas e selecione uma antes de aceitar."
+
+#: static/js/TableShape.js:2843
+msgid "Please select an Excel file path."
+msgstr "Selecione o caminho de um ficheiro Excel."
+
+#: static/js/TableShape.js:15155
+msgid "Select or type options"
+msgstr "Selecione ou escreva opções"
+
+#: static/js/View.js:55
+msgid "Unknown ETL node"
+msgstr "Nó ETL desconhecido"
+
+#: static/js/EtlRunError.js:186
+msgid "The last run failed. See the details in the run status panel."
+msgstr "A última execução falhou. Consulte os detalhes no painel de estado da execução."

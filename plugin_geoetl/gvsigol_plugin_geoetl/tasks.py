@@ -3,6 +3,7 @@ from gvsigol.celery import app as celery_app
 from celery.schedules import crontab
 from django_celery_beat.models import CrontabSchedule, PeriodicTask, IntervalSchedule
 from django.core.mail import send_mail
+from django.utils.translation import gettext, override as translation_override
 from celery.utils.log import get_task_logger
 from gvsigol_plugin_geoetl.utils import get_ttl_hours
 from .models import (ETLworkspaces, ETLstatus, cadastral_requests, SendEmails, SendEndpoint,
@@ -830,21 +831,21 @@ def getLoopListFromPostgres(params):
 def sendEmail(id, msg, sub, listMails):
     if settings.EMAIL_BACKEND_ACTIVE:
 
-        if sub == 'Error':
-        
-            subject = 'Error en ejecución ETL'
-            body = 'Estás recibiendo este email porque el proceso ETL '+str(id)+ ' ha fallado con el siguiente error: '+ '\n\n'
-            body += msg
+        # Se envía desde Celery, sin petición: en el idioma por defecto de la instalación
+        with translation_override(settings.LANGUAGE_CODE):
+            if sub == 'Error':
+                subject = gettext('ETL run error')
+                body = gettext('You are receiving this email because the ETL workflow %(id)s has failed with the following error:') % {'id': id}
+                body += '\n\n' + msg
 
-        elif sub == 'Warning':
-            subject = 'Aviso en ejecución ETL'
-            body = ('Estás recibiendo este email porque el proceso ETL ' + str(id) + ' ha terminado, pero la '
-                    'comprobación de datos ha avisado de lo siguiente:\n\n' + msg)
+            elif sub == 'Warning':
+                subject = gettext('ETL run warning')
+                body = gettext('You are receiving this email because the ETL workflow %(id)s has finished, but the data check has warned of the following:') % {'id': id}
+                body += '\n\n' + msg
 
-
-        else:
-            subject = 'Ejecución ETL finalizada'
-            body = 'Estás recibiendo este email porque el proceso ETL '+str(id)+ ' ha finalizado correctamente'
+            else:
+                subject = gettext('ETL run finished')
+                body = gettext('You are receiving this email because the ETL workflow %(id)s has finished successfully.') % {'id': id}
 
         toAddress = listMails           
         fromAddress = settings.EMAIL_HOST_USER

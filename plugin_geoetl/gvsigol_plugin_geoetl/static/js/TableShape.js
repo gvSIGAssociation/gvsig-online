@@ -1307,7 +1307,7 @@ input_EnterApi = draw2d.shape.layout.VerticalLayout.extend({
                             '<div style="margin-top:20px">'+
                                 '<label class="col-form-label">'+gettext('Epigraph:')+'</label>'+
                                 '<select id="epigrafe-'+ID+'" class="form-control">'+
-                                    '<option value="inmuebles">'+gettext('Inmuebles')+'</option>'+
+                                    '<option value="inmuebles">'+gettext('Real estate')+'</option>'+
                                 '</select>'+
                             '</div>'+
 
@@ -2198,15 +2198,15 @@ input_PadronAlbacete = draw2d.shape.layout.VerticalLayout.extend({
                         '<button type="button" class="close" data-dismiss="modal" aria-label="Close">'+
                             '<span aria-hidden="true">&times;</span>'+
                         '</button>'+
-                        '<h4 class="modal-title">Parámetros del Padrón de Albacete</h4>'+
+                        '<h4 class="modal-title">'+paramsTransTpl.replace('{}', 'Padrón Albacete')+'</h4>'+
                     '</div>'+
                     '<div class="modal-body">'+
                         '<form>'+
                             '<div>'+
-                                '<label class="col-form-label" > Servicio </label>'+
+                                '<label class="col-form-label">'+gettext('Service')+'</label>'+
                                     '<select class="form-control" id="service-'+ID+'">'+
-                                        '<option value="PRO"> Producción </option>'+
-                                        '<option value="PRE"> Preproducción </option>'+
+                                        '<option value="PRO">'+gettext('Production')+'</option>'+
+                                        '<option value="PRE">'+gettext('Pre-production')+'</option>'+
                                     '</select>'+
                             '</div>'+
                         '</form>'+
@@ -2421,7 +2421,7 @@ input_PadronAtm = draw2d.shape.layout.VerticalLayout.extend({
                         '<button type="button" class="close" data-dismiss="modal" aria-label="Close">'+
                             '<span aria-hidden="true">&times;</span>'+
                         '</button>'+
-                        '<h4 class="modal-title"> Parámetros del Padrón ATM </h4>'+
+                        '<h4 class="modal-title">'+paramsTransTpl.replace('{}', 'Padrón ATM')+'</h4>'+
                     '</div>'+
                     '<div class="modal-body">'+
                         '<form>'+
@@ -5555,7 +5555,7 @@ input_Postgis = draw2d.shape.layout.VerticalLayout.extend({
 
             $("#tablename-"+ID).select2({
                 tags: true,
-                placeholder: "Select or type a table name",
+                placeholder: gettext('Select or type a table name'),
                 width: '100%',
                 allowClear: true
             });
@@ -5570,7 +5570,7 @@ input_Postgis = draw2d.shape.layout.VerticalLayout.extend({
 
             $("#schema-name-"+ID).select2({
                 tags: true,
-                placeholder: "Select or type a schema name",
+                placeholder: gettext('Select or type a schema name'),
                 width: '100%',
                 allowClear: true
             });
@@ -9688,6 +9688,13 @@ trans_AIAction = draw2d.shape.layout.VerticalLayout.extend({
 
 //// PAD ATTRIBUTE////
 
+// Lado de relleno de «Rellena atributo»: el valor es «Right» o «Left». Los flujos guardados antes
+// llevaban el texto del desplegable en el idioma del usuario.
+var ETL_PAD_RIGHT_WORDS = ['right', 'derecha', 'dreta', 'direita', 'droite', 'rechts', 'eskuina', 'eskuinaldea'];
+function etlPadSideIsRight(value) {
+    return ETL_PAD_RIGHT_WORDS.indexOf(String(value || '').trim().toLowerCase()) >= 0;
+}
+
 trans_PadAttr = draw2d.shape.layout.VerticalLayout.extend({
 
     NAME: "trans_PadAttr",
@@ -9746,8 +9753,8 @@ trans_PadAttr = draw2d.shape.layout.VerticalLayout.extend({
                             '<div>'+
                                 '<label class="col-form-label">'+gettext('Side to pad:')+'</label>'+
                                 '<select class="form-control" id="side-option-'+ID+'">' +
-                                    '<option>'+gettext('Right')+'</option>'+
-                                    '<option>'+gettext('Left')+'</option>'+
+                                    '<option value="Right">'+gettext('Right')+'</option>'+
+                                    '<option value="Left">'+gettext('Left')+'</option>'+
                                 '</select>'+
                             '</div>'+
                             '<div>'+
@@ -9783,6 +9790,12 @@ trans_PadAttr = draw2d.shape.layout.VerticalLayout.extend({
                 if (true){ // always sync options from edge (propagation may already have updated schema-old)
                     schema = schemaEdge
                     refillSelectPreserving($('#attr-'+ID), schema, getStoredParamValue(ID, 'attr'))
+                }
+
+                // Los flujos antiguos guardaban el texto traducido («Derecha», «Izquierda»…)
+                var side = getStoredParamValue(ID, 'side-option')
+                if (side && side !== 'Right' && side !== 'Left') {
+                    $('#side-option-'+ID).val(etlPadSideIsRight(side) ? 'Right' : 'Left')
                 }
 
             },100);
@@ -10637,7 +10650,7 @@ trans_SimpGeom = draw2d.shape.layout.VerticalLayout.extend({
         });
 
         var label3 =new draw2d.shape.basic.Label({
-            text: gettext("No simple"),
+            text: gettext("Not simple"),
             stroke:0.2,
             radius:0,
             bgColor:"#ffffff",
@@ -11578,13 +11591,13 @@ trans_Calculator = draw2d.shape.layout.VerticalLayout.extend({
                                     '<label class="col-form-label"><a href="https://www.postgresql.org/docs/9.1/functions-string.html" target="_blank">'+gettext('String functions:')+'</a></label>'+
                                     '<div id="functions-string" style="height:120px;overflow-y:auto;border:1px solid #ddd;border-radius:4px">'+
                                         '<ul id="functions-string-'+ID+'" class="nav flex-column" style="margin:0">'+
-                                            '<li class="nav-item"><a class="nav-link active" name="||">Concatenate string</a></li>'+
-                                            '<li class="nav-item"><a class="nav-link active" name="lower()">Lower case</a></li>'+
-                                            '<li class="nav-item"><a class="nav-link active" name="upper()">Upper case</a></li>'+
-                                            '<li class="nav-item"><a class="nav-link active" name="substring('+"'string'"+' from 2 for 3)">Substring</a></li>'+
-                                            '<li class="nav-item"><a class="nav-link active" name="trim(both '+ "'s'  from 'string')"+'">Trim string</a></li>'+
-                                            '<li class="nav-item"><a class="nav-link active" name="length()">Length string</a></li>'+
-                                            '<li class="nav-item"><a class="nav-link active" name="replace('+"'string', 'from', 'to'"+')">Replace</a></li>'+
+                                            '<li class="nav-item"><a class="nav-link active" name="||">'+gettext('Concatenate string')+'</a></li>'+
+                                            '<li class="nav-item"><a class="nav-link active" name="lower()">'+gettext('Lower case')+'</a></li>'+
+                                            '<li class="nav-item"><a class="nav-link active" name="upper()">'+gettext('Upper case')+'</a></li>'+
+                                            '<li class="nav-item"><a class="nav-link active" name="substring('+"'string'"+' from 2 for 3)">'+gettext('Substring')+'</a></li>'+
+                                            '<li class="nav-item"><a class="nav-link active" name="trim(both '+ "'s'  from 'string')"+'">'+gettext('Trim string')+'</a></li>'+
+                                            '<li class="nav-item"><a class="nav-link active" name="length()">'+gettext('Length string')+'</a></li>'+
+                                            '<li class="nav-item"><a class="nav-link active" name="replace('+"'string', 'from', 'to'"+')">'+gettext('Replace')+'</a></li>'+
                                         '</ul>'+
                                     '</div>'+
                                 '</div>'+
@@ -21150,9 +21163,9 @@ trans_Kriging = draw2d.shape.layout.VerticalLayout.extend({
                             '<input id="min-points-kriging-'+ID+'" type="number" value="5" min="1" step="1" class="form-control" >'+
                             '<label class="col-form-label">'+gettext('Variogram model')+':</label>'+
                             '<select id="variogram-model-'+ID+'" class="form-control">'+
-                                '<option value="spherical">Spherical</option>'+
-                                '<option value="exponential">Exponential</option>'+
-                                '<option value="gaussian">Gaussian</option>'+
+                                '<option value="spherical">'+gettext('Spherical')+'</option>'+
+                                '<option value="exponential">'+gettext('Exponential')+'</option>'+
+                                '<option value="gaussian">'+gettext('Gaussian')+'</option>'+
                             '</select>'+
                         '</form>'+
                     '</div>'+
@@ -21437,11 +21450,11 @@ output_Visualizer = draw2d.shape.layout.VerticalLayout.extend({
                             '<form>' +
                                 '<div style="margin-top:8px">' +
                                     '<label class="col-form-label">' + gettext('Layer name:') + '</label>' +
-                                    '<input id="layer-name-' + ID + '" type="text" value="" placeholder="Layer 1" class="form-control">' +
+                                    '<input id="layer-name-' + ID + '" type="text" value="" placeholder="' + gettext('Layer 1') + '" class="form-control">' +
                                 '</div>' +
                                 '<div style="margin-top:8px">' +
                                     '<label class="col-form-label">' + gettext('Layer group:') + '</label>' +
-                                    '<input id="layer-group-' + ID + '" type="text" value="" placeholder="Visualizer" class="form-control">' +
+                                    '<input id="layer-group-' + ID + '" type="text" value="" placeholder="' + gettext('Visualizer') + '" class="form-control">' +
                                 '</div>' +
                             '</form>' +
                         '</div>' +

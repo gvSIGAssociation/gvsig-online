@@ -330,7 +330,7 @@
 		var lines = ['# ' + t('Conversation with the ETL assistant'), ''];
 		var name = $('#etl_name').val();
 		if (name) {
-			lines.push('**' + t('Workspace') + ':** ' + name, '');
+			lines.push('**' + t('Workflow') + ':** ' + name, '');
 		}
 		(state.messages || []).forEach(function (message) {
 			if (message.role === 'user') {

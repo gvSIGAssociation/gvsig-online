@@ -55,7 +55,7 @@ msgstr "Llista de fluxos ETL concatenats"
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:33
 
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:33
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:35
@@ -65,11 +65,9 @@ msgstr "Estat"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:34
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:36
-#, fuzzy
-#| msgid "Intersection"
 
 msgid "Last execution"
-msgstr "Intersecció"
+msgstr "Última execució"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:35
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:140
@@ -115,7 +113,7 @@ msgstr "Concatenació"
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:59
 
 msgid "See status message"
-msgstr ""
+msgstr "Mostra el missatge d'estat"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:98
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:367
@@ -129,7 +127,7 @@ msgstr "Eliminar flux de treball"
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:109
 
 msgid "The ETL workflow and its parameters will be deleted"
-msgstr "Se eliminaran el flux de treball ETL i els seus paràmetres"
+msgstr "S'eliminaran el flux de treball ETL i els seus paràmetres"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:108
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:114
@@ -314,7 +312,7 @@ msgstr "Obtenir espais de treball"
 #: gvsigol_plugin_geoetl/templates/etl.html:231
 
 msgid "Change to superuser?"
-msgstr "Canviar a superusuari"
+msgstr "Canviar a superusuari?"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:239
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:236
@@ -349,7 +347,7 @@ msgstr "No permés"
 msgid ""
 "In database already exists a workspace with the same name and the same user"
 msgstr ""
-"A la base de dades ja existeix un espai de treball amb el mateix nom i el "
+"A la base de dades ja existix un espai de treball amb el mateix nom i el "
 "mateix usuari"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:339
@@ -363,34 +361,34 @@ msgstr "Processant petició..."
 #, python-format
 
 msgid "Search%(sep)s"
-msgstr ""
+msgstr "Cerca%(sep)s"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:341
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:995
 #, python-format
 
 msgid "Showing %(numrecords)s records"
-msgstr ""
+msgstr "Mostrant %(numrecords)s registres"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:342
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:996
 #, python-format
 
 msgid "Showing from %(start)s to %(end)s of %(numrecords)s records"
-msgstr ""
+msgstr "Mostrant del %(start)s al %(end)s de %(numrecords)s registres"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:343
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:997
 
 msgid "Showing from 0 to 0 of 0 records"
-msgstr "Mostrant del 0 a 0 de 0 registres"
+msgstr "Mostrant del 0 al 0 de 0 registres"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:344
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:998
 #, python-format
 
 msgid "Filtering %(max)s records"
-msgstr ""
+msgstr "Filtrant %(max)s registres"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:346
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:1000
@@ -435,14 +433,14 @@ msgstr "Últim"
 #, python-format
 
 msgid "%(sep)sSort ascending"
-msgstr ""
+msgstr "%(sep)sOrdre ascendent"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:357
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:1011
 #, python-format
 
 msgid "%(sep)sSort descending"
-msgstr ""
+msgstr "%(sep)sOrdre descendent"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:380
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:1047
@@ -466,7 +464,7 @@ msgstr "Extrau, transforma i carrega"
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_menu.html:16
 
 msgid "Plugins"
-msgstr ""
+msgstr "Plugins"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_menu.html:31
 
@@ -522,35 +520,27 @@ msgstr "JSON del flux de treball ETL"
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:324
 
 msgid "Set time (in hours)"
-msgstr ""
+msgstr "Establir el temps (en hores)"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:330
-#, fuzzy
-#| msgid "Clean temporal tables"
 
 msgid "Hours to keep temporary tables"
-msgstr "Netejar taules temporals"
+msgstr "Hores que es conserven les taules temporals"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:336
-#, fuzzy
-#| msgid "Clean temporal tables"
 
 msgid "Clean temporary tables now"
-msgstr "Netejar taules temporals"
+msgstr "Netejar ara les taules temporals"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:339
-#, fuzzy
-#| msgid "Clean temporal tables"
 
 msgid "Clean temporary tables"
 msgstr "Netejar taules temporals"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:347
-#, fuzzy
-#| msgid "Save"
 
 msgid "Save time"
-msgstr "Guardar"
+msgstr "Guardar el temps"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:371
 
@@ -558,13 +548,13 @@ msgid ""
 "Some ETL workspace is running. Are you sure you want to drop the temporary "
 "tables?"
 msgstr ""
-"S'està executant algun espai de treball ETL. Segur que voleu eliminar les "
+"S'està executant algun espai de treball ETL. Segur que vols eliminar les "
 "taules temporals?"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:392
 
 msgid "Set parameters for workspace"
-msgstr "Establir paràmetres per l'espai de treball"
+msgstr "Establir paràmetres per a l'espai de treball"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:407
 
@@ -585,16 +575,12 @@ msgstr "Paràmetres d'usuari"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:415
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:555
-#, fuzzy
-#| msgid "Schemas"
 
 msgid "Schedule e-mails"
-msgstr "Esquemes"
+msgstr "Programar correus electrònics"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:416
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:617
-#, fuzzy
-#| msgid "SQL Parameters"
 
 msgid "Endpoint Parameters"
 msgstr "Paràmetres de l'endpoint"
@@ -624,22 +610,22 @@ msgstr "Tipus"
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:465
 
 msgid "Varchar"
-msgstr ""
+msgstr "Cadena de text"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:466
 
 msgid "Integer"
-msgstr ""
+msgstr "Enter"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:467
 
 msgid "Float"
-msgstr ""
+msgstr "Decimal"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:472
 
 msgid "Value"
-msgstr ""
+msgstr "Valor"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:492
 
@@ -656,12 +642,12 @@ msgstr "Paràmetre variable"
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:509
 
 msgid "Integer iterative value from"
-msgstr "Valor iteratiu sencer de"
+msgstr "Valor iteratiu enter de"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:509
 
 msgid " to "
-msgstr "a"
+msgstr " a "
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:513
 
@@ -702,21 +688,19 @@ msgid "Attributes"
 msgstr "Atributs"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:561
-#, fuzzy
-#| msgid "Get schemas"
 
 msgid "Get e-mails"
-msgstr "Obtenir esquemes"
+msgstr "Obtenir correus electrònics"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:584
 
 msgid "Send e-mail after process finishes correctly"
-msgstr ""
+msgstr "Envia un correu electrònic quan el procés finalitze correctament"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:591
 
 msgid "Send e-mail if process fails"
-msgstr ""
+msgstr "Envia un correu electrònic si el procés falla"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:599
 
@@ -731,7 +715,7 @@ msgstr "Mètode"
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:618
 
 msgid "Write parameters as JSON (optional). Example:"
-msgstr ""
+msgstr "Escriu els paràmetres en JSON (opcional). Exemple:"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:625
 
@@ -762,7 +746,7 @@ msgstr "Obrir espai de treball"
 #: gvsigol_plugin_geoetl/templates/etl.html:17
 
 msgid "ETL - Canvas"
-msgstr "ETL - Canvas"
+msgstr "ETL - Llenç"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:20
 
@@ -812,7 +796,7 @@ msgstr "Comptador"
 #: gvsigol_plugin_geoetl/templates/etl.html:55
 
 msgid "Correct Spelling"
-msgstr "Corregeix Ortografia"
+msgstr "Corregix Ortografia"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:56
 
@@ -827,7 +811,7 @@ msgstr "Crea Atribut"
 #: gvsigol_plugin_geoetl/templates/etl.html:58
 
 msgid "Expose Attribute"
-msgstr "Exposar Atribut"
+msgstr "Exposa Atribut"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:59
 
@@ -847,7 +831,7 @@ msgstr "Unió"
 #: gvsigol_plugin_geoetl/templates/etl.html:62
 
 msgid "Keep Attribute"
-msgstr "Mantén Atribut"
+msgstr "Mantín Atribut"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:63
 
@@ -882,7 +866,7 @@ msgstr "Transformadors geomètrics"
 #: gvsigol_plugin_geoetl/templates/etl.html:74
 
 msgid "Buffer"
-msgstr ""
+msgstr "Àrea d'influència"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:75
 
@@ -927,12 +911,12 @@ msgstr "Intersecció"
 #: gvsigol_plugin_geoetl/templates/etl.html:83
 
 msgid "Line EndPoints"
-msgstr ""
+msgstr "Extrems de la línia"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:85
 
 msgid "Nearest Neighbor"
-msgstr ""
+msgstr "Veí més pròxim"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:86
 
@@ -975,16 +959,14 @@ msgid "WKT to Geometry"
 msgstr "WKT a Geometria"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:97
-#, fuzzy
-#| msgid "Geometric Transformers"
 
 msgid "Geostatistical Transformers"
-msgstr "Transformadors geomètrics"
+msgstr "Transformadors geoestadístics"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:99
 
 msgid "Clustering"
-msgstr ""
+msgstr "Agrupament"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:100
 
@@ -999,12 +981,12 @@ msgstr "Interpolació Kriging"
 #: gvsigol_plugin_geoetl/templates/etl.html:102
 
 msgid "Voronoi Diagram"
-msgstr ""
+msgstr "Diagrama de Voronoi"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:106
 
 msgid "List Transformers"
-msgstr "Llistar Transformadors"
+msgstr "Transformadors de llistes"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:108
 
@@ -1014,7 +996,7 @@ msgstr "Explotar llista"
 #: gvsigol_plugin_geoetl/templates/etl.html:109
 
 msgid "Split Attribute"
-msgstr "Divideix Atribut"
+msgstr "Dividix Atribut"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:113
 
@@ -1039,7 +1021,7 @@ msgstr "Guardar flux de treball ETL"
 #: gvsigol_plugin_geoetl/templates/etl.html:244
 
 msgid "Set parameters of all tasks before save"
-msgstr "Establir paràmetres per totes les tasques abans de guardar"
+msgstr "Establir paràmetres per a totes les tasques abans de guardar"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:256
 
@@ -1073,21 +1055,19 @@ msgstr ""
 
 #: gvsigol_plugin_geoetl/templates/etl.html:332
 #: gvsigol_plugin_geoetl/templates/etl.html:339
-#, fuzzy
-#| msgid "DB Connection"
 
 msgid "Add Connection"
-msgstr "Connexió a BBDD"
+msgstr "Afegir connexió"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:342
 
 msgid "Add DB"
-msgstr ""
+msgstr "Afegir BBDD"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:343
 
 msgid "Add API"
-msgstr ""
+msgstr "Afegir API"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:391
 
@@ -1135,91 +1115,85 @@ msgstr "Nom de l'origen de dades:"
 #: gvsigol_plugin_geoetl/templates/etl.html:450
 
 msgid "Server"
-msgstr ""
+msgstr "Servidor"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:468
-#, fuzzy
-#| msgid "Database:"
 
 msgid "Database"
-msgstr "Base de dades:"
+msgstr "Base de dades"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:474
 
 msgid "TDS Version"
-msgstr ""
+msgstr "Versió de TDS"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:497
 #: gvsigol_plugin_geoetl/templates/etl.html:530
 
 msgid "Domain"
-msgstr ""
+msgstr "Domini"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:504
 
 msgid "API Key"
-msgstr ""
+msgstr "Clau de l'API"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:511
 #: gvsigol_plugin_geoetl/templates/etl.html:605
 
 msgid "Client ID"
-msgstr ""
+msgstr "ID de client"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:518
 
 msgid "Secret"
-msgstr ""
+msgstr "Secret"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:541
 
 msgid "Entities with website in SEDIPUALB@"
-msgstr ""
+msgstr "Entitats amb seu electrònica en SEDIPUALB@"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:544
-#, fuzzy
-#| msgid "Get attributes"
 
 msgid "Get entities"
-msgstr "Obtenir atributs"
+msgstr "Obtenir entitats"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:563
 #: gvsigol_plugin_geoetl/templates/etl.html:581
-#, fuzzy
-#| msgid "Password:"
 
 msgid "Password"
-msgstr "Contrasenya:"
+msgstr "Contrasenya"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:574
 
 msgid "E-mail"
-msgstr ""
+msgstr "Correu electrònic"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:588
 
 msgid "Id Acceso"
-msgstr ""
+msgstr "Id d'accés"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:598
 
 msgid "Tenant ID"
-msgstr ""
+msgstr "ID de l'inquilí"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:612
 
 msgid "Client Secret"
-msgstr ""
+msgstr "Secret del client"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:619
 
 msgid "SharePoint Host"
-msgstr ""
+msgstr "Servidor de SharePoint"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:626
 
 msgid "Site Path"
-msgstr ""
+msgstr "Ruta del lloc"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:645
 
@@ -1231,12 +1205,12 @@ msgstr "Verificar connexió"
 msgid "DataBase Connection not saved. Probably, database name already exists."
 msgstr ""
 "La connexió de base de dades no s'ha guardat. Probablement, el nom de la "
-"base de dades ja existeix"
+"base de dades ja existix."
 
 #: gvsigol_plugin_geoetl/templates/geoetl_workspaces_permissions.html:8
 
 msgid "Give the selected roles permissions to edit or execute"
-msgstr "Donar permís als rols seleccionats per editar o executar"
+msgstr "Donar permís als rols seleccionats per a editar o executar"
 
 #: gvsigol_plugin_geoetl/templates/geoetl_workspaces_permissions.html:9
 
@@ -1246,19 +1220,17 @@ msgstr "Buscar rol d'usuari..."
 #: gvsigol_plugin_geoetl/templates/geoetl_workspaces_permissions.html:28
 
 msgid "Edit permission"
-msgstr "Permís per editar"
+msgstr "Permís per a editar"
 
 #: gvsigol_plugin_geoetl/templates/geoetl_workspaces_permissions.html:34
-#, fuzzy
-#| msgid "Execute permission"
 
 msgid "Restricted edition permission"
-msgstr "Permís per executar"
+msgstr "Permís d'edició restringit"
 
 #: gvsigol_plugin_geoetl/templates/geoetl_workspaces_permissions.html:40
 
 msgid "Execute permission"
-msgstr "Permís per executar"
+msgstr "Permís per a executar"
 
 #~ msgid "Add DataBase Connection"
 #~ msgstr "Afegir connexió de base de dades"
@@ -1312,7 +1284,7 @@ msgid "There are variable parameters (The workflow will be executed in a loop)"
 msgstr "Hi ha paràmetres variables (el flux s’executarà en bucle)"
 
 msgid "Download workflow"
-msgstr "Baixar flux de treball"
+msgstr "Descarregar flux de treball"
 
 msgid "Update workflow"
 msgstr "Actualitzar flux de treball"
@@ -1327,7 +1299,9 @@ msgid "Could not update the workflow."
 msgstr "No s’ha pogut actualitzar el flux de treball."
 
 msgid "Some ETL workflow is running. Are you sure you want to drop the temporary tables?"
-msgstr "Algún flux ETL s’està executant. Segur que vols eliminar les taules temporals?"
+msgstr ""
+"Algun flux ETL s’està executant. Segur que vols eliminar les taules "
+"temporals?"
 
 msgid "Legend"
 msgstr "Llegenda"
@@ -1411,7 +1385,7 @@ msgid "Could not stop the process"
 msgstr "No s'ha pogut parar el procés"
 
 msgid "Workspace not found"
-msgstr "No s'ha trobat el workspace"
+msgstr "No s'ha trobat l'espai de treball"
 
 msgid "Permission denied"
 msgstr "Permís denegat"
@@ -1447,7 +1421,7 @@ msgid "Generating…"
 msgstr "S'està generant…"
 
 msgid "SQL generated. Review it before accepting."
-msgstr "SQL generat. Revisal abans d'acceptar."
+msgstr "SQL generat. Revisa'l abans d'acceptar."
 
 msgid "SQL (reviewable):"
 msgstr "SQL (revisable):"
@@ -1498,10 +1472,16 @@ msgid "Output columns (from input; edit freely):"
 msgstr "Columnes d'eixida (des de l'entrada; edita-les):"
 
 msgid "You can Accept with only inputs/outputs set (ports appear then). Output columns start from the incoming schema so you can remove or add. Instruction and SQL are needed to run, not to Accept."
-msgstr "Pots Acceptar només amb entrades/eixides (ací apareixen els ports). Les columnes d'eixida parten de l'esquema que arriba perquè en tragues o n'afigues. La instrucció i l'SQL calen per executar, no per Acceptar."
+msgstr ""
+"Pots Acceptar només amb entrades/eixides (ací apareixen els ports). Les "
+"columnes d'eixida parten de l'esquema que arriba perquè en tragues o "
+"n'afigues. La instrucció i l'SQL calen per a executar, no per a Acceptar."
 
 msgid "You can Accept with only inputs/outputs set (ports appear then). Each output has its own schema tab. Instruction and SQL are needed to run, not to Accept."
-msgstr "Pots Acceptar només amb entrades/eixides (ací apareixen els ports). Cada eixida té la seua pestanya d'esquema. La instrucció i l'SQL calen per executar, no per Acceptar."
+msgstr ""
+"Pots Acceptar només amb entrades/eixides (ací apareixen els ports). Cada "
+"eixida té la seua pestanya d'esquema. La instrucció i l'SQL calen per a "
+"executar, no per a Acceptar."
 
 msgid "Output schemas:"
 msgstr "Esquemes d'eixida:"
@@ -1523,7 +1503,7 @@ msgstr "No s'ha pogut suggerir l'esquema d'eixida."
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "A GeoJSON or an ArcGIS query (…/query) that returns geometry."
-msgstr "Un GeoJSON o una consulta d'ArcGIS (…/query) que retorni geometria."
+msgstr "Un GeoJSON o una consulta d'ArcGIS (…/query) que retorne geometria."
 
 #: templates/dashboard_geoetl_workspaces_list.html
 msgid "A ready-made workflow for a common case, filled in with a few details"
@@ -2224,7 +2204,7 @@ msgid "URL to run it (POST)"
 msgstr "URL per a llançar-lo (POST)"
 
 msgid "Uploaded"
-msgstr "Importat"
+msgstr "Pujat"
 
 msgid "Version"
 msgstr "Versió"
@@ -2257,7 +2237,330 @@ msgid "{n} nodes"
 msgstr "{n} nodes"
 
 msgid "{n} nodes have only been moved on the canvas."
-msgstr "{n} nodes només s'han mogut de lloc en el canvas."
+msgstr "{n} nodes només s'han mogut de lloc en el llenç."
 
 msgid "−{n} nodes"
 msgstr "−{n} nodes"
+
+#: templates/dashboard_geoetl_workspaces_list.html:408 templates/etl.html:707
+msgid "General"
+msgstr "General"
+
+#: templates/dashboard_geoetl_workspaces_list.html:409 templates/etl.html:708
+msgid "Permissions"
+msgstr "Permisos"
+
+#: templates/dashboard_geoetl_workspaces_list.html:1039
+msgid "Parameters JSON"
+msgstr "JSON de paràmetres"
+
+#: templates/dashboard_geoetl_concat_workspaces.html:321 templates/dashboard_geoetl_workspaces_list.html:508 templates/etl.html:878
+msgid "In database already exists a workflow with the same name and the same user"
+msgstr "A la base de dades ja existix un flux ETL amb el mateix nom i el mateix usuari"
+
+#: templates/dashboard_geoetl_concat_workspaces.html:479 templates/dashboard_geoetl_workspaces_list.html:1971 templates/dashboard_geoetl_workspaces_list.html:2086
+msgid "Showing _START_ to _END_ of _TOTAL_ workflows"
+msgstr "Es mostren del _START_ al _END_ de _TOTAL_ fluxos ETL"
+
+#: templates/dashboard_geoetl_concat_workspaces.html:98 templates/dashboard_geoetl_workspaces_list.html:192
+msgid "Search..."
+msgstr "Busca..."
+
+#: templates/dashboard_geoetl_workspaces_list.html:658
+msgid "Select file"
+msgstr "Selecciona el fitxer"
+
+#: templates/dashboard_geoetl_concat_workspaces.html:795 templates/dashboard_geoetl_workspaces_list.html:2282 templates/dashboard_geoetl_workspaces_list.html:3150
+msgid "Select a time unit (minutes, hours or days)."
+msgstr "Selecciona una unitat de temps (minuts, hores o dies)."
+
+#: templates/dashboard_geoetl_concat_workspaces.html:800 templates/dashboard_geoetl_workspaces_list.html:2287 templates/dashboard_geoetl_workspaces_list.html:3155
+msgid "Enter a valid interval number (1 or greater)."
+msgstr "Introduïx un número d'interval vàlid (1 o més)."
+
+#: templates/dashboard_geoetl_concat_workspaces.html:804 templates/dashboard_geoetl_workspaces_list.html:2291 templates/dashboard_geoetl_workspaces_list.html:3159
+msgid "Enter a time of day (HH:mm:ss)."
+msgstr "Introduïx una hora del dia (HH:mm:ss)."
+
+#: views.py:616
+msgid "A time unit (minutes, hours or days) is required."
+msgstr "Cal una unitat de temps (minuts, hores o dies)."
+
+#: views.py:620
+msgid "A valid interval number is required (integer greater than or equal to 1)."
+msgstr "Cal un número d'interval vàlid (enter major o igual que 1)."
+
+#: views.py:622
+msgid "The interval number must be at least 1."
+msgstr "El número d'interval ha de ser com a mínim 1."
+
+#: views.py:647
+msgid "A time of day is required for scheduled execution (HH:mm:ss)."
+msgstr "L'execució programada necessita una hora del dia (HH:mm:ss)."
+
+#: views.py:1553
+msgid "Could not suggest the attributes."
+msgstr "No s'han pogut suggerir els atributs."
+
+#: tasks.py:837
+msgid "ETL run error"
+msgstr "Error en l'execució ETL"
+
+#: tasks.py:842
+msgid "ETL run warning"
+msgstr "Avís en l'execució ETL"
+
+#: tasks.py:847
+msgid "ETL run finished"
+msgstr "Execució ETL finalitzada"
+
+#: tasks.py:838
+#, python-format
+msgid "You are receiving this email because the ETL workflow %(id)s has failed with the following error:"
+msgstr "Reps este correu perquè el procés ETL %(id)s ha fallat amb l'error següent:"
+
+#: tasks.py:843
+#, python-format
+msgid "You are receiving this email because the ETL workflow %(id)s has finished, but the data check has warned of the following:"
+msgstr "Reps este correu perquè el procés ETL %(id)s ha acabat, però la comprovació de dades ha avisat del següent:"
+
+#: tasks.py:848
+#, python-format
+msgid "You are receiving this email because the ETL workflow %(id)s has finished successfully."
+msgstr "Reps este correu perquè el procés ETL %(id)s ha finalitzat correctament."
+
+msgid "Double-click to expand"
+msgstr "Doble clic per a ampliar"
+
+msgid "SQL Editor"
+msgstr "Editor SQL"
+
+msgid "to apply"
+msgstr "per a aplicar"
+
+msgid "to close without saving"
+msgstr "per a tancar sense guardar"
+
+msgid "Close without saving"
+msgstr "Tancar sense guardar"
+
+msgid "Apply"
+msgstr "Aplicar"
+
+msgid "Visualizer"
+msgstr "Visualitzador"
+
+msgid "Open Visualizer"
+msgstr "Obrir Visualitzador"
+
+#: templates/etl.html
+msgid "Assistant"
+msgstr "Assistent"
+
+msgid "ETL assistant"
+msgstr "Assistent ETL"
+
+msgid "Resize assistant"
+msgstr "Canviar l'amplària de l'assistent"
+
+msgid "Clear conversation"
+msgstr "Esborrar la conversa"
+
+msgid "Close assistant"
+msgstr "Tancar l'assistent"
+
+msgid "Send"
+msgstr "Envia"
+
+msgid "Describe the flow…"
+msgstr "Descriu el flux…"
+
+msgid ""
+"Describe the data you have and the result you want. The assistant draws the "
+"flow on the canvas and you review it before saving."
+msgstr ""
+"Descriu quines dades tens i quin resultat vols. L'assistent dibuixa el flux "
+"en el llenç i tu el revises abans de guardar-lo."
+
+msgid "CSV to PostGIS"
+msgstr "CSV a PostGIS"
+
+msgid "Load a CSV file into a new PostGIS table."
+msgstr "Carrega un fitxer CSV en una taula nova de PostGIS."
+
+msgid "Join two tables"
+msgstr "Creuar dues taules"
+
+msgid ""
+"Join two PostGIS tables on a common field and save the result in a new "
+"table."
+msgstr ""
+"Creua dues taules de PostGIS per un camp comú i guarda el resultat en una "
+"taula nova."
+
+msgid "Geocode addresses"
+msgstr "Geocodificar adreces"
+
+msgid ""
+"Geocode the addresses in an Excel file and publish the result in the viewer."
+msgstr ""
+"Geocodifica les adreces d'un fitxer Excel i publica el resultat en el visor."
+
+msgid "Reproject a layer"
+msgstr "Reprojectar una capa"
+
+msgid "Read a shapefile, reproject it to EPSG:25830 and write it to PostGIS."
+msgstr "Llig un shapefile, reprojecta'l a EPSG:25830 i escriu-lo en PostGIS."
+
+msgid "Explain the flow"
+msgstr "Explicar el flux"
+
+msgid "Explain what the flow on the canvas does, step by step."
+msgstr "Explica pas a pas què fa el flux del llenç."
+
+msgid "Review the flow"
+msgstr "Revisar el flux"
+
+msgid ""
+"Review the flow and tell me which parameters are missing or may cause "
+"errors."
+msgstr ""
+"Revisa el flux i digues-me quins paràmetres falten o poden donar errors."
+
+msgid "Add after the selected node"
+msgstr "Afegir després del node seleccionat"
+
+msgid "Add a filter after the selected node."
+msgstr "Afig un filtre després del node seleccionat."
+
+msgid "Complete the flow"
+msgstr "Completar el flux"
+
+msgid "Add whatever is missing so that the flow ends in an output."
+msgstr "Afig el que falte perquè el flux acabe en una eixida."
+
+msgid "Save to PostGIS"
+msgstr "Guardar en PostGIS"
+
+msgid "Add an output to a new PostGIS table at the end of the flow."
+msgstr "Afig al final del flux una eixida a una taula nova de PostGIS."
+
+msgid "Predictive"
+msgstr "Predictiu"
+
+msgid "Raster (GeoTIFF)"
+msgstr "Ràster (GeoTIFF)"
+
+msgid "Sample Raster"
+msgstr "Mostrejar ràster"
+
+msgid "Random Forest"
+msgstr "Random Forest"
+
+msgid "Predict Raster"
+msgstr "Predir ràster"
+
+msgid "Raster to Polygons"
+msgstr "Ràster a polígons"
+
+msgid "Publish Raster"
+msgstr "Publicar ràster"
+
+msgid "Publish PostGIS"
+msgstr "Publicar PostGIS"
+
+msgid "Spectral Index"
+msgstr "Índex espectral"
+
+msgid "Clean Raster"
+msgstr "Netejar ràster"
+
+msgid "Assess Classification"
+msgstr "Avaluar classificació"
+
+msgid "Combine Rasters"
+msgstr "Combinar ràsters"
+
+msgid "Predict Table"
+msgstr "Predir taula"
+
+msgid "Save Model"
+msgstr "Guardar model"
+
+msgid "Saved Model"
+msgstr "Model guardat"
+
+msgid "Clip Raster"
+msgstr "Retallar ràster"
+
+msgid "Raster"
+msgstr "Ràster"
+
+msgid "Stratified Sample"
+msgstr "Mostreig estratificat"
+
+msgid "Estimate Areas"
+msgstr "Estimar superfícies"
+
+msgid "Download conversation"
+msgstr "Descarregar la conversa"
+
+msgid "AI"
+msgstr "IA"
+
+msgid "Publish Layer"
+msgstr "Publicar capa"
+
+msgid "Process data with AI"
+msgstr "Processa dades amb IA"
+
+msgid ""
+"e.g. join parcels with owners on owner_id and also return parcels without an"
+" owner (two outputs)"
+msgstr ""
+"p. ex. creua parcel·les amb propietaris per owner_id i retorna també les "
+"parcel·les sense propietari (dues eixides)"
+
+msgid "Match + unmatched"
+msgstr "Creuats + sense parella"
+
+msgid ""
+"Join parcels with owners on owner_id and also return parcels without an "
+"owner (two outputs)"
+msgstr ""
+"Creua parcel·les amb propietaris per owner_id i retorna també les parcel·les"
+" sense propietari (dues eixides)"
+
+msgid "Intersect or not"
+msgstr "Intersecten o no"
+
+msgid ""
+"Keep features that intersect the second layer and also return those that do "
+"not (two outputs)"
+msgstr ""
+"Conserva les entitats que intersecten la segona capa i retorna també les que"
+" no (dues eixides)"
+
+msgid "Enrich"
+msgstr "Enriquir"
+
+msgid ""
+"Add columns from the second input matching on id; keep all rows of the first"
+" input"
+msgstr ""
+"Afig columnes de la segona entrada creuant per id; conserva totes les files "
+"de la primera entrada"
+
+msgid "Custom filter"
+msgstr "Filtre personalitzat"
+
+msgid "Keep only polygon features with area greater than 1000"
+msgstr "Conserva només els polígons amb una àrea major que 1000"
+
+msgid "Could not suggest from the instruction."
+msgstr "No s'ha pogut suggerir a partir de la instrucció."
+
+msgid "No output count found in the instruction. Write e.g. “two outputs”."
+msgstr ""
+"No s'ha trobat el nombre d'eixides en la instrucció. Escriu p. ex. «dues "
+"eixides»."

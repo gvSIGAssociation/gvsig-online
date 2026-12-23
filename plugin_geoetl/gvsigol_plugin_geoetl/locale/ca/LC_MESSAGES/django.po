@@ -580,8 +580,6 @@ msgstr "Programa e-mails"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:416
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:617
-#, fuzzy
-#| msgid "SQL Parameters"
 
 msgid "Endpoint Parameters"
 msgstr "Paràmetres de l'endpoint"
@@ -716,7 +714,7 @@ msgstr "Mètode"
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:618
 
 msgid "Write parameters as JSON (optional). Example:"
-msgstr ""
+msgstr "Escriu els paràmetres en JSON (opcional). Exemple:"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:625
 #, fuzzy
@@ -2265,3 +2263,90 @@ msgstr "{n} nodes només s'han mogut de lloc al canvas."
 
 msgid "−{n} nodes"
 msgstr "−{n} nodes"
+
+#: templates/dashboard_geoetl_workspaces_list.html:408 templates/etl.html:707
+msgid "General"
+msgstr "General"
+
+#: templates/dashboard_geoetl_workspaces_list.html:409 templates/etl.html:708
+msgid "Permissions"
+msgstr "Permisos"
+
+#: templates/dashboard_geoetl_workspaces_list.html:1039
+msgid "Parameters JSON"
+msgstr "JSON de paràmetres"
+
+#: templates/dashboard_geoetl_concat_workspaces.html:321 templates/dashboard_geoetl_workspaces_list.html:508 templates/etl.html:878
+msgid "In database already exists a workflow with the same name and the same user"
+msgstr "A la base de dades ja existeix un flux ETL amb el mateix nom i el mateix usuari"
+
+#: templates/dashboard_geoetl_concat_workspaces.html:479 templates/dashboard_geoetl_workspaces_list.html:1971 templates/dashboard_geoetl_workspaces_list.html:2086
+msgid "Showing _START_ to _END_ of _TOTAL_ workflows"
+msgstr "Es mostren del _START_ al _END_ de _TOTAL_ fluxos ETL"
+
+#: templates/dashboard_geoetl_concat_workspaces.html:98 templates/dashboard_geoetl_workspaces_list.html:192
+msgid "Search..."
+msgstr "Cerca..."
+
+#: templates/dashboard_geoetl_workspaces_list.html:658
+msgid "Select file"
+msgstr "Selecciona el fitxer"
+
+#: templates/dashboard_geoetl_concat_workspaces.html:795 templates/dashboard_geoetl_workspaces_list.html:2282 templates/dashboard_geoetl_workspaces_list.html:3150
+msgid "Select a time unit (minutes, hours or days)."
+msgstr "Selecciona una unitat de temps (minuts, hores o dies)."
+
+#: templates/dashboard_geoetl_concat_workspaces.html:800 templates/dashboard_geoetl_workspaces_list.html:2287 templates/dashboard_geoetl_workspaces_list.html:3155
+msgid "Enter a valid interval number (1 or greater)."
+msgstr "Introdueix un nombre d'interval vàlid (1 o més)."
+
+#: templates/dashboard_geoetl_concat_workspaces.html:804 templates/dashboard_geoetl_workspaces_list.html:2291 templates/dashboard_geoetl_workspaces_list.html:3159
+msgid "Enter a time of day (HH:mm:ss)."
+msgstr "Introdueix una hora del dia (HH:mm:ss)."
+
+#: views.py:616
+msgid "A time unit (minutes, hours or days) is required."
+msgstr "Cal una unitat de temps (minuts, hores o dies)."
+
+#: views.py:620
+msgid "A valid interval number is required (integer greater than or equal to 1)."
+msgstr "Cal un nombre d'interval vàlid (enter més gran o igual que 1)."
+
+#: views.py:622
+msgid "The interval number must be at least 1."
+msgstr "El nombre d'interval ha de ser com a mínim 1."
+
+#: views.py:647
+msgid "A time of day is required for scheduled execution (HH:mm:ss)."
+msgstr "L'execució programada necessita una hora del dia (HH:mm:ss)."
+
+#: views.py:1553
+msgid "Could not suggest the attributes."
+msgstr "No s'han pogut suggerir els atributs."
+
+#: tasks.py:837
+msgid "ETL run error"
+msgstr "Error en l'execució ETL"
+
+#: tasks.py:842
+msgid "ETL run warning"
+msgstr "Avís en l'execució ETL"
+
+#: tasks.py:847
+msgid "ETL run finished"
+msgstr "Execució ETL finalitzada"
+
+#: tasks.py:838
+#, python-format
+msgid "You are receiving this email because the ETL workflow %(id)s has failed with the following error:"
+msgstr "Reps aquest correu perquè el procés ETL %(id)s ha fallat amb l'error següent:"
+
+#: tasks.py:843
+#, python-format
+msgid "You are receiving this email because the ETL workflow %(id)s has finished, but the data check has warned of the following:"
+msgstr "Reps aquest correu perquè el procés ETL %(id)s ha acabat, però la comprovació de dades ha avisat del següent:"
+
+#: tasks.py:848
+#, python-format
+msgid "You are receiving this email because the ETL workflow %(id)s has finished successfully."
+msgstr "Reps aquest correu perquè el procés ETL %(id)s ha finalitzat correctament."

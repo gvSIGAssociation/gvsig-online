@@ -405,7 +405,7 @@ table.dataTable.no-footer { border-bottom: none !important; }
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
 				<h4 class="modal-title">{% trans "Update ETL Workflow" %}</h4>
 				<ul class="nav nav-tabs" style="margin-top:14px;">
-					<li class="active"><a data-toggle="tab" href="#general">General</a></li>
+					<li class="active"><a data-toggle="tab" href="#general">{% trans "General" %}</a></li>
 					<li><a data-toggle="tab" href="#permission">{% trans "Permissions" %}</a></li>
 				</ul>
 			</div>
@@ -1353,7 +1353,7 @@ $(document).ready(function() {
 	// También los hints del label abren el modal
 	$(document).on('click', '.sql-editor-hint', function() {
 		var label = $(this).closest('label');
-		if (label.attr('for') === 'sql-before' || label.text().indexOf('{% trans "SQL before" %}') >= 0) {
+		if (label.attr('for') === 'sql-before' || label.text().indexOf('{% filter escapejs %}{% trans "SQL before running workflow" %}{% endfilter %}') >= 0) {
 			openSqlModal('before');
 		} else {
 			openSqlModal('after');
@@ -1968,7 +1968,7 @@ function setSqlAfterValue(val) {
 			var start = info.start + 1;
 			var end = info.end;
 			var total = info.recordsDisplay;
-			$info.text('{% trans "Showing" %} ' + start + ' {% trans "to" %} ' + end + ' {% trans "of" %} ' + total + ' {% trans "workspaces" %}');
+			$info.text('{% filter escapejs %}{% trans "Showing _START_ to _END_ of _TOTAL_ workflows" %}{% endfilter %}'.replace('_START_', start).replace('_END_', end).replace('_TOTAL_', total));
 			
 			// First & Previous
 			if (info.page > 0) {
@@ -2083,7 +2083,7 @@ function setSqlAfterValue(val) {
 			}
 			$footer.show();
 			$pagination.empty();
-			$info.text('{% trans "Showing" %} ' + (info.start + 1) + ' {% trans "to" %} ' + info.end + ' {% trans "of" %} ' + info.recordsDisplay + ' {% trans "workspaces" %}');
+			$info.text('{% filter escapejs %}{% trans "Showing _START_ to _END_ of _TOTAL_ workflows" %}{% endfilter %}'.replace('_START_', info.start + 1).replace('_END_', info.end).replace('_TOTAL_', info.recordsDisplay));
 			if (info.page > 0) {
 				$pagination.append('<li><a href="#" data-page="0">&laquo; {% trans "First" %}</a></li>');
 				$pagination.append('<li><a href="#" data-page="' + (info.page - 1) + '">{% trans "Previous" %}</a></li>');
@@ -2279,16 +2279,16 @@ function setSqlAfterValue(val) {
 			var timeVal = ($('#concat-ws-program-time').val() || '').trim();
 			if (day === 'every') {
 				if (!programUnit || programUnit === 'empty') {
-					messageBox.show('error', '{% trans "Select a time unit (minutes, hours or days)." %}');
+					messageBox.show('error', '{% filter escapejs %}{% trans "Select a time unit (minutes, hours or days)." %}{% endfilter %}');
 					return false;
 				}
 				var n = parseInt(intervalVal, 10);
 				if (!intervalVal || isNaN(n) || n < 1) {
-					messageBox.show('error', '{% trans "Enter a valid interval number (1 or greater)." %}');
+					messageBox.show('error', '{% filter escapejs %}{% trans "Enter a valid interval number (1 or greater)." %}{% endfilter %}');
 					return false;
 				}
 			} else if (!timeVal) {
-				messageBox.show('error', '{% trans "Enter a time of day (HH:mm:ss)." %}');
+				messageBox.show('error', '{% filter escapejs %}{% trans "Enter a time of day (HH:mm:ss)." %}{% endfilter %}');
 				return false;
 			}
 			return true;
@@ -3147,16 +3147,16 @@ function setSqlAfterValue(val) {
 
 		if (day === 'every') {
 			if (!programUnit || programUnit === 'empty') {
-				messageBox.show('error', '{% trans "Select a time unit (minutes, hours or days)." %}');
+				messageBox.show('error', '{% filter escapejs %}{% trans "Select a time unit (minutes, hours or days)." %}{% endfilter %}');
 				return false;
 			}
 			var n = parseInt(intervalVal, 10);
 			if (!intervalVal || isNaN(n) || n < 1) {
-				messageBox.show('error', '{% trans "Enter a valid interval number (1 or greater)." %}');
+				messageBox.show('error', '{% filter escapejs %}{% trans "Enter a valid interval number (1 or greater)." %}{% endfilter %}');
 				return false;
 			}
 		} else if (!timeVal) {
-			messageBox.show('error', '{% trans "Enter a time of day (HH:mm:ss)." %}');
+			messageBox.show('error', '{% filter escapejs %}{% trans "Enter a time of day (HH:mm:ss)." %}{% endfilter %}');
 			return false;
 		}
 		return true;

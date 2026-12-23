@@ -34,11 +34,11 @@ msgstr "Paràmetres: {}"
 
 #: static/js/TableShape.js:127
 msgid "File selected is not a "
-msgstr "L'arxiu seleccionat no és un "
+msgstr "El fitxer seleccionat no és un "
 
 #: static/js/TableShape.js:177
 msgid "InDenova"
-msgstr ""
+msgstr "InDenova"
 
 #: static/js/TableShape.js:182 static/js/TableShape.js:628
 msgid "Domain:"
@@ -46,15 +46,15 @@ msgstr "Domini:"
 
 #: static/js/TableShape.js:186
 msgid "API Key:"
-msgstr ""
+msgstr "Clau de l'API:"
 
 #: static/js/TableShape.js:190
 msgid "Client ID:"
-msgstr ""
+msgstr "ID de client:"
 
 #: static/js/TableShape.js:194
 msgid "Secret:"
-msgstr ""
+msgstr "Secret:"
 
 #: static/js/TableShape.js:198
 msgid "List urban procedures:"
@@ -62,7 +62,7 @@ msgstr "Llista de procediments urbanístics:"
 
 #: static/js/TableShape.js:199
 msgid "Get procedures"
-msgstr "Obtingues els procediments"
+msgstr "Obtenir els procediments"
 
 #: static/js/TableShape.js:203 static/js/TableShape.js:353 static/js/TableShape.js:661 static/js/TableShape.js:887
 msgid "ALL"
@@ -70,7 +70,7 @@ msgstr "TOTS"
 
 #: static/js/TableShape.js:207
 msgid "idTram:"
-msgstr ""
+msgstr "idTram:"
 
 #: static/js/TableShape.js:211
 msgid "Description:"
@@ -127,7 +127,7 @@ msgstr "Entrada"
 
 #: static/js/TableShape.js:623
 msgid "SEGEX"
-msgstr ""
+msgstr "SEGEX"
 
 #: static/js/TableShape.js:635
 msgid "Entities with website in SEDIPUALB@"
@@ -135,7 +135,7 @@ msgstr "Entitats amb seu electrònica en SEDIPUALB@"
 
 #: static/js/TableShape.js:638
 msgid "Get entities"
-msgstr "Obtingues entitats"
+msgstr "Obtenir entitats"
 
 #: static/js/TableShape.js:647
 msgid "User"
@@ -151,7 +151,7 @@ msgstr "Tipus de georreferències en l'entitat"
 
 #: static/js/TableShape.js:657
 msgid "Get types"
-msgstr "Obtingues tipus"
+msgstr "Obtenir tipus"
 
 #: static/js/TableShape.js:666
 msgid "Choose date"
@@ -171,27 +171,27 @@ msgstr "Data final"
 
 #: static/js/TableShape.js:695
 msgid "Minutes before the current date for the init date"
-msgstr "Minuts abans de la data actual per la data d'inici"
+msgstr "Minuts abans de la data actual per a la data d'inici"
 
 #: static/js/TableShape.js:699
 msgid "If files of the selected type of georeference have not been previously requested, this option will fail."
-msgstr "Si no s'han fet peticions d'expedients del tipus seleccionat prèviament, aquesta opció fallarà"
+msgstr "Si no s'han fet prèviament peticions d'expedients del tipus de georeferència seleccionat, esta opció fallarà."
 
 #: static/js/TableShape.js:699
 msgid "Last date guaranteed for the init date."
-msgstr "Última data garantida per la data d'inici."
+msgstr "Última data garantida per a la data d'inici."
 
 #: static/js/TableShape.js:1197
 msgid "CSV"
-msgstr ""
+msgstr "CSV"
 
 #: static/js/TableShape.js:1202
 msgid "Choose csv file:"
-msgstr "Tria arxiu csv:"
+msgstr "Tria el fitxer CSV:"
 
 #: static/js/TableShape.js:1203 static/js/TableShape.js:1431 static/js/TableShape.js:2776 static/js/TableShape.js:3769
 msgid "Select file"
-msgstr "Tria arxiu"
+msgstr "Selecciona el fitxer"
 
 #: static/js/TableShape.js:1206 static/js/TableShape.js:1434 static/js/TableShape.js:1948 static/js/TableShape.js:1992 static/js/TableShape.js:2324 static/js/TableShape.js:2374 static/js/TableShape.js:2779
 #: static/js/TableShape.js:3772 static/js/TableShape.js:3805
@@ -204,23 +204,23 @@ msgstr "Separador:"
 
 #: static/js/TableShape.js:1425
 msgid "JSON"
-msgstr ""
+msgstr "JSON"
 
 #: static/js/TableShape.js:1430
 msgid "Choose JSON file"
-msgstr "Tria arxiu JSON"
+msgstr "Tria el fitxer JSON"
 
 #: static/js/TableShape.js:1439
 msgid "Do you want to load JSON data from an API REST?"
-msgstr "Vols carregar dades JSON des d'una API REST"
+msgstr "Vols carregar dades JSON des d'una API REST?"
 
 #: static/js/TableShape.js:1442
 msgid "URL:"
-msgstr ""
+msgstr "URL:"
 
 #: static/js/TableShape.js:1939
 msgid "Excel"
-msgstr ""
+msgstr "Excel"
 
 #: static/js/TableShape.js:1944 static/js/TableShape.js:1988 static/js/TableShape.js:2320 static/js/TableShape.js:2370 static/js/TableShape.js:3801
 msgid "Choose path:"
@@ -232,19 +232,19 @@ msgstr "Tria la ruta"
 
 #: static/js/TableShape.js:1952 static/js/TableShape.js:1953
 msgid "Load sheets"
-msgstr "Carrega fulles"
+msgstr "Carrega els fulls"
 
 #: static/js/TableShape.js:1956
 msgid "Sheet:"
-msgstr "Fulla:"
+msgstr "Full:"
 
 #: static/js/TableShape.js:1960
 msgid "Attribute columns:"
-msgstr "Columnes d'atributs"
+msgstr "Columnes d'atributs:"
 
 #: static/js/TableShape.js:1964
 msgid "Skip header:"
-msgstr "Evitar capçalera:"
+msgstr "Ometre la capçalera:"
 
 #: static/js/TableShape.js:1969 static/js/TableShape.js:2351 static/js/TableShape.js:3793
 msgid "Advanced Parameters"
@@ -256,11 +256,11 @@ msgstr "Opcions de lectura:"
 
 #: static/js/TableShape.js:1976
 msgid "Single excel file"
-msgstr "Arxiu excel únic"
+msgstr "Un sol fitxer Excel"
 
 #: static/js/TableShape.js:1980 static/js/TableShape.js:2362
 msgid "All files in a folder"
-msgstr "Tots els arxius d'una carpeta"
+msgstr "Tots els fitxers d'una carpeta"
 
 #: static/js/TableShape.js:1985 static/js/TableShape.js:2367 static/js/TableShape.js:3798
 msgid "Do you want to (re)-move the files after the process is over?"
@@ -272,15 +272,15 @@ msgstr "Tria carpeta"
 
 #: static/js/TableShape.js:1993 static/js/TableShape.js:2375 static/js/TableShape.js:3806
 msgid "For removing files leave this input empty"
-msgstr "Deixa aquest camp buit per eliminar els arxius"
+msgstr "Deixa este camp buit per a eliminar els fitxers"
 
 #: static/js/TableShape.js:2315
 msgid "XML"
-msgstr ""
+msgstr "XML"
 
 #: static/js/TableShape.js:2328 static/js/TableShape.js:2329
 msgid "Get tags"
-msgstr "Obtingues etiquetes"
+msgstr "Obtenir etiquetes"
 
 #: static/js/TableShape.js:2340 static/js/TableShape.js:3390 static/js/TableShape.js:7992 static/js/TableShape.js:13988
 msgid "Schema:"
@@ -288,21 +288,20 @@ msgstr "Esquema:"
 
 #: static/js/TableShape.js:2345
 msgid "Add other different tags than the selected schema to all records"
-msgstr "Afegeix altres etiquetes diferents de l'esquema seleccionat a tots els registres"
+msgstr "Afig a tots els registres altres etiquetes diferents de les de l'esquema seleccionat"
 
 #: static/js/TableShape.js:2358
 msgid "Single XML file"
-msgstr "Arxiu XML únic"
+msgstr "Un sol fitxer XML"
 
 #: static/js/TableShape.js:2770
-#, fuzzy
 #| msgid "Choose shapefile:"
 msgid "Shapefile"
-msgstr "Tria l'arxiu SHP:"
+msgstr "Shapefile"
 
 #: static/js/TableShape.js:2775
 msgid "Choose shapefile:"
-msgstr "Tria l'arxiu SHP:"
+msgstr "Tria el fitxer SHP:"
 
 #: static/js/TableShape.js:2783 static/js/TableShape.js:3776
 msgid "Encoding:"
@@ -310,19 +309,19 @@ msgstr "Codificació:"
 
 #: static/js/TableShape.js:2794
 msgid "Insert if PRJ is not loaded"
-msgstr "Insereix si no es carrega el PRJ"
+msgstr "Inserix-lo si no es carrega el PRJ"
 
 #: static/js/TableShape.js:3013
 msgid "Oracle"
-msgstr ""
+msgstr "Oracle"
 
 #: static/js/TableShape.js:3018 static/js/TableShape.js:3381 static/js/TableShape.js:7983 static/js/TableShape.js:13978
 msgid "DB Connection:"
-msgstr "Connexió BBDD"
+msgstr "Connexió a BBDD:"
 
 #: static/js/TableShape.js:3022 static/js/TableShape.js:3023
 msgid "Get owners"
-msgstr "Obtén prop."
+msgstr "Obtenir propietaris"
 
 #: static/js/TableShape.js:3026
 msgid "Owners:"
@@ -330,7 +329,7 @@ msgstr "Propietaris:"
 
 #: static/js/TableShape.js:3030 static/js/TableShape.js:3031 static/js/TableShape.js:3395 static/js/TableShape.js:3396 static/js/TableShape.js:7997 static/js/TableShape.js:7998
 msgid "Get tables"
-msgstr "Obtén taules"
+msgstr "Obtenir taules"
 
 #: static/js/TableShape.js:3034
 msgid "Tables:"
@@ -346,11 +345,11 @@ msgstr "Sentència SQL:"
 
 #: static/js/TableShape.js:3376 static/js/TableShape.js:13973
 msgid "PostGIS"
-msgstr ""
+msgstr "PostGIS"
 
 #: static/js/TableShape.js:3385 static/js/TableShape.js:3386 static/js/TableShape.js:7987 static/js/TableShape.js:7988 static/js/TableShape.js:13983 static/js/TableShape.js:13984
 msgid "Get schemas"
-msgstr "Obtén esquema"
+msgstr "Obtenir esquemes"
 
 #: static/js/TableShape.js:3400 static/js/TableShape.js:8002 static/js/TableShape.js:13993
 msgid "Table name:"
@@ -366,15 +365,15 @@ msgstr "Clàusula WHERE SQL:"
 
 #: static/js/TableShape.js:3763
 msgid "KML/KMZ"
-msgstr ""
+msgstr "KML/KMZ"
 
 #: static/js/TableShape.js:3768
 msgid "Choose file:"
-msgstr "Tria arxiu"
+msgstr "Tria el fitxer:"
 
 #: static/js/TableShape.js:3787
 msgid "Insert if needed"
-msgstr "Inserta si es necessita"
+msgstr "Inserix-lo si cal"
 
 #: static/js/TableShape.js:4041 static/js/TableShape.js:4074
 msgid "Grid"
@@ -418,7 +417,7 @@ msgstr "Y inicial"
 
 #: static/js/TableShape.js:4123
 msgid "EPSG"
-msgstr ""
+msgstr "EPSG"
 
 #: static/js/TableShape.js:4243 static/js/TableShape.js:5167 static/js/TableShape.js:5420 static/js/TableShape.js:5671 static/js/TableShape.js:5928 static/js/TableShape.js:6972 static/js/TableShape.js:7217
 #: static/js/TableShape.js:7574 static/js/TableShape.js:7830 static/js/TableShape.js:8342 static/js/TableShape.js:8591 static/js/TableShape.js:8861 static/js/TableShape.js:9486 static/js/TableShape.js:9738
@@ -534,7 +533,7 @@ msgstr "Nou nom d'atribut"
 
 #: static/js/TableShape.js:5577
 msgid "Separator (opt.):"
-msgstr "Separador (opc.)"
+msgstr "Separador (opc.):"
 
 #: static/js/TableShape.js:5578
 msgid "Separator"
@@ -550,7 +549,7 @@ msgstr "Atribut a omplir:"
 
 #: static/js/TableShape.js:5824
 msgid "Length desired:"
-msgstr "Longitud desitjada"
+msgstr "Longitud desitjada:"
 
 #: static/js/TableShape.js:5828
 msgid "Side to pad:"
@@ -590,7 +589,7 @@ msgstr "Valida Geometria"
 
 #: static/js/TableShape.js:6345
 msgid "Stop workspace if there are invalid geometries"
-msgstr "Detingues l'espai de traball si hi ha geometries no vàlides"
+msgstr "Para l'espai de treball si hi ha geometries no vàlides"
 
 #: static/js/TableShape.js:6447
 msgid "Valid"
@@ -606,15 +605,15 @@ msgstr "Geometria Simple"
 
 #: static/js/TableShape.js:6616
 msgid "Stop workspace if some geometry is not simple"
-msgstr "Detingues l'espai de treball si alguna geometria no és simple"
+msgstr "Para l'espai de treball si alguna geometria no és simple"
 
 #: static/js/TableShape.js:6715
 msgid "Simple"
-msgstr ""
+msgstr "Simple"
 
 #: static/js/TableShape.js:6725
 msgid "No simple"
-msgstr ""
+msgstr "No simple"
 
 #: static/js/TableShape.js:6843 static/js/TableShape.js:6876
 msgid "Modify Value"
@@ -687,15 +686,15 @@ msgstr "Al tipus de dada:"
 
 #: static/js/TableShape.js:7732 static/js/TableShape.js:8500
 msgid "Varchar"
-msgstr "Cadena de Text"
+msgstr "Cadena de text"
 
 #: static/js/TableShape.js:7733 static/js/TableShape.js:8501
 msgid "Integer"
-msgstr "Sencer"
+msgstr "Enter"
 
 #: static/js/TableShape.js:7734 static/js/TableShape.js:8502
 msgid "Float"
-msgstr "Decimals"
+msgstr "Decimal"
 
 #: static/js/TableShape.js:7735 static/js/TableShape.js:8503
 msgid "Date"
@@ -715,7 +714,7 @@ msgstr "Executa SQL"
 
 #: static/js/TableShape.js:8007
 msgid "Get attributes"
-msgstr "Obtingues atributs"
+msgstr "Obtenir atributs"
 
 #: static/js/TableShape.js:8011
 msgid "Attributes from input:"
@@ -750,14 +749,13 @@ msgid "Expose Attributes"
 msgstr "Exposa Atributs"
 
 #: static/js/TableShape.js:8735
-#, fuzzy
 #| msgid "Expose Attributes"
 msgid "Expose Attribute"
-msgstr "Exposa Atributs"
+msgstr "Exposa Atribut"
 
 #: static/js/TableShape.js:8740
 msgid "Attribute to expose:"
-msgstr "Atributs a exposar:"
+msgstr "Atribut a exposar:"
 
 #: static/js/TableShape.js:8741
 msgid "Write attributes to expose separated by space"
@@ -801,7 +799,7 @@ msgstr "Intersecció"
 
 #: static/js/TableShape.js:9297 static/js/TableShape.js:9330
 msgid "Line EndPoints"
-msgstr "Extrems de la línea"
+msgstr "Extrems de la línia"
 
 #: static/js/TableShape.js:9335
 msgid "Self intersect layer (Use only data from main input)"
@@ -843,7 +841,7 @@ msgstr "Diferència"
 
 #: static/js/TableShape.js:10079 static/js/TableShape.js:10112
 msgid "Keep Attribute"
-msgstr "Mantén Atribut"
+msgstr "Mantín Atribut"
 
 #: static/js/TableShape.js:10116
 msgid "Attribute to keep:"
@@ -859,7 +857,7 @@ msgstr "EPSG origen:"
 
 #: static/js/TableShape.js:10357
 msgid "Empty to read from input layer"
-msgstr "Buit per llegir de la capa d'entrada"
+msgstr "Buit per a llegir de la capa d'entrada"
 
 #: static/js/TableShape.js:10361
 msgid "Target EPSG:"
@@ -874,30 +872,27 @@ msgid "Cadastral Geometry"
 msgstr "Geometria Cadastral"
 
 #: static/js/TableShape.js:10614
-#, fuzzy
 #| msgid "Cadastral Reference Attribute:"
 msgid "Cadastral Reference Attribute (output in EPSG - 4326):"
 msgstr "Atribut de la Referència Cadastral (eixida en EPSG - 4326):"
 
 #: static/js/TableShape.js:10824 static/js/TableShape.js:10860
 msgid "MGRS"
-msgstr ""
+msgstr "MGRS"
 
 #: static/js/TableShape.js:10864
 msgid "Select mode:"
-msgstr "Seleccione el mode:"
+msgstr "Selecciona el mode:"
 
 #: static/js/TableShape.js:10866
-#, fuzzy
 #| msgid "MGRS to geographic coordinates:"
 msgid "MGRS to geographic coordinates (EPSG - 4326):"
-msgstr "MGRS a coordenades geogràfiques:"
+msgstr "MGRS a coordenades geogràfiques (EPSG - 4326):"
 
 #: static/js/TableShape.js:10867
-#, fuzzy
 #| msgid "Geographic coordinates to MGRS:"
 msgid "Geographic coordinates (EPSG - 4326) to MGRS:"
-msgstr "Coordenades geogràfiques a MGRS:"
+msgstr "Coordenades geogràfiques (EPSG - 4326) a MGRS:"
 
 #: static/js/TableShape.js:10870
 msgid "MGRS grid attribute:"
@@ -905,11 +900,11 @@ msgstr "Atribut del grid MGRS:"
 
 #: static/js/TableShape.js:10874 static/js/TableShape.js:11163 static/js/TableShape.js:13654
 msgid "Longitude attribute:"
-msgstr "Atribut de longitud"
+msgstr "Atribut de longitud:"
 
 #: static/js/TableShape.js:10876 static/js/TableShape.js:11167 static/js/TableShape.js:13658
 msgid "Latitude attribute:"
-msgstr "Atribut de latitud"
+msgstr "Atribut de latitud:"
 
 #: static/js/TableShape.js:11122 static/js/TableShape.js:11158
 msgid "Text to Point"
@@ -921,13 +916,12 @@ msgstr "Punt a Text"
 
 #: static/js/TableShape.js:11171 static/js/TableShape.js:11445
 msgid "Insert EPSG:"
-msgstr "Inserta EPSG:"
+msgstr "Inserix l'EPSG:"
 
 #: static/js/TableShape.js:11400
-#, fuzzy
 #| msgid "WKT to Geometry"
 msgid "WKT Geom."
-msgstr "WKT a Geometria"
+msgstr "Geom. WKT"
 
 #: static/js/TableShape.js:11436
 msgid "WKT to Geometry"
@@ -939,7 +933,7 @@ msgstr "Atribut text WKT:"
 
 #: static/js/TableShape.js:11669 static/js/TableShape.js:11705
 msgid "Split Attribute"
-msgstr "Divideix Atribut"
+msgstr "Dividix Atribut"
 
 #: static/js/TableShape.js:11710
 msgid "String Attribute:"
@@ -967,7 +961,7 @@ msgstr "Fusió"
 
 #: static/js/TableShape.js:12240
 msgid "Multigeometry for all features of the output"
-msgstr "Multigeometria per tots els registres d'eixida"
+msgstr "Multigeometria per a tots els registres d'eixida"
 
 #: static/js/TableShape.js:12454
 msgid "Remove Geom."
@@ -1058,7 +1052,7 @@ msgid "CREATE"
 msgstr "CREAR"
 
 msgid "DROP AND CREATE"
-msgstr "ESBORRAR Y CREAR"
+msgstr "ESBORRAR I CREAR"
 
 #: static/js/TableShape.js:14004
 msgid "APPEND"
@@ -1074,7 +1068,7 @@ msgstr "ACTUALITZAR"
 
 #: static/js/TableShape.js:14019
 msgid "DELETE"
-msgstr "ELIMINA"
+msgstr "ELIMINAR"
 
 #: static/js/TableShape.js:14023
 msgid "Match column:"
@@ -1102,7 +1096,7 @@ msgstr "Executar"
 
 #: static/js/Toolbar.js:213
 msgid "Add DB"
-msgstr "Afegeix BBDD"
+msgstr "Afegir BBDD"
 
 #: static/js/Toolbar.js:220
 msgid "Remove"
@@ -1126,11 +1120,11 @@ msgstr "Allunyar"
 
 #: static/js/lib/_trans.gvsigol.js:2
 msgid "Connection parameters are valid."
-msgstr "Els paràmetres de connexió son vàlids."
+msgstr "Els paràmetres de connexió són vàlids."
 
 #: static/js/lib/_trans.gvsigol.js:3
 msgid "Connection parameters are not valid."
-msgstr "Els paràmetres de connexió no son vàlids."
+msgstr "Els paràmetres de connexió no són vàlids."
 
 msgid "Auto-create gvSIG Online fields"
 msgstr "Crear automàticament camps de gvSIG Online"
@@ -1145,7 +1139,7 @@ msgid "Buffer"
 msgstr "Àrea d'influència"
 
 msgid "Insert radius value"
-msgstr "Insereix el valor del radi"
+msgstr "Inserix el valor del radi"
 
 msgid "Make buffer to reach an area"
 msgstr "Fer l'àrea d'influència fins a arribar a una àrea"
@@ -1193,7 +1187,7 @@ msgid "Mitre"
 msgstr "Cantó"
 
 msgid "Bevel"
-msgstr "Bisel"
+msgstr "Bisell"
 
 msgid "Mitre limit"
 msgstr "Límit del cantó"
@@ -1205,7 +1199,7 @@ msgid "Both"
 msgstr "Ambdós"
 
 msgid "Nearest Neighbor"
-msgstr "Veí Més Pròxim"
+msgstr "Veí més pròxim"
 
 msgid "Tolerance"
 msgstr "Tolerància"
@@ -1214,7 +1208,7 @@ msgid "Matched"
 msgstr "Emparellats"
 
 msgid "Correct Spelling"
-msgstr "Corregeix Ortografia"
+msgstr "Corregix Ortografia"
 
 msgid "Language"
 msgstr "Idioma"
@@ -1235,7 +1229,7 @@ msgid "String attribute to correct"
 msgstr "Atribut amb el text a corregir"
 
 msgid "Correct only the accent marks"
-msgstr "Corregeix únicament els accents"
+msgstr "Corregix únicament els accents"
 
 msgid "API Connection:"
 msgstr "Connexió API:"
@@ -1353,7 +1347,7 @@ msgid "Error loading folder contents"
 msgstr "Error en carregar el contingut de la carpeta"
 
 msgid "Error loading sheets"
-msgstr "Error en carregar fulls"
+msgstr "Error en carregar els fulls"
 
 msgid "Loading..."
 msgstr "Carregant..."
@@ -1408,7 +1402,7 @@ msgid "Target language:"
 msgstr "Idioma de destinació:"
 
 msgid "e.g. English"
-msgstr "p. ex. anglès"
+msgstr "p. ex. anglés"
 
 msgid "Categories (comma separated):"
 msgstr "Categories (separades per comes):"
@@ -1441,7 +1435,7 @@ msgid "Write what to do with the text: translate, classify, extract, normalize o
 msgstr "Escriu què cal fer amb el text: traduir, classificar, extraure, normalitzar o resumir. Pots demanar diversos resultats alhora. Els valors distints s'envien al model de llenguatge configurat en GeoCopilot; els que no es resolguen queden buits."
 
 msgid "Example: Translate to English and Portuguese; new fields are _en and _pt"
-msgstr "Exemple: Tradueix-me a l'anglès i al portuguès; els nous camps són _en i _pt"
+msgstr "Exemple: Traduïx a l'anglés i al portugués; els nous camps són _en i _pt"
 
 msgid "Instruction:"
 msgstr "Instrucció:"
@@ -1465,13 +1459,13 @@ msgid "Choose the task and detail it in the instruction. You can ask for several
 msgstr "Tria la tasca i detalla-la en la instrucció. Pots demanar diversos resultats alhora. Els valors distints s'envien al model de llenguatge configurat en GeoCopilot; els que no es resolguen queden buits."
 
 msgid "Example: to English and Portuguese; new fields are _en and _pt"
-msgstr "Exemple: a l'anglès i al portuguès; els nous camps són _en i _pt"
+msgstr "Exemple: a l'anglés i al portugués; els nous camps són _en i _pt"
 
 msgid "Example: categories Lighting, Cleaning, Traffic"
 msgstr "Exemple: categories Enllumenat, Neteja, Trànsit"
 
 msgid "Example: extract the postal code"
-msgstr "Exemple: extreu el codi postal"
+msgstr "Exemple: extrau el codi postal"
 
 msgid "Example: normalize as a postal address"
 msgstr "Exemple: normalitza com a adreça postal"
@@ -1489,13 +1483,13 @@ msgid "Attributes with the text:"
 msgstr "Atributs amb el text:"
 
 msgid "Hold Ctrl or Cmd to select more than one."
-msgstr "Mantín Ctrl o Cmd per marcar-ne més d'un."
+msgstr "Mantín Ctrl o Cmd per a marcar-ne més d'un."
 
 msgid "Example: categories A, B, C"
 msgstr "Exemple: categories A, B, C"
 
 msgid "Example: extract the date, amount or code mentioned in the text"
-msgstr "Exemple: extreu la data, l'import o el codi que apareix en el text"
+msgstr "Exemple: extrau la data, l'import o el codi que apareix en el text"
 
 msgid "Example: unify spelling, abbreviations and format"
 msgstr "Exemple: unifica ortografia, abreviatures i format"
@@ -1537,7 +1531,7 @@ msgid "Generating…"
 msgstr "S'està generant…"
 
 msgid "SQL generated. Review it before accepting."
-msgstr "SQL generat. Revisal abans d'acceptar."
+msgstr "SQL generat. Revisa'l abans d'acceptar."
 
 msgid "SQL (reviewable):"
 msgstr "SQL (revisable):"
@@ -1573,10 +1567,10 @@ msgid "Output columns (from input; edit freely):"
 msgstr "Columnes d'eixida (des de l'entrada; edita-les):"
 
 msgid "You can Accept with only inputs/outputs set (ports appear then). Output columns start from the incoming schema so you can remove or add. Instruction and SQL are needed to run, not to Accept."
-msgstr "Pots Acceptar només amb entrades/eixides (ací apareixen els ports). Les columnes d'eixida parten de l'esquema que arriba perquè en tragues o n'afigues. La instrucció i l'SQL calen per executar, no per Acceptar."
+msgstr "Pots Acceptar només amb entrades/eixides (ací apareixen els ports). Les columnes d'eixida parten de l'esquema que arriba perquè en tragues o n'afigues. La instrucció i l'SQL calen per a executar, no per a Acceptar."
 
 msgid "You can Accept with only inputs/outputs set (ports appear then). Each output has its own schema tab. Instruction and SQL are needed to run, not to Accept."
-msgstr "Pots Acceptar només amb entrades/eixides (ací apareixen els ports). Cada eixida té la seua pestanya d'esquema. La instrucció i l'SQL calen per executar, no per Acceptar."
+msgstr "Pots Acceptar només amb entrades/eixides (ací apareixen els ports). Cada eixida té la seua pestanya d'esquema. La instrucció i l'SQL calen per a executar, no per a Acceptar."
 
 msgid "Output schemas:"
 msgstr "Esquemes d'eixida:"
@@ -1797,7 +1791,7 @@ msgid "Required: it holds the identity key."
 msgstr "Obligatòria: guarda la identity key."
 
 msgid "Only if the service asks for a key."
-msgstr "Només si el servei demana una clau."
+msgstr "Només si el servici demana una clau."
 
 msgid "No credentials"
 msgstr "Sense credencials"
@@ -1990,3 +1984,1520 @@ msgstr "Geometries vàlides (cap de buida ni invàlida)"
 
 msgid "Warnings go to the e-mails and the endpoint set up for errors in the workflow parameters."
 msgstr "Els avisos van als correus i a l'endpoint configurats per als errors en els paràmetres del procés."
+
+#: static/js/TableShape.js:2206
+msgid "Service"
+msgstr "Servici"
+
+#: static/js/TableShape.js:2208
+msgid "Production"
+msgstr "Producció"
+
+#: static/js/TableShape.js:2209
+msgid "Pre-production"
+msgstr "Preproducció"
+
+#: static/js/TableShape.js:1310
+msgid "Real estate"
+msgstr "Immobles"
+
+#: static/js/PredictiveShapes.js:1691
+msgid "Workspace"
+msgstr "Espai de treball"
+
+#: static/js/Assistant.js:333
+msgid "Workflow"
+msgstr "Flux ETL"
+
+#: static/js/TableShape.js:4325
+msgid "Choose GeoPackage:"
+msgstr "Tria el GeoPackage:"
+
+#: static/js/TableShape.js:4335
+msgid "GeoPackage layer:"
+msgstr "Capa del GeoPackage:"
+
+#: static/js/TableShape.js:4354
+msgid "Insert if CRS is not detected"
+msgstr "Inserix si no es detecta el SRC"
+
+#: static/js/TableShape.js:4337 static/js/TableShape.js:4394
+msgid "Select a layer"
+msgstr "Selecciona una capa"
+
+#: static/js/TableShape.js:20851 static/js/TableShape.js:21144
+msgid "Must be a numeric attribute (measure). Text fields such as codes are not allowed even if they contain digits."
+msgstr "Ha de ser un atribut numèric (una mesura). No s'admeten camps de text, com els codis, encara que continguen dígits."
+
+#: static/js/TableShape.js:21153
+msgid "Spherical"
+msgstr "Esfèric"
+
+#: static/js/TableShape.js:21154
+msgid "Exponential"
+msgstr "Exponencial"
+
+#: static/js/TableShape.js:21155
+msgid "Gaussian"
+msgstr "Gaussià"
+
+#: static/js/TableShape.js:10640
+msgid "Not simple"
+msgstr "No simple"
+
+#: static/js/TableShape.js:3108
+msgid "Load sheets:"
+msgstr "Carrega els fulls:"
+
+#: static/js/TableShape.js:4973
+msgid "Schema"
+msgstr "Esquema"
+
+#: static/js/TableShape.js:11581
+msgid "Concatenate string"
+msgstr "Concatenar textos"
+
+#: static/js/TableShape.js:11582
+msgid "Lower case"
+msgstr "Minúscules"
+
+#: static/js/TableShape.js:11583
+msgid "Upper case"
+msgstr "Majúscules"
+
+#: static/js/TableShape.js:11584
+msgid "Substring"
+msgstr "Subcadena"
+
+#: static/js/TableShape.js:11585
+msgid "Trim string"
+msgstr "Retallar text"
+
+#: static/js/TableShape.js:11586
+msgid "Length string"
+msgstr "Longitud del text"
+
+#: static/js/TableShape.js:11587
+msgid "Replace"
+msgstr "Substituir"
+
+#: static/js/TableShape.js:5558
+msgid "Select or type a table name"
+msgstr "Selecciona o escriu el nom d'una taula"
+
+#: static/js/TableShape.js:5573
+msgid "Select or type a schema name"
+msgstr "Selecciona o escriu el nom d'un esquema"
+
+#: static/js/TableShape.js:21440
+msgid "Layer 1"
+msgstr "Capa 1"
+
+#: static/js/TableShape.js:21400 static/js/TableShape.js:21434 static/js/TableShape.js:21444
+msgid "Visualizer"
+msgstr "Visualitzador"
+
+#: static/js/Toolbar.js:14
+msgid "Select a time unit (minutes, hours or days)."
+msgstr "Selecciona una unitat de temps (minuts, hores o dies)."
+
+#: static/js/Toolbar.js:19
+msgid "Enter a valid interval number (1 or greater)."
+msgstr "Introduïx un número d'interval vàlid (1 o més)."
+
+#: static/js/Toolbar.js:23
+msgid "Enter a time of day (HH:mm:ss)."
+msgstr "Introduïx una hora del dia (HH:mm:ss)."
+
+#: static/js/Toolbar.js:30 static/js/Toolbar.js:225 static/js/Toolbar.js:265
+msgid "Could not save the workspace."
+msgstr "No s'ha pogut guardar el flux."
+
+#: static/js/EtlRunData.js:251 static/js/EtlRunData.js:300 static/js/EtlRunError.js:174 static/js/Toolbar.js:289 static/js/Toolbar.js:290
+msgid "Running"
+msgstr "En execució"
+
+#: static/js/TableShape.js:2895
+msgid "Could not read Excel schema. Check the file, sheet and columns."
+msgstr "No s'ha pogut llegir l'esquema de l'Excel. Revisa el fitxer, el full i les columnes."
+
+#: static/js/TableShape.js:2847
+msgid "Please load sheets and select a sheet before accepting."
+msgstr "Carrega els fulls i selecciona'n un abans d'acceptar."
+
+#: static/js/TableShape.js:2843
+msgid "Please select an Excel file path."
+msgstr "Selecciona la ruta d'un fitxer Excel."
+
+#: static/js/TableShape.js:15155
+msgid "Select or type options"
+msgstr "Selecciona o escriu opcions"
+
+#: static/js/View.js:55
+msgid "Unknown ETL node"
+msgstr "Node ETL desconegut"
+
+#: static/js/EtlRunError.js:186
+msgid "The last run failed. See the details in the run status panel."
+msgstr "L'última execució ha fallat. Consulta'n els detalls en el tauler d'estat d'execució."
+
+msgid "Variogram model"
+msgstr "Model de variograma"
+
+msgid "Open Visualizer"
+msgstr "Obrir Visualitzador"
+
+msgid "Layer name:"
+msgstr "Nom de la capa:"
+
+msgid "Layer group:"
+msgstr "Grup de capes:"
+
+#: static/js/Assistant.js
+msgid "Apply"
+msgstr "Aplicar"
+
+msgid "Applied"
+msgstr "Aplicat"
+
+msgid "Discard"
+msgstr "Descartar"
+
+msgid "Discarded"
+msgstr "Descartat"
+
+msgid "Undone"
+msgstr "Desfet"
+
+msgid "Retry"
+msgstr "Tornar a intentar"
+
+msgid "Assumptions"
+msgstr "Suposicions"
+
+msgid "Warnings"
+msgstr "Avisos"
+
+msgid "Context"
+msgstr "Node seleccionat"
+
+msgid "The flow could not be drawn."
+msgstr "No s'ha pogut dibuixar el flux."
+
+msgid "The assistant could not be reached. Try again."
+msgstr "No s'ha pogut contactar amb l'assistent. Torna-ho a provar."
+
+msgid "You are not allowed to use the assistant on this workspace."
+msgstr "No tens permís per a usar l'assistent en este espai de treball."
+
+msgid "a table"
+msgstr "una taula"
+
+msgid "a raster"
+msgstr "un ràster"
+
+msgid "a model"
+msgstr "un model"
+
+msgid "Cannot connect {source} to an input that expects {target}."
+msgstr "No es pot connectar {source} a una entrada que espera {target}."
+
+msgid "Advanced parameters"
+msgstr "Paràmetres avançats"
+
+msgid "The node could not be configured."
+msgstr "No s'ha pogut configurar el node."
+
+msgid "The raster could not be read."
+msgstr "No s'ha pogut llegir el ràster."
+
+msgid "Band"
+msgstr "Banda"
+
+msgid "bands"
+msgstr "bandes"
+
+msgid "no CRS"
+msgstr "sense sistema de coordenades"
+
+msgid "Select a GeoTIFF file."
+msgstr "Tria un fitxer GeoTIFF."
+
+msgid "Raster (GeoTIFF)"
+msgstr "Ràster (GeoTIFF)"
+
+msgid "Raster"
+msgstr "Ràster"
+
+msgid "GeoTIFF file"
+msgstr "Fitxer GeoTIFF"
+
+msgid "Choose a .tif / .tiff file"
+msgstr "Tria un fitxer .tif / .tiff"
+
+msgid "The file must be in the file manager. It can have any number of bands."
+msgstr "El fitxer ha d'estar en el gestor de fitxers. Pot tindre qualsevol nombre de bandes."
+
+msgid "Band names (optional)"
+msgstr "Noms de les bandes (opcional)"
+
+msgid "Name the bands so that later steps are easier to read, for example Red, Green, Infrared."
+msgstr "Posa nom a les bandes perquè els passos següents es lligen millor, per exemple Roig, Verd, Infraroig."
+
+msgid "The selected file is not a GeoTIFF."
+msgstr "El fitxer seleccionat no és un GeoTIFF."
+
+msgid "Sample Raster"
+msgstr "Mostrejar ràster"
+
+msgid "Samples"
+msgstr "Mostres"
+
+msgid "Pixels"
+msgstr "Píxels"
+
+msgid "Reads the raster pixels that fall inside each sample polygon. The result is a table with one row per pixel, one column per band and the class of the polygon."
+msgstr "Llig els píxels del ràster que cauen dins de cada polígon de mostra. El resultat és una taula amb una fila per píxel, una columna per banda i la classe del polígon."
+
+msgid "Class column"
+msgstr "Columna de classe"
+
+msgid "Column of the sample polygons that says which class each one belongs to."
+msgstr "Columna dels polígons de mostra que indica a quina classe pertany cadascun."
+
+msgid "Maximum pixels per class"
+msgstr "Màxim de píxels per classe"
+
+msgid "No limit"
+msgstr "Sense límit"
+
+msgid "Limits and balances the classes when some have many more pixels than others."
+msgstr "Limita i equilibra les classes quan unes tenen molts més píxels que altres."
+
+msgid "Random seed"
+msgstr "Llavor aleatòria"
+
+msgid "Using the same seed gives the same sample every time."
+msgstr "Amb la mateixa llavor s'obté sempre la mateixa mostra."
+
+msgid "Connect and configure a raster first."
+msgstr "Connecta i configura primer un ràster."
+
+msgid "Connect the sample polygons first."
+msgstr "Connecta primer els polígons de mostra."
+
+msgid "Choose the class column."
+msgstr "Tria la columna de classe."
+
+msgid "The class column has the same name as a raster band. Rename one of them."
+msgstr "La columna de classe es diu igual que una banda del ràster. Canvia el nom d'una de les dues."
+
+msgid "The maximum pixels per class must be a whole number greater than 0."
+msgstr "El màxim de píxels per classe ha de ser un nombre enter major que 0."
+
+msgid "The random seed must be a whole number."
+msgstr "La llavor aleatòria ha de ser un nombre enter."
+
+msgid "Connect a table first."
+msgstr "Connecta primer una taula."
+
+msgid "Random Forest"
+msgstr "Random Forest"
+
+msgid "Data"
+msgstr "Dades"
+
+msgid "Report"
+msgstr "Informe"
+
+msgid "Model"
+msgstr "Model"
+
+msgid "Learns from the rows that have a value in the variable to predict. It gives a report with the quality of the model and the importance of each variable, and the trained model to apply it elsewhere."
+msgstr "Aprén de les files que tenen valor en la variable que cal predir. Retorna un informe amb la qualitat del model i la importància de cada variable, i el model entrenat per a aplicar-lo en un altre lloc."
+
+msgid "Variable to predict"
+msgstr "Variable que cal predir"
+
+msgid "If it is text or has only a few whole values, the classes are predicted; if it is a continuous number, its value is estimated."
+msgstr "Si és text o té pocs valors enters, es prediuen les classes; si és un número continu, se n'estima el valor."
+
+msgid "Variables used to predict"
+msgstr "Variables per a predir"
+
+msgid "All"
+msgstr "Totes"
+
+msgid "None"
+msgstr "Cap"
+
+msgid "They must be numeric columns."
+msgstr "Han de ser columnes numèriques."
+
+msgid "Type of problem"
+msgstr "Tipus de problema"
+
+msgid "Number of trees"
+msgstr "Nombre d'arbres"
+
+msgid "Maximum depth"
+msgstr "Profunditat màxima"
+
+msgid "Minimum samples per leaf"
+msgstr "Mínim de mostres per fulla"
+
+msgid "% kept to evaluate"
+msgstr "% reservat per a avaluar"
+
+msgid "Data not used for learning, to measure quality. 0 turns it off."
+msgstr "Dades que no s'usen per a aprendre, per a mesurar la qualitat. Amb 0 es desactiva."
+
+msgid "Choose…"
+msgstr "Tria…"
+
+msgid "Detect automatically"
+msgstr "Detectar automàticament"
+
+msgid "Classification (categories)"
+msgstr "Classificació (categories)"
+
+msgid "Regression (number)"
+msgstr "Regressió (número)"
+
+msgid "Connect a table with data first."
+msgstr "Connecta primer una taula amb dades."
+
+msgid "Choose the variable to predict."
+msgstr "Tria la variable que cal predir."
+
+msgid "Choose at least one variable used to predict."
+msgstr "Tria almenys una variable per a predir."
+
+msgid "The number of trees must be between 1 and 2000."
+msgstr "El nombre d'arbres ha d'estar entre 1 i 2000."
+
+msgid "The maximum depth must be a whole number greater than 0."
+msgstr "La profunditat màxima ha de ser un nombre enter major que 0."
+
+msgid "The minimum samples per leaf must be a whole number greater than 0."
+msgstr "El mínim de mostres per fulla ha de ser un nombre enter major que 0."
+
+msgid "The percentage kept to evaluate must be between 0 and 50."
+msgstr "El percentatge reservat per a avaluar ha d'estar entre 0 i 50."
+
+msgid "Predict Raster"
+msgstr "Predir ràster"
+
+msgid "Result"
+msgstr "Resultat"
+
+msgid "Applies the model to every pixel of the raster. The result is a raster where each pixel holds the predicted class (or value). It needs no parameters."
+msgstr "Aplica el model a cada píxel del ràster. El resultat és un ràster on cada píxel conté la classe (o el valor) predita. No necessita paràmetres."
+
+msgid "Connect a raster and a trained model."
+msgstr "Connecta un ràster i un model entrenat."
+
+msgid "The raster does not have the bands the model was trained with:"
+msgstr "El ràster no té les bandes amb què es va entrenar el model:"
+
+msgid "The raster has all the bands the model needs:"
+msgstr "El ràster té totes les bandes que necessita el model:"
+
+msgid "Raster to Polygons"
+msgstr "Ràster a polígons"
+
+msgid "Turns a classified raster into polygons. Each polygon has its class and its area."
+msgstr "Convertix un ràster classificat en polígons. Cada polígon té la seua classe i la seua àrea."
+
+msgid "Classes to keep"
+msgstr "Classes que es conserven"
+
+msgid "All classes"
+msgstr "Totes les classes"
+
+msgid "Names of the classes, separated by commas. Leave it empty to keep all of them."
+msgstr "Noms de les classes, separats per comes. Deixa'l buit per a conservar-les totes."
+
+msgid "Minimum area"
+msgstr "Àrea mínima"
+
+msgid "Polygons smaller than this are discarded, in squared units of the raster coordinate system (for example square metres). Useful to remove isolated pixels."
+msgstr "Els polígons més xicotets que este valor es descarten, en unitats quadrades del sistema de coordenades del ràster (per exemple metres quadrats). Servix per a llevar píxels aïllats."
+
+msgid "Simplify"
+msgstr "Simplificar"
+
+msgid "Smooths the staircase edges. In units of the coordinate system; 0 leaves them as they are."
+msgstr "Suavitza les vores en escala. En unitats del sistema de coordenades; amb 0 es queden com estan."
+
+msgid "Pixels count as neighbours"
+msgstr "Els píxels són veïns"
+
+msgid "With 8, pixels touching only at a corner are joined into the same polygon."
+msgstr "Amb 8, els píxels que només es toquen per una cantonada s'unixen en el mateix polígon."
+
+msgid "Only along the sides (4)"
+msgstr "Només pels costats (4)"
+
+msgid "Also at the corners (8)"
+msgstr "També per les cantonades (8)"
+
+msgid "Connect a classified raster first."
+msgstr "Connecta primer un ràster classificat."
+
+msgid "The minimum area must be a number greater than or equal to 0."
+msgstr "L'àrea mínima ha de ser un número major o igual que 0."
+
+msgid "The simplification must be a number greater than or equal to 0."
+msgstr "La simplificació ha de ser un número major o igual que 0."
+
+msgid "The workspaces and layer groups could not be loaded."
+msgstr "No s'han pogut carregar els espais de treball i els grups de capes."
+
+msgid "Publish Raster"
+msgstr "Publicar ràster"
+
+msgid "Publishes the raster as a layer, ready to add to a project. The classes get a colour style."
+msgstr "Publica el ràster com una capa, a punt per a afegir-la a un projecte. Les classes reben un estil de colors."
+
+msgid "Layer group"
+msgstr "Grup de capes"
+
+msgid "Layer title"
+msgstr "Títol de la capa"
+
+msgid "Layer name"
+msgstr "Nom de la capa"
+
+msgid "Letters, digits and underscores. If you leave it empty it is made from the title."
+msgstr "Lletres, dígits i guions baixos. Si el deixes buit, es crea a partir del títol."
+
+msgid "If the layer already exists"
+msgstr "Si la capa ja existix"
+
+msgid "Replacing keeps the layer, its permissions and its style: only the raster changes. If the classes change, check the style."
+msgstr "En reemplaçar-la es conserven la capa, els seus permisos i el seu estil: només canvia el ràster. Si canvien les classes, revisa l'estil."
+
+msgid "Public layer"
+msgstr "Capa pública"
+
+msgid "Replace its raster"
+msgstr "Reemplaçar el ràster"
+
+msgid "Stop with an error"
+msgstr "Parar amb un error"
+
+msgid "Loading…"
+msgstr "Carregant…"
+
+msgid "Connect a raster first."
+msgstr "Connecta primer un ràster."
+
+msgid "Choose the workspace."
+msgstr "Tria l'espai de treball."
+
+msgid "Choose the layer group."
+msgstr "Tria el grup de capes."
+
+msgid "Write a title or a name for the layer."
+msgstr "Escriu un títol o un nom per a la capa."
+
+msgid "(1 + L) · (NIR − Red) / (NIR + Red + L). Like NDVI but less affected by bare soil. Needs reflectance values."
+msgstr "(1 + L) · (NIR − Roig) / (NIR + Roig + L). Com el NDVI però menys afectat pel sòl nu. Necessita valors de reflectància."
+
+msgid "(A − B) / (A + B) for two bands you choose. Valid for any other normalized index."
+msgstr "(A − B) / (A + B) per a dues bandes que tries. Servix per a qualsevol altre índex normalitzat."
+
+msgid "(Green − NIR) / (Green + NIR). High values mean water."
+msgstr "(Verd − NIR) / (Verd + NIR). Els valors alts indiquen aigua."
+
+msgid "(NIR − Red) / (NIR + Red). High values mean healthy vegetation."
+msgstr "(NIR − Roig) / (NIR + Roig). Els valors alts indiquen vegetació sana."
+
+msgid "(SWIR − NIR) / (SWIR + NIR). High values mean built-up areas and bare soil."
+msgstr "(SWIR − NIR) / (SWIR + NIR). Els valors alts indiquen zones construïdes i sòl nu."
+
+msgid "0.5 is suitable for most cases."
+msgstr "0,5 servix per a la majoria dels casos."
+
+msgid "2.5 · (NIR − Red) / (NIR + 6 · Red − 7.5 · Blue + 1). Vegetation index that does not saturate in dense vegetation. Needs reflectance values."
+msgstr "2,5 · (NIR − Roig) / (NIR + 6 · Roig − 7,5 · Blau + 1). Índex de vegetació que no se satura en vegetació densa. Necessita valors de reflectància."
+
+msgid "Adds a band with a spectral index to the raster. The original bands are kept, so the new band can be used to train the model like any other. To add several indices, chain several nodes."
+msgstr "Afig al ràster una banda amb un índex espectral. Les bandes originals es conserven, així que la banda nova es pot usar per a entrenar el model com qualsevol altra. Per a afegir diversos índexs, encadena diversos nodes."
+
+msgid "Applying it several times removes larger spots."
+msgstr "Aplicar-lo diverses vegades elimina taques més grans."
+
+msgid "Band A"
+msgstr "Banda A"
+
+msgid "Band B"
+msgstr "Banda B"
+
+msgid "Block size"
+msgstr "Grandària del bloc"
+
+msgid "Blue"
+msgstr "Blau"
+
+msgid "Brightness (mean of all bands)"
+msgstr "Brillantor (mitjana de totes les bandes)"
+
+msgid "Choose a different band for each role."
+msgstr "Tria una banda diferent per a cada paper."
+
+msgid "Choose the band for:"
+msgstr "Tria la banda per a:"
+
+msgid "Choose the index."
+msgstr "Tria l'índex."
+
+msgid "Clean Raster"
+msgstr "Netejar ràster"
+
+msgid "Confidence"
+msgstr "Confiança"
+
+msgid "Confusion matrix"
+msgstr "Matriu de confusió"
+
+msgid "EVI - enhanced vegetation"
+msgstr "EVI - vegetació millorat"
+
+msgid "Each pixel takes the most frequent class of its neighbours. A bigger window cleans more but blurs small areas."
+msgstr "Cada píxel pren la classe més freqüent dels seus veïns. Una finestra més gran neteja més però difumina les zones xicotetes."
+
+msgid "Enter the block size, a number greater than 0."
+msgstr "Indica la grandària del bloc, un número major que 0."
+
+msgid "Green"
+msgstr "Verd"
+
+msgid "Groups of connected pixels smaller than this are absorbed by their largest neighbour. The edges of the large areas are not changed."
+msgstr "Els grups de píxels connectats més xicotets que este valor els absorbix el seu veí més gran. Les vores de les zones grans no canvien."
+
+msgid "How quality is measured"
+msgstr "Com es mesura la qualitat"
+
+msgid "Index"
+msgstr "Índex"
+
+msgid "Leave sample polygons out"
+msgstr "Deixar fora polígons de mostra"
+
+msgid "Leave spatial blocks out"
+msgstr "Deixar fora blocs espacials"
+
+msgid "Majority filter (smooths)"
+msgstr "Filtre de majoria (suavitza)"
+
+msgid "Mean of all the bands of the raster."
+msgstr "Mitjana de totes les bandes del ràster."
+
+msgid "Method"
+msgstr "Mètode"
+
+msgid "Minimum patch size (keeps the edges)"
+msgstr "Grandària mínima de taca (conserva les vores)"
+
+msgid "Minimum patch size (pixels)"
+msgstr "Grandària mínima de la taca (píxels)"
+
+msgid "NDBI - built-up areas"
+msgstr "NDBI - zones construïdes"
+
+msgid "NDVI - vegetation"
+msgstr "NDVI - vegetació"
+
+msgid "NDWI - water"
+msgstr "NDWI - aigua"
+
+msgid "Name of the new band"
+msgstr "Nom de la banda nova"
+
+msgid "Near infrared (NIR)"
+msgstr "Infraroig proper (NIR)"
+
+msgid "Neighbouring pixels look alike, so a random split is optimistic. Leaving out whole polygons or blocks gives a more honest estimate."
+msgstr "Els píxels veïns s'assemblen, així que reservar dades a l'atzar és optimista. Deixar fora polígons o blocs sencers dona una estimació més honesta."
+
+msgid "Normalized difference of two bands"
+msgstr "Diferència normalitzada de dues bandes"
+
+msgid "Number of rounds"
+msgstr "Nombre de rondes"
+
+msgid "Random split"
+msgstr "Reserva aleatòria"
+
+msgid "Red"
+msgstr "Roig"
+
+msgid "Reflectance scale"
+msgstr "Escala de reflectància"
+
+msgid "Removes the isolated pixels (\"salt and pepper\") of a classified raster. Use it between Predict Raster and Raster to Polygons."
+msgstr "Elimina els píxels aïllats (\"sal i pebre\") d'un ràster classificat. Usa'l entre Predir ràster i Ràster a polígons."
+
+msgid "Repetitions"
+msgstr "Repeticions"
+
+msgid "SAVI - vegetation, soil adjusted"
+msgstr "SAVI - vegetació, ajustat al sòl"
+
+msgid "Shortwave infrared (SWIR)"
+msgstr "Infraroig d'ona curta (SWIR)"
+
+msgid "Side of each square block, in the units of the raster coordinate system (for example metres)."
+msgstr "Costat de cada bloc quadrat, en les unitats del sistema de coordenades del ràster (per exemple metres)."
+
+msgid "Soil adjustment (L)"
+msgstr "Ajust del sòl (L)"
+
+msgid "Spectral Index"
+msgstr "Índex espectral"
+
+msgid "The confusion matrix has one column per predicted class, named pred_ followed by the class."
+msgstr "La matriu de confusió té una columna per cada classe predita, anomenada pred_ seguit de la classe."
+
+msgid "The data is split into this many parts; each one is left out once."
+msgstr "Les dades es dividixen en este nombre de parts; cadascuna es deixa fora una vegada."
+
+msgid "The minimum patch size must be a whole number of at least 2 pixels."
+msgstr "La grandària mínima de la taca ha de ser un nombre enter de com a mínim 2 píxels."
+
+msgid "The number of rounds must be between 2 and 10."
+msgstr "El nombre de rondes ha d'estar entre 2 i 10."
+
+msgid "The reflectance scale must be a number greater than 0."
+msgstr "L'escala de reflectància ha de ser un número major que 0."
+
+msgid "The repetitions must be a whole number between 1 and 5."
+msgstr "Les repeticions han de ser un nombre enter entre 1 i 5."
+
+msgid "The second output is a raster with how sure the model is of each pixel, from 0 to 1 (for a numeric model, the disagreement between the trees, in the units of the variable). It is always generated; connect it only if you need it."
+msgstr "La segona eixida és un ràster amb la seguretat del model en cada píxel, de 0 a 1 (en un model numèric, el desacord entre els arbres, en les unitats de la variable). Es genera sempre; connecta-la només si la necessites."
+
+msgid "The soil adjustment must be between 0 and 1."
+msgstr "L'ajust del sòl ha d'estar entre 0 i 1."
+
+msgid "This is how the band will appear in the following steps."
+msgstr "Així apareixerà la banda en els passos següents."
+
+msgid "Value that means 100% reflectance: 1 if the bands are already between 0 and 1, 10000 for Sentinel-2 L2A or 255 for 8-bit images."
+msgstr "Valor que significa el 100 % de reflectància: 1 si les bandes ja estan entre 0 i 1, 10000 en Sentinel-2 L2A o 255 en imatges de 8 bits."
+
+msgid "Window"
+msgstr "Finestra"
+
+msgid "Add a new version (keeps the previous ones)"
+msgstr "Afegir una versió nova (conserva les anteriors)"
+
+msgid "All bands"
+msgstr "Totes les bandes"
+
+msgid "Always regenerate it"
+msgstr "Regenerar-lo sempre"
+
+msgid "Applies the model to every row of a table (parcels, points, sections…). The result is the same table, geometry included, with two new columns: the prediction and how sure the model is (for a numeric model, the disagreement between the trees)."
+msgstr "Aplica el model a cada fila d'una taula (parcel·les, punts, trams…). El resultat és la mateixa taula, amb la geometria, i dues columnes noves: la predicció i la seguretat del model (en un model numèric, el desacord entre els arbres)."
+
+msgid "Assess Classification"
+msgstr "Avaluar classificació"
+
+msgid "Automatic"
+msgstr "Automàtic"
+
+msgid "Band to publish"
+msgstr "Banda que es publica"
+
+msgid "Bilinear"
+msgstr "Bilineal"
+
+msgid "Bilinear is smoother and suits imagery and continuous values. Nearest keeps the original values and is the one to use for classes."
+msgstr "Bilineal és més suau i va bé per a imatges i valors continus. El veí més pròxim conserva els valors originals i és el que cal usar amb classes."
+
+msgid "Choose the saved model."
+msgstr "Tria el model guardat."
+
+msgid "Classes"
+msgstr "Classes"
+
+msgid "Classification"
+msgstr "Classificació"
+
+msgid "Colour ramp: maximum"
+msgstr "Rampa de color: màxim"
+
+msgid "Colour ramp: minimum"
+msgstr "Rampa de color: mínim"
+
+msgid "Column of the validation samples with the real class of each one."
+msgstr "Columna de les mostres de validació amb la classe real de cadascuna."
+
+msgid "Combine Rasters"
+msgstr "Combinar ràsters"
+
+msgid "Connect a table and a trained model."
+msgstr "Connecta una taula i un model entrenat."
+
+msgid "Connect a trained model first."
+msgstr "Connecta primer un model entrenat."
+
+msgid "Connect and configure at least two rasters first."
+msgstr "Connecta i configura primer almenys dos ràsters."
+
+msgid "Connect at least two rasters."
+msgstr "Connecta almenys dos ràsters."
+
+msgid "Connect the validation samples first."
+msgstr "Connecta primer les mostres de validació."
+
+msgid "Delete the model and all its versions?"
+msgstr "Vols esborrar el model i totes les seues versions?"
+
+msgid "Delete the whole model"
+msgstr "Esborrar el model sencer"
+
+msgid "Delete this version"
+msgstr "Esborrar esta versió"
+
+msgid "Delete this version of the model?"
+msgstr "Vols esborrar esta versió del model?"
+
+msgid "Description"
+msgstr "Descripció"
+
+msgid "Fill in both limits of the colour ramp, or leave both empty."
+msgstr "Ompli els dos límits de la rampa de color, o deixa els dos buits."
+
+msgid "For a raster with several bands. By default it is published as it is."
+msgstr "Per a un ràster amb diverses bandes. Per defecte es publica tal com està."
+
+msgid "For each class, \"precision\" is the accuracy for the user (of what the map says is that class, how much really is) and \"recall\" is the accuracy for the producer (of what really is that class, how much the map finds)."
+msgstr "En cada classe, \"precision\" és l'exactitud de l'usuari (del que el mapa diu que és eixa classe, quant ho és de veritat) i \"recall\" l'exactitud del productor (del que realment és eixa classe, quant en troba el mapa)."
+
+msgid "If the model already exists"
+msgstr "Si el model ja existix"
+
+msgid "It will be saved as:"
+msgstr "Es guardarà com a:"
+
+msgid "Joins the bands of several rasters (for example an orthophoto and a terrain model with another resolution) into one. The first connected raster is the reference: the others are reprojected and resampled to its grid. Where a raster does not cover the reference, its bands have no data."
+msgstr "Unix les bandes de diversos ràsters (per exemple una ortofoto i un model del terreny amb una altra resolució) en un de sol. El primer ràster connectat és la referència: els altres es reprojecten i es remostregen a la seua quadrícula. On un ràster no cobrix la referència, les seues bandes no tenen dades."
+
+msgid "Keeps the trained model so it can be applied later to other images or tables without training again. Models are private to the user who saves them."
+msgstr "Guarda el model entrenat per a poder aplicar-lo més tard a altres imatges o taules sense tornar a entrenar. Els models són privats de l'usuari que els guarda."
+
+msgid "Latest"
+msgstr "L'última"
+
+msgid "Latest always uses the most recent version, even if you save a newer one later."
+msgstr "L'última usa sempre la versió més recent, encara que en guardes una de més nova després."
+
+msgid "Layer description"
+msgstr "Descripció de la capa"
+
+msgid "Measures how good a classified raster is using validation samples that were NOT used to train the model: polygons (all their pixels) or points, each with its real class. It gives the overall accuracy, kappa, the accuracy of each class and the confusion matrix."
+msgstr "Mesura la qualitat d'un ràster classificat amb mostres de validació que NO s'han usat per a entrenar el model: polígons (tots els seus píxels) o punts, cadascun amb la seua classe real. Dona l'exactitud global, el kappa, l'exactitud de cada classe i la matriu de confusió."
+
+msgid "Model name"
+msgstr "Nom del model"
+
+msgid "Name of the prediction column"
+msgstr "Nom de la columna de predicció"
+
+msgid "Nearest neighbour"
+msgstr "Veí més pròxim"
+
+msgid "Never touch it"
+msgstr "No tocar-lo mai"
+
+msgid "Only for rasters with values (not classes). The confidence always goes from 0 to 1."
+msgstr "Només per a ràsters de valors (no de classes). La confiança va sempre de 0 a 1."
+
+msgid "Optional. For example the image, the date or the samples used."
+msgstr "Opcional. Per exemple la imatge, la data o les mostres usades."
+
+msgid "Optional. Useful when several rasters have bands with the same name, for example two dates."
+msgstr "Opcional. Útil quan diversos ràsters tenen bandes amb el mateix nom, per exemple dues dates."
+
+msgid "Predict Table"
+msgstr "Predir taula"
+
+msgid "Prefix for the bands of raster"
+msgstr "Prefix de les bandes del ràster"
+
+msgid "Raster 1 (reference)"
+msgstr "Ràster 1 (referència)"
+
+msgid "Raster 2"
+msgstr "Ràster 2"
+
+msgid "Raster 3"
+msgstr "Ràster 3"
+
+msgid "Raster 4"
+msgstr "Ràster 4"
+
+msgid "Regression"
+msgstr "Regressió"
+
+msgid "Replace it (deletes the previous versions)"
+msgstr "Reemplaçar-lo (esborra les versions anteriors)"
+
+msgid "Replacing keeps the layer and its permissions: only the raster changes."
+msgstr "En reemplaçar-la es conserven la capa i els seus permisos: només canvia el ràster."
+
+msgid "Resampling"
+msgstr "Remostreig"
+
+msgid "Save Model"
+msgstr "Guardar model"
+
+msgid "Saved Model"
+msgstr "Model guardat"
+
+msgid "Style when replacing"
+msgstr "Estil en reemplaçar"
+
+msgid "Table"
+msgstr "Taula"
+
+msgid "That model or version no longer exists."
+msgstr "Eixe model o eixa versió ja no existix."
+
+msgid "The colour ramp limits must be numbers."
+msgstr "Els límits de la rampa de color han de ser números."
+
+msgid "The confidence goes in a column with the same name followed by _confidence. Rows with empty or non-numeric values in the variables are left without prediction."
+msgstr "La confiança va en una columna amb el mateix nom seguit de _confidence. Les files amb valors buits o no numèrics en les variables es queden sense predicció."
+
+msgid "The maximum of the colour ramp must be greater than the minimum."
+msgstr "El màxim de la rampa de color ha de ser major que el mínim."
+
+msgid "The model could not be deleted."
+msgstr "No s'ha pogut esborrar el model."
+
+msgid "The saved models could not be loaded."
+msgstr "No s'han pogut carregar els models guardats."
+
+msgid "The style created by this node is updated when the classes or the value range change. Classes that already existed keep their colour. A style you made yourself is never touched."
+msgstr "L'estil creat per este node s'actualitza quan canvien les classes o el rang de valors. Les classes que ja existien conserven el seu color. Un estil que hages fet tu no es toca mai."
+
+msgid "The table already has a column with that name. Choose another name."
+msgstr "La taula ja té una columna amb eixe nom. Tria un altre nom."
+
+msgid "The table does not have the columns the model was trained with:"
+msgstr "La taula no té les columnes amb què es va entrenar el model:"
+
+msgid "The table has all the columns the model needs:"
+msgstr "La taula té totes les columnes que necessita el model:"
+
+msgid "There are no saved models yet. Train one and save it with Save Model."
+msgstr "Encara no hi ha models guardats. Entrena'n un i guarda'l amb Guardar model."
+
+msgid "Update it only if the classes or the range change"
+msgstr "Actualitzar-lo només si canvien les classes o el rang"
+
+msgid "Uses a model saved earlier with Save Model, without training again. Connect it to Predict Raster or Predict Table."
+msgstr "Usa un model guardat abans amb Guardar model, sense tornar a entrenar. Connecta'l a Predir ràster o a Predir taula."
+
+msgid "Validation samples"
+msgstr "Mostres de validació"
+
+msgid "Variables"
+msgstr "Variables"
+
+msgid "Version"
+msgstr "Versió"
+
+msgid "Write a name for the model."
+msgstr "Escriu un nom per al model."
+
+msgid "rows"
+msgstr "files"
+
+msgid "Clip Raster"
+msgstr "Retallar ràster"
+
+msgid "Mask"
+msgstr "Màscara"
+
+msgid "Cuts a raster with a mask of polygons (a vector layer), keeping only your study area. If you want, it also changes the pixel size in the same step, which makes a large image much lighter."
+msgstr "Retalla un ràster amb una màscara de polígons (una capa vectorial) i en deixa només la zona d'estudi. Si vols, també canvia la grandària de píxel en el mateix pas, cosa que fa molt més lleugera una imatge gran."
+
+msgid "What to keep"
+msgstr "Què es conserva"
+
+msgid "Inside the polygons only: what is outside has no data. The rectangle: the image is only cut to the extent of the polygons."
+msgstr "Només dins dels polígons: el que queda fora no té dades. El rectangle: la imatge només es retalla a l'extensió dels polígons."
+
+msgid "New pixel size"
+msgstr "Nova grandària de píxel"
+
+msgid "Keep the original"
+msgstr "Mantindre l'original"
+
+msgid "In the units of the raster coordinate system (metres in UTM). For example 1 for a 25 cm orthophoto: the result has 16 times fewer pixels. Empty = keep the original."
+msgstr "En les unitats del sistema de coordenades del ràster (metres en UTM). Per exemple 1 en una ortofoto de 25 cm: el resultat té 16 vegades menys píxels. Buit = mantindre l'original."
+
+msgid "Resampling when the size changes"
+msgstr "Remostreig en canviar la grandària"
+
+msgid "Average is the best way to reduce the size. A raster of classes always uses nearest neighbour, so classes are not mixed."
+msgstr "La mitjana és la millor manera de reduir la grandària. Un ràster de classes usa sempre el veí més pròxim, perquè no es mesclen les classes."
+
+msgid "Inside the polygons only"
+msgstr "Només dins dels polígons"
+
+msgid "The rectangle that contains them"
+msgstr "El rectangle que els conté"
+
+msgid "Average"
+msgstr "Mitjana"
+
+msgid "Connect a raster and a mask of polygons first."
+msgstr "Connecta primer un ràster i una màscara de polígons."
+
+msgid "The pixel size must be a number greater than 0."
+msgstr "La grandària de píxel ha de ser un número major que 0."
+
+msgid "8-bit image (0-255), for example an orthophoto"
+msgstr "Imatge de 8 bits (0-255), per exemple una ortofoto"
+
+msgid "A third of the variables"
+msgstr "Un terç de les variables"
+
+msgid "Added to the value before dividing by the scale (for example -1000 in Sentinel-2 L2A)."
+msgstr "Se suma al valor abans de dividir per l'escala (per exemple -1000 en Sentinel-2 L2A)."
+
+msgid "All the variables (bagging)"
+msgstr "Totes les variables (bagging)"
+
+msgid "Areas"
+msgstr "Superfícies"
+
+msgid "At least 50 per class is the usual recommendation; more points give narrower intervals. Small classes get all their pixels if they have fewer."
+msgstr "El més habitual és recomanar almenys 50 per classe; amb més punts, els intervals són més estrets. Les classes xicotetes aporten tots els seus píxels si en tenen menys."
+
+msgid "Automatic (sample polygons out when possible)"
+msgstr "Automàtic (deixant fora polígons de mostra quan es puga)"
+
+msgid "Automatic (√p in classification, p/3 in regression)"
+msgstr "Automàtic (√p en classificació, p/3 en regressió)"
+
+msgid "Automatic follows Breiman (2001): the square root of the number of variables in classification and a third of them in regression. All of them is not a random forest but bagged trees."
+msgstr "Automàtic seguix Breiman (2001): l'arrel quadrada del nombre de variables en classificació i un terç en regressió. Usar-les totes no és un bosc aleatori sinó un conjunt d'arbres per bagging."
+
+msgid "Certainty"
+msgstr "Certesa"
+
+msgid "Choose the column with the real class."
+msgstr "Tria la columna amb la classe real."
+
+msgid "Column with the real class"
+msgstr "Columna amb la classe real"
+
+msgid "Confidence level"
+msgstr "Nivell de confiança"
+
+msgid "Connect the reference points first."
+msgstr "Connecta primer els punts de referència."
+
+msgid "Custom (scale and offset)"
+msgstr "Personalitzada (escala i offset)"
+
+msgid "Estimate Areas"
+msgstr "Estimar superfícies"
+
+msgid "Estimates the real area of each class, correcting the errors of the map with reference points, and gives its confidence interval (Olofsson et al., 2014). Counting the pixels of a class gives a biased area; this is the recommended way to report areas."
+msgstr "Estima la superfície real de cada classe corregint els errors del mapa amb punts de referència, i en dona l'interval de confiança (Olofsson et al., 2014). Comptar els píxels d'una classe dona una superfície esbiaixada; esta és la manera recomanada de donar superfícies."
+
+msgid "For a statistically valid accuracy of the map, the samples must be a random sample stratified by class (see Stratified Sample). Hand-drawn polygons only give an indication."
+msgstr "Per a obtindre una exactitud del mapa estadísticament vàlida, les mostres han de ser una mostra aleatòria estratificada per classe (vegeu Mostreig estratificat). Els polígons dibuixats a mà només donen una orientació."
+
+msgid "How to turn the values of the image into reflectance (0-1) before computing the index: reflectance = (value + offset) / scale. With an offset (Sentinel-2 since 2022, Landsat Collection 2) not even the NDVI is right without it. Orthophotos (PNOA) are not calibrated reflectance: the index is useful to classify one image, not as a physical measure to compare dates or sheets."
+msgstr "Com convertir els valors de la imatge en reflectància (0-1) abans de calcular l'índex: reflectància = (valor + offset) / escala. Amb offset (Sentinel-2 des de 2022, Landsat Col·lecció 2), ni tan sols el NDVI és correcte sense convertir. Les ortofotos (PNOA) no són reflectància calibrada: l'índex servix per a classificar una imatge, no com a mesura física per a comparar dates o fulls."
+
+msgid "Landsat Collection 2 level 2: value × 0.0000275 - 0.2"
+msgstr "Landsat Col·lecció 2 nivell 2: valor × 0,0000275 - 0,2"
+
+msgid "Measures how good a classified raster is using validation samples that were NOT used to train the model: polygons (all their pixels) or points, each with its real class. It gives the overall accuracy, the accuracy of each class, the confusion matrix and 95 % intervals obtained by resampling whole samples (bootstrap)."
+msgstr "Mesura la qualitat d'un ràster classificat amb mostres de validació que NO s'han usat per a entrenar el model: polígons (tots els seus píxels) o punts, cadascun amb la seua classe real. Dona l'exactitud global, l'exactitud de cada classe, la matriu de confusió i intervals del 95 % obtinguts remostrejant mostres senceres (bootstrap)."
+
+msgid "Offset"
+msgstr "Offset"
+
+msgid "Picks random points from each class of a classified map, all pixels of a class with the same chance. You then write the real class of each point in the \"reference\" column (in the field, or looking at an orthophoto) and use them in Estimate Areas. This is the sampling design that makes accuracy and areas statistically valid."
+msgstr "Tria punts a l'atzar de cada classe d'un mapa classificat, amb la mateixa probabilitat per a tots els píxels de la classe. Després escrius la classe real de cada punt en la columna \"reference\" (en camp o mirant una ortofoto) i els uses en Estimar superfícies. És el disseny de mostreig que fa estadísticament vàlides l'exactitud i les superfícies."
+
+msgid "Points per class"
+msgstr "Punts per classe"
+
+msgid "Reference points"
+msgstr "Punts de referència"
+
+msgid "SAVI and EVI need reflectance values between 0 and 1: choose how to convert the image, unless it already is."
+msgstr "SAVI i EVI necessiten valors de reflectància entre 0 i 1: tria com convertir la imatge, tret que ja ho siga."
+
+msgid "Sentinel-2 L2A before 2022: value / 10000"
+msgstr "Sentinel-2 L2A anterior a 2022: valor / 10000"
+
+msgid "Sentinel-2 L2A since 2022: (value - 1000) / 10000"
+msgstr "Sentinel-2 L2A des de 2022: (valor - 1000) / 10000"
+
+msgid "Square root of the number of variables"
+msgstr "Arrel quadrada del nombre de variables"
+
+msgid "Stratified Sample"
+msgstr "Mostreig estratificat"
+
+msgid "The offset must be a number."
+msgstr "L'offset ha de ser un número."
+
+msgid "The points must come from a random sample stratified by map class, such as the one made by Stratified Sample."
+msgstr "Els punts han de vindre d'una mostra aleatòria estratificada per classe del mapa, com la que fa Mostreig estratificat."
+
+msgid "The points per class must be a whole number of at least 2."
+msgstr "Els punts per classe han de ser un nombre enter de com a mínim 2."
+
+msgid "The same seed gives the same points every time."
+msgstr "Amb la mateixa llavor ixen sempre els mateixos punts."
+
+msgid "The second output (Certainty) says how sure the model is of each pixel: the share of votes of the trees for the chosen class, from 0 to 1. It is a relative indicator, not a calibrated probability. For a numeric model it is the spread between the trees, in the units of the variable, which is smaller than a real prediction interval. It is always generated; connect it only if you need it."
+msgstr "La segona eixida (Certesa) indica la seguretat del model en cada píxel: la proporció de vots dels arbres per a la classe triada, de 0 a 1. És un indicador relatiu, no una probabilitat calibrada. En un model numèric és la dispersió entre els arbres, en les unitats de la variable, que és menor que un interval de predicció real. Es genera sempre; connecta-la només si la necessites."
+
+msgid "Use them as they are (already reflectance, or only to classify)"
+msgstr "Usar-los tal com estan (ja són reflectància, o només per a classificar)"
+
+msgid "Value that means 100% reflectance."
+msgstr "Valor que equival al 100 % de reflectància."
+
+msgid "Values of the image"
+msgstr "Valors de la imatge"
+
+msgid "Variables tried at each split"
+msgstr "Variables per divisió"
+
+msgid "Show node on the canvas"
+msgstr "Mostrar el node en el llenç"
+
+msgid "Copy"
+msgstr "Copiar"
+
+msgid "Edit and resend"
+msgstr "Editar i reenviar"
+
+msgid "Ask again"
+msgstr "Tornar a preguntar"
+
+msgid "Regenerate answer"
+msgstr "Regenerar la resposta"
+
+msgid "Stop"
+msgstr "Para"
+
+msgid "Send"
+msgstr "Envia"
+
+msgid "Conversation with the ETL assistant"
+msgstr "Conversa amb l'assistent ETL"
+
+msgid "You"
+msgstr "Tu"
+
+msgid "Assistant"
+msgstr "Assistent"
+
+msgid "Thinking…"
+msgstr "Pensant…"
+
+msgid "Stopped. The canvas has not changed."
+msgstr "Parat. El llenç no ha canviat."
+
+msgid "Delete the whole conversation?"
+msgstr "Vols esborrar tota la conversa?"
+
+msgid "Checking the available connections"
+msgstr "Consultant les connexions disponibles"
+
+msgid "Listing the tables of"
+msgstr "Llistant les taules de"
+
+msgid "Listing the schemas of"
+msgstr "Llistant els esquemes de"
+
+msgid "Reading the columns of"
+msgstr "Llegint les columnes de"
+
+msgid "Reading the node specs"
+msgstr "Llegint les fitxes dels nodes"
+
+msgid "Looking for files"
+msgstr "Buscant fitxers"
+
+msgid "Looking for files in"
+msgstr "Buscant fitxers en"
+
+msgid "Reading the nodes"
+msgstr "Llegint els nodes"
+
+msgid "Checking the flow"
+msgstr "Revisant el flux"
+
+msgid "Validating the proposal"
+msgstr "Validant la proposta"
+
+msgid "Working…"
+msgstr "Treballant…"
+
+msgid "Problems in the flow"
+msgstr "Problemes del flux"
+
+msgid "Configure node"
+msgstr "Configurar"
+
+msgid "Fix problem"
+msgstr "Arreglar"
+
+msgid "Fix all problems"
+msgstr "Arreglar-ho tot"
+
+msgid "The node is not on the canvas. Apply the changes first."
+msgstr "El node no està en el llenç. Aplica primer els canvis."
+
+msgid "Fix this problem:"
+msgstr "Arregla este problema:"
+
+msgid "Fix these problems:"
+msgstr "Arregla estos problemes:"
+
+msgid "The assistant needs to know"
+msgstr "Necessite estes dades"
+
+msgid "Answer questions"
+msgstr "Respondre"
+
+msgid "Other answer…"
+msgstr "Una altra resposta…"
+
+msgid "Write the answer…"
+msgstr "Escriu la resposta…"
+
+msgid "Other…"
+msgstr "Altre…"
+
+msgid "Search…"
+msgstr "Cerca…"
+
+msgid "Answered in the text box."
+msgstr "Respost en el quadre de text."
+
+msgid "Change this assumption"
+msgstr "Canviar esta suposició"
+
+msgid "Apply the changes first."
+msgstr "Aplica primer els canvis."
+
+msgid "These changes are no longer on the canvas."
+msgstr "Estos canvis ja no estan en el llenç."
+
+msgid "Choose a value"
+msgstr "Triar"
+
+msgid "Choose an option…"
+msgstr "Tria una opció…"
+
+msgid "Choose the connection of the node first."
+msgstr "Tria primer la connexió del node."
+
+msgid "Choose the schema of the node first."
+msgstr "Tria primer l'esquema del node."
+
+msgid "There are no options available."
+msgstr "No hi ha opcions disponibles."
+
+msgid "The options could not be loaded."
+msgstr "No s'han pogut carregar les opcions."
+
+msgid "Value chosen:"
+msgstr "Valor triat:"
+
+msgid "Add a PostGIS output"
+msgstr "Afegir una eixida a PostGIS"
+
+msgid "Add an output to a new PostGIS table at the end of the flow."
+msgstr "Afig al final del flux una eixida a una taula nova de PostGIS."
+
+msgid "Explain the flow"
+msgstr "Explicar el flux"
+
+msgid "Explain what the flow on the canvas does, step by step."
+msgstr "Explica pas a pas què fa el flux del llenç."
+
+msgid "Review the flow"
+msgstr "Revisar el flux"
+
+msgid "Review the flow and tell me which parameters are missing or may cause errors."
+msgstr "Revisa el flux i digues-me quins paràmetres falten o poden donar errors."
+
+msgid "Create the flow"
+msgstr "Crear el flux"
+
+msgid "Ask the assistant"
+msgstr "Preguntar a l'assistent"
+
+msgid "CSV file"
+msgstr "Fitxer CSV"
+
+msgid "You have no PostGIS connections available."
+msgstr "No tens connexions PostGIS disponibles."
+
+msgid "Cancel"
+msgstr "Cancel·lar"
+
+msgid "You have no connections available."
+msgstr "No tens connexions disponibles."
+
+msgid "Change file"
+msgstr "Canviar el fitxer"
+
+msgid "Create a new data store…"
+msgstr "Crear un magatzem nou…"
+
+msgid "Where to create the table"
+msgstr "On es crea la taula"
+
+msgid "Load the CSV file {file} into a new table of the data store {store}."
+msgstr "Carrega el fitxer CSV {file} en una taula nova del magatzem {store}."
+
+msgid "The run failed"
+msgstr "L'execució ha fallat"
+
+msgid "Node:"
+msgstr "Node:"
+
+msgid "Copy error"
+msgstr "Copiar l'error"
+
+msgid "Copied"
+msgstr "Copiat"
+
+msgid "The last run failed. See the details above the canvas."
+msgstr "L'última execució ha fallat. Consulta'n els detalls damunt del llenç."
+
+msgid "The flow failed with this error. Explain the cause and how to fix it:"
+msgstr "El flux ha fallat amb este error. Explica la causa i com arreglar-ho:"
+
+msgid "The columns of the node could not be read:"
+msgstr "No s'han pogut llegir les columnes del node:"
+
+msgid "Publish Layer"
+msgstr "Publicar capa"
+
+msgid "Layer"
+msgstr "Capa"
+
+msgid "Data store"
+msgstr "Magatzem"
+
+msgid "Saves the table in a data store and publishes it as a layer with a default style."
+msgstr "Guarda la taula en un magatzem i la publica com a capa amb un estil per defecte."
+
+msgid "Replacing keeps the layer, its style and its permissions: only the data changes."
+msgstr "En reemplaçar-la es conserven la capa, el seu estil i els seus permisos: només canvien les dades."
+
+msgid "Replace its data"
+msgstr "Reemplaçar les dades"
+
+msgid "Choose the data store."
+msgstr "Tria el magatzem."
+
+msgid "The data stores and layer groups could not be loaded."
+msgstr "No s'han pogut carregar els magatzems i els grups de capes."
+
+msgid "That file is not valid. Choose a file of type:"
+msgstr "Eixe fitxer no és vàlid. Tria un fitxer de tipus:"
+
+msgid "{done} of {total}"
+msgstr "{done} de {total}"
+
+msgid "New attributes (one per line or comma-separated):"
+msgstr "Atributs nous (un per línia o separats per comes):"
+
+msgid ""
+"e.g. observacion_en\n"
+"observacion_pt"
+msgstr ""
+"p. ex. observacion_en\n"
+"observacion_pt"
+
+msgid "New attributes:"
+msgstr "Atributs nous:"
+
+msgid "Type a name and press Enter"
+msgstr "Escriu un nom i prem Intro"
+
+msgid "Press Enter to add. Click × to remove."
+msgstr "Prem Intro per a afegir. Fes clic en × per a llevar."
+
+msgid "Process data with AI"
+msgstr "Processa dades amb IA"
+
+msgid "e.g. join parcels with owners on owner_id and also return parcels without an owner (two outputs)"
+msgstr "p. ex. creua parcel·les amb propietaris per owner_id i retorna també les parcel·les sense propietari (dues eixides)"
+
+msgid "Suggest"
+msgstr "Suggerir"
+
+msgid "Suggest outputs"
+msgstr "Suggerir eixides"
+
+msgid "Suggest schemas"
+msgstr "Suggerir esquemes"
+
+msgid "Suggest outputs and schemas"
+msgstr "Suggerir eixides i esquemes"
+
+msgid "Suggest number of outputs and schemas from the instruction"
+msgstr "Suggerir el nombre d'eixides i els esquemes a partir de la instrucció"
+
+msgid "Suggest inputs, outputs and schemas"
+msgstr "Suggerir entrades, eixides i esquemes"
+
+msgid "Suggest inputs, outputs and schemas from the instruction"
+msgstr "Suggerir entrades, eixides i esquemes a partir de la instrucció"
+
+msgid "Suggest from the instruction"
+msgstr "Suggerir a partir de la instrucció"
+
+msgid "Suggest number of outputs from the instruction"
+msgstr "Suggerir el nombre d'eixides a partir de la instrucció"
+
+msgid "Suggest output schemas from the instruction"
+msgstr "Suggerir els esquemes d'eixida a partir de la instrucció"
+
+msgid "Generate SQL and schemas from the instruction"
+msgstr "Generar l'SQL i els esquemes a partir de la instrucció"
+
+msgid "Suggest schemas from SQL"
+msgstr "Suggerir esquemes a partir de l'SQL"
+
+msgid "Suggest outputs from SQL"
+msgstr "Suggerir eixides a partir de l'SQL"
+
+msgid "Suggest outputs and schemas from SQL"
+msgstr "Suggerir eixides i esquemes a partir de l'SQL"
+
+msgid "Set outputs from distinct SQL and infer schemas"
+msgstr "Ajustar les eixides segons els SQL distints i inferir els esquemes"
+
+msgid "Infer schemas by dry-running each output SQL"
+msgstr "Inferir els esquemes executant en sec l'SQL de cada eixida"
+
+msgid "Count distinct non-empty SQL tabs"
+msgstr "Comptar les pestanyes SQL distintes i no buides"
+
+msgid "Suggesting schemas…"
+msgstr "S'estan suggerint els esquemes…"
+
+msgid "Schemas suggested from the instruction."
+msgstr "Esquemes suggerits a partir de la instrucció."
+
+msgid "Could not suggest from the instruction."
+msgstr "No s'ha pogut suggerir a partir de la instrucció."
+
+msgid "Outputs set from distinct SQL:"
+msgstr "Eixides segons els SQL distints:"
+
+msgid "No output count found in the instruction. Write e.g. “two outputs”."
+msgstr "No s'ha trobat el nombre d'eixides en la instrucció. Escriu p. ex. «dues eixides»."
+
+msgid "Outputs (schema + SQL per tab):"
+msgstr "Eixides (esquema + SQL per pestanya):"
+
+msgid "Each tab has its own schema and SELECT. Switch tabs to review every output."
+msgstr "Cada pestanya té el seu esquema i el seu SELECT. Canvia de pestanya per a revisar cada eixida."
+
+msgid "If the instruction asks for several outputs, Generate will create more tabs automatically."
+msgstr "Si la instrucció demana diverses eixides, Generar crearà més pestanyes automàticament."
+
+msgid "Suggesting schemas for all outputs…"
+msgstr "S'estan suggerint els esquemes de totes les eixides…"
+
+msgid "Schemas suggested for every output with SQL."
+msgstr "Esquemes suggerits per a totes les eixides amb SQL."
+
+msgid "Schemas suggested for some outputs; check the SQL of the others."
+msgstr "Esquemes suggerits per a algunes eixides; revisa l'SQL de les altres."
+
+msgid "SQL and output schemas generated. Review the tabs; use Suggest from SQL if you edit the query."
+msgstr "SQL i esquemes d'eixida generats. Revisa les pestanyes; usa Suggerir a partir de l'SQL si edites la consulta."
+
+msgid "SQL generated. Connect inputs to fill schemas (Suggest from SQL)."
+msgstr "SQL generat. Connecta entrades per a omplir els esquemes (Suggerir a partir de l'SQL)."
+
+msgid "You can Accept with only inputs/outputs set (ports appear then). Each output has its own schema and SQL tab. Instruction and SQL are needed to run, not to Accept."
+msgstr "Pots Acceptar només amb entrades/eixides (ací apareixen els ports). Cada eixida té la seua pestanya d'esquema i SQL. La instrucció i l'SQL calen per a executar, no per a Acceptar."
+
+msgid "You can Accept with incomplete options (ports stay available). Instruction and suggested attributes are needed to run, not to Accept. Distinct value combinations are sent to the language model; unresolved values stay empty."
+msgstr "Pots Acceptar amb opcions incompletes (els ports continuen disponibles). La instrucció i els atributs suggerits calen per a executar, no per a Acceptar. Les combinacions distintes de valors s'envien al model de llenguatge; les que no es resolguen queden buides."
+
+msgid "e.g. translate the name field to English and Portuguese (_en, _pt)"
+msgstr "p. ex. traduïx el camp nom a l'anglés i al portugués (_en, _pt)"
+
+msgid "Source columns:"
+msgstr "Columnes d'origen:"
+
+msgid "Suggesting…"
+msgstr "S'està suggerint…"
+
+msgid "Suggestion ready. You can edit the new attributes before accepting."
+msgstr "Suggeriment preparat. Pots editar els atributs nous abans d'acceptar."
+
+msgid "Could not suggest the attributes."
+msgstr "No s'han pogut suggerir els atributs."
+
+msgid "Detail the instruction (what to do with the text)."
+msgstr "Detalla la instrucció (què cal fer amb el text)."
+
+msgid "Translate to English and Portuguese; new fields _en and _pt"
+msgstr "Traduir a l'anglés i al portugués; camps nous _en i _pt"
+
+msgid "Normalize spelling, abbreviations and format"
+msgstr "Normalitzar ortografia, abreviatures i format"
+
+msgid "Classify into categories A, B, C"
+msgstr "Classificar en les categories A, B, C"
+
+msgid "Extract the code, date or amount mentioned in the text"
+msgstr "Extraure el codi, la data o l'import que apareix en el text"
+
+msgid "Summarize in at most 15 words"
+msgstr "Resumir en 15 paraules com a màxim"
+
+msgid "Match + unmatched"
+msgstr "Creuats + sense parella"
+
+msgid "Join parcels with owners on owner_id and also return parcels without an owner (two outputs)"
+msgstr "Creua parcel·les amb propietaris per owner_id i retorna també les parcel·les sense propietari (dues eixides)"
+
+msgid "Intersect or not"
+msgstr "Intersecten o no"
+
+msgid "Keep features that intersect the second layer and also return those that do not (two outputs)"
+msgstr "Conserva les entitats que intersecten la segona capa i retorna també les que no (dues eixides)"
+
+msgid "Enrich"
+msgstr "Enriquir"
+
+msgid "Add columns from the second input matching on id; keep all rows of the first input"
+msgstr "Afig columnes de la segona entrada creuant per id; conserva totes les files de la primera entrada"
+
+msgid "Custom filter"
+msgstr "Filtre personalitzat"
+
+msgid "Keep only polygon features with area greater than 1000"
+msgstr "Conserva només els polígons amb una àrea major que 1000"

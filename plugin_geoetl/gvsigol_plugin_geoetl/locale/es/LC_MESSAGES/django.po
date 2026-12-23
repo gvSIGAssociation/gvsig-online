@@ -717,7 +717,7 @@ msgstr "Método"
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:618
 
 msgid "Write parameters as JSON (optional). Example:"
-msgstr ""
+msgstr "Escribe los parámetros en JSON (opcional). Ejemplo:"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:625
 
@@ -2459,3 +2459,90 @@ msgstr "{n} nodos solo se han movido de sitio en el canvas."
 
 msgid "−{n} nodes"
 msgstr "−{n} nodos"
+
+#: templates/dashboard_geoetl_workspaces_list.html:408 templates/etl.html:707
+msgid "General"
+msgstr "General"
+
+#: templates/dashboard_geoetl_workspaces_list.html:409 templates/etl.html:708
+msgid "Permissions"
+msgstr "Permisos"
+
+#: templates/dashboard_geoetl_workspaces_list.html:1039
+msgid "Parameters JSON"
+msgstr "JSON de parámetros"
+
+#: templates/dashboard_geoetl_concat_workspaces.html:321 templates/dashboard_geoetl_workspaces_list.html:508 templates/etl.html:878
+msgid "In database already exists a workflow with the same name and the same user"
+msgstr "En la base de datos ya existe un flujo ETL con el mismo nombre y el mismo usuario"
+
+#: templates/dashboard_geoetl_concat_workspaces.html:479 templates/dashboard_geoetl_workspaces_list.html:1971 templates/dashboard_geoetl_workspaces_list.html:2086
+msgid "Showing _START_ to _END_ of _TOTAL_ workflows"
+msgstr "Mostrando del _START_ al _END_ de _TOTAL_ flujos ETL"
+
+#: templates/dashboard_geoetl_concat_workspaces.html:98 templates/dashboard_geoetl_workspaces_list.html:192
+msgid "Search..."
+msgstr "Buscar..."
+
+#: templates/dashboard_geoetl_workspaces_list.html:658
+msgid "Select file"
+msgstr "Seleccionar archivo"
+
+#: templates/dashboard_geoetl_concat_workspaces.html:795 templates/dashboard_geoetl_workspaces_list.html:2282 templates/dashboard_geoetl_workspaces_list.html:3150
+msgid "Select a time unit (minutes, hours or days)."
+msgstr "Selecciona una unidad de tiempo (minutos, horas o días)."
+
+#: templates/dashboard_geoetl_concat_workspaces.html:800 templates/dashboard_geoetl_workspaces_list.html:2287 templates/dashboard_geoetl_workspaces_list.html:3155
+msgid "Enter a valid interval number (1 or greater)."
+msgstr "Introduce un número de intervalo válido (1 o mayor)."
+
+#: templates/dashboard_geoetl_concat_workspaces.html:804 templates/dashboard_geoetl_workspaces_list.html:2291 templates/dashboard_geoetl_workspaces_list.html:3159
+msgid "Enter a time of day (HH:mm:ss)."
+msgstr "Introduce una hora del día (HH:mm:ss)."
+
+#: views.py:616
+msgid "A time unit (minutes, hours or days) is required."
+msgstr "Se necesita una unidad de tiempo (minutos, horas o días)."
+
+#: views.py:620
+msgid "A valid interval number is required (integer greater than or equal to 1)."
+msgstr "Se necesita un número de intervalo válido (entero mayor o igual que 1)."
+
+#: views.py:622
+msgid "The interval number must be at least 1."
+msgstr "El número de intervalo debe ser como mínimo 1."
+
+#: views.py:647
+msgid "A time of day is required for scheduled execution (HH:mm:ss)."
+msgstr "La ejecución programada necesita una hora del día (HH:mm:ss)."
+
+#: views.py:1553
+msgid "Could not suggest the attributes."
+msgstr "No se han podido sugerir los atributos."
+
+#: tasks.py:837
+msgid "ETL run error"
+msgstr "Error en la ejecución ETL"
+
+#: tasks.py:842
+msgid "ETL run warning"
+msgstr "Aviso en la ejecución ETL"
+
+#: tasks.py:847
+msgid "ETL run finished"
+msgstr "Ejecución ETL finalizada"
+
+#: tasks.py:838
+#, python-format
+msgid "You are receiving this email because the ETL workflow %(id)s has failed with the following error:"
+msgstr "Estás recibiendo este correo porque el proceso ETL %(id)s ha fallado con el siguiente error:"
+
+#: tasks.py:843
+#, python-format
+msgid "You are receiving this email because the ETL workflow %(id)s has finished, but the data check has warned of the following:"
+msgstr "Estás recibiendo este correo porque el proceso ETL %(id)s ha terminado, pero la comprobación de datos ha avisado de lo siguiente:"
+
+#: tasks.py:848
+#, python-format
+msgid "You are receiving this email because the ETL workflow %(id)s has finished successfully."
+msgstr "Estás recibiendo este correo porque el proceso ETL %(id)s ha finalizado correctamente."

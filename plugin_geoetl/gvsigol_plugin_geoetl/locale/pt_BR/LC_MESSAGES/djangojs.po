@@ -21,7 +21,7 @@ msgstr ""
 
 #: static/js/TableShape.js:7
 msgid "Parameters: {}"
-msgstr "Parámetros: {}"
+msgstr "Parâmetros: {}"
 
 #: static/js/TableShape.js:127
 msgid "File selected is not a "
@@ -33,7 +33,7 @@ msgstr "InDenova"
 
 #: static/js/TableShape.js:182 static/js/TableShape.js:628
 msgid "Domain:"
-msgstr "Dominio:"
+msgstr "Domínio:"
 
 #: static/js/TableShape.js:186
 msgid "API Key:"
@@ -49,7 +49,7 @@ msgstr "Segredo:"
 
 #: static/js/TableShape.js:198
 msgid "List urban procedures:"
-msgstr "Lista de procedimientos urbanísticos:"
+msgstr "Lista de procedimentos urbanísticos:"
 
 #: static/js/TableShape.js:199
 msgid "Get procedures"
@@ -70,7 +70,7 @@ msgstr "Descrição:"
 
 #: static/js/TableShape.js:215
 msgid "Add Procedure:"
-msgstr "Añade Proced.:"
+msgstr "Adicionar proced.:"
 
 #: static/js/TableShape.js:222 static/js/TableShape.js:673
 msgid "From an initial date"
@@ -168,7 +168,7 @@ msgstr "SEGEX"
 
 #: static/js/TableShape.js:635
 msgid "Entities with website in SEDIPUALB@"
-msgstr "Entidades con sede electrónica en SEDIPUALB@"
+msgstr "Entidades com sede eletrônica em SEDIPUALB@"
 
 #: static/js/TableShape.js:638
 msgid "Get entities"
@@ -184,7 +184,7 @@ msgstr "Senha:"
 
 #: static/js/TableShape.js:656
 msgid "Types of georeferences in the entity"
-msgstr "Tipos de georreferencias en la entidad"
+msgstr "Tipos de georreferências na entidade"
 
 #: static/js/TableShape.js:657
 msgid "Get types"
@@ -208,19 +208,15 @@ msgstr "Data final"
 
 #: static/js/TableShape.js:695
 msgid "Minutes before the current date for the init date"
-msgstr "Minutos antes de la data atual para la data de inicio"
+msgstr "Minutos antes da data atual para a data inicial"
 
 #: static/js/TableShape.js:699
-msgid ""
-"If files of the selected type of georeference have not been previously "
-"requested, this option will fail."
-msgstr ""
-"Si no se han hecho peticiones de expedientes del tipo seleccionado "
-"previamente, está opción fallará"
+msgid "If files of the selected type of georeference have not been previously requested, this option will fail."
+msgstr "Se ainda não tiverem sido solicitados expedientes do tipo de georreferência selecionado, esta opção falhará."
 
 #: static/js/TableShape.js:699
 msgid "Last date guaranteed for the init date."
-msgstr "Última data garantizada para la data de inicio"
+msgstr "Última data garantida para a data inicial."
 
 #: static/js/TableShape.js:1197
 msgid "CSV"
@@ -228,20 +224,15 @@ msgstr "CSV"
 
 #: static/js/TableShape.js:1202
 msgid "Choose csv file:"
-msgstr "Elige csv:"
+msgstr "Escolha o arquivo CSV:"
 
-#: static/js/TableShape.js:1203 static/js/TableShape.js:1431
-#: static/js/TableShape.js:2776 static/js/TableShape.js:3769
+#: static/js/TableShape.js:1203 static/js/TableShape.js:1431 static/js/TableShape.js:2776 static/js/TableShape.js:3769
 msgid "Select file"
-msgstr "Elige arquivo"
+msgstr "Selecionar arquivo"
 
-#: static/js/TableShape.js:1206 static/js/TableShape.js:1434
-#: static/js/TableShape.js:1948 static/js/TableShape.js:1992
-#: static/js/TableShape.js:2324 static/js/TableShape.js:2374
-#: static/js/TableShape.js:2779 static/js/TableShape.js:3772
-#: static/js/TableShape.js:3805
+#: static/js/TableShape.js:1206 static/js/TableShape.js:1434 static/js/TableShape.js:1948 static/js/TableShape.js:1992 static/js/TableShape.js:2324 static/js/TableShape.js:2374 static/js/TableShape.js:2779 static/js/TableShape.js:3772 static/js/TableShape.js:3805
 msgid "Path:"
-msgstr "Ruta:"
+msgstr "Caminho:"
 
 #: static/js/TableShape.js:1210
 msgid "Separator:"
@@ -253,11 +244,11 @@ msgstr "JSON"
 
 #: static/js/TableShape.js:1430
 msgid "Choose JSON file"
-msgstr "Elige .JSON"
+msgstr "Escolha o arquivo JSON"
 
 #: static/js/TableShape.js:1439
 msgid "Do you want to load JSON data from an API REST?"
-msgstr "¿Quer cargar datos JSON desde una API REST"
+msgstr "Deseja carregar dados JSON de uma API REST?"
 
 #: static/js/TableShape.js:1442
 msgid "URL:"
@@ -267,63 +258,57 @@ msgstr "URL:"
 msgid "Excel"
 msgstr "Excel"
 
-#: static/js/TableShape.js:1944 static/js/TableShape.js:1988
-#: static/js/TableShape.js:2320 static/js/TableShape.js:2370
-#: static/js/TableShape.js:3801
+#: static/js/TableShape.js:1944 static/js/TableShape.js:1988 static/js/TableShape.js:2320 static/js/TableShape.js:2370 static/js/TableShape.js:3801
 msgid "Choose path:"
-msgstr "Elige ruta:"
+msgstr "Escolha o caminho:"
 
 #: static/js/TableShape.js:1945 static/js/TableShape.js:2321
 msgid "Select path"
-msgstr "Elige ruta"
+msgstr "Selecionar caminho"
 
 #: static/js/TableShape.js:1952 static/js/TableShape.js:1953
 msgid "Load sheets"
-msgstr "Carga hojas"
+msgstr "Carregar abas"
 
 #: static/js/TableShape.js:1956
 msgid "Sheet:"
-msgstr "Hoja:"
+msgstr "Aba:"
 
 #: static/js/TableShape.js:1960
 msgid "Attribute columns:"
-msgstr "Columnas de atributos:"
+msgstr "Colunas de atributos:"
 
 #: static/js/TableShape.js:1964
 msgid "Skip header:"
-msgstr "Salta cabecera:"
+msgstr "Pular cabeçalho:"
 
-#: static/js/TableShape.js:1969 static/js/TableShape.js:2351
-#: static/js/TableShape.js:3793
+#: static/js/TableShape.js:1969 static/js/TableShape.js:2351 static/js/TableShape.js:3793
 msgid "Advanced Parameters"
-msgstr "Parámetros Avanzados"
+msgstr "Parâmetros avançados"
 
 #: static/js/TableShape.js:1973 static/js/TableShape.js:2355
 msgid "Reading options:"
-msgstr "Opciones de lectura:"
+msgstr "Opções de leitura:"
 
 #: static/js/TableShape.js:1976
 msgid "Single excel file"
-msgstr "Arquivo excel único"
+msgstr "Arquivo Excel único"
 
 #: static/js/TableShape.js:1980 static/js/TableShape.js:2362
 msgid "All files in a folder"
-msgstr "Todos los de una carpeta"
+msgstr "Todos os arquivos de uma pasta"
 
-#: static/js/TableShape.js:1985 static/js/TableShape.js:2367
-#: static/js/TableShape.js:3798
+#: static/js/TableShape.js:1985 static/js/TableShape.js:2367 static/js/TableShape.js:3798
 msgid "Do you want to (re)-move the files after the process is over?"
-msgstr "¿Quer excluir/mover los arquivos tras acabar el proceso?"
+msgstr "Deseja excluir/mover os arquivos após o término do processo?"
 
-#: static/js/TableShape.js:1989 static/js/TableShape.js:2371
-#: static/js/TableShape.js:3802
+#: static/js/TableShape.js:1989 static/js/TableShape.js:2371 static/js/TableShape.js:3802
 msgid "Select folder"
-msgstr "Elige carpeta"
+msgstr "Selecionar pasta"
 
-#: static/js/TableShape.js:1993 static/js/TableShape.js:2375
-#: static/js/TableShape.js:3806
+#: static/js/TableShape.js:1993 static/js/TableShape.js:2375 static/js/TableShape.js:3806
 msgid "For removing files leave this input empty"
-msgstr "Para eliminarlos deja esta campo vacío"
+msgstr "Para excluir os arquivos, deixe este campo vazio"
 
 #: static/js/TableShape.js:2315
 msgid "XML"
@@ -331,7 +316,7 @@ msgstr "XML"
 
 #: static/js/TableShape.js:2328 static/js/TableShape.js:2329
 msgid "Get tags"
-msgstr "Obtén etiquetas"
+msgstr "Obter etiquetas"
 
 #: static/js/TableShape.js:2340 static/js/TableShape.js:3390
 #: static/js/TableShape.js:7992 static/js/TableShape.js:13988
@@ -340,13 +325,11 @@ msgstr "Esquema:"
 
 #: static/js/TableShape.js:2345
 msgid "Add other different tags than the selected schema to all records"
-msgstr ""
-"Añade otras etiquetas diferentes al esquema seleccionado a todos los "
-"registros"
+msgstr "Adicionar a todos os registros outras etiquetas diferentes do esquema selecionado"
 
 #: static/js/TableShape.js:2358
 msgid "Single XML file"
-msgstr "Archivo XML único"
+msgstr "Arquivo XML único"
 
 #: static/js/TableShape.js:2770
 msgid "Shapefile"
@@ -354,38 +337,35 @@ msgstr "Shapefile"
 
 #: static/js/TableShape.js:2775
 msgid "Choose shapefile:"
-msgstr "Elige shapefile:"
+msgstr "Escolha o shapefile:"
 
 #: static/js/TableShape.js:2783 static/js/TableShape.js:3776
 msgid "Encoding:"
-msgstr "Codificación:"
+msgstr "Codificação:"
 
 #: static/js/TableShape.js:2794
 msgid "Insert if PRJ is not loaded"
-msgstr "Insertar si no se carga el PRJ"
+msgstr "Inserir se o PRJ não for carregado"
 
 #: static/js/TableShape.js:3013
 msgid "Oracle"
 msgstr "Oracle"
 
-#: static/js/TableShape.js:3018 static/js/TableShape.js:3381
-#: static/js/TableShape.js:7983 static/js/TableShape.js:13978
+#: static/js/TableShape.js:3018 static/js/TableShape.js:3381 static/js/TableShape.js:7983 static/js/TableShape.js:13978
 msgid "DB Connection:"
-msgstr "Conexão BBDD"
+msgstr "Conexão de BD:"
 
 #: static/js/TableShape.js:3022 static/js/TableShape.js:3023
 msgid "Get owners"
-msgstr "Obtén prop."
+msgstr "Obter proprietários"
 
 #: static/js/TableShape.js:3026
 msgid "Owners:"
-msgstr "Propietarios:"
+msgstr "Proprietários:"
 
-#: static/js/TableShape.js:3030 static/js/TableShape.js:3031
-#: static/js/TableShape.js:3395 static/js/TableShape.js:3396
-#: static/js/TableShape.js:7997 static/js/TableShape.js:7998
+#: static/js/TableShape.js:3030 static/js/TableShape.js:3031 static/js/TableShape.js:3395 static/js/TableShape.js:3396 static/js/TableShape.js:7997 static/js/TableShape.js:7998
 msgid "Get tables"
-msgstr "Obtén tabelas"
+msgstr "Obter tabelas"
 
 #: static/js/TableShape.js:3034
 msgid "Tables:"
@@ -393,34 +373,31 @@ msgstr "Tabelas:"
 
 #: static/js/TableShape.js:3040
 msgid "Do you want to write a SQL statement?"
-msgstr "¿Quer escribir una sentencia SQL?"
+msgstr "Deseja escrever uma instrução SQL?"
 
 #: static/js/TableShape.js:3043
 msgid "SQL statement:"
-msgstr "Sentencia SQL:"
+msgstr "Instrução SQL:"
 
 #: static/js/TableShape.js:3376 static/js/TableShape.js:13973
 msgid "PostGIS"
 msgstr "PostGIS"
 
-#: static/js/TableShape.js:3385 static/js/TableShape.js:3386
-#: static/js/TableShape.js:7987 static/js/TableShape.js:7988
-#: static/js/TableShape.js:13983 static/js/TableShape.js:13984
+#: static/js/TableShape.js:3385 static/js/TableShape.js:3386 static/js/TableShape.js:7987 static/js/TableShape.js:7988 static/js/TableShape.js:13983 static/js/TableShape.js:13984
 msgid "Get schemas"
-msgstr "Obtén esquema"
+msgstr "Obter esquemas"
 
-#: static/js/TableShape.js:3400 static/js/TableShape.js:8002
-#: static/js/TableShape.js:13993
+#: static/js/TableShape.js:3400 static/js/TableShape.js:8002 static/js/TableShape.js:13993
 msgid "Table name:"
-msgstr "Nome de la tabela:"
+msgstr "Nome da tabela:"
 
 #: static/js/TableShape.js:3405
 msgid "Do you want to write a SQL WHERE Clause?"
-msgstr "¿Quer escribir una cláusula WHERE SQL?"
+msgstr "Deseja escrever uma cláusula SQL WHERE?"
 
 #: static/js/TableShape.js:3408
 msgid "SQL WHERE Clause:"
-msgstr "Cláusula WHERE SQL:"
+msgstr "Cláusula SQL WHERE:"
 
 #: static/js/TableShape.js:3763
 msgid "KML/KMZ"
@@ -428,11 +405,11 @@ msgstr "KML/KMZ"
 
 #: static/js/TableShape.js:3768
 msgid "Choose file:"
-msgstr "Elige arquivo"
+msgstr "Escolha o arquivo:"
 
 #: static/js/TableShape.js:3787
 msgid "Insert if needed"
-msgstr "Inserta si se necesita"
+msgstr "Inserir se necessário"
 
 #: static/js/TableShape.js:4041 static/js/TableShape.js:4074
 msgid "Grid"
@@ -440,15 +417,15 @@ msgstr "Grade"
 
 #: static/js/TableShape.js:4080
 msgid "How to create the grid?"
-msgstr "¿Cómo criar la cuadrícula?"
+msgstr "Como criar a grade?"
 
 #: static/js/TableShape.js:4083
 msgid "Grid from extent of input geometry"
-msgstr "Cuadrícula a partir de la extensión de la geometria de entrada"
+msgstr "Grade a partir da extensão da geometria de entrada"
 
 #: static/js/TableShape.js:4088
 msgid "Grid from initial coordinates (Lower left corner)"
-msgstr "Cuadrícula a partir de coordenadas (Esquina inferior izquierda)"
+msgstr "Grade a partir de coordenadas iniciais (canto inferior esquerdo)"
 
 #: static/js/TableShape.js:4093
 msgid "Rows"
@@ -456,11 +433,11 @@ msgstr "Linhas"
 
 #: static/js/TableShape.js:4098
 msgid "Columns"
-msgstr "Columnas"
+msgstr "Colunas"
 
 #: static/js/TableShape.js:4103
 msgid "Width"
-msgstr "Anchura"
+msgstr "Largura"
 
 #: static/js/TableShape.js:4108
 msgid "Height"
@@ -478,40 +455,25 @@ msgstr "Y inicial"
 msgid "EPSG"
 msgstr "EPSG"
 
-#: static/js/TableShape.js:4243 static/js/TableShape.js:5167
-#: static/js/TableShape.js:5420 static/js/TableShape.js:5671
-#: static/js/TableShape.js:5928 static/js/TableShape.js:6972
-#: static/js/TableShape.js:7217 static/js/TableShape.js:7574
-#: static/js/TableShape.js:7830 static/js/TableShape.js:8342
-#: static/js/TableShape.js:8591 static/js/TableShape.js:8861
-#: static/js/TableShape.js:9486 static/js/TableShape.js:9738
-#: static/js/TableShape.js:9960 static/js/TableShape.js:10205
-#: static/js/TableShape.js:10463 static/js/TableShape.js:10711
-#: static/js/TableShape.js:11008 static/js/TableShape.js:11288
-#: static/js/TableShape.js:11557 static/js/TableShape.js:11823
-#: static/js/TableShape.js:12084 static/js/TableShape.js:12341
-#: static/js/TableShape.js:12523 static/js/TableShape.js:12980
-#: static/js/TableShape.js:13214 static/js/TableShape.js:13464
-#: static/js/TableShape.js:13823 static/js/TableShape.js:14188
+#: static/js/TableShape.js:4243 static/js/TableShape.js:5167 static/js/TableShape.js:5420 static/js/TableShape.js:5671 static/js/TableShape.js:5928 static/js/TableShape.js:6972 static/js/TableShape.js:7217 static/js/TableShape.js:7574 static/js/TableShape.js:7830 static/js/TableShape.js:8342 static/js/TableShape.js:8591 static/js/TableShape.js:8861 static/js/TableShape.js:9486 static/js/TableShape.js:9738 static/js/TableShape.js:9960 static/js/TableShape.js:10205 static/js/TableShape.js:10463 static/js/TableShape.js:10711 static/js/TableShape.js:11008 static/js/TableShape.js:11288 static/js/TableShape.js:11557 static/js/TableShape.js:11823 static/js/TableShape.js:12084 static/js/TableShape.js:12341 static/js/TableShape.js:12523 static/js/TableShape.js:12980 static/js/TableShape.js:13214 static/js/TableShape.js:13464 static/js/TableShape.js:13823 static/js/TableShape.js:14188
 msgid "Output"
-msgstr "Salida"
+msgstr "Saída"
 
-#: static/js/TableShape.js:4357 static/js/TableShape.js:4390
-#: static/js/TableShape.js:4561
+#: static/js/TableShape.js:4357 static/js/TableShape.js:4390 static/js/TableShape.js:4561
 msgid "Join"
-msgstr "Join"
+msgstr "Junção"
 
 #: static/js/TableShape.js:4395
 msgid "Main table attribute:"
-msgstr "Atributo tabela principal:"
+msgstr "Atributo da tabela principal:"
 
 #: static/js/TableShape.js:4399
 msgid "Secondary table attribute:"
-msgstr "Atributo tabela secundaria:"
+msgstr "Atributo da tabela secundária:"
 
 #: static/js/TableShape.js:4541 static/js/TableShape.js:4833
 msgid "Input Main"
-msgstr "Entrada Pr."
+msgstr "Entrada princ."
 
 #: static/js/TableShape.js:4551
 msgid "Input Sec."
@@ -519,11 +481,11 @@ msgstr "Entrada Sec."
 
 #: static/js/TableShape.js:4571
 msgid "Main Not Used"
-msgstr "Pr. Sin Usar"
+msgstr "Princ. não usados"
 
 #: static/js/TableShape.js:4581
 msgid "Sec. Not Used"
-msgstr "Sec. Sin Usar"
+msgstr "Sec. não usados"
 
 #: static/js/TableShape.js:4710 static/js/TableShape.js:4743
 msgid "Compare Rows"
@@ -544,15 +506,15 @@ msgstr "Igual"
 
 #: static/js/TableShape.js:4863
 msgid "News"
-msgstr "Nuevos"
+msgstr "Novos"
 
 #: static/js/TableShape.js:4873
 msgid "Changes"
-msgstr "Cambios"
+msgstr "Alterações"
 
 #: static/js/TableShape.js:4883
 msgid "Comp. Not Used"
-msgstr "Comp. sin usar"
+msgstr "Comp. não usados"
 
 #: static/js/TableShape.js:5016 static/js/TableShape.js:5052
 msgid "Remove Attribute"
@@ -560,7 +522,7 @@ msgstr "Remover atributo"
 
 #: static/js/TableShape.js:5056
 msgid "Attribute to remove:"
-msgstr "Atributo a excluir:"
+msgstr "Atributo a remover:"
 
 #: static/js/TableShape.js:5279 static/js/TableShape.js:5312
 msgid "Rename Attribute"
@@ -580,7 +542,7 @@ msgstr "Novo nome"
 
 #: static/js/TableShape.js:5531
 msgid "Concatenate Attr."
-msgstr "Concatena Atr."
+msgstr "Concatenar atr."
 
 #: static/js/TableShape.js:5564
 msgid "Concatenate Attributes"
@@ -592,7 +554,7 @@ msgstr "Atributos a concatenar:"
 
 #: static/js/TableShape.js:5573
 msgid "New attribute name:"
-msgstr "Novo nome de atributo"
+msgstr "Novo nome de atributo:"
 
 #: static/js/TableShape.js:5574 static/js/TableShape.js:8495
 msgid "New attribute name"
@@ -600,7 +562,7 @@ msgstr "Novo nome de atributo"
 
 #: static/js/TableShape.js:5577
 msgid "Separator (opt.):"
-msgstr "Separador (opc.)"
+msgstr "Separador (opc.):"
 
 #: static/js/TableShape.js:5578
 msgid "Separator"
@@ -612,35 +574,35 @@ msgstr "Preencher atributo"
 
 #: static/js/TableShape.js:5820
 msgid "Attribute to pad:"
-msgstr "Atributo a rellenar:"
+msgstr "Atributo a preencher:"
 
 #: static/js/TableShape.js:5824
 msgid "Length desired:"
-msgstr "Comprimento deseada"
+msgstr "Comprimento desejado:"
 
 #: static/js/TableShape.js:5828
 msgid "Side to pad:"
-msgstr "Lado a rellenar:"
+msgstr "Lado a preencher:"
 
 #: static/js/TableShape.js:5830
 msgid "Right"
-msgstr "Derecha"
+msgstr "Direita"
 
 #: static/js/TableShape.js:5831
 msgid "Left"
-msgstr "Izquierda"
+msgstr "Esquerda"
 
 #: static/js/TableShape.js:5835
 msgid "Pad String:"
-msgstr "Texto de relleno:"
+msgstr "Texto de preenchimento:"
 
 #: static/js/TableShape.js:6039 static/js/TableShape.js:6075
 msgid "Filter Duplicate"
-msgstr "Filtra Duplicados"
+msgstr "Filtrar duplicados"
 
 #: static/js/TableShape.js:6079
 msgid "Attributes that must be uniques:"
-msgstr "Atributos que deben ser únicos:"
+msgstr "Atributos que devem ser únicos:"
 
 #: static/js/TableShape.js:6176
 msgid "Unique"
@@ -656,7 +618,7 @@ msgstr "Validar geometria"
 
 #: static/js/TableShape.js:6345
 msgid "Stop workspace if there are invalid geometries"
-msgstr "Detén el espacio de trabajo si hay geometrias no válidas"
+msgstr "Parar o espaço de trabalho se houver geometrias inválidas"
 
 #: static/js/TableShape.js:6447
 msgid "Valid"
@@ -664,7 +626,7 @@ msgstr "Válida"
 
 #: static/js/TableShape.js:6457
 msgid "Invalid"
-msgstr "No válida"
+msgstr "Inválida"
 
 #: static/js/TableShape.js:6574 static/js/TableShape.js:6610
 msgid "Simple Geometry"
@@ -672,7 +634,7 @@ msgstr "Geometria simples"
 
 #: static/js/TableShape.js:6616
 msgid "Stop workspace if some geometry is not simple"
-msgstr "Detén el espacio de trabajo si alguna geometria no es simple"
+msgstr "Parar o espaço de trabalho se alguma geometria não for simples"
 
 #: static/js/TableShape.js:6715
 msgid "Simple"
@@ -709,7 +671,7 @@ msgstr "Novo atributo contador:"
 
 #: static/js/TableShape.js:7126 static/js/TableShape.js:12235
 msgid "Group by:"
-msgstr "Agrupa por:"
+msgstr "Agrupar por:"
 
 #: static/js/TableShape.js:7330 static/js/TableShape.js:7364
 msgid "Calculator"
@@ -721,23 +683,23 @@ msgstr "Atributos:"
 
 #: static/js/TableShape.js:7378
 msgid "Math functions:"
-msgstr "Funciones matemáticas:"
+msgstr "Funções matemáticas:"
 
 #: static/js/TableShape.js:7415
 msgid "String functions:"
-msgstr "Funciones con textos:"
+msgstr "Funções de texto:"
 
 #: static/js/TableShape.js:7444
 msgid "Expression:"
-msgstr "Expresión:"
+msgstr "Expressão:"
 
 #: static/js/TableShape.js:7445
 msgid "For more math functions check above link."
-msgstr "Para más funciones matemáticas consulta el enlace de arriba."
+msgstr "Para mais funções matemáticas, consulte o link acima."
 
 #: static/js/TableShape.js:7688
 msgid "Change Attr. Type"
-msgstr "Cambia Tipo Atr."
+msgstr "Alterar tipo atr."
 
 #: static/js/TableShape.js:7721
 msgid "Change Attribute Type"
@@ -745,32 +707,31 @@ msgstr "Alterar tipo de atributo"
 
 #: static/js/TableShape.js:7726
 msgid "Attribute to change type:"
-msgstr "Atributo a cambiar el tipo:"
+msgstr "Atributo cujo tipo será alterado:"
 
 #: static/js/TableShape.js:7730
 msgid "To data type:"
-msgstr "Al tipo de dato:"
+msgstr "Para o tipo de dado:"
 
 #: static/js/TableShape.js:7732 static/js/TableShape.js:8500
 msgid "Varchar"
-msgstr "Cadena de Texto"
+msgstr "Texto"
 
 #: static/js/TableShape.js:7733 static/js/TableShape.js:8501
 msgid "Integer"
-msgstr "Entero"
+msgstr "Inteiro"
 
 #: static/js/TableShape.js:7734 static/js/TableShape.js:8502
 msgid "Float"
-msgstr "Decimales"
+msgstr "Decimal"
 
 #: static/js/TableShape.js:7735 static/js/TableShape.js:8503
 msgid "Date"
 msgstr "Data"
 
-#: static/js/TableShape.js:7736 static/js/TableShape.js:8504
-#: static/js/TableShape.js:13369
+#: static/js/TableShape.js:7736 static/js/TableShape.js:8504 static/js/TableShape.js:13369
 msgid "Time Stamp"
-msgstr "Data y hora"
+msgstr "Data e hora"
 
 #: static/js/TableShape.js:7737 static/js/TableShape.js:8505
 msgid "Boolean"
@@ -782,15 +743,15 @@ msgstr "Executar SQL"
 
 #: static/js/TableShape.js:8007
 msgid "Get attributes"
-msgstr "Obtén atributos"
+msgstr "Obter atributos"
 
 #: static/js/TableShape.js:8011
 msgid "Attributes from input:"
-msgstr "Atributos de la entrada:"
+msgstr "Atributos da entrada:"
 
 #: static/js/TableShape.js:8019
 msgid "Attributes from new connection:"
-msgstr "Atributos de la nova conexão:"
+msgstr "Atributos da nova conexão:"
 
 #: static/js/TableShape.js:8029
 msgid "Query:"
@@ -814,7 +775,7 @@ msgstr "Valor:"
 
 #: static/js/TableShape.js:8702
 msgid "Expose Attributes"
-msgstr "Expón Atributos"
+msgstr "Expor atributos"
 
 #: static/js/TableShape.js:8735
 msgid "Expose Attribute"
@@ -822,11 +783,11 @@ msgstr "Expor atributo"
 
 #: static/js/TableShape.js:8740
 msgid "Attribute to expose:"
-msgstr "Atributos a exponer:"
+msgstr "Atributo a expor:"
 
 #: static/js/TableShape.js:8741
 msgid "Write attributes to expose separated by space"
-msgstr "Escribe los atributos a exponer separados por un espacio"
+msgstr "Escreva os atributos a expor separados por espaço"
 
 #: static/js/TableShape.js:8973 static/js/TableShape.js:9006
 msgid "Filter"
@@ -838,23 +799,23 @@ msgstr "Operador:"
 
 #: static/js/TableShape.js:9023
 msgid "Starts with"
-msgstr "Empieza por"
+msgstr "Começa com"
 
 #: static/js/TableShape.js:9024
 msgid "Ends with"
-msgstr "Acaba por"
+msgstr "Termina com"
 
 #: static/js/TableShape.js:9025 static/js/TableShape.js:9645
 msgid "Contains"
-msgstr "Contiene"
+msgstr "Contém"
 
 #: static/js/TableShape.js:9039
 msgid "Composite Filter:"
-msgstr "Filtro Compuesto:"
+msgstr "Filtro composto:"
 
 #: static/js/TableShape.js:9167
 msgid "True"
-msgstr "Verdadero"
+msgstr "Verdadeiro"
 
 #: static/js/TableShape.js:9177
 msgid "False"
@@ -866,12 +827,11 @@ msgstr "Interseção"
 
 #: static/js/TableShape.js:9335
 msgid "Self intersect layer (Use only data from main input)"
-msgstr ""
-"Autointersecta camada (Utiliza solo los datos de la entrada principal)"
+msgstr "Autointerseção da camada (usa apenas os dados da entrada principal)"
 
 #: static/js/TableShape.js:9339
 msgid "Merge attributes of the secondary input to the final output"
-msgstr "Fusiona atributos de la entrada secundaria a la salida final"
+msgstr "Mesclar os atributos da entrada secundária na saída final"
 
 #: static/js/TableShape.js:9466 static/js/TableShape.js:9645
 #: static/js/TableShape.js:9646 static/js/TableShape.js:9647
@@ -880,12 +840,9 @@ msgstr "Fusiona atributos de la entrada secundaria a la salida final"
 msgid "Main"
 msgstr "Principal"
 
-#: static/js/TableShape.js:9476 static/js/TableShape.js:9645
-#: static/js/TableShape.js:9646 static/js/TableShape.js:9647
-#: static/js/TableShape.js:9648 static/js/TableShape.js:9649
-#: static/js/TableShape.js:9728 static/js/TableShape.js:9950
+#: static/js/TableShape.js:9476 static/js/TableShape.js:9645 static/js/TableShape.js:9646 static/js/TableShape.js:9647 static/js/TableShape.js:9648 static/js/TableShape.js:9649 static/js/TableShape.js:9728 static/js/TableShape.js:9950
 msgid "Secondary"
-msgstr "Secundaria"
+msgstr "Secundária"
 
 #: static/js/TableShape.js:9605 static/js/TableShape.js:9638
 #: static/js/TableShape.js:9643
@@ -914,7 +871,7 @@ msgstr "Manter atributo"
 
 #: static/js/TableShape.js:10116
 msgid "Attribute to keep:"
-msgstr "Atributo a manetener:"
+msgstr "Atributo a manter:"
 
 #: static/js/TableShape.js:10316 static/js/TableShape.js:10350
 msgid "Reproject"
@@ -922,19 +879,19 @@ msgstr "Reprojetar"
 
 #: static/js/TableShape.js:10355
 msgid "Source EPSG:"
-msgstr "EPSG origen:"
+msgstr "EPSG de origem:"
 
 #: static/js/TableShape.js:10357
 msgid "Empty to read from input layer"
-msgstr "Vacío para leer el de la entrada"
+msgstr "Vazio para ler da camada de entrada"
 
 #: static/js/TableShape.js:10361
 msgid "Target EPSG:"
-msgstr "EPSG destino:"
+msgstr "EPSG de destino:"
 
 #: static/js/TableShape.js:10574
 msgid "Cadastral Geom."
-msgstr "Geom. Cadastral"
+msgstr "Geom. cadastral"
 
 #: static/js/TableShape.js:10610
 msgid "Cadastral Geometry"
@@ -942,7 +899,7 @@ msgstr "Geometria cadastral"
 
 #: static/js/TableShape.js:10614
 msgid "Cadastral Reference Attribute (output in EPSG - 4326):"
-msgstr "Atributo de la Referencia Cadastral (salida en EPSG - 4326):"
+msgstr "Atributo da referência cadastral (saída em EPSG - 4326):"
 
 #: static/js/TableShape.js:10824 static/js/TableShape.js:10860
 msgid "MGRS"
@@ -950,29 +907,27 @@ msgstr "MGRS"
 
 #: static/js/TableShape.js:10864
 msgid "Select mode:"
-msgstr "Selecciona el modo:"
+msgstr "Selecione o modo:"
 
 #: static/js/TableShape.js:10866
 msgid "MGRS to geographic coordinates (EPSG - 4326):"
-msgstr "MGRS a coordenadas geográficas (EPSG - 4326):"
+msgstr "MGRS para coordenadas geográficas (EPSG - 4326):"
 
 #: static/js/TableShape.js:10867
 msgid "Geographic coordinates (EPSG - 4326) to MGRS:"
-msgstr "Coordenadas geográficas (EPSG - 4326) a MGRS:"
+msgstr "Coordenadas geográficas (EPSG - 4326) para MGRS:"
 
 #: static/js/TableShape.js:10870
 msgid "MGRS grid attribute:"
-msgstr "Atributo del grid MGRS:"
+msgstr "Atributo da grade MGRS:"
 
-#: static/js/TableShape.js:10874 static/js/TableShape.js:11163
-#: static/js/TableShape.js:13654
+#: static/js/TableShape.js:10874 static/js/TableShape.js:11163 static/js/TableShape.js:13654
 msgid "Longitude attribute:"
-msgstr "Atributo de comprimento"
+msgstr "Atributo de longitude:"
 
-#: static/js/TableShape.js:10876 static/js/TableShape.js:11167
-#: static/js/TableShape.js:13658
+#: static/js/TableShape.js:10876 static/js/TableShape.js:11167 static/js/TableShape.js:13658
 msgid "Latitude attribute:"
-msgstr "Atributo de latitud"
+msgstr "Atributo de latitude:"
 
 #: static/js/TableShape.js:11122 static/js/TableShape.js:11158
 msgid "Text to Point"
@@ -980,7 +935,7 @@ msgstr "Texto para ponto"
 
 #: static/js/TableShape.js:11171 static/js/TableShape.js:11445
 msgid "Insert EPSG:"
-msgstr "Inserta EPSG:"
+msgstr "Insira o EPSG:"
 
 #: static/js/TableShape.js:11400
 msgid "WKT Geom."
@@ -992,7 +947,7 @@ msgstr "WKT para geometria"
 
 #: static/js/TableShape.js:11441
 msgid "WKT string Attribute:"
-msgstr "Atributo texto WKT:"
+msgstr "Atributo de texto WKT:"
 
 #: static/js/TableShape.js:11669 static/js/TableShape.js:11705
 msgid "Split Attribute"
@@ -1000,15 +955,15 @@ msgstr "Dividir atributo"
 
 #: static/js/TableShape.js:11710
 msgid "String Attribute:"
-msgstr "Atributo Texto:"
+msgstr "Atributo de texto:"
 
 #: static/js/TableShape.js:11714 static/js/TableShape.js:11976
 msgid "List Name:"
-msgstr "Nome de la lista:"
+msgstr "Nome da lista:"
 
 #: static/js/TableShape.js:11718
 msgid "Split by:"
-msgstr "Partir por:"
+msgstr "Dividir por:"
 
 #: static/js/TableShape.js:11935 static/js/TableShape.js:11971
 msgid "Explode List"
@@ -1016,7 +971,7 @@ msgstr "Explodir lista"
 
 #: static/js/TableShape.js:11980
 msgid "Attribute Name:"
-msgstr "Nome del atributo:"
+msgstr "Nome do atributo:"
 
 #: static/js/TableShape.js:12197 static/js/TableShape.js:12230
 msgid "Union"
@@ -1024,31 +979,31 @@ msgstr "União"
 
 #: static/js/TableShape.js:12240
 msgid "Multigeometry for all features of the output"
-msgstr "Multigeometría para todos los registros de la salida"
+msgstr "Multigeometria para todas as feições da saída"
 
 #: static/js/TableShape.js:12454
 msgid "Remove Geom."
-msgstr "Elimina Geom."
+msgstr "Remover geom."
 
 #: static/js/TableShape.js:12636
 msgid "Filter Geom."
-msgstr "Filtra Geom."
+msgstr "Filtrar geom."
 
 #: static/js/TableShape.js:12709
 msgid "Points"
-msgstr "Puntos"
+msgstr "Pontos"
 
 #: static/js/TableShape.js:12719
 msgid "Multipoints"
-msgstr "Multipuntos"
+msgstr "Multipontos"
 
 #: static/js/TableShape.js:12729
 msgid "Lines"
-msgstr "Líneas"
+msgstr "Linhas"
 
 #: static/js/TableShape.js:12739
 msgid "Multilines"
-msgstr "Multilíneas"
+msgstr "Multilinhas"
 
 #: static/js/TableShape.js:12749
 msgid "Polygons"
@@ -1068,7 +1023,7 @@ msgstr "Calcular área"
 
 #: static/js/TableShape.js:13131
 msgid "New area attribute:"
-msgstr "Novo atributo área:"
+msgstr "Novo atributo de área:"
 
 #: static/js/TableShape.js:13328 static/js/TableShape.js:13361
 msgid "Current Date"
@@ -1076,7 +1031,7 @@ msgstr "Data atual"
 
 #: static/js/TableShape.js:13366
 msgid "New date attribute"
-msgstr "Novo atributo data"
+msgstr "Novo atributo de data"
 
 #: static/js/TableShape.js:13580 static/js/TableShape.js:13613
 msgid "Geocoder"
@@ -1092,7 +1047,7 @@ msgstr "Modo"
 
 #: static/js/TableShape.js:13627
 msgid "Direct"
-msgstr "Directo"
+msgstr "Direto"
 
 #: static/js/TableShape.js:13628
 msgid "Reverse"
@@ -1100,39 +1055,39 @@ msgstr "Inverso"
 
 #: static/js/TableShape.js:13646
 msgid "Attributes selected:"
-msgstr "Atributos seleccionados:"
+msgstr "Atributos selecionados:"
 
 #: static/js/TableShape.js:13997
 msgid "Operation:"
-msgstr "Operación:"
+msgstr "Operação:"
 
 #: static/js/TableShape.js:14000
 msgid "CREATE"
-msgstr "CREAR"
+msgstr "CRIAR"
 
 #: static/js/TableShape.js:14004
 msgid "APPEND"
-msgstr "AÑADIR"
+msgstr "ACRESCENTAR"
 
 #: static/js/TableShape.js:14008
 msgid "OVERWRITE"
-msgstr "SOBRESCRIBIR"
+msgstr "SOBRESCREVER"
 
 #: static/js/TableShape.js:14015
 msgid "UPDATE"
-msgstr "ACTUALIZAR"
+msgstr "ATUALIZAR"
 
 #: static/js/TableShape.js:14019
 msgid "DELETE"
-msgstr "ELIMINAR"
+msgstr "EXCLUIR"
 
 #: static/js/TableShape.js:14023
 msgid "Match column:"
-msgstr "Columna coincidente:"
+msgstr "Coluna de correspondência:"
 
 #: static/js/TableShape.js:14025
 msgid "Order"
-msgstr "Orden"
+msgstr "Ordem"
 
 #: static/js/Toolbar.js:20
 msgid "New"
@@ -1152,7 +1107,7 @@ msgstr "Executar"
 
 #: static/js/Toolbar.js:213
 msgid "Add DB"
-msgstr "Añade BBDD"
+msgstr "Adicionar BD"
 
 #: static/js/Toolbar.js:220
 msgid "Remove"
@@ -1160,27 +1115,27 @@ msgstr "Excluir"
 
 #: static/js/Toolbar.js:231
 msgid "Undo"
-msgstr "Deshacer"
+msgstr "Desfazer"
 
 #: static/js/Toolbar.js:238
 msgid "Redo"
-msgstr "Rehacer"
+msgstr "Refazer"
 
 #: static/js/Toolbar.js:245
 msgid "Zoom In"
-msgstr "Acercar"
+msgstr "Aproximar"
 
 #: static/js/Toolbar.js:265
 msgid "Zoom Out"
-msgstr "Alejar"
+msgstr "Afastar"
 
 #: static/js/lib/_trans.gvsigol.js:2
 msgid "Connection parameters are valid."
-msgstr "Los parámetros de conexão son válidos."
+msgstr "Os parâmetros de conexão são válidos."
 
 #: static/js/lib/_trans.gvsigol.js:3
 msgid "Connection parameters are not valid."
-msgstr "Los parámetros de conexão no son válidos."
+msgstr "Os parâmetros de conexão não são válidos."
 
 msgid "IDW Interpolation"
 msgstr "Interpolação IDW"
@@ -1189,7 +1144,7 @@ msgid "Kriging Interpolation"
 msgstr "Interpolação Kriging"
 
 msgid "Value field"
-msgstr "Campo de valores"
+msgstr "Campo de valor"
 
 msgid "Power"
 msgstr "Potência"
@@ -1211,71 +1166,71 @@ msgid "Line EndPoints"
 msgstr "Extremos de linha"
 
 msgid "Point to text"
-msgstr "Punto a texto"
+msgstr "Ponto para texto"
 
 #: static/js/TableShape.js:13094 static/js/TableShape.js:13127
 msgid "Calculate length"
 msgstr "Calcular comprimento"
 
 msgid "DROP AND CREATE"
-msgstr "BORRAR Y CREAR"
+msgstr "EXCLUIR E CRIAR"
 
 msgid "Buffer"
 msgstr "Buffer"
 
 msgid "Insert radius value"
-msgstr "Inserta el valor del radio"
+msgstr "Insira o valor do raio"
 
 msgid "Make buffer to reach an area"
-msgstr "Hacer el área de influencia hasta alcanzar un área"
+msgstr "Fazer buffer até atingir uma área"
 
 msgid "Radius"
-msgstr "Radio"
+msgstr "Raio"
 
 msgid "Select attribute with the radius value"
-msgstr "Selecciona atributo con el valor del radio"
+msgstr "Selecione o atributo com o valor do raio"
 
 msgid "Radius value"
-msgstr "Valor del radio"
+msgstr "Valor do raio"
 
 msgid "Radius attribute"
-msgstr "Atributo de radio"
+msgstr "Atributo de raio"
 
 msgid "Area attribute to reach"
-msgstr "Atributo del área a alcanzar"
+msgstr "Atributo da área a atingir"
 
 msgid "Radius increase"
-msgstr "Aumento de radio"
+msgstr "Aumento do raio"
 
 msgid "Buffer style parameters"
-msgstr "Parámetros del estilo del área de influencia"
+msgstr "Parâmetros de estilo do buffer"
 
 msgid "Quadrant segments"
-msgstr "Segmentos del cuadrante"
+msgstr "Segmentos por quadrante"
 
 msgid "End cap style"
-msgstr "Estilo en los bordes"
+msgstr "Estilo das extremidades"
 
 msgid "Round"
-msgstr "Redondo"
+msgstr "Arredondado"
 
 msgid "Flat"
 msgstr "Plano"
 
 msgid "Square"
-msgstr "Cuadrado"
+msgstr "Quadrado"
 
 msgid "Join style"
-msgstr "Estilo en la unión"
+msgstr "Estilo de junção"
 
 msgid "Mitre"
-msgstr "Esquina"
+msgstr "Esquadria"
 
 msgid "Bevel"
 msgstr "Bisel"
 
 msgid "Mitre limit"
-msgstr "Límite de la esquina"
+msgstr "Limite de esquadria"
 
 msgid "Side"
 msgstr "Lado"
@@ -1299,28 +1254,28 @@ msgid "Language"
 msgstr "Idioma"
 
 msgid "Spanish"
-msgstr "Español"
+msgstr "Espanhol"
 
 msgid "Spain"
-msgstr "España"
+msgstr "Espanha"
 
 msgid "English"
-msgstr "Inglés"
+msgstr "Inglês"
 
 msgid "British"
-msgstr "Británico"
+msgstr "Britânico"
 
 msgid "String attribute to correct"
-msgstr "Atributo con el texto a corregir"
+msgstr "Atributo de texto a corrigir"
 
 msgid "Correct only the accent marks"
-msgstr "Corrige únicamente las tildes"
+msgstr "Corrigir apenas os acentos"
 
 msgid "API Connection:"
 msgstr "Conexão API:"
 
 msgid "Add connection"
-msgstr "Añade conexão"
+msgstr "Adicionar conexão"
 
 msgid "Clustering"
 msgstr "Agrupamento"
@@ -1347,26 +1302,19 @@ msgid "Maximum radius"
 msgstr "Raio máximo"
 
 msgid "Weight attribute"
-msgstr "Atributo de Peso"
+msgstr "Atributo de peso"
 
 msgid "Voronoi Diagram"
 msgstr "Diagrama de Voronoi"
 
 msgid "Thiessen Polygons"
-msgstr "Polígonos Thiessen"
+msgstr "Polígonos de Thiessen"
 
 msgid "Note"
 msgstr "Nota"
 
-msgid ""
-"Returns a collection of polygons without attributes. If the geometry only "
-"contains one vertex it will return an empty geometry. If you want a diagram "
-"of all the flow records, try to do a geometry union first."
-msgstr ""
-"Retorna uma coleção de polígonos sem atributos. Se a geometria contiver "
-"apenas um vértice, irá devolver uma geometria vazia. Se pretender um "
-"diagrama de todos os registos de fluxo, tente primeiro fazer uma fusão de "
-"geometria."
+msgid "Returns a collection of polygons without attributes. If the geometry only contains one vertex it will return an empty geometry. If you want a diagram of all the flow records, try to do a geometry union first."
+msgstr "Retorna uma coleção de polígonos sem atributos. Se a geometria contiver apenas um vértice, retornará uma geometria vazia. Se quiser um diagrama de todos os registros do fluxo, tente primeiro fazer uma união de geometrias."
 
 msgid "Preserve FID"
 msgstr "Preservar FID"
@@ -1396,61 +1344,61 @@ msgid "Document Library:"
 msgstr "Biblioteca de documentos:"
 
 msgid "File format:"
-msgstr "Formato de archivo:"
+msgstr "Formato de arquivo:"
 
 msgid "Browse files:"
-msgstr "Explorar archivos:"
+msgstr "Explorar arquivos:"
 
 msgid "Click to select/deselect multiple files"
-msgstr "Clic para selecionar/deseleccionar múltiples archivos"
+msgstr "Clique para selecionar/desmarcar vários arquivos"
 
 msgid "Selected files:"
-msgstr "Archivos seleccionados:"
+msgstr "Arquivos selecionados:"
 
 msgid "No files selected"
-msgstr "Ningún archivo seleccionado"
+msgstr "Nenhum arquivo selecionado"
 
 msgid "No files found in this folder"
-msgstr "No se encontraron archivos en esta carpeta"
+msgstr "Nenhum arquivo encontrado nesta pasta"
 
 msgid "No common sheets found"
-msgstr "No se encontraron hojas comunes"
+msgstr "Nenhuma aba comum encontrada"
 
 msgid "Please select at least one file first"
-msgstr "Por favor selecciona al menos un archivo primero"
+msgstr "Selecione pelo menos um arquivo primeiro"
 
 msgid "Please select at least one file"
-msgstr "Por favor selecciona al menos un archivo"
+msgstr "Selecione pelo menos um arquivo"
 
 msgid "Error loading libraries"
-msgstr "Error al cargar bibliotecas"
+msgstr "Erro ao carregar as bibliotecas"
 
 msgid "Error loading folder contents"
-msgstr "Error al cargar contenido de la carpeta"
+msgstr "Erro ao carregar o conteúdo da pasta"
 
 msgid "Error loading sheets"
-msgstr "Error al cargar hojas"
+msgstr "Erro ao carregar as abas"
 
 msgid "Loading..."
-msgstr "Cargando..."
+msgstr "Carregando..."
 
 msgid "Select a connection and library, then click refresh."
-msgstr "Selecciona una conexão y biblioteca, luego haz clic en actualizar."
+msgstr "Selecione uma conexão e uma biblioteca e depois clique em atualizar."
 
 msgid "Choose csv/txt file:"
-msgstr "Elige archivo csv/txt:"
+msgstr "Escolha o arquivo csv/txt:"
 
 msgid "Schema options:"
-msgstr "Opciones de esquema:"
+msgstr "Opções de esquema:"
 
 msgid "File has schema"
-msgstr "El archivo tiene esquema"
+msgstr "O arquivo tem esquema"
 
 msgid "File has not schema"
-msgstr "El archivo no tiene esquema"
+msgstr "O arquivo não tem esquema"
 
 msgid "Single csv/txt file"
-msgstr "Archivo csv/txt único"
+msgstr "Arquivo csv/txt único"
 
 msgid "Visualizer"
 msgstr "Visualizador"
@@ -1478,49 +1426,49 @@ msgid "Discarded"
 msgstr "Descartado"
 
 msgid "Undone"
-msgstr "Deshecho"
+msgstr "Desfeito"
 
 msgid "Retry"
-msgstr "Reintentar"
+msgstr "Tentar novamente"
 
 msgid "Assumptions"
-msgstr "Supuestos"
+msgstr "Suposições"
 
 msgid "Warnings"
 msgstr "Avisos"
 
 msgid "Context"
-msgstr "Nodo seleccionado"
+msgstr "Contexto"
 
 msgid "The flow could not be drawn."
-msgstr "No se ha podido dibujar el flujo."
+msgstr "Não foi possível desenhar o fluxo."
 
 msgid "The assistant could not be reached. Try again."
-msgstr "No se ha podido contactar con el asistente. Inténtalo de novo."
+msgstr "Não foi possível contatar o assistente. Tente novamente."
 
 msgid "You are not allowed to use the assistant on this workspace."
-msgstr "No tienes permiso para usar el asistente en este workspace."
+msgstr "Você não tem permissão para usar o assistente neste espaço de trabalho."
 
 msgid "a table"
-msgstr "una tabela"
+msgstr "uma tabela"
 
 msgid "a raster"
-msgstr "un raster"
+msgstr "um raster"
 
 msgid "a model"
-msgstr "un modelo"
+msgstr "um modelo"
 
 msgid "Cannot connect {source} to an input that expects {target}."
-msgstr "No se puede conectar {source} a una entrada que espera {target}."
+msgstr "Não é possível conectar {source} a uma entrada que espera {target}."
 
 msgid "Advanced parameters"
-msgstr "Parámetros avanzados"
+msgstr "Parâmetros avançados"
 
 msgid "The node could not be configured."
-msgstr "No se ha podido configurar el nodo."
+msgstr "Não foi possível configurar o nó."
 
 msgid "The raster could not be read."
-msgstr "No se ha podido leer el raster."
+msgstr "Não foi possível ler o raster."
 
 msgid "Band"
 msgstr "Banda"
@@ -1529,10 +1477,10 @@ msgid "bands"
 msgstr "bandas"
 
 msgid "no CRS"
-msgstr "sin sistema de coordenadas"
+msgstr "sem sistema de coordenadas"
 
 msgid "Select a GeoTIFF file."
-msgstr "Elige un arquivo GeoTIFF."
+msgstr "Selecione um arquivo GeoTIFF."
 
 msgid "Raster (GeoTIFF)"
 msgstr "Raster (GeoTIFF)"
@@ -1544,190 +1492,157 @@ msgid "GeoTIFF file"
 msgstr "Arquivo GeoTIFF"
 
 msgid "Choose a .tif / .tiff file"
-msgstr "Elige un arquivo .tif / .tiff"
+msgstr "Escolha um arquivo .tif / .tiff"
 
 msgid "The file must be in the file manager. It can have any number of bands."
-msgstr ""
-"El arquivo debe estar en el gestor de arquivos. Puede tener cualquier número"
-" de bandas."
+msgstr "O arquivo deve estar no gerenciador de arquivos. Pode ter qualquer número de bandas."
 
 msgid "Band names (optional)"
-msgstr "Nombres de las bandas (opcional)"
+msgstr "Nomes das bandas (opcional)"
 
-msgid ""
-"Name the bands so that later steps are easier to read, for example Red, "
-"Green, Infrared."
-msgstr ""
-"Ponles nome a las bandas para que los pasos siguientes se lean mejor, por "
-"ejemplo Rojo, Verde, Infrarrojo."
+msgid "Name the bands so that later steps are easier to read, for example Red, Green, Infrared."
+msgstr "Dê nomes às bandas para que as etapas seguintes fiquem mais fáceis de ler, por exemplo Vermelho, Verde, Infravermelho."
 
 msgid "The selected file is not a GeoTIFF."
-msgstr "El arquivo seleccionado no es un GeoTIFF."
+msgstr "O arquivo selecionado não é um GeoTIFF."
 
 msgid "Sample Raster"
 msgstr "Amostrar raster"
 
 msgid "Samples"
-msgstr "Muestras"
+msgstr "Amostras"
 
 msgid "Pixels"
-msgstr "Píxeles"
+msgstr "Pixels"
 
-msgid ""
-"Reads the raster pixels that fall inside each sample polygon. The result is "
-"a table with one row per pixel, one column per band and the class of the "
-"polygon."
-msgstr ""
-"Lee los píxeles del raster que caen dentro de cada polígono de muestra. El "
-"resultado es una tabela con una fila por píxel, una columna por banda y la "
-"clase del polígono."
+msgid "Reads the raster pixels that fall inside each sample polygon. The result is a table with one row per pixel, one column per band and the class of the polygon."
+msgstr "Lê os pixels do raster que ficam dentro de cada polígono de amostra. O resultado é uma tabela com uma linha por pixel, uma coluna por banda e a classe do polígono."
 
 msgid "Class column"
-msgstr "Columna de clase"
+msgstr "Coluna de classe"
 
-msgid ""
-"Column of the sample polygons that says which class each one belongs to."
-msgstr ""
-"Columna de los polígonos de muestra que indica a qué clase pertenece cada "
-"uno."
+msgid "Column of the sample polygons that says which class each one belongs to."
+msgstr "Coluna dos polígonos de amostra que indica a qual classe cada um pertence."
 
 msgid "Maximum pixels per class"
-msgstr "Máximo de píxeles por clase"
+msgstr "Máximo de pixels por classe"
 
 msgid "No limit"
-msgstr "Sin límite"
+msgstr "Sem limite"
 
-msgid ""
-"Limits and balances the classes when some have many more pixels than others."
-msgstr ""
-"Limita y equilibra las clases cuando unas tienen muchos más píxeles que "
-"otras."
+msgid "Limits and balances the classes when some have many more pixels than others."
+msgstr "Limita e equilibra as classes quando algumas têm muito mais pixels que outras."
 
 msgid "Random seed"
-msgstr "Semilla aleatoria"
+msgstr "Semente aleatória"
 
 msgid "Using the same seed gives the same sample every time."
-msgstr "Con la mesma semilla se obtiene siempre la mesma muestra."
+msgstr "Com a mesma semente, obtém-se sempre a mesma amostra."
 
 msgid "Connect and configure a raster first."
-msgstr "Conecta y configura primero un raster."
+msgstr "Conecte e configure um raster primeiro."
 
 msgid "Connect the sample polygons first."
-msgstr "Conecta primero los polígonos de muestra."
+msgstr "Conecte os polígonos de amostra primeiro."
 
 msgid "Choose the class column."
-msgstr "Elige la columna de clase."
+msgstr "Escolha a coluna de classe."
 
-msgid ""
-"The class column has the same name as a raster band. Rename one of them."
-msgstr ""
-"La columna de clase se llama igual que una banda del raster. Cambia el nome "
-"de una de ellas."
+msgid "The class column has the same name as a raster band. Rename one of them."
+msgstr "A coluna de classe tem o mesmo nome que uma banda do raster. Renomeie uma delas."
 
 msgid "The maximum pixels per class must be a whole number greater than 0."
-msgstr "El máximo de píxeles por clase debe ser un número entero mayor que 0."
+msgstr "O máximo de pixels por classe deve ser um número inteiro maior que 0."
 
 msgid "The random seed must be a whole number."
-msgstr "La semilla aleatoria debe ser un número entero."
+msgstr "A semente aleatória deve ser um número inteiro."
 
 msgid "Connect a table first."
-msgstr "Conecta primero una tabela."
+msgstr "Conecte uma tabela primeiro."
 
 msgid "Random Forest"
 msgstr "Random Forest"
 
 msgid "Data"
-msgstr "Datos"
+msgstr "Dados"
 
 msgid "Report"
-msgstr "Informe"
+msgstr "Relatório"
 
 msgid "Model"
 msgstr "Modelo"
 
-msgid ""
-"Learns from the rows that have a value in the variable to predict. It gives "
-"a report with the quality of the model and the importance of each variable, "
-"and the trained model to apply it elsewhere."
-msgstr ""
-"Aprende de las linhas que tienen valor en la variable a predecir. Devuelve "
-"un informe con la calidad del modelo y la importancia de cada variable, y el"
-" modelo entrenado para aplicarlo en otro sitio."
+msgid "Learns from the rows that have a value in the variable to predict. It gives a report with the quality of the model and the importance of each variable, and the trained model to apply it elsewhere."
+msgstr "Aprende com as linhas que têm valor na variável a prever. Gera um relatório com a qualidade do modelo e a importância de cada variável, além do modelo treinado para aplicá-lo em outro lugar."
 
 msgid "Variable to predict"
-msgstr "Variable a predecir"
+msgstr "Variável a prever"
 
-msgid ""
-"If it is text or has only a few whole values, the classes are predicted; if "
-"it is a continuous number, its value is estimated."
-msgstr ""
-"Si es texto o tiene pocos valores enteros, se predicen las clases; si es un "
-"número continuo, se estima su valor."
+msgid "If it is text or has only a few whole values, the classes are predicted; if it is a continuous number, its value is estimated."
+msgstr "Se for texto ou tiver poucos valores inteiros, as classes são previstas; se for um número contínuo, seu valor é estimado."
 
 msgid "Variables used to predict"
-msgstr "Variables para predecir"
+msgstr "Variáveis usadas para prever"
 
 msgid "All"
 msgstr "Todas"
 
 msgid "None"
-msgstr "Ninguna"
+msgstr "Nenhuma"
 
 msgid "They must be numeric columns."
-msgstr "Deben ser columnas numéricas."
+msgstr "Devem ser colunas numéricas."
 
 msgid "Type of problem"
 msgstr "Tipo de problema"
 
 msgid "Number of trees"
-msgstr "Número de árboles"
+msgstr "Número de árvores"
 
 msgid "Maximum depth"
-msgstr "Profundidad máxima"
+msgstr "Profundidade máxima"
 
 msgid "Minimum samples per leaf"
-msgstr "Mínimo de muestras por hoja"
+msgstr "Mínimo de amostras por folha"
 
 msgid "% kept to evaluate"
-msgstr "% reservado para evaluar"
+msgstr "% reservado para avaliar"
 
 msgid "Data not used for learning, to measure quality. 0 turns it off."
-msgstr ""
-"Datos que no se usan para aprender, para medir la calidad. Con 0 se "
-"desactiva."
+msgstr "Dados que não são usados no aprendizado, para medir a qualidade. Com 0, fica desativado."
 
 msgid "Choose…"
-msgstr "Elige…"
+msgstr "Escolha…"
 
 msgid "Detect automatically"
-msgstr "Detectar automáticamente"
+msgstr "Detectar automaticamente"
 
 msgid "Classification (categories)"
-msgstr "Classificação (categorías)"
+msgstr "Classificação (categorias)"
 
 msgid "Regression (number)"
-msgstr "Regresión (número)"
+msgstr "Regressão (número)"
 
 msgid "Connect a table with data first."
-msgstr "Conecta primero una tabela con datos."
+msgstr "Conecte uma tabela com dados primeiro."
 
 msgid "Choose the variable to predict."
-msgstr "Elige la variable a predecir."
+msgstr "Escolha a variável a prever."
 
 msgid "Choose at least one variable used to predict."
-msgstr "Elige al menos una variable para predecir."
+msgstr "Escolha pelo menos uma variável para prever."
 
 msgid "The number of trees must be between 1 and 2000."
-msgstr "El número de árboles debe estar entre 1 y 2000."
+msgstr "O número de árvores deve estar entre 1 e 2000."
 
 msgid "The maximum depth must be a whole number greater than 0."
-msgstr "La profundidad máxima debe ser un número entero mayor que 0."
+msgstr "A profundidade máxima deve ser um número inteiro maior que 0."
 
 msgid "The minimum samples per leaf must be a whole number greater than 0."
-msgstr "El mínimo de muestras por hoja debe ser un número entero mayor que 0."
+msgstr "O mínimo de amostras por folha deve ser um número inteiro maior que 0."
 
 msgid "The percentage kept to evaluate must be between 0 and 50."
-msgstr "El porcentaje reservado para evaluar debe estar entre 0 y 50."
+msgstr "A porcentagem reservada para avaliar deve estar entre 0 e 50."
 
 msgid "Predict Raster"
 msgstr "Prever raster"
@@ -1735,103 +1650,74 @@ msgstr "Prever raster"
 msgid "Result"
 msgstr "Resultado"
 
-msgid ""
-"Applies the model to every pixel of the raster. The result is a raster where"
-" each pixel holds the predicted class (or value). It needs no parameters."
-msgstr ""
-"Aplica el modelo a cada píxel del raster. El resultado es un raster donde "
-"cada píxel contiene la clase (o el valor) predicha. No necesita parámetros."
+msgid "Applies the model to every pixel of the raster. The result is a raster where each pixel holds the predicted class (or value). It needs no parameters."
+msgstr "Aplica o modelo a cada pixel do raster. O resultado é um raster em que cada pixel contém a classe (ou o valor) prevista. Não precisa de parâmetros."
 
 msgid "Connect a raster and a trained model."
-msgstr "Conecta un raster y un modelo entrenado."
+msgstr "Conecte um raster e um modelo treinado."
 
 msgid "The raster does not have the bands the model was trained with:"
-msgstr "El raster no tiene las bandas con las que se entrenó el modelo:"
+msgstr "O raster não tem as bandas com as quais o modelo foi treinado:"
 
 msgid "The raster has all the bands the model needs:"
-msgstr "El raster tiene todas las bandas que necesita el modelo:"
+msgstr "O raster tem todas as bandas de que o modelo precisa:"
 
 msgid "Raster to Polygons"
 msgstr "Raster para polígonos"
 
-msgid ""
-"Turns a classified raster into polygons. Each polygon has its class and its "
-"area."
-msgstr ""
-"Convierte un raster clasificado en polígonos. Cada polígono tiene su clase y"
-" su área."
+msgid "Turns a classified raster into polygons. Each polygon has its class and its area."
+msgstr "Converte um raster classificado em polígonos. Cada polígono tem sua classe e sua área."
 
 msgid "Classes to keep"
-msgstr "Clases a conservar"
+msgstr "Classes a manter"
 
 msgid "All classes"
-msgstr "Todas las clases"
+msgstr "Todas as classes"
 
-msgid ""
-"Names of the classes, separated by commas. Leave it empty to keep all of "
-"them."
-msgstr ""
-"Nombres de las clases, separados por comas. Déjalo vacío para conservarlas "
-"todas."
+msgid "Names of the classes, separated by commas. Leave it empty to keep all of them."
+msgstr "Nomes das classes, separados por vírgulas. Deixe vazio para manter todas."
 
 msgid "Minimum area"
 msgstr "Área mínima"
 
-msgid ""
-"Polygons smaller than this are discarded, in squared units of the raster "
-"coordinate system (for example square metres). Useful to remove isolated "
-"pixels."
-msgstr ""
-"Los polígonos más pequeños que esto se descartan, en unidades cuadradas del "
-"sistema de coordenadas del raster (por ejemplo metros cuadrados). Sirve para"
-" quitar píxeles aislados."
+msgid "Polygons smaller than this are discarded, in squared units of the raster coordinate system (for example square metres). Useful to remove isolated pixels."
+msgstr "Os polígonos menores que isto são descartados, em unidades quadradas do sistema de coordenadas do raster (por exemplo, metros quadrados). Útil para remover pixels isolados."
 
 msgid "Simplify"
 msgstr "Simplificar"
 
-msgid ""
-"Smooths the staircase edges. In units of the coordinate system; 0 leaves "
-"them as they are."
-msgstr ""
-"Suaviza los bordes en escalera. En unidades del sistema de coordenadas; con "
-"0 se dejan como están."
+msgid "Smooths the staircase edges. In units of the coordinate system; 0 leaves them as they are."
+msgstr "Suaviza as bordas em escada. Em unidades do sistema de coordenadas; com 0, ficam como estão."
 
 msgid "Pixels count as neighbours"
-msgstr "Los píxeles son vecinos"
+msgstr "Pixels considerados vizinhos"
 
-msgid ""
-"With 8, pixels touching only at a corner are joined into the same polygon."
-msgstr ""
-"Con 8, los píxeles que solo se tocan en una esquina se unen en el mesmo "
-"polígono."
+msgid "With 8, pixels touching only at a corner are joined into the same polygon."
+msgstr "Com 8, os pixels que se tocam apenas por um canto são unidos no mesmo polígono."
 
 msgid "Only along the sides (4)"
-msgstr "Solo por los lados (4)"
+msgstr "Apenas pelos lados (4)"
 
 msgid "Also at the corners (8)"
-msgstr "Também por las esquinas (8)"
+msgstr "Também pelos cantos (8)"
 
 msgid "Connect a classified raster first."
-msgstr "Conecta primero un raster clasificado."
+msgstr "Conecte um raster classificado primeiro."
 
 msgid "The minimum area must be a number greater than or equal to 0."
-msgstr "El área mínima debe ser un número mayor o igual que 0."
+msgstr "A área mínima deve ser um número maior ou igual a 0."
 
 msgid "The simplification must be a number greater than or equal to 0."
-msgstr "La simplificación debe ser un número mayor o igual que 0."
+msgstr "A simplificação deve ser um número maior ou igual a 0."
 
 msgid "The workspaces and layer groups could not be loaded."
-msgstr "No se han podido cargar los workspaces y los grupos de camadas."
+msgstr "Não foi possível carregar os espaços de trabalho e os grupos de camadas."
 
 msgid "Publish Raster"
 msgstr "Publicar raster"
 
-msgid ""
-"Publishes the raster as a layer, ready to add to a project. The classes get "
-"a colour style."
-msgstr ""
-"Publica el raster como una camada, lista para adicionar a un proyecto. Las "
-"clases reciben un estilo de colores."
+msgid "Publishes the raster as a layer, ready to add to a project. The classes get a colour style."
+msgstr "Publica o raster como uma camada, pronta para adicionar a um projeto. As classes recebem um estilo de cores."
 
 msgid "Workflow"
 msgstr "Fluxo ETL"
@@ -1840,100 +1726,70 @@ msgid "Layer group"
 msgstr "Grupo de camadas"
 
 msgid "Layer title"
-msgstr "Título de la camada"
+msgstr "Título da camada"
 
 msgid "Layer name"
-msgstr "Nome de la camada"
+msgstr "Nome da camada"
 
-msgid ""
-"Letters, digits and underscores. If you leave it empty it is made from the "
-"title."
-msgstr ""
-"Letras, dígitos y guiones bajos. Si lo dejas vacío se crea a partir del "
-"título."
+msgid "Letters, digits and underscores. If you leave it empty it is made from the title."
+msgstr "Letras, dígitos e sublinhados. Se deixar vazio, é gerado a partir do título."
 
 msgid "If the layer already exists"
-msgstr "Si la camada já existe"
+msgstr "Se a camada já existir"
 
-msgid ""
-"Replacing keeps the layer, its permissions and its style: only the raster "
-"changes. If the classes change, check the style."
-msgstr ""
-"Al reemplazar se conservan la camada, sus permisos y su estilo: solo cambia "
-"el raster. Si cambian las clases, revisa el estilo."
+msgid "Replacing keeps the layer, its permissions and its style: only the raster changes. If the classes change, check the style."
+msgstr "Ao substituir, a camada, suas permissões e seu estilo são mantidos: só o raster muda. Se as classes mudarem, revise o estilo."
 
 msgid "Public layer"
 msgstr "Camada pública"
 
 msgid "Replace its raster"
-msgstr "Reemplazar su raster"
+msgstr "Substituir o raster"
 
 msgid "Stop with an error"
-msgstr "Parar con un error"
+msgstr "Parar com um erro"
 
 msgid "Loading…"
-msgstr "Cargando…"
+msgstr "Carregando…"
 
 msgid "Connect a raster first."
-msgstr "Conecta primero un raster."
+msgstr "Conecte um raster primeiro."
 
 msgid "Choose the workspace."
-msgstr "Elige el workspace."
+msgstr "Escolha o espaço de trabalho."
 
 msgid "Choose the layer group."
-msgstr "Elige el grupo de camadas."
+msgstr "Escolha o grupo de camadas."
 
 msgid "Write a title or a name for the layer."
-msgstr "Escribe un título o un nome para la camada."
+msgstr "Escreva um título ou um nome para a camada."
 
-msgid ""
-"(1 + L) · (NIR − Red) / (NIR + Red + L). Like NDVI but less affected by bare"
-" soil. Needs reflectance values."
-msgstr ""
-"(1 + L) · (NIR − Rojo) / (NIR + Rojo + L). Como el NDVI pero menos afectado "
-"por el suelo desnudo. Necesita valores de reflectancia."
+msgid "(1 + L) · (NIR − Red) / (NIR + Red + L). Like NDVI but less affected by bare soil. Needs reflectance values."
+msgstr "(1 + L) · (NIR − Vermelho) / (NIR + Vermelho + L). Como o NDVI, mas menos afetado pelo solo exposto. Precisa de valores de reflectância."
 
-msgid ""
-"(A − B) / (A + B) for two bands you choose. Valid for any other normalized "
-"index."
-msgstr ""
-"(A − B) / (A + B) para dos bandas que elijas. Sirve para cualquier otro "
-"índice normalizado."
+msgid "(A − B) / (A + B) for two bands you choose. Valid for any other normalized index."
+msgstr "(A − B) / (A + B) para duas bandas que você escolher. Serve para qualquer outro índice normalizado."
 
 msgid "(Green − NIR) / (Green + NIR). High values mean water."
-msgstr "(Verde − NIR) / (Verde + NIR). Los valores altos indican agua."
+msgstr "(Verde − NIR) / (Verde + NIR). Valores altos indicam água."
 
 msgid "(NIR − Red) / (NIR + Red). High values mean healthy vegetation."
-msgstr ""
-"(NIR − Rojo) / (NIR + Rojo). Los valores altos indican vegetación sana."
+msgstr "(NIR − Vermelho) / (NIR + Vermelho). Valores altos indicam vegetação saudável."
 
-msgid ""
-"(SWIR − NIR) / (SWIR + NIR). High values mean built-up areas and bare soil."
-msgstr ""
-"(SWIR − NIR) / (SWIR + NIR). Los valores altos indican zonas construidas y "
-"suelo desnudo."
+msgid "(SWIR − NIR) / (SWIR + NIR). High values mean built-up areas and bare soil."
+msgstr "(SWIR − NIR) / (SWIR + NIR). Valores altos indicam áreas construídas e solo exposto."
 
 msgid "0.5 is suitable for most cases."
-msgstr "0,5 sirve para la mayoría de los casos."
+msgstr "0,5 serve para a maioria dos casos."
 
-msgid ""
-"2.5 · (NIR − Red) / (NIR + 6 · Red − 7.5 · Blue + 1). Vegetation index that "
-"does not saturate in dense vegetation. Needs reflectance values."
-msgstr ""
-"2,5 · (NIR − Rojo) / (NIR + 6 · Rojo − 7,5 · Azul + 1). Índice de vegetación"
-" que no se satura en vegetación densa. Necesita valores de reflectancia."
+msgid "2.5 · (NIR − Red) / (NIR + 6 · Red − 7.5 · Blue + 1). Vegetation index that does not saturate in dense vegetation. Needs reflectance values."
+msgstr "2,5 · (NIR − Vermelho) / (NIR + 6 · Vermelho − 7,5 · Azul + 1). Índice de vegetação que não satura em vegetação densa. Precisa de valores de reflectância."
 
-msgid ""
-"Adds a band with a spectral index to the raster. The original bands are "
-"kept, so the new band can be used to train the model like any other. To add "
-"several indices, chain several nodes."
-msgstr ""
-"Añade al raster una banda con un índice espectral. Las bandas originales se "
-"conservan, así que la nova banda se puede usar para entrenar el modelo como "
-"cualquier otra. Para adicionar varios índices, encadena varios nodos."
+msgid "Adds a band with a spectral index to the raster. The original bands are kept, so the new band can be used to train the model like any other. To add several indices, chain several nodes."
+msgstr "Adiciona ao raster uma banda com um índice espectral. As bandas originais são mantidas, então a nova banda pode ser usada para treinar o modelo como qualquer outra. Para adicionar vários índices, encadeie vários nós."
 
 msgid "Applying it several times removes larger spots."
-msgstr "Aplicarlo varias veces elimina manchas más grandes."
+msgstr "Aplicá-lo várias vezes remove manchas maiores."
 
 msgid "Band A"
 msgstr "Banda A"
@@ -1942,218 +1798,172 @@ msgid "Band B"
 msgstr "Banda B"
 
 msgid "Block size"
-msgstr "Tamaño del bloque"
+msgstr "Tamanho do bloco"
 
 msgid "Blue"
 msgstr "Azul"
 
 msgid "Brightness (mean of all bands)"
-msgstr "Brillo (media de todas las bandas)"
+msgstr "Brilho (média de todas as bandas)"
 
 msgid "Choose a different band for each role."
-msgstr "Elige una banda distinta para cada papel."
+msgstr "Escolha uma banda diferente para cada papel."
 
 msgid "Choose the band for:"
-msgstr "Elige la banda para:"
+msgstr "Escolha a banda para:"
 
 msgid "Choose the index."
-msgstr "Elige el índice."
+msgstr "Escolha o índice."
 
 msgid "Clean Raster"
 msgstr "Limpar raster"
 
 msgid "Confidence"
-msgstr "Confianza"
+msgstr "Confiança"
 
 msgid "Confusion matrix"
-msgstr "Matriz de confusión"
+msgstr "Matriz de confusão"
 
 msgid "EVI - enhanced vegetation"
-msgstr "EVI - vegetación mejorado"
+msgstr "EVI - vegetação realçada"
 
-msgid ""
-"Each pixel takes the most frequent class of its neighbours. A bigger window "
-"cleans more but blurs small areas."
-msgstr ""
-"Cada píxel toma la clase más frecuente de sus vecinos. Una ventana mayor "
-"limpa más pero difumina las zonas pequeñas."
+msgid "Each pixel takes the most frequent class of its neighbours. A bigger window cleans more but blurs small areas."
+msgstr "Cada pixel assume a classe mais frequente entre seus vizinhos. Uma janela maior limpa mais, mas borra as áreas pequenas."
 
 msgid "Enter the block size, a number greater than 0."
-msgstr "Indica el tamaño del bloque, un número mayor que 0."
+msgstr "Informe o tamanho do bloco, um número maior que 0."
 
 msgid "Green"
 msgstr "Verde"
 
-msgid ""
-"Groups of connected pixels smaller than this are absorbed by their largest "
-"neighbour. The edges of the large areas are not changed."
-msgstr ""
-"Los grupos de píxeles conectados más pequeños que esto los absorbe su vecino"
-" mayor. Los bordes de las zonas grandes no cambian."
+msgid "Groups of connected pixels smaller than this are absorbed by their largest neighbour. The edges of the large areas are not changed."
+msgstr "Os grupos de pixels conectados menores que isto são absorvidos pelo seu maior vizinho. As bordas das áreas grandes não são alteradas."
 
 msgid "How quality is measured"
-msgstr "Cómo se mide la calidad"
+msgstr "Como a qualidade é medida"
 
 msgid "Index"
 msgstr "Índice"
 
 msgid "Leave sample polygons out"
-msgstr "Dejar fuera polígonos de muestra"
+msgstr "Deixar polígonos de amostra de fora"
 
 msgid "Leave spatial blocks out"
-msgstr "Dejar fuera bloques espaciales"
+msgstr "Deixar blocos espaciais de fora"
 
 msgid "Majority filter (smooths)"
-msgstr "Filtro de mayoría (suaviza)"
+msgstr "Filtro de maioria (suaviza)"
 
 msgid "Mean of all the bands of the raster."
-msgstr "Media de todas las bandas del raster."
+msgstr "Média de todas as bandas do raster."
 
 msgid "Method"
 msgstr "Método"
 
 msgid "Minimum patch size (keeps the edges)"
-msgstr "Tamaño mínimo de parche (conserva los bordes)"
+msgstr "Tamanho mínimo de mancha (mantém as bordas)"
 
 msgid "Minimum patch size (pixels)"
-msgstr "Tamaño mínimo del parche (píxeles)"
+msgstr "Tamanho mínimo da mancha (pixels)"
 
 msgid "NDBI - built-up areas"
-msgstr "NDBI - zonas construidas"
+msgstr "NDBI - áreas construídas"
 
 msgid "NDVI - vegetation"
-msgstr "NDVI - vegetación"
+msgstr "NDVI - vegetação"
 
 msgid "NDWI - water"
-msgstr "NDWI - agua"
+msgstr "NDWI - água"
 
 msgid "Name of the new band"
-msgstr "Nome de la banda nova"
+msgstr "Nome da nova banda"
 
 msgid "Near infrared (NIR)"
-msgstr "Infrarrojo cercano (NIR)"
+msgstr "Infravermelho próximo (NIR)"
 
-msgid ""
-"Neighbouring pixels look alike, so a random split is optimistic. Leaving out"
-" whole polygons or blocks gives a more honest estimate."
-msgstr ""
-"Los píxeles vecinos se parecen, así que reservar datos al azar es optimista."
-" Dejar fuera polígonos o bloques enteros da una estimación más honesta."
+msgid "Neighbouring pixels look alike, so a random split is optimistic. Leaving out whole polygons or blocks gives a more honest estimate."
+msgstr "Pixels vizinhos se parecem, por isso uma divisão aleatória é otimista. Deixar de fora polígonos ou blocos inteiros dá uma estimativa mais realista."
 
 msgid "Normalized difference of two bands"
-msgstr "Diferença normalizada de dos bandas"
+msgstr "Diferença normalizada de duas bandas"
 
 msgid "Number of rounds"
-msgstr "Número de rondas"
+msgstr "Número de rodadas"
 
 msgid "Random split"
-msgstr "Reserva aleatoria"
+msgstr "Divisão aleatória"
 
 msgid "Red"
-msgstr "Rojo"
+msgstr "Vermelho"
 
 msgid "Reflectance scale"
-msgstr "Escala de reflectancia"
+msgstr "Escala de reflectância"
 
-msgid ""
-"Removes the isolated pixels (\"salt and pepper\") of a classified raster. "
-"Use it between Predict Raster and Raster to Polygons."
-msgstr ""
-"Elimina los píxeles aislados (\"sal y pimienta\") de un raster clasificado. "
-"Úsalo entre Prever raster y Raster a polígonos."
+msgid "Removes the isolated pixels (\"salt and pepper\") of a classified raster. Use it between Predict Raster and Raster to Polygons."
+msgstr "Remove os pixels isolados (\"sal e pimenta\") de um raster classificado. Use-o entre Prever raster e Raster para polígonos."
 
 msgid "Repetitions"
-msgstr "Repeticiones"
+msgstr "Repetições"
 
 msgid "SAVI - vegetation, soil adjusted"
-msgstr "SAVI - vegetación, ajustado al suelo"
+msgstr "SAVI - vegetação, ajustado ao solo"
 
 msgid "Shortwave infrared (SWIR)"
-msgstr "Infrarrojo de onda corta (SWIR)"
+msgstr "Infravermelho de ondas curtas (SWIR)"
 
-msgid ""
-"Side of each square block, in the units of the raster coordinate system (for"
-" example metres)."
-msgstr ""
-"Lado de cada bloque cuadrado, en las unidades del sistema de coordenadas del"
-" raster (por ejemplo metros)."
+msgid "Side of each square block, in the units of the raster coordinate system (for example metres)."
+msgstr "Lado de cada bloco quadrado, nas unidades do sistema de coordenadas do raster (por exemplo, metros)."
 
 msgid "Soil adjustment (L)"
-msgstr "Ajuste del suelo (L)"
+msgstr "Ajuste do solo (L)"
 
 msgid "Spectral Index"
 msgstr "Índice espectral"
 
-msgid ""
-"The confusion matrix has one column per predicted class, named pred_ "
-"followed by the class."
-msgstr ""
-"La matriz de confusión tiene una columna por cada clase predicha, llamada "
-"pred_ seguido de la clase."
+msgid "The confusion matrix has one column per predicted class, named pred_ followed by the class."
+msgstr "A matriz de confusão tem uma coluna para cada classe prevista, chamada pred_ seguido da classe."
 
 msgid "The data is split into this many parts; each one is left out once."
-msgstr ""
-"Los datos se dividen en tantas partes; cada una se deja fuera una vez."
+msgstr "Os dados são divididos nesse número de partes; cada uma é deixada de fora uma vez."
 
 msgid "The minimum patch size must be a whole number of at least 2 pixels."
-msgstr ""
-"El tamaño mínimo del parche debe ser un número entero de al menos 2 píxeles."
+msgstr "O tamanho mínimo da mancha deve ser um número inteiro de pelo menos 2 pixels."
 
 msgid "The number of rounds must be between 2 and 10."
-msgstr "El número de rondas debe estar entre 2 y 10."
+msgstr "O número de rodadas deve estar entre 2 e 10."
 
 msgid "The reflectance scale must be a number greater than 0."
-msgstr "La escala de reflectancia debe ser un número mayor que 0."
+msgstr "A escala de reflectância deve ser um número maior que 0."
 
 msgid "The repetitions must be a whole number between 1 and 5."
-msgstr "Las repeticiones deben ser un número entero entre 1 y 5."
+msgstr "As repetições devem ser um número inteiro entre 1 e 5."
 
-msgid ""
-"The second output is a raster with how sure the model is of each pixel, from"
-" 0 to 1 (for a numeric model, the disagreement between the trees, in the "
-"units of the variable). It is always generated; connect it only if you need "
-"it."
-msgstr ""
-"La segunda salida es un raster con lo seguro que está el modelo de cada "
-"píxel, de 0 a 1 (en un modelo numérico, el desacuerdo entre los árboles, en "
-"las unidades de la variable). Se genera siempre; conéctala solo si la "
-"necesitas."
+msgid "The second output is a raster with how sure the model is of each pixel, from 0 to 1 (for a numeric model, the disagreement between the trees, in the units of the variable). It is always generated; connect it only if you need it."
+msgstr "A segunda saída é um raster com o grau de certeza do modelo em cada pixel, de 0 a 1 (em um modelo numérico, a discordância entre as árvores, nas unidades da variável). É sempre gerada; conecte-a apenas se precisar dela."
 
 msgid "The soil adjustment must be between 0 and 1."
-msgstr "El ajuste del suelo debe estar entre 0 y 1."
+msgstr "O ajuste do solo deve estar entre 0 e 1."
 
 msgid "This is how the band will appear in the following steps."
-msgstr "Así aparecerá la banda en los pasos siguientes."
+msgstr "É assim que a banda aparecerá nas etapas seguintes."
 
-msgid ""
-"Value that means 100% reflectance: 1 if the bands are already between 0 and "
-"1, 10000 for Sentinel-2 L2A or 255 for 8-bit images."
-msgstr ""
-"Valor que significa el 100 % de reflectancia: 1 si las bandas ya están entre"
-" 0 y 1, 10000 en Sentinel-2 L2A o 255 en imágenes de 8 bits."
+msgid "Value that means 100% reflectance: 1 if the bands are already between 0 and 1, 10000 for Sentinel-2 L2A or 255 for 8-bit images."
+msgstr "Valor que corresponde a 100% de reflectância: 1 se as bandas já estiverem entre 0 e 1, 10000 para Sentinel-2 L2A ou 255 para imagens de 8 bits."
 
 msgid "Window"
-msgstr "Ventana"
+msgstr "Janela"
 
 msgid "Add a new version (keeps the previous ones)"
-msgstr "Adicionar una versión nova (conserva las anteriores)"
+msgstr "Adicionar uma nova versão (mantém as anteriores)"
 
 msgid "All bands"
-msgstr "Todas las bandas"
+msgstr "Todas as bandas"
 
 msgid "Always regenerate it"
-msgstr "Regenerarlo siempre"
+msgstr "Sempre regenerá-lo"
 
-msgid ""
-"Applies the model to every row of a table (parcels, points, sections…). The "
-"result is the same table, geometry included, with two new columns: the "
-"prediction and how sure the model is (for a numeric model, the disagreement "
-"between the trees)."
-msgstr ""
-"Aplica el modelo a cada fila de una tabela (parcelas, puntos, tramos…). El "
-"resultado es la mesma tabela, con su geometria, y dos columnas nuevas: la "
-"predicción y lo seguro que está el modelo (en un modelo numérico, el "
-"desacuerdo entre los árboles)."
+msgid "Applies the model to every row of a table (parcels, points, sections…). The result is the same table, geometry included, with two new columns: the prediction and how sure the model is (for a numeric model, the disagreement between the trees)."
+msgstr "Aplica o modelo a cada linha de uma tabela (parcelas, pontos, trechos…). O resultado é a mesma tabela, com a geometria, e duas novas colunas: a previsão e o grau de certeza do modelo (em um modelo numérico, a discordância entre as árvores)."
 
 msgid "Assess Classification"
 msgstr "Avaliar classificação"
@@ -2165,168 +1975,124 @@ msgid "Band to publish"
 msgstr "Banda a publicar"
 
 msgid "Bilinear"
-msgstr "Bilineal"
+msgstr "Bilinear"
 
-msgid ""
-"Bilinear is smoother and suits imagery and continuous values. Nearest keeps "
-"the original values and is the one to use for classes."
-msgstr ""
-"Bilineal es más suave y sirve para imágenes y valores continuos. El vecino "
-"más próximo conserva los valores originales y es el que hay que usar con "
-"clases."
+msgid "Bilinear is smoother and suits imagery and continuous values. Nearest keeps the original values and is the one to use for classes."
+msgstr "Bilinear é mais suave e serve para imagens e valores contínuos. O vizinho mais próximo mantém os valores originais e é o que deve ser usado para classes."
 
 msgid "Choose the saved model."
-msgstr "Elige el modelo guardado."
+msgstr "Escolha o modelo salvo."
 
 msgid "Classes"
-msgstr "Clases"
+msgstr "Classes"
 
 msgid "Classification"
 msgstr "Classificação"
 
 msgid "Colour ramp: maximum"
-msgstr "Rampa de color: máximo"
+msgstr "Rampa de cores: máximo"
 
 msgid "Colour ramp: minimum"
-msgstr "Rampa de color: mínimo"
+msgstr "Rampa de cores: mínimo"
 
 msgid "Column of the validation samples with the real class of each one."
-msgstr "Columna de las muestras de validación con la clase real de cada una."
+msgstr "Coluna das amostras de validação com a classe real de cada uma."
 
 msgid "Combine Rasters"
 msgstr "Combinar rasters"
 
 msgid "Connect a table and a trained model."
-msgstr "Conecta una tabela y un modelo entrenado."
+msgstr "Conecte uma tabela e um modelo treinado."
 
 msgid "Connect a trained model first."
-msgstr "Conecta primero un modelo entrenado."
+msgstr "Conecte um modelo treinado primeiro."
 
 msgid "Connect and configure at least two rasters first."
-msgstr "Conecta y configura primero al menos dos raster."
+msgstr "Conecte e configure pelo menos dois rasters primeiro."
 
 msgid "Connect at least two rasters."
-msgstr "Conecta al menos dos raster."
+msgstr "Conecte pelo menos dois rasters."
 
 msgid "Connect the validation samples first."
-msgstr "Conecta primero las muestras de validación."
+msgstr "Conecte as amostras de validação primeiro."
 
 msgid "Delete the model and all its versions?"
-msgstr "¿Apagar el modelo y todas sus versiones?"
+msgstr "Excluir o modelo e todas as suas versões?"
 
 msgid "Delete the whole model"
-msgstr "Apagar el modelo entero"
+msgstr "Excluir o modelo inteiro"
 
 msgid "Delete this version"
-msgstr "Apagar esta versión"
+msgstr "Excluir esta versão"
 
 msgid "Delete this version of the model?"
-msgstr "¿Apagar esta versión del modelo?"
+msgstr "Excluir esta versão do modelo?"
 
 msgid "Description"
 msgstr "Descrição"
 
 msgid "Fill in both limits of the colour ramp, or leave both empty."
-msgstr "Rellena los dos límites de la rampa de color, o deja los dos vacíos."
+msgstr "Preencha os dois limites da rampa de cores ou deixe os dois vazios."
 
 msgid "For a raster with several bands. By default it is published as it is."
-msgstr "Para un raster con varias bandas. Por defecto se publica tal cual."
+msgstr "Para um raster com várias bandas. Por padrão, é publicado como está."
 
-msgid ""
-"For each class, \"precision\" is the accuracy for the user (of what the map "
-"says is that class, how much really is) and \"recall\" is the accuracy for "
-"the producer (of what really is that class, how much the map finds)."
-msgstr ""
-"En cada clase, \"precision\" es la exactitud del usuário (de lo que el mapa "
-"dice que es esa clase, cuánto lo es de verdad) y \"recall\" la exactitud del"
-" productor (de lo que realmente es esa clase, cuánto encuentra el mapa)."
+msgid "For each class, \"precision\" is the accuracy for the user (of what the map says is that class, how much really is) and \"recall\" is the accuracy for the producer (of what really is that class, how much the map finds)."
+msgstr "Para cada classe, \"precision\" é a exatidão do usuário (do que o mapa diz que é essa classe, quanto realmente é) e \"recall\" é a exatidão do produtor (do que realmente é essa classe, quanto o mapa encontra)."
 
 msgid "If the model already exists"
-msgstr "Si el modelo já existe"
+msgstr "Se o modelo já existir"
 
 msgid "It will be saved as:"
-msgstr "Se guardará como:"
+msgstr "Será salvo como:"
 
-msgid ""
-"Joins the bands of several rasters (for example an orthophoto and a terrain "
-"model with another resolution) into one. The first connected raster is the "
-"reference: the others are reprojected and resampled to its grid. Where a "
-"raster does not cover the reference, its bands have no data."
-msgstr ""
-"Une las bandas de varios raster (por ejemplo una ortofoto y un modelo del "
-"terreno con otra resolución) en uno solo. El primer raster conectado es la "
-"referencia: los demás se reproyectan y remuestrean a su cuadrícula. Donde un"
-" raster no cubre la referencia, sus bandas no tienen dato."
+msgid "Joins the bands of several rasters (for example an orthophoto and a terrain model with another resolution) into one. The first connected raster is the reference: the others are reprojected and resampled to its grid. Where a raster does not cover the reference, its bands have no data."
+msgstr "Junta as bandas de vários rasters (por exemplo, uma ortofoto e um modelo do terreno com outra resolução) em um só. O primeiro raster conectado é a referência: os demais são reprojetados e reamostrados para a sua grade. Onde um raster não cobre a referência, suas bandas ficam sem dados."
 
-msgid ""
-"Keeps the trained model so it can be applied later to other images or tables"
-" without training again. Models are private to the user who saves them."
-msgstr ""
-"Guarda el modelo entrenado para poder aplicarlo más tarde a otras imágenes o"
-" tabelas sin volver a entrenar. Los modelos son privados del usuário que los"
-" guarda."
+msgid "Keeps the trained model so it can be applied later to other images or tables without training again. Models are private to the user who saves them."
+msgstr "Guarda o modelo treinado para que possa ser aplicado depois a outras imagens ou tabelas sem treinar novamente. Os modelos são privados do usuário que os salva."
 
 msgid "Latest"
-msgstr "La última"
+msgstr "A mais recente"
 
-msgid ""
-"Latest always uses the most recent version, even if you save a newer one "
-"later."
-msgstr ""
-"La última usa siempre la versión más reciente, aunque guardes otra más nova "
-"depois."
+msgid "Latest always uses the most recent version, even if you save a newer one later."
+msgstr "A mais recente sempre usa a última versão, mesmo que você salve outra mais nova depois."
 
 msgid "Layer description"
-msgstr "Descrição de la camada"
+msgstr "Descrição da camada"
 
-msgid ""
-"Measures how good a classified raster is using validation samples that were "
-"NOT used to train the model: polygons (all their pixels) or points, each "
-"with its real class. It gives the overall accuracy, kappa, the accuracy of "
-"each class and the confusion matrix."
-msgstr ""
-"Mide la calidad de un raster clasificado con muestras de validación que NO "
-"se usaron para entrenar el modelo: polígonos (todos sus píxeles) o puntos, "
-"cada uno con su clase real. Da la exactitud global, el kappa, la exactitud "
-"de cada clase y la matriz de confusión."
+msgid "Measures how good a classified raster is using validation samples that were NOT used to train the model: polygons (all their pixels) or points, each with its real class. It gives the overall accuracy, kappa, the accuracy of each class and the confusion matrix."
+msgstr "Mede a qualidade de um raster classificado usando amostras de validação que NÃO foram usadas para treinar o modelo: polígonos (todos os seus pixels) ou pontos, cada um com sua classe real. Fornece a exatidão global, o kappa, a exatidão de cada classe e a matriz de confusão."
 
 msgid "Model name"
-msgstr "Nome del modelo"
+msgstr "Nome do modelo"
 
 msgid "Name of the prediction column"
-msgstr "Nome de la columna de predicción"
+msgstr "Nome da coluna de previsão"
 
 msgid "Nearest neighbour"
-msgstr "Vecino más próximo"
+msgstr "Vizinho mais próximo"
 
 msgid "Never touch it"
-msgstr "No tocarlo nunca"
+msgstr "Nunca alterá-lo"
 
-msgid ""
-"Only for rasters with values (not classes). The confidence always goes from "
-"0 to 1."
-msgstr ""
-"Solo para raster de valores (no de clases). La confianza va siempre de 0 a "
-"1."
+msgid "Only for rasters with values (not classes). The confidence always goes from 0 to 1."
+msgstr "Apenas para rasters de valores (não de classes). A confiança vai sempre de 0 a 1."
 
 msgid "Optional. For example the image, the date or the samples used."
-msgstr "Opcional. Por ejemplo la imagen, la data o las muestras usadas."
+msgstr "Opcional. Por exemplo, a imagem, a data ou as amostras usadas."
 
-msgid ""
-"Optional. Useful when several rasters have bands with the same name, for "
-"example two dates."
-msgstr ""
-"Opcional. Útil cuando varios raster tienen bandas con el mesmo nome, por "
-"ejemplo dos fechas."
+msgid "Optional. Useful when several rasters have bands with the same name, for example two dates."
+msgstr "Opcional. Útil quando vários rasters têm bandas com o mesmo nome, por exemplo, duas datas."
 
 msgid "Predict Table"
 msgstr "Prever tabela"
 
 msgid "Prefix for the bands of raster"
-msgstr "Prefijo de las bandas del raster"
+msgstr "Prefixo das bandas do raster"
 
 msgid "Raster 1 (reference)"
-msgstr "Raster 1 (referencia)"
+msgstr "Raster 1 (referência)"
 
 msgid "Raster 2"
 msgstr "Raster 2"
@@ -2338,18 +2104,16 @@ msgid "Raster 4"
 msgstr "Raster 4"
 
 msgid "Regression"
-msgstr "Regresión"
+msgstr "Regressão"
 
 msgid "Replace it (deletes the previous versions)"
-msgstr "Reemplazarlo (borra las versiones anteriores)"
+msgstr "Substituí-lo (exclui as versões anteriores)"
 
-msgid ""
-"Replacing keeps the layer and its permissions: only the raster changes."
-msgstr ""
-"Al reemplazar se conserva la camada y sus permisos: solo cambia el raster."
+msgid "Replacing keeps the layer and its permissions: only the raster changes."
+msgstr "Ao substituir, a camada e suas permissões são mantidas: só o raster muda."
 
 msgid "Resampling"
-msgstr "Remuestreo"
+msgstr "Reamostragem"
 
 msgid "Save Model"
 msgstr "Salvar modelo"
@@ -2358,78 +2122,61 @@ msgid "Saved Model"
 msgstr "Modelo salvo"
 
 msgid "Style when replacing"
-msgstr "Estilo al reemplazar"
+msgstr "Estilo ao substituir"
 
 msgid "Table"
 msgstr "Tabela"
 
 msgid "That model or version no longer exists."
-msgstr "Ese modelo o esa versión ya no existe."
+msgstr "Esse modelo ou versão não existe mais."
 
 msgid "The colour ramp limits must be numbers."
-msgstr "Los límites de la rampa de color deben ser números."
+msgstr "Os limites da rampa de cores devem ser números."
 
-msgid ""
-"The confidence goes in a column with the same name followed by _confidence. "
-"Rows with empty or non-numeric values in the variables are left without "
-"prediction."
-msgstr ""
-"La confianza va en una columna con el mesmo nome seguido de _confidence. Las"
-" linhas con valores vacíos o no numéricos en las variables se quedan sin "
-"predicción."
+msgid "The confidence goes in a column with the same name followed by _confidence. Rows with empty or non-numeric values in the variables are left without prediction."
+msgstr "A confiança vai em uma coluna com o mesmo nome seguido de _confidence. As linhas com valores vazios ou não numéricos nas variáveis ficam sem previsão."
 
 msgid "The maximum of the colour ramp must be greater than the minimum."
-msgstr "El máximo de la rampa de color debe ser mayor que el mínimo."
+msgstr "O máximo da rampa de cores deve ser maior que o mínimo."
 
 msgid "The model could not be deleted."
-msgstr "No se ha podido apagar el modelo."
+msgstr "Não foi possível excluir o modelo."
 
 msgid "The saved models could not be loaded."
-msgstr "No se han podido cargar los modelos guardados."
+msgstr "Não foi possível carregar os modelos salvos."
 
-msgid ""
-"The style created by this node is updated when the classes or the value "
-"range change. Classes that already existed keep their colour. A style you "
-"made yourself is never touched."
-msgstr ""
-"El estilo creado por este nodo se actualiza cuando cambian las clases o el "
-"rango de valores. Las clases que ya existían conservan su color. Un estilo "
-"que hayas hecho tú nunca se toca."
+msgid "The style created by this node is updated when the classes or the value range change. Classes that already existed keep their colour. A style you made yourself is never touched."
+msgstr "O estilo criado por este nó é atualizado quando as classes ou o intervalo de valores mudam. As classes que já existiam mantêm sua cor. Um estilo feito por você nunca é alterado."
 
 msgid "The table already has a column with that name. Choose another name."
-msgstr "La tabela ya tiene una columna con ese nome. Elige otro nome."
+msgstr "A tabela já tem uma coluna com esse nome. Escolha outro nome."
 
 msgid "The table does not have the columns the model was trained with:"
-msgstr "La tabela no tiene las columnas con las que se entrenó el modelo:"
+msgstr "A tabela não tem as colunas com as quais o modelo foi treinado:"
 
 msgid "The table has all the columns the model needs:"
-msgstr "La tabela tiene todas las columnas que necesita el modelo:"
+msgstr "A tabela tem todas as colunas de que o modelo precisa:"
 
 msgid "There are no saved models yet. Train one and save it with Save Model."
-msgstr ""
-"Todavía no hay modelos guardados. Entrena uno y guárdalo con Salvar modelo."
+msgstr "Ainda não há modelos salvos. Treine um e salve-o com Salvar modelo."
 
 msgid "Update it only if the classes or the range change"
-msgstr "Actualizarlo solo si cambian las clases o el rango"
+msgstr "Atualizá-lo apenas se as classes ou o intervalo mudarem"
 
-msgid ""
-"Uses a model saved earlier with Save Model, without training again. Connect "
-"it to Predict Raster or Predict Table."
-msgstr ""
-"Usa un modelo guardado antes con Salvar modelo, sin volver a entrenar. "
-"Conéctalo a Prever raster o a Prever tabela."
+msgid "Uses a model saved earlier with Save Model, without training again. Connect it to Predict Raster or Predict Table."
+msgstr "Usa um modelo salvo anteriormente com Salvar modelo, sem treinar novamente. Conecte-o a Prever raster ou a Prever tabela."
 
 msgid "Validation samples"
-msgstr "Muestras de validación"
+msgstr "Amostras de validação"
 
 msgid "Variables"
-msgstr "Variables"
+msgstr "Variáveis"
 
 msgid "Version"
-msgstr "Versión"
+msgstr "Versão"
 
 msgid "Write a name for the model."
-msgstr "Escribe un nome para el modelo."
+msgstr "Escreva um nome para o modelo."
 
 msgid "rows"
 msgstr "linhas"
@@ -2440,207 +2187,122 @@ msgstr "Recortar raster"
 msgid "Mask"
 msgstr "Máscara"
 
-msgid ""
-"Cuts a raster with a mask of polygons (a vector layer), keeping only your "
-"study area. If you want, it also changes the pixel size in the same step, "
-"which makes a large image much lighter."
-msgstr ""
-"Recorta un raster con una máscara de polígonos (una camada vectorial), "
-"dejando solo tu zona de estudio. Si quer, também cambia el tamaño de píxel "
-"en el mesmo paso, lo que aligera mucho una imagen grande."
+msgid "Cuts a raster with a mask of polygons (a vector layer), keeping only your study area. If you want, it also changes the pixel size in the same step, which makes a large image much lighter."
+msgstr "Recorta um raster com uma máscara de polígonos (uma camada vetorial), mantendo apenas a sua área de estudo. Se quiser, também altera o tamanho do pixel na mesma etapa, o que deixa uma imagem grande muito mais leve."
 
 msgid "What to keep"
-msgstr "Qué conservar"
+msgstr "O que manter"
 
-msgid ""
-"Inside the polygons only: what is outside has no data. The rectangle: the "
-"image is only cut to the extent of the polygons."
-msgstr ""
-"Solo dentro de los polígonos: lo que queda fuera no tiene dato. El "
-"rectángulo: la imagen solo se corta a la extensión de los polígonos."
+msgid "Inside the polygons only: what is outside has no data. The rectangle: the image is only cut to the extent of the polygons."
+msgstr "Apenas dentro dos polígonos: o que fica fora não tem dados. O retângulo: a imagem é apenas recortada na extensão dos polígonos."
 
 msgid "New pixel size"
-msgstr "Novo tamaño de píxel"
+msgstr "Novo tamanho de pixel"
 
 msgid "Keep the original"
-msgstr "Manter el original"
+msgstr "Manter o original"
 
-msgid ""
-"In the units of the raster coordinate system (metres in UTM). For example 1 "
-"for a 25 cm orthophoto: the result has 16 times fewer pixels. Empty = keep "
-"the original."
-msgstr ""
-"En las unidades del sistema de coordenadas del raster (metros en UTM). Por "
-"ejemplo 1 en una ortofoto de 25 cm: el resultado tiene 16 veces menos "
-"píxeles. Vacío = mantener el original."
+msgid "In the units of the raster coordinate system (metres in UTM). For example 1 for a 25 cm orthophoto: the result has 16 times fewer pixels. Empty = keep the original."
+msgstr "Nas unidades do sistema de coordenadas do raster (metros em UTM). Por exemplo, 1 para uma ortofoto de 25 cm: o resultado tem 16 vezes menos pixels. Vazio = manter o original."
 
 msgid "Resampling when the size changes"
-msgstr "Remuestreo al cambiar el tamaño"
+msgstr "Reamostragem ao mudar o tamanho"
 
-msgid ""
-"Average is the best way to reduce the size. A raster of classes always uses "
-"nearest neighbour, so classes are not mixed."
-msgstr ""
-"La media es la mejor forma de reducir el tamaño. Un raster de clases usa "
-"siempre el vecino más próximo, para no mezclar clases."
+msgid "Average is the best way to reduce the size. A raster of classes always uses nearest neighbour, so classes are not mixed."
+msgstr "A média é a melhor forma de reduzir o tamanho. Um raster de classes sempre usa o vizinho mais próximo, para não misturar classes."
 
 msgid "Inside the polygons only"
-msgstr "Solo dentro de los polígonos"
+msgstr "Apenas dentro dos polígonos"
 
 msgid "The rectangle that contains them"
-msgstr "El rectángulo que los contiene"
+msgstr "O retângulo que os contém"
 
 msgid "Average"
-msgstr "Media"
+msgstr "Média"
 
 msgid "Connect a raster and a mask of polygons first."
-msgstr "Conecta primero un raster y una máscara de polígonos."
+msgstr "Conecte um raster e uma máscara de polígonos primeiro."
 
 msgid "The pixel size must be a number greater than 0."
-msgstr "El tamaño de píxel debe ser un número mayor que 0."
+msgstr "O tamanho do pixel deve ser um número maior que 0."
 
 msgid "8-bit image (0-255), for example an orthophoto"
-msgstr "Imagen de 8 bits (0-255), por ejemplo una ortofoto"
+msgstr "Imagem de 8 bits (0-255), por exemplo uma ortofoto"
 
 msgid "A third of the variables"
-msgstr "Un tercio de las variables"
+msgstr "Um terço das variáveis"
 
-msgid ""
-"Added to the value before dividing by the scale (for example -1000 in "
-"Sentinel-2 L2A)."
-msgstr ""
-"Se suma al valor antes de dividir por la escala (por ejemplo -1000 en "
-"Sentinel-2 L2A)."
+msgid "Added to the value before dividing by the scale (for example -1000 in Sentinel-2 L2A)."
+msgstr "É somado ao valor antes de dividir pela escala (por exemplo, -1000 no Sentinel-2 L2A)."
 
 msgid "All the variables (bagging)"
-msgstr "Todas las variables (bagging)"
+msgstr "Todas as variáveis (bagging)"
 
 msgid "Areas"
-msgstr "Superficies"
+msgstr "Áreas"
 
-msgid ""
-"At least 50 per class is the usual recommendation; more points give narrower"
-" intervals. Small classes get all their pixels if they have fewer."
-msgstr ""
-"Lo habitual es recomendar al menos 50 por clase; con más puntos, los "
-"intervalos son más estrechos. Las clases pequeñas aportan todos sus píxeles "
-"si tienen menos."
+msgid "At least 50 per class is the usual recommendation; more points give narrower intervals. Small classes get all their pixels if they have fewer."
+msgstr "A recomendação habitual é de pelo menos 50 por classe; mais pontos dão intervalos mais estreitos. As classes pequenas recebem todos os seus pixels se tiverem menos."
 
 msgid "Automatic (sample polygons out when possible)"
-msgstr "Automática (dejando fuera polígonos cuando se pueda)"
+msgstr "Automático (deixando polígonos de amostra de fora quando possível)"
 
 msgid "Automatic (√p in classification, p/3 in regression)"
-msgstr "Automático (√p en clasificación, p/3 en regresión)"
+msgstr "Automático (√p em classificação, p/3 em regressão)"
 
-msgid ""
-"Automatic follows Breiman (2001): the square root of the number of variables"
-" in classification and a third of them in regression. All of them is not a "
-"random forest but bagged trees."
-msgstr ""
-"Automático sigue a Breiman (2001): la raíz cuadrada del número de variables "
-"en clasificación y un tercio en regresión. Usar todas no es un bosque "
-"aleatorio sino un conjunto de árboles por bagging."
+msgid "Automatic follows Breiman (2001): the square root of the number of variables in classification and a third of them in regression. All of them is not a random forest but bagged trees."
+msgstr "Automático segue Breiman (2001): a raiz quadrada do número de variáveis em classificação e um terço delas em regressão. Usar todas não é uma floresta aleatória, mas árvores com bagging."
 
 msgid "Certainty"
-msgstr "Seguridad"
+msgstr "Certeza"
 
 msgid "Choose the column with the real class."
-msgstr "Elige la columna con la clase real."
+msgstr "Escolha a coluna com a classe real."
 
 msgid "Column with the real class"
-msgstr "Columna con la clase real"
+msgstr "Coluna com a classe real"
 
 msgid "Confidence level"
-msgstr "Nivel de confianza"
+msgstr "Nível de confiança"
 
 msgid "Connect the reference points first."
-msgstr "Conecta primero los puntos de referencia."
+msgstr "Conecte os pontos de referência primeiro."
 
 msgid "Custom (scale and offset)"
-msgstr "Personalizada (escala y offset)"
+msgstr "Personalizada (escala e offset)"
 
 msgid "Estimate Areas"
 msgstr "Estimar áreas"
 
-msgid ""
-"Estimates the real area of each class, correcting the errors of the map with"
-" reference points, and gives its confidence interval (Olofsson et al., "
-"2014). Counting the pixels of a class gives a biased area; this is the "
-"recommended way to report areas."
-msgstr ""
-"Estima la superficie real de cada clase corrigiendo los errores del mapa con"
-" puntos de referencia, y da su intervalo de confianza (Olofsson et al., "
-"2014). Contar los píxeles de una clase da una superficie sesgada; esta es la"
-" forma recomendada de dar superficies."
+msgid "Estimates the real area of each class, correcting the errors of the map with reference points, and gives its confidence interval (Olofsson et al., 2014). Counting the pixels of a class gives a biased area; this is the recommended way to report areas."
+msgstr "Estima a área real de cada classe, corrigindo os erros do mapa com pontos de referência, e fornece seu intervalo de confiança (Olofsson et al., 2014). Contar os pixels de uma classe dá uma área enviesada; esta é a forma recomendada de informar áreas."
 
-msgid ""
-"For a statistically valid accuracy of the map, the samples must be a random "
-"sample stratified by class (see Stratified Sample). Hand-drawn polygons only"
-" give an indication."
-msgstr ""
-"Para una exactitud del mapa estadísticamente válida, las muestras deben ser "
-"una muestra aleatoria estratificada por clase (ver Muestreo estratificado). "
-"Los polígonos dibujados a mano solo dan una orientación."
+msgid "For a statistically valid accuracy of the map, the samples must be a random sample stratified by class (see Stratified Sample). Hand-drawn polygons only give an indication."
+msgstr "Para uma exatidão do mapa estatisticamente válida, as amostras devem ser uma amostra aleatória estratificada por classe (veja Amostra estratificada). Polígonos desenhados à mão dão apenas uma indicação."
 
-msgid ""
-"How to turn the values of the image into reflectance (0-1) before computing "
-"the index: reflectance = (value + offset) / scale. With an offset "
-"(Sentinel-2 since 2022, Landsat Collection 2) not even the NDVI is right "
-"without it. Orthophotos (PNOA) are not calibrated reflectance: the index is "
-"useful to classify one image, not as a physical measure to compare dates or "
-"sheets."
-msgstr ""
-"Cómo convertir los valores de la imagen en reflectancia (0-1) antes de "
-"calcular el índice: reflectancia = (valor + offset) / escala. Con offset "
-"(Sentinel-2 desde 2022, Landsat Colección 2) ni siquiera el NDVI es correcto"
-" sin convertir. Las ortofotos (PNOA) no son reflectancia calibrada: el "
-"índice sirve para clasificar una imagen, no como medida física para comparar"
-" fechas u hojas."
+msgid "How to turn the values of the image into reflectance (0-1) before computing the index: reflectance = (value + offset) / scale. With an offset (Sentinel-2 since 2022, Landsat Collection 2) not even the NDVI is right without it. Orthophotos (PNOA) are not calibrated reflectance: the index is useful to classify one image, not as a physical measure to compare dates or sheets."
+msgstr "Como converter os valores da imagem em reflectância (0-1) antes de calcular o índice: reflectância = (valor + offset) / escala. Com offset (Sentinel-2 desde 2022, Landsat Coleção 2), nem mesmo o NDVI fica correto sem a conversão. As ortofotos (PNOA) não são reflectância calibrada: o índice serve para classificar uma imagem, não como medida física para comparar datas ou folhas."
 
 msgid "Landsat Collection 2 level 2: value × 0.0000275 - 0.2"
-msgstr "Landsat Colección 2 nivel 2: valor × 0,0000275 - 0,2"
+msgstr "Landsat Coleção 2 nível 2: valor × 0,0000275 - 0,2"
 
-msgid ""
-"Measures how good a classified raster is using validation samples that were "
-"NOT used to train the model: polygons (all their pixels) or points, each "
-"with its real class. It gives the overall accuracy, the accuracy of each "
-"class, the confusion matrix and 95 % intervals obtained by resampling whole "
-"samples (bootstrap)."
-msgstr ""
-"Mide la calidad de un raster clasificado con muestras de validación que NO "
-"se usaron para entrenar el modelo: polígonos (todos sus píxeles) o puntos, "
-"cada uno con su clase real. Da la exactitud global, la exactitud de cada "
-"clase, la matriz de confusión e intervalos del 95 % obtenidos remuestreando "
-"muestras enteras (bootstrap)."
+msgid "Measures how good a classified raster is using validation samples that were NOT used to train the model: polygons (all their pixels) or points, each with its real class. It gives the overall accuracy, the accuracy of each class, the confusion matrix and 95 % intervals obtained by resampling whole samples (bootstrap)."
+msgstr "Mede a qualidade de um raster classificado usando amostras de validação que NÃO foram usadas para treinar o modelo: polígonos (todos os seus pixels) ou pontos, cada um com sua classe real. Fornece a exatidão global, a exatidão de cada classe, a matriz de confusão e intervalos de 95 % obtidos reamostrando amostras inteiras (bootstrap)."
 
 msgid "Offset"
 msgstr "Offset"
 
-msgid ""
-"Picks random points from each class of a classified map, all pixels of a "
-"class with the same chance. You then write the real class of each point in "
-"the \"reference\" column (in the field, or looking at an orthophoto) and use"
-" them in Estimate Areas. This is the sampling design that makes accuracy and"
-" areas statistically valid."
-msgstr ""
-"Elige puntos al azar de cada clase de un mapa clasificado, con la mesma "
-"probabilidad para todos los píxeles de la clase. Depois escribes la clase "
-"real de cada punto en la columna \"reference\" (en campo o mirando una "
-"ortofoto) y los usas en Estimar superficies. Es el diseño de muestreo que "
-"hace estadísticamente válidas la exactitud y las superficies."
+msgid "Picks random points from each class of a classified map, all pixels of a class with the same chance. You then write the real class of each point in the \"reference\" column (in the field, or looking at an orthophoto) and use them in Estimate Areas. This is the sampling design that makes accuracy and areas statistically valid."
+msgstr "Escolhe pontos aleatórios de cada classe de um mapa classificado, com a mesma probabilidade para todos os pixels de uma classe. Depois, você escreve a classe real de cada ponto na coluna \"reference\" (em campo ou observando uma ortofoto) e os usa em Estimar áreas. Este é o desenho amostral que torna a exatidão e as áreas estatisticamente válidas."
 
 msgid "Points per class"
-msgstr "Puntos por clase"
+msgstr "Pontos por classe"
 
 msgid "Reference points"
-msgstr "Puntos de referencia"
+msgstr "Pontos de referência"
 
-msgid ""
-"SAVI and EVI need reflectance values between 0 and 1: choose how to convert "
-"the image, unless it already is."
-msgstr ""
-"SAVI y EVI necesitan valores de reflectancia entre 0 y 1: elige cómo "
-"convertir la imagen, salvo que ya lo sea."
+msgid "SAVI and EVI need reflectance values between 0 and 1: choose how to convert the image, unless it already is."
+msgstr "SAVI e EVI precisam de valores de reflectância entre 0 e 1: escolha como converter a imagem, a menos que ela já esteja assim."
 
 msgid "Sentinel-2 L2A before 2022: value / 10000"
 msgstr "Sentinel-2 L2A anterior a 2022: valor / 10000"
@@ -2649,80 +2311,64 @@ msgid "Sentinel-2 L2A since 2022: (value - 1000) / 10000"
 msgstr "Sentinel-2 L2A desde 2022: (valor - 1000) / 10000"
 
 msgid "Square root of the number of variables"
-msgstr "Raíz cuadrada del número de variables"
+msgstr "Raiz quadrada do número de variáveis"
 
 msgid "Stratified Sample"
 msgstr "Amostra estratificada"
 
 msgid "The offset must be a number."
-msgstr "El offset debe ser un número."
+msgstr "O offset deve ser um número."
 
-msgid ""
-"The points must come from a random sample stratified by map class, such as "
-"the one made by Stratified Sample."
-msgstr ""
-"Los puntos deben venir de una muestra aleatoria estratificada por clase del "
-"mapa, como la que hace Muestreo estratificado."
+msgid "The points must come from a random sample stratified by map class, such as the one made by Stratified Sample."
+msgstr "Os pontos devem vir de uma amostra aleatória estratificada por classe do mapa, como a gerada por Amostra estratificada."
 
 msgid "The points per class must be a whole number of at least 2."
-msgstr "Los puntos por clase deben ser un número entero de al menos 2."
+msgstr "Os pontos por classe devem ser um número inteiro de pelo menos 2."
 
 msgid "The same seed gives the same points every time."
-msgstr "Con la mesma semilla salen siempre los mismos puntos."
+msgstr "A mesma semente gera sempre os mesmos pontos."
 
-msgid ""
-"The second output (Certainty) says how sure the model is of each pixel: the "
-"share of votes of the trees for the chosen class, from 0 to 1. It is a "
-"relative indicator, not a calibrated probability. For a numeric model it is "
-"the spread between the trees, in the units of the variable, which is smaller"
-" than a real prediction interval. It is always generated; connect it only if"
-" you need it."
-msgstr ""
-"La segunda salida (Seguridad) indica lo seguro que está el modelo de cada "
-"píxel: la proporción de votos de los árboles para la clase elegida, de 0 a "
-"1. Es un indicador relativo, no una probabilidad calibrada. En un modelo "
-"numérico es la dispersión entre los árboles, en las unidades de la variable,"
-" que es menor que un intervalo de predicción real. Se genera siempre; "
-"conéctala solo si la necesitas."
+msgid "The second output (Certainty) says how sure the model is of each pixel: the share of votes of the trees for the chosen class, from 0 to 1. It is a relative indicator, not a calibrated probability. For a numeric model it is the spread between the trees, in the units of the variable, which is smaller than a real prediction interval. It is always generated; connect it only if you need it."
+msgstr "A segunda saída (Certeza) indica o grau de certeza do modelo em cada pixel: a proporção de votos das árvores para a classe escolhida, de 0 a 1. É um indicador relativo, não uma probabilidade calibrada. Em um modelo numérico, é a dispersão entre as árvores, nas unidades da variável, que é menor que um intervalo de previsão real. É sempre gerada; conecte-a apenas se precisar dela."
 
 msgid "Use them as they are (already reflectance, or only to classify)"
-msgstr "Usarlos tal cual (ya son reflectancia, o solo para clasificar)"
+msgstr "Usá-los como estão (já são reflectância, ou apenas para classificar)"
 
 msgid "Value that means 100% reflectance."
-msgstr "Valor que equivale al 100 % de reflectancia."
+msgstr "Valor que corresponde a 100% de reflectância."
 
 msgid "Values of the image"
-msgstr "Valores de la imagen"
+msgstr "Valores da imagem"
 
 msgid "Variables tried at each split"
-msgstr "Variables por división"
+msgstr "Variáveis testadas em cada divisão"
 
 msgid "Show node on the canvas"
-msgstr "Ver el nodo en el canvas"
+msgstr "Mostrar o nó no canvas"
 
 msgid "Copy"
 msgstr "Copiar"
 
 msgid "Edit and resend"
-msgstr "Editar y reenviar"
+msgstr "Editar e reenviar"
 
 msgid "Ask again"
-msgstr "Volver a preguntar"
+msgstr "Perguntar novamente"
 
 msgid "Regenerate answer"
-msgstr "Regenerar la respuesta"
+msgstr "Regenerar a resposta"
 
 msgid "Stop"
-msgstr "Detener"
+msgstr "Parar"
 
 msgid "Send"
 msgstr "Enviar"
 
 msgid "Conversation with the ETL assistant"
-msgstr "Conversa con el asistente ETL"
+msgstr "Conversa com o assistente ETL"
 
 msgid "You"
-msgstr "Tú"
+msgstr "Você"
 
 msgid "Assistant"
 msgstr "Assistente"
@@ -2731,187 +2377,184 @@ msgid "Thinking…"
 msgstr "Pensando…"
 
 msgid "Stopped. The canvas has not changed."
-msgstr "Detenido. El canvas no ha cambiado."
+msgstr "Parado. O canvas não foi alterado."
 
 msgid "Delete the whole conversation?"
-msgstr "¿Apagar toda la conversa?"
+msgstr "Excluir toda a conversa?"
 
 msgid "Checking the available connections"
-msgstr "Consultando las conexões disponibles"
+msgstr "Verificando as conexões disponíveis"
 
 msgid "Listing the tables of"
-msgstr "Listando las tabelas de"
+msgstr "Listando as tabelas de"
 
 msgid "Listing the schemas of"
-msgstr "Listando los esquemas de"
+msgstr "Listando os esquemas de"
 
 msgid "Reading the columns of"
-msgstr "Leyendo las columnas de"
+msgstr "Lendo as colunas de"
 
 msgid "Reading the node specs"
-msgstr "Leyendo las fichas de los nodos"
+msgstr "Lendo as especificações dos nós"
 
 msgid "Looking for files"
-msgstr "Buscando arquivos"
+msgstr "Procurando arquivos"
 
 msgid "Looking for files in"
-msgstr "Buscando arquivos en"
+msgstr "Procurando arquivos em"
 
 msgid "Reading the nodes"
-msgstr "Leyendo los nodos"
+msgstr "Lendo os nós"
 
 msgid "Checking the flow"
-msgstr "Revisando el flujo"
+msgstr "Verificando o fluxo"
 
 msgid "Validating the proposal"
-msgstr "Validando la propuesta"
+msgstr "Validando a proposta"
 
 msgid "Working…"
-msgstr "Trabajando…"
+msgstr "Trabalhando…"
 
 msgid "Problems in the flow"
-msgstr "Problemas del flujo"
+msgstr "Problemas no fluxo"
 
 msgid "Configure node"
-msgstr "Configurar"
+msgstr "Configurar nó"
 
 msgid "Fix problem"
-msgstr "Arreglar"
+msgstr "Corrigir problema"
 
 msgid "Fix all problems"
-msgstr "Arreglar todo"
+msgstr "Corrigir todos"
 
 msgid "The node is not on the canvas. Apply the changes first."
-msgstr "El nodo no está en el canvas. Aplica antes los cambios."
+msgstr "O nó não está no canvas. Aplique as alterações primeiro."
 
 msgid "Fix this problem:"
-msgstr "Arregla este problema:"
+msgstr "Corrija este problema:"
 
 msgid "Fix these problems:"
-msgstr "Arregla estos problemas:"
+msgstr "Corrija estes problemas:"
 
 msgid "The assistant needs to know"
-msgstr "Necesito estos datos"
+msgstr "O assistente precisa saber"
 
 msgid "Answer questions"
 msgstr "Responder"
 
 msgid "Other answer…"
-msgstr "Otra respuesta…"
+msgstr "Outra resposta…"
 
 msgid "Write the answer…"
-msgstr "Escribe la respuesta…"
+msgstr "Escreva a resposta…"
 
 msgid "Other…"
-msgstr "Otro…"
+msgstr "Outro…"
 
 msgid "Search…"
 msgstr "Buscar…"
 
 msgid "Answered in the text box."
-msgstr "Respondido en el cuadro de texto."
+msgstr "Respondido na caixa de texto."
 
 msgid "Change this assumption"
-msgstr "Cambiar esta suposición"
+msgstr "Alterar esta suposição"
 
 msgid "Apply the changes first."
-msgstr "Aplica antes los cambios."
+msgstr "Aplique as alterações primeiro."
 
 msgid "These changes are no longer on the canvas."
-msgstr "Estos cambios ya no están en el canvas."
+msgstr "Estas alterações não estão mais no canvas."
 
 msgid "Choose a value"
-msgstr "Elegir"
+msgstr "Escolher um valor"
 
 msgid "Choose an option…"
-msgstr "Elige una opción…"
+msgstr "Escolha uma opção…"
 
 msgid "Choose the connection of the node first."
-msgstr "Elige antes la conexão del nodo."
+msgstr "Escolha primeiro a conexão do nó."
 
 msgid "Choose the schema of the node first."
-msgstr "Elige antes el esquema del nodo."
+msgstr "Escolha primeiro o esquema do nó."
 
 msgid "There are no options available."
-msgstr "No hay opciones disponibles."
+msgstr "Não há opções disponíveis."
 
 msgid "The options could not be loaded."
-msgstr "No se han podido cargar las opciones."
+msgstr "Não foi possível carregar as opções."
 
 msgid "Value chosen:"
-msgstr "Valor elegido:"
+msgstr "Valor escolhido:"
 
 msgid "Add a PostGIS output"
-msgstr "Adicionar una salida a PostGIS"
+msgstr "Adicionar uma saída para PostGIS"
 
 msgid "Add an output to a new PostGIS table at the end of the flow."
-msgstr "Añade una salida a una tabela nova de PostGIS al final del flujo."
+msgstr "Adicione uma saída para uma nova tabela do PostGIS ao final do fluxo."
 
 msgid "Explain the flow"
-msgstr "Explicar el flujo"
+msgstr "Explicar o fluxo"
 
 msgid "Explain what the flow on the canvas does, step by step."
 msgstr "Explique o que o fluxo no canvas faz, passo a passo."
 
 msgid "Review the flow"
-msgstr "Revisar el flujo"
+msgstr "Revisar o fluxo"
 
-msgid ""
-"Review the flow and tell me which parameters are missing or may cause "
-"errors."
-msgstr "Revisa el flujo y dime qué parámetros faltan o pueden dar errores."
+msgid "Review the flow and tell me which parameters are missing or may cause errors."
+msgstr "Revise o fluxo e me diga quais parâmetros faltam ou podem causar erros."
 
 msgid "Create the flow"
-msgstr "Criar el flujo"
+msgstr "Criar o fluxo"
 
 msgid "Ask the assistant"
-msgstr "Preguntar al asistente"
+msgstr "Perguntar ao assistente"
 
 msgid "CSV file"
 msgstr "Arquivo CSV"
 
 msgid "You have no PostGIS connections available."
-msgstr "No tienes conexões PostGIS disponibles."
+msgstr "Você não tem conexões PostGIS disponíveis."
 
 msgid "Cancel"
 msgstr "Cancelar"
 
 msgid "You have no connections available."
-msgstr "No tienes conexões disponibles."
+msgstr "Você não tem conexões disponíveis."
 
 msgid "Change file"
-msgstr "Cambiar arquivo"
+msgstr "Trocar arquivo"
 
 msgid "Create a new data store…"
-msgstr "Criar un almacén novo…"
+msgstr "Criar um novo armazém de dados…"
 
 msgid "Where to create the table"
-msgstr "Dónde criar la tabela"
+msgstr "Onde criar a tabela"
 
 msgid "Load the CSV file {file} into a new table of the data store {store}."
-msgstr "Carga el arquivo CSV {file} en una tabela nova del almacén {store}."
+msgstr "Carregue o arquivo CSV {file} em uma nova tabela do armazém de dados {store}."
 
 msgid "The run failed"
-msgstr "La execução ha fallado"
+msgstr "A execução falhou"
 
 msgid "Node:"
-msgstr "Nodo:"
+msgstr "Nó:"
 
 msgid "Copy error"
-msgstr "Copiar error"
+msgstr "Copiar erro"
 
 msgid "Copied"
 msgstr "Copiado"
 
 msgid "The last run failed. See the details above the canvas."
-msgstr "La última execução ha fallado. Consulta el detalle encima del canvas."
+msgstr "A última execução falhou. Veja os detalhes acima do canvas."
 
 msgid "The flow failed with this error. Explain the cause and how to fix it:"
-msgstr ""
-"El flujo ha fallado con este error. Explica la causa y cómo arreglarlo:"
+msgstr "O fluxo falhou com este erro. Explique a causa e como corrigi-lo:"
 
 msgid "The columns of the node could not be read:"
-msgstr "No se han podido leer las columnas del nodo:"
+msgstr "Não foi possível ler as colunas do nó:"
 
 msgid "Publish Layer"
 msgstr "Publicar camada"
@@ -2920,33 +2563,25 @@ msgid "Layer"
 msgstr "Camada"
 
 msgid "Data store"
-msgstr "Almacén"
+msgstr "Armazém de dados"
 
-msgid ""
-"Saves the table in a data store and publishes it as a layer with a default "
-"style."
-msgstr ""
-"Guarda la tabela en un almacén y la publica como camada con un estilo por "
-"defecto."
+msgid "Saves the table in a data store and publishes it as a layer with a default style."
+msgstr "Salva a tabela em um armazém de dados e a publica como camada com um estilo padrão."
 
-msgid ""
-"Replacing keeps the layer, its style and its permissions: only the data "
-"changes."
-msgstr ""
-"Al reemplazar se conservan la camada, su estilo y sus permisos: solo cambian"
-" los datos."
+msgid "Replacing keeps the layer, its style and its permissions: only the data changes."
+msgstr "Ao substituir, a camada, seu estilo e suas permissões são mantidos: só os dados mudam."
 
 msgid "Replace its data"
-msgstr "Reemplazar sus datos"
+msgstr "Substituir os dados"
 
 msgid "Choose the data store."
-msgstr "Elige el almacén."
+msgstr "Escolha o armazém de dados."
 
 msgid "The data stores and layer groups could not be loaded."
-msgstr "No se han podido cargar los almacenes y grupos de camadas."
+msgstr "Não foi possível carregar os armazéns de dados e os grupos de camadas."
 
 msgid "That file is not valid. Choose a file of type:"
-msgstr "Ese arquivo no es válido. Elige un arquivo de tipo:"
+msgstr "Esse arquivo não é válido. Escolha um arquivo do tipo:"
 
 msgid "{done} of {total}"
 msgstr "{done} de {total}"
@@ -3006,10 +2641,10 @@ msgid "e.g. at most 15 words"
 msgstr "p. ex. no máximo 15 palavras"
 
 msgid "The distinct values of the attribute are sent to the language model configured in GeoCopilot. Values it cannot resolve are left empty. Review the result before using it."
-msgstr "Os valores distintos do atributo são enviados ao modelo de linguagem configurado no GeoCopilot. Os que não conseguir resolver ficam vazios. Reveja o resultado antes de o usar."
+msgstr "Os valores distintos do atributo são enviados ao modelo de linguagem configurado no GeoCopilot. Os que ele não conseguir resolver ficam vazios. Revise o resultado antes de usá-lo."
 
 msgid "Write what to do with the text: translate, classify, extract, normalize or summarize. You can ask for several results at once. The distinct values are sent to the language model configured in GeoCopilot; unresolved values stay empty."
-msgstr "Escreva o que fazer com o texto: traduzir, classificar, extrair, normalizar ou resumir. Pode pedir vários resultados de uma vez. Os valores distintos são enviados ao modelo de linguagem configurado no GeoCopilot; os não resolvidos ficam vazios."
+msgstr "Escreva o que fazer com o texto: traduzir, classificar, extrair, normalizar ou resumir. Você pode pedir vários resultados de uma vez. Os valores distintos são enviados ao modelo de linguagem configurado no GeoCopilot; os não resolvidos ficam vazios."
 
 msgid "Example: Translate to English and Portuguese; new fields are _en and _pt"
 msgstr "Exemplo: Traduza para inglês e português; os novos campos são _en e _pt"
@@ -3024,7 +2659,7 @@ msgid "e.g. name_en, name_pt"
 msgstr "p. ex. name_en, name_pt"
 
 msgid "Filled automatically from suffixes like _en and _pt in the instruction; you can edit them."
-msgstr "São preenchidos automaticamente a partir de sufixos como _en e _pt na instrução; pode editá-los."
+msgstr "São preenchidos automaticamente a partir de sufixos como _en e _pt na instrução; você pode editá-los."
 
 msgid "Write what to do with the text."
 msgstr "Escreva o que fazer com o texto."
@@ -3033,7 +2668,7 @@ msgid "Indicate the new attributes (for example name_en, name_pt, or suffixes _e
 msgstr "Indique os atributos novos (por exemplo name_en, name_pt, ou sufixos _en e _pt na instrução)."
 
 msgid "Choose the task and detail it in the instruction. You can ask for several results at once. The distinct values are sent to the language model configured in GeoCopilot; unresolved values stay empty."
-msgstr "Escolha a tarefa e detalhe-a na instrução. Pode pedir vários resultados de uma vez. Os valores distintos são enviados ao modelo de linguagem configurado no GeoCopilot; os não resolvidos ficam vazios."
+msgstr "Escolha a tarefa e detalhe-a na instrução. Você pode pedir vários resultados de uma vez. Os valores distintos são enviados ao modelo de linguagem configurado no GeoCopilot; os não resolvidos ficam vazios."
 
 msgid "Example: to English and Portuguese; new fields are _en and _pt"
 msgstr "Exemplo: para inglês e português; os novos campos são _en e _pt"
@@ -3042,10 +2677,10 @@ msgid "Example: categories Lighting, Cleaning, Traffic"
 msgstr "Exemplo: categorias Iluminação, Limpeza, Trânsito"
 
 msgid "Example: extract the postal code"
-msgstr "Exemplo: extrai o código postal"
+msgstr "Exemplo: extrair o código postal"
 
 msgid "Example: normalize as a postal address"
-msgstr "Exemplo: normaliza como endereço postal"
+msgstr "Exemplo: normalizar como endereço postal"
 
 msgid "Example: at most 15 words"
 msgstr "Exemplo: no máximo 15 palavras"
@@ -3054,7 +2689,7 @@ msgid "Detail the instruction (languages, categories, what to extract…)."
 msgstr "Detalhe a instrução (idiomas, categorias, o que extrair…)."
 
 msgid "Choose the task and detail it in the instruction. You can select several input attributes when the text is split across fields, and ask for several results at once. Distinct value combinations are sent to the language model configured in GeoCopilot; unresolved values stay empty."
-msgstr "Escolha a tarefa e detalhe-a na instrução. Pode marcar vários atributos de entrada se o texto estiver repartido por vários campos, e pedir vários resultados de uma vez. As combinações distintas são enviadas ao modelo de linguagem configurado no GeoCopilot; as não resolvidas ficam vazias."
+msgstr "Escolha a tarefa e detalhe-a na instrução. Você pode marcar vários atributos de entrada se o texto estiver dividido em vários campos e pedir vários resultados de uma vez. As combinações distintas são enviadas ao modelo de linguagem configurado no GeoCopilot; as não resolvidas ficam vazias."
 
 msgid "Attributes with the text:"
 msgstr "Atributos com o texto:"
@@ -3066,10 +2701,10 @@ msgid "Example: categories A, B, C"
 msgstr "Exemplo: categorias A, B, C"
 
 msgid "Example: extract the date, amount or code mentioned in the text"
-msgstr "Exemplo: extrai a data, o valor ou o código que aparece no texto"
+msgstr "Exemplo: extrair a data, o valor ou o código que aparece no texto"
 
 msgid "Example: unify spelling, abbreviations and format"
-msgstr "Exemplo: unifica ortografia, abreviaturas e formato"
+msgstr "Exemplo: unificar ortografia, abreviaturas e formato"
 
 msgid "Choose at least one attribute with the text."
 msgstr "Escolha pelo menos um atributo com o texto."
@@ -3087,7 +2722,7 @@ msgid "Number of inputs:"
 msgstr "Número de entradas:"
 
 msgid "Start from input 0 schema"
-msgstr "Partir do esquema de input 0"
+msgstr "Partir do esquema da entrada 0"
 
 msgid "Output columns:"
 msgstr "Colunas de saída:"
@@ -3099,7 +2734,7 @@ msgid "column name"
 msgstr "nome da coluna"
 
 msgid "e.g. unify street, number and municipality into address; or compute centroids as x and y"
-msgstr "ex.: unifica rua, número e município em endereco; ou calcula centroides como x e y"
+msgstr "ex.: unificar rua, número e município em endereço; ou calcular centroides como x e y"
 
 msgid "Generate"
 msgstr "Gerar"
@@ -3144,10 +2779,10 @@ msgid "Output columns (from input; edit freely):"
 msgstr "Colunas de saída (a partir da entrada; edite-as):"
 
 msgid "You can Accept with only inputs/outputs set (ports appear then). Output columns start from the incoming schema so you can remove or add. Instruction and SQL are needed to run, not to Accept."
-msgstr "Você pode Aceitar só com entradas/saídas (aí aparecem as portas). As colunas de saída partem do esquema que chega para remover ou adicionar. Instrução e SQL são necessários para executar, não para Aceitar."
+msgstr "Você pode Aceitar apenas com as entradas/saídas definidas (então as portas aparecem). As colunas de saída partem do esquema de entrada para que você possa remover ou adicionar. A instrução e o SQL são necessários para executar, não para Aceitar."
 
 msgid "You can Accept with only inputs/outputs set (ports appear then). Each output has its own schema tab. Instruction and SQL are needed to run, not to Accept."
-msgstr "Você pode Aceitar só com entradas/saídas (aí aparecem as portas). Cada saída tem sua aba de esquema. Instrução e SQL são necessários para executar, não para Aceitar."
+msgstr "Você pode Aceitar apenas com as entradas/saídas definidas (então as portas aparecem). Cada saída tem sua própria aba de esquema. A instrução e o SQL são necessários para executar, não para Aceitar."
 
 msgid "Output schemas:"
 msgstr "Esquemas de saída:"
@@ -3241,7 +2876,7 @@ msgstr "Ler também a geometria (GeoJSON ou ArcGIS)"
 
 #: static/js/TableShape.js
 msgid "Saves the geometry of each element in wkb_geometry, with its coordinate system. Unchecked, only the attributes are read."
-msgstr "Guarda a geometria de cada elemento em wkb_geometry, com o seu sistema de referência. Sem marcar, só se leem os atributos."
+msgstr "Salva a geometria de cada elemento em wkb_geometry, com seu sistema de referência. Desmarcado, apenas os atributos são lidos."
 
 #: static/js/Assistant.js
 msgid "Real-time data"
@@ -3561,3 +3196,329 @@ msgstr "Geometrias válidas (nenhuma vazia nem inválida)"
 
 msgid "Warnings go to the e-mails and the endpoint set up for errors in the workflow parameters."
 msgstr "Os avisos vão para os e-mails e o endpoint configurados para os erros nos parâmetros do processo."
+
+#: static/js/TableShape.js:2206
+msgid "Service"
+msgstr "Serviço"
+
+#: static/js/TableShape.js:2208
+msgid "Production"
+msgstr "Produção"
+
+#: static/js/TableShape.js:2209
+msgid "Pre-production"
+msgstr "Pré-produção"
+
+#: static/js/TableShape.js:1310
+msgid "Real estate"
+msgstr "Imóveis"
+
+#: static/js/PredictiveShapes.js:1691
+msgid "Workspace"
+msgstr "Espaço de trabalho"
+
+#: static/js/TableShape.js:4325
+msgid "Choose GeoPackage:"
+msgstr "Escolha o GeoPackage:"
+
+#: static/js/TableShape.js:4335
+msgid "GeoPackage layer:"
+msgstr "Camada do GeoPackage:"
+
+#: static/js/TableShape.js:4354
+msgid "Insert if CRS is not detected"
+msgstr "Inserir se o SRC não for detectado"
+
+#: static/js/TableShape.js:4337 static/js/TableShape.js:4394
+msgid "Select a layer"
+msgstr "Selecione uma camada"
+
+#: static/js/TableShape.js:20851 static/js/TableShape.js:21144
+msgid "Must be a numeric attribute (measure). Text fields such as codes are not allowed even if they contain digits."
+msgstr "Deve ser um atributo numérico (uma medida). Campos de texto, como códigos, não são permitidos mesmo que contenham dígitos."
+
+#: static/js/TableShape.js:21153
+msgid "Spherical"
+msgstr "Esférico"
+
+#: static/js/TableShape.js:21154
+msgid "Exponential"
+msgstr "Exponencial"
+
+#: static/js/TableShape.js:21155
+msgid "Gaussian"
+msgstr "Gaussiano"
+
+#: static/js/TableShape.js:10640
+msgid "Not simple"
+msgstr "Não simples"
+
+#: static/js/TableShape.js:3108
+msgid "Load sheets:"
+msgstr "Carregar abas:"
+
+#: static/js/TableShape.js:4973
+msgid "Schema"
+msgstr "Esquema"
+
+#: static/js/TableShape.js:11581
+msgid "Concatenate string"
+msgstr "Concatenar textos"
+
+#: static/js/TableShape.js:11582
+msgid "Lower case"
+msgstr "Minúsculas"
+
+#: static/js/TableShape.js:11583
+msgid "Upper case"
+msgstr "Maiúsculas"
+
+#: static/js/TableShape.js:11584
+msgid "Substring"
+msgstr "Subcadeia"
+
+#: static/js/TableShape.js:11585
+msgid "Trim string"
+msgstr "Aparar texto"
+
+#: static/js/TableShape.js:11586
+msgid "Length string"
+msgstr "Comprimento do texto"
+
+#: static/js/TableShape.js:11587
+msgid "Replace"
+msgstr "Substituir"
+
+#: static/js/TableShape.js:5558
+msgid "Select or type a table name"
+msgstr "Selecione ou digite o nome de uma tabela"
+
+#: static/js/TableShape.js:5573
+msgid "Select or type a schema name"
+msgstr "Selecione ou digite o nome de um esquema"
+
+#: static/js/TableShape.js:21440
+msgid "Layer 1"
+msgstr "Camada 1"
+
+#: static/js/Toolbar.js:14
+msgid "Select a time unit (minutes, hours or days)."
+msgstr "Selecione uma unidade de tempo (minutos, horas ou dias)."
+
+#: static/js/Toolbar.js:19
+msgid "Enter a valid interval number (1 or greater)."
+msgstr "Informe um número de intervalo válido (1 ou maior)."
+
+#: static/js/Toolbar.js:23
+msgid "Enter a time of day (HH:mm:ss)."
+msgstr "Informe um horário (HH:mm:ss)."
+
+#: static/js/Toolbar.js:30 static/js/Toolbar.js:225 static/js/Toolbar.js:265
+msgid "Could not save the workspace."
+msgstr "Não foi possível salvar o fluxo."
+
+#: static/js/EtlRunData.js:251 static/js/EtlRunData.js:300 static/js/EtlRunError.js:174 static/js/Toolbar.js:289 static/js/Toolbar.js:290
+msgid "Running"
+msgstr "Em execução"
+
+#: static/js/TableShape.js:2895
+msgid "Could not read Excel schema. Check the file, sheet and columns."
+msgstr "Não foi possível ler o esquema do Excel. Verifique o arquivo, a aba e as colunas."
+
+#: static/js/TableShape.js:2847
+msgid "Please load sheets and select a sheet before accepting."
+msgstr "Carregue as abas e selecione uma antes de aceitar."
+
+#: static/js/TableShape.js:2843
+msgid "Please select an Excel file path."
+msgstr "Selecione o caminho de um arquivo Excel."
+
+#: static/js/TableShape.js:15155
+msgid "Select or type options"
+msgstr "Selecione ou digite opções"
+
+#: static/js/View.js:55
+msgid "Unknown ETL node"
+msgstr "Nó ETL desconhecido"
+
+#: static/js/EtlRunError.js:186
+msgid "The last run failed. See the details in the run status panel."
+msgstr "A última execução falhou. Veja os detalhes no painel de status da execução."
+
+msgid "New attributes (one per line or comma-separated):"
+msgstr "Novos atributos (um por linha ou separados por vírgulas):"
+
+msgid ""
+"e.g. observacion_en\n"
+"observacion_pt"
+msgstr ""
+"ex.: observacion_en\n"
+"observacion_pt"
+
+msgid "New attributes:"
+msgstr "Novos atributos:"
+
+msgid "Type a name and press Enter"
+msgstr "Digite um nome e pressione Enter"
+
+msgid "Press Enter to add. Click × to remove."
+msgstr "Pressione Enter para adicionar. Clique em × para remover."
+
+msgid "Process data with AI"
+msgstr "Processar dados com IA"
+
+msgid "e.g. join parcels with owners on owner_id and also return parcels without an owner (two outputs)"
+msgstr "ex.: cruzar lotes com proprietários por owner_id e também retornar os lotes sem proprietário (duas saídas)"
+
+msgid "Suggest"
+msgstr "Sugerir"
+
+msgid "Suggest outputs"
+msgstr "Sugerir saídas"
+
+msgid "Suggest schemas"
+msgstr "Sugerir esquemas"
+
+msgid "Suggest outputs and schemas"
+msgstr "Sugerir saídas e esquemas"
+
+msgid "Suggest number of outputs and schemas from the instruction"
+msgstr "Sugerir o número de saídas e os esquemas a partir da instrução"
+
+msgid "Suggest inputs, outputs and schemas"
+msgstr "Sugerir entradas, saídas e esquemas"
+
+msgid "Suggest inputs, outputs and schemas from the instruction"
+msgstr "Sugerir entradas, saídas e esquemas a partir da instrução"
+
+msgid "Suggest from the instruction"
+msgstr "Sugerir a partir da instrução"
+
+msgid "Suggest number of outputs from the instruction"
+msgstr "Sugerir o número de saídas a partir da instrução"
+
+msgid "Suggest output schemas from the instruction"
+msgstr "Sugerir os esquemas de saída a partir da instrução"
+
+msgid "Generate SQL and schemas from the instruction"
+msgstr "Gerar SQL e esquemas a partir da instrução"
+
+msgid "Suggest schemas from SQL"
+msgstr "Sugerir esquemas a partir do SQL"
+
+msgid "Suggest outputs from SQL"
+msgstr "Sugerir saídas a partir do SQL"
+
+msgid "Suggest outputs and schemas from SQL"
+msgstr "Sugerir saídas e esquemas a partir do SQL"
+
+msgid "Set outputs from distinct SQL and infer schemas"
+msgstr "Definir saídas pelos SQL distintos e inferir esquemas"
+
+msgid "Infer schemas by dry-running each output SQL"
+msgstr "Inferir esquemas executando em teste o SQL de cada saída"
+
+msgid "Count distinct non-empty SQL tabs"
+msgstr "Contar as abas SQL distintas e não vazias"
+
+msgid "Suggesting schemas…"
+msgstr "Sugerindo esquemas…"
+
+msgid "Schemas suggested from the instruction."
+msgstr "Esquemas sugeridos a partir da instrução."
+
+msgid "Could not suggest from the instruction."
+msgstr "Não foi possível sugerir a partir da instrução."
+
+msgid "Outputs set from distinct SQL:"
+msgstr "Saídas definidas pelos SQL distintos:"
+
+msgid "No output count found in the instruction. Write e.g. “two outputs”."
+msgstr "Não foi encontrado o número de saídas na instrução. Escreva, por exemplo, “duas saídas”."
+
+msgid "Outputs (schema + SQL per tab):"
+msgstr "Saídas (esquema + SQL por aba):"
+
+msgid "Each tab has its own schema and SELECT. Switch tabs to review every output."
+msgstr "Cada aba tem seu próprio esquema e SELECT. Mude de aba para revisar cada saída."
+
+msgid "If the instruction asks for several outputs, Generate will create more tabs automatically."
+msgstr "Se a instrução pedir várias saídas, Gerar criará mais abas automaticamente."
+
+msgid "Suggesting schemas for all outputs…"
+msgstr "Sugerindo esquemas para todas as saídas…"
+
+msgid "Schemas suggested for every output with SQL."
+msgstr "Esquemas sugeridos para todas as saídas com SQL."
+
+msgid "Schemas suggested for some outputs; check the SQL of the others."
+msgstr "Esquemas sugeridos para algumas saídas; revise o SQL das demais."
+
+msgid "SQL and output schemas generated. Review the tabs; use Suggest from SQL if you edit the query."
+msgstr "SQL e esquemas de saída gerados. Revise as abas; use Sugerir a partir do SQL se editar a consulta."
+
+msgid "SQL generated. Connect inputs to fill schemas (Suggest from SQL)."
+msgstr "SQL gerado. Conecte entradas para preencher os esquemas (Sugerir a partir do SQL)."
+
+msgid "You can Accept with only inputs/outputs set (ports appear then). Each output has its own schema and SQL tab. Instruction and SQL are needed to run, not to Accept."
+msgstr "Você pode Aceitar apenas com entradas/saídas definidas (aí aparecem as portas). Cada saída tem sua aba de esquema e SQL. A instrução e o SQL são necessários para executar, não para Aceitar."
+
+msgid "You can Accept with incomplete options (ports stay available). Instruction and suggested attributes are needed to run, not to Accept. Distinct value combinations are sent to the language model; unresolved values stay empty."
+msgstr "Você pode Aceitar com opções incompletas (as portas continuam disponíveis). A instrução e os atributos sugeridos são necessários para executar, não para Aceitar. As combinações distintas de valores são enviadas ao modelo de linguagem; os valores não resolvidos ficam vazios."
+
+msgid "e.g. translate the name field to English and Portuguese (_en, _pt)"
+msgstr "ex.: traduzir o campo nome para inglês e português (_en, _pt)"
+
+msgid "Source columns:"
+msgstr "Colunas de origem:"
+
+msgid "Suggesting…"
+msgstr "Sugerindo…"
+
+msgid "Suggestion ready. You can edit the new attributes before accepting."
+msgstr "Sugestão pronta. Você pode editar os novos atributos antes de aceitar."
+
+msgid "Could not suggest the attributes."
+msgstr "Não foi possível sugerir os atributos."
+
+msgid "Detail the instruction (what to do with the text)."
+msgstr "Detalhe a instrução (o que fazer com o texto)."
+
+msgid "Translate to English and Portuguese; new fields _en and _pt"
+msgstr "Traduzir para inglês e português; novos campos _en e _pt"
+
+msgid "Normalize spelling, abbreviations and format"
+msgstr "Normalizar ortografia, abreviaturas e formato"
+
+msgid "Classify into categories A, B, C"
+msgstr "Classificar nas categorias A, B, C"
+
+msgid "Extract the code, date or amount mentioned in the text"
+msgstr "Extrair o código, a data ou o valor mencionados no texto"
+
+msgid "Summarize in at most 15 words"
+msgstr "Resumir em no máximo 15 palavras"
+
+msgid "Match + unmatched"
+msgstr "Cruzar + sem correspondência"
+
+msgid "Join parcels with owners on owner_id and also return parcels without an owner (two outputs)"
+msgstr "Cruzar lotes com proprietários por owner_id e também retornar os lotes sem proprietário (duas saídas)"
+
+msgid "Intersect or not"
+msgstr "Intersectam ou não"
+
+msgid "Keep features that intersect the second layer and also return those that do not (two outputs)"
+msgstr "Manter as feições que intersectam a segunda camada e também retornar as que não intersectam (duas saídas)"
+
+msgid "Enrich"
+msgstr "Enriquecer"
+
+msgid "Add columns from the second input matching on id; keep all rows of the first input"
+msgstr "Adicionar colunas da segunda entrada cruzando por id; manter todas as linhas da primeira entrada"
+
+msgid "Custom filter"
+msgstr "Filtro personalizado"
+
+msgid "Keep only polygon features with area greater than 1000"
+msgstr "Manter apenas os polígonos com área maior que 1000"

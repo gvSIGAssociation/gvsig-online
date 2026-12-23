@@ -4352,6 +4352,9 @@ def trans_FilterDupli(dicc):
 
     return [table_name_target_unique, table_name_target_dupli]
 
+_PAD_RIGHT_WORDS = ('right', 'derecha', 'dreta', 'direita', 'droite', 'rechts', 'eskuina', 'eskuinaldea')
+
+
 def trans_PadAttr(dicc):
 
     table_name_source = dicc['data'][0]
@@ -4366,7 +4369,8 @@ def trans_PadAttr(dicc):
     cur.execute(sqlDrop)
     conn.commit()
 
-    if dicc.get('side-option', 'Right') == 'Right':
+    # «Right»/«Left»; los flujos guardados antes llevan el texto traducido del desplegable
+    if str(dicc.get('side-option', 'Right')).strip().lower() in _PAD_RIGHT_WORDS:
         side = 'rpad'
     else:
         side = 'lpad'

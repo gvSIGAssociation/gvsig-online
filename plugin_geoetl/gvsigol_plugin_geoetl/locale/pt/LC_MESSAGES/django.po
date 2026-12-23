@@ -675,7 +675,7 @@ msgstr "Método"
 #: templates/dashboard_geoetl_workspaces_list.html:573
 
 msgid "Write parameters as JSON (optional). Example:"
-msgstr ""
+msgstr "Escreva os parâmetros em JSON (opcional). Exemplo:"
 
 #: templates/dashboard_geoetl_workspaces_list.html:580
 
@@ -2186,3 +2186,90 @@ msgstr "{n} nós apenas mudaram de posição na tela."
 
 msgid "−{n} nodes"
 msgstr "−{n} nós"
+
+#: templates/dashboard_geoetl_workspaces_list.html:408 templates/etl.html:707
+msgid "General"
+msgstr "Geral"
+
+#: templates/dashboard_geoetl_workspaces_list.html:409 templates/etl.html:708
+msgid "Permissions"
+msgstr "Permissões"
+
+#: templates/dashboard_geoetl_workspaces_list.html:1039
+msgid "Parameters JSON"
+msgstr "JSON de parâmetros"
+
+#: templates/dashboard_geoetl_concat_workspaces.html:321 templates/dashboard_geoetl_workspaces_list.html:508 templates/etl.html:878
+msgid "In database already exists a workflow with the same name and the same user"
+msgstr "Na base de dados já existe um fluxo ETL com o mesmo nome e o mesmo utilizador"
+
+#: templates/dashboard_geoetl_concat_workspaces.html:479 templates/dashboard_geoetl_workspaces_list.html:1971 templates/dashboard_geoetl_workspaces_list.html:2086
+msgid "Showing _START_ to _END_ of _TOTAL_ workflows"
+msgstr "A mostrar _START_ a _END_ de _TOTAL_ fluxos ETL"
+
+#: templates/dashboard_geoetl_concat_workspaces.html:98 templates/dashboard_geoetl_workspaces_list.html:192
+msgid "Search..."
+msgstr "Pesquisar..."
+
+#: templates/dashboard_geoetl_workspaces_list.html:658
+msgid "Select file"
+msgstr "Selecionar ficheiro"
+
+#: templates/dashboard_geoetl_concat_workspaces.html:795 templates/dashboard_geoetl_workspaces_list.html:2282 templates/dashboard_geoetl_workspaces_list.html:3150
+msgid "Select a time unit (minutes, hours or days)."
+msgstr "Selecione uma unidade de tempo (minutos, horas ou dias)."
+
+#: templates/dashboard_geoetl_concat_workspaces.html:800 templates/dashboard_geoetl_workspaces_list.html:2287 templates/dashboard_geoetl_workspaces_list.html:3155
+msgid "Enter a valid interval number (1 or greater)."
+msgstr "Introduza um número de intervalo válido (1 ou superior)."
+
+#: templates/dashboard_geoetl_concat_workspaces.html:804 templates/dashboard_geoetl_workspaces_list.html:2291 templates/dashboard_geoetl_workspaces_list.html:3159
+msgid "Enter a time of day (HH:mm:ss)."
+msgstr "Introduza uma hora do dia (HH:mm:ss)."
+
+#: views.py:616
+msgid "A time unit (minutes, hours or days) is required."
+msgstr "É necessária uma unidade de tempo (minutos, horas ou dias)."
+
+#: views.py:620
+msgid "A valid interval number is required (integer greater than or equal to 1)."
+msgstr "É necessário um número de intervalo válido (inteiro maior ou igual a 1)."
+
+#: views.py:622
+msgid "The interval number must be at least 1."
+msgstr "O número de intervalo tem de ser pelo menos 1."
+
+#: views.py:647
+msgid "A time of day is required for scheduled execution (HH:mm:ss)."
+msgstr "A execução agendada precisa de uma hora do dia (HH:mm:ss)."
+
+#: views.py:1553
+msgid "Could not suggest the attributes."
+msgstr "Não foi possível sugerir os atributos."
+
+#: tasks.py:837
+msgid "ETL run error"
+msgstr "Erro na execução ETL"
+
+#: tasks.py:842
+msgid "ETL run warning"
+msgstr "Aviso na execução ETL"
+
+#: tasks.py:847
+msgid "ETL run finished"
+msgstr "Execução ETL concluída"
+
+#: tasks.py:838
+#, python-format
+msgid "You are receiving this email because the ETL workflow %(id)s has failed with the following error:"
+msgstr "Está a receber este e-mail porque o processo ETL %(id)s falhou com o seguinte erro:"
+
+#: tasks.py:843
+#, python-format
+msgid "You are receiving this email because the ETL workflow %(id)s has finished, but the data check has warned of the following:"
+msgstr "Está a receber este e-mail porque o processo ETL %(id)s terminou, mas a verificação de dados emitiu o seguinte aviso:"
+
+#: tasks.py:848
+#, python-format
+msgid "You are receiving this email because the ETL workflow %(id)s has finished successfully."
+msgstr "Está a receber este e-mail porque o processo ETL %(id)s terminou com êxito."

@@ -21,7 +21,7 @@ msgstr ""
 
 #: static/js/TableShape.js:7
 msgid "Parameters: {}"
-msgstr ""
+msgstr "Parametroak: {}"
 
 #: static/js/TableShape.js:127
 msgid "File selected is not a "
@@ -237,7 +237,7 @@ msgstr ""
 
 #: static/js/TableShape.js:1359
 msgid "URL:"
-msgstr ""
+msgstr "URLa:"
 
 #: static/js/TableShape.js:1856
 msgid "Excel"
@@ -388,7 +388,7 @@ msgstr ""
 
 #: static/js/TableShape.js:3305
 msgid "Schema"
-msgstr ""
+msgstr "Eskema"
 
 #: static/js/TableShape.js:3313
 msgid "Table"
@@ -684,7 +684,7 @@ msgstr ""
 
 #: static/js/TableShape.js:7328
 msgid "Simple"
-msgstr ""
+msgstr "Sinplea"
 
 #: static/js/TableShape.js:7338
 msgid "No simple"
@@ -949,7 +949,7 @@ msgstr ""
 
 #: static/js/TableShape.js:10994
 msgid "Attribute to keep:"
-msgstr ""
+msgstr "Mantendu beharreko atributua:"
 
 #: static/js/TableShape.js:11194 static/js/TableShape.js:11228
 msgid "Reproject"
@@ -1620,3 +1620,155 @@ msgstr "Geometria baliodunak (bat ere ez huts edo baliogabe)"
 
 msgid "Warnings go to the e-mails and the endpoint set up for errors in the workflow parameters."
 msgstr "Abisuak prozesuaren parametroetan erroreetarako konfiguratutako posta elektronikoetara eta endpointera doaz."
+
+#: static/js/TableShape.js:2206
+msgid "Service"
+msgstr "Zerbitzua"
+
+#: static/js/TableShape.js:2208
+msgid "Production"
+msgstr "Ekoizpena"
+
+#: static/js/TableShape.js:2209
+msgid "Pre-production"
+msgstr "Aurreprodukzioa"
+
+#: static/js/TableShape.js:1310
+msgid "Real estate"
+msgstr "Higiezinak"
+
+#: static/js/PredictiveShapes.js:1691
+msgid "Workspace"
+msgstr "Lan-eremua"
+
+#: static/js/Assistant.js:333
+msgid "Workflow"
+msgstr "ETL lan-fluxua"
+
+#: static/js/TableShape.js:4325
+msgid "Choose GeoPackage:"
+msgstr "Aukeratu GeoPackage-a:"
+
+#: static/js/TableShape.js:4335
+msgid "GeoPackage layer:"
+msgstr "GeoPackage-aren geruza:"
+
+#: static/js/TableShape.js:4354
+msgid "Insert if CRS is not detected"
+msgstr "Sartu koordenatu-sistema detektatzen ez bada"
+
+#: static/js/TableShape.js:4337 static/js/TableShape.js:4394
+msgid "Select a layer"
+msgstr "Hautatu geruza bat"
+
+#: static/js/TableShape.js:20851 static/js/TableShape.js:21144
+msgid "Must be a numeric attribute (measure). Text fields such as codes are not allowed even if they contain digits."
+msgstr "Atributu numerikoa (neurri bat) izan behar du. Ez da testu-eremurik onartzen, kodeak adibidez, nahiz eta zenbakiak izan."
+
+#: static/js/TableShape.js:21153
+msgid "Spherical"
+msgstr "Esferikoa"
+
+#: static/js/TableShape.js:21154
+msgid "Exponential"
+msgstr "Esponentziala"
+
+#: static/js/TableShape.js:21155
+msgid "Gaussian"
+msgstr "Gaussiarra"
+
+#: static/js/TableShape.js:10640
+msgid "Not simple"
+msgstr "Ez sinplea"
+
+#: static/js/TableShape.js:3108
+msgid "Load sheets:"
+msgstr "Kargatu orriak:"
+
+#: static/js/TableShape.js:11581
+msgid "Concatenate string"
+msgstr "Testuak kateatu"
+
+#: static/js/TableShape.js:11582
+msgid "Lower case"
+msgstr "Minuskulak"
+
+#: static/js/TableShape.js:11583
+msgid "Upper case"
+msgstr "Maiuskulak"
+
+#: static/js/TableShape.js:11584
+msgid "Substring"
+msgstr "Azpikatea"
+
+#: static/js/TableShape.js:11585
+msgid "Trim string"
+msgstr "Testua moztu"
+
+#: static/js/TableShape.js:11586
+msgid "Length string"
+msgstr "Testuaren luzera"
+
+#: static/js/TableShape.js:11587
+msgid "Replace"
+msgstr "Ordeztu"
+
+#: static/js/TableShape.js:5558
+msgid "Select or type a table name"
+msgstr "Hautatu edo idatzi taula baten izena"
+
+#: static/js/TableShape.js:5573
+msgid "Select or type a schema name"
+msgstr "Hautatu edo idatzi eskema baten izena"
+
+#: static/js/TableShape.js:21440
+msgid "Layer 1"
+msgstr "1. geruza"
+
+#: static/js/TableShape.js:21400 static/js/TableShape.js:21434 static/js/TableShape.js:21444
+msgid "Visualizer"
+msgstr "Bisualizatzailea"
+
+#: static/js/Toolbar.js:14
+msgid "Select a time unit (minutes, hours or days)."
+msgstr "Hautatu denbora-unitate bat (minutuak, orduak edo egunak)."
+
+#: static/js/Toolbar.js:19
+msgid "Enter a valid interval number (1 or greater)."
+msgstr "Idatzi baliozko tarte-zenbaki bat (1 edo handiagoa)."
+
+#: static/js/Toolbar.js:23
+msgid "Enter a time of day (HH:mm:ss)."
+msgstr "Idatzi eguneko ordu bat (HH:mm:ss)."
+
+#: static/js/Toolbar.js:30 static/js/Toolbar.js:225 static/js/Toolbar.js:265
+msgid "Could not save the workspace."
+msgstr "Ezin izan da lan-fluxua gorde."
+
+#: static/js/EtlRunData.js:251 static/js/EtlRunData.js:300 static/js/EtlRunError.js:174 static/js/Toolbar.js:289 static/js/Toolbar.js:290
+msgid "Running"
+msgstr "Exekutatzen"
+
+#: static/js/TableShape.js:2895
+msgid "Could not read Excel schema. Check the file, sheet and columns."
+msgstr "Ezin izan da Excelaren eskema irakurri. Egiaztatu fitxategia, orria eta zutabeak."
+
+#: static/js/TableShape.js:2847
+msgid "Please load sheets and select a sheet before accepting."
+msgstr "Kargatu orriak eta hautatu bat onartu aurretik."
+
+#: static/js/TableShape.js:2843
+msgid "Please select an Excel file path."
+msgstr "Hautatu Excel fitxategi baten bidea."
+
+#: static/js/TableShape.js:15155
+msgid "Select or type options"
+msgstr "Hautatu edo idatzi aukerak"
+
+#: static/js/View.js:55
+msgid "Unknown ETL node"
+msgstr "ETL nodo ezezaguna"
+
+#: static/js/EtlRunError.js:186
+msgid "The last run failed. See the details in the run status panel."
+msgstr "Azken exekuzioak huts egin du. Ikusi xehetasunak exekuzio-egoeraren panelean."
