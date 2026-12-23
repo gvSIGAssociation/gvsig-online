@@ -30,7 +30,7 @@ def update_user_cache(self):
         user_cache.last_name = user.get('last_name')
         user_cache.is_superuser = user.get('is_superuser')
         user_cache.is_staff = user.get('is_staff')
-        user_cache.roles = ";".join(user.get('roles'))
+        user_cache.roles = "; ".join(user.get('roles'))
         try:
             user = User.objects.get(username=user.get('username'))
             user_cache.editable = user.userproperties.editable
@@ -54,7 +54,7 @@ def update_user_cache(self):
             #logging.getLogger(LOGGER).info(f"User.user_cache.email: {user_cache.email}")
             user_cache.first_name = user.first_name
             user_cache.last_name = user.last_name
-            user_cache.roles = ";".join([role.name for role in user.roles_set.all()])
+            user_cache.roles = "; ".join([role.name for role in user.roles_set.all()])
             user_cache.is_superuser = user.is_superuser
             user_cache.is_staff = user.is_staff
             try:
