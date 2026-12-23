@@ -1,0 +1,7 @@
+# Documentación propia del entorno de desarrollo (ver la convención en gvsigol_core/docs/docs.yml).
+
+manuals: []
+
+# Apps de la SPA sin paquete Django que tiene este entorno (root-config/dev): sus manuales
+# centrales (app: spa_<nombre> en manuales.yml de gvsig_doc) solo se muestran si están aquí.
+spa_apps: [download]

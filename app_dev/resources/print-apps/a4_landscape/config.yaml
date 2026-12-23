@@ -99,6 +99,10 @@ templates:
     processors:
     - !configureHttpRequests
       httpProcessors:
+        # Desarrollo (docker): dentro del contenedor de impresión «localhost» no es nginx
+        - !mapUri
+          mapping:
+            "https://localhost/(.*)": "http://gvsigol-front/$1"
         - !restrictUris
           matchers:
             - !localMatch {}
