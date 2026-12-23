@@ -1174,6 +1174,44 @@ def _apply_resource_plan(ctx, plan, username, label):
         _local.suppress = False
 
 
+def move_resources(cursor, layer, from_pks, to_pk, label=None):
+    """
+    Pasa al registro ``to_pk`` los recursos multimedia de los registros ``from_pks``
+    (p. ej. al unir elementos de la edición) y devuelve cuántos ha movido.
+
+    Usa la BD de Django; quien llama lo envuelve en ``transaction.atomic()`` junto al
+    COMMIT de la edición. Con el historial activo, el movimiento se anota con ``cursor``
+    (la transacción de la edición: mismo txid y etiqueta), así que «Deshacer operación»
+    lo revierte. Se anota como en una restauración, porque el historial deshace cada
+    recurso por separado: alta en ``to_pk`` (mismo fichero) y baja del recurso antiguo
+    (con copia del fichero para poder recuperarlo).
+    """
+    from gvsigol_services.models import LayerResource
+    from_pks = [int(pk) for pk in from_pks if int(pk) != int(to_pk)]
+    if not from_pks:
+        return 0
+    resources = list(LayerResource.objects.filter(layer_id=layer.id, feature__in=from_pks).order_by('id'))
+    if not resources:
+        return 0
+    lct = _active_history(layer)
+    if lct is None:
+        return LayerResource.objects.filter(id__in=[r.id for r in resources]).update(feature=int(to_pk))
+    _local.suppress = True
+    try:
+        for old in resources:
+            new = LayerResource(layer=layer, feature=int(to_pk), type=old.type, path=old.path, title=old.title)
+            new.save()
+            _write_resource_event(cursor, lct.history_table, 'add',
+                                  dict(_resource_data(new), moved_from=old.id), label=label)
+            copy = _copy_resource_file(old.path, layer.id)
+            data = _resource_data(old, copy)
+            old.delete()  # el fichero sigue: lo usa el recurso nuevo
+            _write_resource_event(cursor, lct.history_table, 'delete', data, label=label)
+    finally:
+        _local.suppress = False
+    return len(resources)
+
+
 # --- Instalación ---------------------------------------------------------------
 
 def install(layer_trigger):

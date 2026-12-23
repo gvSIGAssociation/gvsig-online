@@ -395,7 +395,7 @@ CORS_ALLOW_CREDENTIALS = env('CORS_ALLOW_CREDENTIALS')
 if env('CORS_REPLACE_HTTPS_REFERER'):
     # django-cors-headers no longer provides CORS_REPLACE_HTTPS_REFERER and raises an error in last versions
     CORS_REPLACE_HTTPS_REFERER = env('CORS_REPLACE_HTTPS_REFERER')
-CORS_EXPOSE_HEADERS = ('X-Cache-Task-Id',)
+CORS_EXPOSE_HEADERS = ('X-Cache-Task-Id', 'X-History-Txid')
 
 
 if env('CSRF_TRUSTED_ORIGINS_DJANGO2') and django.VERSION[0] == 2:
