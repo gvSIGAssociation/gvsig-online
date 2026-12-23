@@ -80,7 +80,7 @@
 						<tr class="dr-row" data-name="{{ r.name|lower }}">
 							<td class="dr-col-check"><input type="checkbox" class="dr-check" value="{{ r.name }}" aria-label="{{ r.name }}"></td>
 							<td class="dr-name" data-sort="{{ r.name|lower }}">{{ r.name }}</td>
-							<td>{% if r.kind == 'view' %}<span class="dr-kind">{% trans "View" %}</span>{% elif r.kind == 'matview' %}<span class="dr-kind">{% trans "Materialized view" %}</span>{% elif r.kind %}<span class="dr-kind">{% trans "Table" %}</span>{% endif %}</td>
+							<td>{% if r.kind == 'view' %}<span class="dr-kind">{% trans "View" context "database object" %}</span>{% elif r.kind == 'matview' %}<span class="dr-kind">{% trans "Materialized view" %}</span>{% elif r.kind %}<span class="dr-kind">{% trans "Table" %}</span>{% endif %}</td>
 							<td class="dr-col-num" data-sort="{{ r.rows|default_if_none:"-1" }}">{% if r.rows is not None %}{{ r.rows }}{% else %}—{% endif %}</td>
 							<td class="dr-col-num" data-sort="{{ r.size|default_if_none:"-1" }}">{% if r.size is not None %}{{ r.size|filesizeformat }}{% else %}—{% endif %}</td>
 						</tr>
@@ -90,7 +90,7 @@
 							<td class="dr-col-check"><i class="fa fa-lock" aria-hidden="true" title="{% trans "Published: it cannot be deleted" %}"></i><span class="sr-only">{% trans "Published: it cannot be deleted" %}</span></td>
 							<td data-sort="{{ r.name|lower }}"><span class="dr-name">{{ r.name }}</span> <span class="dr-pub-badge">{% trans "Published" %}</span>
 								<span class="pl-cell-note">{% if r.sqlview %}{% trans "SQL view of gvSIG Online" %}{% if r.layers %} · {% endif %}{% endif %}{% for l in r.layers %}{% if forloop.first %}{% trans "Layer" %}: {% else %}, {% endif %}<a href="{% url 'layer_update' l.id %}">{{ l.title }}</a>{% if l.datastore %} ({% blocktrans with name=l.datastore %}datastore {{ name }}{% endblocktrans %}){% endif %}{% endfor %}</span></td>
-							<td>{% if r.kind == 'view' %}<span class="dr-kind">{% trans "View" %}</span>{% elif r.kind == 'matview' %}<span class="dr-kind">{% trans "Materialized view" %}</span>{% elif r.kind %}<span class="dr-kind">{% trans "Table" %}</span>{% endif %}</td>
+							<td>{% if r.kind == 'view' %}<span class="dr-kind">{% trans "View" context "database object" %}</span>{% elif r.kind == 'matview' %}<span class="dr-kind">{% trans "Materialized view" %}</span>{% elif r.kind %}<span class="dr-kind">{% trans "Table" %}</span>{% endif %}</td>
 							<td class="dr-col-num" data-sort="{{ r.rows|default_if_none:"-1" }}">{% if r.rows is not None %}{{ r.rows }}{% else %}—{% endif %}</td>
 							<td class="dr-col-num" data-sort="{{ r.size|default_if_none:"-1" }}">{% if r.size is not None %}{{ r.size|filesizeformat }}{% else %}—{% endif %}</td>
 						</tr>
@@ -140,7 +140,7 @@
 					<tbody>
 						{% for t in trashed %}
 						<tr data-id="{{ t.id }}" data-name="{{ t.name }}" data-search="{{ t.name|lower }} {{ t.trash_name|lower }} {{ t.layer_title|default:""|lower }}">
-							<td data-sort="{{ t.name|lower }}"><span class="dr-name">{{ t.name }}</span>{% if t.kind == 'view' %} <span class="dr-kind">{% trans "View" %}</span>{% elif t.kind == 'matview' %} <span class="dr-kind">{% trans "Materialized view" %}</span>{% endif %}
+							<td data-sort="{{ t.name|lower }}"><span class="dr-name">{{ t.name }}</span>{% if t.kind == 'view' %} <span class="dr-kind">{% trans "View" context "database object" %}</span>{% elif t.kind == 'matview' %} <span class="dr-kind">{% trans "Materialized view" %}</span>{% endif %}
 								<span class="pl-cell-note">{{ trash_schema }}.{{ t.trash_name }}</span></td>
 							<td>{{ t.layer_title|default:"—" }}{% if t.datastore_id != datastore.id %}<span class="pl-cell-note">{% blocktrans with name=t.datastore.name %}From the datastore {{ name }}{% endblocktrans %}</span>{% endif %}</td>
 							<td data-sort="{{ t.trashed_at|date:"U" }}"><span class="dr-nowrap">{{ t.trashed_at|date:"SHORT_DATETIME_FORMAT" }}</span> <span class="pl-cell-note">{{ t.trashed_by }}</span></td>

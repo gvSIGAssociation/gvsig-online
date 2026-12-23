@@ -4708,6 +4708,13 @@ msgstr "Von"
 msgid "View"
 msgstr "Ansicht"
 
+msgctxt "database object"
+msgid "View"
+msgstr "Ansicht"
+
+msgid "\"{name}\" is an internal table of gvSIG Online and cannot be removed."
+msgstr "„{name}“ ist eine interne Tabelle von gvSIG Online und kann nicht entfernt werden."
+
 msgid "Materialized view"
 msgstr "Materialisierte Ansicht"
 

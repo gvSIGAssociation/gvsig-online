@@ -7064,6 +7064,13 @@ msgstr "Por"
 msgid "View"
 msgstr "Vista"
 
+msgctxt "database object"
+msgid "View"
+msgstr "Vista"
+
+msgid "\"{name}\" is an internal table of gvSIG Online and cannot be removed."
+msgstr "«{name}» es una tabla interna de gvSIG Online y no se puede eliminar."
+
 msgid "Materialized view"
 msgstr "Vista materializada"
 
