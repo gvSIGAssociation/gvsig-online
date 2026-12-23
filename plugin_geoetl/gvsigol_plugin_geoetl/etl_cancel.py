@@ -66,15 +66,28 @@ def set_reporter(reporter):
     _local.last_report = 0.0
 
 
-def report(done, total):
-    """Para nodos largos, entre lotes: enseña el avance (como mucho cada pocos segundos) y mira si hay que parar."""
+def report(done, total=None):
+    """Para nodos largos, entre lotes: enseña el avance (como mucho cada pocos segundos) y mira si hay que parar.
+
+    Sin total (o si se ha quedado corto) se enseña solo lo que lleva. Hay que llamarla fuera de los
+    «except Exception» del nodo, o se tragarían la parada.
+    """
     check()
     reporter = getattr(_local, 'reporter', None)
     now = time.monotonic()
-    if reporter is None or not total or now - _local.last_report < _CHECK_INTERVAL:
+    if reporter is None or now - _local.last_report < _CHECK_INTERVAL:
         return
     _local.last_report = now
-    reporter(min(done, total), total)
+    reporter(done, total if total and done <= total else None)
+
+
+def sleep(seconds):
+    """time.sleep que atiende el botón Detener."""
+    while seconds > 0:
+        check()
+        step = min(_CHECK_INTERVAL, seconds)
+        time.sleep(step)
+        seconds -= step
 
 
 def stop_requested(status_id):

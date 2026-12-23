@@ -40,6 +40,8 @@ import math
 import numpy as np
 from . import etl_schema
 from . import etl_json
+from . import etl_cancel
+from . import etl_progress
 # Nodos predictivos / ráster (el motor los resuelve con getattr(etl_tasks, tipo))
 from .etl_raster import input_Raster, trans_RasterSample, trans_RandomForest, trans_RasterPredict, trans_RasterPolygonize, trans_RasterMajority, trans_RasterIndex, trans_ClassAssess, trans_RasterStack, trans_TablePredict, trans_RasterClip, trans_StratifiedSample, trans_AreaEstimate  # noqa: F401
 from .etl_raster_publish import output_RasterPublish  # noqa: F401
@@ -292,6 +294,7 @@ def preflight_excel_dimensions(local_file, sheet_name):
     """
     Check worksheet dimensions with openpyxl read_only before a full pandas load.
     Raises ValueError if rows/cols exceed configured caps (pathological xlsx / OOM guard).
+    Returns the last used row, or None if it cannot be known (.xls).
     """
     path = excel_fs_path(local_file)
     if not path:
@@ -331,6 +334,7 @@ def preflight_excel_dimensions(local_file, sheet_name):
                 "File may be corrupt or have an inflated used range."
                 % (max_row, max_col, ETL_EXCEL_MAX_ROWS, ETL_EXCEL_MAX_COLS)
             )
+        return max_row or None
     finally:
         wb.close()
 
@@ -378,6 +382,25 @@ def read_excel_dataframe(file_path, dicc, nrows=None):
             "Excel read returned multiple sheets; a single sheet-name is required."
         )
     return clean_excel_dataframe(df)
+
+
+def excel_rows(paths, dicc):
+    """Filas de datos de los Excel, para enseñar el avance. None si no se puede saber."""
+    try:
+        total = 0
+        for file_path in paths:
+            path = excel_fs_path(file_path)
+            sheet_name, _usecols, header = normalize_excel_read_params(dicc)
+            sheet_name, _xl = resolve_excel_sheet(path, sheet_name)
+            last_row = preflight_excel_dimensions(path, sheet_name)
+            if last_row is None:
+                return None
+            total += max(0, last_row - header - 1)
+        return total
+    except Exception as e:
+        # Si el fichero está mal, el error claro lo da la lectura
+        logger.info('No se han podido contar las filas del Excel: %s' % e)
+        return None
 
 
 def iter_excel_chunks(file_path, dicc, chunksize=None):
@@ -469,9 +492,11 @@ def _excel_df_to_sql(df, table_name, if_exists='replace'):
 def input_Excel(dicc):
 
     table_name = dicc['id']
+    rows_read = 0
 
     if dicc['reading'] == 'single':
         written = False
+        rows_total = excel_rows([dicc["excel-file"]], dicc)
         for df in iter_excel_chunks(dicc["excel-file"], dicc):
             _excel_df_to_sql(
                 df,
@@ -479,6 +504,8 @@ def input_Excel(dicc):
                 if_exists='replace' if not written else 'append',
             )
             written = True
+            rows_read += len(df)
+            etl_cancel.report(rows_read, rows_total)
         if not written:
             df = read_excel_dataframe(dicc["excel-file"], dicc, nrows=0)
             _excel_df_to_sql(df, table_name, if_exists='replace')
@@ -489,6 +516,8 @@ def input_Excel(dicc):
             raise Exception("No Excel files in folder " + dicc["excel-file"])
 
         written = False
+        rows_total = excel_rows([os.path.join(folder, f) for f in os.listdir(folder)
+                                 if f.endswith((".xls", ".xlsx"))], dicc)
         for file in os.listdir(folder):
             if file.endswith(".xls") or file.endswith(".xlsx"):
                 for df in iter_excel_chunks(os.path.join(folder, file), dicc):
@@ -499,6 +528,8 @@ def input_Excel(dicc):
                         if_exists='replace' if not written else 'append',
                     )
                     written = True
+                    rows_read += len(df)
+                    etl_cancel.report(rows_read, rows_total)
 
         if not written:
             raise Exception("No Excel files in folder " + dicc["excel-file"])
@@ -2138,6 +2169,8 @@ def input_Csv(dicc):
         header_param = None  # No schema row - pandas will use integer indices
     else:
         header_param = 0  # First row after skipped rows contains schema
+    no_data_lines = base_skiprows + (1 if header_param == 0 else 0)
+    rows_read = 0
 
     if dicc.get('reading') == 'multiple':
         # Handle multiple CSV files from folder
@@ -2146,6 +2179,9 @@ def input_Csv(dicc):
             raise Exception("No CSV/TXT files in folder "+dicc["csv-file"])
         
         global_column_names = None
+        rows_total = etl_progress.csv_rows(
+            [dicc["csv-file"]+'/'+f for f in os.listdir(dicc["csv-file"])
+             if f.endswith((".csv", ".txt", ".CSV", ".TXT"))], no_data_lines)
         
         for file in os.listdir(dicc["csv-file"]):
             if file.endswith((".csv", ".txt", ".CSV", ".TXT")):
@@ -2208,6 +2244,8 @@ def input_Csv(dicc):
                         db.dispose()
                         
                         file_first_chunk = False
+                        rows_read += chunk_counter
+                        etl_cancel.report(rows_read, rows_total)
                     
                     chunk_number += 1
                 
@@ -2218,6 +2256,7 @@ def input_Csv(dicc):
         counter = 10000
         chunk_number = 0
         column_names = None
+        rows_total = etl_progress.csv_rows([dicc["csv-file"]], no_data_lines)
 
         while counter == 10000:
 
@@ -2270,6 +2309,9 @@ def input_Csv(dicc):
 
             conn.close()
             db.dispose()
+
+            rows_read += counter
+            etl_cancel.report(rows_read, rows_total)
         
     return [table_name]
 
@@ -2624,8 +2666,12 @@ def trans_CadastralGeom(dicc):
         tbl_target = sql.Identifier(table_name_target)
     )
     cur.execute(sqlSel)
+    # Sin transacción abierta: si se para el nodo a mitad, no deja bloqueada la tabla
+    conn.commit()
     
-    for row in cur:
+    for done, row in enumerate(cur):
+
+        etl_cancel.report(done, cur.rowcount)
 
         wait = reserve_cadastral_request()
         waits = 0
@@ -2635,7 +2681,7 @@ def trans_CadastralGeom(dicc):
             logger.info('trans_CadastralGeom: cuota horaria de catastro alcanzada, esperando ' + str(round(wait / 60.0, 1)) + ' minutos.')
             print("Take a coffee. The maximum number of requests to cadastre has been reached. The process will continue in "+str(round(wait / 60.0, 1))+" minutes.")
 
-            time.sleep(wait)
+            etl_cancel.sleep(wait)
             waits += 1
             wait = reserve_cadastral_request()
 
@@ -2740,7 +2786,7 @@ def _reserve_cadastral_slot(node, ref):
         logger.info('%s: cuota horaria de catastro alcanzada, esperando %s minutos.' % (node, round(wait / 60.0, 1)))
         print("The maximum number of requests to cadastre has been reached. The process will continue in "
               + str(round(wait / 60.0, 1)) + " minutes.")
-        time.sleep(wait)
+        etl_cancel.sleep(wait)
         waits += 1
         wait = reserve_cadastral_request()
     if wait > 0:
@@ -2815,7 +2861,8 @@ def trans_CadastralData(dicc):
         cache = {}
         session = requests.Session()
         without_ref = failed = 0
-        for id_temp, value in rows:
+        for done, (id_temp, value) in enumerate(rows):
+            etl_cancel.report(done, len(rows))
             refs = catastro_data.extract_refs(value)
             if not refs:
                 without_ref += 1
@@ -2901,7 +2948,8 @@ def trans_MGRS(dicc):
         cur.execute(sqlSelect)
         conn.commit()
         
-        for row in cur:
+        for done, row in enumerate(cur):
+            etl_cancel.report(done, cur.rowcount)
             try:
                 lat, lon = m.toLatLon(row[0].replace(" ", ""))
 
@@ -2937,7 +2985,8 @@ def trans_MGRS(dicc):
         cur.execute(sqlSelect)
         conn.commit()
         
-        for row in cur:
+        for done, row in enumerate(cur):
+            etl_cancel.report(done, cur.rowcount)
             try:
                 grid = m.toMGRS(row[0], row[1])
 
@@ -3061,6 +3110,8 @@ def input_Oracle(dicc):
 
     ncols = max(len(columns), 1)
     batch_size = max(1, min(1000, 30000 // ncols))
+    rows_total = etl_progress.oracle_rows(username, params['password'], params['dsn'], sql)
+    rows_read = 0
 
     while True:
         rows = cursor.fetchmany(batch_size)
@@ -3095,6 +3146,8 @@ def input_Oracle(dicc):
             index=False,
             method='multi',
         )
+        rows_read += len(rows)
+        etl_cancel.report(rows_read, rows_total)
 
     cursor.close()
     conn_ora.close()
@@ -5085,8 +5138,9 @@ def trans_Geocoder(dicc):
             table_target = sql.Identifier(table_name_target)
         )
 
-        for row in cur:
+        for done, row in enumerate(cur):
 
+            etl_cancel.report(done, cur.rowcount)
             address_list = []
             for x in range (1, len(row)):
                 if row[x]:
@@ -5173,8 +5227,9 @@ def trans_Geocoder(dicc):
             table_target = sql.Identifier(table_name_target)
         )
 
-        for row in cur:
+        for done, row in enumerate(cur):
 
+            etl_cancel.report(done, cur.rowcount)
             if engine == 'ICV':
                 r = requests.get(URL_GEOCODER['icv-reverse'] % (row[1], row[2]))
                 
@@ -5443,6 +5498,7 @@ def input_EnterApi(dicc):
     table_name = dicc['id']
     pagina = 1
     por_pagina = etl_schema.ENTERAPI_POR_PAGINA
+    rows_read = 0
 
     while True:
         records, paginacion = etl_schema.fetch_enterapi_page(api_conn, dicc, pagina, por_pagina)
@@ -5466,6 +5522,8 @@ def input_EnterApi(dicc):
             df.to_sql(table_name, con=pg_conn, schema=GEOETL_DB['schema'], if_exists='append', index=False)
 
         total = paginacion.get('total')
+        rows_read += len(records)
+        etl_cancel.report(rows_read, total)
         pagina_actual = paginacion.get('pagina', pagina)
         por_pag = paginacion.get('por_pagina', por_pagina)
         if total is not None and pagina_actual * por_pag >= total:
@@ -5659,6 +5717,9 @@ def input_PadronAlbacete(dicc):
             df.to_sql(table_name, con=conn, schema= GEOETL_DB['schema'], if_exists='replace', index=False)
         else:
             df.to_sql(table_name, con=conn, schema= GEOETL_DB['schema'], if_exists='append', index=False)
+
+        # El servicio solo dice cuántas páginas hay
+        etl_cancel.report(i, int(last_pag))
 
     conn.close()
     db.dispose()
@@ -6134,7 +6195,10 @@ def input_SqlServer(dicc):
 
     params = json.loads(db.connection_params)
 
-    conn_source_sqlserver = pymssql.connect(params['server-sql-server'], params['username-sql-server'], params['password-sql-server'], params['db-sql-server'], params['db-sql-server'], tds_version = params["tds-version-sql-server"])
+    def connect_sqlserver():
+        return pymssql.connect(params['server-sql-server'], params['username-sql-server'], params['password-sql-server'], params['db-sql-server'], params['db-sql-server'], tds_version = params["tds-version-sql-server"])
+
+    conn_source_sqlserver = connect_sqlserver()
     cursor_source = conn_source_sqlserver.cursor(as_dict=True)
 
     if dicc['checkbox'] == 'true':
@@ -6229,10 +6293,13 @@ def input_SqlServer(dicc):
     #db_source.dispose()
 
     if dicc['checkbox'] == 'true':
-        _sql = "SELECT %s FROM (%s) a" % (strColumns[:-2], dicc['sql'])
+        source = "(%s) a" % dicc['sql']
 
     else:
-        _sql = 'SELECT %s FROM %s.%s.%s' % (strColumns[:-2], params['db-sql-server'], dicc['schema-name'], dicc['table-name'])
+        source = '%s.%s.%s' % (params['db-sql-server'], dicc['schema-name'], dicc['table-name'])
+
+    _sql = 'SELECT %s FROM %s' % (strColumns[:-2], source)
+    rows_total = etl_progress.sqlserver_rows(connect_sqlserver, source)
     
     cursor_source = conn_source_sqlserver.cursor(as_dict=True)
 
@@ -6240,7 +6307,9 @@ def input_SqlServer(dicc):
 
     count = 1
 
-    for row in cursor_source:      
+    for done, row in enumerate(cursor_source):
+
+        etl_cancel.report(done, rows_total)
         
         for j in row:
             if convert_dict[j] == 'string' and row[j]:
@@ -6805,7 +6874,8 @@ def trans_CorrectSpelling(dicc):
     # Seleccionar el diccionario para el idioma español
     dictionary = enchant.Dict(lang)
 
-    for row in cur:
+    for done, row in enumerate(cur):
+        etl_cancel.report(done, cur.rowcount)
         if row[0]:
 
             if row[0] == "Calle Torero Manuel Jimenez Diaz 'Chicuelo Ii'":
@@ -7346,7 +7416,6 @@ def input_PadronAtm(dicc):
     """
     import threading
     from concurrent.futures import wait as futures_wait, FIRST_COMPLETED
-    from . import etl_cancel
 
     try:
         api = Connection.objects.get(name=dicc['api'])
@@ -7601,6 +7670,8 @@ def input_PadronAtm(dicc):
                         # Espera corta para poder atender el botón Detener
                         hechos, pendientes = futures_wait(pendientes, timeout=2, return_when=FIRST_COMPLETED)
                         comprobar_parada()
+                        etl_cancel.report(start + len(habitantes) - len(pendientes),
+                                          int(total_api) if total_api is not None else None)
                         for future in hechos:
                             documento, data, error = future.result()
                             if error is not None or not data:

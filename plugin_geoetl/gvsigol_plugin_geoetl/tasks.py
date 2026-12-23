@@ -131,12 +131,26 @@ def _mark_cancelled(status_id):
     logger.info('ETL run stopped by user (ETLstatus %s)', status_id)
 
 
+def _node_start_progress(node_idx, total_nodes):
+    """Porcentaje al empezar un nodo: solo cuentan los que ya han terminado."""
+    return 10 + 80 * (node_idx - 1) / total_nodes
+
+
 def _node_reporter(task, status_id, step_msg, node_idx, total_nodes):
-    """Avance dentro de un nodo largo: «Running: n1 input_Arcgis (1/2) · 12000/448781 (3%)»."""
+    """Avance dentro de un nodo largo: «Running: n1 input_Arcgis (1/2) · 12000/448781 (3%)».
+
+    Si no se sabe el total, «… · 12000» y el porcentaje se queda donde estaba.
+    """
+    pct = _node_start_progress(node_idx, total_nodes)
+
     def report(done, total):
-        percent = int(100 * done / total)
-        text = '%s · %d/%d (%d%%)' % (step_msg, done, total, percent)
-        _set_etl_celery_progress(task, 10 + 80 * (node_idx - 1 + done / total) / total_nodes, text)
+        nonlocal pct
+        if total:
+            text = '%s · %d/%d (%d%%)' % (step_msg, done, total, int(100 * done / total))
+            pct = max(pct, 10 + 80 * (node_idx - 1 + done / total) / total_nodes)
+        else:
+            text = '%s · %d' % (step_msg, done)
+        _set_etl_celery_progress(task, pct, text)
         ETLstatus.objects.filter(pk=status_id).update(message=text)
     return report
 
@@ -389,7 +403,7 @@ def _run_canvas_background_impl(kwargs, task=None):
                                 print('Task ' + n[1]['type'] +' ('+n[1]['id']+ ') starts.')
                                 errormsg = 'ERROR: In '+n[1]['type'] +' ('+n[1]['id']+ ')' +' Node. '
                                 node_idx += 1
-                                pct = min(95, int(10 + (80 * node_idx / total_nodes)))
+                                pct = _node_start_progress(node_idx, total_nodes)
                                 step_msg = 'Running: n%s %s (%s/%s)' % (
                                     node_idx, n[1]['type'], node_idx, total_nodes
                                 )

@@ -1116,9 +1116,9 @@
         // "Running: n2 trans_Union (2/3)" → "n2 · trans_Union"
         var m = String(message || '').match(/Running:\s*(n\d+)\s+(\S+)/i);
         if(m){
-            // Un nodo largo añade su avance: "… (1/2) · 12000/448781 (3%)"
-            var done = String(message).match(/ · (\d+)\/(\d+) \(\d+%\)$/);
-            return m[1] + ' · ' + m[2] + (done ? ' · ' + done[1] + ' / ' + done[2] : '');
+            // Un nodo largo añade su avance: "… (1/2) · 12000/448781 (3%)", o "… (1/2) · 12000" sin total
+            var done = String(message).match(/ · (\d+)(?:\/(\d+) \(\d+%\))?$/);
+            return m[1] + ' · ' + m[2] + (done ? ' · ' + done[1] + (done[2] ? ' / ' + done[2] : '') : '');
         }
         return '';
     }

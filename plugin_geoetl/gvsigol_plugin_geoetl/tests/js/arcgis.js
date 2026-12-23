@@ -45,6 +45,15 @@ async function test(name, fn) {
     }
 
     console.log('Nodo ArcGIS');
+    await test('la etiqueta del nodo en marcha enseña el avance, con total o sin él', () => {
+        const html = fs.readFileSync(path.join(__dirname, '..', '..', 'templates', 'etl.html'), 'utf8');
+        const start = html.indexOf('function etlRunningNodeLabel');
+        const label = w.eval('(' + html.slice(start, html.indexOf('var _etlStopPending')) + ')');
+        assert.strictEqual(label('Running: n1 input_Csv (1/2)'), 'n1 · input_Csv');
+        assert.strictEqual(label('Running: n1 input_Csv (1/2) · 500/1000 (50%)'), 'n1 · input_Csv · 500 / 1000');
+        assert.strictEqual(label('Running: n1 input_Oracle (1/2) · 500'), 'n1 · input_Oracle · 500');
+    });
+
     await test('ver capas y elegir una llena los campos', () => {
         const n = node();
         n.f('url').val(' https://h/MapServer ');

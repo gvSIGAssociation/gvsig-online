@@ -511,7 +511,7 @@ def transform(items, attrs, mode, instruction, fields, invoke, batch_size):
     size = max(1, int(batch_size or 1))
     out = {}
     for start in range(0, len(items), size):
-        etl_cancel.check()
+        etl_cancel.report(start, len(items))
         batch = items[start:start + size]
         texts = [text for _, text in batch]
         system, user = build_messages(attrs, mode, instruction, fields, texts)
