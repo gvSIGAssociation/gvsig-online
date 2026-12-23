@@ -175,6 +175,39 @@ def panel_layer_ids(panel):
     return set(widget_ids) | set(dataset_ids)
 
 
+def rescope_panel_datasets(panel, new_project):
+    """Conserva los datos importados cuando un panel cambia o pierde su proyecto.
+
+    Los conjuntos que usan sus widgets y no valen para el nuevo ámbito se clonan:
+    con proyecto, al del nuevo proyecto; sin proyecto, al propio panel.
+    """
+    from .models import PanelDataset
+    replacements = {}
+    widgets = panel.widgets.select_related('dataset').exclude(dataset_id=None)
+    for widget in widgets:
+        dataset = widget.dataset
+        already_valid = (
+            dataset.panel_id == panel.id
+            or (new_project is not None and dataset.project_id == new_project.id)
+        )
+        if already_valid:
+            continue
+        if dataset.id not in replacements:
+            clone = PanelDataset.objects.create(
+                project=new_project,
+                panel=None if new_project is not None else panel,
+                name=dataset.name,
+                source_type=dataset.source_type,
+                layer=dataset.layer,
+                file=dataset.file.name if dataset.file else None,
+                column_mapping=dataset.column_mapping,
+                rows=dataset.rows,
+            )
+            replacements[dataset.id] = clone
+        widget.dataset = replacements[dataset.id]
+        widget.save(update_fields=['dataset'])
+
+
 def _parse_extent(value):
     try:
         parts = [float(item) for item in str(value or '').split(',')]

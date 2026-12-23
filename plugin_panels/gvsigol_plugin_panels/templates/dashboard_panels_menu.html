@@ -1,15 +1,15 @@
-{% load static %}
 {% load i18n %}
-{% if user.is_staff or user.is_superuser %}
+{% if user.is_staff %}
+{% url 'panels_dashboard_list' as panels_menu_url %}
 <li id="menu-panels">
-	<a href="/gvsigonline/panels/"><i class="fa fa-dashboard" aria-hidden="true"></i><span>{% trans "Paneles" %}</span></a>
+	<a href="{{ panels_menu_url }}"><i class="fa fa-dashboard" aria-hidden="true"></i><span>{% trans "Paneles" %}</span></a>
 </li>
-<script type="text/javascript" src="{% static "js/vendors/jQuery/jquery-3.6.0.min.js" %}"></script>
 <script>
-$(document).ready(function() {
-	if (window.location.pathname.indexOf('/gvsigonline/panels/') !== -1) {
-		$('#menu-panels').addClass('active');
+(function() {
+	// Sin jQuery: el menú se pinta antes de que base.html lo cargue.
+	if (window.location.pathname.indexOf('{{ panels_menu_url|escapejs }}') === 0) {
+		document.getElementById('menu-panels').className += ' active';
 	}
-});
+})();
 </script>
 {% endif %}

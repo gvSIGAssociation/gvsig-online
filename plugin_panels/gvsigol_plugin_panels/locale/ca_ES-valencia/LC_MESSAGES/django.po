@@ -1,0 +1,271 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: gvsigol_plugin_panels\n"
+"Language: ca_ES-valencia\n"
+"PO-Revision-Date: 2026-12-21 12:00+0100\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "gvsigol_plugin_panels manual title"
+msgstr "Quadres de comandament"
+
+msgid "gvsigol_plugin_panels manual desc"
+msgstr "Constructor de quadres de comandament interactius"
+
+#. Menú de la administración y nombre de la aplicación.
+msgid "Paneles"
+msgstr "Quadres de comandament"
+
+msgctxt "panels"
+msgid "Breadcrumb"
+msgstr "Ruta de navegació"
+
+msgid "Panels list"
+msgstr "Llista de quadres de comandament"
+
+msgid "Edit panel"
+msgstr "Editar quadre de comandament"
+
+msgid "New panel"
+msgstr "Nou quadre de comandament"
+
+msgctxt "panels"
+msgid "A page of its own with maps and data, open to anyone with the link or only to the roles you choose."
+msgstr "Una pàgina pròpia amb mapes i dades, oberta a qualsevol persona amb l'enllaç o només als rols que tries."
+
+msgid "Panel data"
+msgstr "Dades del quadre de comandament"
+
+msgid "Permissions by role"
+msgstr "Permisos per rol"
+
+msgid "Confirmation required"
+msgstr "Confirmació necessària"
+
+msgid "Publishing this panel will also make these layers public:"
+msgstr "En publicar este quadre de comandament també es faran públiques estes capes:"
+
+msgid "The panel cannot be public because you cannot manage all its private layers."
+msgstr "El quadre de comandament no pot ser públic perquè no pots gestionar totes les seues capes privades."
+
+msgctxt "panels"
+msgid "Name"
+msgstr "Nom"
+
+msgid "Internal name used to build the panel URL."
+msgstr "Nom intern que s'utilitza per a construir la URL del quadre de comandament."
+
+msgctxt "panels"
+msgid "Title"
+msgstr "Títol"
+
+msgctxt "panels"
+msgid "Description"
+msgstr "Descripció"
+
+msgctxt "panels"
+msgid "Image"
+msgstr "Imatge"
+
+msgid "If no image is selected, the current image is kept; new panels use the default image."
+msgstr "Si no selecciones cap imatge, es conserva l'actual; els quadres de comandament nous utilitzen la imatge predeterminada."
+
+msgid "The image you selected has not been saved. Select it again before saving."
+msgstr "La imatge que havies triat no s'ha guardat. Torna a seleccionar-la abans de guardar."
+
+msgid "Remove image"
+msgstr "Llevar la imatge"
+
+msgctxt "panels"
+msgid "Project"
+msgstr "Projecte"
+
+msgid "No project (global panel)"
+msgstr "Sense projecte (quadre de comandament global)"
+
+msgid "Optional. Linked panels also appear in the panels menu of that project."
+msgstr "Opcional. Els quadres de comandament vinculats també apareixen en el menú de quadres de comandament d'este projecte."
+
+msgctxt "panels"
+msgid "Access"
+msgstr "Accés"
+
+msgid "Public access"
+msgstr "Accés públic"
+
+msgid "Anyone with the link can open the panel. If disabled, only roles with access permission can open it."
+msgstr "Qualsevol persona amb l'enllaç pot obrir el quadre de comandament. Si es desactiva, només el podran obrir els rols amb permís d'accés."
+
+msgctxt "panels"
+msgid "Search user role..."
+msgstr "Cercar rol d'usuari..."
+
+msgctxt "panels"
+msgid "Role"
+msgstr "Rol"
+
+msgid "Can access"
+msgstr "Pot accedir"
+
+msgid "Can manage"
+msgstr "Pot gestionar"
+
+msgid "There are no roles available"
+msgstr "No hi ha rols disponibles"
+
+msgctxt "panels"
+msgid "Cancel"
+msgstr "Cancel·lar"
+
+msgid "Make layers public and save"
+msgstr "Fer públiques les capes i guardar"
+
+msgctxt "panels"
+msgid "Save"
+msgstr "Guardar"
+
+msgctxt "panels"
+msgid "No results"
+msgstr "Sense resultats"
+
+msgctxt "panels"
+msgid "roles"
+msgstr "rols"
+
+msgctxt "panels"
+msgid "Search..."
+msgstr "Cercar..."
+
+msgctxt "panels"
+msgid "New"
+msgstr "Nou"
+
+msgctxt "panels"
+msgid "Updated"
+msgstr "Actualitzat"
+
+msgctxt "panels"
+msgid "Open"
+msgstr "Obrir"
+
+msgctxt "panels"
+msgid "Design"
+msgstr "Disseny"
+
+msgctxt "panels"
+msgid "Configure"
+msgstr "Configurar"
+
+msgctxt "panels"
+msgid "Delete"
+msgstr "Eliminar"
+
+msgctxt "panels"
+msgid "Global"
+msgstr "Global"
+
+msgctxt "panels"
+msgid "Public"
+msgstr "Públic"
+
+msgctxt "panels"
+msgid "Restricted"
+msgstr "Restringit"
+
+#. También en la portada (gvsigol_core/templates/home.html).
+msgid "Open panel"
+msgstr "Obrir quadre de comandament"
+
+msgid "Edit design"
+msgstr "Editar disseny"
+
+msgid "Configure panel"
+msgstr "Configurar quadre de comandament"
+
+msgid "Delete panel"
+msgstr "Eliminar quadre de comandament"
+
+msgid "There are no panels yet"
+msgstr "Encara no hi ha quadres de comandament"
+
+msgid "The panel and all its widgets will be deleted"
+msgstr "S'eliminaran el quadre de comandament i tots els seus elements"
+
+msgctxt "panels"
+msgid "Accept"
+msgstr "Acceptar"
+
+msgctxt "panels"
+msgid "No records available"
+msgstr "No hi ha registres disponibles"
+
+msgctxt "panels"
+msgid "Showing"
+msgstr "Mostrant"
+
+msgctxt "panels"
+msgid "to"
+msgstr "a"
+
+msgctxt "panels"
+msgid "of"
+msgstr "de"
+
+msgid "panels"
+msgstr "quadres de comandament"
+
+msgctxt "panels"
+msgid "Previous"
+msgstr "Anterior"
+
+msgctxt "panels"
+msgid "Next"
+msgstr "Següent"
+
+msgctxt "panels"
+msgid "Name and title are required"
+msgstr "El nom i el títol són obligatoris"
+
+msgid "Name cannot be longer than 150 characters"
+msgstr "El nom no pot tindre més de 150 caràcters"
+
+msgid "Title cannot be longer than 150 characters"
+msgstr "El títol no pot tindre més de 150 caràcters"
+
+msgid "Description cannot be longer than 500 characters"
+msgstr "La descripció no pot tindre més de 500 caràcters"
+
+msgid "The selected file is not a valid image."
+msgstr "L'arxiu seleccionat no és una imatge vàlida."
+
+msgid "Panel created successfully"
+msgstr "El quadre de comandament s'ha creat correctament"
+
+msgid "You cannot publish this panel because you cannot manage all its private layers."
+msgstr "No pots publicar este quadre de comandament perquè no pots gestionar totes les seues capes privades."
+
+msgid "Panel updated successfully"
+msgstr "El quadre de comandament s'ha actualitzat correctament"
+
+msgid "Panel deleted successfully"
+msgstr "El quadre de comandament s'ha eliminat correctament"
+
+#. Portada (gvsigol_core/templates/home.html).
+msgid "Panels"
+msgstr "Quadres de comandament"
+
+#. Etiqueta de las tarjetas de la portada (home.html): se deja corta a propósito.
+msgid "Panel"
+msgstr "Quadre de comandament"
+
+#. Portada (home.html).
+msgid "Projects, panels & applications"
+msgstr "Projectes, quadres de comandament i aplicacions"
+
+#. gvsigol_services/views.py
+msgid "This layer cannot be made private because it is used by public panels: {}"
+msgstr "Esta capa no es pot fer privada perquè la utilitzen quadres de comandament públics: {}"

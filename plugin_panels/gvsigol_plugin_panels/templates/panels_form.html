@@ -126,41 +126,46 @@
 							<div class="row">
 								<div class="col-md-6">
 									<div class="form-group">
-										<label for="panel-name">{% trans "Name" %}</label>
+										<label for="panel-name">{% trans "Name" context "panels" %}</label>
 										<input id="panel-name" class="form-control" name="name" required
-										       value="{{ panel.name|default:'' }}">
+										       maxlength="{{ name_max_length }}" value="{{ form.name }}">
 										<span class="pl-help">{% trans "Internal name used to build the panel URL." %}</span>
 									</div>
 								</div>
 								<div class="col-md-6">
 									<div class="form-group">
-										<label for="panel-title">{% trans "Title" %}</label>
+										<label for="panel-title">{% trans "Title" context "panels" %}</label>
 										<input id="panel-title" class="form-control" name="title" required
-										       value="{{ panel.title|default:'' }}">
+										       maxlength="{{ title_max_length }}" value="{{ form.title }}">
 									</div>
 								</div>
 							</div>
 							<div class="row">
 								<div class="col-md-12">
 									<div class="form-group">
-										<label for="panel-description">{% trans "Description" %}</label>
-										<textarea id="panel-description" class="form-control" name="description" rows="3">{{ panel.description|default:'' }}</textarea>
+										<label for="panel-description">{% trans "Description" context "panels" %}</label>
+										<textarea id="panel-description" class="form-control" name="description" rows="3"
+										          maxlength="{{ description_max_length }}">{{ form.description }}</textarea>
 									</div>
 								</div>
 							</div>
 							<div class="row">
 								<div class="col-md-12">
 									<div class="form-group">
-										<label for="panel-image">{% trans "Image" %}</label>
+										<label for="panel-image">{% trans "Image" context "panels" %}</label>
 										<div class="pl-image-picker">
 											<img id="panel-image-preview" class="pl-image-preview"
-											     src="{% if panel %}{{ panel.image_url }}{% else %}{% static 'panels/panel.svg' %}{% endif %}" alt="">
+											     src="{% if panel and not form.clear_image %}{{ panel.image_url }}{% else %}{% static 'panels/panel.svg' %}{% endif %}" alt="">
 											<div>
 												<input id="panel-image" name="panel-image" accept=".jpg,.jpeg,.png,.webp" type="file">
 												<span class="pl-help">{% trans "If no image is selected, the current image is kept; new panels use the default image." %}</span>
+												{% if image_discarded %}
+												<span class="pl-help text-warning">{% trans "The image you selected has not been saved. Select it again before saving." %}</span>
+												{% endif %}
 												{% if panel.image %}
 												<label class="pl-check" style="margin-top: 8px;">
 													<input id="panel-clear-image" name="clear_image" type="checkbox"
+													       {% if form.clear_image %}checked{% endif %}
 													       data-default-src="{% static 'panels/panel.svg' %}">
 													<span>{% trans "Remove image" %}</span>
 												</label>
@@ -173,11 +178,11 @@
 							<div class="row">
 								<div class="col-md-6">
 									<div class="form-group">
-										<label for="panel-project">{% trans "Project" %}</label>
+										<label for="panel-project">{% trans "Project" context "panels" %}</label>
 										<select id="panel-project" class="form-control" name="project_id">
 											<option value="">{% trans "No project (global panel)" %}</option>
 											{% for project in projects %}
-												<option value="{{ project.id }}" {% if panel.project_id == project.id %}selected{% endif %}>{{ project.title }}</option>
+												<option value="{{ project.id }}" {% if form.project_id == project.id %}selected{% endif %}>{{ project.title }}</option>
 											{% endfor %}
 										</select>
 										<span class="pl-help">{% trans "Optional. Linked panels also appear in the panels menu of that project." %}</span>
@@ -185,9 +190,9 @@
 								</div>
 								<div class="col-md-6">
 									<div class="form-group">
-										<label>{% trans "Access" %}</label>
+										<label>{% trans "Access" context "panels" %}</label>
 										<label class="pl-check">
-											<input type="checkbox" name="is_public" {% if panel.is_public %}checked{% endif %}>
+											<input type="checkbox" name="is_public" {% if form.is_public %}checked{% endif %}>
 											<span>
 												<strong>{% trans "Public access" %}</strong>
 												<span class="pl-help">{% trans "Anyone with the link can open the panel. If disabled, only roles with access permission can open it." %}</span>
@@ -202,13 +207,13 @@
 							<div id="panel-roles-box">
 								<div class="pl-role-toolbar">
 									<input id="panel-role-search" type="text" class="search form-control pl-role-search"
-									       placeholder="{% trans 'Search user role...' %}">
+									       placeholder="{% trans 'Search user role...' context 'panels' %}">
 								</div>
 								<div style="overflow-x:auto;">
 									<table class="pl-table">
 										<thead>
 											<tr>
-												<th>{% trans "Role" %}</th>
+												<th>{% trans "Role" context "panels" %}</th>
 												<th class="pl-role-check">{% trans "Can access" %}</th>
 												<th class="pl-role-check">{% trans "Can manage" %}</th>
 											</tr>
@@ -246,7 +251,7 @@
 				</div>
 				<div class="gol-pg-footer gol-pg-footer--sticky">
 					<a class="btn-pl-add btn-pl-add--outline" href="{% url 'panels_dashboard_list' %}">
-						<i class="fa fa-times"></i> {% trans "Cancel" %}
+						<i class="fa fa-times"></i> {% trans "Cancel" context "panels" %}
 					</a>
 					{% if private_layers %}
 					<button class="btn-pl-add" type="submit" name="confirm_public_layers" value="yes">
@@ -254,7 +259,7 @@
 					</button>
 					{% else %}
 					<button class="btn-pl-add" type="submit">
-						<i class="fa fa-save"></i> {% trans "Save" %}
+						<i class="fa fa-save"></i> {% trans "Save" context "panels" %}
 					</button>
 					{% endif %}
 				</div>
@@ -272,7 +277,7 @@ $(document).ready(function() {
 	if ($.fn.select2) {
 		$('#panel-project').select2({
 			width: '100%', containerCssClass: 'pl-s2', dropdownCssClass: 'pl-s2-dropdown',
-			language: { noResults: function () { return '{% filter escapejs %}{% trans "No results" %}{% endfilter %}'; } }
+			language: { noResults: function () { return '{% filter escapejs %}{% trans "No results" context "panels" %}{% endfilter %}'; } }
 		});
 	}
 	var rolePermissions = {};
@@ -338,7 +343,7 @@ $(document).ready(function() {
 		});
 		var updateRoleInfo = function() {
 			var total = roleList.matchingItems.length;
-			$('#panel-roles-info').text(total + ' {% trans "roles" %}');
+			$('#panel-roles-info').text(total + ' {% filter escapejs %}{% trans "roles" context "panels" %}{% endfilter %}');
 			$('.pl-role-pagination').toggle(total > 10);
 		};
 		$('#panel-role-search').on('keyup', function() {

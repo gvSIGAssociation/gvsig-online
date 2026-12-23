@@ -11,7 +11,7 @@ from django.db.models import Q
 from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext as _, pgettext
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_http_methods
 
@@ -197,34 +197,6 @@ def _payload_layer_ids(panel, widgets_payload):
     return ids
 
 
-def _rescope_panel_datasets(panel, new_project):
-    """Preserve imported data when a panel changes or drops its project."""
-    replacements = {}
-    widgets = panel.widgets.select_related('dataset').exclude(dataset_id=None)
-    for widget in widgets:
-        dataset = widget.dataset
-        already_valid = (
-            dataset.panel_id == panel.id
-            or (new_project is not None and dataset.project_id == new_project.id)
-        )
-        if already_valid:
-            continue
-        if dataset.id not in replacements:
-            clone = PanelDataset.objects.create(
-                project=new_project,
-                panel=None if new_project is not None else panel,
-                name=dataset.name,
-                source_type=dataset.source_type,
-                layer=dataset.layer,
-                file=dataset.file.name if dataset.file else None,
-                column_mapping=dataset.column_mapping,
-                rows=dataset.rows,
-            )
-            replacements[dataset.id] = clone
-        widget.dataset = replacements[dataset.id]
-        widget.save(update_fields=['dataset'])
-
-
 def _can_view_panel(request, panel):
     return panel.can_read(request)
 
@@ -252,10 +224,32 @@ def _manageable_projects(request):
     ]
 
 
-def _panel_roles(panel=None):
+NAME_MAX_LENGTH = Panel._meta.get_field('name').max_length
+TITLE_MAX_LENGTH = Panel._meta.get_field('title').max_length
+DESCRIPTION_MAX_LENGTH = Panel._meta.get_field('description').max_length
+
+
+def _forbidden_page(request):
+    """La misma página de operación no permitida que usa el resto de la administración."""
+    return render(request, 'illegal_operation.html', {}, status=403)
+
+
+def _posted_role_names(request, prefix):
+    return {key[len(prefix):] for key in request.POST if key.startswith(prefix)}
+
+
+def _panel_roles(panel=None, request=None):
+    """Roles con sus casillas marcadas.
+
+    Si el formulario se ha enviado (request con POST) se respetan las casillas que
+    marcó el usuario, para no perderlas al volver a pintar el formulario.
+    """
     read = set()
     manage = set()
-    if panel:
+    if request is not None and request.method == 'POST':
+        read = _posted_role_names(request, 'read-role-')
+        manage = _posted_role_names(request, 'manage-role-')
+    elif panel:
         read = set(panel.panelrole_set.filter(
             permission=PanelRole.PERM_READ,
         ).values_list('role', flat=True))
@@ -273,16 +267,8 @@ def _panel_roles(panel=None):
 
 def _save_panel_roles(request, panel):
     known = set(auth_backend.get_all_roles())
-    read = {
-        key[len('read-role-'):]
-        for key in request.POST
-        if key.startswith('read-role-')
-    }
-    manage = {
-        key[len('manage-role-'):]
-        for key in request.POST
-        if key.startswith('manage-role-')
-    }
+    read = _posted_role_names(request, 'read-role-')
+    manage = _posted_role_names(request, 'manage-role-')
     # Nadie que gestiona un panel debe perder la capacidad de leerlo.
     read.update(manage)
     admin_role = auth_backend.get_admin_role()
@@ -308,11 +294,46 @@ def _save_panel_roles(request, panel):
     PanelRole.objects.bulk_create(rows, ignore_conflicts=True)
 
 
+def _panel_form_values(request, panel=None):
+    """Valores del formulario: lo enviado si hay POST; si no, los del panel."""
+    if request.method == 'POST':
+        post = request.POST
+        try:
+            project_id = int(post.get('project_id') or 0) or None
+        except (TypeError, ValueError):
+            project_id = None
+        return {
+            'name': (post.get('name') or '').strip(),
+            'title': (post.get('title') or '').strip(),
+            'description': (post.get('description') or '').strip(),
+            'project_id': project_id,
+            'is_public': post.get('is_public') == 'on',
+            'clear_image': post.get('clear_image') == 'on',
+        }
+    if panel:
+        return {
+            'name': panel.name or '',
+            'title': panel.title or '',
+            'description': panel.description or '',
+            'project_id': panel.project_id,
+            'is_public': panel.is_public,
+            'clear_image': False,
+        }
+    return {
+        'name': '', 'title': '', 'description': '',
+        'project_id': None, 'is_public': False, 'clear_image': False,
+    }
+
+
 def _admin_panel_context(request, panel=None):
     return {
         'panel': panel,
+        'form': _panel_form_values(request, panel),
         'projects': _manageable_projects(request),
-        'roles': _panel_roles(panel),
+        'roles': _panel_roles(panel, request),
+        'name_max_length': NAME_MAX_LENGTH,
+        'title_max_length': TITLE_MAX_LENGTH,
+        'description_max_length': DESCRIPTION_MAX_LENGTH,
     }
 
 
@@ -321,6 +342,39 @@ def _uploaded_panel_image(request):
     if not image:
         return None
     return forms.ImageField().clean(image)
+
+
+def _clean_panel_form(request):
+    """Valida los campos del formulario de administración.
+
+    Devuelve (name, title, description, image, errores).
+    """
+    name = (request.POST.get('name') or '').strip()
+    title = (request.POST.get('title') or '').strip()
+    description = (request.POST.get('description') or '').strip()
+    errors = []
+    if not name or not title:
+        errors.append(pgettext('panels', 'Name and title are required'))
+    if len(name) > NAME_MAX_LENGTH:
+        errors.append(_('Name cannot be longer than 150 characters'))
+    if len(title) > TITLE_MAX_LENGTH:
+        errors.append(_('Title cannot be longer than 150 characters'))
+    if len(description) > DESCRIPTION_MAX_LENGTH:
+        errors.append(_('Description cannot be longer than 500 characters'))
+    image = None
+    try:
+        image = _uploaded_panel_image(request)
+    except forms.ValidationError:
+        errors.append(_('The selected file is not a valid image.'))
+    return name, title, description, image, errors
+
+
+def _render_panel_form(request, panel=None, image=None, **extra):
+    context = _admin_panel_context(request, panel)
+    # Un fichero elegido no sobrevive a volver a pintar el formulario.
+    context['image_discarded'] = bool(image)
+    context.update(extra)
+    return render(request, 'panels_form.html', context)
 
 
 def _delete_replaced_image_on_commit(panel, old_name):
@@ -343,26 +397,20 @@ def dashboard_panels(request):
 @login_required
 @staff_required
 def dashboard_panel_add(request):
-    projects = _manageable_projects(request)
     if request.method == 'POST':
         project = _selected_project(request)
         if request.POST.get('project_id') and project is None:
-            return _json_error('forbidden', 403)
-        name = (request.POST.get('name') or '').strip()
-        title = (request.POST.get('title') or '').strip()
-        if not name or not title:
-            messages.error(request, _('Name and title are required'))
-            return render(request, 'panels_form.html', _admin_panel_context(request))
-        try:
-            image = _uploaded_panel_image(request)
-        except forms.ValidationError:
-            messages.error(request, _('The selected file is not a valid image.'))
-            return render(request, 'panels_form.html', _admin_panel_context(request))
+            return _forbidden_page(request)
+        name, title, description, image, errors = _clean_panel_form(request)
+        if errors:
+            for error in errors:
+                messages.error(request, error)
+            return _render_panel_form(request, image=image)
         panel = Panel.objects.create(
             project=project,
             name=name,
             title=title,
-            description=(request.POST.get('description') or '').strip(),
+            description=description,
             slug=utils.unique_slug(name),
             is_public=request.POST.get('is_public') == 'on',
             created_by=request.user.username,
@@ -380,54 +428,54 @@ def dashboard_panel_add(request):
 def dashboard_panel_update(request, panel_id):
     panel = get_object_or_404(Panel.objects.select_related('project'), pk=panel_id)
     if not panel.can_manage(request):
-        return _json_error('forbidden', 403)
+        return _forbidden_page(request)
     if request.method == 'POST':
         old_image_name = panel.image.name if panel.image else None
         project = _selected_project(request)
         if request.POST.get('project_id') and project is None:
-            return _json_error('forbidden', 403)
-        name = (request.POST.get('name') or '').strip()
-        title = (request.POST.get('title') or '').strip()
-        if not name or not title:
-            messages.error(request, _('Name and title are required'))
-            return render(request, 'panels_form.html', _admin_panel_context(request, panel))
-        try:
-            image = _uploaded_panel_image(request)
-        except forms.ValidationError:
-            messages.error(request, _('The selected file is not a valid image.'))
-            return render(request, 'panels_form.html', _admin_panel_context(request, panel))
-        panel.name = name
-        panel.title = title
-        panel.description = (request.POST.get('description') or '').strip()
-        if image:
-            panel.image = image
-        elif request.POST.get('clear_image') == 'on' and old_image_name:
-            storage = panel.image.storage
-            panel.image = None
-            transaction.on_commit(lambda: storage.delete(old_image_name))
-        project_changed = panel.project_id != (project.id if project else None)
-        panel.project = project
-        panel.slug = utils.unique_slug(name, exclude_id=panel.id)
+            return _forbidden_page(request)
+        name, title, description, image, errors = _clean_panel_form(request)
+        if errors:
+            for error in errors:
+                messages.error(request, error)
+            return _render_panel_form(request, panel, image=image)
+        # Antes de tocar el panel: si hay que volver a pintar el formulario, el
+        # panel (y su imagen) siguen como estaban.
         wants_public = request.POST.get('is_public') == 'on'
         private_layers = _private_layers(utils.panel_layer_ids(panel)) if wants_public else []
         if private_layers and request.POST.get('confirm_public_layers') != 'yes':
-            panel.is_public = True
-            context = _admin_panel_context(request, panel)
-            context['private_layers'] = private_layers
-            return render(request, 'panels_form.html', context)
+            return _render_panel_form(
+                request, panel, image=image, private_layers=private_layers)
         if private_layers and not _publish_layers(request, private_layers):
             messages.error(
                 request,
                 _('You cannot publish this panel because you cannot manage all its private layers.'))
-            context = _admin_panel_context(request, panel)
-            context['private_layers_forbidden'] = private_layers
-            return render(request, 'panels_form.html', context)
+            return _render_panel_form(
+                request, panel, image=image, private_layers_forbidden=private_layers)
+        clear_image = (
+            not image and request.POST.get('clear_image') == 'on' and bool(old_image_name))
+        storage = panel.image.storage if old_image_name else None
+        name_changed = name != panel.name
+        panel.name = name
+        panel.title = title
+        panel.description = description
+        if image:
+            panel.image = image
+        elif clear_image:
+            panel.image = None
+        project_changed = panel.project_id != (project.id if project else None)
+        panel.project = project
+        if name_changed or not panel.slug:
+            panel.slug = utils.unique_slug(name, exclude_id=panel.id)
         if project_changed:
-            _rescope_panel_datasets(panel, project)
+            utils.rescope_panel_datasets(panel, project)
         panel.is_public = wants_public
         panel.save()
         if image:
             _delete_replaced_image_on_commit(panel, old_image_name)
+        elif clear_image:
+            # Solo ahora, con el panel guardado, se borra el fichero.
+            transaction.on_commit(lambda: storage.delete(old_image_name))
         _save_panel_roles(request, panel)
         messages.success(request, _('Panel updated successfully'))
         return redirect('panels_dashboard_list')
@@ -440,7 +488,7 @@ def dashboard_panel_update(request, panel_id):
 def dashboard_panel_delete(request, panel_id):
     panel = get_object_or_404(Panel, pk=panel_id)
     if not panel.can_manage(request):
-        return _json_error('forbidden', 403)
+        return _forbidden_page(request)
     panel.delete()
     messages.success(request, _('Panel deleted successfully'))
     return redirect('panels_dashboard_list')
@@ -703,7 +751,11 @@ def project_layers(request, project_id):
     project = _get_project(project_id=project_id)
     if not can_read_project(request, project) and not project.is_public:
         return _json_error('forbidden', 403)
-    layers = [utils.serialize_layer(layer) for layer in utils.project_operational_layers(project)]
+    layers = [
+        utils.serialize_layer(layer)
+        for layer in utils.project_operational_layers(project)
+        if services_utils.can_read_layer(request, layer)
+    ]
     return _json_ok({'layers': layers})
 
 
@@ -734,6 +786,8 @@ def layer_fields(request, project_id, layer_id):
     if not can_read_project(request, project) and not project.is_public:
         return _json_error('forbidden', 403)
     layer = get_object_or_404(Layer, pk=layer_id)
+    if not services_utils.can_read_layer(request, layer):
+        return _json_error('forbidden', 403)
     if not utils.is_vector_layer(layer):
         return _json_error('layer_not_vector', 400)
     if not utils.layer_in_project(project, layer):
@@ -761,8 +815,12 @@ def panel_layer_fields(request, panel_id, layer_id):
 def project_datasets(request, project_id):
     project = _get_project(project_id=project_id)
     if request.method == 'GET':
-        if not can_read_project(request, project) and not project.is_public:
-            return _json_error('forbidden', 403)
+        # Solo quien gestiona el proyecto: un lector o un anónimo de un proyecto
+        # público no debe ver los conjuntos (ni sus metadatos) de cuadros que
+        # quizá no puede abrir.
+        err = _require_edit(request, project)
+        if err:
+            return err
         datasets = [utils.serialize_dataset(d) for d in project.panel_datasets.all().order_by('-id')]
         return _json_ok({'datasets': datasets})
 
@@ -800,14 +858,18 @@ def panel_datasets(request, panel_id):
     if request.method == 'GET':
         if not panel.can_read(request):
             return _json_error('forbidden', 403)
-        scoped = PanelDataset.objects.filter(
-            Q(panel=panel) | Q(panelwidget__panel=panel)).distinct().order_by('-id')
-        if panel.project_id:
-            scoped = PanelDataset.objects.filter(
+        if not panel.can_manage(request):
+            # Quien solo lee el panel ve solo los conjuntos que usan sus widgets.
+            scope = Q(panelwidget__panel=panel)
+        elif panel.project_id:
+            scope = (
                 Q(panel=panel)
                 | Q(panelwidget__panel=panel)
                 | Q(project=panel.project, panel__isnull=True)
-            ).distinct().order_by('-id')
+            )
+        else:
+            scope = Q(panel=panel) | Q(panelwidget__panel=panel)
+        scoped = PanelDataset.objects.filter(scope).distinct().order_by('-id')
         return _json_ok({'datasets': [utils.serialize_dataset(d) for d in scoped]})
     if not panel.can_manage(request):
         return _json_error('forbidden', 403)
@@ -841,20 +903,31 @@ def panel_datasets(request, panel_id):
     return _json_ok({'dataset': payload}, status=201)
 
 
+def _can_read_dataset(request, dataset):
+    """Las filas de un conjunto se leen a través de un cuadro de mando.
+
+    Vale el panel dueño del conjunto o cualquier panel con un widget que lo use,
+    si el usuario puede leerlo; o gestionar el proyecto del conjunto. Que el
+    proyecto sea público no basta: el cuadro de mando puede ser restringido.
+    """
+    user = request.user
+    if getattr(user, 'is_superuser', False):
+        return True
+    if dataset.panel_id and dataset.panel.can_read(request):
+        return True
+    widgets = dataset.panelwidget_set.select_related('panel__project')
+    if any(widget.panel.can_read(request) for widget in widgets):
+        return True
+    return bool(dataset.project_id) and _can_edit(request, dataset.project)
+
+
 @api_auth
 @require_http_methods(['GET'])
 @public_api_throttle()
 def dataset_detail(request, dataset_id):
     dataset = get_object_or_404(
         PanelDataset.objects.select_related('project', 'panel', 'layer'), pk=dataset_id)
-    panel_access = any(
-        widget.panel.can_read(request)
-        for widget in dataset.panelwidget_set.select_related('panel__project').all()
-    )
-    direct_panel_access = dataset.panel_id and dataset.panel.can_read(request)
-    project_access = dataset.project_id and (
-        can_read_project(request, dataset.project) or dataset.project.is_public)
-    if not panel_access and not direct_panel_access and not project_access:
+    if not _can_read_dataset(request, dataset):
         return _json_error('forbidden', 403)
     data = utils.serialize_dataset(dataset)
     data['rows'] = dataset.rows or []

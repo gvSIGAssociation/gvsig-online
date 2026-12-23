@@ -88,11 +88,11 @@ table.dataTable.no-footer { border-bottom: none !important; }
 				</h3>
 				<div class="pl-panel__actions">
 					<div class="pl-search-wrap">
-						<input type="text" class="form-control" id="panels-search" placeholder="{% trans 'Search...' %}">
+						<input type="text" class="form-control" id="panels-search" placeholder="{% trans 'Search...' context 'panels' %}">
 						<button class="btn-search" type="button" id="panels-search-btn"><i class="fa fa-search"></i></button>
 					</div>
 					<a class="btn-pl-add" href="{% url 'panels_dashboard_add' %}">
-						<i class="fa fa-plus"></i> {% trans "New" %}
+						<i class="fa fa-plus"></i> {% trans "New" context "panels" %}
 					</a>
 				</div>
 			</div>
@@ -102,14 +102,14 @@ table.dataTable.no-footer { border-bottom: none !important; }
 					<table class="pl-table table" id="panels-table">
 						<thead>
 							<tr>
-								<th>{% trans "Name" %}</th>
-								<th>{% trans "Project" %}</th>
-								<th>{% trans "Access" %}</th>
-								<th>{% trans "Updated" %}</th>
-								<th class="pl-action-cell">{% trans "Open" %}</th>
-								<th class="pl-action-cell">{% trans "Design" %}</th>
-								<th class="pl-action-cell">{% trans "Configure" %}</th>
-								<th class="pl-action-cell">{% trans "Delete" %}</th>
+								<th>{% trans "Name" context "panels" %}</th>
+								<th>{% trans "Project" context "panels" %}</th>
+								<th>{% trans "Access" context "panels" %}</th>
+								<th>{% trans "Updated" context "panels" %}</th>
+								<th class="pl-action-cell">{% trans "Open" context "panels" %}</th>
+								<th class="pl-action-cell">{% trans "Design" context "panels" %}</th>
+								<th class="pl-action-cell">{% trans "Configure" context "panels" %}</th>
+								<th class="pl-action-cell">{% trans "Delete" context "panels" %}</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -119,10 +119,10 @@ table.dataTable.no-footer { border-bottom: none !important; }
 									<span class="pl-name">{{ panel.name|default:panel.slug }}</span>
 									<span class="pl-meta">{{ panel.title }}</span>
 								</td>
-								<td>{% if panel.project_id %}{{ panel.project.title }}{% else %}{% trans "Global" %}{% endif %}</td>
+								<td>{% if panel.project_id %}{{ panel.project.title }}{% else %}{% trans "Global" context "panels" %}{% endif %}</td>
 								<td>
 									<span class="pl-badge {% if panel.is_public %}pl-badge--public{% else %}pl-badge--private{% endif %}">
-										{% if panel.is_public %}{% trans "Public" %}{% else %}{% trans "Restricted" %}{% endif %}
+										{% if panel.is_public %}{% trans "Public" context "panels" %}{% else %}{% trans "Restricted" context "panels" %}{% endif %}
 									</span>
 								</td>
 								<td data-order="{{ panel.updated_at|date:'YmdHi' }}">{{ panel.updated_at|date:"d/m/Y H:i" }}</td>
@@ -182,10 +182,10 @@ table.dataTable.no-footer { border-bottom: none !important; }
 				<p>{% trans "The panel and all its widgets will be deleted" %}</p>
 			</div>
 			<div class="modal-footer">
-				<button type="button" class="btn btn-default" data-dismiss="modal">{% trans "Cancel" %}</button>
+				<button type="button" class="btn btn-default" data-dismiss="modal">{% trans "Cancel" context "panels" %}</button>
 				<form id="panel-delete-form" method="post">
 					{% csrf_token %}
-					<button type="submit" class="btn btn-primary">{% trans "Accept" %}</button>
+					<button type="submit" class="btn btn-primary">{% trans "Accept" context "panels" %}</button>
 				</form>
 			</div>
 		</div>
@@ -208,8 +208,8 @@ $(function () {
 
 	var table = $('#panels-table').DataTable({
 		language: {
-			zeroRecords: '{% trans "No records available" %}',
-			emptyTable: '{% trans "No records available" %}',
+			zeroRecords: '{% filter escapejs %}{% trans "No records available" context "panels" %}{% endfilter %}',
+			emptyTable: '{% filter escapejs %}{% trans "No records available" context "panels" %}{% endfilter %}',
 			aria: {
 				sortAscending: '{% blocktrans with sep=": " %}{{sep}}Sort ascending{% endblocktrans %}',
 				sortDescending: '{% blocktrans with sep=": " %}{{sep}}Sort descending{% endblocktrans %}'
@@ -241,14 +241,14 @@ $(function () {
 		$footer.show();
 		$pagination.empty();
 		$('#panels-info').text(
-			'{% trans "Showing" %} ' + (info.start + 1) + ' {% trans "to" %} ' + info.end +
-			' {% trans "of" %} ' + info.recordsDisplay + ' {% trans "panels" %}'
+			'{% filter escapejs %}{% trans "Showing" context "panels" %}{% endfilter %} ' + (info.start + 1) + ' {% filter escapejs %}{% trans "to" context "panels" %}{% endfilter %} ' + info.end +
+			' {% filter escapejs %}{% trans "of" context "panels" %}{% endfilter %} ' + info.recordsDisplay + ' {% filter escapejs %}{% trans "panels" %}{% endfilter %}'
 		);
 
 		if (info.page > 0) {
-			$pagination.append('<li><a href="#" data-page="' + (info.page - 1) + '">{% trans "Previous" %}</a></li>');
+			$pagination.append('<li><a href="#" data-page="' + (info.page - 1) + '">{% filter escapejs %}{% trans "Previous" context "panels" %}{% endfilter %}</a></li>');
 		} else {
-			$pagination.append('<li class="disabled"><span>{% trans "Previous" %}</span></li>');
+			$pagination.append('<li class="disabled"><span>{% filter escapejs %}{% trans "Previous" context "panels" %}{% endfilter %}</span></li>');
 		}
 		for (var i = Math.max(0, info.page - 2); i <= Math.min(info.pages - 1, info.page + 2); i++) {
 			if (i === info.page) {
@@ -258,9 +258,9 @@ $(function () {
 			}
 		}
 		if (info.page < info.pages - 1) {
-			$pagination.append('<li><a href="#" data-page="' + (info.page + 1) + '">{% trans "Next" %}</a></li>');
+			$pagination.append('<li><a href="#" data-page="' + (info.page + 1) + '">{% filter escapejs %}{% trans "Next" context "panels" %}{% endfilter %}</a></li>');
 		} else {
-			$pagination.append('<li class="disabled"><span>{% trans "Next" %}</span></li>');
+			$pagination.append('<li class="disabled"><span>{% filter escapejs %}{% trans "Next" context "panels" %}{% endfilter %}</span></li>');
 		}
 	}
 

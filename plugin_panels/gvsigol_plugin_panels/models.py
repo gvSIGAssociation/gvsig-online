@@ -2,6 +2,8 @@
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
+from django.db.models.signals import pre_delete
+from django.dispatch import receiver
 from django.contrib.auth.models import User
 from django.utils.translation import gettext_noop as _
 from gvsigol_auth import auth_backend
@@ -180,6 +182,16 @@ class PanelWidget(models.Model):
 
     def __str__(self):
         return self.title or self.name or self.widget_type
+
+
+@receiver(pre_delete, sender=Project, dispatch_uid='gvsigol_plugin_panels_project_pre_delete')
+def _keep_panel_datasets_on_project_delete(sender, instance, **kwargs):
+    """Al borrar un proyecto sus paneles quedan globales (SET_NULL), pero los
+    conjuntos con ámbito de proyecto se borran en cascada. Antes de que ocurra,
+    los que usan los widgets de cada panel pasan al ámbito del panel."""
+    from .utils import rescope_panel_datasets
+    for panel in Panel.objects.filter(project=instance):
+        rescope_panel_datasets(panel, None)
 
 
 def translations_placeholder():

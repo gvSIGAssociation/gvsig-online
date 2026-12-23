@@ -2,9 +2,13 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gvsigol_plugin_panels\n"
 "Language: en\n"
+"PO-Revision-Date: 2026-12-21 12:00+0100\n"
+"Last-Translator: \n"
+"Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 msgid "gvsigol_plugin_panels manual title"
 msgstr "Dashboards"
@@ -12,29 +16,32 @@ msgstr "Dashboards"
 msgid "gvsigol_plugin_panels manual desc"
 msgstr "Interactive project dashboard builder"
 
+#. Menú de la administración y nombre de la aplicación.
 msgid "Paneles"
 msgstr "Dashboards"
+
+msgctxt "panels"
+msgid "Breadcrumb"
+msgstr "Breadcrumb"
+
+msgid "Panels list"
+msgstr "Dashboards list"
+
+msgid "Edit panel"
+msgstr "Edit dashboard"
+
+msgid "New panel"
+msgstr "New dashboard"
+
+msgctxt "panels"
+msgid "A page of its own with maps and data, open to anyone with the link or only to the roles you choose."
+msgstr "A page of its own with maps and data, open to anyone with the link or only to the roles you choose."
 
 msgid "Panel data"
 msgstr "Dashboard data"
 
-msgid "Search user role..."
-msgstr "Search user role..."
-
-msgid "roles"
-msgstr "roles"
-
-msgid "No project (global panel)"
-msgstr "No project (global dashboard)"
-
-msgid "Optional. Linked panels also appear in the panels menu of that project."
-msgstr "Optional. Linked dashboards also appear in the dashboards menu of that project."
-
-msgid "Global"
-msgstr "Global"
-
-msgid "Make layers public and save"
-msgstr "Make layers public and save"
+msgid "Permissions by role"
+msgstr "Permissions by role"
 
 msgid "Confirmation required"
 msgstr "Confirmation required"
@@ -45,44 +52,136 @@ msgstr "Publishing this dashboard will also make these layers public:"
 msgid "The panel cannot be public because you cannot manage all its private layers."
 msgstr "The dashboard cannot be public because you cannot manage all its private layers."
 
-msgid "You cannot publish this panel because you cannot manage all its private layers."
-msgstr "You cannot publish this dashboard because you cannot manage all its private layers."
+msgctxt "panels"
+msgid "Name"
+msgstr "Name"
 
-msgid "Projects, panels & applications"
-msgstr "Projects, dashboards & applications"
+msgid "Internal name used to build the panel URL."
+msgstr "Internal name used to build the dashboard URL."
 
-msgid "Panel"
-msgstr "Dashboard"
+msgctxt "panels"
+msgid "Title"
+msgstr "Title"
 
+msgctxt "panels"
+msgid "Description"
+msgstr "Description"
+
+msgctxt "panels"
 msgid "Image"
 msgstr "Image"
-
-msgid "Remove image"
-msgstr "Remove image"
 
 msgid "If no image is selected, the current image is kept; new panels use the default image."
 msgstr "If no image is selected, the current image is kept; new dashboards use the default image."
 
-msgid "The selected file is not a valid image."
-msgstr "The selected file is not a valid image."
+msgid "The image you selected has not been saved. Select it again before saving."
+msgstr "The image you selected has not been saved. Select it again before saving."
 
-msgid "This layer cannot be made private because it is used by public panels: {}"
-msgstr "This layer cannot be made private because it is used by public dashboards: {}"
+msgid "Remove image"
+msgstr "Remove image"
 
-msgid "Panels"
-msgstr "Dashboards"
+msgctxt "panels"
+msgid "Project"
+msgstr "Project"
 
-msgid "Panels list"
-msgstr "Dashboards list"
+msgid "No project (global panel)"
+msgstr "No project (global dashboard)"
 
-msgid "New panel"
-msgstr "New dashboard"
+msgid "Optional. Linked panels also appear in the panels menu of that project."
+msgstr "Optional. Linked dashboards also appear in the dashboards menu of that project."
 
-msgid "Edit panel"
-msgstr "Edit dashboard"
+msgctxt "panels"
+msgid "Access"
+msgstr "Access"
 
+msgid "Public access"
+msgstr "Public access"
+
+msgid "Anyone with the link can open the panel. If disabled, only roles with access permission can open it."
+msgstr "Anyone with the link can open the dashboard. If disabled, only roles with access permission can open it."
+
+msgctxt "panels"
+msgid "Search user role..."
+msgstr "Search user role..."
+
+msgctxt "panels"
+msgid "Role"
+msgstr "Role"
+
+msgid "Can access"
+msgstr "Can access"
+
+msgid "Can manage"
+msgstr "Can manage"
+
+msgid "There are no roles available"
+msgstr "There are no roles available"
+
+msgctxt "panels"
+msgid "Cancel"
+msgstr "Cancel"
+
+msgid "Make layers public and save"
+msgstr "Make layers public and save"
+
+msgctxt "panels"
+msgid "Save"
+msgstr "Save"
+
+msgctxt "panels"
+msgid "No results"
+msgstr "No results"
+
+msgctxt "panels"
+msgid "roles"
+msgstr "roles"
+
+msgctxt "panels"
+msgid "Search..."
+msgstr "Search..."
+
+msgctxt "panels"
+msgid "New"
+msgstr "New"
+
+msgctxt "panels"
+msgid "Updated"
+msgstr "Updated"
+
+msgctxt "panels"
+msgid "Open"
+msgstr "Open"
+
+msgctxt "panels"
+msgid "Design"
+msgstr "Design"
+
+msgctxt "panels"
+msgid "Configure"
+msgstr "Configure"
+
+msgctxt "panels"
+msgid "Delete"
+msgstr "Delete"
+
+msgctxt "panels"
+msgid "Global"
+msgstr "Global"
+
+msgctxt "panels"
+msgid "Public"
+msgstr "Public"
+
+msgctxt "panels"
+msgid "Restricted"
+msgstr "Restricted"
+
+#. También en la portada (gvsigol_core/templates/home.html).
 msgid "Open panel"
 msgstr "Open dashboard"
+
+msgid "Edit design"
+msgstr "Edit design"
 
 msgid "Configure panel"
 msgstr "Configure dashboard"
@@ -90,29 +189,64 @@ msgstr "Configure dashboard"
 msgid "Delete panel"
 msgstr "Delete dashboard"
 
+msgid "There are no panels yet"
+msgstr "There are no dashboards yet"
+
 msgid "The panel and all its widgets will be deleted"
 msgstr "The dashboard and all its widgets will be deleted"
 
-msgid "There are no panels yet"
-msgstr "There are no dashboards yet"
+msgctxt "panels"
+msgid "Accept"
+msgstr "Accept"
+
+msgctxt "panels"
+msgid "No records available"
+msgstr "No records available"
+
+msgctxt "panels"
+msgid "Showing"
+msgstr "Showing"
+
+msgctxt "panels"
+msgid "to"
+msgstr "to"
+
+msgctxt "panels"
+msgid "of"
+msgstr "of"
 
 msgid "panels"
 msgstr "dashboards"
 
-msgid "Panel information"
-msgstr "Dashboard information"
+msgctxt "panels"
+msgid "Previous"
+msgstr "Previous"
 
-msgid "Internal name used to build the panel URL."
-msgstr "Internal name used to build the dashboard URL."
+msgctxt "panels"
+msgid "Next"
+msgstr "Next"
 
-msgid "The project cannot be changed after creating the panel because its widgets refer to project layers."
-msgstr "The project cannot be changed after creating the dashboard because its widgets refer to project layers."
+msgctxt "panels"
+msgid "Name and title are required"
+msgstr "Name and title are required"
 
-msgid "Anyone with the link can open the panel. If disabled, only roles with access permission can open it."
-msgstr "Anyone with the link can open the dashboard. If disabled, only roles with access permission can open it."
+msgid "Name cannot be longer than 150 characters"
+msgstr "Name cannot be longer than 150 characters"
+
+msgid "Title cannot be longer than 150 characters"
+msgstr "Title cannot be longer than 150 characters"
+
+msgid "Description cannot be longer than 500 characters"
+msgstr "Description cannot be longer than 500 characters"
+
+msgid "The selected file is not a valid image."
+msgstr "The selected file is not a valid image."
 
 msgid "Panel created successfully"
 msgstr "Dashboard created successfully"
+
+msgid "You cannot publish this panel because you cannot manage all its private layers."
+msgstr "You cannot publish this dashboard because you cannot manage all its private layers."
 
 msgid "Panel updated successfully"
 msgstr "Dashboard updated successfully"
@@ -120,5 +254,18 @@ msgstr "Dashboard updated successfully"
 msgid "Panel deleted successfully"
 msgstr "Dashboard deleted successfully"
 
-msgid "No results"
-msgstr "No results"
+#. Portada (gvsigol_core/templates/home.html).
+msgid "Panels"
+msgstr "Dashboards"
+
+#. Etiqueta de las tarjetas de la portada (home.html): se deja corta a propósito.
+msgid "Panel"
+msgstr "Dashboard"
+
+#. Portada (home.html).
+msgid "Projects, panels & applications"
+msgstr "Projects, dashboards & applications"
+
+#. gvsigol_services/views.py
+msgid "This layer cannot be made private because it is used by public panels: {}"
+msgstr "This layer cannot be made private because it is used by public dashboards: {}"
