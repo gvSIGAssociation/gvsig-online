@@ -2172,6 +2172,9 @@ class TrashedResource(models.Model):
     layer_title = models.CharField(max_length=500, null=True, blank=True)
     trashed_by = models.CharField(max_length=150)
     trashed_at = models.DateTimeField(auto_now_add=True)
+    # Índices y secuencias renombrados al moverla (JSON [[original, en la papelera], ...]):
+    # al restaurarla recuperan su nombre
+    renamed_objects = models.TextField(null=True, blank=True)
 
     class Meta:
         ordering = ['-trashed_at']

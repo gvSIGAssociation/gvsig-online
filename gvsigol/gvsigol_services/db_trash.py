@@ -26,12 +26,17 @@ Salvaguardas:
 - Nunca un recurso que use alguna capa ni una vista SQL de gvSIG Online.
 - Nunca si otra tabla o vista depende de él (vistas, claves foráneas): se avisa de cuáles.
 - Si tiene tabla de histórico de cambios (gvsigol_history), se mueve y se restaura con él.
+- Nunca las tablas internas que gvSIG Online crea en el esquema (INTERNAL_TABLES).
+- Los índices y secuencias de la tabla viajan con ella y su nombre es único por esquema: se
+  renombran antes de moverla (dos esquemas pueden tener tablas iguales) y al restaurarla
+  recuperan su nombre (TrashedResource.renamed_objects).
 Todo el cambio en la base de datos va en una transacción.
 
 Lo que lleva más de DB_TRASH_RETENTION_DAYS días (30 por defecto) en la papelera se elimina
 cada noche (gvsigol_services.tasks.purge_db_trash).
 """
 import datetime
+import json
 import logging
 
 from django.conf import settings
@@ -50,6 +55,10 @@ DEFAULT_RETENTION_DAYS = 30
 # aplicación; los demás son internos (histórico, papelera, topología, catálogo)
 PROTECTED_SCHEMAS = ('public', TRASH_SCHEMA, 'gvsigol_history', 'topology', 'imagemosaic',
                      'pg_catalog', 'information_schema')
+
+# Tablas que gvSIG Online crea en el esquema del almacén para su propio uso: gt_pk_metadata
+# guarda la clave primaria de las vistas SQL para GeoServer (backend_postgis)
+INTERNAL_TABLES = ('gt_pk_metadata',)
 
 # relkind de PostgreSQL -> tipo en TrashedResource
 _RELKINDS = {'r': 'table', 'p': 'table', 'v': 'view', 'm': 'matview'}
@@ -231,6 +240,8 @@ def check_resource(cursor, datastore, name):
         raise TrashError(_('No resource was given.'))
     if not is_gvsigol_datastore(datastore):
         raise TrashError(_('Only resources of gvSIG Online datastores (not in the public schema) can be removed.'))
+    if name.lower() in INTERNAL_TABLES:
+        raise TrashError(_('"{name}" is an internal table of gvSIG Online and cannot be removed.').format(name=name))
     if layers_using(datastore, name).exists():
         raise TrashError(_('"{name}" is used by a layer.').format(name=name))
     if _is_sqlview(datastore, name):
@@ -260,6 +271,71 @@ def _move(cursor, kind, schema, name, new_schema, new_name):
         cursor.execute(sqlbuilder.SQL('{alter} {s}.{n} SET SCHEMA {ns}').format(
             alter=alter, s=sqlbuilder.Identifier(schema), n=sqlbuilder.Identifier(new_name),
             ns=sqlbuilder.Identifier(new_schema)))
+
+
+def _attached(cursor, schema, name):
+    """
+    Índices (también los de las restricciones: clave primaria, unique) y secuencias propias
+    de schema.name, que ALTER TABLE ... SET SCHEMA mueve con ella: [(relkind, esquema, nombre)].
+    """
+    cursor.execute("""
+        WITH target AS (
+            SELECT c.oid FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+            WHERE n.nspname = %s AND c.relname = %s
+        )
+        SELECT ic.relkind, inn.nspname, ic.relname
+          FROM pg_index x
+          JOIN pg_class ic ON ic.oid = x.indexrelid
+          JOIN pg_namespace inn ON inn.oid = ic.relnamespace
+         WHERE x.indrelid = (SELECT oid FROM target)
+        UNION
+        SELECT s.relkind, sn.nspname, s.relname
+          FROM pg_depend d
+          JOIN pg_class s ON s.oid = d.objid
+          JOIN pg_namespace sn ON sn.oid = s.relnamespace
+         WHERE d.classid = 'pg_class'::regclass AND d.refclassid = 'pg_class'::regclass
+           AND d.refobjid = (SELECT oid FROM target) AND s.relkind = 'S' AND d.deptype IN ('a', 'i')
+        ORDER BY 3""", [schema, name])
+    return cursor.fetchall()
+
+
+def _rename_relation(cursor, relkind, schema, name, new_name):
+    alter = 'ALTER SEQUENCE' if relkind == 'S' else 'ALTER INDEX'
+    cursor.execute(sqlbuilder.SQL('{alter} {s}.{n} RENAME TO {nn}').format(
+        alter=sqlbuilder.SQL(alter), s=sqlbuilder.Identifier(schema), n=sqlbuilder.Identifier(name),
+        nn=sqlbuilder.Identifier(new_name)))
+
+
+def _rename_attached(cursor, schema, name, trash_name, taken):
+    """
+    Antes de mover schema.name a la papelera da a sus índices y secuencias nombres derivados
+    de trash_name: con su nombre original chocarían con los de una tabla igual de otro
+    esquema que ya esté en la papelera. Devuelve [[nombre original, nombre nuevo], ...].
+    taken: nombres ya usados en esta operación.
+    """
+    renamed = []
+    n = 0
+    for relkind, obj_schema, obj_name in _attached(cursor, schema, name):
+        while True:
+            n += 1
+            candidate = _short_identifier(trash_name, '__%d' % n)
+            if (candidate not in taken and not _exists(cursor, TRASH_SCHEMA, candidate)
+                    and not _exists(cursor, obj_schema, candidate)):
+                break
+        _rename_relation(cursor, relkind, obj_schema, obj_name, candidate)
+        taken.add(candidate)
+        renamed.append([obj_name, candidate])
+    return renamed
+
+
+def _restore_attached_names(cursor, schema, name, renamed):
+    """Al restaurar schema.name, sus índices y secuencias recuperan el nombre original (si
+    está libre; si no, se quedan con el de la papelera, que funciona igual)."""
+    original = {new: old for old, new in renamed}
+    for relkind, obj_schema, obj_name in _attached(cursor, schema, name):
+        old = original.get(obj_name)
+        if old and not _exists(cursor, obj_schema, old):
+            _rename_relation(cursor, relkind, obj_schema, obj_name, old)
 
 
 def _free_trash_name(cursor, schema, base, suffix, also_free_in):
@@ -300,6 +376,8 @@ def trash_resource(datastore, name, user, layer_title=None, permission_checked=F
             cursor.execute(sqlbuilder.SQL('CREATE SCHEMA IF NOT EXISTS {}').format(
                 sqlbuilder.Identifier(TRASH_SCHEMA)))
             trash_name = _free_trash_name(cursor, schema, '%s__%s' % (schema, name), '__' + stamp, schema)
+            taken = {trash_name}
+            renamed = _rename_attached(cursor, schema, name, trash_name, taken)
             _move(cursor, kind, schema, name, TRASH_SCHEMA, trash_name)
 
             history_trash_name = None
@@ -307,12 +385,15 @@ def trash_resource(datastore, name, user, layer_title=None, permission_checked=F
             if _exists(cursor, h_schema, h_name):
                 history_trash_name = _free_trash_name(cursor, h_schema, 'h__%s__%s' % (schema, name),
                                                       '__' + stamp, h_schema)
+                taken.add(history_trash_name)
+                renamed += _rename_attached(cursor, h_schema, h_name, history_trash_name, taken)
                 _move(cursor, 'table', h_schema, h_name, TRASH_SCHEMA, history_trash_name)
 
             record = TrashedResource.objects.create(
                 datastore=datastore, schema=schema, name=name, kind=kind, trash_name=trash_name,
                 history_trash_name=history_trash_name, layer_title=layer_title,
-                trashed_by=getattr(user, 'username', '') or '')
+                trashed_by=getattr(user, 'username', '') or '',
+                renamed_objects=json.dumps(renamed) if renamed else None)
         except TrashError:
             cursor.execute('ROLLBACK')
             raise
@@ -345,13 +426,18 @@ def restore(record, user):
             if _exists(cursor, record.schema, record.name):
                 raise TrashError(_('"{name}" cannot be restored: there is already a table or view with that name.').format(
                     name=record.name))
+            renamed = json.loads(record.renamed_objects) if record.renamed_objects else []
             _move(cursor, record.kind, TRASH_SCHEMA, record.trash_name, record.schema, record.name)
+            if renamed:
+                _restore_attached_names(cursor, record.schema, record.name, renamed)
             if record.history_trash_name and _exists(cursor, TRASH_SCHEMA, record.history_trash_name):
                 h_schema, h_name = _history_table(record.schema, record.name)
                 if _exists(cursor, h_schema, h_name):
                     raise TrashError(_('"{name}" cannot be restored: its change history table already exists.').format(
                         name=record.name))
                 _move(cursor, 'table', TRASH_SCHEMA, record.history_trash_name, h_schema, h_name)
+                if renamed:
+                    _restore_attached_names(cursor, h_schema, h_name, renamed)
             cursor.execute('COMMIT')
         except TrashError:
             cursor.execute('ROLLBACK')
@@ -469,7 +555,7 @@ def unpublished_resources(datastore):
     for name, source in Layer.objects.filter(datastore__in=siblings).values_list('name', 'source_name'):
         used.add(source or name)
     used.update(SqlView.objects.filter(datastore__in=siblings).values_list('name', flat=True))
-    return sorted(r for r in resources if r not in used)
+    return sorted(r for r in resources if r not in used and r.lower() not in INTERNAL_TABLES)
 
 
 def is_unpublished(datastore, name):
