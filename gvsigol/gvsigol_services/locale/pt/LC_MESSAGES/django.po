@@ -5478,3 +5478,12 @@ msgstr "percentagem"
 msgctxt "unit dimension"
 msgid "currency ({0})"
 msgstr "moeda ({0})"
+
+#: gvsigol_services/templates/datastore_list.html:197
+msgid "This datastore uses the protected schema \"public\". The schema cannot be deleted. The datastore can be removed from the platform without affecting the database schema."
+msgstr "Este armazém de dados utiliza o esquema protegido \"public\". O esquema não pode ser eliminado. O armazém de dados pode ser removido da plataforma sem afetar o esquema da base de dados."
+
+#: gvsigol_services/views.py:937
+#, python-format
+msgid "The schema \"%(schema)s\" is a protected system schema and cannot be deleted. Uncheck the schema deletion option to remove the datastore from the platform only."
+msgstr "O esquema \"%(schema)s\" é um esquema de sistema protegido e não pode ser eliminado. Desmarque a opção de eliminar o esquema para remover o armazém de dados apenas da plataforma."
