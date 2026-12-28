@@ -4,42 +4,28 @@
 {% load key %}
 
 {% block header %}
+<link rel="stylesheet" href="{% static "css/gol-form-page.css" %}">
+<link rel="stylesheet" href="{% static "css/gol-services-form.css" %}">
 <style>
-:root {
-	--pf-accent:    #4a7fa5;
-	--pf-accent-dk: #2d5f80;
-	--pf-text:      #2e3a45;
-	--pf-muted:     #7b8a96;
-	--pf-border:    #e8ecef;
-	--pf-bg:        #f4f6f8;
-	--pf-white:     #ffffff;
-	--pf-radius:    10px;
-	--pf-shadow:    0 2px 12px rgba(0,0,0,0.08);
-	--pf-transition: 0.2s ease;
-}
-.pf-topbar { display: flex; align-items: center; justify-content: flex-end; padding: 12px 0 16px; gap: 10px; flex-wrap: wrap; }
-.btn-pf-save { display: inline-flex; align-items: center; gap: 7px; background: var(--pf-accent); color: #fff !important; border: none; border-radius: 7px; font-size: 13px; font-weight: 600; padding: 8px 20px; cursor: pointer; transition: background var(--pf-transition); }
-.btn-pf-save:hover { background: var(--pf-accent-dk); }
-.btn-pf-back { display: inline-flex; align-items: center; gap: 7px; background: var(--pf-bg); color: var(--pf-muted) !important; border: 1px solid var(--pf-border); border-radius: 7px; font-size: 13px; font-weight: 600; padding: 8px 16px; cursor: pointer; transition: background var(--pf-transition); text-decoration: none !important; }
-.btn-pf-back:hover { background: var(--pf-border); color: var(--pf-text) !important; }
-.pf-error-msg { display: none; background: #fff5f5; border-left: 4px solid #e74c3c; border-radius: 6px; padding: 12px 16px; margin-bottom: 16px; font-size: 13px; color: #c0392b; }
-.pf-error-msg:has(li), .pf-error-msg:has(p:not(:empty)), .pf-error-msg:has(ul:not(:empty)) { display: block; }
-.pf-error-msg ul { margin: 0; padding-left: 18px; }
-.pf-error-msg p { margin: 0 0 4px; }
-.nav-tabs { border-bottom: 2px solid var(--pf-border); margin-bottom: 0; }
-.nav-tabs > li > a { border-radius: 7px 7px 0 0; font-size: 13px; font-weight: 600; color: var(--pf-muted); padding: 9px 18px; border: 1px solid transparent; transition: color var(--pf-transition), background var(--pf-transition); }
-.nav-tabs > li > a:hover { background: var(--pf-bg); color: var(--pf-accent); border-color: transparent; }
-.nav-tabs > li.active > a, .nav-tabs > li.active > a:hover, .nav-tabs > li.active > a:focus { color: var(--pf-accent); border: 1px solid var(--pf-border); border-bottom-color: var(--pf-white); background: var(--pf-white); font-weight: 700; }
-.tab-content { background: var(--pf-white); border: 1px solid var(--pf-border); border-top: none; border-radius: 0 0 var(--pf-radius) var(--pf-radius); padding: 24px; box-shadow: var(--pf-shadow); }
-.tab-content label { font-size: 12px; font-weight: 700; color: var(--pf-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; display: block; }
-.tab-content .form-control { border-radius: 7px; border: 1px solid var(--pf-border); background: var(--pf-bg); font-size: 13px; color: var(--pf-text); box-shadow: none; transition: border-color var(--pf-transition), box-shadow var(--pf-transition); padding: 6px 12px; }
-.tab-content .form-control:focus { border-color: var(--pf-accent); background: var(--pf-white); box-shadow: 0 0 0 3px rgba(74,127,165,0.12); outline: none; }
-.pf-card { background: var(--pf-white); border: 1px solid var(--pf-border); border-radius: var(--pf-radius); box-shadow: var(--pf-shadow); padding: 24px; }
-.pf-card label { font-size: 12px; font-weight: 700; color: var(--pf-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; display: block; }
-.pf-card .form-control { border-radius: 7px; border: 1px solid var(--pf-border); background: var(--pf-bg); font-size: 13px; color: var(--pf-text); box-shadow: none; transition: border-color var(--pf-transition), box-shadow var(--pf-transition); padding: 6px 12px; }
-.pf-card .form-control:focus { border-color: var(--pf-accent); background: var(--pf-white); box-shadow: 0 0 0 3px rgba(74,127,165,0.12); outline: none; }
+#tab-layer-config .th-toggle-all {
+	cursor: pointer;
+	user-select: none;
+	white-space: nowrap;}
+#tab-layer-config .th-toggle-all:hover {
+	color: var(--pf-accent);}
+#tab-layer-config .th-toggle-all::after {
+	content: "\f0c8";
+	font-family: FontAwesome;
+	font-size: 10px;
+	margin-left: 5px;
+	opacity: 0.45;
+	font-weight: normal;}
+#tab-layer-config .th-toggle-all:hover::after {
+	opacity: 0.85;}
 </style>
 {% endblock %}
+
+{% block breadcrumbs %}{% trans "Configure layer" as crumb_title %}{% with layer_label=layer.title|default:layer.name %}{% if layer.external %}{% url 'external_layer_update' layer.id as layer_url %}{% else %}{% url 'layer_update' layer.id as layer_url %}{% endif %}{% include "_gol_crumbs_slot.html" with parent_label=layer_label parent_url=layer_url title=crumb_title %}{% endwith %}{% endblock %}
 
 {% block content %}
 
@@ -92,6 +78,7 @@
 		<ul class="nav nav-tabs">
 			<li role="presentation" class="active"><a href="#tab-layer-config" data-toggle="tab">{% trans "Field management" %}</a></li>
 			<li role="presentation"><a href="#tab-layer-field-trans" data-toggle="tab">{% trans "Field titles" %}</a></li>
+			<li role="presentation"><a href="#tab-layer-field-units" data-toggle="tab">{% trans "Field units" %}</a></li>
 			<li role="presentation" class="tab-li-layer-fieldgroups"><a href="#tab-layer-fieldgroups" data-toggle="tab">{% trans "Field groups" %}</a></li>
 			<li role="presentation" class="tab-li-layer-fieldgroup-trans"><a href="#tab-layer-fieldgroup-trans" data-toggle="tab">{% trans "Group titles" %}</a></li>
 			<li role="presentation"><a href="#tab-editing-restrictions" data-toggle="tab">{% trans "Editing restrictions" %}</a></li>
@@ -112,18 +99,18 @@
 														<th>{% trans "Field name" %}</th>
 														<th>{% trans "Type" %}</th>
 														<th>{% trans "Calculated" %}</th>
-														<th>{% trans "Nullable" %}</th>
-														<th>{% trans "mandatory" %}</th>
-														<th>{% trans "Is visible?" %}</th>
-														<th>{% trans "Is editable?" %}</th>
-														<th>{% trans "Is shown in getFeatureInfo?" %}</th>
+														<th class="th-toggle-all" data-toggle-checkbox="field-nullable" title="{% trans 'Click to select/deselect all' %}">{% trans "Nullable" %}</th>
+														<th class="th-toggle-all" data-toggle-checkbox="field-mandatory" title="{% trans 'Click to select/deselect all' %}">{% trans "mandatory" %}</th>
+														<th class="th-toggle-all" data-toggle-checkbox="field-visible" title="{% trans 'Click to select/deselect all' %}">{% trans "Is visible?" %}</th>
+														<th class="th-toggle-all" data-toggle-checkbox="field-editable" title="{% trans 'Click to select/deselect all' %}">{% trans "Is editable?" %}</th>
+														<th class="th-toggle-all" data-toggle-checkbox="field-infovisible" title="{% trans 'Click to select/deselect all' %}">{% trans "Is shown in getFeatureInfo?" %}</th>
 														<th>{% trans "Actions" %}</th>
 													</tr>
 												</thead>
 												<tbody id="field-list-table-body">
 													{% for f in fields %}
 														{% with counter=forloop.counter %}
-																<tr data-fieldname="{{f.name}}">
+																<tr data-fieldname="{{f.name}}" data-db-type="{{f.db_type|default:''}}" data-enumeration-id="{{f.enumeration_id|default_if_none:''}}">
 																	<td><input readonly name="field-name-{{counter}}" type="text" class="form-control" value="{{f.name}}"></td>
 																	<td><input readonly name="field-type-{{counter}}" type="text" class="form-control" value="{% if f.gvsigol_type == 'link' %}link{% else %}{{f.type}}{% endif %}"></td>
 																	<td><input readonly name="field-calculation-{{counter}}" type="text" class="form-control" value="{{f.calculationLabel}}"></td>
@@ -138,9 +125,9 @@
 																	<td><input title="{% trans 'Required in editing forms' %}" id="field-mandatory-{{counter}}" data-type="mandatory" data-fieldname="{{f.name}}" type="checkbox" name="field-mandatory-{{counter}}"/></td>
 																	{% endif %}
 																	{% if f.visible %}
-																	<td><input type="checkbox" name="field-visible-{{counter}}" checked/></td>
+																	<td><input type="checkbox" name="field-visible-{{counter}}" {% if f.visibleactive == False %}disabled title="{% trans 'Reserved field' %}"{% endif %} checked/></td>
 																	{% else %}
-																	<td><input type="checkbox" name="field-visible-{{counter}}"/></td>
+																	<td><input type="checkbox" name="field-visible-{{counter}}" {% if f.visibleactive == False %}disabled title="{% trans 'Reserved field' %}"{% endif %}/></td>
 																	{% endif %}
 																	{% if f.editable %}
 																	<td><input type="checkbox" name="field-editable-{{counter}}" checked/></td>
@@ -148,13 +135,13 @@
 																		{% if f.editableactive %}
 																		<td><input type="checkbox" name="field-editable-{{counter}}"/></td>
 																		{% else %}
-																		<td><input type="checkbox" disabled name="field-editable-{{counter}}"/></td>
+																		<td><input type="checkbox" disabled title="{% trans 'Reserved field' %}" name="field-editable-{{counter}}"/></td>
 																		{% endif %}
 																	{% endif %}
 																	{% if f.infovisible %}
-																	<td><input type="checkbox" name="field-infovisible-{{counter}}" checked/></td>
+																	<td><input type="checkbox" name="field-infovisible-{{counter}}" {% if f.infovisibleactive == False %}disabled title="{% trans 'Reserved field' %}"{% endif %} checked/></td>
 																	{% else %}
-																	<td><input type="checkbox" name="field-infovisible-{{counter}}"/></td>
+																	<td><input type="checkbox" name="field-infovisible-{{counter}}" {% if f.infovisibleactive == False %}disabled title="{% trans 'Reserved field' %}"{% endif %}/></td>
 																	{% endif %}
 																	<td>
 																	{% if f.editableactive or f.calculationLabel %}
@@ -195,7 +182,7 @@
 																				{% endif %}
 																				{% endif %}
 																				{% if not f.calculationLabel %}
-																				<li id="li-convert-to-enumerate"><a href="#" class="actions-menu-entry convert-to-enumerate"><i class="fa fa-list-alt" style="color: #3c8dbc;"></i> {% trans "Convert to enumerate" %}</a></li>
+																				<li id="li-convert-to-enumerate"><a href="#" class="actions-menu-entry convert-to-enumerate"><i class="fa fa-list-alt" style="color: #3c8dbc;"></i> {% if f.enumeration_id %}{% trans "Change enumeration" %}{% else %}{% trans "Convert to enumerate" %}{% endif %}</a></li>
 																				{% endif %}
 																				<li><a href="#" class="actions-menu-entry delete-field"><i class="fa fa-times" style="color: #f56954;"></i> {% trans "Delete field" %}</a></li>
 																			</ul>
@@ -239,6 +226,20 @@
 					<div class="col-md-12">
 						<div class="box">
 							<div class="box-body">
+{% if ai_field_titles %}
+								<style>
+									#ai-titles-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px; }
+									#ai-titles-bar .checkbox-inline { padding-top: 0; }
+									#ai-titles-status { color: #5a6b7d; }
+									#ai-titles-status.ai-error { color: #b03a2e; }
+									#tab-layer-field-trans input.ai-suggested { background-color: #eef4fa; border-color: #285A8C; }
+								</style>
+								<div id="ai-titles-bar" data-url="{{ ai_field_titles.url }}">
+									<button type="button" id="ai-titles-btn" class="btn btn-default btn-sm"><i class="fa fa-magic" aria-hidden="true"></i> {% trans "Generate titles with AI" %}</button>
+									<label class="checkbox-inline"><input type="checkbox" id="ai-titles-overwrite"> {% trans "Replace existing titles" %}</label>
+									<span id="ai-titles-status" role="status" aria-live="polite"></span>
+								</div>
+								{% endif %}
 								<div class="row">
 									<div class="col-md-12">
 										<div class="table-responsive">
@@ -275,11 +276,84 @@
 					</div>
 				</div>
 			</div>
+			<div class="tab-pane" id="tab-layer-field-units">
+				<div class="row">
+					<div class="col-md-12">
+						<div class="box">
+							<div class="box-body">
+								<p class="gol-lc-hint"><i class="fa fa-info-circle" aria-hidden="true"></i><span>{% trans "Unit of the numeric fields. The attribute calculator uses it to convert values and to propose the unit of the result. When the unit is stored in another field of the table, select that field: it is only used if every record holds the same unit." %}</span></p>
+								<div id="field-units-bulk" class="form-inline" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px;">
+									<span>{% trans "Selected fields" %}:</span>
+									<select id="field-units-bulk-unit" class="form-control" title="{% trans 'Unit' %}">
+										<option value="">{% trans "Unit" %}: —</option>
+										{% for u in unit_options %}
+										<option value="{{u.value}}">{{u.label}}</option>
+										{% endfor %}
+									</select>
+									<span>{% trans "or" %}</span>
+									<select id="field-units-bulk-field" class="form-control" title="{% trans 'Unit taken from field' %}">
+										<option value="">{% trans "Unit taken from field" %}: —</option>
+										{% for c in unit_columns %}
+										<option value="{{c}}">{{c}}</option>
+										{% endfor %}
+									</select>
+									<button type="button" id="field-units-bulk-apply" class="btn btn-default btn-sm" disabled>{% trans "Apply to selected" %}</button>
+									<button type="button" id="field-units-bulk-clear" class="btn btn-default btn-sm" disabled>{% trans "Remove unit" %}</button>
+								</div>
+								<div class="table-responsive">
+									<table id="field-units-table" class="table no-margin">
+										<thead>
+											<tr>
+												<th style="width: 1%;"><input type="checkbox" id="field-units-check-all" title="{% trans 'Click to select/deselect all' %}"></th>
+												<th>{% trans "Field name" %}</th>
+												<th>{% trans "Unit" %}</th>
+												<th>{% trans "Unit taken from field" %}</th>
+											</tr>
+										</thead>
+										<tbody>
+											{% for f in fields %}
+												{% with counter=forloop.counter %}
+												{% if f.is_numeric %}
+												<tr>
+													<td style="vertical-align: middle;"><input type="checkbox" class="field-units-check"></td>
+													<td><input readonly type="text" class="form-control" value="{{f.name}}"></td>
+													<td>
+														<select name="field-unit-{{counter}}" class="form-control field-unit-select" {% if f.unit_field %}disabled{% endif %}>
+															<option value="">—</option>
+															{% for u in unit_options %}
+															<option value="{{u.value}}" {% if u.value == f.unit %}selected{% endif %}>{{u.label}}</option>
+															{% endfor %}
+														</select>
+													</td>
+													<td>
+														<select name="field-unit-field-{{counter}}" class="form-control field-unit-field-select">
+															<option value="">—</option>
+															{% for c in unit_columns %}
+															<option value="{{c}}" {% if c == f.unit_field %}selected{% endif %}>{{c}}</option>
+															{% endfor %}
+														</select>
+													</td>
+												</tr>
+												{% endif %}
+												{% endwith %}
+											{% endfor %}
+											{% if not unit_fields_count %}
+											<tr><td colspan="4">{% trans "The layer has no numeric fields" %}</td></tr>
+											{% endif %}
+										</tbody>
+									</table>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
 			<div class="tab-pane" id="tab-layer-fieldgroups">
 				<div class="row">
 					<div class="col-md-12">
 						<div class="box">
 							<div class="box-body">
+								<p class="gol-lc-hint"><i class="fa fa-info-circle" aria-hidden="true"></i><span>{% trans "Drag a field below a group to include it in that group, and drag the groups to change their order in the editing form." context "services" %}</span></p>
 								<div id="field-groups-order">
 									{% for g in form_groups %}
 									{% with counter=forloop.counter %}
@@ -543,6 +617,9 @@
 												<td>
 													<strong>{{ lct.trigger.name }}</strong>
 													<span class="label label-default">{{ lct.trigger.timing }}</span>
+													{% if lct.trigger.is_history %}
+													<span class="label label-success"><i class="fa fa-history"></i> {% trans "Change history" %}</span>
+													{% endif %}
 												</td>
 												<td>
 													{% for evt in lct.trigger.get_events_list %}
@@ -550,7 +627,28 @@
 													{% endfor %}
 												</td>
 												<td>
-													{% if lct.field_name %}
+													{% if lct.trigger.is_history and lct.history_table %}
+														<code title="{% trans 'History table' %}">gvsigol_history.{{ lct.history_table }}</code>
+														{% if lct.history_stats %}
+														<div class="text-muted small history-stats" data-id="{{ lct.id }}">
+															<span class="history-rows">{{ lct.history_stats.rows }}</span> {% trans "changes" %} ·
+															<span class="history-size">{{ lct.history_stats.size|filesizeformat }}</span>
+															{% if lct.history_stats.oldest %} · {% trans "since" %} {{ lct.history_stats.oldest|date:"d/m/Y H:i" }}{% endif %}
+														</div>
+														{% endif %}
+														{% if lct.can_manage %}
+														<div class="form-inline" style="margin-top: 4px;">
+															<label class="small" for="history-retention-{{ lct.id }}">{% trans "Keep (days)" %}</label>
+															<input type="number" min="1" class="form-control input-sm history-retention-input" style="width: 90px;"
+																id="history-retention-{{ lct.id }}" data-id="{{ lct.id }}"
+																value="{{ lct.retention_days|default_if_none:'' }}" placeholder="{% trans 'No limit' %}">
+															<button type="button" class="btn btn-xs btn-default btn-history-retention" data-id="{{ lct.id }}"
+																title="{% trans 'Save the retention and remove older changes' %}">
+																<i class="fa fa-save"></i>
+															</button>
+														</div>
+														{% endif %}
+													{% elif lct.field_name %}
 														<code>{{ lct.field_name }}</code>
 													{% else %}
 														<span class="text-muted">-</span>
@@ -695,319 +793,7 @@
 
 {% block extra-scripts %}
 <script type="text/javascript" src="{% static "js/gvsigollibs/layers/newFieldUi.js" %}"></script>
-<style>
-/* Estilos para el toggle switch de triggers */
-.trigger-toggle-switch {
-	position: relative;
-	display: inline-block;
-	width: 42px;
-	height: 22px;
-	margin: 0;
-}
-
-.trigger-toggle-switch input {
-	opacity: 0;
-	width: 0;
-	height: 0;
-}
-
-.trigger-toggle-slider {
-	position: absolute;
-	cursor: pointer;
-	top: 0;
-	left: 0;
-	right: 0;
-	bottom: 0;
-	background-color: #ccc;
-	transition: .3s;
-	border-radius: 22px;
-}
-
-.trigger-toggle-slider:before {
-	position: absolute;
-	content: "";
-	height: 16px;
-	width: 16px;
-	left: 3px;
-	bottom: 3px;
-	background-color: white;
-	transition: .3s;
-	border-radius: 50%;
-}
-
-.trigger-toggle-checkbox:checked + .trigger-toggle-slider {
-	background-color: #00a65a;
-}
-
-.trigger-toggle-checkbox:checked + .trigger-toggle-slider:before {
-	transform: translateX(20px);
-}
-
-.trigger-toggle-checkbox:disabled + .trigger-toggle-slider {
-	opacity: 0.6;
-	cursor: not-allowed;
-}
-
-/* Estilos para la pestaña de restricciones de edición */
-#topology-rules-table {
-	margin-bottom: 0;
-}
-
-#topology-rules-table tbody tr td:first-child {
-	font-weight: 500;
-	vertical-align: middle;
-}
-
-#topology-rules-table tbody tr td:nth-child(2) {
-	vertical-align: middle;
-	padding-right: 15px;
-}
-
-#topology-rules-table tbody tr td:nth-child(3) {
-	vertical-align: middle;
-	padding-right: 10px;
-	line-height: 1.3;
-}
-
-#topology-rules-table tbody tr td:nth-child(4) {
-	text-align: left;
-	vertical-align: middle;
-	width: 60px;
-	padding-left: 15px;
-}
-
-#topology-rules-table tbody tr td:nth-child(5) {
-	vertical-align: middle;
-}
-
-.geometry-limitations {
-	font-size: 11px;
-	line-height: 1.4;
-}
-
-.geometry-limitations .text-success {
-	color: #5cb85c !important;
-}
-
-.geometry-limitations .text-warning {
-	color: #f0ad4e !important;
-}
-
-.geometry-limitations .text-danger {
-	color: #d9534f !important;
-}
-
-.topology-control-group {
-	margin-top: 5px;
-}
-
-.topology-control-group.hidden {
-	display: none;
-}
-
-.rule-description {
-	vertical-align: middle !important;
-	padding-right: 10px;
-}
-
-.rule-description small {
-	line-height: 1.3;
-	color: #666;
-}
-
-#topology-rules-table .select2-container {
-	width: 100% !important;
-}
-
-#topology-rules-table input[type="checkbox"] {
-	transform: scale(1.3);
-	margin: 0;
-}
-
-#tolerance_group .input-group {
-	max-width: 200px;
-}
-
-#topology-rules-table .form-text {
-	margin-top: 5px;
-	font-size: 12px;
-}
-
-/* Espaciado mejorado para la tabla */
-#topology-rules-table tbody tr {
-	border-bottom: 1px solid #f4f4f4;
-}
-
-#topology-rules-table tbody tr:last-child {
-	border-bottom: none;
-}
-
-/* Estilo para botón deshabilitado */
-.save-button.disabled {
-	opacity: 0.6;
-	cursor: not-allowed !important;
-}
-
-/* Estilos para el modal de dar formato a campos */
-#symbol {
-	max-width: 100px;
-}
-
-#symbol-position {
-	max-width: 200px;
-}
-
-#symbol-position:disabled {
-	background-color: #f5f5f5;
-	color: #999;
-	cursor: not-allowed;
-	opacity: 0.6;
-}
-
-#decimal-places {
-	max-width: 200px;
-}
-
-#decrease-decimals, #increase-decimals {
-	min-width: 40px;
-	height: 34px;
-	border: 1px solid #ccc;
-}
-
-#decrease-decimals:hover, #increase-decimals:hover {
-	background-color: #e6e6e6;
-	border-color: #adadad;
-}
-
-#decrease-decimals:active, #increase-decimals:active {
-	background-color: #d4d4d4;
-	border-color: #8c8c8c;
-}
-
-#decimal-places {
-	text-align: center;
-	font-weight: bold;
-	background-color: #f9f9f9;
-}
-
-#thousands-separator {
-	margin-right: 8px;
-}
-
-.checkbox label {
-	font-weight: normal;
-	cursor: pointer;
-}
-
-.checkbox input[type="checkbox"] {
-	margin-top: 2px;
-}
-
-#decimal-separator {
-	max-width: 100%;
-}
-
-#decimal-separator:disabled {
-	background-color: #f5f5f5;
-	color: #999;
-	cursor: not-allowed;
-	opacity: 0.6;
-}
-
-#thousands-separator {
-	max-width: 45%;
-}
-
-.decimal-row .col-md-6:first-child {
-	padding-right: 10px;
-}
-
-.decimal-row .col-md-6:last-child {
-	padding-left: 10px;
-}
-
-.decimal-row label {
-	margin-bottom: 8px;
-	display: block;
-}
-
-.decimal-row .form-control {
-	margin-bottom: 5px;
-}
-
-.decimal-row .input-group {
-	display: flex;
-	align-items: stretch;
-	width: 100%;
-	max-width: 180px;
-	position: relative;
-}
-
-.decimal-row .input-group-btn {
-	display: flex;
-	flex-shrink: 0;
-	position: relative;
-	z-index: 2;
-}
-
-.decimal-row .input-group-btn button {
-	height: 34px;
-	width: 40px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	border: 1px solid #ccc;
-	position: relative;
-	z-index: 3;
-}
-
-.decimal-row .input-group input {
-	flex: 1;
-	text-align: center;
-	border-radius: 0;
-	position: relative;
-	z-index: 1;
-	min-width: 60px;
-}
-
-/* Asegurar que el botón izquierdo esté visible */
-.decimal-row .input-group-btn:first-child {
-	margin-right: -1px;
-}
-
-.decimal-row .input-group-btn:last-child {
-	margin-left: -1px;
-}
-
-.symbol-row .col-md-6:first-child {
-	padding-right: 10px;
-}
-
-.symbol-row .col-md-6:last-child {
-	padding-left: 10px;
-}
-
-.symbol-row label {
-	margin-bottom: 8px;
-	display: block;
-}
-
-.symbol-row .form-control {
-	margin-bottom: 5px;
-}
-
-.bg-info {
-	background-color: #d9edf7 !important;
-	border: 1px solid #bce8f1;
-	border-radius: 4px;
-}
-
-.form-text {
-	font-size: 12px;
-	color: #666;
-	margin-top: 5px;
-}
-</style>
+<link rel="stylesheet" href="{% static "css/gol-layer-config.css" %}">
 <script type="text/javascript">
 
 	$('#menu-manage-services').addClass("active");
@@ -1020,6 +806,56 @@
 
 		var fields = {{ fields_json|safe }};
 		var available_languages = {{ available_languages_array|safe }};
+
+		// A unit read from another field replaces the one picked from the catalogue
+		$(document).on('change', '#field-units-table .field-unit-field-select', function() {
+			var unitSelect = $(this).closest('tr').find('.field-unit-select');
+			if ($(this).val()) {
+				unitSelect.val('').prop('disabled', true);
+			} else {
+				unitSelect.prop('disabled', false);
+			}
+		});
+
+		// Bulk assignment over the checked rows of the units tab
+		var refreshUnitsBulk = function() {
+			var checks = $('#field-units-table .field-units-check');
+			var checked = checks.filter(':checked').length;
+			var hasValue = $('#field-units-bulk-unit').val() || $('#field-units-bulk-field').val();
+			$('#field-units-check-all')
+				.prop('checked', checks.length > 0 && checked === checks.length)
+				.prop('indeterminate', checked > 0 && checked < checks.length);
+			$('#field-units-bulk-apply').prop('disabled', !checked || !hasValue);
+			$('#field-units-bulk-clear').prop('disabled', !checked);
+		};
+		var applyUnitToCheckedRows = function(unit, unitField) {
+			$('#field-units-table .field-units-check:checked').each(function() {
+				var row = $(this).closest('tr');
+				row.find('.field-unit-select').val(unit);
+				row.find('.field-unit-field-select').val(unitField).trigger('change');
+			});
+		};
+		$('#field-units-check-all').on('change', function() {
+			$('#field-units-table .field-units-check').prop('checked', $(this).is(':checked'));
+			refreshUnitsBulk();
+		});
+		$('#field-units-table').on('change', '.field-units-check', refreshUnitsBulk);
+		// Catalogue unit and source field are exclusive, as in each row
+		$('#field-units-bulk-unit').on('change', function() {
+			if ($(this).val()) $('#field-units-bulk-field').val('');
+			refreshUnitsBulk();
+		});
+		$('#field-units-bulk-field').on('change', function() {
+			if ($(this).val()) $('#field-units-bulk-unit').val('');
+			refreshUnitsBulk();
+		});
+		$('#field-units-bulk-apply').on('click', function() {
+			var unitField = $('#field-units-bulk-field').val() || '';
+			applyUnitToCheckedRows(unitField ? '' : $('#field-units-bulk-unit').val(), unitField);
+		});
+		$('#field-units-bulk-clear').on('click', function() {
+			applyUnitToCheckedRows('', '');
+		});
 
 		var getFieldTitleForLang = function(field, lang) {
 			var title = field["title-" + lang];
@@ -1089,6 +925,68 @@
 		}
 	});
 
+	// Toggle all checkboxes in a column when clicking its header
+	$('#tab-layer-config .th-toggle-all').on('click', function() {
+		var prefix = $(this).attr('data-toggle-checkbox');
+		if (!prefix) {
+			return;
+		}
+		var $checkboxes = $('#tab-layer-config #field-list-table-body input[type="checkbox"][name^="' + prefix + '-"]:not(:disabled)');
+		if ($checkboxes.length === 0) {
+			return;
+		}
+		var checkAll = $checkboxes.filter(':checked').length < $checkboxes.length;
+
+		if (prefix === 'field-nullable') {
+			var failedFields = [];
+			$checkboxes.each(function() {
+				var checkbox = this;
+				var counter = checkbox.getAttribute('data-counter');
+				var mandatory = document.getElementById('field-mandatory-' + counter);
+				if (checkAll) {
+					checkbox.checked = true;
+					if (mandatory) {
+						mandatory.disabled = false;
+					}
+					return;
+				}
+				var fieldName = checkbox.getAttribute('data-fieldname');
+				$.ajax({
+					type: 'POST',
+					async: false,
+					data: {
+						"layer_id": "{{layer_id}}",
+						"field_name": fieldName
+					},
+					url: '/gvsigonline/services/nullable_check/',
+					beforeSend: function(xhr) {
+						xhr.setRequestHeader('X-CSRFToken', Cookies.get('csrftoken'));
+					},
+					success: function() {
+						checkbox.checked = false;
+						if (mandatory) {
+							mandatory.disabled = true;
+							mandatory.checked = true;
+						}
+					},
+					error: function() {
+						checkbox.checked = true;
+						if (mandatory) {
+							mandatory.disabled = false;
+						}
+						failedFields.push(fieldName);
+					}
+				});
+			});
+			if (failedFields.length > 0) {
+				messageBox.show('error', gettext('The field can not be set as mandatory at database level because some records contain NULL values in this column. Delete the NULL values and try again.') + ' (' + failedFields.join(', ') + ')');
+			}
+			return;
+		}
+
+		$checkboxes.prop('checked', checkAll);
+	});
+
 	$('.convert-to-enumerate').on('click', function (evt){
 		var fieldName = $(this).closest('tr')[0].getAttribute('data-fieldname');
 		converToEnumModal(fieldName);
@@ -1112,11 +1010,44 @@
 
 	function converToEnumModal(fieldName){
 		$('#my-modal-dialog .modal-body').empty();
-		$('#my-modal-dialog .modal-title').text(gettext("Convert to enum"));
+
+		var $row = $('tr[data-fieldname="' + fieldName + '"]');
+		var fieldType = (($row.find('input[name^="field-type-"]').val() || '') + '').toLowerCase();
+		// Prefer real PostGIS type (needed when the UI already shows "enumerated (...)").
+		var dbType = (($row.attr('data-db-type') || '') + '').toLowerCase();
+		var typeForNumericCheck = dbType || fieldType;
+		var currentEnumId = ($row.attr('data-enumeration-id') || '').toString();
+		var alreadyEnumerated = !!currentEnumId;
+		var numericTypes = {
+			'integer': true, 'bigint': true, 'smallint': true,
+			'bigserial': true, 'serial': true, 'smallserial': true,
+			'double precision': true, 'float': true, 'real': true,
+			'decimal': true, 'double': true, 'numeric': true
+		};
+		var isNumericField = !!numericTypes[typeForNumericCheck];
+
+		$('#my-modal-dialog .modal-title').text(
+			alreadyEnumerated
+				? gettext("Change enumeration")
+				: gettext("Convert to enum")
+		);
 
 		var ui = '';
 		ui += '<div id="div-name" class="row">';
-
+		if (alreadyEnumerated) {
+			ui += '<div class="col-md-12">';
+			ui += 	'<div class="alert alert-info" style="margin-bottom: 15px;">';
+			ui += 		gettext('This field is already enumerated. You can select another enumeration or the same one. If the database column is still numeric, it will be converted to text.');
+			ui += 	'</div>';
+			ui += '</div>';
+		}
+		if (isNumericField) {
+			ui += '<div class="col-md-12">';
+			ui += 	'<div class="alert alert-warning" style="margin-bottom: 15px;">';
+			ui += 		gettext('Converting a numeric field to enumeration will change the database column type to text. Existing values will be kept as text.');
+			ui += 	'</div>';
+			ui += '</div>';
+		}
 		ui += '<div class="col-md-12 form-group">';
 		ui += 	'<label>' + gettext('Select enumeration') + '</label>';
 		ui += 	'<select id="enumeration-list" class="form-control">';
@@ -1128,63 +1059,75 @@
 
 		ui += '</div>';
 		$('#my-modal-dialog .modal-body').append(ui);
+		if (currentEnumId) {
+			$('#enumeration-list').val(currentEnumId);
+		}
 		var buttons = '';
 		buttons += '<button id="enum-convert-cancel" type="button" class="btn btn-default" data-dismiss="modal">' + gettext('Cancel') + '</button>';
-		buttons += '<button id="convert" type="button" class="btn btn-default">' + gettext('Convert') + '</button>';
+		buttons += '<button id="convert" type="button" class="btn btn-default">' + gettext(alreadyEnumerated ? 'Update' : 'Convert') + '</button>';
 		buttons += '<button id="autogen" type="button" class="btn btn-default">' + gettext('Autogen') + '</button>';
 		$('#my-modal-dialog .modal-footer').empty();
 		$('#my-modal-dialog .modal-footer').append(buttons);
 
-		$('#convert').on('click', function () {
-			$.ajax({
-				type: 'POST',
-				async: false,
-				url: '/gvsigonline/services/convert_to_enumerate/',
-				beforeSend:function(xhr){
-					xhr.setRequestHeader('X-CSRFToken', Cookies.get('csrftoken'));
-				},
-			  	data:{
-			  		'field': fieldName,
-			  		'enum_id': $('#enumeration-list').val(),
-			  		'layer_id': "{{layer_id}}",
-			  		'layer_name': "{{layer}}",
-			  		'autogen': 'False'
-			  	},
-				success	:function(response) {
-					messageBox.show('info', gettext('Convert ok'));
-					$('#my-modal-dialog').modal('hide');
-				},
-				error: function() {
-					messageBox.show('error', files.responseText);
-					$('#my-modal-dialog').modal('hide');
+		function submitConvertToEnumerate(autogen) {
+			var doRequest = function (forceConfirm) {
+				$.ajax({
+					type: 'POST',
+					async: false,
+					dataType: 'json',
+					url: '/gvsigonline/services/convert_to_enumerate/',
+					beforeSend:function(xhr){
+						xhr.setRequestHeader('X-CSRFToken', Cookies.get('csrftoken'));
+					},
+				  	data:{
+				  		'field': fieldName,
+				  		'enum_id': $('#enumeration-list').val(),
+				  		'layer_id': "{{layer_id}}",
+				  		'layer_name': "{{layer}}",
+				  		'autogen': autogen ? 'True' : 'False',
+				  		'confirm_type_change': (isNumericField || forceConfirm) ? 'True' : 'False'
+				  	},
+					success	:function(response) {
+						var okMsg = autogen
+							? gettext('Autogen ok')
+							: (alreadyEnumerated ? gettext('Enumeration updated') : gettext('Convert ok'));
+						messageBox.show('info', okMsg);
+						$('#my-modal-dialog').modal('hide');
+						if (isNumericField || forceConfirm || (response && response.type_changed)) {
+							window.location.reload();
+						} else if (alreadyEnumerated) {
+							window.location.reload();
+						}
+					},
+					error: function(jqXHR) {
+						// Backend detected numeric column and asks for confirmation (409).
+						if (jqXHR.status === 409) {
+							if (window.confirm(gettext('Converting a numeric field to enumeration will change the database column type to text. Existing values will be kept as text. Do you want to continue?'))) {
+								doRequest(true);
+							}
+							return;
+						}
+						messageBox.show('error', jqXHR.responseText || gettext('The action failed'));
+						$('#my-modal-dialog').modal('hide');
+					}
+				});
+			};
+
+			if (isNumericField) {
+				if (window.confirm(gettext('Converting a numeric field to enumeration will change the database column type to text. Existing values will be kept as text. Do you want to continue?'))) {
+					doRequest(false);
 				}
-			});
+			} else {
+				doRequest(false);
+			}
+		}
+
+		$('#convert').on('click', function () {
+			submitConvertToEnumerate(false);
 		});
 
 		$('#autogen').on('click', function () {
-			$.ajax({
-				type: 'POST',
-				async: false,
-				url: '/gvsigonline/services/convert_to_enumerate/',
-				beforeSend:function(xhr){
-					xhr.setRequestHeader('X-CSRFToken', Cookies.get('csrftoken'));
-				},
-			  	data:{
-			  		'field': fieldName,
-			  		'enum_id': $('#enumeration-list').val(),
-			  		'layer_id': "{{layer_id}}",
-			  		'layer_name': "{{layer}}",
-			  		'autogen': 'True'
-			  	},
-				success	:function(response) {
-					messageBox.show('info', gettext('Autogen ok'));
-					$('#my-modal-dialog').modal('hide');
-				},
-				error: function(jqXHR, status, errMsg) {
-					messageBox.show('error', jqXHR.responseText);
-					$('#my-modal-dialog').modal('hide');
-				}
-			});
+			submitConvertToEnumerate(true);
 		});
 
 		$('#my-modal-dialog').modal('show');
@@ -2328,6 +2271,33 @@
 			$('#my-modal-dialog').modal('show');
 		});
 		
+		// Retención del histórico de cambios
+		$(document).on('click', '.btn-history-retention', function() {
+			var id = $(this).data('id');
+			var value = $('#history-retention-' + id).val();
+			if (value && !confirm(gettext('Changes older than the retention will be removed from the history and cannot be restored. Continue?'))) {
+				return;
+			}
+			$.ajax({
+				type: 'POST',
+				url: '/gvsigonline/services/api/layer_trigger/history_config/',
+				beforeSend: function(xhr) {
+					xhr.setRequestHeader('X-CSRFToken', Cookies.get('csrftoken'));
+				},
+				data: {'id': id, 'retention_days': value, 'purge': 'true'},
+				success: function(response) {
+					var $stats = $('.history-stats[data-id="' + id + '"]');
+					$stats.find('.history-rows').text(response.rows);
+					messageBox.show('info', gettext('Retention saved') + (response.purged ? ' (' + response.purged + ' ' + gettext('changes removed') + ')' : ''));
+				},
+				error: function(jqXHR) {
+					var error = gettext('Error saving the retention');
+					try { error = JSON.parse(jqXHR.responseText).error || error; } catch (e) {}
+					messageBox.show('error', error);
+				}
+			});
+		});
+
 		// Confirmar eliminación de trigger
 		$(document).on('click', '#btn-confirm-remove-trigger', function() {
 			var id = $(this).data('id');
@@ -2406,5 +2376,111 @@
 				}
 			});
 		});
+
+{% if ai_field_titles %}
+	// Asistente de IA para los títulos de campo (lo aporta un plugin). Solo rellena los inputs:
+	// no guarda nada hasta que el usuario pulsa Guardar.
+	$(function() {
+		var $bar = $('#ai-titles-bar');
+		var $btn = $('#ai-titles-btn');
+		var $status = $('#ai-titles-status');
+		var $tab = $('#tab-layer-field-trans');
+		var langs = {{ available_languages_array|safe }};
+		var busyHtml = '<i class="fa fa-spinner fa-spin" aria-hidden="true"></i> ' + "{% trans 'Generating titles...'|escapejs %}";
+		var idleHtml = $btn.html();
+
+		var setStatus = function(text, isError) {
+			$status.text(text || '').toggleClass('ai-error', !!isError);
+		};
+
+		// Filas de la pestaña: {nombre, índice}
+		var rows = function() {
+			var out = [];
+			$tab.find('input[name^="field-name-"]').each(function() {
+				var idx = this.name.substring('field-name-'.length);
+				out.push({name: $(this).val(), idx: idx});
+			});
+			return out;
+		};
+
+		var titleInput = function(lang, idx) {
+			return $tab.find('input[name="field-title-' + lang + '-' + idx + '"]');
+		};
+
+		// Sin título = vacío o igual al nombre del campo (lo que se muestra por defecto)
+		var untitled = function($input, name) {
+			var value = $.trim($input.val() || '');
+			return value === '' || value === name;
+		};
+
+		$tab.on('input', 'input.ai-suggested', function() {
+			$(this).removeClass('ai-suggested').removeAttr('title');
+		});
+
+		$btn.on('click', function() {
+			var overwrite = $('#ai-titles-overwrite').is(':checked');
+			var all = rows();
+			var wanted = $.grep(all, function(row) {
+				if (overwrite) { return true; }
+				for (var j = 0; j < langs.length; j++) {
+					var $input = titleInput(langs[j], row.idx);
+					if ($input.length && untitled($input, row.name)) { return true; }
+				}
+				return false;
+			});
+			if (!wanted.length) {
+				setStatus("{% trans 'All fields already have a title. Check “Replace existing titles” to generate them again.'|escapejs %}", false);
+				return;
+			}
+			$btn.prop('disabled', true).html(busyHtml);
+			setStatus('', false);
+			$.ajax({
+				type: 'POST',
+				url: $bar.data('url'),
+				contentType: 'application/json',
+				data: JSON.stringify({fields: $.map(wanted, function(r) { return r.name; })}),
+				dataType: 'json',
+				timeout: 120000,
+				beforeSend: function(xhr) {
+					xhr.setRequestHeader('X-CSRFToken', Cookies.get('csrftoken'));
+				},
+				success: function(response) {
+					var suggestions = (response && response.suggestions) || {};
+					var filled = 0;
+					$.each(wanted, function(_, row) {
+						var titles = suggestions[row.name];
+						if (!titles) { return; }
+						$.each(langs, function(_, lang) {
+							var $input = titleInput(lang, row.idx);
+							if (!$input.length || !titles[lang]) { return; }
+							if (!overwrite && !untitled($input, row.name)) { return; }
+							if ($input.val() === titles[lang]) { return; }
+							$input.val(titles[lang]).addClass('ai-suggested')
+								.attr('title', "{% trans 'Suggested by AI'|escapejs %}");
+							filled++;
+						});
+					});
+					if (filled) {
+						setStatus("{% trans '{count} titles suggested. Review them and click Save to keep them.'|escapejs %}".replace('{count}', filled), false);
+					} else {
+						setStatus("{% trans 'The AI did not suggest any new title.'|escapejs %}", false);
+					}
+				},
+				error: function(jqXHR, textStatus) {
+					var text = "{% trans 'The AI assistant did not respond. Try again later.'|escapejs %}";
+					if (textStatus !== 'timeout' && jqXHR.responseJSON && jqXHR.responseJSON.error) {
+						text = jqXHR.responseJSON.error;
+					} else if (jqXHR.status === 401 || jqXHR.status === 403) {
+						text = "{% trans 'Your session has expired or you do not have permission. Reload the page and try again.'|escapejs %}";
+					}
+					setStatus(text, true);
+				},
+				complete: function() {
+					$btn.prop('disabled', false).html(idleHtml);
+				}
+			});
+		});
+	});
+{% endif %}
 </script>
 {% endblock %}

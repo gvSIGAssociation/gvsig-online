@@ -22,7 +22,7 @@ msgstr ""
 
 #: backend_geoserver.py:96 backend_geoserver.py:147 forms_services.py:76
 msgid "PostGIS vector"
-msgstr "Vetor PostGIS"
+msgstr "PostGIS vetorial"
 
 #: backend_geoserver.py:97 forms_services.py:77
 msgid "GeoTiff"
@@ -471,6 +471,11 @@ msgstr "Tipo de geometria"
 msgid "Allow downloads"
 msgstr "Permitir downloads"
 
+#: forms_geoserver.py:171 templates/layer_add.html:178
+#: templates/layer_create.html:243 templates/layer_update.html:231
+msgid "Allow calculated attributes"
+msgstr "Permitir atributos calculados"
+
 #: forms_geoserver.py:171 forms_services.py:400
 #: templates/geoserver/create_layer_feature_type.html:66
 #: templates/geoserver/create_layer_sql_view.html:141
@@ -652,7 +657,7 @@ msgstr "WMTS URL"
 
 #: forms_services.py:112
 msgid "Cache URL"
-msgstr "Cache URL"
+msgstr "URL de cache"
 
 #: forms_services.py:113 templates/workspace_list.html:42
 #: templates/workspace_update.html:37
@@ -758,7 +763,7 @@ msgstr "Apikey"
 #: forms_services.py:374 templates/external_layer_add.html:131
 #: templates/external_layer_update.html:151
 msgid "Mapbox style URL"
-msgstr "URL de estilo Mapbox"
+msgstr "URL do estilo Mapbox"
 
 #: forms_services.py:375 templates/external_layer_add.html:138
 #: templates/external_layer_update.html:158
@@ -816,7 +821,7 @@ msgstr "Porta"
 #: forms_services.py:534 forms_services.py:623 forms_services.py:782
 #: forms_services.py:796 forms_services.py:957 forms_services.py:1053
 msgid "Database"
-msgstr "Base de dados"
+msgstr "Banco de dados"
 
 #: forms_services.py:546 forms_services.py:570 forms_services.py:618
 #: forms_services.py:689 forms_services.py:744 forms_services.py:809
@@ -945,7 +950,7 @@ msgstr "JSON com parâmetros de conexão"
 
 #: models.py:201
 msgid "Optional additional parameters in JSON format"
-msgstr "Parâmetros adicionais opcionais em formato JSON"
+msgstr "Parâmetros opcionais em formato JSON"
 
 #: models.py:207
 msgid "Allow all users to create datastores with this connection"
@@ -993,7 +998,7 @@ msgstr "Inserir"
 #: templates/datastore_update.html:12 templates/server_update.html:12
 #: templates/service_url_update.html:12 templates/workspace_update.html:12
 msgid "Update"
-msgstr "Atualização "
+msgstr "Atualizar"
 
 #: models.py:429 templates/connection_config.html:108
 #: templates/connection_config.html:149 templates/connection_list.html:191
@@ -1134,7 +1139,7 @@ msgstr "Papéis de armazém de dados"
 #: models.py:1158
 #, python-brace-format
 msgid "enumerated ({0})"
-msgstr "enumerado ({0})"
+msgstr "lista de valores ({0})"
 
 #: models.py:1379
 msgid ""
@@ -1199,12 +1204,12 @@ msgstr "Disparador desativado com sucesso"
 #: models.py:1723 templates/enumeration_add.html:53
 #: templates/enumeration_update.html:58 templates/enumeration_update.html:60
 msgid "Alphabetical"
-msgstr "Alfabético"
+msgstr "Alfabética"
 
 #: models.py:1725 templates/enumeration_add.html:52
 #: templates/enumeration_update.html:53 templates/enumeration_update.html:55
 msgid "Manual"
-msgstr "Manual"
+msgstr "Ordem manual"
 
 #: settings.py:30
 msgid "Layer requests"
@@ -1219,12 +1224,8 @@ msgid "Users"
 msgstr "Usuários"
 
 #: shp2postgis.py:93
-msgid ""
-"gvSIG Online only supports overwriting/appending tables with primary key "
-"named ogc_fid due to the version of gdal/ogr installed on the server."
-msgstr ""
-"gvSIG Online só suporta sobrescrever/anexar tabelas com chave primária "
-"chamada ogc_fid devido à versão de gdal/ogr instalada no servidor."
+msgid "Only tables with a primary key named ogc_fid can be overwritten or appended to, due to the version of gdal/ogr installed on the server."
+msgstr "Só é possível sobrescrever ou acrescentar a tabelas com chave primária chamada ogc_fid, devido à versão do gdal/ogr instalada no servidor."
 
 #: shp2postgis.py:149
 #, python-brace-format
@@ -1328,7 +1329,7 @@ msgstr "Mostrando %(numrecords)s registros"
 #: templates/workspace_list.html:149
 #, python-format
 msgid "Showing from %(start)s to %(end)s of %(numrecords)s records"
-msgstr "Mostrando desde %(start)s até %(end)s de %(numrecords)s registros"
+msgstr "Mostrando de %(start)s a %(end)s de %(numrecords)s registros"
 
 #: templates/base_layer_list.html:84 templates/cache_list.html:128
 #: templates/cache_list.html:165 templates/connection_list.html:217
@@ -1441,7 +1442,7 @@ msgstr "Anterior"
 #: templates/workspace_list.html:87 templates/workspace_list.html:90
 #: templates/workspace_list.html:159
 msgid "Next"
-msgstr "Seguinte"
+msgstr "Próximo"
 
 #: templates/base_layer_list.html:94 templates/cache_list.html:138
 #: templates/cache_list.html:175 templates/connection_config.html:226
@@ -1744,6 +1745,10 @@ msgstr "Disparador duplicado com sucesso como:"
 msgid "Error duplicating trigger"
 msgstr "Erro ao duplicar disparador"
 
+#: templates/connection_list.html:95
+msgid "Connections list"
+msgstr "Lista de conexões"
+
 #: templates/connection_list.html:32
 msgid "Add connection"
 msgstr "Adicionar conexão"
@@ -2027,6 +2032,10 @@ msgstr "Pode escrever para pesquisar por código ou nome."
 msgid "Services"
 msgstr "Serviços"
 
+#: templates/dashboard_services_menu.html
+msgid "Services and data"
+msgstr "Serviços e dados"
+
 #: templates/dashboard_services_menu.html:7
 msgid "Servers"
 msgstr "Servidores"
@@ -2053,7 +2062,7 @@ msgstr "URLs de serviços"
 
 #: templates/dashboard_services_menu.html:17
 msgid "SQL Views"
-msgstr "Vistas SQL"
+msgstr "Views SQL"
 
 #: templates/dashboard_services_menu.html:22
 msgid "Datatypes"
@@ -2061,7 +2070,7 @@ msgstr "Tipos de dados"
 
 #: templates/dashboard_services_menu.html:24
 msgid "Enumerations"
-msgstr "Enumerações"
+msgstr "Listas de valores"
 
 #: templates/datastore_add.html:55 templates/datastore_update.html:56
 #: templates/geoserver/layer_upload_imagemosaic.html:41
@@ -2071,7 +2080,7 @@ msgstr "Selecionar arquivo"
 
 #: templates/datastore_add.html:82
 msgid "Select an existing connection to the database"
-msgstr "Selecione uma conexão existente à base de dados"
+msgstr "Selecione uma conexão existente com o banco de dados"
 
 #: templates/datastore_add.html:105 templates/datastore_update.html:120
 msgid "Temporal dimension"
@@ -2178,7 +2187,7 @@ msgstr "Mostrar primeiro valor por defeito"
 
 #: templates/enumeration_add.html:68 templates/enumeration_update.html:80
 msgid "Enumeration items"
-msgstr "Itens de enumeração"
+msgstr "Itens da lista de valores"
 
 #: templates/enumeration_add.html:74 templates/enumeration_update.html:114
 msgid "Add item"
@@ -2186,23 +2195,23 @@ msgstr "Adicionar item"
 
 #: templates/enumeration_list.html:11
 msgid "Add enumeration"
-msgstr "Adicionar enumeração"
+msgstr "Adicionar lista de valores"
 
 #: templates/enumeration_list.html:53 templates/enumeration_list.html:101
 msgid "Delete enumeration"
-msgstr "Excluir enumeração"
+msgstr "Excluir lista de valores"
 
 #: templates/enumeration_list.html:56
 msgid "The enumeration will be removed, Do you want continue?"
-msgstr "A enumeração será removida. Você quer continuar?"
+msgstr "A lista de valores será removida. Deseja continuar?"
 
 #: templates/enumeration_list.html:105
 msgid "Update enumeration"
-msgstr "Atualizar enumeração"
+msgstr "Atualizar lista de valores"
 
 #: templates/enumeration_update.html:99
 msgid "Enumeration cannot contain point-colon"
-msgstr "Enumeração não pode conter ponto-colon"
+msgstr "Os valores não podem conter ponto e vírgula (;)"
 
 #: templates/enumeration_update.html:99
 msgid "Insert item name"
@@ -2225,7 +2234,7 @@ msgstr "Exibir propriedades"
 #: templates/layer_add.html:40 templates/layer_create.html:49
 #: templates/layer_update.html:40
 msgid "Metadata"
-msgstr "Metadado"
+msgstr "Metadados"
 
 #: templates/external_layer_add.html:35 templates/external_layer_update.html:54
 #: templates/layer_add.html:41 templates/layer_create.html:50
@@ -2263,12 +2272,12 @@ msgstr "Api-key"
 #: templates/external_layer_add.html:133
 #: templates/external_layer_update.html:153
 msgid "Enter the URL of your Mapbox style (.json) file."
-msgstr "Introduza o URL do seu ficheiro de estilo Mapbox (.json)."
+msgstr "Insira a URL do seu arquivo de estilo Mapbox (.json)."
 
 #: templates/external_layer_add.html:142
 #: templates/external_layer_update.html:162
 msgid "Clear file"
-msgstr "Limpar ficheiro"
+msgstr "Limpar arquivo"
 
 #: templates/external_layer_add.html:151
 #: templates/external_layer_update.html:171
@@ -2899,7 +2908,7 @@ msgstr "Tipo de modificação"
 
 #: templates/layer_config.html:160
 msgid "Convert to enumerate"
-msgstr "Converter para enumeração"
+msgstr "Converter em lista de valores"
 
 #: templates/layer_config.html:167
 msgid "Reserved field"
@@ -3132,7 +3141,7 @@ msgstr "Campo tempo (intervalo final)"
 #: templates/layer_list.html:11 templates/layergroup_add.html:92
 #: templates/layergroup_update.html:119
 msgid "Create empty layer"
-msgstr "Criar camada vazia"
+msgstr "Criar camada em branco"
 
 #: templates/layer_list.html:23
 msgid "Filter by project"
@@ -3437,7 +3446,7 @@ msgstr "Permissão de escrita"
 #: templates/select_layer_permissions.html:47
 #: templates/select_layergroup_permissions.html:27
 msgid "Permission to manage"
-msgstr "Permissão para gerir"
+msgstr "Permissão de gerenciamento"
 
 #: templates/select_layergroup_permissions.html:7
 msgid "Give the selected roles permissions to manage the layergroup"
@@ -3546,7 +3555,7 @@ msgstr "Alias"
 
 #: templates/sqlview_add.html:125
 msgid "Select all"
-msgstr "Selecionar tudo"
+msgstr "Selecionar todos"
 
 #: templates/sqlview_add.html:129
 msgid "None"
@@ -3781,7 +3790,7 @@ msgstr ""
 
 #: views.py:4521
 msgid "You must enter a title for enumeration"
-msgstr "É necessário entrar um título para enumeração"
+msgstr "É necessário indicar um título para a lista de valores"
 
 #: views.py:4531
 msgid "Name already taken"
@@ -3793,7 +3802,7 @@ msgstr "Nome e título são obrigatórios"
 
 #: views.py:4666
 msgid "Error updating enumeration: "
-msgstr "Erro ao atualizar enumeração: "
+msgstr "Erro ao atualizar a lista de valores: "
 
 #: views.py:5957
 msgid "Error: ExternalLayer could not be published"
@@ -4198,11 +4207,6 @@ msgstr "Erro ao excluir vista: {0}"
 #~ msgid "Assign permissions on the layer for the following groups"
 #~ msgstr "Tornar a camada gravável apenas para os seguintes grupos"
 
-#, fuzzy
-#~| msgid "Publish layer"
-#~ msgid "Public layer"
-#~ msgstr "Publicar camada"
-
 #~ msgid "Warning: Layer will be public if no read group is assigned"
 #~ msgstr ""
 #~ "Aviso: A camada será pública se nenhum grupo de leitura for atribuído"
@@ -4229,3 +4233,1248 @@ msgstr "Erro ao excluir vista: {0}"
 #~| msgid "Time resolution"
 #~ msgid "Field translation"
 #~ msgstr "Resolução de tempo"
+
+msgid "Filter roles by name or description"
+msgstr "Filtrar roles por nome ou descrição"
+
+msgid "No file selected"
+msgstr "Nenhum arquivo selecionado"
+
+msgid "role_default-roles"
+msgstr "Roles padrão"
+
+msgid "Choose file..."
+msgstr "Selecionar arquivo..."
+
+msgid "External layers list"
+msgstr "Lista de camadas externas"
+
+msgid "Service URLs list"
+msgstr "Lista de URLs de serviços"
+
+msgid "SQL Views list"
+msgstr "Lista de views SQL"
+
+msgid "Attributions"
+msgstr "Atribuições"
+
+msgid "New configuration"
+msgstr "Nova configuração"
+
+msgid "Create generic configuration"
+msgstr "Criar configuração genérica"
+
+msgid "No attributions configurations yet"
+msgstr "Ainda não há configurações de atribuições"
+
+msgid "General information"
+msgstr "Informações gerais"
+
+msgid "Associated projects"
+msgstr "Projetos associados"
+
+msgid "Active for all projects"
+msgstr "Ativar para todos os projetos"
+
+msgid "Or select projects manually"
+msgstr "Selecionar projetos manualmente"
+
+msgid "Notice text"
+msgstr "Texto do aviso"
+
+msgid "Free text shown to viewer users. HTML tags are not allowed."
+msgstr "Texto livre que será mostrado aos usuários do visualizador. Não são permitidas tags HTML."
+
+msgid "Others"
+msgstr "Outros"
+
+msgid "Help"
+msgstr "Ajuda"
+
+msgid "Help text"
+msgstr "Texto de ajuda"
+
+msgid "Help text shown to viewer users. HTML tags are not allowed."
+msgstr "Texto de ajuda que será mostrado aos usuários do visualizador. Não são permitidas tags HTML."
+
+msgid "Contact information"
+msgstr "Informações de contato"
+
+msgid "Organization"
+msgstr "Organização"
+
+msgid "Contact person"
+msgstr "Pessoa de contato"
+
+msgid "Address"
+msgstr "Endereço"
+
+msgid "Phone"
+msgstr "Telefone"
+
+msgid "Useful links"
+msgstr "Links de interesse"
+
+msgid "Add link"
+msgstr "Adicionar link"
+
+msgid "Attachments"
+msgstr "Arquivos anexos"
+
+msgid "Add attachment"
+msgstr "Adicionar anexo"
+
+msgid "Internal path"
+msgstr "Caminho interno"
+
+msgid "Logo internal path"
+msgstr "Caminho interno do logotipo"
+
+msgid "Modal content order"
+msgstr "Ordem do conteúdo do modal"
+
+msgid "Drag to reorder"
+msgstr "Arrastar para reordenar"
+
+msgid "There are no projects to assign yet."
+msgstr "Ainda não há projetos disponíveis para atribuir."
+
+msgid "Attributions configuration created successfully."
+msgstr "Configuração de atribuições criada com sucesso."
+
+msgid "Attributions configuration updated successfully."
+msgstr "Configuração de atribuições atualizada com sucesso."
+
+msgid "Delete attributions configuration"
+msgstr "Excluir configuração de atribuições"
+
+msgid "Copyright notice"
+msgstr "Aviso de copyright"
+
+msgid "Custom title"
+msgstr "Título personalizado"
+
+msgid "Custom text"
+msgstr "Texto personalizado"
+
+msgid "Legal notice"
+msgstr "Aviso legal"
+
+msgid "Email"
+msgstr "E-mail"
+
+msgid ""
+"There is no generic attributions configuration yet. We recommend creating a "
+"generic configuration first; you can later create project specific "
+"configurations or copy from the generic one."
+msgstr "Ainda não há nenhuma configuração genérica de atribuições. Recomendamos criar primeiro uma genérica para que possa ser reutilizada como base nas configurações específicas de projeto."
+
+msgid ""
+"When this generic configuration is enabled for all projects it is used as "
+"the default attributions whenever no project specific configuration exists."
+msgstr "Quando esta configuração genérica estiver ativa para todos os projetos, será usada como atribuições padrão sempre que não houver uma configuração específica."
+
+msgid ""
+"Files are not uploaded here. Use the file manager selector to choose an "
+"existing file. The public download URL will be stored automatically so "
+"attachments can be downloaded even when the project is private."
+msgstr "Os arquivos não são enviados por aqui. Use o seletor do gerenciador de arquivos para escolher um arquivo já existente. A URL pública de download será salva automaticamente."
+
+msgid ""
+"Drag each row by the grip icon to set the order of blocks in the viewer "
+"modal. Empty sections are not shown."
+msgstr "Arraste cada linha pelo ícone de alça para definir a ordem dos blocos no modal do visualizador. Seções vazias não são exibidas."
+
+msgid ""
+"Optional custom block shown in the modal between copyright and help. HTML "
+"tags are not allowed."
+msgstr "Bloco personalizado opcional que é exibido no modal entre o copyright e a ajuda. Não são permitidas tags HTML."
+
+msgid ""
+"Use this field to briefly contextualize the attributions. A common use case "
+"is to present licensing notes."
+msgstr "Uso recomendado: documentar informações de copyright ou de licenciamento."
+
+msgid "Optional. Select a logo from file manager. It will be shown inside the modal."
+msgstr "Opcional. Selecione um logotipo no gerenciador de arquivos. Será mostrado dentro do modal."
+
+#: templates/connection_update.html
+msgid "External API"
+msgstr "API externa"
+
+msgctxt "services"
+msgid "Breadcrumb"
+msgstr "Caminho de navegação"
+
+msgctxt "services"
+msgid "Access data for a database or an external service, shared by the datastores that use it."
+msgstr "Dados de acesso a uma base de dados ou a um serviço externo, partilhados pelos armazéns que a usam."
+
+msgctxt "services"
+msgid "SQL that the database runs on its own when rows of the chosen tables are inserted, updated or deleted."
+msgstr "SQL que a base de dados executa sozinha quando são inseridas, atualizadas ou eliminadas linhas das tabelas escolhidas."
+
+msgctxt "services"
+msgid "Update connection"
+msgstr "Atualizar ligação"
+
+msgctxt "services"
+msgid "Where GeoServer reads the data from: a PostGIS connection, raster files (GeoTIFF, ImageMosaic) or a remote WMS."
+msgstr "De onde o GeoServer lê os dados: uma ligação PostGIS, ficheiros raster (GeoTIFF, ImageMosaic) ou um WMS remoto."
+
+msgctxt "services"
+msgid "A closed list of values that users can choose from when they edit a field."
+msgstr "Uma lista fechada de valores entre os quais os utilizadores escolhem ao editar um campo."
+
+msgctxt "services"
+msgid "Good to know"
+msgstr "A ter em conta"
+
+msgctxt "services"
+msgid "The title is required: it is the name users will see."
+msgstr "O título é obrigatório: é o nome que os utilizadores verão."
+
+msgctxt "services"
+msgid "Items cannot contain semicolons (;)."
+msgstr "Os itens não podem conter ponto e vírgula (;)."
+
+msgctxt "services"
+msgid "With alphabetical order the items are sorted when you save."
+msgstr "Com ordem alfabética os itens são ordenados ao guardar."
+
+msgctxt "services"
+msgid "With manual order, drag the items to sort them."
+msgstr "Com ordem manual, arraste os itens para os ordenar."
+
+msgctxt "services"
+msgid "A layer served by another organisation (WMS, WMTS, XYZ tiles...) that is shown in the viewer without copying its data."
+msgstr "Uma camada servida por outra organização (WMS, WMTS, mosaicos XYZ...) que é mostrada no visualizador sem copiar os seus dados."
+
+msgctxt "services"
+msgid "Add layer"
+msgstr "Adicionar camada"
+
+msgctxt "services"
+msgid "Publish a table or a file of a datastore as a layer."
+msgstr "Publique como camada uma tabela ou um ficheiro de um armazém de dados."
+
+msgctxt "services"
+msgid "Create layer"
+msgstr "Criar camada"
+
+msgctxt "services"
+msgid "Create an empty table with the fields you define and publish it as a layer."
+msgstr "Crie uma tabela vazia com os campos que definir e publique-a como camada."
+
+msgctxt "services"
+msgid "How the layer is published, displayed and described."
+msgstr "Como a camada é publicada, mostrada e descrita."
+
+msgctxt "services"
+msgid "A group of layers: it is shown as a folder in the table of contents of the viewer."
+msgstr "Um grupo de camadas: é mostrado como uma pasta no índice do visualizador."
+
+msgctxt "services"
+msgid "A map server (GeoServer) and its nodes, where the layers of the platform are published."
+msgstr "Um servidor de mapas (GeoServer) e os seus nós, onde são publicadas as camadas da plataforma."
+
+msgctxt "services"
+msgid "Save the address of a WMS, WMTS, WFS or CSW service to have it at hand."
+msgstr "Guarde o endereço de um serviço WMS, WMTS, WFS ou CSW para o ter à mão."
+
+msgctxt "services"
+msgid "The saved URLs are offered when adding layers from WMS, WFS or CSW services."
+msgstr "Os URL guardados são oferecidos ao adicionar camadas de serviços WMS, WFS ou CSW."
+
+msgctxt "services"
+msgid "Use the base address of the service, without request parameters."
+msgstr "Use o endereço base do serviço, sem parâmetros de pedido."
+
+msgctxt "services"
+msgid "Update SQL view"
+msgstr "Atualizar vista SQL"
+
+msgctxt "services"
+msgid "Add SQL view"
+msgstr "Adicionar vista SQL"
+
+msgctxt "services"
+msgid "A layer defined by a query over one or more tables of a datastore: choose the tables, the fields and the filters."
+msgstr "Uma camada definida por uma consulta sobre uma ou várias tabelas de um armazém: escolha as tabelas, os campos e os filtros."
+
+msgctxt "services"
+msgid "Groups the datastores and layers of a server under a name and its own service addresses (WMS, WFS...)."
+msgstr "Agrupa os armazéns e as camadas de um servidor sob um nome e com os seus próprios endereços de serviço (WMS, WFS...)."
+
+msgctxt "services"
+msgid "Choose the server first: the URI and the service addresses are filled in from it."
+msgstr "Escolha primeiro o servidor: o URI e os endereços de serviço são preenchidos a partir dele."
+
+msgctxt "services"
+msgid "The name must start with a letter or an underscore; then use only letters, numbers or underscores."
+msgstr "O nome deve começar por uma letra ou um sublinhado; depois use apenas letras, números ou sublinhados."
+
+msgctxt "services"
+msgid "The name and the server cannot be changed."
+msgstr "O nome e o servidor não podem ser alterados."
+
+msgctxt "services"
+msgid "Drag a field below a group to include it in that group, and drag the groups to change their order in the editing form."
+msgstr "Arraste um campo para baixo de um grupo para o incluir nele, e arraste os grupos para mudar a sua ordem no formulário de edição."
+
+msgctxt "services"
+msgid "The datastore and the resource name cannot be changed once the layer is saved."
+msgstr "O armazém de dados e o nome do recurso não podem ser alterados depois de guardar a camada."
+
+msgctxt "services"
+msgid "The title is the name users see in the viewer. You can change it at any time."
+msgstr "O título é o nome que os utilizadores veem no visualizador. Pode alterá-lo em qualquer momento."
+
+msgctxt "services"
+msgid "Some display properties are only available for certain datastore types."
+msgstr "Algumas propriedades de visualização só estão disponíveis para determinados tipos de armazém."
+
+msgctxt "services"
+msgid "Permissions define which roles can read, edit or manage the layer."
+msgstr "As permissões indicam que funções podem ler, editar ou gerir a camada."
+
+msgctxt "services"
+msgid "Add the columns of the new table before saving the layer."
+msgstr "Adicione as colunas da nova tabela antes de guardar a camada."
+
+msgctxt "services"
+msgid "The workspace, the datastore and the resource name cannot be changed."
+msgstr "O espaço de trabalho, o armazém de dados e o nome do recurso não podem ser alterados."
+
+msgctxt "services"
+msgid "The fields shown depend on the layer type."
+msgstr "Os campos apresentados dependem do tipo de camada."
+
+msgctxt "services"
+msgid "For WMS and WMTS services, the connect button reads the layers the service offers."
+msgstr "Nos serviços WMS e WMTS, o botão de ligação lê as camadas oferecidas pelo serviço."
+
+msgctxt "services"
+msgid "The data stays in the original service: if it is unavailable, the layer may not be displayed."
+msgstr "Os dados permanecem no serviço original: se não estiver disponível, a camada pode não ser apresentada."
+
+msgctxt "services"
+msgid "The server and the name of the group cannot be changed once it is saved."
+msgstr "O servidor e o nome do grupo não podem ser alterados depois de guardado."
+
+msgctxt "services"
+msgid "The server and the name of the group cannot be changed."
+msgstr "O servidor e o nome do grupo não podem ser alterados."
+
+msgctxt "services"
+msgid "Once the group is saved, edit it to create or publish its layers."
+msgstr "Depois de guardar o grupo, edite-o para criar ou publicar as suas camadas."
+
+msgctxt "services"
+msgid "Drag the layers of the group to change their order."
+msgstr "Arraste as camadas do grupo para alterar a sua ordem."
+
+msgctxt "services"
+msgid "Permissions define which roles can include the group in projects or manage it."
+msgstr "As permissões indicam que funções podem incluir o grupo em projetos ou geri-lo."
+
+msgctxt "services"
+msgid "The workspace, the type and the name cannot be changed once the datastore is saved."
+msgstr "O espaço de trabalho, o tipo e o nome não podem ser alterados depois de guardar o armazém."
+
+msgctxt "services"
+msgid "The workspace, the type and the name of the datastore cannot be changed."
+msgstr "O espaço de trabalho, o tipo e o nome do armazém não podem ser alterados."
+
+msgctxt "services"
+msgid "PostGIS datastores use an existing database connection: if it is not listed, create it first."
+msgstr "Os armazéns PostGIS utilizam uma ligação existente à base de dados: se não constar da lista, crie-a primeiro."
+
+msgctxt "services"
+msgid "Layers published from this datastore depend on it: changes here affect all of them."
+msgstr "As camadas publicadas a partir deste armazém dependem dele: as alterações afetam todas."
+
+msgctxt "services"
+msgid "Permissions define which roles can use the datastore or manage it."
+msgstr "As permissões indicam que funções podem utilizar o armazém ou geri-lo."
+
+#: gvsigol_services/download_clip_layers
+msgid "If empty, the layer title will be used."
+msgstr "Se estiver vazio, será usado o título da camada."
+
+#: gvsigol_services/download_clip_layers
+msgid ""
+"Only polygonal layers (Polygon / MultiPolygon) can be used for clipping."
+msgstr ""
+"Apenas camadas poligonais (Polygon / MultiPolygon) podem ser usadas para "
+"recorte."
+
+msgctxt "download"
+msgid "Clip"
+msgstr "Recorte"
+
+msgid ""
+"Offer this layer in the Download application as a clip layer, so users can "
+"cut their downloads by one of its areas (state, municipality, basin...) with "
+"quick filters."
+msgstr ""
+"Oferece esta camada na aplicação de Descargas como camada de recorte, para "
+"que os utilizadores possam recortar os seus downloads por uma das suas áreas "
+"(distrito, município, bacia...) com filtros rápidos."
+
+msgid "Allows downloads"
+msgstr "Permite downloads"
+
+msgid "Polygon / MultiPolygon geometry"
+msgstr "Geometria Polygon / MultiPolygon"
+
+msgid "Use as download clip layer"
+msgstr "Usar como camada de recorte nos downloads"
+
+msgid "Label"
+msgstr "Etiqueta"
+
+msgid "Order"
+msgstr "Ordem"
+
+msgid "Quick filter fields"
+msgstr "Campos de filtro rápido"
+
+msgid ""
+"Fields offered as quick filters in the Download app, in the order you pick "
+"them (e.g. state, then municipality name). Each one becomes a searchable list"
+" of values."
+msgstr ""
+"Campos oferecidos como filtros rápidos na aplicação de Descargas, pela ordem "
+"em que os escolher (p. ex. distrito e depois nome do município). Cada um "
+"torna-se uma lista de valores pesquisável."
+
+msgid "Choose one or more fields..."
+msgstr "Escolha um ou mais campos..."
+
+msgid "Only Polygon / MultiPolygon layers can be used as download clip layers."
+msgstr ""
+"Só as camadas Polygon / MultiPolygon podem ser usadas como camadas de recorte"
+" nos downloads."
+
+msgid "Requirements"
+msgstr "Requisitos"
+
+msgid "Available once all the requirements are met."
+msgstr "Disponível quando todos os requisitos forem cumpridos."
+
+msgid ""
+"The saved settings are kept, but the Download application will not offer this"
+" layer until all the requirements are met."
+msgstr ""
+"A configuração guardada é mantida, mas a aplicação de Descargas não oferecerá"
+" esta camada até que todos os requisitos sejam cumpridos."
+
+msgid "Field units"
+msgstr "Unidades dos campos"
+
+msgid ""
+"Unit of the numeric fields. The attribute calculator uses it to convert "
+"values and to propose the unit of the result. When the unit is stored in "
+"another field of the table, select that field: it is only used if every "
+"record holds the same unit."
+msgstr ""
+"Unidade dos campos numéricos. A calculadora de atributos utiliza-a para "
+"converter valores e propor a unidade do resultado. Se a unidade estiver "
+"guardada noutro campo da tabela, selecione esse campo: só é usado se todos "
+"os registos tiverem a mesma unidade."
+
+msgid "Unit"
+msgstr "Unidade"
+
+msgid "Unit taken from field"
+msgstr "Unidade obtida do campo"
+
+msgid "The layer has no numeric fields"
+msgstr "A camada não tem campos numéricos"
+
+msgid "Selected fields"
+msgstr "Campos selecionados"
+
+msgid "or"
+msgstr "ou"
+
+msgid "Apply to selected"
+msgstr "Aplicar aos selecionados"
+
+msgid "Remove unit"
+msgstr "Remover unidade"
+
+msgid "The field \"{0}\" is locked: it is not editable in the layer configuration"
+msgstr "O campo \"{0}\" está bloqueado: não é editável na configuração da camada"
+
+#: gvsigol_services/shp2postgis.py
+msgid "Loading the file failed and the original data of the table have been kept. Cause: {cause}"
+msgstr "O carregamento do ficheiro falhou e os dados originais da tabela foram mantidos. Causa: {cause}"
+
+#: gvsigol_services/shp2postgis.py
+msgid "The table could not be copied before overwriting it, so nothing has been changed. Cause: {cause}"
+msgstr "Não foi possível copiar a tabela antes de a substituir, pelo que nada foi alterado. Causa: {cause}"
+
+#: gvsigol_services/url_safety.py
+msgid "The response of the server is too large."
+msgstr "A resposta do servidor é demasiado grande."
+
+#: gvsigol_services/url_safety.py
+msgid "The server answered with a redirection without destination."
+msgstr "O servidor respondeu com um redirecionamento sem destino."
+
+#: gvsigol_services/url_safety.py
+msgid "The server of the URL could not be found."
+msgstr "Não foi possível encontrar o servidor do URL."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL cannot include a user name or password."
+msgstr "O URL não pode incluir um nome de utilizador nem uma palavra-passe."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL is not valid."
+msgstr "O URL não é válido."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL must start with http:// or https:// and include a server name."
+msgstr "O URL deve começar por http:// ou https:// e incluir o nome de um servidor."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL points to a local, internal or reserved address, which is not allowed."
+msgstr "O URL aponta para um endereço local, interno ou reservado, o que não é permitido."
+
+#: gvsigol_services/url_safety.py
+msgid "Too many redirections."
+msgstr "Demasiados redirecionamentos."
+
+# Formulario de enumeraciones (enumeration_add/update.html)
+msgctxt "services"
+msgid "Definition"
+msgstr "Definição"
+
+msgctxt "services"
+msgid "Unique internal identifier of the enumeration."
+msgstr "Identificador interno único da lista de valores."
+
+msgctxt "services"
+msgid "It cannot be changed once created."
+msgstr "Não pode ser alterada depois de criada."
+
+msgctxt "services"
+msgid "The name users will see."
+msgstr "É o nome que os utilizadores verão."
+
+msgctxt "services"
+msgid "The field starts filled in with the first item."
+msgstr "O campo aparece já preenchido com o primeiro item."
+
+msgctxt "services"
+msgid "There are no items yet. Type the first one below."
+msgstr "Ainda não há itens. Escreva o primeiro abaixo."
+
+msgctxt "services"
+msgid "New item, press Enter to add it"
+msgstr "Novo item; prima Enter para o adicionar"
+
+msgid "You must enter a name for the enumeration"
+msgstr "Tem de indicar um nome para a lista de valores"
+
+#: gvsigol_services/templates/layer_add.html:163
+#: gvsigol_services/templates/layer_update.html:226
+msgid "Update interval (seconds, minimum 30)"
+msgstr "Intervalo de atualização (segundos, mínimo 30)"
+
+msgid "Change history"
+msgstr "Histórico de alterações"
+
+msgid "Change history (system)"
+msgstr "Histórico de alterações (sistema)"
+
+msgid "Change history can only be enabled on tables (not on views)"
+msgstr "O histórico de alterações só pode ser ativado em tabelas (não em vistas)"
+
+msgid "Change history disabled successfully"
+msgstr "Histórico de alterações desativado"
+
+msgid "Change history enabled successfully"
+msgstr "Histórico de alterações ativado"
+
+msgid "Change history is only supported for PostGIS connections"
+msgstr "O histórico de alterações só está disponível em ligações PostGIS"
+
+msgid "Change history requires a single-column primary key"
+msgstr "O histórico de alterações precisa de uma chave primária de uma só coluna"
+
+msgid "Change history trigger. Assign it to a layer (or tick «Enable change history» in the layer properties) to keep its change history."
+msgstr "Disparador do histórico de alterações. Atribua-o a uma camada (ou marque «Ativar o histórico de alterações» nas propriedades da camada) para guardar o seu histórico."
+
+msgid "Change history trigger: it always runs AFTER insert, update and delete, once per statement (three triggers on the table). The code is the PL/pgSQL function that writes the history."
+msgstr "Disparador do histórico de alterações: é executado sempre DEPOIS de inserir, modificar e eliminar, uma vez por instrução (três disparadores na tabela). O código é a função PL/pgSQL que escreve o histórico."
+
+#, python-format
+msgid "Change history: %(error)s"
+msgstr "Histórico de alterações: %(error)s"
+
+msgid "Days the change history is kept (empty: no limit)"
+msgstr "Dias que o histórico de alterações é guardado (vazio: sem limite)"
+
+msgid "Edit trigger"
+msgstr "Editar disparador"
+
+msgid "View trigger"
+msgstr "Ver disparador"
+
+msgid "View code (read only)"
+msgstr "Ver o código (só leitura)"
+
+msgid "Enable change history"
+msgstr "Ativar o histórico de alterações"
+
+msgid "History table"
+msgstr "Tabela de histórico"
+
+msgid "Keep (days)"
+msgstr "Guardar (dias)"
+
+msgid "Keeps the previous version of every change so it can be recovered from the viewer."
+msgstr "Guarda a versão anterior de cada alteração para a poder recuperar a partir do visualizador."
+
+msgid "Read only: it can be viewed and duplicated to another connection, but not edited or deleted."
+msgstr "Só leitura: pode ser visto e duplicado para outra ligação, mas não editado nem eliminado."
+
+msgid "Save the retention and remove older changes"
+msgstr "Guardar a retenção e eliminar as alterações mais antigas"
+
+msgid "Some features were modified after this operation; undoing it would overwrite those changes"
+msgstr "Alguns registos foram modificados depois desta operação; desfazê-la substituiria essas alterações"
+
+msgid "Statement-level trigger: use the transition tables new_rows (INSERT/UPDATE) and old_rows (UPDATE/DELETE). Arguments: TG_ARGV[0] history table, TG_ARGV[1] primary key, TG_ARGV[2] geometry columns."
+msgstr "Disparador por instrução: usa as tabelas de transição new_rows (INSERT/UPDATE) e old_rows (UPDATE/DELETE). Argumentos: TG_ARGV[0] tabela de histórico, TG_ARGV[1] chave primária, TG_ARGV[2] colunas geométricas."
+
+msgid "The change history trigger cannot be deleted"
+msgstr "O disparador do histórico de alterações não pode ser eliminado"
+
+msgid "The change history trigger cannot be edited"
+msgstr "O disparador do histórico de alterações não pode ser editado"
+
+msgid "The change history trigger is assigned but disabled (see the layer configuration)."
+msgstr "O disparador do histórico de alterações está atribuído mas desativado (ver a configuração da camada)."
+
+#, python-format
+msgid "The layer already has another change history trigger: %(name)s"
+msgstr "A camada já tem outro disparador de histórico de alterações: %(name)s"
+
+msgid "The layer has no change history"
+msgstr "A camada não tem histórico de alterações"
+
+msgid "This connection has no change history trigger. Copy it from the system connection in the connection configuration."
+msgstr "Esta ligação não tem disparador de histórico de alterações. Copie-o a partir da ligação do sistema na configuração da ligação."
+
+msgid "This trigger is not a change history trigger"
+msgstr "Este disparador não é de histórico de alterações"
+
+msgid "changes"
+msgstr "alterações"
+
+msgid "since"
+msgstr "desde"
+
+#: gvsigol_services/layer_history.py
+msgid "Delete field: {0}"
+msgstr "Excluir campo: {0}"
+
+#: gvsigol_services/layer_history.py
+msgid "Column changes made outside the platform"
+msgstr "Alterações de colunas feitas fora da plataforma"
+
+
+# Conexiones: tipo «API con clave»
+msgid "Service URL"
+msgstr "URL do serviço"
+
+msgid "The key is only sent to this server."
+msgstr "A chave só é enviada para este servidor."
+
+msgid "Header name"
+msgstr "Nome do cabeçalho"
+
+msgid "For example IDENTITY_KEY (Sentilo), X-Auth-Token (FIWARE) or apikey."
+msgstr "Por exemplo IDENTITY_KEY (Sentilo), X-Auth-Token (FIWARE) ou apikey."
+
+msgid "Key"
+msgstr "Chave"
+
+msgid "Only letters, numbers, \"-\" and \"_\" are allowed"
+msgstr "Só são permitidas letras, números, «-» e «_»"
+
+msgid "URL, header name and key are required"
+msgstr "O URL, o nome do cabeçalho e a chave são obrigatórios"
+
+msgid "The URL must start with http:// or https://"
+msgstr "O URL deve começar por http:// ou https://"
+
+#, python-format
+msgid "The service rejects the key (HTTP %(status)s)"
+msgstr "O serviço rejeita a chave (HTTP %(status)s)"
+
+msgid "API with key"
+msgstr "API com chave"
+
+# Pestaña de propiedades de la capa (layer_add, layer_update, layer_create)
+msgid "Layer properties"
+msgstr "Propriedades da camada"
+
+msgid "Enumerations list"
+msgstr "Listas de valores"
+
+msgid "Change enumeration"
+msgstr "Alterar lista de valores"
+
+msgid "Converting a numeric field to enumeration will change the database column type to text. Confirm to continue."
+msgstr "Converter um campo numérico em lista de valores mudará o tipo da coluna na base de dados para texto. Confirme para continuar."
+
+msgid "Error checking field type before converting to enumeration"
+msgstr "Erro ao verificar o tipo de campo antes de convertê-lo em lista de valores"
+
+# Información detallada de las capas (gvsigol_services.detailed_info, layer_detailed_info_fields.html)
+msgctxt "detailed info"
+msgid "Advanced HTML"
+msgstr "HTML avançado"
+
+msgctxt "detailed info"
+msgid "Contact"
+msgstr "Contacto"
+
+msgctxt "detailed info"
+msgid "Copy the layer abstract"
+msgstr "Copiar o resumo da camada"
+
+msgctxt "detailed info"
+msgid "Description"
+msgstr "Descrição"
+
+msgctxt "detailed info"
+msgid "Description of the field %s"
+msgstr "Descrição do campo %s"
+
+msgctxt "detailed info"
+msgid "Disabled: the viewer will not show the information button."
+msgstr "Desativada: o visualizador não mostrará o botão de informação."
+
+msgctxt "detailed info"
+msgid "Editing mode"
+msgstr "Modo de edição"
+
+msgctxt "detailed info"
+msgid "Field"
+msgstr "Campo"
+
+msgctxt "detailed info"
+msgid "Fields"
+msgstr "Campos"
+
+msgctxt "detailed info"
+msgid "Fields explained in the viewer"
+msgstr "Campos explicados no visualizador"
+
+msgctxt "detailed info"
+msgid "Guided sheet"
+msgstr "Ficha guiada"
+
+msgctxt "detailed info"
+msgid "In «Advanced HTML» the preview shows the HTML without scripts."
+msgstr "Em «HTML avançado» a pré-visualização mostra o HTML sem scripts."
+
+msgctxt "detailed info"
+msgid "Last updated"
+msgstr "Última atualização"
+
+msgctxt "detailed info"
+msgid "License"
+msgstr "Licença"
+
+msgctxt "detailed info"
+msgid "More information"
+msgstr "Mais informação"
+
+msgctxt "detailed info"
+msgid "More information (link)"
+msgstr "Mais informação (ligação)"
+
+msgctxt "detailed info"
+msgid "Nothing to show yet: the viewer will not show the information button."
+msgstr "Ainda não há nada para mostrar: o visualizador não mostrará o botão de informação."
+
+msgctxt "detailed info"
+msgid "Not indicated"
+msgstr "Não indicada"
+
+msgctxt "detailed info"
+msgid "Preview in the viewer"
+msgstr "Pré-visualização no visualizador"
+
+msgctxt "detailed info"
+msgid "Scripts and event attributes are removed when saving. Saving in «Guided sheet» replaces this HTML with the one generated from the sheet."
+msgstr "Ao guardar, os scripts e os atributos de eventos são removidos. Se guardar em «Ficha guiada», este HTML é substituído pelo gerado a partir da ficha."
+
+msgctxt "detailed info"
+msgid "Show"
+msgstr "Mostrar"
+
+msgctxt "detailed info"
+msgid "Show the field %s"
+msgstr "Mostrar o campo %s"
+
+msgctxt "detailed info"
+msgid "Show the layer information in the viewer"
+msgstr "Mostrar a informação da camada no visualizador"
+
+msgctxt "detailed info"
+msgid "Source"
+msgstr "Fonte"
+
+msgctxt "detailed info"
+msgid "Source or organisation"
+msgstr "Fonte ou organismo"
+
+msgctxt "detailed info"
+msgid "The fields can be described once the layer has been created."
+msgstr "Os campos poderão ser descritos depois de a camada ser criada."
+
+msgctxt "detailed info"
+msgid "The titles are the ones in «Layer properties». Fields without a description show only their title."
+msgstr "Os títulos são os de «Propriedades da camada». Os campos sem descrição mostram apenas o título."
+
+msgctxt "detailed info"
+msgid "The viewer only shows the information button when there is something to show."
+msgstr "O visualizador só mostra o botão de informação quando há algo para mostrar."
+
+msgctxt "detailed info"
+msgid "Title in the viewer"
+msgstr "Título no visualizador"
+
+msgctxt "detailed info"
+msgid "Updated as you type."
+msgstr "Atualiza-se enquanto escreve."
+
+msgctxt "detailed info"
+msgid "Updated"
+msgstr "Atualizada"
+
+msgctxt "detailed info"
+msgid "Update frequency"
+msgstr "Frequência de atualização"
+
+msgctxt "detailed info"
+msgid "What the layer contains and what it is for. Leave a blank line between paragraphs; links are detected automatically."
+msgstr "O que a camada contém e para que serve. Deixe uma linha em branco entre parágrafos; as ligações são detetadas automaticamente."
+
+msgctxt "update frequency"
+msgid "Continual"
+msgstr "Contínua"
+
+msgctxt "update frequency"
+msgid "Daily"
+msgstr "Diária"
+
+msgctxt "update frequency"
+msgid "Weekly"
+msgstr "Semanal"
+
+msgctxt "update frequency"
+msgid "Monthly"
+msgstr "Mensal"
+
+msgctxt "update frequency"
+msgid "Quarterly"
+msgstr "Trimestral"
+
+msgctxt "update frequency"
+msgid "Twice a year"
+msgstr "Semestral"
+
+msgctxt "update frequency"
+msgid "Yearly"
+msgstr "Anual"
+
+msgctxt "update frequency"
+msgid "As needed"
+msgstr "Quando necessário"
+
+msgctxt "update frequency"
+msgid "Irregular"
+msgstr "Irregular"
+
+msgctxt "update frequency"
+msgid "Not planned"
+msgstr "Não prevista"
+
+# Asistente de IA de la información detallada
+msgctxt "detailed info"
+msgid "Suggest texts with AI"
+msgstr "Sugerir textos com IA"
+
+msgctxt "detailed info"
+msgid "Replace what is already written"
+msgstr "Substituir o que já está escrito"
+
+msgctxt "detailed info"
+msgid "Writes the description of the layer and of the fields marked «Show». Nothing is saved until you click Save."
+msgstr "Escreve a descrição da camada e dos campos marcados em «Mostrar». Nada é guardado até clicar em Guardar."
+
+msgctxt "detailed info"
+msgid "Writing suggestions..."
+msgstr "A escrever sugestões..."
+
+msgctxt "detailed info"
+msgid "Texts suggested: {count}. Review them and click Save to keep them."
+msgstr "Textos sugeridos: {count}. Reveja-os e clique em Guardar para os manter."
+
+msgctxt "detailed info"
+msgid "The AI did not suggest any new text."
+msgstr "A IA não sugeriu nenhum texto novo."
+
+msgctxt "detailed info"
+msgid "Everything already has a text. Check «Replace what is already written» to generate it again."
+msgstr "Tudo já tem um texto. Marque «Substituir o que já está escrito» para o gerar de novo."
+
+msgctxt "detailed info"
+msgid "The AI assistant did not respond. Try again later."
+msgstr "O assistente de IA não respondeu. Tente mais tarde."
+
+msgctxt "detailed info"
+msgid "Your session has expired or you do not have permission. Reload the page and try again."
+msgstr "A sessão expirou ou não tem permissão. Recarregue a página e tente de novo."
+
+msgctxt "detailed info"
+msgid "Suggested by AI"
+msgstr "Sugerido pela IA"
+
+msgctxt "download"
+msgid "Quick filter"
+msgstr "Filtro rápido"
+
+msgid "Offer this layer as a quick filter in the downloads of the viewer and of the Download application, so users can cut their downloads by one of its areas (state, municipality, basin...) picking it by name."
+msgstr "Oferece esta camada como filtro rápido nos downloads do visualizador e da aplicação de Downloads, para que os utilizadores possam recortar os seus downloads por uma das suas áreas (estado, município, bacia...) escolhendo-a pelo nome."
+
+msgid "Use as quick filter"
+msgstr "Usar como filtro rápido"
+
+msgid "The saved settings are kept, but downloads will not offer this layer until all the requirements are met."
+msgstr "A configuração guardada mantém-se, mas os downloads não oferecerão esta camada até que todos os requisitos sejam cumpridos."
+
+msgid "Fields offered in the quick filter, in the order you pick them (e.g. state, then municipality name). Each one becomes a searchable list of values."
+msgstr "Campos oferecidos no filtro rápido, pela ordem em que os escolher (p. ex. estado e depois nome do município). Cada um torna-se uma lista de valores com pesquisa."
+
+msgid "Only polygonal layers (Polygon / MultiPolygon) can be used as quick filters."
+msgstr "Só podem ser usadas camadas poligonais (Polygon / MultiPolygon) como filtro rápido."
+
+msgid "Only Polygon / MultiPolygon layers can be used as quick filters."
+msgstr "Só as camadas Polygon / MultiPolygon podem ser usadas como filtro rápido."
+
+msgid "This layer is a SQL view: calculated attributes cannot be written to a view"
+msgstr "Esta camada é uma vista SQL: não é possível calcular atributos sobre uma vista"
+
+msgid "The layer already has a field called \"{0}\""
+msgstr "A camada já tem um campo chamado \"{0}\""
+
+msgid "The result has more than {0} features. Filter the layer before calculating a temporary layer"
+msgstr "O resultado tem mais de {0} elementos. Filtre a camada antes de calcular uma camada temporária"
+
+msgid "The calculation took too long. Filter the layer and try again"
+msgstr "O cálculo demorou demasiado. Filtre a camada e tente novamente"
+
+msgid "The result is too large. Filter the layer before calculating a temporary layer"
+msgstr "O resultado é demasiado grande. Filtre a camada antes de calcular uma camada temporária"
+
+msgid "The server is busy. Try again in a few minutes"
+msgstr "O servidor está ocupado. Tente novamente dentro de alguns minutos"
+
+msgid "Invalid list of fields"
+msgstr "Lista de campos inválida"
+
+msgid "The layer does not allow downloads"
+msgstr "A camada não permite descargas"
+
+msgid "You have reached the space allowed for temporary results. Try again in a few minutes"
+msgstr "Atingiu o espaço permitido para resultados temporários. Tente novamente dentro de alguns minutos"
+
+
+
+
+
+msgid "Invalid previous calculations"
+msgstr "Os cálculos anteriores não são válidos"
+
+msgid "A temporary layer can have at most {0} calculated fields"
+msgstr "Uma camada temporária pode ter no máximo {0} campos calculados"
+
+msgid "The temporary layer already has a field called \"{0}\""
+msgstr "A camada temporária já tem um campo chamado \"{0}\""
+
+msgid "The layer has no single primary key: a calculation cannot be added to its temporary layer"
+msgstr "A camada não tem uma chave primária simples: não é possível adicionar um cálculo à sua camada temporária"
+
+msgid "No resource was given."
+msgstr "Não foi indicado nenhum recurso."
+
+msgid "Only resources of gvSIG Online datastores (not in the public schema) can be removed."
+msgstr "Só é possível remover recursos de armazéns do gvSIG Online (fora do esquema public)."
+
+msgid "\"{name}\" is used by a layer."
+msgstr "«{name}» é usado por uma camada."
+
+msgid "\"{name}\" is a SQL view: remove it from the SQL views page."
+msgstr "«{name}» é uma vista SQL: remova-a na página de vistas SQL."
+
+msgid "\"{name}\" does not exist in the database."
+msgstr "«{name}» não existe na base de dados."
+
+msgid "\"{name}\" cannot be removed because other database objects depend on it: {deps}."
+msgstr "Não é possível remover «{name}» porque outros objetos da base de dados dependem dele: {deps}."
+
+msgid "You are not allowed to remove resources from this datastore."
+msgstr "Não tem permissão para remover recursos deste armazém."
+
+msgid "\"{name}\" could not be moved to the trash: {error}"
+msgstr "Não foi possível mover «{name}» para o lixo: {error}"
+
+msgid "You are not allowed to manage the trash of this datastore."
+msgstr "Não tem permissão para gerir o lixo deste armazém."
+
+msgid "\"{name}\" is no longer in the trash."
+msgstr "«{name}» já não está no lixo."
+
+msgid "\"{name}\" cannot be restored: there is already a table or view with that name."
+msgstr "Não é possível restaurar «{name}»: já existe uma tabela ou vista com esse nome."
+
+msgid "\"{name}\" cannot be restored: its change history table already exists."
+msgstr "Não é possível restaurar «{name}»: a sua tabela de histórico de alterações já existe."
+
+msgid "\"{name}\" could not be restored: {error}"
+msgstr "Não foi possível restaurar «{name}»: {error}"
+
+msgid "\"{name}\" could not be deleted: {error}"
+msgstr "Não foi possível eliminar «{name}»: {error}"
+
+msgid "The resources of the datastore could not be read from GeoServer."
+msgstr "Não foi possível ler os recursos do armazém no GeoServer."
+
+msgid "The layer was deleted, but its table was kept in the database: {error}"
+msgstr "A camada foi eliminada, mas a sua tabela foi mantida na base de dados: {error}"
+
+msgid "The table is in an external database or in the public schema: it cannot be removed from gvSIG Online."
+msgstr "A tabela está numa base de dados externa ou no esquema public: não pode ser removida a partir do gvSIG Online."
+
+msgid "Other layers use the same table."
+msgstr "Outras camadas usam a mesma tabela."
+
+msgid "Other database objects depend on the table: {deps}."
+msgstr "Outros objetos da base de dados dependem da tabela: {deps}."
+
+msgid "The database could not be checked."
+msgstr "Não foi possível verificar a base de dados."
+
+msgid "\"{name}\" is not an unpublished resource of this datastore."
+msgstr "«{name}» não é um recurso não publicado deste armazém."
+
+msgid "The resource is no longer in the trash."
+msgstr "O recurso já não está no lixo."
+
+msgid "Unpublished resources"
+msgstr "Recursos não publicados"
+
+msgid "Only the resources of PostGIS datastores in the gvSIG Online database can be removed, and never those of the public schema. This datastore does not meet these conditions."
+msgstr "Só é possível remover recursos de armazéns PostGIS da base de dados do gvSIG Online, e nunca os do esquema public. Este armazém não cumpre essas condições."
+
+msgid "There are no unpublished resources."
+msgstr "Não há recursos não publicados."
+
+msgid "Moved to the trash"
+msgstr "Movido para o lixo"
+
+msgid "By"
+msgstr "Por"
+
+msgid "View"
+msgstr "Vista"
+
+msgctxt "database object"
+msgid "View"
+msgstr "Vista"
+
+msgid "\"{name}\" is an internal table of gvSIG Online and cannot be removed."
+msgstr "«{name}» é uma tabela interna do gvSIG Online e não pode ser eliminada."
+
+msgid "Materialized view"
+msgstr "Vista materializada"
+
+msgid "The trash is empty."
+msgstr "O lixo está vazio."
+
+msgid "The resource will be moved back to its schema with its original name. Continue?"
+msgstr "O recurso voltará ao seu esquema com o nome original. Continuar?"
+
+msgid "The resource and its data will be deleted from the database. This cannot be undone. Continue?"
+msgstr "O recurso e os seus dados serão eliminados da base de dados. Isto não pode ser desfeito. Continuar?"
+
+msgid "Restored"
+msgstr "Restaurado"
+
+msgid "Deleted permanently"
+msgstr "Eliminado definitivamente"
+
+msgid "The action failed"
+msgstr "A ação falhou"
+
+#, python-format
+msgid "Tables and views of the schema «%(schema)s» that are not published as a layer (the ones offered when publishing a layer). Moving them to the trash frees their name; they can be restored or deleted permanently from the trash below."
+msgstr "Tabelas e vistas do esquema «%(schema)s» que não estão publicadas como camada (as que são propostas ao publicar uma camada). Ao movê-las para o lixo, o nome fica livre; no lixo abaixo é possível restaurá-las ou eliminá-las definitivamente."
+
+msgid "Also delete the table from the database"
+msgstr "Eliminar também a tabela da base de dados"
+
+msgid "The table and all its data will be deleted from the database. You will not be able to recover them."
+msgstr "A tabela e todos os seus dados serão eliminados da base de dados. Não será possível recuperá-los."
+
+msgid "To confirm, type the name of the table:"
+msgstr "Para confirmar, escreva o nome da tabela:"
+
+msgid "{count} selected"
+msgstr "{count} selecionados"
+
+msgid "Deleted on"
+msgstr "Será eliminado a"
+
+msgid "No resource matches the search."
+msgstr "Nenhum recurso corresponde à pesquisa."
+
+msgid "Once deleted, it cannot be recovered."
+msgstr "Depois de eliminado, não pode ser recuperado."
+
+msgid "Rows (approx.)"
+msgstr "Linhas (aprox.)"
+
+msgid "These resources will be moved to the trash:"
+msgstr "Estes recursos serão movidos para o lixo:"
+
+msgid "and {count} more"
+msgstr "e mais {count}"
+
+msgid "today"
+msgstr "hoje"
+
+#, python-format
+msgid "They will be deleted automatically from the database on %(date)s. Until then they can be restored."
+msgstr "Serão eliminados automaticamente da base de dados a %(date)s. Até lá, podem ser restaurados."
+
+#, python-format
+msgid "What is in the trash is deleted automatically from the database after %(days)s day."
+msgid_plural "What is in the trash is deleted automatically from the database after %(days)s days."
+msgstr[0] "O que está no lixo é eliminado automaticamente da base de dados após %(days)s dia."
+msgstr[1] "O que está no lixo é eliminado automaticamente da base de dados após %(days)s dias."
+
+#, python-format
+msgid "%(days)s day"
+msgid_plural "%(days)s days"
+msgstr[0] "%(days)s dia"
+msgstr[1] "%(days)s dias"
+
+msgid "Also show the published ones"
+msgstr "Mostrar também as publicadas"
+
+msgid "Published: it cannot be deleted"
+msgstr "Publicada: não pode ser eliminada"
+
+msgid "Published"
+msgstr "Publicada"
+
+msgid "SQL view of gvSIG Online"
+msgstr "Vista SQL do gvSIG Online"
+
+msgid "Clear search"
+msgstr "Limpar pesquisa"
+
+msgid "1 selected"
+msgstr "1 selecionado"
+
+msgid "Nothing in the trash matches the search."
+msgstr "Nada no lixo corresponde à pesquisa."
+
+#, python-format
+msgid "Other datastores use this same schema: %(names)s. Their layers and SQL views also count as published, and the trash is shared."
+msgstr "Outros armazéns de dados usam este mesmo esquema: %(names)s. As suas camadas e vistas SQL também contam como publicadas, e o lixo é partilhado."
+
+#, python-format
+msgid "datastore %(name)s"
+msgstr "armazém %(name)s"
+
+#, python-format
+msgid "From the datastore %(name)s"
+msgstr "Do armazém %(name)s"
+
+msgid "Move to trash"
+msgstr "Mover para o lixo"
+
+msgid "Restore"
+msgstr "Restaurar"
+
+msgid "Trash"
+msgstr "Lixo"
+
+msgid "Delete permanently"
+msgstr "Eliminar definitivamente"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit"
+msgid "persons"
+msgstr "pessoas"
+
+msgid "Public layer"
+msgstr "Camada pública"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "length"
+msgstr "comprimento"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "area"
+msgstr "área"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "volume"
+msgstr "volume"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "population"
+msgstr "população"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "density"
+msgstr "densidade"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "mass"
+msgstr "massa"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "time"
+msgstr "tempo"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "percent"
+msgstr "percentagem"
+
+#: gvsigol_services/unit_catalog.py
+msgctxt "unit dimension"
+msgid "currency ({0})"
+msgstr "moeda ({0})"

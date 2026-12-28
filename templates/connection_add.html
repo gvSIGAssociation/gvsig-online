@@ -2,138 +2,50 @@
 {% load static %}
 {% load i18n %}
 
-{% block extra-head %}
+{% block header %}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/xq-dark.min.css">
-<style>
-	.json-editor-small {
-		border: 1px solid #d2d6de;
-		border-radius: 3px;
-		height: 50px !important;
-		font-size: 12px;
-	}
-	.json-editor-small .CodeMirror-gutters {
-		left: 0 !important;
-	}
-	.json-editor-small .CodeMirror-linenumber {
-		padding: 0 3px 0 5px !important;
-		min-width: 20px !important;
-	}
-	.json-editor-small .CodeMirror-lines {
-		padding-left: 0 !important;
-	}
-</style>
-{% endblock %}
-
-{% block header %}
-<style>
-:root {
-	--pf-accent:    #4a7fa5;
-	--pf-accent-dk: #2d5f80;
-	--pf-accent-lt: rgba(74,127,165,0.06);
-	--pf-text:      #2e3a45;
-	--pf-muted:     #7b8a96;
-	--pf-border:    #e8ecef;
-	--pf-bg:        #f4f6f8;
-	--pf-white:     #ffffff;
-	--pf-radius:    10px;
-	--pf-shadow:    0 2px 12px rgba(0,0,0,0.08);
-	--pf-transition: 0.2s ease;
-}
-.pf-topbar { display: flex; align-items: center; justify-content: flex-end; padding: 12px 0 16px; gap: 10px; flex-wrap: wrap; }
-.pf-topbar-left { flex: 1; display: flex; align-items: center; gap: 8px; }
-.btn-pf-save { display: inline-flex; align-items: center; gap: 7px; background: var(--pf-accent); color: #fff !important; border: none; border-radius: 7px; font-size: 13px; font-weight: 600; padding: 8px 20px; cursor: pointer; transition: background var(--pf-transition); letter-spacing: 0.2px; }
-.btn-pf-save:hover { background: var(--pf-accent-dk); }
-.btn-pf-back, .btn-pf-test { display: inline-flex; align-items: center; gap: 7px; background: var(--pf-bg); color: var(--pf-muted) !important; border: 1px solid var(--pf-border); border-radius: 7px; font-size: 13px; font-weight: 600; padding: 8px 16px; cursor: pointer; transition: background var(--pf-transition); text-decoration: none !important; }
-.btn-pf-back:hover, .btn-pf-test:hover { background: var(--pf-border); color: var(--pf-text) !important; }
-.pf-error-msg { display: none; background: #fff5f5; border-left: 4px solid #e74c3c; border-radius: 6px; padding: 12px 16px; margin-bottom: 16px; font-size: 13px; color: #c0392b; }
-.pf-error-msg:has(li), .pf-error-msg:has(p:not(:empty)), .pf-error-msg:has(ul:not(:empty)) { display: block; }
-.pf-error-msg ul { margin: 0; padding-left: 18px; }
-.pf-error-msg p { margin: 0 0 4px; }
-/* ---- Tabs ---- */
-.nav-tabs {
-	border-bottom: 2px solid var(--pf-border);
-	margin-bottom: 0;
-	padding-left: 4px;
-}
-.nav-tabs > li > a {
-	color: var(--pf-muted);
-	font-size: 13px;
-	font-weight: 600;
-	border: none;
-	border-bottom: 2.5px solid transparent;
-	padding: 11px 20px;
-	margin-bottom: -2px;
-	border-radius: 6px 6px 0 0;
-	transition: color var(--pf-transition), border-color var(--pf-transition), background var(--pf-transition);
-	display: inline-flex;
-	align-items: center;
-	gap: 7px;
-}
-.nav-tabs > li > a i.tab-icon {
-	font-size: 14px;
-	width: 16px;
-	text-align: center;
-	opacity: 0.7;
-	transition: opacity var(--pf-transition);
-}
-.nav-tabs > li > a:hover {
-	color: var(--pf-accent);
-	background: var(--pf-accent-lt);
-	border-color: transparent;
-}
-.nav-tabs > li > a:hover i.tab-icon { opacity: 1; }
-.nav-tabs > li.active > a,
-.nav-tabs > li.active > a:hover,
-.nav-tabs > li.active > a:focus {
-	color: var(--pf-accent);
-	background: var(--pf-accent-lt);
-	border: none;
-	border-bottom: 2.5px solid var(--pf-accent);
-}
-.nav-tabs > li.active > a i.tab-icon { opacity: 1; color: var(--pf-accent); }
-.tab-content { background: var(--pf-white); border: 1px solid var(--pf-border); border-top: none; border-radius: 0 0 var(--pf-radius) var(--pf-radius); padding: 24px; box-shadow: var(--pf-shadow); }
-.tab-content label { font-size: 12px; font-weight: 700; color: var(--pf-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; display: block; }
-.tab-content .form-control { border-radius: 7px; border: 1px solid var(--pf-border); background: var(--pf-bg); font-size: 13px; color: var(--pf-text); box-shadow: none; transition: border-color var(--pf-transition), box-shadow var(--pf-transition); padding: 6px 12px; }
-.tab-content .form-control:focus { border-color: var(--pf-accent); background: var(--pf-white); box-shadow: 0 0 0 3px rgba(74,127,165,0.12); outline: none; }
-.tab-content .form-control[readonly] { background: #f0f3f5; color: var(--pf-muted); cursor: default; }
-.pf-card { background: var(--pf-white); border: 1px solid var(--pf-border); border-radius: var(--pf-radius); box-shadow: var(--pf-shadow); padding: 24px; }
-.pf-card label { font-size: 12px; font-weight: 700; color: var(--pf-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; display: block; }
-.pf-card .form-control { border-radius: 7px; border: 1px solid var(--pf-border); background: var(--pf-bg); font-size: 13px; color: var(--pf-text); box-shadow: none; transition: border-color var(--pf-transition), box-shadow var(--pf-transition); padding: 6px 12px; }
-.pf-card .form-control:focus { border-color: var(--pf-accent); background: var(--pf-white); box-shadow: 0 0 0 3px rgba(74,127,165,0.12); outline: none; }
-.pf-card .form-control[disabled] { background: #f0f3f5; color: var(--pf-muted); cursor: default; }
-</style>
+<link rel="stylesheet" href="{% static "css/gol-form-page.css" %}">
+<link rel="stylesheet" href="{% static "css/gol-json-editor.css" %}">
+<link rel="stylesheet" href="{% static "css/gol-services-form.css" %}">
+<link rel="stylesheet" href="{% static "css/gol-form-roles.css" %}">
+<link rel="stylesheet" href="{% static "css/gol-form-permissions.css" %}">
+<link rel="stylesheet" href="{% static "css/gol-form-with-aside.css" %}">
 {% endblock %}
 
 {% block content %}
 <style>
-	/* Iconos para los desplegables de conexión */
+/* Iconos para los desplegables de conexión */
 	.conn-icon {
 		width: 16px;
 		height: 16px;
 		margin-right: 8px;
-		vertical-align: middle;
-	}
+		vertical-align: middle;}
 	.conn-option {
 		display: flex;
-		align-items: center;
-	}
+		align-items: center;}
 	.conn-option i {
 		margin-right: 8px;
 		width: 16px;
-		text-align: center;
-	}
+		text-align: center;}
 </style>
 <form id="connection-form" role="form" method="post" action="{% url 'connection_add' %}">
 	<div class="row">
-		<div class="col-md-12">	
+		<div class="gol-pg-page gol-pg-page--wide col-md-12">	
 			<div class="row">
-				<div class="col-md-12 form-group">
-					<div class="pf-topbar">
-					<button type="button" id="btn-test-connection" class="btn-pf-test"><i class="fa fa-plug margin-r-5"></i> {% trans "Test connection" %}</button>
-					<button type="submit" class="btn-pf-save"><i class="fa fa-floppy-o"></i> {% trans "Save" %}</button>
+				<div class="col-md-12">
+					<div class="gol-pg-header">
+						<nav aria-label="{% trans "Breadcrumb" context "services" %}">
+							<ol class="gol-pg-crumbs">
+								<li>{% trans "Services and data" %}</li>
+								<li><a href="{% url 'connection_list' %}">{% trans "Connections" %}</a></li>
+								<li aria-current="page">{% trans "Add connection" %}</li>
+							</ol>
+						</nav>
+						<h1 class="gol-pg-title"><span class="gol-pg-icon" aria-hidden="true"><i class="fa fa-plug"></i></span>{% trans "Add connection" %}</h1>
+						<p class="gol-pg-lead">{% trans "Access data for a database or an external service, shared by the datastores that use it." context "services" %}</p>
+					</div>
 				</div>
-				</div>				
 			</div>
 
 			{% csrf_token %}
@@ -150,6 +62,7 @@
 			</div>
 			{% endif %}
 			
+							<div class="gol-pg-card gol-pg-card--full gol-pg-card--keep-fields">
 							<ul class="nav nav-tabs">
 				<li class="active"><a href="#tab-connection" data-toggle="tab"><i class="fa fa-plug tab-icon"></i> {% trans "Connection" %}</a></li>
 				<li><a href="#tab-permissions" data-toggle="tab"><i class="fa fa-lock tab-icon"></i> {% trans "Permissions" %}</a></li>
@@ -355,6 +268,10 @@
 										<label for="id_padron_atm_id_acceso">{{ form.padron_atm_id_acceso.label }}</label>
 										{{ form.padron_atm_id_acceso }}
 									</div>
+									<div class="form-group">
+										<label for="id_padron_atm_entorno">{{ form.padron_atm_entorno.label }}</label>
+										{{ form.padron_atm_entorno }}
+									</div>
 								</div>
 
 								<!-- ==================== SGAREXWS ==================== -->
@@ -372,7 +289,37 @@
 										{{ form.sgarexws_password }}
 									</div>
 								</div>
+
+								<!-- ==================== GESTIONA ==================== -->
+								<div id="params-gestiona" class="connection-params" style="display:none;">
+									<div class="form-group">
+										<label for="id_gestiona_url">{{ form.gestiona_url.label }}</label>
+										{{ form.gestiona_url }}
+									</div>
+									<div class="form-group">
+										<label for="id_gestiona_access_token">{{ form.gestiona_access_token.label }}</label>
+										{{ form.gestiona_access_token }}
+									</div>
+								</div>
 								
+								<!-- ==================== API CON CLAVE ==================== -->
+								<div id="params-api-key" class="connection-params" style="display:none;">
+									<div class="form-group">
+										<label for="id_apikey_url">{{ form.apikey_url.label }}</label>
+										{{ form.apikey_url }}
+										<small class="text-muted">{{ form.apikey_url.help_text }}</small>
+									</div>
+									<div class="form-group">
+										<label for="id_apikey_header">{{ form.apikey_header.label }}</label>
+										{{ form.apikey_header }}
+										<small class="text-muted">{{ form.apikey_header.help_text }}</small>
+									</div>
+									<div class="form-group">
+										<label for="id_apikey_value">{{ form.apikey_value.label }}</label>
+										{{ form.apikey_value }}
+									</div>
+								</div>
+
 								<!-- Mensaje para seleccionar tipo -->
 								<div id="params-placeholder" class="text-muted">
 									<p><i class="fa fa-info-circle margin-r-5"></i> {% trans "Select a category and type to see the connection parameters" %}</p>
@@ -388,6 +335,12 @@
 						{% include "select_connection_permissions.html" %}
 					</div>
 				</div>
+								<div class="gol-pg-footer gol-pg-footer--sticky">
+									<a href="{% url 'connection_list' %}" class="btn-pf-secondary">{% trans "Cancel" %}</a>
+									{% if user.is_superuser %}<button type="button" id="btn-test-connection" class="btn-pf-test"><i class="fa fa-plug margin-r-5"></i> {% trans "Test connection" %}</button>{% endif %}
+					<button type="submit" class="btn-pf-save"><i class="fa fa-floppy-o"></i> {% trans "Save" %}</button>
+								</div>
+							</div>
 			</div>			
 		</div>				
 	</div>
@@ -437,7 +390,7 @@ $(document).ready(function() {
 	// Tipos de base de datos
 	var databaseTypes = ['PostGIS', 'Oracle', 'SQLServer'];
 	// Tipos de API
-	var apiTypes = ['indenova', 'segex', 'sharepoint', 'padron-atm', 'sgarexws'];
+	var apiTypes = ['indenova', 'segex', 'sharepoint', 'padron-atm', 'sgarexws', 'gestiona', 'api-key'];
 	
 	// Mapeo de tipo a ID del div de parámetros
 	var typeToParamsDiv = {
@@ -448,7 +401,9 @@ $(document).ready(function() {
 		'segex': '#params-segex',
 		'sharepoint': '#params-sharepoint',
 		'padron-atm': '#params-padron-atm',
-		'sgarexws': '#params-sgarexws'
+		'sgarexws': '#params-sgarexws',
+		'gestiona': '#params-gestiona',
+		'api-key': '#params-api-key'
 	};
 	
 	// Iconos para cada tipo de conexión
@@ -469,7 +424,9 @@ $(document).ready(function() {
 		'segex': '<i class="fa fa-file-text" style="color: #27ae60;"></i>',
 		'sharepoint': '<i class="fa fa-cloud" style="color: #0078d4;"></i>',
 		'padron-atm': '<i class="fa fa-users" style="color: #8e44ad;"></i>',
-		'sgarexws': '<i class="fa fa-server" style="color: #16a085;"></i>'
+		'sgarexws': '<i class="fa fa-server" style="color: #16a085;"></i>',
+		'gestiona': '<i class="fa fa-folder-open" style="color: #c0392b;"></i>',
+		'api-key': '<i class="fa fa-key" style="color: var(--gol-accent);"></i>'
 	};
 	
 	// Actualizar opciones del desplegable de tipo según categoría
@@ -492,6 +449,8 @@ $(document).ready(function() {
 			typeSelect.append('<option value="sharepoint">SharePoint</option>');
 			typeSelect.append('<option value="padron-atm">Padrón ATM</option>');
 			typeSelect.append('<option value="sgarexws">SgaRexWS</option>');
+			typeSelect.append('<option value="gestiona">Gestiona</option>');
+			typeSelect.append('<option value="api-key">{% trans "API with key" %}</option>');
 		}
 		// Si categoría está vacía, tipo queda solo con "---"
 		
@@ -676,10 +635,18 @@ $(document).ready(function() {
 			postData.email = $('#id_padron_atm_email').val();
 			postData.password = $('#id_padron_atm_password').val();
 			postData.idacceso = $('#id_padron_atm_id_acceso').val();
+			postData.entorno = $('#id_padron_atm_entorno').val();
 		} else if (connType === 'sgarexws') {
 			postData.url = $('#id_sgarexws_url').val();
 			postData.username = $('#id_sgarexws_username').val();
 			postData.password = $('#id_sgarexws_password').val();
+		} else if (connType === 'gestiona') {
+			postData.url = $('#id_gestiona_url').val();
+			postData['access-token'] = $('#id_gestiona_access_token').val();
+		} else if (connType === 'api-key') {
+			postData.url = $('#id_apikey_url').val();
+			postData.header = $('#id_apikey_header').val();
+			postData.key = $('#id_apikey_value').val();
 		}
 		
 		$.ajax({

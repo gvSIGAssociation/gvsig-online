@@ -30,11 +30,11 @@ msgstr ""
 #: gvsigol_services/static/js/gvsigollibs/layers/newFieldUi.js:63
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:47
 msgid "Select enumeration"
-msgstr "Select enumeration"
+msgstr "Werteliste auswählen"
 
 #: gvsigol_services/static/js/gvsigollibs/layers/newFieldUi.js:77
 msgid "Select multiple enumeration"
-msgstr "Select multiple enumeration"
+msgstr "Mehrfach-Werteliste auswählen"
 
 #: gvsigol_services/static/js/gvsigollibs/layers/newFieldUi.js:90
 msgid "Select form"
@@ -43,6 +43,76 @@ msgstr "Select form"
 #: gvsigol_services/static/js/gvsigollibs/layers/newFieldUi.js:138
 msgid "Select type"
 msgstr "Select type"
+
+#: static/js/gvsigollibs/layers/newFieldUi.js
+msgctxt "field type"
+msgid "Text"
+msgstr "Text"
+
+#: static/js/gvsigollibs/layers/newFieldUi.js
+msgctxt "field type"
+msgid "Integer"
+msgstr "Ganzzahl"
+
+#: static/js/gvsigollibs/layers/newFieldUi.js
+msgctxt "field type"
+msgid "Double"
+msgstr "Dezimalzahl (doppelte Genauigkeit)"
+
+#: static/js/gvsigollibs/layers/newFieldUi.js
+msgctxt "field type"
+msgid "Boolean"
+msgstr "Boolesch"
+
+#: static/js/gvsigollibs/layers/newFieldUi.js
+msgctxt "field type"
+msgid "Date"
+msgstr "Datum"
+
+#: static/js/gvsigollibs/layers/newFieldUi.js
+msgctxt "field type"
+msgid "Time"
+msgstr "Uhrzeit"
+
+#: static/js/gvsigollibs/layers/newFieldUi.js
+msgctxt "field type"
+msgid "Timestamp"
+msgstr "Datum und Uhrzeit"
+
+#: static/js/gvsigollibs/layers/newFieldUi.js
+msgctxt "field type"
+msgid "BigInt"
+msgstr "Große Ganzzahl (BigInt)"
+
+#: static/js/gvsigollibs/layers/newFieldUi.js
+msgctxt "field type"
+msgid "SmallInt"
+msgstr "Kleine Ganzzahl (SmallInt)"
+
+#: static/js/gvsigollibs/layers/newFieldUi.js
+msgctxt "field type"
+msgid "Complex type: JSON"
+msgstr "Komplexer Typ: JSON"
+
+#: static/js/gvsigollibs/layers/newFieldUi.js
+msgctxt "field type"
+msgid "Link"
+msgstr "Link"
+
+#: static/js/gvsigollibs/layers/newFieldUi.js
+msgctxt "field type"
+msgid "Enumeration"
+msgstr "Werteliste"
+
+#: static/js/gvsigollibs/layers/newFieldUi.js
+msgctxt "field type"
+msgid "Multiple enumeration"
+msgstr "Mehrfach-Werteliste"
+
+#: static/js/gvsigollibs/layers/newFieldUi.js
+msgctxt "field type"
+msgid "Form"
+msgstr "Formular"
 
 #: gvsigol_services/static/js/gvsigollibs/layers/newFieldUi.js:153
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:56
@@ -140,7 +210,7 @@ msgstr "Die Verbindung war erfolgreich"
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:14
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:105
 msgid "Enumeration cannot contain point-colon"
-msgstr "Aufzählung kann kein Punkt-Kolon enthalten"
+msgstr "Die Werte dürfen kein Semikolon (;) enthalten"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:15
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:106
@@ -254,7 +324,7 @@ msgstr ""
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:46
 #| msgid "Convert ok"
 msgid "Convert to enum"
-msgstr "Konvertieren in Enum"
+msgstr "In Werteliste umwandeln"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:49
 msgid "Convert"
@@ -266,11 +336,11 @@ msgstr "Autogen"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:51
 msgid "Convert ok"
-msgstr "Convert ok"
+msgstr "Die Werteliste wurde dem Feld erfolgreich zugewiesen"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:52
 msgid "Autogen ok"
-msgstr "Autogen ok"
+msgstr "Die Werteliste des Feldes wurde erfolgreich erzeugt"
 
 #: gvsigol_services/static/js/lib/_trans.gvsigol.js:53
 #| msgid "Delete"
@@ -385,3 +455,18 @@ msgstr ""
 #~ msgstr ""
 #~ "Too many files to download. Reduce the number of zoom levels or make the "
 #~ "project size smaller"
+
+msgid "Change enumeration"
+msgstr "Werteliste ändern"
+
+msgid "Enumeration updated"
+msgstr "Die Werteliste des Feldes wurde erfolgreich aktualisiert"
+
+msgid "Converting a numeric field to enumeration will change the database column type to text. Existing values will be kept as text."
+msgstr "Wenn ein numerisches Feld in eine Werteliste umgewandelt wird, ändert sich der Typ der Datenbankspalte in Text. Vorhandene Werte bleiben als Text erhalten."
+
+msgid "Converting a numeric field to enumeration will change the database column type to text. Existing values will be kept as text. Do you want to continue?"
+msgstr "Wenn ein numerisches Feld in eine Werteliste umgewandelt wird, ändert sich der Typ der Datenbankspalte in Text. Vorhandene Werte bleiben als Text erhalten. Möchten Sie fortfahren?"
+
+msgid "This field is already enumerated. You can select another enumeration or the same one. If the database column is still numeric, it will be converted to text."
+msgstr "Dieses Feld verwendet bereits eine Werteliste. Sie können eine andere oder dieselbe auswählen. Wenn die Datenbankspalte noch numerisch ist, wird sie in Text umgewandelt."

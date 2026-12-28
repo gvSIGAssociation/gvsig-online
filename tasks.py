@@ -169,6 +169,52 @@ def setup_periodic_tasks(sender, **kwargs):
         defaults={'crontab': schedule}
     )
 
+    # Retención del histórico de cambios de las capas (gvsigol_services.layer_history)
+    purge_task_name = 'gvsigol_services.tasks.purge_layer_history'
+    purge_schedule, _ = CrontabSchedule.objects.get_or_create(
+        minute='45',
+        hour='3',
+        day_of_week='*',
+        day_of_month='*',
+        month_of_year='*'
+    )
+    PeriodicTask.objects.get_or_create(
+        name=purge_task_name,
+        task=purge_task_name,
+        defaults={'crontab': purge_schedule}
+    )
+
+    # Papelera de la base de datos: elimina lo que lleva más de 30 días (gvsigol_services.db_trash)
+    trash_task_name = 'gvsigol_services.tasks.purge_db_trash'
+    trash_schedule, _ = CrontabSchedule.objects.get_or_create(
+        minute='30',
+        hour='4',
+        day_of_week='*',
+        day_of_month='*',
+        month_of_year='*'
+    )
+    PeriodicTask.objects.get_or_create(
+        name=trash_task_name,
+        task=trash_task_name,
+        defaults={'crontab': trash_schedule}
+    )
+
+
+@celery_app.task(bind=True)
+def purge_db_trash(self):
+    from gvsigol_services import db_trash
+    purged, failed = db_trash.purge_expired()
+    logger.info('Database trash purged: %s removed, %s failed', purged, failed)
+    return {'purged': purged, 'failed': failed}
+
+
+@celery_app.task(bind=True)
+def purge_layer_history(self):
+    from gvsigol_services import layer_history
+    result = layer_history.purge_all()
+    logger.info('Layer history purged: %s', result)
+    return result
+
 def do_layer_cache_clear(layer, server):
     server.clearCache(layer.datastore.workspace.name, layer)
     layer_group = LayerGroup.objects.get(id=layer.layer_group_id)
@@ -225,15 +271,91 @@ def update_layer_info(self):
         server.reload_nodes()
 
 
+def ensure_internal_layer_in_gwc(layer):
+    """Register/enable the internal layer in GeoWebCache before WMTS use.
+
+    Marking cached=True alone does not guarantee a GWC tile layer exists.
+    External WMS layers already call geowebcache.add_layer(); internals need
+    the same guarantee via GeoServerLayer REST.
+    """
+    if layer.external or not getattr(layer, 'datastore_id', None):
+        return False
+
+    from gvsigol_services import rest_geowebcache as geowebcache
+    from gvsigol_symbology.models import StyleLayer
+
+    workspace = layer.datastore.workspace
+    server = geographic_servers.get_instance().get_server_by_id(workspace.server.id)
+    master_node = geographic_servers.get_instance().get_master_node(server.id)
+    gwc = geowebcache.get_instance()
+
+    gwc.ensure_geoserver_layer(workspace.name, layer, server, master_node.getUrl())
+    server.set_gwclayer_dynamic_subsets(workspace, layer.name)
+
+    if getattr(layer, 'vector_tile', False) and layer.datastore.type.startswith('v_'):
+        try:
+            server.update_vector_tile_format(workspace, layer.name, True)
+        except Exception:
+            logger.exception(
+                "Could not enable MVT format in GWC for layer %s - %s",
+                layer.id,
+                layer.name,
+            )
+
+    try:
+        style_list = []
+        default_style = ''
+        for sl in StyleLayer.objects.filter(layer=layer).select_related('style'):
+            if sl.style.name.endswith('_tmp'):
+                continue
+            style_list.append(sl.style.name)
+            if sl.style.is_default:
+                default_style = sl.style.name
+        if style_list:
+            server.rest_catalog.update_layer_styles_configuration(
+                layer,
+                default_style or style_list[0],
+                default_style,
+                style_list,
+                user=server.user,
+                password=server.password,
+            )
+    except Exception:
+        logger.exception(
+            "Could not update GWC style filters for layer %s - %s",
+            layer.id,
+            layer.name,
+        )
+
+    try:
+        server.reload_nodes()
+    except Exception:
+        logger.exception(
+            "Could not reload GeoServer nodes after ensuring GWC layer %s - %s",
+            layer.id,
+            layer.name,
+        )
+    return True
+
+
 def update_internal_wmts_layer_options(layer):
     try:
+        ensure_internal_layer_in_gwc(layer)
         # logger.info(f"Updating wmts options for internal layer {layer.id} - {layer.name}")
         wmts_options = get_wmts_options_from_layer(layer)
         if wmts_options:
             external_params = json.loads(layer.external_params) if layer.external_params else {}
             external_params['wmts_options'] = wmts_options
+            external_params.pop('capabilities', None)
             layer.external_params = json.dumps(external_params)
             layer.save()
+        else:
+            logger.warning(
+                "No WMTS options for internal layer %s - %s after GWC ensure "
+                "(layer may still be missing from WMTS capabilities)",
+                layer.id,
+                layer.name,
+            )
     except Exception as e:
         logger.exception(f"Error getting wmts options for layer {layer.id} - {layer.name}")
 
@@ -245,10 +367,16 @@ def update_external_wmts_layer_options(layer):
             if params.get('url') and params.get('layers'):
                 url = get_absolute_url(params.get('url'))
                 auth = AuthPatch(verify=False)
-                wmts = WebMapTileService(url, version=settings.WMTS_MAX_VERSION, auth=auth)
+                # Protección SSRF: la URL de una capa externa la introdujo un usuario
+                from gvsigol_services import url_safety
+                capabilities_xml = url_safety.fetch_bytes(
+                    url_safety.capabilities_url('WMTS', url, settings.WMTS_MAX_VERSION),
+                    verify=False, timeout=(10, 60))
+                wmts = WebMapTileService(url, version=settings.WMTS_MAX_VERSION, xml=capabilities_xml, auth=auth)
                 wmts_options = get_wmts_options(wmts, params['layers'])
                 if wmts_options:
                     params['wmts_options'] = wmts_options
+                    params.pop('capabilities', None)
                     layer.external_params = json.dumps(params)
                     layer.save()
     except Exception as e:
@@ -313,8 +441,10 @@ def update_external_cached_wms_wmts_options(layer):
                 wmts_options,
                 params.get('format'),
                 layer_styles=params.get('styles'),
+                gwc_cached=True,
             )
             params['wmts_options'] = wmts_options
+            params.pop('capabilities', None)
             layer.external_params = json.dumps(params)
             layer.save(update_fields=['external_params'])
             return True

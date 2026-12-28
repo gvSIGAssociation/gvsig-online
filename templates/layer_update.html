@@ -3,48 +3,11 @@
 {% load i18n %}
 
 {% block header %}
-<style>
-:root {
-	--pf-accent:    #4a7fa5;
-	--pf-accent-dk: #2d5f80;
-	--pf-accent-lt: rgba(74,127,165,0.06);
-	--pf-text:      #2e3a45;
-	--pf-muted:     #7b8a96;
-	--pf-border:    #e8ecef;
-	--pf-bg:        #f4f6f8;
-	--pf-white:     #ffffff;
-	--pf-radius:    10px;
-	--pf-shadow:    0 2px 12px rgba(0,0,0,0.08);
-	--pf-transition: 0.2s ease;
-}
-.pf-topbar { display: flex; align-items: center; justify-content: flex-end; padding: 12px 0 16px; gap: 10px; flex-wrap: wrap; }
-.pf-topbar-left { flex: 1; display: flex; align-items: center; gap: 8px; }
-.btn-pf-save { display: inline-flex; align-items: center; gap: 7px; background: var(--pf-accent); color: #fff !important; border: none; border-radius: 7px; font-size: 13px; font-weight: 600; padding: 8px 20px; cursor: pointer; transition: background var(--pf-transition); letter-spacing: 0.2px; }
-.btn-pf-save:hover { background: var(--pf-accent-dk); }
-.btn-pf-back { display: inline-flex; align-items: center; gap: 7px; background: var(--pf-bg); color: var(--pf-muted) !important; border: 1px solid var(--pf-border); border-radius: 7px; font-size: 13px; font-weight: 600; padding: 8px 16px; cursor: pointer; transition: background var(--pf-transition); text-decoration: none !important; }
-.btn-pf-back:hover { background: var(--pf-border); color: var(--pf-text) !important; }
-.pf-error-msg { display: none; background: #fff5f5; border-left: 4px solid #e74c3c; border-radius: 6px; padding: 12px 16px; margin-bottom: 16px; font-size: 13px; color: #c0392b; }
-.pf-error-msg:has(li), .pf-error-msg:has(p:not(:empty)), .pf-error-msg:has(ul:not(:empty)) { display: block; }
-.pf-error-msg ul { margin: 0; padding-left: 18px; }
-.pf-error-msg p { margin: 0 0 4px; }
-.nav-tabs { border-bottom: 2px solid var(--pf-border); margin-bottom: 0; padding-left: 4px; }
-.nav-tabs > li > a { color: var(--pf-muted); font-size: 13px; font-weight: 600; border: none; border-bottom: 2.5px solid transparent; padding: 11px 20px; margin-bottom: -2px; border-radius: 6px 6px 0 0; transition: color var(--pf-transition), border-color var(--pf-transition), background var(--pf-transition); display: inline-flex; align-items: center; gap: 7px; }
-.nav-tabs > li > a i.tab-icon { font-size: 14px; width: 16px; text-align: center; opacity: 0.7; transition: opacity var(--pf-transition); }
-.nav-tabs > li > a:hover { color: var(--pf-accent); background: var(--pf-accent-lt); border-color: transparent; }
-.nav-tabs > li > a:hover i.tab-icon { opacity: 1; }
-.nav-tabs > li.active > a, .nav-tabs > li.active > a:hover, .nav-tabs > li.active > a:focus { color: var(--pf-accent); background: var(--pf-accent-lt); border: none; border-bottom: 2.5px solid var(--pf-accent); }
-.nav-tabs > li.active > a i.tab-icon { opacity: 1; color: var(--pf-accent); }
-.tab-content { background: var(--pf-white); border: 1px solid var(--pf-border); border-top: none; border-radius: 0 0 var(--pf-radius) var(--pf-radius); padding: 24px; box-shadow: var(--pf-shadow); }
-.tab-content label { font-size: 12px; font-weight: 700; color: var(--pf-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; display: block; }
-.tab-content .form-control { border-radius: 7px; border: 1px solid var(--pf-border); background: var(--pf-bg); font-size: 13px; color: var(--pf-text); box-shadow: none; transition: border-color var(--pf-transition), box-shadow var(--pf-transition); padding: 6px 12px; }
-.tab-content .form-control:focus { border-color: var(--pf-accent); background: var(--pf-white); box-shadow: 0 0 0 3px rgba(74,127,165,0.12); outline: none; }
-.tab-content .form-control[readonly] { background: #f0f3f5; color: var(--pf-muted); cursor: default; }
-.pf-card { background: var(--pf-white); border: 1px solid var(--pf-border); border-radius: var(--pf-radius); box-shadow: var(--pf-shadow); padding: 24px; }
-.pf-card label { font-size: 12px; font-weight: 700; color: var(--pf-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; display: block; }
-.pf-card .form-control { border-radius: 7px; border: 1px solid var(--pf-border); background: var(--pf-bg); font-size: 13px; color: var(--pf-text); box-shadow: none; transition: border-color var(--pf-transition), box-shadow var(--pf-transition); padding: 6px 12px; }
-.pf-card .form-control:focus { border-color: var(--pf-accent); background: var(--pf-white); box-shadow: 0 0 0 3px rgba(74,127,165,0.12); outline: none; }
-.pf-card .form-control[disabled] { background: #f0f3f5; color: var(--pf-muted); cursor: default; }
-</style>
+<link rel="stylesheet" href="{% static "css/gol-form-page.css" %}">
+<link rel="stylesheet" href="{% static "css/gol-services-form.css" %}">
+<link rel="stylesheet" href="{% static "css/gol-form-roles.css" %}">
+<link rel="stylesheet" href="{% static "css/gol-form-permissions.css" %}">
+<link rel="stylesheet" href="{% static "css/gol-form-with-aside.css" %}">
 {% endblock %}
 
 {% block content %}
@@ -55,12 +18,19 @@
 <form id="layer-update-form" role="form" enctype="multipart/form-data" method="post" action="/gvsigonline/services/layer_update/{{layer_id}}/">
 {% endif %}
 <div class="row">
-	<div class="col-md-12">
+	<div class="gol-pg-page gol-pg-page--wide col-md-12">
 		<div class="row">
-			<div class="col-md-12 form-group">
-				<div class="pf-topbar">
-					<a href="javascript:window.history.back();" class="btn-pf-back"><i class="fa fa-chevron-left"></i> {% trans "Back" %}</a>
-					<button type="button" id="save-layer-button" class="btn-pf-save"><i class="fa fa-floppy-o"></i> {% trans "Save" %}</button>
+			<div class="col-md-12">
+				<div class="gol-pg-header">
+					<nav aria-label="{% trans "Breadcrumb" context "services" %}">
+						<ol class="gol-pg-crumbs">
+							<li><a href="{% url 'layer_list' %}">{% trans "Layers" %}</a></li>
+							{% if layer %}<li>{{ layer.title|default:layer.name }}</li>{% endif %}
+							<li aria-current="page">{% trans "Update layer" %}</li>
+						</ol>
+					</nav>
+					<h1 class="gol-pg-title"><span class="gol-pg-icon" aria-hidden="true"><i class="fa fa-map-o"></i></span>{% trans "Update layer" %}</h1>
+					<p class="gol-pg-lead">{% trans "How the layer is published, displayed and described." context "services" %}</p>
 				</div>
 			</div>
 			<div class="row" style="padding-left: 30px;">
@@ -80,10 +50,13 @@
 			</div>
 		</div>
 
+		<div class="gol-pg-grid">
+		<div class="gol-pg-card gol-pg-card--full gol-pg-card--aside gol-pg-card--keep-fields">
 		<ul class="nav nav-tabs">
           	<li class="active"><a href="#tab-layer-general" data-toggle="tab"><i class="fa fa-cog tab-icon"></i> {% trans "General" %}</a></li>
-          	<li><a href="#tab-layer-properties" data-toggle="tab"><i class="fa fa-paint-brush tab-icon"></i> {% trans "Display properties" %}</a></li>
+          	<li><a href="#tab-layer-properties" data-toggle="tab"><i class="fa fa-eye tab-icon"></i> {% trans "Layer properties" %}</a></li>
 			{% if MANAGE_PERMISSION_UI or user.is_superuser %} <li><a href="#tab-layer-permissions" data-toggle="tab"><i class="fa fa-lock tab-icon"></i> {% trans "Permissions" %}</a></li> {% endif %}
+          	{% if datastore_type|slice:":9" == "v_PostGIS" %}<li><a href="#tab-layer-clip" data-toggle="tab"><i class="fa fa-bolt tab-icon"></i> {% trans "Quick filter" context "download" %}</a></li>{% endif %}
           	<li><a href="#tab-layer-metadata" data-toggle="tab"><i class="fa fa-info-circle tab-icon"></i> {% trans "Metadata" %}</a></li>
           	<li><a href="#tab-layer-detailedinfo" data-toggle="tab"><i class="fa fa-file-text-o tab-icon"></i> {% trans "Detailed information" %}</a></li>
           	{% if 'gvsigol_plugin_geocopilot' in INSTALLED_APPS %}
@@ -151,7 +124,7 @@
 				</div>
           	</div>
 
-          	<div class="tab-pane" id="tab-layer-properties">
+          	<div class="tab-pane gol-switches" id="tab-layer-properties">
 		    	<div class="row">
 					<div class="col-md-12">
 						<div class="box">
@@ -222,6 +195,32 @@
 										{% endif %}
 										<label for="allow_download">{% trans "Allow downloads" %}</label>
 									</div>
+									{% if layer.datastore.type == 'v_PostGIS' %}
+									{% if is_view %}
+									<div class="col-md-4 form-group">
+										<input type="checkbox" id="allow_calculated_fields" disabled/>
+										<label for="allow_calculated_fields" data-toggle="tooltip" data-placement="top" title="{% trans 'This layer is a SQL view: calculated attributes cannot be written to a view' %}">{% trans "Allow calculated attributes" %} <i class="fa fa-info-circle"></i></label>
+									</div>
+									{% else %}
+									<div class="col-md-4 form-group">
+										{% if layer.allow_calculated_fields %}
+										<input type="checkbox" name="allow_calculated_fields"  id="allow_calculated_fields" checked/>
+										{% else %}
+										<input type="checkbox" name="allow_calculated_fields"  id="allow_calculated_fields"/>
+										{% endif %}
+										<label for="allow_calculated_fields">{% trans "Allow calculated attributes" %}</label>
+									</div>
+									{% endif %}
+									{% endif %}
+									{% if history %}
+									<div class="col-md-4 form-group">
+										<input type="hidden" name="layer_history_field" value="1"/>
+										<input type="checkbox" name="layer_history" id="layer_history"
+											{% if history.configured %}checked{% endif %}
+											{% if not history.available %}disabled{% endif %}/>
+										<label for="layer_history"{% if not history.available %} title="{% trans 'This connection has no change history trigger. Copy it from the system connection in the connection configuration.' %}"{% elif history.configured and not history.enabled %} title="{% trans 'The change history trigger is assigned but disabled (see the layer configuration).' %}"{% endif %}>{% trans "Enable change history" %}</label>
+									</div>
+									{% endif %}
 								</div>
 								<div class="row cached-single-image-notice-row">
 									<div class="col-md-12">
@@ -240,8 +239,8 @@
 								</div>
 								<div class="row">
 									<div class="col-md-4 form-group update_interval_layer_property">
-									  	<label for="update_interval">{% trans "Update interval (miliseconds)" %}</label>
-									  	<input name="update_interval" id="update_interval" value="{{layer.update_interval}}" type="number" class="form-control">
+									  	<label for="update_interval">{% trans "Update interval (seconds, minimum 30)" %}</label>
+									  	<input name="update_interval" id="update_interval" value="{{ layer.update_interval_seconds }}" type="number" step="1" class="form-control">
 								  	</div>
 							  	</div>
 								<div class="box-body time_enabled-check">
@@ -311,6 +310,11 @@
 			<div class="tab-pane" id="tab-layer-permissions">
 				{% include "select_layer_permissions.html" %}
 			</div>
+			{% if datastore_type|slice:":9" == "v_PostGIS" %}
+			{% with clip_datastore_id=layer.datastore_id clip_table=layer.source_name|default:layer.name %}
+			{% include "layer_download_clip_tab.html" %}
+			{% endwith %}
+			{% endif %}
 		    <div class="tab-pane" id="tab-layer-metadata">
           		<div class="row">
 					<div class="col-md-12">
@@ -355,56 +359,7 @@
           	</div>
 
           	<div class="tab-pane" id="tab-layer-detailedinfo">
-          		<div class="row">
-					<div class="col-md-12">
-						<div class="box">
-          					<div class="box-body">
-          						<div class="row">
-	          						<div class="col-md-6 form-group">
-	          							{% if layer.detailed_info_enabled %}
-	          							<input type="checkbox" name="detailed_info_enabled" id="detailed_info_enabled" checked/>
-	          							{% else %}
-	          							<input type="checkbox" name="detailed_info_enabled" id="detailed_info_enabled"/>
-	          							{% endif %}
-										<label for="detailed_info_enabled">{% trans "Enable detailed information" %}</label>
-									</div>
-								</div>
-								{% if layer.detailed_info_enabled %}
-	          					<div class="row" id="detailed_info_button_title-row">
-	          					{% else %}
-	          					<div style="display: none;" class="row" id="detailed_info_button_title-row">
-	          					{% endif %}
-									<div class="col-md-12 form-group">
-										<label for="detailed_info_button_title">{% trans "Button title in the TOC" %}</label>
-										<input value="{{layer.detailed_info_button_title}}" placeholder="{% trans 'Button title' %}" name="detailed_info_button_title" id="detailed_info_button_title" value="{% trans "Detailed info" %}" type="text" class="form-control">
-									</div>
-								</div>
-								{% if layer.detailed_info_enabled %}
-								<div class="row" id="detailed_info_html-row">
-								{% else %}
-								<div style="display: none;" class="row" id="detailed_info_html-row">
-								{% endif %}
-									<div class="col-md-12 form-group">
-										<label for="detailed_info_html">{% trans "HTML" %}</label>
-										{% if layer.detailed_info_html != None %}
-										<textarea class="form-control" name="detailed_info_html" id="detailed_info_html" rows="15">{{layer.detailed_info_html}}</textarea>
-										{% else %}
-										<textarea class="form-control" name="detailed_info_html" id="detailed_info_html" rows="15"></textarea>
-										{% endif %}
-										<p class="help-block">
-											<button type="button" class="btn btn-success btn-sm" id="generate-enriched-metadata-btn" onclick="generateEnrichedMetadata({{layer.id}})">
-												<i class="fa fa-magic"></i> {% trans "Generar Metadatos Enriquecidos con Campos" %}
-											</button>
-											<small style="margin-left: 10px;">
-												<i class="fa fa-info-circle"></i> {% trans "Este botón generará automáticamente una estructura con descripción y lista de campos de la base de datos" %}
-											</small>
-										</p>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
+				{% include "layer_detailed_info_fields.html" with detailed_info_enabled=layer.detailed_info_enabled detailed_info_button_title=layer.detailed_info_button_title detailed_info_html=layer.detailed_info_html %}
           	</div>
 
           	{% if 'gvsigol_plugin_geocopilot' in INSTALLED_APPS %}
@@ -450,6 +405,21 @@
           	</div>
           	{% endif %}
 
+		</div>
+			<div class="gol-pg-footer gol-pg-footer--sticky">
+				<a href="javascript:window.history.back();" class="btn-pf-secondary">{% trans "Cancel" %}</a>
+				<button type="button" id="save-layer-button" class="btn-pf-save"><i class="fa fa-floppy-o"></i> {% trans "Save" %}</button>
+			</div>
+		</div>
+		<aside class="gol-pg-aside">
+			<h2 class="gol-pg-aside-title"><i class="fa fa-info-circle" aria-hidden="true"></i>{% trans "Good to know" context "services" %}</h2>
+			<ul class="gol-pg-aside-list gol-pg-aside-list--info">
+				<li>{% trans "The workspace, the datastore and the resource name cannot be changed." context "services" %}</li>
+				<li>{% trans "The title is the name users see in the viewer. You can change it at any time." context "services" %}</li>
+				<li>{% trans "Some display properties are only available for certain datastore types." context "services" %}</li>
+				{% if MANAGE_PERMISSION_UI or user.is_superuser %}<li>{% trans "Permissions define which roles can read, edit or manage the layer." context "services" %}</li>{% endif %}
+			</ul>
+		</aside>
 		</div>
 	</div>
 </div>
@@ -539,6 +509,14 @@
 			var desc = document.getElementById('geocopilot-layer-description');
 			if (desc) desc.value = data.layer_description || '';
 
+			if (data.warning) {
+				var warn = document.createElement('div');
+				warn.className = 'alert alert-warning';
+				warn.style.marginBottom = '10px';
+				warn.textContent = data.warning;
+				loading.parentNode.insertBefore(warn, loading);
+			}
+
 			var tbody = table.querySelector('tbody');
 			tbody.innerHTML = '';
 			var fields = data.fields || [];
@@ -590,7 +568,9 @@
 	}
 
 	function serializeGeoCopilotConfig() {
-		if (!gcLoaded) return;
+		// Importante: el botón Guardar usa jQuery $("#form").submit(), que NO dispara
+		// addEventListener('submit'). Por eso también se llama explícitamente desde
+		// el click de Guardar (window.serializeGeoCopilotConfig).
 		var layerDescription = (document.getElementById('geocopilot-layer-description') || {}).value || '';
 		var rows = document.querySelectorAll('#geocopilot-fields-table tbody tr');
 		var fieldsList = [];
@@ -616,16 +596,29 @@
 			fieldsList.push(entry);
 		}
 		var hidden = document.getElementById('geocopilot-config-hidden');
-		if (hidden) {
-			hidden.value = JSON.stringify({layer_description: layerDescription, fields: fieldsList});
+		if (!hidden) return;
+		// Si la pestaña nunca se cargó, no enviar fields vacíos que borrarían config previa.
+		if (!gcLoaded && !layerDescription && fieldsList.length === 0) {
+			return;
 		}
+		hidden.value = JSON.stringify({
+			layer_description: layerDescription,
+			fields: fieldsList,
+			_gc_loaded: !!gcLoaded
+		});
 	}
+	// Exponer para el handler jQuery del botón Guardar
+	window.serializeGeoCopilotConfig = serializeGeoCopilotConfig;
 
 	var tabLink = document.querySelector('a[href="#tab-layer-geocopilot"]');
 	if (tabLink) {
 		tabLink.addEventListener('click', function() {
 			if (!gcLoaded) { setTimeout(loadGeoCopilotConfig, 100); }
 		});
+		// Precargar al abrir la página para que Guardar no dependa de abrir la pestaña
+		setTimeout(function() {
+			if (!gcLoaded) loadGeoCopilotConfig();
+		}, 300);
 	}
 
 	var form = document.getElementById('layer-update-form');
@@ -633,12 +626,19 @@
 		form.addEventListener('submit', function() {
 			serializeGeoCopilotConfig();
 		});
+		if (window.jQuery) {
+			window.jQuery(form).on('submit', function() {
+				serializeGeoCopilotConfig();
+			});
+		}
 	}
 })();
 </script>
 {% endblock %}
 
 {% block extra-scripts %}
+{% if datastore_type|slice:":9" == "v_PostGIS" %}{% include "layer_download_clip_tab_js.html" %}
+{% endif %}
 <script type="text/javascript">
 $('#menu-manage-services').addClass("active");
 $('#submenu-layers').addClass("active");
@@ -767,6 +767,7 @@ $('#submenu-layers').addClass("active");
 	};
 
 	$(document).ready(function() {
+		$('[data-toggle="tooltip"]').tooltip({ container: 'body' });
 		var searcheableReadList = new List('read-list-box', {
 				valueNames: ['searchable-rolename', 'searchable-roledesc'],
 				listClass:'list',
@@ -782,47 +783,16 @@ $('#submenu-layers').addClass("active");
 				item.show();
 			}
 			$(".layer-read-checkbox.gvsigol-checkable").prop("disabled", false);
+			// Serializar GeoCopilot ANTES del submit jQuery (no dispara addEventListener nativo)
+			if (typeof window.serializeGeoCopilotConfig === 'function') {
+				window.serializeGeoCopilotConfig();
+			}
 			$("body").overlay();
 			$("#layer-update-form").submit();
 			return false;
 		});
 
-		var detailedInfoHTML = document.getElementById('detailed_info_html');
-		if ('False' == '{{html|safe}}') {
-			if (fileExists(HTML_PATH + 'detailed_info.html')) {
-				detailedInfoHTML.innerHTML = '<iframe width="800" height="600" src="'+ HTML_PATH +'detailed_info.html" frameborder="0"></iframe>';
-
-			} else {
-				var aux = '';
-				aux += '<div class="col-md-12"> \n';
-				aux += '\t <h2>{% filter escapejs %}{% trans "Layer title" %}{% endfilter %}</h2> \n';
-				aux += '\t <p>{% filter escapejs %}{% trans "Layer description" %}{% endfilter %}</p> \n';
-				aux += '</div> \n';
-				detailedInfoHTML.innerHTML = aux;
-			}
-		}
-
-		// Hacer codemirror global para poder acceder desde generateEnrichedMetadata
-		window.detailedInfoCodeMirror = CodeMirror.fromTextArea(detailedInfoHTML, {
-			mode: "text/html",
-	        extraKeys: {"Ctrl-Space": "autocomplete"},
-	        autoRefresh:true,
-			theme: "xq-dark",
-			lineNumbers: true
-		});
-		var codemirror = window.detailedInfoCodeMirror; // Mantener referencia local para compatibilidad
-
-		$('#detailed_info_enabled').click(function(){
-			if ($('#detailed_info_enabled').is(":checked")) {
-				$('#detailed_info_button_title-row').css('display', 'block');
-				$('#detailed_info_html-row').css('display', 'block');
-				codemirror.refresh();
-
-			} else {
-				$('#detailed_info_button_title-row').css('display', 'none');
-				$('#detailed_info_html-row').css('display', 'none');
-			}
-		});
+		// Información detallada: golDetailedInfoForm.js (layer_detailed_info_fields.html)
 
 		var date_fields = {{ date_fields|safe }};
 		var time_enabled_field = "{{ layer.time_enabled_field|default_if_none:'' }}";
@@ -919,73 +889,6 @@ $('#submenu-layers').addClass("active");
 		handleIsPublicResourceCheckbox(searcheableReadList);
 	});
 	
-	// Función para generar metadatos enriquecidos (GeoCopilot)
-	function generateEnrichedMetadata(layerId) {
-		var btn = $('#generate-enriched-metadata-btn');
-		var originalText = btn.html();
-		
-		// Deshabilitar botón y mostrar loading
-		btn.prop('disabled', true);
-		btn.html('<i class="fa fa-spinner fa-spin"></i> {% filter escapejs %}{% trans "Generando..." %}{% endfilter %}');
-		
-		// Construir URL correctamente
-		var baseUrl = window.location.origin;
-		var url = baseUrl + '/gvsigonline/geocopilot/admin/layer/' + layerId + '/generate-enriched-metadata/';
-		
-		
-		// Llamar a la API de GeoCopilot
-		$.ajax({
-			url: url,
-			type: 'POST',
-			headers: {'X-CSRFToken': Cookies.get('csrftoken')},
-			success: function(response) {
-				if (response.success) {					
-					// Actualizar el CodeMirror con los metadatos generados
-					if (window.detailedInfoCodeMirror) {
-						window.detailedInfoCodeMirror.setValue(response.metadata);
-						window.detailedInfoCodeMirror.refresh();
-					} else {
-						// Fallback: actualizar el textarea directamente
-						$('#detailed_info_html').val(response.metadata);
-						console.warn('CodeMirror no encontrado, actualizado textarea directamente');
-					}
-					
-					// Mostrar mensaje de éxito
-					alert('{% filter escapejs %}{% trans "Metadatos enriquecidos generados correctamente. Puedes editarlos antes de guardar la capa." %}{% endfilter %}');
-				} else {
-					alert('{% filter escapejs %}{% trans "Error:" %}{% endfilter %} ' + response.message);
-				}
-			},
-			error: function(xhr, status, error) {
-				console.error('Error en la petición:', {
-					status: xhr.status,
-					statusText: xhr.statusText,
-					responseText: xhr.responseText,
-					error: error
-				});
-				
-				var errorMsg = '{% filter escapejs %}{% trans "Error al generar metadatos enriquecidos" %}{% endfilter %}';
-				
-				if (xhr.status === 404) {
-					errorMsg = '{% filter escapejs %}{% trans "Error 404: La URL no fue encontrada. Asegúrate de que el plugin GeoCopilot está instalado y el servidor está reiniciado." %}{% endfilter %}';
-				} else if (xhr.status === 403) {
-					errorMsg = '{% filter escapejs %}{% trans "Error 403: No tienes permisos para realizar esta acción." %}{% endfilter %}';
-				} else if (xhr.status === 500) {
-					errorMsg = '{% filter escapejs %}{% trans "Error 500: Error interno del servidor." %}{% endfilter %}';
-				} else if (xhr.responseJSON && xhr.responseJSON.message) {
-					errorMsg = xhr.responseJSON.message;
-				}
-				
-				alert(errorMsg);
-			},
-			complete: function() {
-				// Rehabilitar botón
-				btn.prop('disabled', false);
-				btn.html(originalText);
-			}
-		});
-	}
-	
 	// Controlar las opciones de formato según el tipo de datastore
 	$(document).ready(function() {
 		var datastoreType = "{{datastore_type}}";
@@ -1014,13 +917,26 @@ $('#submenu-layers').addClass("active");
 		
 		// Ejecutar al cargar la página
 		updateFormatOptions();
-		
-		// Si el campo vector_tile está marcado en el modelo, seleccionar vector-tiles en el desplegable
+
+		// MVT se persiste en layer.vector_tile; external_params.format sigue siendo image/png.
+		// Select2 (base.html) pinta el texto cerrado con la opción que había al inicializarse
+		// y, al abrir, resalta la opción nativa. Hay que dejar una sola opción seleccionada
+		// y volver a crear el widget para que el texto cerrado coincida.
+		var selectedFormat = formatSelect.val() || 'image/png';
 		{% if layer.vector_tile %}
 		if (datastoreType === 'v_PostGIS') {
-			formatSelect.val('vector-tiles');
+			selectedFormat = 'vector-tiles';
 		}
 		{% endif %}
+		formatSelect.find('option').prop('selected', false);
+		formatSelect.val(selectedFormat);
+		formatSelect.find('option').filter(function() {
+			return this.value === selectedFormat;
+		}).prop('selected', true);
+		if (formatSelect.hasClass('select2-hidden-accessible')) {
+			formatSelect.select2('destroy');
+		}
+		formatSelect.select2();
 	});
 </script>
 {% endblock %}

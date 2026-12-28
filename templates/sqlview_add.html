@@ -3,83 +3,9 @@
 {% load i18n %}
 
 {% block header %}
-<style>
-:root {
-	--pf-accent:    #4a7fa5;
-	--pf-accent-dk: #2d5f80;
-	--pf-accent-lt: rgba(74,127,165,0.06);
-	--pf-text:      #2e3a45;
-	--pf-muted:     #7b8a96;
-	--pf-border:    #e8ecef;
-	--pf-bg:        #f4f6f8;
-	--pf-white:     #ffffff;
-	--pf-radius:    10px;
-	--pf-shadow:    0 2px 12px rgba(0,0,0,0.08);
-	--pf-transition: 0.2s ease;
-}
-.pf-topbar { display: flex; align-items: center; justify-content: flex-end; padding: 12px 0 16px; gap: 10px; flex-wrap: wrap; }
-.pf-topbar-left { flex: 1; display: flex; align-items: center; gap: 8px; }
-.btn-pf-save { display: inline-flex; align-items: center; gap: 7px; background: var(--pf-accent); color: #fff !important; border: none; border-radius: 7px; font-size: 13px; font-weight: 600; padding: 8px 20px; cursor: pointer; transition: background var(--pf-transition); letter-spacing: 0.2px; }
-.btn-pf-save:hover { background: var(--pf-accent-dk); }
-.btn-pf-back { display: inline-flex; align-items: center; gap: 7px; background: var(--pf-bg); color: var(--pf-muted) !important; border: 1px solid var(--pf-border); border-radius: 7px; font-size: 13px; font-weight: 600; padding: 8px 16px; cursor: pointer; transition: background var(--pf-transition); text-decoration: none !important; }
-.btn-pf-back:hover { background: var(--pf-border); color: var(--pf-text) !important; }
-.pf-error-msg { display: none; background: #fff5f5; border-left: 4px solid #e74c3c; border-radius: 6px; padding: 12px 16px; margin-bottom: 16px; font-size: 13px; color: #c0392b; }
-.pf-error-msg:has(li), .pf-error-msg:has(p:not(:empty)), .pf-error-msg:has(ul:not(:empty)) { display: block; }
-.pf-error-msg ul { margin: 0; padding-left: 18px; }
-.pf-error-msg p { margin: 0 0 4px; }
-/* ---- Tabs ---- */
-.nav-tabs {
-	border-bottom: 2px solid var(--pf-border);
-	margin-bottom: 0;
-	padding-left: 4px;
-}
-.nav-tabs > li > a {
-	color: var(--pf-muted);
-	font-size: 13px;
-	font-weight: 600;
-	border: none;
-	border-bottom: 2.5px solid transparent;
-	padding: 11px 20px;
-	margin-bottom: -2px;
-	border-radius: 6px 6px 0 0;
-	transition: color var(--pf-transition), border-color var(--pf-transition), background var(--pf-transition);
-	display: inline-flex;
-	align-items: center;
-	gap: 7px;
-}
-.nav-tabs > li > a i.tab-icon {
-	font-size: 14px;
-	width: 16px;
-	text-align: center;
-	opacity: 0.7;
-	transition: opacity var(--pf-transition);
-}
-.nav-tabs > li > a:hover {
-	color: var(--pf-accent);
-	background: var(--pf-accent-lt);
-	border-color: transparent;
-}
-.nav-tabs > li > a:hover i.tab-icon { opacity: 1; }
-.nav-tabs > li.active > a,
-.nav-tabs > li.active > a:hover,
-.nav-tabs > li.active > a:focus {
-	color: var(--pf-accent);
-	background: var(--pf-accent-lt);
-	border: none;
-	border-bottom: 2.5px solid var(--pf-accent);
-}
-.nav-tabs > li.active > a i.tab-icon { opacity: 1; color: var(--pf-accent); }
-.tab-content { background: var(--pf-white); border: 1px solid var(--pf-border); border-top: none; border-radius: 0 0 var(--pf-radius) var(--pf-radius); padding: 24px; box-shadow: var(--pf-shadow); }
-.tab-content label { font-size: 12px; font-weight: 700; color: var(--pf-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; display: block; }
-.tab-content .form-control { border-radius: 7px; border: 1px solid var(--pf-border); background: var(--pf-bg); font-size: 13px; color: var(--pf-text); box-shadow: none; transition: border-color var(--pf-transition), box-shadow var(--pf-transition); padding: 6px 12px; }
-.tab-content .form-control:focus { border-color: var(--pf-accent); background: var(--pf-white); box-shadow: 0 0 0 3px rgba(74,127,165,0.12); outline: none; }
-.tab-content .form-control[readonly] { background: #f0f3f5; color: var(--pf-muted); cursor: default; }
-.pf-card { background: var(--pf-white); border: 1px solid var(--pf-border); border-radius: var(--pf-radius); box-shadow: var(--pf-shadow); padding: 24px; }
-.pf-card label { font-size: 12px; font-weight: 700; color: var(--pf-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; display: block; }
-.pf-card .form-control { border-radius: 7px; border: 1px solid var(--pf-border); background: var(--pf-bg); font-size: 13px; color: var(--pf-text); box-shadow: none; transition: border-color var(--pf-transition), box-shadow var(--pf-transition); padding: 6px 12px; }
-.pf-card .form-control:focus { border-color: var(--pf-accent); background: var(--pf-white); box-shadow: 0 0 0 3px rgba(74,127,165,0.12); outline: none; }
-.pf-card .form-control[disabled] { background: #f0f3f5; color: var(--pf-muted); cursor: default; }
-</style>
+<link rel="stylesheet" href="{% static "css/gol-form-page.css" %}">
+<link rel="stylesheet" href="{% static "css/gol-services-form.css" %}">
+<link rel="stylesheet" href="{% static "css/gol-form-with-aside.css" %}">
 {% endblock %}
 
 {% block content %}
@@ -89,11 +15,20 @@
 <form id="main_form" role="form" method="post" action="{% url 'sqlview_add' %}">
 {% endif %}
 	<div class="row">
-		<div class="col-md-12">
+		<div class="gol-pg-page gol-pg-page--wide col-md-12">
 			<div class="row">
-				<div class="col-md-12 form-group">
-					<div class="pf-topbar"><div id="save_button" class="btn btn-default btn-sm"><i class="fa fa-floppy-o margin-r-5"></i>
-							{% trans "Save" %}</div>
+				<div class="col-md-12">
+					<div class="gol-pg-header">
+						<nav aria-label="{% trans "Breadcrumb" context "services" %}">
+							<ol class="gol-pg-crumbs">
+								<li>{% trans "Layers" %}</li>
+								<li><a href="{% url 'sqlview_list' %}">{% trans "SQL Views" %}</a></li>
+								{% if is_update and sql_view %}<li>{{ sql_view.name }}</li>{% endif %}
+								<li aria-current="page">{% if is_update %}{% trans "Update SQL view" context "services" %}{% else %}{% trans "Add SQL view" context "services" %}{% endif %}</li>
+							</ol>
+						</nav>
+						<h1 class="gol-pg-title"><span class="gol-pg-icon" aria-hidden="true"><i class="fa fa-code"></i></span>{% if is_update %}{% trans "Update SQL view" context "services" %}{% else %}{% trans "Add SQL view" context "services" %}{% endif %}</h1>
+						<p class="gol-pg-lead">{% trans "A layer defined by a query over one or more tables of a datastore: choose the tables, the fields and the filters." context "services" %}</p>
 					</div>
 				</div>
 			</div>
@@ -113,10 +48,12 @@
 				{% endif %}
 			</div>
 
+		<div class="gol-pg-card gol-pg-card--full gol-pg-card--keep-fields">
 		<ul class="nav nav-tabs">
 			<li class="active"><a href="#tab-sqlview-general" data-toggle="tab"><i class="fa fa-cog tab-icon"></i> {% trans "General" %}</a></li>
 			<li><a href="#tab-sqlview-tables" data-toggle="tab"><i class="fa fa-table tab-icon"></i> {% trans "Tables" %}</a></li>
 			<li><a href="#tab-sqlview-fields" data-toggle="tab"><i class="fa fa-list tab-icon"></i> {% trans "Fields" %}</a></li>
+			<li><a href="#tab-sqlview-filters" data-toggle="tab"><i class="fa fa-filter tab-icon"></i> {% trans "Filters" %}</a></li>
 		</ul>
 			<div class="tab-content">
 				<div class="tab-pane active" id="tab-sqlview-general">
@@ -182,6 +119,18 @@
 									<h3 class="box-title">{% trans "Included fields" %}</h3>
 								</div>
 								<div class="box-body">
+									<div class="row" style="margin-bottom: 16px;">
+										<div class="col-md-6 form-group">
+											<label for="view-pk">{% trans "View primary key" %}</label>
+											<select id="view-pk" class="form-control"></select>
+											<p class="help-block" style="margin-top:6px;">{% trans "Choose the field that identifies each row, or generate a unique integer key (gvol_pk). A generated key is recommended for joins, because source primary keys can repeat." %}</p>
+										</div>
+										<div class="col-md-6 form-group">
+											<label for="view-geometry">{% trans "Geometry column" %}</label>
+											<select id="view-geometry" class="form-control"></select>
+											<p class="help-block" style="margin-top:6px;">{% trans "Only one geometry can be included in the view. Other geometry columns will be omitted." %}</p>
+										</div>
+									</div>
 									<div class="table-responsive">
 										<table id="field-list-table" class="table no-margin">
 											<thead>
@@ -210,11 +159,58 @@
 								</div>
 								<input type="hidden" name="fields" id="fields"
 									value="{{form.fields.value|default_if_none:''}}" />
+								<input type="hidden" name="geometry" id="geometry"
+									value="{{form.geometry.value|default_if_none:''}}" />
+								<input type="hidden" name="pk_clause" id="pk_clause"
+									value="{{form.pk_clause.value|default_if_none:''}}" />
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="tab-pane" id="tab-sqlview-filters">
+					<div class="row">
+						<div class="col-md-12">
+							<div class="box">
+								<div class="box-header with-border">
+									<h3 class="box-title">{% trans "WHERE filters" %}</h3>
+								</div>
+								<div class="box-body">
+									<div class="row" style="margin-bottom: 12px;">
+										<div class="col-md-4 form-group">
+											<label for="where-operator">{% trans "Match groups with" %}</label>
+											<select id="where-operator" class="form-control">
+												<option value="AND">{% trans "AND (all)" %}</option>
+												<option value="OR">{% trans "OR (any)" %}</option>
+											</select>
+											<p class="help-block" style="margin-top:6px;">{% trans "Use groups to mix AND and OR, for example (A OR B) AND C." %}</p>
+										</div>
+									</div>
+									<p id="where-empty-msg" class="text-muted" style="display:none;">{% trans "Add at least one table before defining filters." %}</p>
+									<div id="where-builder"></div>
+								</div>
+								<div class="box-footer clearfix" style="border-top: 0px">
+									<a id="add-where-button" href="javascript:void(0)"
+										class="btn btn-box-tool pull-left margin-r-5">
+										<i class="fa fa-plus margin-r-5"></i>{% trans "Add condition" %}
+									</a>
+									<a id="add-where-group-button" href="javascript:void(0)"
+										class="btn btn-box-tool pull-left margin-r-5">
+										<i class="fa fa-object-group margin-r-5"></i>{% trans "Add group" %}
+									</a>
+								</div>
+								<input type="hidden" name="where_clause" id="where_clause"
+									value="{{form.where_clause.value|default_if_none:''}}" />
 							</div>
 						</div>
 					</div>
 				</div>
 			</div>
+			<div class="gol-pg-footer gol-pg-footer--sticky">
+				<a href="{% url 'sqlview_list' %}" class="btn-pf-secondary">{% trans "Cancel" %}</a>
+				<div id="save_button" class="btn-pf-save"><i class="fa fa-floppy-o margin-r-5"></i>
+							{% trans "Save" %}</div>
+			</div>
+		</div>
 		</div>
 	</div>
 </form>
@@ -422,9 +418,11 @@
 		function addFieldsUi(fromTable, selectedFieldAliases, previousValues, uiProcessor) {
 			$.getJSON("{% url 'backend_fields_list' %}", { datastore_id: fromTable.datastore_id, table_name: fromTable.table_name }, function (data) {
 				var rows = [];
-				var row, fieldName, previousVal, alias, selected;
+				var row, fieldName, previousVal, alias, selected, isGeom, isPk;
 				for (var i = 0; i < data.length; i++) {
 					fieldName = data[i]["name"];
+					isGeom = !!data[i]["is_geometry"];
+					isPk = !!data[i]["is_pk"];
 					if (previousValues !== null) {
 						try {
 							previousVal = previousValues[fromTable.table_alias][fieldName];
@@ -440,22 +438,16 @@
 						alias = fieldName;
 						selected = true;
 					}
-					var aliasSuffix = 1;
-					while (selectedFieldAliases.indexOf(alias) != -1) {
-						alias = fieldName + "_" + aliasSuffix++;
-					}
-					selectedFieldAliases.push(alias);
-					row = '<tr>';
+					var rowId = fromTable.table_alias + '-' + fieldName;
+					row = '<tr class="view-field-row" data-table-alias="' + fromTable.table_alias + '" data-field-name="' + fieldName + '" data-is-geometry="' + (isGeom ? '1' : '0') + '" data-is-pk="' + (isPk ? '1' : '0') + '">';
 					row += '<td class="form-group form-check col-md-3">';
 					if (selected) {
-						row += '<input type="checkbox" class="form-check-input selected-field" id="selected-field-' + i + '" checked>';
+						row += '<input type="checkbox" class="form-check-input selected-field" id="selected-field-' + rowId + '" checked>';
 					}
 					else {
-						row += '<input type="checkbox" class="form-check-input selected-field" id="selected-field-' + i + '">';
+						row += '<input type="checkbox" class="form-check-input selected-field" id="selected-field-' + rowId + '">';
 					}
 					row += '<label class="form-check-label field-name" style="font-weight:400">' + fieldName + '</label>';
-					//row += '<input type="checkbox" class="form-check-input" id="selected-field-' + j +'">';
-					//row += '<label class="form-check-label" for="selected-form-field-' + j +'">'+ data[j]["name"] + '</label>';
 					row += '</td>';
 					row += '<td class="form-group form-check col-md-3 datastore" data-datastoreid="' + fromTable.datastore_id + '">';
 					row += fromTable.datastore_name;
@@ -467,7 +459,7 @@
 					row += fromTable.table_alias;
 					row += '</td>';
 					row += '<td class="form-group form-check col-md-3">';
-					row += '<input type="text" class="form-control selected-field-alias" id="selected-field-alias-' + i + '" value="' + alias + '">';
+					row += '<input type="text" class="form-control selected-field-alias" id="selected-field-alias-' + rowId + '" value="' + alias + '">';
 					row += '</td></tr>';
 					rows.push(row);
 				}
@@ -504,8 +496,8 @@
 			row.append(tableCol);
 			var tableAliasCol = $('<td class="form-group col-md-2"></td>');
 			var tableAliasInput = $('<input class="form-control from-table-alias" value="t' + nextId + '" readonly>');
-			if (typeof(tableAlias) != "undefined") {
-				tableAliasInput.val(tableAlias);
+			if (typeof(tableAliasVal) != "undefined") {
+				tableAliasInput.val(tableAliasVal);
 			}
 			tableAliasCol.append(tableAliasInput);
 			row.append(tableAliasCol);
@@ -560,7 +552,9 @@
 			$(".delete-table-" + nextId).on('click', function (e) {
 				e.preventDefault();
 				$(this).closest('tr').remove();
-				//$('#from-table-list-table tr[data-rowid=' + nextId + ']').remove();
+				if (typeof pruneWhereConditions === 'function') {
+					pruneWhereConditions();
+				}
 			});
 		}
 
@@ -603,8 +597,6 @@
 				return;
 			}
 			var selectedFieldAliases = [];
-			// since getJSON is async and returns in random order, we use an ordered ui processor
-			// to ensure fields are always added in the same order
 			var uiProcessor = new OrderedAsyncProcessor(fromTables.length, function(sortedResults){
 				var row;
 				for (var i=0; i<sortedResults.length; i++) {
@@ -613,6 +605,10 @@
 						$("#field-list-table-body").append(row);
 					}
 				}
+				applyFieldAliases();
+				refreshPkSelect();
+				refreshGeometrySelect();
+				applyRequiredPk();
 				if (typeof callback === "function") {
 					callback();
 				}
@@ -650,6 +646,9 @@
 			var fieldsDict = {};
 			for (var i=0; i<fieldsArr.length; i++) {
 				field = fieldsArr[i];
+				if (field["generated"] || !field["table_alias"]) {
+					continue;
+				}
 				fieldsDict[field["table_alias"]] = fieldsDict[field["table_alias"]] || {};
 				fieldsDict[field["table_alias"]][field["name"]] = {
 					"selected": true,
@@ -684,10 +683,16 @@
 		function serializeFields() {
 			var fields = [];
 			var field;
+			var chosenGeom = $("#view-geometry").val() || '';
 			$("#field-list-table-body tr").has(".selected-field:checked").each(function () {
-				field = {};
-				var field_name = $(this).find(".field-name").text();
+				var isGeom = $(this).attr('data-is-geometry') === '1';
 				var table_alias = $(this).find(".table-alias").text();
+				var field_name = $(this).find(".field-name").text();
+				var fieldKey = table_alias + '.' + field_name;
+				if (isGeom && chosenGeom && fieldKey !== chosenGeom) {
+					return;
+				}
+				field = {};
 				var field_alias = $(this).find(".selected-field-alias").val();
 				field["table_alias"] = table_alias;
 				field["name"] = field_name;
@@ -697,6 +702,520 @@
 			return JSON.stringify(fields);
 		}
 
+		function uniquifyAlias(base, used) {
+			var alias = base || 'field';
+			if (used.indexOf(alias) === -1) {
+				used.push(alias);
+				return alias;
+			}
+			var n = 1;
+			while (used.indexOf(alias + '_' + n) !== -1) {
+				n += 1;
+			}
+			alias = alias + '_' + n;
+			used.push(alias);
+			return alias;
+		}
+
+		function applyFieldAliases() {
+			var used = [];
+			var pkVal = $("#view-pk").val() || '';
+			if (pkVal && pkVal !== '__generated__') {
+				$("#field-list-table-body tr.view-field-row").each(function () {
+					var key = $(this).attr('data-table-alias') + '.' + $(this).attr('data-field-name');
+					if (key === pkVal) {
+						var base = $(this).find('.selected-field-alias').val() || $(this).attr('data-field-name');
+						$(this).find('.selected-field-alias').val(uniquifyAlias(base, used));
+					}
+				});
+			}
+			$("#field-list-table-body tr.view-field-row").each(function () {
+				var key = $(this).attr('data-table-alias') + '.' + $(this).attr('data-field-name');
+				if (pkVal && pkVal !== '__generated__' && key === pkVal) {
+					return;
+				}
+				var base = $(this).find('.selected-field-alias').val() || $(this).attr('data-field-name');
+				$(this).find('.selected-field-alias').val(uniquifyAlias(base, used));
+			});
+		}
+
+		function storedPkValue() {
+			try {
+				var stored = JSON.parse($("#pk_clause").val() || '{}');
+				if (stored && stored.mode === 'generated') {
+					return '__generated__';
+				}
+				if (stored && stored.mode === 'field' && stored.table_alias && stored.name) {
+					return stored.table_alias + '.' + stored.name;
+				}
+			} catch (err) {}
+			return '';
+		}
+
+		function refreshPkSelect() {
+			var previous = $("#view-pk").val() || storedPkValue();
+			var tableCount = $(".from-tables").length;
+			var $sel = $("#view-pk");
+			$sel.empty();
+			$sel.append($('<option>', {
+				value: '__generated__',
+				text: '{% trans "Generate unique integer key (recommended for joins)" %}'
+			}));
+			$("#field-list-table-body tr.view-field-row").each(function () {
+				if ($(this).attr('data-is-geometry') === '1') {
+					return;
+				}
+				var key = $(this).attr('data-table-alias') + '.' + $(this).attr('data-field-name');
+				var label = key;
+				if ($(this).attr('data-is-pk') === '1') {
+					label = key + ' ({% trans "table PK" %})';
+				}
+				$sel.append($('<option>', {value: key, text: label}));
+			});
+			var chosen = previous;
+			if (!chosen) {
+				chosen = tableCount > 1 ? '__generated__' : ($sel.find('option[value$=".ogc_fid"]').first().val() || $sel.find('option').eq(1).val() || '__generated__');
+			}
+			if (chosen !== '__generated__' && $sel.find('option[value="' + chosen + '"]').length === 0) {
+				chosen = tableCount > 1 ? '__generated__' : '__generated__';
+			}
+			$sel.val(chosen);
+			applyRequiredPk();
+		}
+
+		function applyRequiredPk() {
+			$("#field-list-table-body .selected-field").prop('disabled', false).removeAttr('data-required-pk');
+			var val = $("#view-pk").val() || '';
+			if (!val || val === '__generated__') {
+				return;
+			}
+			$("#field-list-table-body tr.view-field-row").each(function () {
+				var key = $(this).attr('data-table-alias') + '.' + $(this).attr('data-field-name');
+				if (key === val) {
+					var $cb = $(this).find('.selected-field');
+					$cb.prop('checked', true).prop('disabled', true).attr('data-required-pk', '1');
+				}
+			});
+		}
+
+		function serializePk() {
+			var val = $("#view-pk").val();
+			if (!val || val === '__generated__') {
+				return JSON.stringify({mode: 'generated'});
+			}
+			var dot = val.indexOf('.');
+			if (dot < 1) {
+				return JSON.stringify({mode: 'generated'});
+			}
+			return JSON.stringify({
+				mode: 'field',
+				table_alias: val.substring(0, dot),
+				name: val.substring(dot + 1)
+			});
+		}
+
+		function serializeGeometry() {
+			var val = $("#view-geometry").val();
+			if (!val) {
+				return '{}';
+			}
+			var dot = val.indexOf('.');
+			if (dot < 1) {
+				return '{}';
+			}
+			return JSON.stringify({
+				table_alias: val.substring(0, dot),
+				name: val.substring(dot + 1)
+			});
+		}
+
+		function refreshGeometrySelect() {
+			var previous = '';
+			try {
+				var stored = JSON.parse($("#geometry").val() || '{}');
+				if (stored && stored.table_alias && stored.name) {
+					previous = stored.table_alias + '.' + stored.name;
+				}
+			} catch (err) {
+				previous = '';
+			}
+			if ($("#view-geometry").val()) {
+				previous = $("#view-geometry").val();
+			}
+			var options = [];
+			var mainAlias = $(".from-tables").first().find('.from-table-alias').val();
+			$("#field-list-table-body tr.view-field-row").each(function () {
+				if ($(this).attr('data-is-geometry') !== '1') {
+					return;
+				}
+				var key = $(this).attr('data-table-alias') + '.' + $(this).attr('data-field-name');
+				options.push({
+					key: key,
+					isMain: $(this).attr('data-table-alias') === mainAlias
+				});
+			});
+			var $sel = $("#view-geometry");
+			$sel.empty();
+			if (options.length === 0) {
+				$sel.append($('<option>', {value: '', text: '{% trans "No geometry column" %}'}));
+				applyChosenGeometry();
+				return;
+			}
+			for (var i = 0; i < options.length; i++) {
+				$sel.append($('<option>', {value: options[i].key, text: options[i].key}));
+			}
+			var chosen = previous;
+			if (!chosen || $sel.find('option[value="' + chosen + '"]').length === 0) {
+				var mainGeom = null;
+				for (var j = 0; j < options.length; j++) {
+					if (options[j].isMain) {
+						mainGeom = options[j].key;
+						break;
+					}
+				}
+				chosen = mainGeom || options[0].key;
+			}
+			$sel.val(chosen);
+			applyChosenGeometry();
+		}
+
+		function applyChosenGeometry() {
+			var chosen = $("#view-geometry").val() || '';
+			$("#field-list-table-body tr.view-field-row").each(function () {
+				if ($(this).attr('data-is-geometry') !== '1') {
+					return;
+				}
+				var key = $(this).attr('data-table-alias') + '.' + $(this).attr('data-field-name');
+				var $cb = $(this).find('.selected-field');
+				if (!chosen) {
+					return;
+				}
+				if (key === chosen) {
+					$cb.prop('checked', true);
+				} else {
+					$cb.prop('checked', false);
+				}
+			});
+		}
+
+		var WHERE_OPS = [
+			{value: '=', label: '='},
+			{value: '<>', label: '≠'},
+			{value: '<', label: '<'},
+			{value: '>', label: '>'},
+			{value: '<=', label: '≤'},
+			{value: '>=', label: '≥'},
+			{value: 'LIKE', label: 'LIKE'},
+			{value: 'ILIKE', label: 'ILIKE'},
+			{value: 'IN', label: 'IN'},
+			{value: 'CONTAINS', label: '{% trans "contains" %}'},
+			{value: 'NOT CONTAINS', label: '{% trans "does not contain" %}'},
+			{value: 'IS NULL', label: 'IS NULL'},
+			{value: 'IS NOT NULL', label: 'IS NOT NULL'}
+		];
+		var whereFieldCache = {};
+		var whereNextId = 0;
+
+		function getFromTablesMeta() {
+			var fromTables = [];
+			$(".from-tables").each(function () {
+				var selection = $(".from-table-datastore option:selected", $(this));
+				fromTables.push({
+					"datastore_id": selection.val(),
+					"table_name": $(".from-table option:selected", $(this)).val(),
+					"table_alias": $(".from-table-alias", $(this)).val()
+				});
+			});
+			return fromTables;
+		}
+
+		function refreshWhereEmptyMsg() {
+			var hasTables = getFromTablesMeta().length > 0;
+			$("#where-empty-msg").toggle(!hasTables);
+			$("#add-where-button").toggle(hasTables);
+			$("#add-where-group-button").toggle(hasTables);
+			$("#where-builder").toggle(hasTables);
+		}
+
+		function isNullWhereOp(op) {
+			return op === 'IS NULL' || op === 'IS NOT NULL';
+		}
+
+		function toggleWhereValueInput(row) {
+			var op = row.find('.where-op').val();
+			var valueInput = row.find('.where-value');
+			if (isNullWhereOp(op)) {
+				valueInput.val('').prop('disabled', true);
+			} else {
+				valueInput.prop('disabled', false);
+			}
+		}
+
+		function loadWhereFieldOptions(selectObj, selectedKey, callback) {
+			var fromTables = getFromTablesMeta();
+			selectObj.empty();
+			selectObj.append($('<option>', {
+				value: '',
+				text: '{% trans "Choose field" %}',
+				disabled: 'disabled',
+				selected: selectedKey ? false : 'selected'
+			}));
+			if (fromTables.length === 0) {
+				if (typeof callback === 'function') { callback(); }
+				return;
+			}
+			var pending = fromTables.length;
+			var options = [];
+			function doneOne() {
+				pending -= 1;
+				if (pending <= 0) {
+					options.sort(function (a, b) {
+						return a.text.localeCompare(b.text);
+					});
+					for (var i = 0; i < options.length; i++) {
+						selectObj.append($('<option>', options[i]));
+					}
+					if (selectedKey) {
+						selectObj.val(selectedKey);
+					}
+					if (typeof callback === 'function') { callback(); }
+				}
+			}
+			for (var i = 0; i < fromTables.length; i++) {
+				(function (ft) {
+					var cacheKey = ft.datastore_id + '::' + ft.table_name;
+					function appendFields(fields) {
+						for (var j = 0; j < fields.length; j++) {
+							var fname = fields[j].name || fields[j];
+							var key = ft.table_alias + '.' + fname;
+							options.push({
+								value: key,
+								text: key,
+								selected: selectedKey === key
+							});
+						}
+						doneOne();
+					}
+					if (!ft.datastore_id || !ft.table_name) {
+						doneOne();
+						return;
+					}
+					if (whereFieldCache[cacheKey]) {
+						appendFields(whereFieldCache[cacheKey]);
+						return;
+					}
+					$.getJSON("{% url 'backend_fields_list' %}", {
+						datastore_id: ft.datastore_id,
+						table_name: ft.table_name
+					}, function (data) {
+						whereFieldCache[cacheKey] = data || [];
+						appendFields(whereFieldCache[cacheKey]);
+					}).fail(function () {
+						doneOne();
+					});
+				})(fromTables[i]);
+			}
+		}
+
+		function serializeWhereItem($el) {
+			if ($el.hasClass('where-group')) {
+				var nested = [];
+				$el.children('.where-group-body').children('.where-condition, .where-group').each(function () {
+					var item = serializeWhereItem($(this));
+					if (item) {
+						nested.push(item);
+					}
+				});
+				if (nested.length === 0) {
+					return null;
+				}
+				return {
+					type: 'group',
+					operator: $el.find('> .where-group-header .where-group-operator').val() || 'AND',
+					conditions: nested
+				};
+			}
+			var fieldKey = $el.find('.where-field').val() || '';
+			var op = $el.find('.where-op').val();
+			var value = $el.find('.where-value').val();
+			var dot = fieldKey.indexOf('.');
+			if (dot < 1 || !op) {
+				return null;
+			}
+			var item = {
+				table_alias: fieldKey.substring(0, dot),
+				name: fieldKey.substring(dot + 1),
+				op: op
+			};
+			if (!isNullWhereOp(op)) {
+				item.value = value;
+			}
+			return item;
+		}
+
+		function addWhereConditionUi(condition, $parent) {
+			whereNextId += 1;
+			var id = whereNextId;
+			$parent = $parent || $('#where-builder');
+			var row = $('<div class="where-condition where-builder-item" data-whereid="' + id + '"></div>');
+			var inner = $('<div class="row" style="margin:0;"></div>');
+			var fieldCol = $('<div class="col-md-4 form-group"></div>');
+			var fieldSelect = $('<select class="form-control where-field"></select>');
+			fieldCol.append(fieldSelect);
+			inner.append(fieldCol);
+
+			var opCol = $('<div class="col-md-3 form-group"></div>');
+			var opSelect = $('<select class="form-control where-op"></select>');
+			for (var i = 0; i < WHERE_OPS.length; i++) {
+				opSelect.append($('<option>', {
+					value: WHERE_OPS[i].value,
+					text: WHERE_OPS[i].label
+				}));
+			}
+			opCol.append(opSelect);
+			inner.append(opCol);
+
+			var valueCol = $('<div class="col-md-4 form-group"></div>');
+			var valueInput = $('<input type="text" class="form-control where-value" placeholder="{% trans "Value" %}">');
+			valueCol.append(valueInput);
+			inner.append(valueCol);
+
+			inner.append($('<div class="col-md-1" style="padding-top: 8px;"><a class="delete-where" href="javascript:void(0)"><i class="fa fa-times text-danger"></i></a></div>'));
+			row.append(inner);
+			$parent.append(row);
+
+			opSelect.on('change', function () {
+				toggleWhereValueInput(row);
+			});
+			row.find('.delete-where').on('click', function (e) {
+				e.preventDefault();
+				row.remove();
+			});
+
+			var selectedKey = '';
+			if (condition) {
+				selectedKey = (condition.table_alias || '') + '.' + (condition.name || '');
+				if (condition.op) {
+					opSelect.val(condition.op);
+				}
+				if (typeof condition.value !== 'undefined' && condition.value !== null) {
+					if ($.isArray(condition.value)) {
+						valueInput.val(condition.value.join(', '));
+					} else {
+						valueInput.val(condition.value);
+					}
+				}
+			}
+			toggleWhereValueInput(row);
+			loadWhereFieldOptions(fieldSelect, selectedKey);
+			refreshWhereEmptyMsg();
+		}
+
+		function addWhereGroupUi(groupDef, $parent) {
+			whereNextId += 1;
+			$parent = $parent || $('#where-builder');
+			var $group = $('<div class="where-group where-builder-item" data-whereid="' + whereNextId + '"></div>');
+			var $header = $('<div class="where-group-header"></div>');
+			$header.append($('<label>{% trans "Group" %}</label>'));
+			var $op = $('<select class="form-control where-group-operator"></select>');
+			$op.append($('<option value="AND">{% trans "AND (all)" %}</option>'));
+			$op.append($('<option value="OR">{% trans "OR (any)" %}</option>'));
+			if (groupDef && groupDef.operator) {
+				$op.val(groupDef.operator);
+			}
+			$header.append($op);
+			$header.append($('<a href="javascript:void(0)" class="add-group-condition btn btn-box-tool"><i class="fa fa-plus"></i> {% trans "Add condition" %}</a>'));
+			$header.append($('<a href="javascript:void(0)" class="delete-where-group btn btn-box-tool"><i class="fa fa-times text-danger"></i></a>'));
+			var $body = $('<div class="where-group-body"></div>');
+			$group.append($header).append($body);
+			$parent.append($group);
+			$header.find('.add-group-condition').on('click', function (e) {
+				e.preventDefault();
+				addWhereConditionUi(null, $body);
+			});
+			$header.find('.delete-where-group').on('click', function (e) {
+				e.preventDefault();
+				$group.remove();
+			});
+			var nested = (groupDef && groupDef.conditions) || [];
+			if (nested.length === 0) {
+				addWhereConditionUi(null, $body);
+			} else {
+				for (var i = 0; i < nested.length; i++) {
+					appendWhereItem(nested[i], $body);
+				}
+			}
+			refreshWhereEmptyMsg();
+		}
+
+		function appendWhereItem(item, $parent) {
+			if (item && (item.type === 'group' || (item.conditions && !item.table_alias))) {
+				addWhereGroupUi(item, $parent);
+			} else {
+				addWhereConditionUi(item, $parent);
+			}
+		}
+
+		function serializeWhere() {
+			var conditions = [];
+			$("#where-builder").children('.where-condition, .where-group').each(function () {
+				var item = serializeWhereItem($(this));
+				if (item) {
+					conditions.push(item);
+				}
+			});
+			if (conditions.length === 0) {
+				return '{}';
+			}
+			return JSON.stringify({
+				operator: $("#where-operator").val() || 'AND',
+				conditions: conditions
+			});
+		}
+
+		function pruneWhereConditions() {
+			var aliases = {};
+			getFromTablesMeta().forEach(function (ft) {
+				if (ft.table_alias) {
+					aliases[ft.table_alias] = true;
+				}
+			});
+			$("#where-builder .where-condition").each(function () {
+				var fieldKey = $(this).find('.where-field').val() || '';
+				var alias = fieldKey.split('.')[0];
+				if (!alias || !aliases[alias]) {
+					$(this).remove();
+				}
+			});
+			refreshWhereEmptyMsg();
+		}
+
+		function deserializeWhere(raw) {
+			$("#where-builder").empty();
+			whereNextId = 0;
+			if (!raw || !String(raw).trim()) {
+				$("#where-operator").val('AND');
+				refreshWhereEmptyMsg();
+				return;
+			}
+			var whereDef;
+			try {
+				whereDef = JSON.parse(raw);
+			} catch (err) {
+				whereDef = {};
+			}
+			if (!whereDef || typeof whereDef !== 'object') {
+				refreshWhereEmptyMsg();
+				return;
+			}
+			$("#where-operator").val(whereDef.operator || 'AND');
+			var conditions = whereDef.conditions || [];
+			for (var i = 0; i < conditions.length; i++) {
+				appendWhereItem(conditions[i], $('#where-builder'));
+			}
+			refreshWhereEmptyMsg();
+		}
+
 		$('.js-example-basic-single').select2();
 		$('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
 			$('.js-example-basic-single').select2();
@@ -704,16 +1223,51 @@
 		$('a[data-toggle="tab"][href="#tab-sqlview-fields"]').on('shown.bs.tab', function (e) {
 			udateFieldsTab();
 		});
+		$('a[data-toggle="tab"][href="#tab-sqlview-filters"]').on('shown.bs.tab', function (e) {
+			pruneWhereConditions();
+			$("#where-builder .where-condition").each(function () {
+				var fieldSelect = $(this).find('.where-field');
+				var current = fieldSelect.val();
+				loadWhereFieldOptions(fieldSelect, current);
+			});
+			refreshWhereEmptyMsg();
+		});
 
 		$("#add-table-button").on('click', function (e) {
 			addTableUi();
 		});
+		$("#add-where-button").on('click', function (e) {
+			e.preventDefault();
+			addWhereConditionUi();
+		});
+		$("#add-where-group-button").on('click', function (e) {
+			e.preventDefault();
+			addWhereGroupUi();
+		});
 
 		$("#all-fields").on('click', function (e) {
 			$("#field-list-table-body .form-check-input").prop('checked', true);
+			applyRequiredPk();
+			applyChosenGeometry();
 		});
 		$("#none-field").on('click', function (e) {
-			$("#field-list-table-body .form-check-input").prop('checked', false);
+			$("#field-list-table-body .form-check-input").not('[data-required-pk]').prop('checked', false);
+			applyRequiredPk();
+			applyChosenGeometry();
+		});
+		$("#view-geometry").on('change', function () {
+			applyChosenGeometry();
+		});
+		$("#view-pk").on('change', function () {
+			applyRequiredPk();
+			applyFieldAliases();
+		});
+		$("#field-list-table-body").on('change', '.selected-field', function () {
+			var $row = $(this).closest('tr');
+			if ($row.attr('data-is-geometry') === '1' && $(this).is(':checked')) {
+				$("#view-geometry").val($row.attr('data-table-alias') + '.' + $row.attr('data-field-name'));
+				applyChosenGeometry();
+			}
 		});
 		$("#id_datastore").change(function () {
 			updateDatastores($('option:selected', $(this)).val());
@@ -740,6 +1294,9 @@
 			function finishSave() {
 				$("#fields").val(serializeFields());
 				$("#from_tables").val(serializeTables());
+				$("#where_clause").val(serializeWhere());
+				$("#geometry").val(serializeGeometry());
+				$("#pk_clause").val(serializePk());
 				$('#main_form')[0].submit();
 			}
 			var hasTables = $("#from-table-list-table tbody tr.from-tables").length > 0;
@@ -758,6 +1315,7 @@
 		var fieldsHiddenInitial = $("#fields").val();
 		deserializeTables($("#from_tables").val());
 		deserializeFields(fieldsHiddenInitial);
+		deserializeWhere($("#where_clause").val());
 		if (sqlViewFieldsHiddenEmpty(fieldsHiddenInitial) && $("#from-table-list-table tbody tr.from-tables").length > 0) {
 			udateFieldsTab(undefined, function () {
 				$("#fields").val(serializeFields());

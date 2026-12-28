@@ -141,6 +141,44 @@ page_param: str = "page",page_size_param: str = "page_size",):
 _VALENCIAN_TITLE_LEGACY_KEYS = ('title-va', 'title-ca-es@valencia')
 
 
+def default_layer_abstract(layer_type, title):
+    """Resumen que se guarda cuando la capa se da de alta sin él (en el idioma activo)."""
+    if layer_type:
+        if layer_type.startswith('v_'):
+            return _('Vector layer containing information on {}').format(title)
+        elif layer_type.startswith('c_'):
+            return _('Raster layer containing information on {}').format(title)
+        elif layer_type.startswith('e_'):
+            return _('External layer providing information on {}').format(title)
+    return _('Layer containing information on {}').format(title)
+
+
+def localized_layer_abstract(layer, lang):
+    """
+    El resumen por defecto se guarda en el idioma de quien dio de alta la capa. Si el de la
+    capa es ese texto (en cualquier idioma), se devuelve en `lang`; si no, el escrito a mano.
+    """
+    from django.conf import settings
+    from django.utils import translation
+
+    abstract = layer.abstract or ''
+    if not abstract or not lang:
+        return abstract
+    langs = {'es', 'en', 'ca', 'ca-es-valencia', 'pt', 'pt-br', 'de', 'eu'}
+    langs.update(code for code, _name in settings.LANGUAGES)
+    titles = {layer.title, layer.name}
+    is_default = False
+    for code in langs:
+        with translation.override(code):
+            if any(abstract == default_layer_abstract(layer.type, t) for t in titles if t):
+                is_default = True
+                break
+    if not is_default:
+        return abstract
+    with translation.override(lang):
+        return default_layer_abstract(layer.type, layer.title or layer.name)
+
+
 def get_field_title_for_lang(field_conf, lang_id, default_name=None):
     """
     Resuelve el título de un campo para un idioma, con compatibilidad hacia atrás
@@ -321,8 +359,17 @@ def can_read_layer(request_or_user, layer):
     """
     try:
         layer = _get_layer_obj(layer)
-        if layer.public or layer.external:
+        if layer.public:
             return True
+        if layer.external:
+            # Las capas externas son de lectura libre, salvo los tipos registrados por plugins
+            # que exigen roles (p. ej. 3D Tiles protegidos). Para esos se usan los roles de
+            # gvSIG (LayerReadRole): no tienen datastore, así que el ACL de GeoServer no aplica.
+            from gvsigol_services.external_layer_types import enforces_read_roles
+            if not enforces_read_roles(layer):
+                return True
+            from gvsigol_services.authorization import PlainAuthorizationService
+            return PlainAuthorizationService().can_read_layer(request_or_user, layer)
         authz_service = get_authz_server_for_layer(layer)
         return authz_service.can_read_layer(request_or_user, layer)
     except Exception as e:
@@ -375,6 +422,54 @@ def can_manage_layer(request_or_user, layer):
         elif user.is_staff:
             user_roles = auth_backend.get_roles(request_or_user)
             return layer.layermanagerole_set.filter(role__in=user_roles).exists()
+    except Exception as e:
+        print(e)
+    return False
+
+def can_write_calculated_fields(request_or_user, layer):
+    """
+    Checks whether the user is allowed to write a calculated attribute into the
+    provided layer: superusers always, layer managers (owner or staff with the
+    manage role) and users with write permission on that specific layer. Being
+    staff is not enough on its own.
+
+    Parameters
+    ----------
+    request_or_user: Request | HttpRequest | User | str
+        A Django Request object | A DRF HttpRequest object | A Django User object | A username
+    layer: Layer | int
+        A Django Layer instance or a layer id
+    """
+    try:
+        user = _get_user(request_or_user)
+        if user is None or not user.is_authenticated:
+            return False
+        if user.is_superuser:
+            return True
+        # Checks are made against the authenticated user and never against the
+        # request: role claims live in the Django session, which may belong to
+        # a different login when the caller authenticates with a bearer token
+        if can_manage_layer(user, layer):
+            return True
+        return bool(can_write_layer(user, layer))
+    except Exception as e:
+        print(e)
+    return False
+
+def can_use_calculated_fields(request_or_user, layer):
+    """
+    Checks whether the calculator can act on the provided layer: the feature
+    has to be enabled on it, it must be a non external PostGIS layer and the
+    user needs write permissions on it.
+    """
+    try:
+        if not isinstance(layer, Layer):
+            layer = Layer.objects.get(id=layer)
+        if not layer.allow_calculated_fields or layer.external:
+            return False
+        if not layer.datastore or layer.datastore.type != 'v_PostGIS':
+            return False
+        return can_write_calculated_fields(request_or_user, layer)
     except Exception as e:
         print(e)
     return False
@@ -548,6 +643,39 @@ def create_workspace(server_id, ws_name, uri, values, username):
         gs.reload_nodes()
         return newWs
 
+def _connection_passwd(params):
+    """Devuelve la contraseña de unos params de conexión, o '' si falta/está enmascarada."""
+    if not params:
+        return ''
+    passwd = params.get('passwd', params.get('password', '')) or ''
+    if passwd == '****':
+        return ''
+    return passwd
+
+
+def _ensure_connection_password_from_cartodb(conn):
+    """
+    Si la Connection del sistema no tiene password usable, la rellena desde
+    GVSIGOL_USERS_CARTODB. Evita que datastores nuevos (p.ej. al clonar un
+    proyecto) fallen al consultar/editar features con 'no password supplied'.
+    """
+    dbpassword = settings.GVSIGOL_USERS_CARTODB.get('dbpassword', '') or ''
+    if not dbpassword:
+        return conn
+    try:
+        params = conn.get_connection_params()
+    except Exception:
+        return conn
+    if _connection_passwd(params):
+        return conn
+    params['passwd'] = dbpassword
+    # Normalizar: preferimos 'passwd' (clave usada por GeoServer/PostGIS en gvsigol)
+    params.pop('password', None)
+    conn.connection_params = json.dumps(params)
+    conn.save()
+    return conn
+
+
 def get_system_connection():
     """
     Obtiene la conexión del sistema para datastores automáticos de usuarios.
@@ -555,6 +683,7 @@ def get_system_connection():
     haber sido creada por la migración 0088_create_system_connection.
     
     Busca una conexión existente con los mismos parámetros (host, port, database, user).
+    Prefiere conexiones con password; si la encontrada no tiene, la rellena desde settings.
     
     Returns:
         Connection: La conexión del sistema
@@ -569,6 +698,7 @@ def get_system_connection():
     
     # Buscar conexión existente con los mismos parámetros de conexión
     # Puede ser una conexión migrada (con_database_host) o del sistema (con_system_database_host)
+    candidates = []
     for conn in Connection.objects.filter(type='PostGIS'):
         try:
             params = conn.get_connection_params()
@@ -576,10 +706,14 @@ def get_system_connection():
                 str(params.get('port')) == str(dbport) and 
                 params.get('database') == dbname and 
                 params.get('user') == dbuser):
-                # Encontrada conexión con los mismos parámetros
-                return conn
-        except:
+                candidates.append((conn, _connection_passwd(params)))
+        except Exception:
             continue
+
+    if candidates:
+        # Preferir una Connection que ya tenga password
+        candidates.sort(key=lambda item: bool(item[1]), reverse=True)
+        return _ensure_connection_password_from_cartodb(candidates[0][0])
     
     # No se encontró ninguna conexión compatible
     raise Connection.DoesNotExist(
@@ -596,7 +730,8 @@ def create_datastore(username, ds_name, ws):
     ds_type = 'v_PostGIS'
     description = 'BBDD ' + ds_name
 
-    # Obtener la conexión del sistema (debe existir, creada por migración)
+    # Obtener la conexión del sistema (debe existir, creada por migración).
+    # get_system_connection garantiza password usable cuando está en settings.
     connection = get_system_connection()
     
     # Los parámetros de conexión para GeoServer (incluyen schema)
@@ -675,6 +810,34 @@ def is_protected_database_schema(schema_name):
     return schema_name.lower() in PROTECTED_DATABASE_SCHEMAS
 
 
+_PLAIN_SCHEMA_RE = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
+
+
+def _schema_key(params, schema):
+    return (str(params.get('host') or '').lower(), str(params.get('port') or '5432'),
+            str(params.get('database') or params.get('dbname') or ''), (schema or '').lower())
+
+
+def datastores_sharing_schema(datastore):
+    """Otros almacenes que usan el mismo esquema de la misma base de datos que datastore."""
+    try:
+        params = datastore.get_connection_params_dict()
+    except Exception:
+        return []
+    if not params.get('host'):
+        return []
+    key = _schema_key(params, datastore.get_schema_name())
+    sharing = []
+    for other in Datastore.objects.exclude(id=datastore.id).select_related('workspace', 'connection'):
+        try:
+            other_params = other.get_connection_params_dict()
+        except Exception:
+            continue
+        if other_params.get('host') and _schema_key(other_params, other.get_schema_name()) == key:
+            sharing.append(other)
+    return sharing
+
+
 #TODO: llevar al paquete del core
 def delete_schema_for_datastore(connection_params):
     host = connection_params.get('host')
@@ -688,6 +851,10 @@ def delete_schema_for_datastore(connection_params):
         logger.warning(
             "Blocked attempt to delete protected database schema '%s'", schema
         )
+        return False
+    # El nombre va sin comillas en el SQL (como al crearlo): solo se aceptan identificadores simples
+    if not schema or not _PLAIN_SCHEMA_RE.match(schema):
+        logger.warning("Blocked attempt to delete schema with an unexpected name: %r", schema)
         return False
 
     connection = get_connection(host, port, database, user, passwd)
@@ -725,7 +892,11 @@ def get_minmax_query(host, port, schema, database, user, password, layer, field)
     cursor = conn.cursor()
 
     try:
-        sql = 'SELECT MIN("' + field + '") AS MinValue, MAX("' + field + '") AS MaxValue FROM ' + schema + '.' + layer + ' WHERE "' + field + '" IS NOT NULL;'
+        # field llega del cliente: se escapa como identificador (antes se concatenaba
+        # entre comillas sin escapar -> inyección SQL). Para nombres válidos el SQL es idéntico.
+        sql = sqlbuilder.SQL(
+            'SELECT MIN({f}) AS MinValue, MAX({f}) AS MaxValue FROM ' + schema + '.' + layer + ' WHERE {f} IS NOT NULL;'
+        ).format(f=sqlbuilder.Identifier(field))
 
         cursor.execute(sql);
         rows = cursor.fetchall()
@@ -783,14 +954,14 @@ def get_resources_dir(layer_id, resource_type):
         # makedirs permissions are umasked, so we need to explicitly set permissions afterwards
         for root, dirs, _ in os.walk(os.path.join(MEDIA_ROOT, resource_dir , str(layer_id)), followlinks=True):
             for d in dirs:
-                os.chmod(os.path.join(root, d), 0o0750)
+                os.chmod(os.path.join(root, d), settings.FOLDER_DEFAULT_PERMISSIONS)
     return the_path
 
 def get_historic_resources_dir(path, layer_id):
     historic_base_path = os.path.join(MEDIA_ROOT, 'historic_resources')
     if not os.path.exists(historic_base_path):
         os.makedirs(historic_base_path)
-        os.chmod(historic_base_path, 0o0750)
+        os.chmod(historic_base_path, settings.FOLDER_DEFAULT_PERMISSIONS)
     
     if not os.path.isabs(path):
         path = os.path.join(MEDIA_ROOT, path)
@@ -802,7 +973,7 @@ def get_historic_resources_dir(path, layer_id):
         # makedirs permissions are umasked, so we need to explicitly set permissions afterwards
         for root, dirs, _ in os.walk(os.path.join(MEDIA_ROOT, 'historic_resources' , str(layer_id)), followlinks=True):
             for d in dirs:
-                os.chmod(os.path.join(root, d), 0o0750)
+                os.chmod(os.path.join(root, d), settings.FOLDER_DEFAULT_PERMISSIONS)
     return historic_path
 
 def get_resource_type(content_type):
@@ -893,17 +1064,17 @@ def get_layer_img(layerid, filename):
         if(suffix is not None and len(suffix) > 0):
             ext = suffix[-1]
         filename = m.hexdigest() + "." + ext
-        path_ = settings.MEDIA_ROOT + "images/" + filename
-        url = settings.MEDIA_URL + "images/" + filename
+        path_ = os.path.join(settings.MEDIA_ROOT, "images", filename)
+        url = settings.MEDIA_URL.rstrip('/') + "/images/" + filename
         url = url.replace(settings.BASE_URL, '')
     else:
         suffix_list = ['png', 'jpg', 'jpeg', 'gif', 'tif', 'svg']
         filename = m.hexdigest()
         for ext in suffix_list:
             test = filename + "." + ext
-            path_ = settings.MEDIA_ROOT + "images/" + test
+            path_ = os.path.join(settings.MEDIA_ROOT, "images", test)
             if os.path.exists(path_):
-                url = settings.MEDIA_URL + "images/" + test
+                url = settings.MEDIA_URL.rstrip('/') + "/images/" + test
                 url = url.replace(settings.BASE_URL, '')
                 break
             else:
@@ -926,6 +1097,144 @@ def get_exception(code, msg):
     response = HttpResponse(msg)
     response.status_code = code
     return response
+
+
+_ENUM_LIKE_FIELD_TYPES = {
+    'enumeration', 'multiple_enumeration', 'multiple enumeration',
+    'form', 'cd_json', 'cd json',
+}
+_NUMERIC_FIELD_TYPES = {
+    'integer', 'bigint', 'smallint', 'double', 'double precision',
+    'numeric', 'decimal', 'real', 'float', 'float4', 'float8',
+    'int2', 'int4', 'int8', 'serial', 'bigserial', 'smallserial',
+}
+_TEXT_FIELD_TYPES = {
+    'character varying', 'character_varying', 'varchar', 'character',
+    'char', 'text',
+}
+_NUMERIC_CALCULATION_HINTS = (
+    'area', 'length', 'perimeter', 'longitud', 'perimetro',
+    'coord', 'st_x', 'st_y', 'st_z', 'gol_area', 'calc_area',
+    'calc_length', 'calc_perimeter',
+)
+_TEXT_CALCULATION_HINTS = (
+    'geocoder', 'address', 'direccion', 'cartociudad',
+)
+
+
+def _normalize_field_type(field_type):
+    return ' '.join((field_type or '').strip().lower().replace('-', '_').replace('_', ' ').split())
+
+
+def get_field_calculation_conflict(field_type, calculation, calculation_label=None):
+    """
+    Return an error message when a calculated trigger is not compatible with
+    the chosen field type (e.g. enumeration + area), or None if valid.
+    """
+    if not calculation:
+        return None
+    ftype = _normalize_field_type(field_type)
+    calc_text = ' '.join(filter(None, [calculation, calculation_label])).lower()
+    conflict_msg = _('There is a conflict between the field type and the selected trigger.')
+
+    if ftype in _ENUM_LIKE_FIELD_TYPES or ftype.replace(' ', '_') in _ENUM_LIKE_FIELD_TYPES:
+        return conflict_msg
+
+    if any(hint in calc_text for hint in _NUMERIC_CALCULATION_HINTS):
+        if ftype not in _NUMERIC_FIELD_TYPES:
+            return conflict_msg
+
+    if any(hint in calc_text for hint in _TEXT_CALCULATION_HINTS):
+        if ftype not in _TEXT_FIELD_TYPES:
+            return conflict_msg
+
+    return None
+
+
+def is_numeric_field_type(field_type):
+    return _normalize_field_type(field_type) in _NUMERIC_FIELD_TYPES
+
+
+def is_integer_field_type(field_type):
+    ftype = _normalize_field_type(field_type)
+    return ftype in {
+        'integer', 'bigint', 'smallint', 'serial', 'bigserial', 'smallserial',
+        'int2', 'int4', 'int8',
+    }
+
+
+def set_field_enumeration_type(layer_def, multiple=False):
+    """
+    Override the logical field type to enumeration while preserving the
+    underlying PostgreSQL type in db_type.
+    """
+    if layer_def.get('db_type') is None:
+        layer_def['db_type'] = layer_def.get('type')
+    if multiple:
+        layer_def['type'] = 'multiple_enumeration'
+    else:
+        layer_def['type'] = 'enumeration'
+
+
+def normalize_property_value_for_column(value, column_info):
+    """
+    Coerce feature property values to match the PostgreSQL column type.
+    Raises ValueError when the value cannot be stored in the column.
+    """
+    if column_info is None:
+        return value
+
+    db_type = column_info.get('type')
+    if value is None:
+        return None
+
+    if value == '':
+        if is_numeric_field_type(db_type):
+            return None
+        return value
+
+    if not is_numeric_field_type(db_type):
+        return value
+
+    if isinstance(value, bool):
+        raise ValueError(
+            _('Value "{value}" is not valid for numeric field "{field}".').format(
+                value=value, field=column_info.get('name', ''))
+        )
+
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        if is_integer_field_type(db_type):
+            return int(value)
+        return float(value)
+
+    if isinstance(value, str):
+        stripped = value.strip()
+        if stripped == '':
+            return None
+        try:
+            if is_integer_field_type(db_type):
+                return int(stripped)
+            return float(stripped)
+        except (ValueError, TypeError):
+            raise ValueError(
+                _('Value "{value}" is not valid for numeric field "{field}".').format(
+                    value=value, field=column_info.get('name', ''))
+            )
+
+    return value
+
+
+def normalize_properties_for_db(properties, table_info, skip_fields=None):
+    skip_fields = skip_fields or set()
+    normalized = {}
+    for key, value in properties.items():
+        if key in skip_fields:
+            normalized[key] = value
+            continue
+        column_info = table_info.get_column_info(key)
+        normalized[key] = normalize_property_value_for_column(value, column_info)
+    return normalized
+
 
 def check_schema_exists(schema):
     dbhost = settings.GVSIGOL_USERS_CARTODB['dbhost']
@@ -999,6 +1308,71 @@ def set_time_enabled(server, layer):
                 time_resolution = time_resolution + (int(layer.time_resolution_second))
         server.setTimeEnabled(layer.datastore.workspace.name, layer.datastore.name, layer.datastore.type, layer.name, layer.time_enabled, layer.time_enabled_field, layer.time_enabled_endfield, layer.time_presentation, time_resolution, layer.time_default_value_mode, layer.time_default_value)
 
+def get_layer_source_table(layer):
+    """Nombre de la tabla o vista de la base de datos en la que se basa una capa vectorial."""
+    return layer.source_name if layer.source_name else layer.name
+
+
+def get_clone_vector_layers(project):
+    """
+    Capas vectoriales PostGIS que se clonan al clonar el proyecto: las de sus grupos
+    de capas que no son de capas base (los grupos de capas base se referencian).
+    """
+    layers = []
+    for prj_lg in project.projectlayergroup_set.filter(baselayer_group=False).select_related('layer_group'):
+        for lyr in prj_lg.layer_group.layer_set.all():
+            if not lyr.external and lyr.type == 'v_PostGIS':
+                layers.append(lyr)
+    return layers
+
+
+def check_clone_to_datastore(project, target_datastore):
+    """
+    Comprueba si las capas vectoriales del proyecto se pueden clonar apuntando a un
+    datastore existente (CloneConf.LAYER_REPOINT) sin copiar datos.
+
+    Para cada capa, el esquema del datastore de destino debe tener una tabla, vista,
+    vista materializada o tabla remota con el mismo nombre que la tabla de origen, y en
+    el workspace de destino no puede haber ya una capa con ese nombre.
+
+    Devuelve la lista de errores encontrados (vacía si se puede clonar).
+    """
+    errors = []
+    if target_datastore.type != 'v_PostGIS':
+        return [_('The target datastore must be a PostGIS datastore')]
+
+    tables = {}
+    for lyr in get_clone_vector_layers(project):
+        tables.setdefault(get_layer_source_table(lyr), []).append(lyr)
+
+    schema = target_datastore.get_schema_name()
+    try:
+        i, _params = target_datastore.get_db_connection()
+    except Exception as e:
+        logger.exception('Could not connect to datastore %s', target_datastore)
+        return [_('Could not connect to the database of the target datastore: {error}').format(error=str(e))]
+    try:
+        for table, lyrs in sorted(tables.items()):
+            if len(lyrs) > 1:
+                errors.append(_('Layers {layers} use the same table "{table}" and cannot be published twice in the same workspace').format(
+                    layers=', '.join(l.name for l in lyrs), table=table))
+            i.cursor.execute("""
+                SELECT 1 FROM pg_catalog.pg_class c
+                JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+                WHERE n.nspname = %s AND c.relname = %s
+                AND c.relkind IN ('r', 'v', 'm', 'f', 'p')
+                """, [schema, table])
+            if i.cursor.rowcount < 1:
+                errors.append(_('Table or view "{schema}.{table}" does not exist in the target datastore (layer {layer})').format(
+                    schema=schema, table=table, layer=lyrs[0].name))
+            if Layer.objects.filter(name=table, datastore__workspace=target_datastore.workspace).exists():
+                errors.append(_('A layer named "{layer}" already exists in workspace "{workspace}"').format(
+                    layer=table, workspace=target_datastore.workspace.name))
+    finally:
+        i.close()
+    return errors
+
+
 def clone_layer(target_datastore, layer, layer_group, clone_conf=None):
     old_id = layer.pk
     old_name = layer.name
@@ -1016,22 +1390,27 @@ def clone_layer(target_datastore, layer, layer_group, clone_conf=None):
             new_layer_instance._cloned_from_instance = Layer.objects.get(id=old_id)
             return new_layer_instance
     elif layer.type == 'v_PostGIS':
-        if clone_conf.vector_lyrs == CloneConf.LAYER_CLONE:
-            # create the table
-            dbhost = settings.GVSIGOL_USERS_CARTODB['dbhost']
-            dbport = settings.GVSIGOL_USERS_CARTODB['dbport']
-            dbname = settings.GVSIGOL_USERS_CARTODB['dbname']
-            dbuser = settings.GVSIGOL_USERS_CARTODB['dbuser']
-            dbpassword = settings.GVSIGOL_USERS_CARTODB['dbpassword']
-            i = Introspect(database=dbname, host=dbhost, port=dbport, user=dbuser, password=dbpassword)
-            table_name = layer.source_name if layer.source_name else layer.name
-            schema_name = layer.datastore.name
-            try:
-                schema_name = json.loads(layer.datastore.connection_params)["schema"]
-            except:
-                pass
-            new_table_name = i.clone_table(schema_name, table_name, target_datastore.name, table_name, copy_data=clone_conf.copy_data)
-            i.close()
+        if clone_conf.vector_lyrs in (CloneConf.LAYER_CLONE, CloneConf.LAYER_REPOINT):
+            if clone_conf.vector_lyrs == CloneConf.LAYER_REPOINT:
+                # no se copia nada: la capa apunta a la tabla o vista del mismo
+                # nombre que ya existe en el datastore de destino
+                new_table_name = get_layer_source_table(layer)
+                if Layer.objects.filter(name=new_table_name, datastore__workspace=target_datastore.workspace).exists():
+                    raise Exception(_('A layer named "{layer}" already exists in workspace "{workspace}"').format(
+                        layer=new_table_name, workspace=target_datastore.workspace.name))
+            else:
+                # create the table
+                dbhost = settings.GVSIGOL_USERS_CARTODB['dbhost']
+                dbport = settings.GVSIGOL_USERS_CARTODB['dbport']
+                dbname = settings.GVSIGOL_USERS_CARTODB['dbname']
+                dbuser = settings.GVSIGOL_USERS_CARTODB['dbuser']
+                dbpassword = settings.GVSIGOL_USERS_CARTODB['dbpassword']
+                i = Introspect(database=dbname, host=dbhost, port=dbport, user=dbuser, password=dbpassword)
+                table_name = get_layer_source_table(layer)
+                schema_name = layer.datastore.get_schema_name() if hasattr(layer.datastore, 'get_schema_name') else layer.datastore.name
+                target_schema = target_datastore.get_schema_name() if hasattr(target_datastore, 'get_schema_name') else target_datastore.name
+                new_table_name = i.clone_table(schema_name, table_name, target_schema, table_name, copy_data=clone_conf.copy_data)
+                i.close()
 
             from gvsigol_services import views
             server = geographic_servers.get_instance().get_server_by_id(target_datastore.workspace.server.id)
@@ -1049,7 +1428,7 @@ def clone_layer(target_datastore, layer, layer_group, clone_conf=None):
                 new_name = base_name
                 i = 1
                 salt = ''
-                while Layer.objects.filter(name=layer.name, datastore=target_datastore).exists():
+                while Layer.objects.filter(name=new_name, datastore=target_datastore).exists():
                     new_name = base_name + '_' + str(i) + salt
                     i = i + 1
                     if (i%1000) == 0:
@@ -1210,6 +1589,14 @@ def set_layer_permissions(layer, is_public, assigned_read_roles, assigned_write_
     authz = gs.getAuthorizationService()
     authz.set_layer_permissions(layer, is_public, assigned_read_roles, assigned_write_roles, assigned_manage_roles)
 
+def set_external_layer_manage_roles(layer, assigned_manage_roles):
+    admin_role = auth_backend.get_admin_role()
+    all_roles = auth_backend.get_all_roles()
+    LayerManageRole.objects.filter(layer=layer).delete()
+    for role in list(assigned_manage_roles) + [admin_role]:
+        if role in all_roles:
+            LayerManageRole.objects.get_or_create(layer=layer, role=role)
+
 def set_layergroup_permissions(layergroup, assigned_includeinproject_roles, assigned_manage_roles):
     admin_role = auth_backend.get_admin_role()
     assigned_includeinproject_roles.append(admin_role)
@@ -1246,6 +1633,7 @@ def get_layer_checked_roles_from_user_input(layer_read_roles, layer_write_roles,
     admin_roles = [ auth_backend.get_admin_role()]
     for role in role_list:
         if role['name'] not in admin_roles:
+            role['external'] = False
             for layer_read_role in layer_read_roles:
                 if layer_read_role == role['name']:
                     role['read_checked'] = True
@@ -1328,11 +1716,12 @@ def get_layerread_by_role(role):
 
 def set_default_permissions(file_path):
     """
-    Sets the default permissions to the provided file. We set 0o644
-    so that the web server (e.g. Apache running as www-data) can read
-    the files served as public media (thumbnails, etc.).
+    Apply FILE_DEFAULT_PERMISSIONS to a file created under MEDIA.
+    Default is 0o640 (owner read/write, group read). Environments where
+    another user must read the file (Apache, GeoServer on NFS) override
+    the setting, for example to 0o666.
     """
-    os.chmod(file_path, 0o644)
+    os.chmod(file_path, settings.FILE_DEFAULT_PERMISSIONS)
 
 def get_datastore_name(username):
     """
@@ -1401,20 +1790,11 @@ def _cleanup_layer_database_triggers(layer):
             try:
                 # Forzar desinstalación del trigger de la base de datos
                 if lt.layer.datastore and lt.layer.datastore.connection:
-                    schema, table = lt.get_schema_and_table()
-                    i, params = lt.layer.datastore.connection.get_db_connection()
-                    if i:
-                        try:
-                            drop_trigger_sql = lt.trigger.generate_drop_trigger_sql(schema, table)
-                            drop_function_sql = lt.trigger.generate_drop_function_sql(schema, table)
-                            i.cursor.execute(drop_trigger_sql)
-                            i.cursor.execute(drop_function_sql)
-                            i.conn.commit()
-                            logger.info(f"Trigger {lt.trigger.name} desinstalado de capa {layer.name}")
-                        except Exception as e:
-                            logger.warning(f"Error ejecutando SQL de desinstalación para {lt.trigger.name}: {e}")
-                        finally:
-                            i.close()
+                    ok, msg = lt.force_uninstall()
+                    if ok:
+                        logger.info(f"Trigger {lt.trigger.name} desinstalado de capa {layer.name}")
+                    else:
+                        logger.warning(f"Error ejecutando SQL de desinstalación para {lt.trigger.name}: {msg}")
             except Exception as e:
                 logger.warning(f"Error desinstalando trigger {lt.trigger.name} de capa {layer.name}: {e}")
     except Exception as e:
@@ -1477,7 +1857,9 @@ def delete_datastore_elements(ds, gs=None):
         except Exception as e:
             logger.warning(f"Error limpiando triggers para capa {l.name}: {e}")
 
-    Datastore.objects.all().filter(name=ds.name).delete()
+    # Solo este almacén: el nombre se repite en otros espacios de trabajo (borrar por nombre
+    # eliminaba también esos almacenes y, en cascada, sus capas)
+    Datastore.objects.filter(id=ds.id).delete()
     if ds.type == 'c_ImageMosaic':
         got_params = json.loads(ds.connection_params)
         mosaic_url = got_params["url"].replace("file://", "")
@@ -1511,7 +1893,9 @@ def _workspace_delete(ws, delete_data=False, reload_nodes=False):
                 delete_datastore_elements(ds, gs=gs)
             except:
                 logger.exception("Error deleting datastore")
-        gs.deleteWorkspace(ws)
+        if not gs.deleteWorkspace(ws) and gs.getWorkspace(ws.name):
+            logger.error("Workspace %s could not be deleted from the map server", ws.name)
+            raise Exception("Workspace could not be deleted from the map server: {0}".format(ws.name))
         ws.delete()
         if reload_nodes:
             gs.reload_nodes()
@@ -1544,6 +1928,95 @@ def getUserAuthSession(request):
 
 
 PIXEL_SIZE_M = 0.00028  # 0.28 mm
+# WGS84 degrees → meters. OpenLayers uses the same value (2 * pi * 6378137 / 360).
+WGS84_METERS_PER_DEGREE = 111319.49079327358
+_GEOGRAPHIC_WMTS_EPSG = ('EPSG:4326', 'EPSG:4258', 'EPSG:4269')
+
+
+def normalize_wmts_projection(crs):
+    """Map a WMTS SupportedCRS to an EPSG code OpenLayers can transform.
+
+    INSPIRE quad grids advertise WGS84 longitude/latitude as ``CRS:84`` or as an
+    OGC URI such as ``http://www.opengis.net/def/crs/OGC/1.3/CRS84``. OpenLayers
+    has no transform for those identifiers. Its EPSG:4326 axis order is lon/lat,
+    the same order those tile matrices use.
+    """
+    if not crs:
+        return crs
+    text = str(crs).strip()
+    if re.search(r'(^|[/:])CRS:?84$', text, re.IGNORECASE):
+        return 'EPSG:4326'
+    if 'EPSG' in text.upper():
+        match = re.search(r'(\d+)\s*$', text)
+        if match:
+            return 'EPSG:{0}'.format(match.group(1))
+    return text
+
+
+def wmts_meters_per_unit(projection):
+    """CRS units for ScaleDenominator → resolution. Meters for projected CRS."""
+    if projection in _GEOGRAPHIC_WMTS_EPSG:
+        return WGS84_METERS_PER_DEGREE
+    return 1.0
+
+
+def repair_geographic_wmts_tile_grid(tile_grid, projection):
+    """Fix a geographic grid whose resolutions were stored in meters per pixel.
+
+    ScaleDenominator * 0.00028 is meters/pixel. Older wmts_options kept that
+    value for CRS:84 while origins stayed in degrees, so OpenLayers could not
+    place the tiles. Already-correct degree resolutions (well under 10 deg/px)
+    are left unchanged.
+    """
+    if not isinstance(tile_grid, dict) or projection not in _GEOGRAPHIC_WMTS_EPSG:
+        return tile_grid
+    resolutions = tile_grid.get('resolutions') or []
+    if not resolutions:
+        return tile_grid
+    try:
+        max_res = max(float(r) for r in resolutions)
+    except (TypeError, ValueError):
+        return tile_grid
+    if max_res > 10:
+        tile_grid['resolutions'] = [float(r) / WGS84_METERS_PER_DEGREE for r in resolutions]
+    extent = tile_grid.get('extent')
+    invalid_extent = (
+        not isinstance(extent, (list, tuple)) or len(extent) != 4 or
+        (extent[2] - extent[0]) > 360.1 or (extent[3] - extent[1]) > 180.1 or
+        extent[0] < -180.1 or extent[2] > 180.1 or
+        extent[1] < -90.1 or extent[3] > 90.1
+    )
+    if invalid_extent:
+        tile_grid['extent'] = [-180.0, -90.0, 180.0, 90.0]
+    return tile_grid
+
+
+def _normalize_wmts_option_projections(wmts_options):
+    if not isinstance(wmts_options, dict):
+        return wmts_options
+    if wmts_options.get('projection'):
+        wmts_options['projection'] = normalize_wmts_projection(wmts_options['projection'])
+    tile_grids = wmts_options.get('tileGrids')
+    if isinstance(tile_grids, dict):
+        for tms in tile_grids.values():
+            if isinstance(tms, dict) and tms.get('projection'):
+                tms['projection'] = normalize_wmts_projection(tms['projection'])
+    return wmts_options
+
+
+def _repair_wmts_option_grids(wmts_options):
+    if not isinstance(wmts_options, dict):
+        return wmts_options
+    if isinstance(wmts_options.get('tileGrid'), dict):
+        repair_geographic_wmts_tile_grid(
+            wmts_options['tileGrid'], wmts_options.get('projection'))
+        wmts_options['tileMatrixSet'] = wmts_options['tileGrid']
+    tile_grids = wmts_options.get('tileGrids')
+    if isinstance(tile_grids, dict):
+        for tms in tile_grids.values():
+            if isinstance(tms, dict) and isinstance(tms.get('tileGrid'), dict):
+                repair_geographic_wmts_tile_grid(tms['tileGrid'], tms.get('projection'))
+    return wmts_options
 
 def _is_generic_wms_default_style_name(name, layer_name=None):
     if not name:
@@ -1635,12 +2108,7 @@ def get_wmts_options(
 
     def _normalize_projection(crs):
         """Normalize CRS to EPSG:xxxx format"""
-        if crs and "EPSG" in crs and ":" in crs:
-            parts = crs.split(":")
-            code = parts[-1]
-            if code.isdigit():
-                return f"EPSG:{code}"
-        return crs
+        return normalize_wmts_projection(crs)
 
     # TileMatrixSet & tileGrid
     tile_grids = {}
@@ -1660,8 +2128,10 @@ def get_wmts_options(
         # matrixIds (identifiers tal cual)
         matrix_ids = [m.identifier for m in matrices]
 
-        # resolutions (m/px) = ScaleDenominator * 0.00028
-        resolutions = [m.scaledenominator * PIXEL_SIZE_M for m in matrices]
+        # ScaleDenominator * 0.28 mm is meters/pixel. Geographic grids need degrees.
+        projection = _normalize_projection(getattr(tms, "crs", None))
+        meters_per_unit = wmts_meters_per_unit(projection)
+        resolutions = [m.scaledenominator * PIXEL_SIZE_M / meters_per_unit for m in matrices]
 
 
         #tile_sizes = [[m.tilewidth, m.tileheight] for m in matrices]
@@ -1699,7 +2169,7 @@ def get_wmts_options(
 
                     if idx == len(matrices) - 1: # use the most detailed matrix to calculate the extent
                         scale_denominator = tms.tilematrix[m.identifier].scaledenominator
-                        res = scale_denominator * PIXEL_SIZE_M
+                        res = scale_denominator * PIXEL_SIZE_M / meters_per_unit
                         origin = _parse_tlc(matrices[idx].topleftcorner)
                         tile_w = int(matrices[idx].tilewidth)
                         tile_h = int(matrices[idx].tileheight)
@@ -1742,8 +2212,6 @@ def get_wmts_options(
             miny = origin[1] - mh * tile_h * res0
             extent = [origin[0], miny, maxx, origin[1]]
 
-        # Normalizar proyección
-        projection = _normalize_projection(getattr(tms, "crs", None))
         tile_grid = {
                 "origin": None,
                 "origins": origins,
@@ -1815,7 +2283,15 @@ def _normalize_wmts_style_identifier_for_kvp(wmts_options):
         wmts_options.pop('style', None)
 
 
-def wmts_options_for_openlayers(wmts_options, format=None, style=None, layer_styles=None, tilematrixsetname=None, projection=None):
+def wmts_options_for_openlayers(
+    wmts_options,
+    format=None,
+    style=None,
+    layer_styles=None,
+    tilematrixsetname=None,
+    projection=None,
+    gwc_cached=False,
+):
     if wmts_options.get('styles') is None:
         wmts_options['styles'] = {}
     _normalize_wmts_style_identifier_for_kvp(wmts_options)
@@ -1866,39 +2342,61 @@ def wmts_options_for_openlayers(wmts_options, format=None, style=None, layer_sty
             wmts_options['styles'] = new_styles
     else:
         wmts_options.pop('style', None)
+    if gwc_cached:
+        from gvsigol_services.rest_geowebcache import GWC_EXTERNAL_WMS_MIME_FORMAT
+        format = GWC_EXTERNAL_WMS_MIME_FORMAT
     if format:
-        fmts = wmts_options.get("formats")
-        if isinstance(fmts, (list, tuple)) and fmts and format not in fmts:
-            format = next((f for f in fmts if "png" in f.lower()), fmts[0])
+        if not gwc_cached:
+            fmts = wmts_options.get("formats")
+            if isinstance(fmts, (list, tuple)) and fmts and format not in fmts:
+                format = next((f for f in fmts if "png" in f.lower()), fmts[0])
         wmts_options['format'] = format
         try:
             del wmts_options['formats']
         except Exception:
             pass
 
+    _normalize_wmts_option_projections(wmts_options)
+    _repair_wmts_option_grids(wmts_options)
+
     tilematrixset = None
-    if tilematrixsetname and wmts_options.get('tileGrids', {}).get(tilematrixsetname):
-        tilematrixset = wmts_options['tileGrids'][tilematrixsetname]
+    tile_grids = wmts_options.get('tileGrids') or {}
+    if tilematrixsetname and tile_grids.get(tilematrixsetname):
+        tilematrixset = tile_grids[tilematrixsetname]
     elif projection:
-        for tms_name, tms in wmts_options.get('tileGrids', {}).items():
+        for tms_name, tms in tile_grids.items():
             if tms.get('projection') == projection:
                 tilematrixset = tms
                 tilematrixsetname = tms_name
                 break
-        if not tilematrixset: # if not compatible matrixset is found, assume EPSG:3857
-            for tms_name, tms in wmts_options.get('tileGrids', {}).items():
-                if tms.get('projection') == 'EPSG:3857' or tms.get('projection') == 'EPSG:900913':
+        if not tilematrixset:  # prefer WebMercator when map CRS is unsupported
+            for tms_name, tms in tile_grids.items():
+                if tms.get('projection') in ('EPSG:3857', 'EPSG:900913'):
                     tilematrixset = tms
                     tilematrixsetname = tms_name
                     break
+
+    # Last resort: any usable matrix set (e.g. ArcGIS WMTS only in EPSG:25830).
+    # OpenLayers will reproject onto the map view CRS when they differ.
+    if not tilematrixset:
+        for tms_name, tms in tile_grids.items():
+            if tms and tms.get('tileGrid'):
+                tilematrixset = tms
+                tilematrixsetname = tms_name
+                break
 
     if tilematrixset:
         wmts_options['matrixSet'] = tilematrixsetname
         wmts_options['tileGrid'] = tilematrixset['tileGrid']
         wmts_options['tileMatrixSet'] = tilematrixset['tileGrid']
         wmts_options['projection'] = tilematrixset['projection']
-        del wmts_options['tileGrids']
-        del wmts_options['matrixSets']
+        wmts_options.pop('tileGrids', None)
+        wmts_options.pop('matrixSets', None)
+
+    # Flattened options (already stored) skip the selection above. CRS:84 URIs and
+    # meter resolutions on a geographic grid still have to be readable by OpenLayers.
+    _normalize_wmts_option_projections(wmts_options)
+    _repair_wmts_option_grids(wmts_options)
 
     _normalize_wmts_style_identifier_for_kvp(wmts_options)
     return wmts_options

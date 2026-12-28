@@ -22,13 +22,14 @@
 '''
 from xml.dom import ValidationErr
 from .models import Workspace, Datastore, Layer, LayerGroup, Server, ServiceUrl, SqlView, Connection, ConnectionRole
-from django.utils.translation import gettext as _, gettext_lazy
+from django.utils.translation import gettext_lazy as _, gettext_lazy
 from gvsigol_services import geographic_servers
 from django import forms
 from django.db import models as db_models
 import string
 import random
 import json
+import re
 from django.conf import settings as django_settings
 from gvsigol.settings import EXTERNAL_LAYER_SUPPORTED_TYPES
 from django.core.exceptions import ValidationError
@@ -39,6 +40,9 @@ from gvsigol_core import utils as core_utils
 EXTERNAL_LAYER_LABELS = {
     'MVT': 'Vector tiles (MVT)'
 }
+
+#: Tipos que solo se mantienen para las capas que ya existen (no se ofrecen al crear)
+RETIRED_EXTERNAL_LAYER_TYPES = ('Bing',)
 
 external_layer_supported_types = tuple(
     (x, EXTERNAL_LAYER_LABELS.get(x, x)) for x in EXTERNAL_LAYER_SUPPORTED_TYPES
@@ -153,6 +157,12 @@ class DatastoreForm(forms.Form):
     def __init__(self, *args, **kwargs):
         user = kwargs.pop('user', None)
         super(DatastoreForm, self).__init__(*args, **kwargs)
+
+        # El personal solo crea almacenes en sus espacios de trabajo (antes solo se filtraba la
+        # lista del formulario; ahora también se rechaza al guardar)
+        if user and not user.is_superuser:
+            self.fields['workspace'].queryset = Workspace.objects.filter(
+                created_by__exact=user.username).order_by('name')
         
         # Filtrar conexiones según permisos del usuario
         if user:
@@ -386,6 +396,17 @@ class ExternalLayerForm(forms.ModelForm):
     def __init__(self, request, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['layer_group'].queryset = get_user_layergroups(request).order_by('name').distinct()
+        # Bing ya no se ofrece para capas nuevas (03/12: sin cuentas gratuitas de Microsoft).
+        # Se conserva al editar una capa Bing existente: la edición toma el tipo del formulario.
+        current = None
+        if self.instance is not None and self.instance.pk:
+            current = self.instance.type
+        elif self.is_bound:
+            current = self.data.get('type')
+        if current not in RETIRED_EXTERNAL_LAYER_TYPES:
+            self.fields['type'].choices = [
+                c for c in self.fields['type'].choices if c[0] not in RETIRED_EXTERNAL_LAYER_TYPES
+            ]
 
 class ServiceUrlForm(forms.ModelForm):
     class Meta:
@@ -399,11 +420,14 @@ class ServiceUrlForm(forms.ModelForm):
 class SqlViewForm(forms.ModelForm):
     class Meta:
         model = SqlView
-        fields = ['datastore', 'name', 'from_tables', 'fields']
+        fields = ['datastore', 'name', 'from_tables', 'fields', 'where_clause']
     datastore = forms.ModelChoiceField(label=_('Datastore'), required=True, queryset=None, widget=forms.Select(attrs={'class' : 'form-control js-example-basic-single'}))
     name = forms.CharField(label=_('Name'), required=True, widget=forms.TextInput(attrs={'class' : 'form-control'}))
     from_tables = forms.CharField(label=_('Tables'), required=True, widget=forms.TextInput(attrs={'class' : 'form-control'}))
     fields = forms.CharField(label=_('Fields'), required=True, widget=forms.TextInput(attrs={'class' : 'form-control'}))
+    where_clause = forms.CharField(label=_('Filters'), required=False, widget=forms.TextInput(attrs={'class' : 'form-control'}))
+    geometry = forms.CharField(label=_('Geometry column'), required=False, widget=forms.TextInput(attrs={'class' : 'form-control'}))
+    pk_clause = forms.CharField(label=_('View primary key'), required=False, widget=forms.TextInput(attrs={'class' : 'form-control'}))
 
     def clean_from_tables(self):
         from_tables = json.loads(self.cleaned_data.get('from_tables', []))
@@ -431,17 +455,151 @@ class SqlViewForm(forms.ModelForm):
         return from_tables
 
     def clean_fields(self):
-        fields = json.loads(self.cleaned_data.get('fields', []))
+        raw = self.cleaned_data.get('fields', '[]')
+        if not raw:
+            return []
+        fields = json.loads(raw) if not isinstance(raw, list) else raw
         if len(fields) == 0:
-            raise ValidationError(gettext_lazy('At least one field must be selected'), code='view_fields')
+            return []
         field_aliases = []
         for field in fields:
+            if field.get('generated'):
+                continue
             if not field.get('name') or not field.get('alias') or not field.get('table_alias'):
                 raise ValidationError(gettext_lazy('Invalid field definition'), code='view_fields')
             if field.get('alias') in field_aliases:
                 raise ValidationError(gettext_lazy('Duplicated alias'), code='view_field_alias')
             field_aliases.append(field.get('alias'))
         return fields
+
+    def clean_geometry(self):
+        raw = self.cleaned_data.get('geometry')
+        if not raw:
+            return {}
+        if isinstance(raw, dict):
+            geom = raw
+        else:
+            try:
+                geom = json.loads(raw)
+            except (TypeError, ValueError):
+                raise ValidationError(gettext_lazy('Invalid geometry definition'), code='geometry')
+        if not geom:
+            return {}
+        if not isinstance(geom, dict):
+            raise ValidationError(gettext_lazy('Invalid geometry definition'), code='geometry')
+        table_alias = (geom.get('table_alias') or '').strip()
+        name = (geom.get('name') or '').strip()
+        if not table_alias or not name:
+            return {}
+        cleaned = {
+            'table_alias': table_alias,
+            'name': name,
+        }
+        if geom.get('alias'):
+            cleaned['alias'] = geom.get('alias')
+        return cleaned
+
+    def clean_pk_clause(self):
+        raw = self.cleaned_data.get('pk_clause')
+        if not raw:
+            return {}
+        if isinstance(raw, dict):
+            pk_def = raw
+        else:
+            try:
+                pk_def = json.loads(raw)
+            except (TypeError, ValueError):
+                raise ValidationError(gettext_lazy('Invalid primary key definition'), code='pk_clause')
+        if not pk_def or not isinstance(pk_def, dict):
+            return {}
+        mode = str(pk_def.get('mode') or '').strip().lower()
+        if mode == 'generated':
+            return {'mode': 'generated'}
+        if mode == 'field':
+            table_alias = (pk_def.get('table_alias') or '').strip()
+            name = (pk_def.get('name') or '').strip()
+            if not table_alias or not name:
+                return {}
+            return {
+                'mode': 'field',
+                'table_alias': table_alias,
+                'name': name,
+            }
+        return {}
+
+    def clean_where_clause(self):
+        from .backend_postgis import SQLVIEW_WHERE_OPS, SQLVIEW_WHERE_NULL_OPS, SQLVIEW_WHERE_JOINERS
+        raw = self.cleaned_data.get('where_clause')
+        if not raw:
+            return {}
+        if isinstance(raw, dict):
+            where_def = raw
+        else:
+            try:
+                where_def = json.loads(raw)
+            except (TypeError, ValueError):
+                raise ValidationError(gettext_lazy('Invalid filter definition'), code='where_clause')
+        if not where_def:
+            return {}
+        if not isinstance(where_def, dict):
+            raise ValidationError(gettext_lazy('Invalid filter definition'), code='where_clause')
+        conditions = where_def.get('conditions') or []
+        if not conditions:
+            return {}
+        if not isinstance(conditions, list):
+            raise ValidationError(gettext_lazy('Invalid filter definition'), code='where_clause')
+        operator = str(where_def.get('operator') or 'AND').strip().upper()
+        if operator not in SQLVIEW_WHERE_JOINERS:
+            raise ValidationError(gettext_lazy('Invalid filter operator'), code='where_operator')
+        return {
+            'operator': operator,
+            'conditions': self._clean_where_items(conditions),
+        }
+
+    def _clean_where_items(self, conditions):
+        from .backend_postgis import SQLVIEW_WHERE_OPS, SQLVIEW_WHERE_NULL_OPS, SQLVIEW_WHERE_JOINERS, _sqlview_is_where_group
+        cleaned = []
+        for cond in conditions:
+            if not isinstance(cond, dict):
+                raise ValidationError(gettext_lazy('Invalid filter condition'), code='where_condition')
+            if _sqlview_is_where_group(cond):
+                group_op = str(cond.get('operator') or 'AND').strip().upper()
+                if group_op not in SQLVIEW_WHERE_JOINERS:
+                    raise ValidationError(gettext_lazy('Invalid filter operator'), code='where_operator')
+                nested = cond.get('conditions') or []
+                if not isinstance(nested, list):
+                    raise ValidationError(gettext_lazy('Invalid filter definition'), code='where_clause')
+                cleaned.append({
+                    'type': 'group',
+                    'operator': group_op,
+                    'conditions': self._clean_where_items(nested),
+                })
+                continue
+            table_alias = (cond.get('table_alias') or '').strip()
+            name = (cond.get('name') or '').strip()
+            op = str(cond.get('op') or '').strip().upper()
+            if not table_alias or not name:
+                raise ValidationError(gettext_lazy('Invalid filter condition'), code='where_condition')
+            if op not in SQLVIEW_WHERE_OPS:
+                raise ValidationError(gettext_lazy('Unsupported filter operator: {0}').format(op), code='where_op')
+            item = {
+                'table_alias': table_alias,
+                'name': name,
+                'op': op,
+            }
+            if op not in SQLVIEW_WHERE_NULL_OPS:
+                if 'value' not in cond or cond.get('value') is None:
+                    raise ValidationError(gettext_lazy('Filter value is required'), code='where_value')
+                if op == 'IN':
+                    raw_val = cond.get('value')
+                    if isinstance(raw_val, (list, tuple)):
+                        if len(raw_val) == 0:
+                            raise ValidationError(gettext_lazy('Filter value is required'), code='where_value')
+                    elif not str(raw_val).strip():
+                        raise ValidationError(gettext_lazy('Filter value is required'), code='where_value')
+                item['value'] = cond.get('value')
+            cleaned.append(item)
+        return cleaned
 
     def __init__(self, user, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -468,6 +626,16 @@ connection_types = Connection.TYPE_CHOICES
 DATABASE_TYPE_LIST = Connection.DATABASE_TYPES
 API_TYPE_LIST = Connection.API_TYPES
 
+
+
+APIKEY_HEADER_RE = re.compile(r'^[A-Za-z0-9_-]{1,100}$')
+
+
+def _check_apikey_header(form, cleaned_data):
+    """El nombre de la cabecera de «API con clave» solo admite letras, números, «-» y «_»."""
+    header = (cleaned_data.get('apikey_header') or '').strip()
+    if header and not APIKEY_HEADER_RE.match(header):
+        form.add_error('apikey_header', _('Only letters, numbers, "-" and "_" are allowed'))
 
 
 class ConnectionForm(forms.ModelForm):
@@ -743,6 +911,13 @@ class ConnectionForm(forms.ModelForm):
         max_length=100, 
         widget=forms.TextInput(attrs={'class': 'form-control api-padron-atm-field'})
     )
+    padron_atm_entorno = forms.ChoiceField(
+        label=_('Environment'),
+        required=False,
+        choices=(('PRO', _('Production (PRO)')), ('PRE', _('Pre-production (PRE)'))),
+        initial='PRO',
+        widget=forms.Select(attrs={'class': 'form-control api-padron-atm-field'})
+    )
 
     # ==================== CAMPOS PARA SGAREXWS ====================
     sgarexws_url = forms.URLField(
@@ -764,6 +939,46 @@ class ConnectionForm(forms.ModelForm):
         label=_('Password'),
         required=False,
         widget=forms.PasswordInput(attrs={'class': 'form-control api-sgarexws-field'})
+    )
+
+    # ==================== CAMPOS PARA GESTIONA ====================
+    gestiona_url = forms.URLField(
+        label=_('URL'),
+        required=False,
+        max_length=500,
+        widget=forms.URLInput(attrs={
+            'class': 'form-control api-gestiona-field',
+            'placeholder': 'https://02.g3stiona.com/'
+        }),
+    )
+    gestiona_access_token = forms.CharField(
+        label=_('Access Token'),
+        required=False,
+        widget=forms.PasswordInput(attrs={'class': 'form-control api-gestiona-field'})
+    )
+
+    # ==================== CAMPOS PARA API CON CLAVE ====================
+    apikey_url = forms.URLField(
+        label=_('Service URL'),
+        required=False,
+        max_length=500,
+        help_text=_('The key is only sent to this server.'),
+        widget=forms.URLInput(attrs={
+            'class': 'form-control api-apikey-field',
+            'placeholder': 'https://api.sentilo.example.org'
+        }),
+    )
+    apikey_header = forms.CharField(
+        label=_('Header name'),
+        required=False,
+        max_length=100,
+        help_text=_('For example IDENTITY_KEY (Sentilo), X-Auth-Token (FIWARE) or apikey.'),
+        widget=forms.TextInput(attrs={'class': 'form-control api-apikey-field', 'placeholder': 'IDENTITY_KEY'})
+    )
+    apikey_value = forms.CharField(
+        label=_('Key'),
+        required=False,
+        widget=forms.PasswordInput(attrs={'class': 'form-control api-apikey-field'})
     )
 
     def __init__(self, *args, **kwargs):
@@ -845,6 +1060,18 @@ class ConnectionForm(forms.ModelForm):
             for field, label in required.items():
                 if not cleaned_data.get(field):
                     self.add_error(field, _('This field is required'))
+
+        elif conn_type == 'gestiona':
+            required = {'gestiona_url': _('URL'), 'gestiona_access_token': _('Access Token')}
+            for field, label in required.items():
+                if not cleaned_data.get(field):
+                    self.add_error(field, _('This field is required'))
+
+        elif conn_type == 'api-key':
+            for field in ('apikey_url', 'apikey_header', 'apikey_value'):
+                if not (cleaned_data.get(field) or '').strip():
+                    self.add_error(field, _('This field is required'))
+            _check_apikey_header(self, cleaned_data)
         
         return cleaned_data
 
@@ -919,6 +1146,7 @@ class ConnectionForm(forms.ModelForm):
                 'email': self.cleaned_data.get('padron_atm_email', ''),
                 'password': self.cleaned_data.get('padron_atm_password', ''),
                 'idacceso': self.cleaned_data.get('padron_atm_id_acceso', ''),
+                'entorno': self.cleaned_data.get('padron_atm_entorno') or 'PRO',
             })
 
         elif conn_type == 'sgarexws':
@@ -929,6 +1157,22 @@ class ConnectionForm(forms.ModelForm):
                 'url': url_val,
                 'username': self.cleaned_data.get('sgarexws_username', ''),
                 'password': self.cleaned_data.get('sgarexws_password', ''),
+            })
+
+        elif conn_type == 'gestiona':
+            url_val = (self.cleaned_data.get('gestiona_url') or '').strip()
+            if url_val and not url_val.endswith('/'):
+                url_val += '/'
+            return json.dumps({
+                'url': url_val,
+                'access-token': self.cleaned_data.get('gestiona_access_token', ''),
+            })
+
+        elif conn_type == 'api-key':
+            return json.dumps({
+                'url': (self.cleaned_data.get('apikey_url') or '').strip(),
+                'header': (self.cleaned_data.get('apikey_header') or '').strip(),
+                'key': self.cleaned_data.get('apikey_value', ''),
             })
         
         return '{}'
@@ -1224,6 +1468,13 @@ class ConnectionUpdateForm(forms.ModelForm):
         max_length=100, 
         widget=forms.TextInput(attrs={'class': 'form-control api-padron-atm-field'})
     )
+    padron_atm_entorno = forms.ChoiceField(
+        label=_('Environment'),
+        required=False,
+        choices=(('PRO', _('Production (PRO)')), ('PRE', _('Pre-production (PRE)'))),
+        initial='PRO',
+        widget=forms.Select(attrs={'class': 'form-control api-padron-atm-field'})
+    )
 
     # ==================== CAMPOS PARA SGAREXWS ====================
     sgarexws_url = forms.URLField(
@@ -1250,6 +1501,50 @@ class ConnectionUpdateForm(forms.ModelForm):
         })
     )
 
+    # ==================== CAMPOS PARA GESTIONA ====================
+    gestiona_url = forms.URLField(
+        label=_('URL'),
+        required=False,
+        max_length=500,
+        widget=forms.URLInput(attrs={
+            'class': 'form-control api-gestiona-field',
+            'placeholder': 'https://02.g3stiona.com/'
+        })
+    )
+    gestiona_access_token = forms.CharField(
+        label=_('Access Token'),
+        required=False,
+        widget=forms.PasswordInput(attrs={
+            'class': 'form-control api-gestiona-field',
+            'placeholder': _('Leave empty to keep current password'),
+        })
+    )
+
+    # ==================== CAMPOS PARA API CON CLAVE ====================
+    apikey_url = forms.URLField(
+        label=_('Service URL'),
+        required=False,
+        max_length=500,
+        help_text=_('The key is only sent to this server.'),
+        widget=forms.URLInput(attrs={
+            'class': 'form-control api-apikey-field',
+            'placeholder': 'https://api.sentilo.example.org'
+        }),
+    )
+    apikey_header = forms.CharField(
+        label=_('Header name'),
+        required=False,
+        max_length=100,
+        help_text=_('For example IDENTITY_KEY (Sentilo), X-Auth-Token (FIWARE) or apikey.'),
+        widget=forms.TextInput(attrs={'class': 'form-control api-apikey-field', 'placeholder': 'IDENTITY_KEY'})
+    )
+    apikey_value = forms.CharField(
+        label=_('Key'),
+        required=False,
+        widget=forms.PasswordInput(attrs={'class': 'form-control api-apikey-field',
+                                                   'placeholder': _('Leave empty to keep current password')})
+    )
+
     def clean_extra_params(self):
         """Valida que extra_params sea un JSON válido."""
         extra_params = self.cleaned_data.get('extra_params', '')
@@ -1268,6 +1563,15 @@ class ConnectionUpdateForm(forms.ModelForm):
                 self.add_error('sgarexws_url', _('This field is required'))
             if not (cleaned_data.get('sgarexws_username') or '').strip():
                 self.add_error('sgarexws_username', _('This field is required'))
+        elif conn_type == 'gestiona':
+            if not (cleaned_data.get('gestiona_url') or '').strip():
+                self.add_error('gestiona_url', _('This field is required'))
+        elif conn_type == 'api-key':
+            # La clave puede quedar vacía: se conserva la guardada
+            for field in ('apikey_url', 'apikey_header'):
+                if not (cleaned_data.get(field) or '').strip():
+                    self.add_error(field, _('This field is required'))
+            _check_apikey_header(self, cleaned_data)
         return cleaned_data
 
     def get_connection_params(self, current_params=None):
@@ -1362,6 +1666,7 @@ class ConnectionUpdateForm(forms.ModelForm):
                 'email': self.cleaned_data.get('padron_atm_email', ''),
                 'password': password,
                 'idacceso': self.cleaned_data.get('padron_atm_id_acceso', ''),
+                'entorno': self.cleaned_data.get('padron_atm_entorno') or 'PRO',
             })
 
         elif conn_type == 'sgarexws':
@@ -1375,6 +1680,28 @@ class ConnectionUpdateForm(forms.ModelForm):
                 'url': url_val,
                 'username': self.cleaned_data.get('sgarexws_username', ''),
                 'password': password,
+            })
+
+        elif conn_type == 'gestiona':
+            access_token = self.cleaned_data.get('gestiona_access_token', '')
+            if not access_token and current_params:
+                access_token = current_params.get('access-token', '')
+            url_val = (self.cleaned_data.get('gestiona_url') or '').strip()
+            if url_val and not url_val.endswith('/'):
+                url_val += '/'
+            return json.dumps({
+                'url': url_val,
+                'access-token': access_token,
+            })
+
+        elif conn_type == 'api-key':
+            key = self.cleaned_data.get('apikey_value', '')
+            if not key and current_params:
+                key = current_params.get('key', '')
+            return json.dumps({
+                'url': (self.cleaned_data.get('apikey_url') or '').strip(),
+                'header': (self.cleaned_data.get('apikey_header') or '').strip(),
+                'key': key,
             })
         
         return '{}'

@@ -3,48 +3,11 @@
 {% load i18n %}
 
 {% block header %}
-<style>
-:root {
-	--pf-accent:    #4a7fa5;
-	--pf-accent-dk: #2d5f80;
-	--pf-accent-lt: rgba(74,127,165,0.06);
-	--pf-text:      #2e3a45;
-	--pf-muted:     #7b8a96;
-	--pf-border:    #e8ecef;
-	--pf-bg:        #f4f6f8;
-	--pf-white:     #ffffff;
-	--pf-radius:    10px;
-	--pf-shadow:    0 2px 12px rgba(0,0,0,0.08);
-	--pf-transition: 0.2s ease;
-}
-.pf-topbar { display: flex; align-items: center; justify-content: flex-end; padding: 12px 0 16px; gap: 10px; flex-wrap: wrap; }
-.pf-topbar-left { flex: 1; display: flex; align-items: center; gap: 8px; }
-.btn-pf-save { display: inline-flex; align-items: center; gap: 7px; background: var(--pf-accent); color: #fff !important; border: none; border-radius: 7px; font-size: 13px; font-weight: 600; padding: 8px 20px; cursor: pointer; transition: background var(--pf-transition); letter-spacing: 0.2px; }
-.btn-pf-save:hover { background: var(--pf-accent-dk); }
-.btn-pf-back { display: inline-flex; align-items: center; gap: 7px; background: var(--pf-bg); color: var(--pf-muted) !important; border: 1px solid var(--pf-border); border-radius: 7px; font-size: 13px; font-weight: 600; padding: 8px 16px; cursor: pointer; transition: background var(--pf-transition); text-decoration: none !important; }
-.btn-pf-back:hover { background: var(--pf-border); color: var(--pf-text) !important; }
-.pf-error-msg { display: none; background: #fff5f5; border-left: 4px solid #e74c3c; border-radius: 6px; padding: 12px 16px; margin-bottom: 16px; font-size: 13px; color: #c0392b; }
-.pf-error-msg:has(li), .pf-error-msg:has(p:not(:empty)), .pf-error-msg:has(ul:not(:empty)) { display: block; }
-.pf-error-msg ul { margin: 0; padding-left: 18px; }
-.pf-error-msg p { margin: 0 0 4px; }
-.nav-tabs { border-bottom: 2px solid var(--pf-border); margin-bottom: 0; padding-left: 4px; }
-.nav-tabs > li > a { color: var(--pf-muted); font-size: 13px; font-weight: 600; border: none; border-bottom: 2.5px solid transparent; padding: 11px 20px; margin-bottom: -2px; border-radius: 6px 6px 0 0; transition: color var(--pf-transition), border-color var(--pf-transition), background var(--pf-transition); display: inline-flex; align-items: center; gap: 7px; }
-.nav-tabs > li > a i.tab-icon { font-size: 14px; width: 16px; text-align: center; opacity: 0.7; transition: opacity var(--pf-transition); }
-.nav-tabs > li > a:hover { color: var(--pf-accent); background: var(--pf-accent-lt); border-color: transparent; }
-.nav-tabs > li > a:hover i.tab-icon { opacity: 1; }
-.nav-tabs > li.active > a, .nav-tabs > li.active > a:hover, .nav-tabs > li.active > a:focus { color: var(--pf-accent); background: var(--pf-accent-lt); border: none; border-bottom: 2.5px solid var(--pf-accent); }
-.nav-tabs > li.active > a i.tab-icon { opacity: 1; color: var(--pf-accent); }
-.tab-content { background: var(--pf-white); border: 1px solid var(--pf-border); border-top: none; border-radius: 0 0 var(--pf-radius) var(--pf-radius); padding: 24px; box-shadow: var(--pf-shadow); }
-.tab-content label { font-size: 12px; font-weight: 700; color: var(--pf-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; display: block; }
-.tab-content .form-control { border-radius: 7px; border: 1px solid var(--pf-border); background: var(--pf-bg); font-size: 13px; color: var(--pf-text); box-shadow: none; transition: border-color var(--pf-transition), box-shadow var(--pf-transition); padding: 6px 12px; }
-.tab-content .form-control:focus { border-color: var(--pf-accent); background: var(--pf-white); box-shadow: 0 0 0 3px rgba(74,127,165,0.12); outline: none; }
-.tab-content .form-control[readonly] { background: #f0f3f5; color: var(--pf-muted); cursor: default; }
-.pf-card { background: var(--pf-white); border: 1px solid var(--pf-border); border-radius: var(--pf-radius); box-shadow: var(--pf-shadow); padding: 24px; }
-.pf-card label { font-size: 12px; font-weight: 700; color: var(--pf-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; display: block; }
-.pf-card .form-control { border-radius: 7px; border: 1px solid var(--pf-border); background: var(--pf-bg); font-size: 13px; color: var(--pf-text); box-shadow: none; transition: border-color var(--pf-transition), box-shadow var(--pf-transition); padding: 6px 12px; }
-.pf-card .form-control:focus { border-color: var(--pf-accent); background: var(--pf-white); box-shadow: 0 0 0 3px rgba(74,127,165,0.12); outline: none; }
-.pf-card .form-control[disabled] { background: #f0f3f5; color: var(--pf-muted); cursor: default; }
-</style>
+<link rel="stylesheet" href="{% static "css/gol-form-page.css" %}">
+<link rel="stylesheet" href="{% static "css/gol-services-form.css" %}">
+<link rel="stylesheet" href="{% static "css/gol-form-roles.css" %}">
+<link rel="stylesheet" href="{% static "css/gol-form-permissions.css" %}">
+<link rel="stylesheet" href="{% static "css/gol-form-with-aside.css" %}">
 {% endblock %}
 
 {% block content %}
@@ -55,12 +18,18 @@
 <form id="layer-add-form" role="form" method="post" action="/gvsigonline/services/layer_add/{% if test_rollback %}?test_rollback={{ test_rollback }}{% endif %}">
 {% endif %}
 <div class="row">
-	<div class="col-md-12">
+	<div class="gol-pg-page gol-pg-page--wide col-md-12">
 		<div class="row">
-			<div class="col-md-12 form-group">
-				<div class="pf-topbar">
-					<a href="{{back_url}}" class="btn-pf-back"><i class="fa fa-chevron-left"></i> {% trans "Back" %}</a>
-					<button type="button" id="save-layer-button" class="btn-pf-save"><i class="fa fa-floppy-o"></i> {% trans "Save" %}</button>
+			<div class="col-md-12">
+				<div class="gol-pg-header">
+					<nav aria-label="{% trans "Breadcrumb" context "services" %}">
+						<ol class="gol-pg-crumbs">
+							<li><a href="{% url 'layer_list' %}">{% trans "Layers" %}</a></li>
+							<li aria-current="page">{% trans "Add layer" context "services" %}</li>
+						</ol>
+					</nav>
+					<h1 class="gol-pg-title"><span class="gol-pg-icon" aria-hidden="true"><i class="fa fa-map-o"></i></span>{% trans "Add layer" context "services" %}</h1>
+					<p class="gol-pg-lead">{% trans "Publish a table or a file of a datastore as a layer." context "services" %}</p>
 				</div>
 			</div>
 		</div>
@@ -70,7 +39,6 @@
 			{% if test_rollback %}
 			<input type="hidden" name="test_rollback" value="{{ test_rollback }}" />
 			{% endif %}
-			<div id="form-error" style="color:#ff0000;">
 
 {% if form.errors %}
 			<div class="pf-error-msg">
@@ -86,10 +54,13 @@
 {% endif %}
 		</div>
 
+		<div class="gol-pg-grid">
+		<div class="gol-pg-card gol-pg-card--full gol-pg-card--aside gol-pg-card--keep-fields">
 		<ul class="nav nav-tabs">
           	<li class="active"><a href="#tab-layer-general" data-toggle="tab"><i class="fa fa-cog tab-icon"></i> {% trans "General" %}</a></li>
-          	<li><a href="#tab-layer-properties" data-toggle="tab"><i class="fa fa-paint-brush tab-icon"></i> {% trans "Display properties" %}</a></li>
+          	<li><a href="#tab-layer-properties" data-toggle="tab"><i class="fa fa-eye tab-icon"></i> {% trans "Layer properties" %}</a></li>
 			{% if MANAGE_PERMISSION_UI or user.is_superuser %} <li><a href="#tab-layer-permissions" data-toggle="tab"><i class="fa fa-lock tab-icon"></i> {% trans "Permissions" %}</a></li> {% endif %}
+          	<li id="tab-layer-clip-link" style="display:none;"><a href="#tab-layer-clip" data-toggle="tab"><i class="fa fa-bolt tab-icon"></i> {% trans "Quick filter" context "download" %}</a></li>
           	<li><a href="#tab-layer-metadata" data-toggle="tab"><i class="fa fa-info-circle tab-icon"></i> {% trans "Metadata" %}</a></li>
           	<li><a href="#tab-layer-detailedinfo" data-toggle="tab"><i class="fa fa-file-text-o tab-icon"></i> {% trans "Detailed information" %}</a></li>
         </ul>
@@ -137,7 +108,7 @@
 				</div>
           	</div>
 
-          	<div class="tab-pane" id="tab-layer-properties">
+          	<div class="tab-pane gol-switches" id="tab-layer-properties">
 		    	<div class="row">
 					<div class="col-md-12">
 						<div class="box">
@@ -179,6 +150,10 @@
 										<input type="checkbox" name="allow_download"  id="allow_download"/>
 										<label for="allow_download">{% trans "Allow downloads" %}</label>
 									</div>
+									<div class="col-md-4 form-group calculated_fields_property" style="display:none;">
+										<input type="checkbox" name="allow_calculated_fields"  id="allow_calculated_fields"/>
+										<label for="allow_calculated_fields" id="calculated_fields_label" data-placement="top">{% trans "Allow calculated attributes" %} <i class="fa fa-info-circle calculated_fields_view_icon" style="display:none;"></i></label>
+									</div>
 								</div>
 
 								<div class="row">
@@ -189,8 +164,8 @@
 								</div>
 								<div class="row">
 									<div class="col-md-4 form-group update_interval_layer_property">
-									  	<label for="update_interval">{% trans "Update interval (miliseconds)" %}</label>
-									  	<input name="update_interval" id="update_interval" value="1000" type="number" class="form-control">
+									  	<label for="update_interval">{% trans "Update interval (seconds, minimum 30)" %}</label>
+									  	<input name="update_interval" id="update_interval" value="60" type="number" step="1" class="form-control">
 								  	</div>
 							  	</div>
 
@@ -264,6 +239,7 @@
 			<div class="tab-pane" id="tab-layer-permissions">
 				{% include "select_layer_permissions.html" %}
 			</div>
+			{% include "layer_download_clip_tab.html" %}
 		    <div class="tab-pane" id="tab-layer-metadata">
           		<div class="row">
 					<div class="col-md-12">
@@ -282,46 +258,24 @@
           	</div>
 
           	<div class="tab-pane" id="tab-layer-detailedinfo">
-          		<div class="row">
-					<div class="col-md-12">
-						<div class="box">
-          					<div class="box-body">
-          						<div class="row">
-	          						<div class="col-md-6 form-group">
-	          							<input type="checkbox" name="detailed_info_enabled" id="detailed_info_enabled" {% if detailed_info_enabled %}checked{% endif %}/>
-										<label for="detailed_info_enabled">{% trans "Enable detailed information" %}</label>
-									</div>
-								</div>
-	          					<div style="display: none;" class="row" id="detailed_info_button_title-row">
-									<div class="col-md-12 form-group">
-										<label for="detailed_info_button_title">{% trans "Button title in the TOC" %}</label>
-										<input placeholder="{% trans 'Button title' %}" name="detailed_info_button_title" id="detailed_info_button_title" value="{% trans "Detailed info" %}" type="text" class="form-control">
-									</div>
-								</div>
-
-								<div style="display: none;" class="row" id="detailed_info_html-row">
-									<div class="col-md-12 form-group">
-										<label for="detailed_info_html">{% trans "HTML" %}</label>
-										<textarea class="form-control" name="detailed_info_html" id="detailed_info_html" rows="15"></textarea>
-										<p class="help-block">
-											<i class="fa fa-info-circle"></i>
-											<small>
-												{% trans "Para generar automáticamente metadatos enriquecidos con descripción y campos de la base de datos:" %}
-												<ol style="margin-left: 20px; margin-top: 5px;">
-													<li>{% trans "Guarda esta capa primero" %}</li>
-													<li>{% trans "Ve a 'Editar capa' → pestaña 'Información Detallada'" %}</li>
-													<li>{% trans "Usa el botón 'Generar Metadatos Enriquecidos con Campos'" %}</li>
-												</ol>
-											</small>
-										</p>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
+				{% include "layer_detailed_info_fields.html" %}
           	</div>
 
+		</div>
+			<div class="gol-pg-footer gol-pg-footer--sticky">
+				<a href="{{back_url}}" class="btn-pf-secondary">{% trans "Cancel" %}</a>
+				<button type="button" id="save-layer-button" class="btn-pf-save"><i class="fa fa-floppy-o"></i> {% trans "Save" %}</button>
+			</div>
+		</div>
+		<aside class="gol-pg-aside">
+			<h2 class="gol-pg-aside-title"><i class="fa fa-info-circle" aria-hidden="true"></i>{% trans "Good to know" context "services" %}</h2>
+			<ul class="gol-pg-aside-list gol-pg-aside-list--info">
+				<li>{% trans "The datastore and the resource name cannot be changed once the layer is saved." context "services" %}</li>
+				<li>{% trans "The title is the name users see in the viewer. You can change it at any time." context "services" %}</li>
+				<li>{% trans "Some display properties are only available for certain datastore types." context "services" %}</li>
+				{% if MANAGE_PERMISSION_UI or user.is_superuser %}<li>{% trans "Permissions define which roles can read, edit or manage the layer." context "services" %}</li>{% endif %}
+			</ul>
+		</aside>
 		</div>
 	</div>
 </div>
@@ -329,6 +283,7 @@
 {% endblock %}
 
 {% block extra-scripts %}
+{% include "layer_download_clip_tab_js.html" %}
 <script type="text/javascript">
 	var datastore_types = {{ datastore_types|safe }};
 
@@ -461,9 +416,12 @@
 				rebuildSelect(name_select, text, placeholderSelected, options);
 				$.overlayout();
 
-			}).fail(function() {
+			}).fail(function(xhr) {
 				var name_select = $("#id_name");
 				var text = "{% trans 'Service is unavailable' %}";
+				if (xhr && xhr.responseJSON && xhr.responseJSON.message) {
+					text = xhr.responseJSON.message;
+				}
 				rebuildSelect(name_select, text, true);
 				$.overlayout();
 			});
@@ -618,37 +576,7 @@
 			return false;
 		});
 
-		var detailedInfoHTML = document.getElementById('detailed_info_html');
-		var codemirror = CodeMirror.fromTextArea(detailedInfoHTML, {
-			mode: "text/html",
-	        extraKeys: {"Ctrl-Space": "autocomplete"},
-			theme: "xq-dark",
-			lineNumbers: true
-		});
-
-		var code = '';
-		if (fileExists(HTML_PATH + 'detailed_info.html')) {
-			code += '<iframe width="800" height="600" src="'+ HTML_PATH +'detailed_info.html" frameborder="0"></iframe>';
-
-		} else {
-			code += '<div class="col-md-12"> \n';
-			code += '\t <h2>{% trans "Layer title" %}</h2> \n';
-			code += '\t <p>{% trans "Layer description" %}</p> \n';
-			code += '</div> \n';
-		}
-
-		$('#detailed_info_enabled').click(function(){
-			if ($('#detailed_info_enabled').is(":checked")) {
-				$('#detailed_info_button_title-row').css('display', 'block');
-				$('#detailed_info_html-row').css('display', 'block');
-				codemirror.setValue(code);
-				codemirror.refresh();
-
-			} else {
-				$('#detailed_info_button_title-row').css('display', 'none');
-				$('#detailed_info_html-row').css('display', 'none');
-			}
-		});
+		// Información detallada: golDetailedInfoForm.js (layer_detailed_info_fields.html)
 
 		updateResourceList($("#id_datastore").val());
 		updateLayerGroupList($("#id_datastore").val());
@@ -661,6 +589,18 @@
 
 			if (id_datastore in datastore_types) {
 				var isVectorPostGIS = datastore_types[id_datastore] === 'v_PostGIS';
+
+				$("#tab-layer-clip-link").toggle(isVectorPostGIS);
+				if (!isVectorPostGIS) {
+					$("#download_clip_enabled").prop('checked', false).trigger('change');
+				}
+
+				if (isVectorPostGIS) {
+					$(".calculated_fields_property").css("display", "block");
+				} else {
+					$(".calculated_fields_property").css("display", "none");
+					$("#allow_calculated_fields").prop('checked', false);
+				}
 				
 				if(datastore_types[id_datastore].startsWith('v_')){
 					$(".vector_fields").css("display", "block");
@@ -700,13 +640,43 @@
 				$(".image_mosaic_tmp_fields").css("display", "block");
 			}*/
 
-		});
+		}).trigger('change');
 
 		$("#id_name").change(function() {
 			var id_resource = $('option:selected', $(this)).val();
 			var id_datastore = $('#id_datastore option:selected').val();
 			updateDateFieldList(id_resource, id_datastore);
+			updateCalculatedFieldsForView(id_resource, id_datastore);
 		});
+
+		// Una vista SQL no admite ALTER/UPDATE: bloquear "Permitir atributos calculados"
+		function setCalculatedFieldsBlocked(blocked) {
+			var wrap = $("#calculated_fields_label");
+			var input = $("#allow_calculated_fields");
+			input.prop('disabled', blocked);
+			if (blocked) {
+				input.prop('checked', false);
+			}
+			$(".calculated_fields_view_icon").toggle(blocked);
+			wrap.tooltip('destroy');
+			if (blocked) {
+				wrap.attr('title', "{% trans 'This layer is a SQL view: calculated attributes cannot be written to a view' %}").tooltip({ container: 'body' });
+			} else {
+				wrap.removeAttr('title');
+			}
+		}
+
+		function updateCalculatedFieldsForView(id_resource, id_datastore) {
+			setCalculatedFieldsBlocked(false);
+			if (!id_resource || !id_datastore || datastore_types[id_datastore] !== 'v_PostGIS') {
+				return;
+			}
+			$.getJSON("{% url 'backend_resource_is_view' %}", {id_datastore: id_datastore, name: id_resource}, function(data) {
+				if ($('#id_name').val() === id_resource) {
+					setCalculatedFieldsBlocked(!!(data && data.is_view));
+				}
+			});
+		}
 
 		// translate default layer group
 		var lgs = $("#id_layer_group");

@@ -290,7 +290,7 @@ msgstr ""
 
 #: gvsigol_services/backend_geoserver.py:111
 msgid "SQL View"
-msgstr ""
+msgstr "SQL view"
 
 #: gvsigol_services/backend_geoserver.py:626
 msgid "There is already a style named"
@@ -517,19 +517,19 @@ msgstr ""
 
 #: gvsigol_services/forms_geoserver.py:55 gvsigol_services/forms_services.py:60
 msgid "continuous interval"
-msgstr ""
+msgstr "Continuous interval"
 
 #: gvsigol_services/forms_geoserver.py:57 gvsigol_services/forms_services.py:64
 msgid "smallest domain value"
-msgstr ""
+msgstr "Smallest domain value"
 
 #: gvsigol_services/forms_geoserver.py:57 gvsigol_services/forms_services.py:65
 msgid "biggest domain value"
-msgstr ""
+msgstr "Biggest domain value"
 
 #: gvsigol_services/forms_geoserver.py:57 gvsigol_services/forms_services.py:66
 msgid "nearest to the reference value"
-msgstr ""
+msgstr "Nearest to the reference value"
 
 #: gvsigol_services/forms_geoserver.py:57 gvsigol_services/forms_services.py:67
 msgid "reference value"
@@ -786,7 +786,7 @@ msgstr ""
 
 #: gvsigol_services/forms_geoserver.py:147
 msgid "SQL Statement"
-msgstr ""
+msgstr "SQL statement"
 
 #: gvsigol_services/forms_geoserver.py:149
 #: gvsigol_services/templates/geoserver/create_layer_sql_view.html:96
@@ -807,6 +807,13 @@ msgstr ""
 #: gvsigol_services/templates/layer_update.html:223
 msgid "Allow downloads"
 msgstr ""
+
+#: gvsigol_services/forms_geoserver.py:171
+#: gvsigol_services/templates/layer_add.html:178
+#: gvsigol_services/templates/layer_create.html:243
+#: gvsigol_services/templates/layer_update.html:231
+msgid "Allow calculated attributes"
+msgstr "Allow calculated attributes"
 
 #: gvsigol_services/forms_geoserver.py:171
 #: gvsigol_services/forms_services.py:406
@@ -897,7 +904,7 @@ msgstr ""
 
 #: gvsigol_services/forms_services.py:46
 msgid "No se han podido obtener las capas"
-msgstr ""
+msgstr "Could not retrieve the layers"
 
 #: gvsigol_services/forms_services.py:47
 msgid "1.1.1"
@@ -1176,7 +1183,7 @@ msgstr ""
 
 #: gvsigol_services/forms_services.py:378
 msgid "Apikey"
-msgstr ""
+msgstr "API key"
 
 #: gvsigol_services/forms_services.py:380
 #: gvsigol_services/templates/external_layer_add.html:213
@@ -1301,7 +1308,7 @@ msgstr ""
 #: gvsigol_services/forms_services.py:635
 #: gvsigol_services/forms_services.py:1065
 msgid "TDS Version"
-msgstr ""
+msgstr "TDS version"
 
 #: gvsigol_services/forms_services.py:648
 #: gvsigol_services/forms_services.py:673
@@ -1315,7 +1322,7 @@ msgstr ""
 #: gvsigol_services/forms_services.py:808
 #: gvsigol_services/forms_services.py:1084
 msgid "API Key"
-msgstr ""
+msgstr "API key"
 
 #: gvsigol_services/forms_services.py:660
 #: gvsigol_services/forms_services.py:711
@@ -1359,17 +1366,17 @@ msgstr ""
 #: gvsigol_services/forms_services.py:822
 #: gvsigol_services/forms_services.py:1156
 msgid "Client Secret"
-msgstr ""
+msgstr "Client secret"
 
 #: gvsigol_services/forms_services.py:725
 #: gvsigol_services/forms_services.py:1164
 msgid "SharePoint Host"
-msgstr ""
+msgstr "SharePoint host"
 
 #: gvsigol_services/forms_services.py:734
 #: gvsigol_services/forms_services.py:1173
 msgid "Site Path"
-msgstr ""
+msgstr "Site path"
 
 #: gvsigol_services/forms_services.py:745
 #: gvsigol_services/forms_services.py:828
@@ -1381,7 +1388,7 @@ msgstr ""
 #: gvsigol_services/forms_services.py:829
 #: gvsigol_services/forms_services.py:1197
 msgid "Id Acceso"
-msgstr ""
+msgstr "Access ID"
 
 #: gvsigol_services/forms_services.py:779
 #: gvsigol_services/forms_services.py:1210
@@ -1471,11 +1478,11 @@ msgstr ""
 
 #: gvsigol_services/models.py:405
 msgid "Connection Role"
-msgstr ""
+msgstr "Connection role"
 
 #: gvsigol_services/models.py:406
 msgid "Connection Roles"
-msgstr ""
+msgstr "Connection roles"
 
 #: gvsigol_services/models.py:430
 #: gvsigol_services/templates/connection_trigger_add.html:150
@@ -1580,12 +1587,12 @@ msgstr ""
 
 #: gvsigol_services/models.py:524
 msgid "Connection Trigger"
-msgstr ""
+msgstr "Connection trigger"
 
 #: gvsigol_services/models.py:525
 #: gvsigol_services/templates/layer_config.html:522
 msgid "Connection Triggers"
-msgstr ""
+msgstr "Connection triggers"
 
 #: gvsigol_services/models.py:750
 msgid "Reference to centralized connection"
@@ -1618,16 +1625,16 @@ msgstr ""
 
 #: gvsigol_services/models.py:936
 msgid "Datastore Role"
-msgstr ""
+msgstr "Datastore role"
 
 #: gvsigol_services/models.py:937
 msgid "Datastore Roles"
-msgstr ""
+msgstr "Datastore roles"
 
 #: gvsigol_services/models.py:1179
 #, python-brace-format
 msgid "enumerated ({0})"
-msgstr ""
+msgstr "value list ({0})"
 
 #: gvsigol_services/models.py:1400
 msgid ""
@@ -1645,11 +1652,11 @@ msgstr ""
 
 #: gvsigol_services/models.py:1415
 msgid "Layer Connection Trigger"
-msgstr ""
+msgstr "Layer connection trigger"
 
 #: gvsigol_services/models.py:1416
 msgid "Layer Connection Triggers"
-msgstr ""
+msgstr "Layer connection triggers"
 
 #: gvsigol_services/models.py:1496 gvsigol_services/models.py:1556
 #: gvsigol_services/models.py:1595 gvsigol_services/models.py:1625
@@ -1721,9 +1728,7 @@ msgid "Users"
 msgstr ""
 
 #: gvsigol_services/shp2postgis.py:93
-msgid ""
-"gvSIG Online only supports overwriting/appending tables with primary key "
-"named ogc_fid due to the version of gdal/ogr installed on the server."
+msgid "Only tables with a primary key named ogc_fid can be overwritten or appended to, due to the version of gdal/ogr installed on the server."
 msgstr ""
 
 #: gvsigol_services/shp2postgis.py:149
@@ -2598,7 +2603,7 @@ msgstr "Compatible with all geometry types"
 
 #: gvsigol_services/templates/connection_trigger_add.html:214
 msgid "SQL Code"
-msgstr ""
+msgstr "SQL code"
 
 #: gvsigol_services/templates/connection_trigger_add.html:227
 msgid ""
@@ -2715,6 +2720,10 @@ msgstr ""
 msgid "Services"
 msgstr ""
 
+#: templates/dashboard_services_menu.html
+msgid "Services and data"
+msgstr ""
+
 #: gvsigol_services/templates/dashboard_services_menu.html:7
 msgid "Servers"
 msgstr ""
@@ -2737,19 +2746,19 @@ msgstr ""
 
 #: gvsigol_services/templates/dashboard_services_menu.html:16
 msgid "Services URLs"
-msgstr ""
+msgstr "Service URLs"
 
 #: gvsigol_services/templates/dashboard_services_menu.html:17
 msgid "SQL Views"
-msgstr ""
+msgstr "SQL views"
 
 #: gvsigol_services/templates/dashboard_services_menu.html:22
 msgid "Datatypes"
-msgstr ""
+msgstr "Data types"
 
 #: gvsigol_services/templates/dashboard_services_menu.html:24
 msgid "Enumerations"
-msgstr ""
+msgstr "Value lists"
 
 #: gvsigol_services/templates/datastore_add.html:179
 #: gvsigol_services/templates/datastore_update.html:179
@@ -2831,32 +2840,20 @@ msgstr ""
 
 #: gvsigol_services/templates/datastore_list.html:190
 msgid "The data store and its registered resources will be deleted"
-msgstr ""
+msgstr "The datastore and its registered resources will be deleted"
 
 #: gvsigol_services/templates/datastore_list.html:196
 msgid "Check this option to remove the schema associated with the datastore"
 msgstr ""
 
 #: gvsigol_services/templates/datastore_list.html:197
-msgid ""
-"This datastore uses the protected schema \"public\". The schema cannot be "
-"deleted. The datastore can be removed from gvSIG Online without affecting "
-"the database schema."
-msgstr ""
-"This datastore uses the protected schema \"public\". The schema cannot be "
-"deleted. The datastore can be removed from gvSIG Online without affecting "
-"the database schema."
+msgid "This datastore uses the protected schema \"public\". The schema cannot be deleted. The datastore can be removed from the platform without affecting the database schema."
+msgstr "This datastore uses the protected schema \"public\". The schema cannot be deleted. The datastore can be removed from the platform without affecting the database schema."
 
 #: gvsigol_services/views.py:937
 #, python-format
-msgid ""
-"The schema \"%(schema)s\" is a protected system schema and cannot be "
-"deleted. Uncheck the schema deletion option to remove the datastore from "
-"gvSIG Online only."
-msgstr ""
-"The schema \"%(schema)s\" is a protected system schema and cannot be "
-"deleted. Uncheck the schema deletion option to remove the datastore from "
-"gvSIG Online only."
+msgid "The schema \"%(schema)s\" is a protected system schema and cannot be deleted. Uncheck the schema deletion option to remove the datastore from the platform only."
+msgstr "The schema \"%(schema)s\" is a protected system schema and cannot be deleted. Uncheck the schema deletion option to remove the datastore from the platform only."
 
 #: gvsigol_services/templates/datastore_list.html:248
 msgid "Remove datastore"
@@ -2889,7 +2886,7 @@ msgstr "Show first item by default"
 #: gvsigol_services/templates/enumeration_add.html:110
 #: gvsigol_services/templates/enumeration_update.html:126
 msgid "Enumeration items"
-msgstr ""
+msgstr "Value list items"
 
 #: gvsigol_services/templates/enumeration_add.html:114
 #: gvsigol_services/templates/enumeration_update.html:159
@@ -2898,28 +2895,28 @@ msgstr ""
 
 #: gvsigol_services/templates/enumeration_list.html:93
 msgid "Enumerations list"
-msgstr ""
+msgstr "Value lists"
 
 #: gvsigol_services/templates/enumeration_list.html:95
 msgid "Add enumeration"
-msgstr ""
+msgstr "Add value list"
 
 #: gvsigol_services/templates/enumeration_list.html:136
 #: gvsigol_services/templates/enumeration_list.html:184
 msgid "Delete enumeration"
-msgstr ""
+msgstr "Delete value list"
 
 #: gvsigol_services/templates/enumeration_list.html:139
 msgid "The enumeration will be removed, Do you want continue?"
-msgstr ""
+msgstr "The value list will be removed. Do you want to continue?"
 
 #: gvsigol_services/templates/enumeration_list.html:188
 msgid "Update enumeration"
-msgstr ""
+msgstr "Update value list"
 
 #: gvsigol_services/templates/enumeration_update.html:144
 msgid "Enumeration cannot contain point-colon"
-msgstr ""
+msgstr "Values cannot contain a semicolon (;)"
 
 #: gvsigol_services/templates/enumeration_update.html:144
 msgid "Insert item name"
@@ -2965,7 +2962,7 @@ msgstr ""
 msgid ""
 "Alert: this url is not in the same domain. Several browsers could not load "
 "this base layer due to cross-domain policy."
-msgstr ""
+msgstr "Alert: this URL is not in the same domain. Some browsers may not be able to load this base layer due to the cross-domain policy."
 
 #: gvsigol_services/templates/external_layer_add.html:145
 #: gvsigol_services/templates/external_layer_update.html:124
@@ -2985,7 +2982,7 @@ msgstr ""
 #: gvsigol_services/templates/external_layer_add.html:207
 #: gvsigol_services/templates/external_layer_update.html:186
 msgid "Api-key"
-msgstr ""
+msgstr "API key"
 
 #: gvsigol_services/templates/external_layer_add.html:215
 #: gvsigol_services/templates/external_layer_update.html:194
@@ -3021,7 +3018,7 @@ msgstr ""
 #: gvsigol_services/templates/layer_add.html:141
 #: gvsigol_services/templates/layer_update.html:161
 msgid "Timeout (miliseconds)"
-msgstr ""
+msgstr "Timeout (milliseconds)"
 
 #: gvsigol_services/templates/external_layer_add.html:270
 #: gvsigol_services/templates/external_layer_update.html:257
@@ -3035,7 +3032,7 @@ msgstr ""
 #: gvsigol_services/templates/layer_create.html:231
 #: gvsigol_services/templates/layer_update.html:207
 msgid "Single image (No tiles)"
-msgstr ""
+msgstr "Single image (no tiles)"
 
 #: gvsigol_services/templates/external_layer_add.html:291
 #: gvsigol_services/templates/external_layer_update.html:302
@@ -3066,7 +3063,7 @@ msgstr ""
 #: gvsigol_services/templates/external_layer_add.html:309
 #: gvsigol_services/templates/external_layer_update.html:325
 msgid "Enable metaquality"
-msgstr ""
+msgstr "Enable detailed information"
 
 #: gvsigol_services/templates/external_layer_add.html:314
 #: gvsigol_services/templates/external_layer_update.html:334
@@ -3183,14 +3180,14 @@ msgstr ""
 #: gvsigol_services/templates/geoserver/create_layer_feature_type.html:42
 #: gvsigol_services/templates/geoserver/create_layer_sql_view.html:42
 msgid "Create Layer"
-msgstr ""
+msgstr "Create layer"
 
 #: gvsigol_services/templates/geoserver/create_layer_feature_type.html:66
 #: gvsigol_services/templates/geoserver/create_layer_sql_view.html:64
 #: gvsigol_services/templates/geoserver/layer_upload_postgis.html:67
 #: gvsigol_services/templates/geoserver/layer_upload_vector.html:82
 msgid "Data store"
-msgstr ""
+msgstr "Datastore"
 
 #: gvsigol_services/templates/geoserver/create_layer_feature_type.html:73
 #: gvsigol_services/templates/geoserver/create_layer_sql_view.html:71
@@ -3200,7 +3197,7 @@ msgstr ""
 
 #: gvsigol_services/templates/geoserver/create_layer_feature_type.html:113
 msgid "Add Field"
-msgstr ""
+msgstr "Add field"
 
 #: gvsigol_services/templates/geoserver/create_layer_feature_type.html:127
 #: gvsigol_services/templates/geoserver/create_layer_sql_view.html:117
@@ -3310,7 +3307,7 @@ msgstr ""
 
 #: gvsigol_services/templates/geoserver/create_layer_sql_view.html:195
 msgid "Select a data store before using Autocomplete"
-msgstr ""
+msgstr "Select a datastore before using autocomplete"
 
 #: gvsigol_services/templates/geoserver/create_layer_sql_view.html:301
 msgid "Select row"
@@ -3327,7 +3324,7 @@ msgstr ""
 #: gvsigol_services/templates/geoserver/layer_upload_imagemosaic.html:71
 #: gvsigol_services/templates/geoserver/layer_upload_raster.html:71
 msgid "A new data store will be automatically created"
-msgstr ""
+msgstr "A new datastore will be created automatically"
 
 #: gvsigol_services/templates/geoserver/layer_upload_imagemosaic.html:92
 #, python-format
@@ -3355,7 +3352,7 @@ msgstr ""
 #: gvsigol_services/templates/geoserver/layer_upload_postgis.html:76
 #: gvsigol_services/templates/geoserver/layer_upload_vector.html:93
 msgid "Layer will be uploaded to the selected data store"
-msgstr ""
+msgstr "The layer will be uploaded to the selected datastore"
 
 #: gvsigol_services/templates/geoserver/layer_upload_postgis.html:96
 msgid "Character encoding"
@@ -3388,7 +3385,7 @@ msgstr ""
 #: gvsigol_services/templates/group_cache_config.html:114
 #: gvsigol_services/templates/layer_cache_config.html:114
 msgid "Number of tasks to use"
-msgstr ""
+msgstr "Number of threads to use"
 
 #: gvsigol_services/templates/group_cache_config.html:135
 #: gvsigol_services/templates/layer_cache_config.html:135
@@ -3453,7 +3450,7 @@ msgstr ""
 #: gvsigol_services/templates/group_cache_config.html:218
 #: gvsigol_services/templates/layer_cache_config.html:218
 msgid "kill all tasks"
-msgstr ""
+msgstr "Kill all tasks"
 
 #: gvsigol_services/templates/group_cache_config.html:225
 #: gvsigol_services/templates/layer_cache_config.html:225
@@ -3463,12 +3460,12 @@ msgstr ""
 #: gvsigol_services/templates/group_cache_config.html:226
 #: gvsigol_services/templates/layer_cache_config.html:226
 msgid "Total of tiles to process"
-msgstr ""
+msgstr "Total tiles to process"
 
 #: gvsigol_services/templates/group_cache_config.html:227
 #: gvsigol_services/templates/layer_cache_config.html:227
 msgid "Total of remaining tiles"
-msgstr ""
+msgstr "Total remaining tiles"
 
 #: gvsigol_services/templates/group_cache_config.html:228
 #: gvsigol_services/templates/layer_cache_config.html:228
@@ -3485,7 +3482,7 @@ msgstr ""
 #: gvsigol_services/templates/layer_update.html:109
 #: gvsigol_services/templates/sqlview_add.html:129
 msgid "Data Store"
-msgstr ""
+msgstr "Datastore"
 
 #: gvsigol_services/templates/layer_add.html:106
 #: gvsigol_services/templates/layer_create.html:144
@@ -3502,27 +3499,27 @@ msgstr ""
 #: gvsigol_services/templates/layer_create.html:235
 #: gvsigol_services/templates/layer_update.html:215
 msgid "time_enabled"
-msgstr ""
+msgstr "Time parameter"
 
 #: gvsigol_services/templates/layer_add.html:181
 #: gvsigol_services/templates/layer_update.html:233
 msgid "View in real time"
-msgstr ""
+msgstr "Refresh layer every..."
 
 #: gvsigol_services/templates/layer_add.html:186
 #: gvsigol_services/templates/layer_update.html:238
 msgid "Update interval (miliseconds)"
-msgstr ""
+msgstr "Update interval (milliseconds)"
 
 #: gvsigol_services/templates/layer_add.html:195
 #: gvsigol_services/templates/layer_create.html:245
 #: gvsigol_services/templates/layer_update.html:246
 msgid "time_enabled field"
-msgstr ""
+msgstr "Time field"
 
 #: gvsigol_services/templates/layer_add.html:202
 msgid "End time enabled field"
-msgstr ""
+msgstr "Time field (interval end)"
 
 #: gvsigol_services/templates/layer_add.html:209
 #: gvsigol_services/templates/layer_create.html:257
@@ -3559,19 +3556,19 @@ msgstr ""
 msgid ""
 "Para generar automáticamente metadatos enriquecidos con descripción y campos "
 "de la base de datos:"
-msgstr ""
+msgstr "To automatically generate enriched metadata with the description and fields from the database:"
 
 #: gvsigol_services/templates/layer_add.html:305
 msgid "Guarda esta capa primero"
-msgstr ""
+msgstr "Save this layer first"
 
 #: gvsigol_services/templates/layer_add.html:306
 msgid "Ve a 'Editar capa' → pestaña 'Información Detallada'"
-msgstr ""
+msgstr "Go to 'Edit layer' → 'Detailed information' tab"
 
 #: gvsigol_services/templates/layer_add.html:307
 msgid "Usa el botón 'Generar Metadatos Enriquecidos con Campos'"
-msgstr ""
+msgstr "Use the 'Generate enriched metadata with fields' button"
 
 #: gvsigol_services/templates/layer_add.html:381
 #: gvsigol_services/templates/layer_create.html:562
@@ -3588,7 +3585,7 @@ msgstr ""
 
 #: gvsigol_services/templates/layer_add.html:426
 msgid "Data store contains no resources to publish"
-msgstr ""
+msgstr "The datastore contains no resources to publish"
 
 #: gvsigol_services/templates/layer_add.html:443
 msgid "Choose resource"
@@ -3608,7 +3605,7 @@ msgstr ""
 #: gvsigol_services/templates/sqlview_add.html:298
 #: gvsigol_services/templates/sqlview_add.html:347
 msgid "No valid data store selected"
-msgstr ""
+msgstr "No valid datastore selected"
 
 #: gvsigol_services/templates/layer_add.html:471
 #: gvsigol_services/templates/layer_add.html:494
@@ -3668,7 +3665,7 @@ msgstr ""
 
 #: gvsigol_services/templates/layer_config.html:116
 msgid "mandatory"
-msgstr ""
+msgstr "Mandatory"
 
 #: gvsigol_services/templates/layer_config.html:117
 msgid "Is visible?"
@@ -3719,7 +3716,11 @@ msgstr ""
 
 #: gvsigol_services/templates/layer_config.html:198
 msgid "Convert to enumerate"
-msgstr ""
+msgstr "Convert to value list"
+
+#: gvsigol_services/templates/layer_config.html
+msgid "Change enumeration"
+msgstr "Change value list"
 
 #: gvsigol_services/templates/layer_config.html:205
 msgid "Reserved field"
@@ -3763,7 +3764,7 @@ msgstr ""
 # Topology rules translations - Only new entries not already existing
 #: gvsigol_services/templates/layer_config.html:388
 msgid "Geometry Limitations"
-msgstr "Geometry Limitations"
+msgstr "Geometry limitations"
 
 #: gvsigol_services/templates/layer_config.html:389
 msgid "Active"
@@ -3958,7 +3959,7 @@ msgstr ""
 #: gvsigol_services/templates/layer_create.html:251
 #: gvsigol_services/templates/layer_update.html:252
 msgid "End time_enabled field"
-msgstr ""
+msgstr "Time field (interval end)"
 
 #: gvsigol_services/templates/layer_list.html:94
 msgid "Layers list"
@@ -4007,7 +4008,7 @@ msgstr ""
 #: gvsigol_services/templates/layer_list.html:202
 #: gvsigol_services/templates/layergroup_update.html:277
 msgid "The layer will be removed, Do you want continue?"
-msgstr ""
+msgstr "The layer will be removed. Do you want to continue?"
 
 #: gvsigol_services/templates/layer_list.html:218
 msgid "Raster layers are not configurable"
@@ -4052,84 +4053,84 @@ msgstr ""
 
 #: gvsigol_services/templates/layer_update.html:391
 msgid "Generar Metadatos Enriquecidos con Campos"
-msgstr ""
+msgstr "Generate enriched metadata with fields"
 
 #: gvsigol_services/templates/layer_update.html:394
 msgid ""
 "Este botón generará automáticamente una estructura con descripción y lista "
 "de campos de la base de datos"
-msgstr ""
+msgstr "This button will automatically generate a structure with a description and the list of fields from the database"
 
 #: gvsigol_services/templates/layer_update.html:413
 msgid "Descripción de la capa para el LLM"
-msgstr ""
+msgstr "Layer description for the LLM"
 
 #: gvsigol_services/templates/layer_update.html:414
 msgid "Describe brevemente qué datos contiene esta capa..."
-msgstr ""
+msgstr "Briefly describe what data this layer contains..."
 
 #: gvsigol_services/templates/layer_update.html:419
 msgid "Configuración de campos"
-msgstr ""
+msgstr "Field configuration"
 
 #: gvsigol_services/templates/layer_update.html:421
 msgid ""
 "Añade descripciones a cada campo para mejorar las respuestas del LLM. Marca "
 "como 'Sensible' los campos con datos personales para que se anonimicen antes "
 "de enviarse al LLM."
-msgstr ""
+msgstr "Add a description to each field to improve the LLM's answers. Mark fields containing personal data as 'Sensitive' so that they are anonymized before being sent to the LLM."
 
 #: gvsigol_services/templates/layer_update.html:424
 msgid "Cargando campos..."
-msgstr ""
+msgstr "Loading fields..."
 
 #: gvsigol_services/templates/layer_update.html:429
 msgid "Campo"
-msgstr ""
+msgstr "Field"
 
 #: gvsigol_services/templates/layer_update.html:430
 msgid "Tipo"
-msgstr ""
+msgstr "Type"
 
 #: gvsigol_services/templates/layer_update.html:431
 msgid "Descripción para el LLM"
-msgstr ""
+msgstr "Description for the LLM"
 
 #: gvsigol_services/templates/layer_update.html:432
 msgid "Sensible"
-msgstr ""
+msgstr "Sensitive"
 
 #: gvsigol_services/templates/layer_update.html:433
 msgid "Relación FK"
-msgstr ""
+msgstr "FK relationship"
 
 #: gvsigol_services/templates/layer_update.html:901
 msgid "Generando..."
-msgstr ""
+msgstr "Generating..."
 
 #: gvsigol_services/templates/layer_update.html:926
 msgid ""
 "Metadatos enriquecidos generados correctamente. Puedes editarlos antes de "
 "guardar la capa."
-msgstr ""
+msgstr "Enriched metadata generated successfully. You can edit it before saving the layer."
 
 #: gvsigol_services/templates/layer_update.html:939
 msgid "Error al generar metadatos enriquecidos"
-msgstr ""
+msgstr "Error generating enriched metadata"
 
 #: gvsigol_services/templates/layer_update.html:942
 msgid ""
 "Error 404: La URL no fue encontrada. Asegúrate de que el plugin GeoCopilot "
 "está instalado y el servidor está reiniciado."
-msgstr ""
+msgstr "Error 404: The URL was not found. Make sure the GeoCopilot plugin is installed and the server has been restarted."
 
 #: gvsigol_services/templates/layer_update.html:944
 msgid "Error 403: No tienes permisos para realizar esta acción."
-msgstr ""
+msgstr "Error 403: You do not have permission to perform this action."
 
 #: gvsigol_services/templates/layer_update.html:946
 msgid "Error 500: Error interno del servidor."
-msgstr ""
+msgstr "Error 500: Internal server error."
 
 #: gvsigol_services/templates/layergroup_add.html:96
 #: gvsigol_services/templates/layergroup_update.html:124
@@ -4167,7 +4168,7 @@ msgstr ""
 #: gvsigol_services/templates/layergroup_add.html:164
 #: gvsigol_services/templates/layergroup_update.html:255
 msgid "Is needed to save this layer group first, Do you want continue?"
-msgstr ""
+msgstr "The layer group needs to be saved first. Do you want to continue?"
 
 #: gvsigol_services/templates/layergroup_list.html:93
 msgid "Layer groups list"
@@ -4183,7 +4184,7 @@ msgstr ""
 
 #: gvsigol_services/templates/layergroup_list.html:117
 msgid "Asigned to"
-msgstr ""
+msgstr "Assigned to"
 
 #: gvsigol_services/templates/layergroup_list.html:168
 #, python-format
@@ -4197,7 +4198,7 @@ msgstr ""
 
 #: gvsigol_services/templates/layergroup_list.html:187
 msgid "The layer group will be removed, Do you want continue?"
-msgstr ""
+msgstr "The layer group will be removed. Do you want to continue?"
 
 #: gvsigol_services/templates/layergroup_list.html:245
 msgid "Update layer group"
@@ -4310,7 +4311,7 @@ msgstr ""
 
 #: gvsigol_services/templates/select_layergroup_permissions.html:49
 msgid "Give the selected roles permissions to manage the layergroup"
-msgstr ""
+msgstr "Give the selected roles permission to manage the layer group"
 
 #: gvsigol_services/templates/select_layergroup_permissions.html:65
 msgid "Permission to include in projects"
@@ -4377,7 +4378,7 @@ msgstr ""
 msgid ""
 "The server and all associated elements will be deleted, Do you want to "
 "continue?"
-msgstr ""
+msgstr "The server and all associated elements will be deleted. Do you want to continue?"
 
 #: gvsigol_services/templates/server_list.html:193
 msgid "Update server"
@@ -4398,7 +4399,7 @@ msgstr ""
 
 #: gvsigol_services/templates/service_url_list.html:141
 msgid "Service URL will be deleted, Do you want to continue?"
-msgstr ""
+msgstr "The service URL will be deleted. Do you want to continue?"
 
 #: gvsigol_services/templates/service_url_list.html:190
 msgid "Update service URL"
@@ -4411,11 +4412,11 @@ msgstr ""
 
 #: gvsigol_services/templates/sqlview_add.html:156
 msgid "Join Field 1"
-msgstr ""
+msgstr "Join field 1"
 
 #: gvsigol_services/templates/sqlview_add.html:157
 msgid "Join Field 2"
-msgstr ""
+msgstr "Join field 2"
 
 #: gvsigol_services/templates/sqlview_add.html:168
 msgid "Add table"
@@ -4447,7 +4448,7 @@ msgstr ""
 
 #: gvsigol_services/templates/sqlview_add.html:313
 msgid "Data store is empty"
-msgstr ""
+msgstr "The datastore is empty"
 
 #: gvsigol_services/templates/sqlview_add.html:331
 msgid "Choose table"
@@ -4463,27 +4464,27 @@ msgstr ""
 
 #: gvsigol_services/templates/sqlview_list.html:93
 msgid "SQL Views list"
-msgstr ""
+msgstr "SQL views list"
 
 #: gvsigol_services/templates/sqlview_list.html:95
 msgid "Add SQL View"
-msgstr ""
+msgstr "Add SQL view"
 
 #: gvsigol_services/templates/sqlview_list.html:138
 msgid "Delete SQL View"
-msgstr ""
+msgstr "Delete SQL view"
 
 #: gvsigol_services/templates/sqlview_list.html:141
 msgid "The SQL View and all layers using this view will be deleted"
-msgstr ""
+msgstr "The SQL view and all layers using this view will be deleted"
 
 #: gvsigol_services/templates/sqlview_list.html:186
 msgid "Remove SQL View"
-msgstr ""
+msgstr "Remove SQL view"
 
 #: gvsigol_services/templates/sqlview_list.html:191
 msgid "Update SQL View"
-msgstr ""
+msgstr "Update SQL view"
 
 #: gvsigol_services/templates/translations.html:3
 msgid "SQL views can't be edited."
@@ -4514,7 +4515,7 @@ msgstr ""
 #: gvsigol_services/templates/workspace_list.html:184
 msgid ""
 "The workspace and its registered data stores and resources will be deleted"
-msgstr ""
+msgstr "The workspace and its registered datastores and resources will be deleted"
 
 #: gvsigol_services/templates/workspace_list.html:239
 msgid "Update workspace"
@@ -4522,7 +4523,7 @@ msgstr ""
 
 #: gvsigol_services/templates/workspace_update.html:66
 msgid "Uri"
-msgstr ""
+msgstr "URI"
 
 #: gvsigol_services/templates/workspace_update.html:71
 msgid "Workspace description"
@@ -4562,6 +4563,21 @@ msgstr ""
 msgid "Error: workspace could not be created"
 msgstr ""
 
+#: gvsigol_services/views.py
+#, python-brace-format
+msgid "The workspace '{value}' cannot be created because it already exists."
+msgstr "The workspace '{value}' cannot be created because it already exists."
+
+#: gvsigol_services/views.py
+#, python-brace-format
+msgid "The workspace '{value}' cannot be created because that name already exists on the map server and is not in the list."
+msgstr "The workspace '{value}' cannot be created because that name already exists on the map server and is not in the list."
+
+#: gvsigol_services/views.py
+#, python-brace-format
+msgid "The workspace '{value}' could not be deleted from the map server, so it remains in the list."
+msgstr "The workspace '{value}' could not be deleted from the map server, so it remains in the list."
+
 #: gvsigol_services/views.py:599 gvsigol_services/views.py:4300
 #, python-brace-format
 msgid ""
@@ -4594,7 +4610,7 @@ msgstr ""
 
 #: gvsigol_services/views.py:677 gvsigol_services/views.py:706
 msgid "Error: Data store could not be created"
-msgstr ""
+msgstr "Error: datastore could not be created"
 
 #: gvsigol_services/views.py:682
 msgid "Error creating schema: "
@@ -4602,7 +4618,7 @@ msgstr ""
 
 #: gvsigol_services/views.py:709
 msgid "Error: GeoTIFF is not georreferenced"
-msgstr ""
+msgstr "Error: GeoTIFF is not georeferenced"
 
 #: gvsigol_services/views.py:833 gvsigol_services/views.py:869
 msgid "Error updating datastore"
@@ -4614,7 +4630,7 @@ msgstr ""
 
 #: gvsigol_services/views.py:1097
 msgid "ERROR can't remove GeoServer data. Forcing remove from DataBase"
-msgstr ""
+msgstr "ERROR can't remove GeoServer data. Forcing removal from the database"
 
 #: gvsigol_services/views.py:1129
 msgid "ERROR User is not authorized to perform this operation"
@@ -4642,7 +4658,7 @@ msgstr ""
 
 #: gvsigol_services/views.py:1547 gvsigol_services/views.py:4306
 msgid "You are not allowed to manage the selected layergroup"
-msgstr ""
+msgstr "You are not allowed to manage the selected layer group"
 
 #: gvsigol_services/views.py:3759 gvsigol_services/views.py:3775
 #, python-brace-format
@@ -4655,7 +4671,7 @@ msgstr ""
 
 #: gvsigol_services/views.py:3911
 msgid "You must enter a name for layer group"
-msgstr ""
+msgstr "You must enter a name for the layer group"
 
 #: gvsigol_services/views.py:3921 gvsigol_services/views.py:4073
 #, python-brace-format
@@ -4677,7 +4693,7 @@ msgstr ""
 
 #: gvsigol_services/views.py:4610
 msgid "You must enter a title for enumeration"
-msgstr ""
+msgstr "You must enter a title for the value list"
 
 #: gvsigol_services/views.py:4620
 msgid "Name already taken"
@@ -4689,15 +4705,15 @@ msgstr ""
 
 #: gvsigol_services/views.py:4755
 msgid "Error updating enumeration: "
-msgstr ""
+msgstr "Error updating value list: "
 
 #: gvsigol_services/views.py:6063
 msgid "Error: ExternalLayer could not be published"
-msgstr ""
+msgstr "Error: external layer could not be published"
 
 #: gvsigol_services/views.py:6319
 msgid "Error: externallayer could not be published"
-msgstr ""
+msgstr "Error: external layer could not be published"
 
 #: gvsigol_services/views.py:6364
 msgid ""
@@ -4918,6 +4934,12 @@ msgstr ""
 msgid "Connection failed"
 msgstr ""
 
+msgid "The WMS capabilities could not be read. Check that the capabilities URL is correct and that the remote service is available."
+msgstr "The WMS capabilities could not be read. Check that the capabilities URL is correct and that the remote service is available."
+
+msgid "The URL did not return a WMS GetCapabilities document."
+msgstr "The URL did not return a WMS GetCapabilities document."
+
 #: gvsigol_services/views.py:8844
 msgid "Status code: "
 msgstr ""
@@ -4977,6 +4999,10 @@ msgstr ""
 msgid "Field type not supported"
 msgstr ""
 
+#: gvsigol_services/utils.py
+msgid "There is a conflict between the field type and the selected trigger."
+msgstr "There is a conflict between the field type and the selected trigger."
+
 #: gvsigol_services/views.py:9311
 #, python-brace-format
 msgid ""
@@ -5023,7 +5049,7 @@ msgstr ""
 
 #: gvsigol_services/views.py:9635
 msgid "Pk columns could not be inserted"
-msgstr ""
+msgstr "PK columns could not be inserted"
 
 #: gvsigol_services/views.py:9681
 msgid "Not allowed"
@@ -5032,4 +5058,581 @@ msgstr ""
 #: gvsigol_services/views.py:9691
 #, python-brace-format
 msgid "Error deleting view: {0}"
+msgstr ""
+
+#: gvsigol_services/views.py
+msgid "Converting a numeric field to enumeration will change the database column type to text. Confirm to continue."
+msgstr "Converting a numeric field to a value list will change the database column type to text. Confirm to continue."
+
+#: gvsigol_services/views.py
+msgid "Error converting field to text: {0}"
+msgstr "Error converting field to text: {0}"
+
+#: gvsigol_services/views.py
+msgid "Error checking field type before converting to enumeration"
+msgstr "Error checking field type before converting to a value list"
+
+#: gvsigol_services/views.py
+msgid "Cannot convert a numeric column to text on a SQL view. Change the type on the base table first."
+msgstr "Cannot convert a numeric column to text on a SQL view. Change the type on the base table first."
+
+#: gvsigol_services/utils.py
+msgid "Value \"{value}\" is not valid for numeric field \"{field}\"."
+msgstr "Value \"{value}\" is not valid for numeric field \"{field}\"."
+
+msgid "Publish layer after export"
+msgstr "Publish layer after export"
+
+msgid "This field is required when publishing the layer."
+msgstr "This field is required when publishing the layer."
+
+msgid "The selected layer group does not belong to the same server as the datastore."
+msgstr "The selected layer group does not belong to the same server as the datastore."
+
+#: templates/connection_update.html
+msgid "External API"
+msgstr "External API"
+
+#: gvsigol_services/download_clip_layers
+msgid "If empty, the layer title will be used."
+msgstr "If empty, the layer title will be used."
+
+#: gvsigol_services/download_clip_layers
+msgid ""
+"Only polygonal layers (Polygon / MultiPolygon) can be used for clipping."
+msgstr ""
+"Only polygonal layers (Polygon / MultiPolygon) can be used for clipping."
+
+#: gvsigol_services/shp2postgis.py
+msgid "Loading the file failed and the original data of the table have been kept. Cause: {cause}"
+msgstr "Loading the file failed and the original data of the table have been kept. Cause: {cause}"
+
+#: gvsigol_services/shp2postgis.py
+msgid "The table could not be copied before overwriting it, so nothing has been changed. Cause: {cause}"
+msgstr "The table could not be copied before overwriting it, so nothing has been changed. Cause: {cause}"
+
+#: gvsigol_services/url_safety.py
+msgid "The response of the server is too large."
+msgstr "The response of the server is too large."
+
+#: gvsigol_services/url_safety.py
+msgid "The server answered with a redirection without destination."
+msgstr "The server answered with a redirection without destination."
+
+#: gvsigol_services/url_safety.py
+msgid "The server of the URL could not be found."
+msgstr "The server of the URL could not be found."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL cannot include a user name or password."
+msgstr "The URL cannot include a user name or password."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL is not valid."
+msgstr "The URL is not valid."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL must start with http:// or https:// and include a server name."
+msgstr "The URL must start with http:// or https:// and include a server name."
+
+#: gvsigol_services/url_safety.py
+msgid "The URL points to a local, internal or reserved address, which is not allowed."
+msgstr "The URL points to a local, internal or reserved address, which is not allowed."
+
+#: gvsigol_services/url_safety.py
+msgid "Too many redirections."
+msgstr "Too many redirections."
+
+#: gvsigol_services/templates/layer_add.html:163
+#: gvsigol_services/templates/layer_update.html:226
+msgid "Update interval (seconds, minimum 30)"
+msgstr ""
+
+# Conexiones: tipo «API con clave»
+msgid "Service URL"
+msgstr "Service URL"
+
+msgid "The key is only sent to this server."
+msgstr "The key is only sent to this server."
+
+msgid "Header name"
+msgstr "Header name"
+
+msgid "For example IDENTITY_KEY (Sentilo), X-Auth-Token (FIWARE) or apikey."
+msgstr "For example IDENTITY_KEY (Sentilo), X-Auth-Token (FIWARE) or apikey."
+
+msgid "Key"
+msgstr "Key"
+
+msgid "Only letters, numbers, \"-\" and \"_\" are allowed"
+msgstr "Only letters, numbers, \"-\" and \"_\" are allowed"
+
+msgid "URL, header name and key are required"
+msgstr "URL, header name and key are required"
+
+msgid "The URL must start with http:// or https://"
+msgstr "The URL must start with http:// or https://"
+
+#, python-format
+msgid "The service rejects the key (HTTP %(status)s)"
+msgstr "The service rejects the key (HTTP %(status)s)"
+
+msgid "API with key"
+msgstr "API with key"
+
+
+msgctxt "services"
+msgid "Unique internal identifier of the enumeration."
+msgstr "Unique internal identifier of the value list."
+
+msgid "You must enter a name for the enumeration"
+msgstr "You must enter a name for the value list"
+
+# Información detallada de las capas (gvsigol_services.detailed_info, layer_detailed_info_fields.html)
+msgctxt "detailed info"
+msgid "Advanced HTML"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Contact"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Copy the layer abstract"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Description"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Description of the field %s"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Disabled: the viewer will not show the information button."
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Editing mode"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Field"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Fields"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Fields explained in the viewer"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Guided sheet"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "In «Advanced HTML» the preview shows the HTML without scripts."
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Last updated"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "License"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "More information"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "More information (link)"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Nothing to show yet: the viewer will not show the information button."
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Not indicated"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Preview in the viewer"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Scripts and event attributes are removed when saving. Saving in «Guided sheet» replaces this HTML with the one generated from the sheet."
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Show"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Show the field %s"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Show the layer information in the viewer"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Source"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Source or organisation"
+msgstr "Source or organization"
+
+msgctxt "detailed info"
+msgid "The fields can be described once the layer has been created."
+msgstr ""
+
+msgctxt "detailed info"
+msgid "The titles are the ones in «Layer properties». Fields without a description show only their title."
+msgstr ""
+
+msgctxt "detailed info"
+msgid "The viewer only shows the information button when there is something to show."
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Title in the viewer"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Updated as you type."
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Updated"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Update frequency"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "What the layer contains and what it is for. Leave a blank line between paragraphs; links are detected automatically."
+msgstr ""
+
+msgctxt "update frequency"
+msgid "Continual"
+msgstr ""
+
+msgctxt "update frequency"
+msgid "Daily"
+msgstr ""
+
+msgctxt "update frequency"
+msgid "Weekly"
+msgstr ""
+
+msgctxt "update frequency"
+msgid "Monthly"
+msgstr ""
+
+msgctxt "update frequency"
+msgid "Quarterly"
+msgstr ""
+
+msgctxt "update frequency"
+msgid "Twice a year"
+msgstr ""
+
+msgctxt "update frequency"
+msgid "Yearly"
+msgstr ""
+
+msgctxt "update frequency"
+msgid "As needed"
+msgstr ""
+
+msgctxt "update frequency"
+msgid "Irregular"
+msgstr ""
+
+msgctxt "update frequency"
+msgid "Not planned"
+msgstr ""
+
+# Asistente de IA de la información detallada
+msgctxt "detailed info"
+msgid "Suggest texts with AI"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Replace what is already written"
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Writes the description of the layer and of the fields marked «Show». Nothing is saved until you click Save."
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Writing suggestions..."
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Texts suggested: {count}. Review them and click Save to keep them."
+msgstr ""
+
+msgctxt "detailed info"
+msgid "The AI did not suggest any new text."
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Everything already has a text. Check «Replace what is already written» to generate it again."
+msgstr ""
+
+msgctxt "detailed info"
+msgid "The AI assistant did not respond. Try again later."
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Your session has expired or you do not have permission. Reload the page and try again."
+msgstr ""
+
+msgctxt "detailed info"
+msgid "Suggested by AI"
+msgstr ""
+
+#: gvsigol_services/templates/sqlview_add.html
+msgid "table PK"
+msgstr "Table PK"
+
+msgctxt "services"
+msgid "A layer served by another organisation (WMS, WMTS, XYZ tiles...) that is shown in the viewer without copying its data."
+msgstr "A layer served by another organization (WMS, WMTS, XYZ tiles...) that is shown in the viewer without copying its data."
+
+msgctxt "basemap"
+msgid "Base map catalogue"
+msgstr "Base map catalog"
+
+msgctxt "basemap"
+msgid "Base map from the catalogue"
+msgstr "Base map from the catalog"
+
+msgctxt "effects"
+msgid "Night mode (inverts the colours: a dark map from a light one)"
+msgstr "Night mode (inverts the colors: a dark map from a light one)"
+
+msgctxt "basemap"
+msgid "This provider has its own terms of use (for example usage limits, licences for commercial use or mandatory attribution). Check them before using it."
+msgstr "This provider has its own terms of use (for example usage limits, licenses for commercial use or mandatory attribution). Check them before using it."
+
+# Papelera de la base de datos (gvsigol_services.db_trash)
+msgid "No resource was given."
+msgstr ""
+
+msgid "Only resources of gvSIG Online datastores (not in the public schema) can be removed."
+msgstr ""
+
+msgid "\"{name}\" is used by a layer."
+msgstr ""
+
+msgid "\"{name}\" is a SQL view: remove it from the SQL views page."
+msgstr ""
+
+msgid "\"{name}\" does not exist in the database."
+msgstr ""
+
+msgid "\"{name}\" cannot be removed because other database objects depend on it: {deps}."
+msgstr ""
+
+msgid "You are not allowed to remove resources from this datastore."
+msgstr ""
+
+msgid "\"{name}\" could not be moved to the trash: {error}"
+msgstr ""
+
+msgid "You are not allowed to manage the trash of this datastore."
+msgstr ""
+
+msgid "\"{name}\" is no longer in the trash."
+msgstr ""
+
+msgid "\"{name}\" cannot be restored: there is already a table or view with that name."
+msgstr ""
+
+msgid "\"{name}\" cannot be restored: its change history table already exists."
+msgstr ""
+
+msgid "\"{name}\" could not be restored: {error}"
+msgstr ""
+
+msgid "\"{name}\" could not be deleted: {error}"
+msgstr ""
+
+msgid "The resources of the datastore could not be read from GeoServer."
+msgstr ""
+
+msgid "The layer was deleted, but its table was kept in the database: {error}"
+msgstr ""
+
+msgid "The table is in an external database or in the public schema: it cannot be removed from gvSIG Online."
+msgstr ""
+
+msgid "Other layers use the same table."
+msgstr ""
+
+msgid "Other database objects depend on the table: {deps}."
+msgstr ""
+
+msgid "The database could not be checked."
+msgstr ""
+
+msgid "\"{name}\" is not an unpublished resource of this datastore."
+msgstr ""
+
+msgid "The resource is no longer in the trash."
+msgstr ""
+
+msgid "Unpublished resources"
+msgstr ""
+
+msgid "Only the resources of PostGIS datastores in the gvSIG Online database can be removed, and never those of the public schema. This datastore does not meet these conditions."
+msgstr ""
+
+msgid "There are no unpublished resources."
+msgstr ""
+
+msgid "Moved to the trash"
+msgstr ""
+
+msgid "By"
+msgstr ""
+
+msgid "View"
+msgstr ""
+
+msgctxt "database object"
+msgid "View"
+msgstr "View"
+
+msgid "\"{name}\" is an internal table of gvSIG Online and cannot be removed."
+msgstr ""
+
+msgid "Materialized view"
+msgstr ""
+
+msgid "The trash is empty."
+msgstr ""
+
+msgid "The resource will be moved back to its schema with its original name. Continue?"
+msgstr ""
+
+msgid "The resource and its data will be deleted from the database. This cannot be undone. Continue?"
+msgstr ""
+
+msgid "Restored"
+msgstr ""
+
+msgid "Deleted permanently"
+msgstr ""
+
+msgid "The action failed"
+msgstr ""
+
+#, python-format
+msgid "Tables and views of the schema «%(schema)s» that are not published as a layer (the ones offered when publishing a layer). Moving them to the trash frees their name; they can be restored or deleted permanently from the trash below."
+msgstr ""
+
+msgid "Also delete the table from the database"
+msgstr ""
+
+msgid "The table and all its data will be deleted from the database. You will not be able to recover them."
+msgstr ""
+
+msgid "To confirm, type the name of the table:"
+msgstr ""
+
+msgid "{count} selected"
+msgstr ""
+
+msgid "Deleted on"
+msgstr ""
+
+msgid "No resource matches the search."
+msgstr ""
+
+msgid "Once deleted, it cannot be recovered."
+msgstr ""
+
+msgid "Rows (approx.)"
+msgstr ""
+
+msgid "These resources will be moved to the trash:"
+msgstr ""
+
+msgid "and {count} more"
+msgstr ""
+
+msgid "today"
+msgstr ""
+
+#, python-format
+msgid "They will be deleted automatically from the database on %(date)s. Until then they can be restored."
+msgstr ""
+
+#, python-format
+msgid "What is in the trash is deleted automatically from the database after %(days)s day."
+msgid_plural "What is in the trash is deleted automatically from the database after %(days)s days."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(days)s day"
+msgid_plural "%(days)s days"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Also show the published ones"
+msgstr ""
+
+msgid "Published: it cannot be deleted"
+msgstr ""
+
+msgid "Published"
+msgstr ""
+
+msgid "SQL view of gvSIG Online"
+msgstr ""
+
+msgid "Clear search"
+msgstr "Clear search"
+
+msgid "1 selected"
+msgstr "1 selected"
+
+msgid "Nothing in the trash matches the search."
+msgstr ""
+
+#, python-format
+msgid "Other datastores use this same schema: %(names)s. Their layers and SQL views also count as published, and the trash is shared."
+msgstr ""
+
+#, python-format
+msgid "datastore %(name)s"
+msgstr ""
+
+#, python-format
+msgid "From the datastore %(name)s"
+msgstr ""
+
+msgid "Move to trash"
+msgstr ""
+
+msgid "Restore"
+msgstr ""
+
+msgid "Trash"
+msgstr ""
+
+msgid "Delete permanently"
 msgstr ""

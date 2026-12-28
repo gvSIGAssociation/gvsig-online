@@ -90,7 +90,7 @@ def config_pk_params(pk_name, pk_field_dbftype, default_creation_options, defaul
     default_creation_options["FID"] = pk_name
     if pk_name != 'ogc_fid':
         if major < 2 or (major == 2 and minor < 4): # not tested below version 2.4.x
-            raise BadFormat(-1, _("gvSIG Online only supports overwriting/appending tables with primary key named ogc_fid due to the version of gdal/ogr installed on the server."))
+            raise BadFormat(-1, _("Only tables with a primary key named ogc_fid can be overwritten or appended to, due to the version of gdal/ogr installed on the server."))
 
     if pk_field_dbftype.type == 'N' and pk_field_dbftype.decimal_count == 0 and pk_field_dbftype.length > 9:
         default_creation_options["FID64"] = "TRUE"
@@ -204,7 +204,7 @@ def _append_overwrite_fieldmapping(creation_mode, shp_fields, table_name, host, 
             fields.append(quote_identifier_ogr(shp_field_def.name))
     return fields, db_pk
 
-def fieldmapping_sql(creation_mode, shp_path, shp_fields, table_name, host, port, db, schema, user, password, default_creation_options, default_column_types, pk_column):
+def fieldmapping_sql(creation_mode, shp_path, shp_fields, table_name, host, port, db, schema, user, password, default_creation_options, default_column_types, pk_column, source_layer_name=None):
     if creation_mode == MODE_CREATE:
         if not pk_column:
             db_pk = 'ogc_fid'
@@ -219,16 +219,20 @@ def fieldmapping_sql(creation_mode, shp_path, shp_fields, table_name, host, port
         #   fields = _append_overwrite_fieldmapping(creation_mode, shp_fields, table_name, host, port, db, schema, user, password, default_creation_options, default_column_types)
         fields, db_pk = _append_overwrite_fieldmapping(creation_mode, shp_fields, table_name, host, port, db, schema, user, password, default_creation_options, default_column_types, pk_column)
     
-    shp_name = os.path.splitext(os.path.basename(shp_path))[0]
-    sql = "SELECT " + ",".join(fields) + " FROM " + shp_name
+    if source_layer_name:
+        from_clause = quote_identifier_ogr(source_layer_name)
+    else:
+        from_clause = os.path.splitext(os.path.basename(shp_path))[0]
+    sql = "SELECT " + ",".join(fields) + " FROM " + from_clause
     return sql, db_pk
 
-def create_vrt_shp(shp_path, target_folder, pk_column, encoding, srs):
+def create_vrt_shp(shp_path, target_folder, pk_column, encoding, srs, source_layer_name=None):
     lyr_basename = os.path.basename(shp_path)
-    lyr_name = os.path.splitext(lyr_basename)[0]
+    lyr_name = source_layer_name or os.path.splitext(lyr_basename)[0]
+    vrt_layer_name = re.sub(r'[^\w\-]', '_', lyr_name) or 'layer'
     root = ET.Element('OGRVRTDataSource')
     lyr = ET.SubElement(root, 'OGRVRTLayer', attrib={
-        "name": lyr_name
+        "name": vrt_layer_name
     })
     src_ds = ET.SubElement(lyr, 'SrcDataSource')
     src_ds.text = shp_path
@@ -244,13 +248,34 @@ def create_vrt_shp(shp_path, target_folder, pk_column, encoding, srs):
     fid = ET.SubElement(lyr, 'FID')
     fid.text = pk_column
     tree = ElementTree(root)
-    vrt_path = os.path.join(target_folder, lyr_name + ".vrt")
+    vrt_path = os.path.join(target_folder, vrt_layer_name + ".vrt")
     with open(vrt_path, 'wb') as f:
         tree.write(f, encoding='utf-8')
     return vrt_path
     
 
-def shp2postgis(shp_path, table_name, srs, host, port, dbname, schema, user, password, creation_mode=MODE_CREATE, encoding="autodetect", sql=None, preserve_fid=False, creation_options={}, config_options={}):
+def _inject_ogr_sql_dialect(ogr, sql_dialect):
+    """
+    pygdaltools has no set_dialect(); wrap _do_execute to pass -dialect.
+
+    Required for GeoPackage: GDAL defaults to the SQLite dialect for GPKG, and a
+    field-only SELECT then drops geometry (Geometry: None). OGRSQL keeps geometry
+    even when the SELECT lists attributes only — same semantics as shapefile import.
+    """
+    if not sql_dialect:
+        return
+    real_do_execute = ogr._do_execute
+
+    def _do_execute_with_dialect(args):
+        if '-sql' in args and '-dialect' not in args:
+            sql_idx = args.index('-sql')
+            args = args[:sql_idx] + ['-dialect', sql_dialect] + args[sql_idx:]
+        return real_do_execute(args)
+
+    ogr._do_execute = _do_execute_with_dialect
+
+
+def shp2postgis(shp_path, table_name, srs, host, port, dbname, schema, user, password, creation_mode=MODE_CREATE, encoding="autodetect", sql=None, preserve_fid=False, creation_options={}, config_options={}, sql_dialect=None, geom_type="PROMOTE_TO_MULTI"):
     ogr = gdaltools.ogr2ogr()
     if encoding != 'autodetect':
         ogr.set_encoding(encoding)
@@ -284,7 +309,9 @@ def shp2postgis(shp_path, table_name, srs, host, port, dbname, schema, user, pas
     ogr.config_options = config_options
     ogr.set_sql(sql)
     ogr.set_dim("2")
-    ogr.geom_type = "PROMOTE_TO_MULTI"
+    # Never leave unconstrained Geometry: prefer concrete Multi* when known.
+    ogr.geom_type = geom_type or "PROMOTE_TO_MULTI"
+    _inject_ogr_sql_dialect(ogr, sql_dialect)
     try:
         ogr.execute()
     except:
@@ -319,8 +346,118 @@ def read_encoding(shp_path):
         except:
             pass
 
+
+def _restored_message(error):
+    detail = str(error) or getattr(error, 'server_message', '') or ''
+    return _("Loading the file failed and the original data of the table have been kept. Cause: {cause}").format(
+        cause=detail)
+
+
+class _OverwriteBackup(object):
+    """Copia de una tabla antes de sobrescribirla conservando su estructura (modo OW + truncate).
+
+    Si la carga falla, restore() devuelve los datos originales (DELETE + INSERT desde la copia y
+    secuencias recolocadas) y borra la copia. La tabla nunca se borra.
+    """
+
+    def __init__(self, host, port, db, user, password, schema, table):
+        self.params = dict(host=host, port=port, dbname=db, user=user, password=password)
+        self.schema = schema
+        self.table = table
+        self.name = None
+
+    def _connect(self):
+        return psycopg2.connect(connect_timeout=15, **self.params)
+
+    def _ident(self, name):
+        from psycopg2 import sql as psql
+        return psql.Identifier(self.schema), psql.Identifier(name)
+
+    def create(self):
+        import uuid
+        from psycopg2 import sql as psql
+        conn = None
+        try:
+            conn = self._connect()
+            with conn.cursor() as cur:
+                qualified = psql.SQL('{}.{}').format(*self._ident(self.table)).as_string(cur)
+                cur.execute('SELECT to_regclass(%s)', (qualified,))
+                if cur.fetchone()[0] is None:
+                    return  # la tabla no existe: no hay datos que conservar
+                name = '_gvsigol_bkp_' + uuid.uuid4().hex[:12]
+                cur.execute(psql.SQL('CREATE TABLE {}.{} AS SELECT * FROM {}.{}').format(
+                    *self._ident(name), *self._ident(self.table)))
+            conn.commit()
+            self.name = name
+        except Exception as e:
+            logger.exception('Error copying table %s.%s before overwriting it', self.schema, self.table)
+            if conn is not None:
+                conn.rollback()
+            raise rest_geoserver.RequestError(-1, _(
+                "The table could not be copied before overwriting it, so nothing has been changed. Cause: {cause}"
+            ).format(cause=str(e)))
+        finally:
+            if conn is not None:
+                conn.close()
+
+    def restore(self):
+        """True si los datos originales se han restaurado."""
+        from psycopg2 import sql as psql
+        if not self.name:
+            return False
+        conn = None
+        try:
+            conn = self._connect()
+            with conn.cursor() as cur:
+                table = psql.SQL('{}.{}').format(*self._ident(self.table))
+                cur.execute(psql.SQL('DELETE FROM {}').format(table))
+                cur.execute(psql.SQL('INSERT INTO {} SELECT * FROM {}.{}').format(table, *self._ident(self.name)))
+                qualified = table.as_string(cur)
+                cur.execute('SELECT attname FROM pg_attribute WHERE attrelid = %s::regclass AND attnum > 0 '
+                            'AND NOT attisdropped', (qualified,))
+                for (column,) in cur.fetchall():
+                    cur.execute('SELECT pg_get_serial_sequence(%s, %s)', (qualified, column))
+                    sequence = cur.fetchone()[0]
+                    if sequence:
+                        cur.execute(psql.SQL('SELECT setval(%s, coalesce((SELECT max({}) FROM {}), 0) + 1, false)')
+                                    .format(psql.Identifier(column), table), (sequence,))
+                cur.execute(psql.SQL('DROP TABLE {}.{}').format(*self._ident(self.name)))
+            conn.commit()
+            logger.warning('Overwrite of %s.%s failed: original data restored', self.schema, self.table)
+            self.name = None
+            return True
+        except Exception:
+            # La copia se conserva para recuperarla a mano
+            logger.exception('Could not restore %s.%s from backup table %s.%s', self.schema, self.table,
+                             self.schema, self.name)
+            if conn is not None:
+                conn.rollback()
+            return False
+        finally:
+            if conn is not None:
+                conn.close()
+
+    def drop(self):
+        from psycopg2 import sql as psql
+        if not self.name:
+            return
+        conn = None
+        try:
+            conn = self._connect()
+            with conn.cursor() as cur:
+                cur.execute(psql.SQL('DROP TABLE IF EXISTS {}.{}').format(*self._ident(self.name)))
+            conn.commit()
+            self.name = None
+        except Exception:
+            logger.exception('Could not drop backup table %s.%s', self.schema, self.name)
+        finally:
+            if conn is not None:
+                conn.close()
+
+
 def do_export_to_postgis(gs, name, datastore, creation_mode, shp_path, shp_fields, srs, encoding, pk_column=None, preserve_pk=None, truncate=None):
     tmp_folder = None
+    guard = None
     try:
         tmp_folder = get_tmp_folder()
         ds_params = json.loads(datastore.connection_params) 
@@ -369,6 +506,10 @@ def do_export_to_postgis(gs, name, datastore, creation_mode, shp_path, shp_field
                 # Note: -preserve_fid ogr2ogr flag will NOT keep PKs when exporting from SHP to postgres
                 preserve_fid = True
 
+        if creation_mode == MODE_OVERWRITE and truncate:
+            # Sobrescribir conservando la tabla: copia para restaurar los datos si la carga falla
+            guard = _OverwriteBackup(host, port, db, user, password, schema, name)
+            guard.create()
         stderr = shp2postgis(shp_path, name, srs, host, port, db, schema, user, password, creation_mode, encoding, sql=sql, preserve_fid=preserve_fid, creation_options=creation_options, config_options=config_options)
         if stderr.startswith("ERROR"): # some errors don't return non-0 status so will not directly raise an exception
             raise rest_geoserver.RequestError(-1, stderr)
@@ -405,14 +546,26 @@ def do_export_to_postgis(gs, name, datastore, creation_mode, shp_path, shp_field
             expose_pks = gs.datastore_check_exposed_pks(datastore)
             layer.get_config_manager().refresh_field_conf(include_pks=expose_pks)
             layer.save()
+        if guard is not None:
+            guard.drop()
+            guard = None
         if not stderr:
             return True
     except rest_geoserver.RequestError as e:
         logger.exception(e)
+        if guard is not None and guard.restore():
+            guard = None
+            raise rest_geoserver.RequestError(getattr(e, 'status_code', -1), _restored_message(e))
         raise
     except gdaltools.GdalToolsError as e:
         logger.exception(str(e))
         if e.code > 0:
+            if creation_mode == MODE_OVERWRITE and truncate:
+                # Antes se borraba la tabla y se recreaba solo con el fichero: ahora se conserva
+                # y se restauran sus datos originales
+                restored = guard is not None and guard.restore()
+                guard = None
+                raise rest_geoserver.RequestError(e.code, _restored_message(e) if restored else str(e))
             if creation_mode == MODE_OVERWRITE:
 
                 params = json.loads(datastore.connection_params)
@@ -442,6 +595,9 @@ def do_export_to_postgis(gs, name, datastore, creation_mode, shp_path, shp_field
         message =  _("Error uploading the layer. Review the file format. Cause: ") + str(e)
         raise rest_geoserver.RequestError(-1, message)
     finally:
+        if guard is not None:
+            # Fallo no contemplado arriba: los datos originales vuelven a la tabla
+            guard.restore()
         if tmp_folder:
             try:
                 shutil.rmtree(tmp_folder)
@@ -449,4 +605,334 @@ def do_export_to_postgis(gs, name, datastore, creation_mode, shp_path, shp_field
                 pass
     raise rest_geoserver.RequestWarning(stderr)
 
+
+class SimpleFieldDef(object):
+    """Minimal DBF-like field definition for GPKG / OGR sources."""
+    def __init__(self, name, type_code='C', length=0, decimal_count=0):
+        self.name = name
+        self.type = type_code
+        self.length = length
+        self.decimal_count = decimal_count
+
+
+def list_gpkg_layers(gpkg_path):
+    """Return layer names inside a GeoPackage."""
+    gpkg_path = os.path.abspath(gpkg_path)
+    try:
+        from gvsigol_core.project_package.gdal_io import list_gpkg_layers as _list_gpkg_layers
+        layers = _list_gpkg_layers(gpkg_path)
+        if layers:
+            return layers
+    except Exception:
+        logger.exception('list_gpkg_layers via gdal_io failed, falling back to DataSource')
+    try:
+        from django.contrib.gis.gdal import DataSource
+        ds = DataSource(gpkg_path)
+        return [lyr.name for lyr in ds]
+    except Exception:
+        logger.exception('list_gpkg_layers via DataSource failed')
+        return []
+
+
+def get_fields_from_gpkg(gpkg_path, layer_name=None):
+    """Return SimpleFieldDef list for a GeoPackage layer (attribute fields only)."""
+    from django.contrib.gis.gdal import DataSource
+    try:
+        from django.contrib.gis.gdal.field import OFTInteger, OFTInteger64, OFTReal
+    except ImportError:
+        OFTInteger = type('OFTInteger', (), {})
+        OFTInteger64 = type('OFTInteger64', (), {})
+        OFTReal = type('OFTReal', (), {})
+
+    gpkg_path = os.path.abspath(gpkg_path)
+    ds = DataSource(gpkg_path)
+    layer = None
+    if layer_name:
+        for lyr in ds:
+            if lyr.name == layer_name:
+                layer = lyr
+                break
+    if layer is None:
+        if len(ds) < 1:
+            raise InvalidValue(-1, _("GeoPackage has no layers"))
+        layer = ds[0]
+
+    fields = []
+    for i, fname in enumerate(layer.fields):
+        ftype = layer.field_types[i]
+        try:
+            width = layer.field_widths[i]
+        except Exception:
+            width = 0
+        try:
+            precision = layer.field_precisions[i]
+        except Exception:
+            precision = 0
+
+        if ftype == OFTInteger or getattr(ftype, '__name__', '') == 'OFTInteger':
+            fields.append(SimpleFieldDef(fname, 'N', length=max(width, 10), decimal_count=0))
+        elif ftype == OFTInteger64 or getattr(ftype, '__name__', '') == 'OFTInteger64':
+            fields.append(SimpleFieldDef(fname, 'N', length=max(width, 19), decimal_count=0))
+        elif ftype == OFTReal or getattr(ftype, '__name__', '') == 'OFTReal':
+            fields.append(SimpleFieldDef(fname, 'N', length=max(width, 20), decimal_count=max(precision, 1)))
+        else:
+            fields.append(SimpleFieldDef(fname, 'C', length=width or 254, decimal_count=0))
+    return fields
+
+
+def _map_label_to_multi_nlt(label):
+    """Map GPKG/OGR geometry labels to an ogr2ogr -nlt Multi* type (never Geometry)."""
+    from gvsigol_services.backend_postgis import force_multi_geometry_subtype
+    multi = force_multi_geometry_subtype(label)
+    return multi  # MULTIPOLYGON / MULTILINESTRING / MULTIPOINT or None
+
+
+def detect_gpkg_output_geom_type(gpkg_path, layer_name=None, sample_limit=50):
+    """
+    Resolve a concrete Multi* type for ogr2ogr -nlt.
+
+    Many GPKGs declare Geometry: Unknown (any) even when all features are Polygon;
+    PROMOTE_TO_MULTI alone then creates PostGIS geometry(Geometry,srid). Prefer a
+    concrete MULTIPOLYGON / MULTILINESTRING / MULTIPOINT when detectable.
+    """
+    gpkg_path = os.path.abspath(gpkg_path)
+    # 1) Official GeoPackage metadata
+    try:
+        import sqlite3
+        with sqlite3.connect(gpkg_path) as con:
+            if layer_name:
+                row = con.execute(
+                    "SELECT geometry_type_name FROM gpkg_geometry_columns WHERE table_name = ?",
+                    (layer_name,),
+                ).fetchone()
+            else:
+                row = con.execute(
+                    "SELECT geometry_type_name FROM gpkg_geometry_columns LIMIT 1"
+                ).fetchone()
+            if row and row[0]:
+                mapped = _map_label_to_multi_nlt(row[0])
+                if mapped:
+                    return mapped
+    except Exception:
+        logger.exception('detect_gpkg_output_geom_type: gpkg_geometry_columns failed')
+
+    # 2) Sample feature geometries (handles Unknown layer type)
+    try:
+        from django.contrib.gis.gdal import DataSource
+        ds = DataSource(gpkg_path)
+        layer = None
+        if layer_name:
+            for lyr in ds:
+                if lyr.name == layer_name:
+                    layer = lyr
+                    break
+        if layer is None:
+            layer = ds[0] if len(ds) else None
+        if layer is None:
+            return 'PROMOTE_TO_MULTI'
+        # Layer-declared type when concrete
+        try:
+            declared = getattr(layer, 'geom_name', None) or str(getattr(layer, 'geom_type', '') or '')
+            mapped = _map_label_to_multi_nlt(declared)
+            if mapped:
+                return mapped
+        except Exception:
+            pass
+        types = set()
+        for i, feat in enumerate(layer):
+            if i >= sample_limit:
+                break
+            try:
+                geom = feat.geom
+            except Exception:
+                geom = None
+            if geom is None:
+                continue
+            name = getattr(geom, 'geom_name', None) or str(getattr(geom, 'geom_type', '') or '')
+            mapped = _map_label_to_multi_nlt(name)
+            if mapped:
+                types.add(mapped)
+        if len(types) == 1:
+            return next(iter(types))
+        if types:
+            # Prefer areal > linear > point if somehow mixed in the sample
+            for preferred in ('MULTIPOLYGON', 'MULTILINESTRING', 'MULTIPOINT'):
+                if preferred in types:
+                    return preferred
+    except Exception:
+        logger.exception('detect_gpkg_output_geom_type: feature sample failed')
+
+    return 'PROMOTE_TO_MULTI'
+
+
+def do_export_gpkg_to_postgis(gs, name, datastore, creation_mode, gpkg_path, gpkg_layer, gpkg_fields, srs, encoding, pk_column=None, preserve_pk=None, truncate=None):
+    """Export one GeoPackage layer to PostGIS with the same semantics as shapefile export."""
+    tmp_folder = None
+    guard = None
+    db_pk = pk_column or 'ogc_fid'
+    try:
+        tmp_folder = get_tmp_folder()
+        ds_params = json.loads(datastore.connection_params)
+        db = ds_params.get('database')
+        host = ds_params.get('host')
+        port = ds_params.get('port')
+        schema = ds_params.get('schema', "public")
+        port = str(int(port))
+        user = ds_params.get('user')
+        password = ds_params.get('passwd')
+        if _valid_sql_name_regex.search(name) is None:
+            raise InvalidValue(-1, _("Invalid layer name: '{value}'. Identifiers must begin with a letter or an underscore (_). Subsequent characters can be letters, underscores or numbers").format(value=name))
+        if not gpkg_layer:
+            raise InvalidValue(-1, _("A GeoPackage layer name is required"))
+
+        creation_options = {}
+        column_types = {}
+        check_field_names(gpkg_fields)
+        if encoding == 'autodetect':
+            encoding = 'UTF-8'
+
+        src_path = create_symlinks(gpkg_path, tmp_folder) or gpkg_path
+        sql, db_pk = fieldmapping_sql(
+            creation_mode, src_path, gpkg_fields, name, host, port, db, schema, user, password,
+            creation_options, column_types, pk_column, source_layer_name=gpkg_layer
+        )
+        config_options = {}
+        if creation_mode == MODE_OVERWRITE and truncate:
+            config_options["OGR_TRUNCATE"] = "YES"
+        # GPKG FID is usually the internal "fid" column, not a regular attribute. A VRT
+        # <FID>ogc_fid</FID> (shapefile trick) fails with "Unable to identify FID field"
+        # and drops geometry (Geometry: None). Preserve values with -preserve_fid and
+        # force the PostGIS FID column name via -lco FID= instead — never use that VRT.
+        preserve_fid = bool(preserve_pk)
+
+        # Recreate (CREATE / OVERWRITE without truncate) must use ogc_fid — gvSIG Online
+        # and GeoServer expect that name. Truncate/append keeps the existing table PK.
+        recreating = creation_mode == MODE_CREATE or (
+            creation_mode == MODE_OVERWRITE and not truncate
+        )
+        if recreating:
+            db_pk = pk_column or 'ogc_fid'
+        creation_options['FID'] = db_pk
+        if 'GEOMETRY_NAME' not in creation_options:
+            creation_options['GEOMETRY_NAME'] = 'wkb_geometry'
+
+        creation_options['COLUMN_TYPES'] = ",".join(list(column_types.values()))
+        # Concrete Multi* when detectable (GPKG "Unknown" + polygons → MULTIPOLYGON).
+        nlt = detect_gpkg_output_geom_type(gpkg_path, gpkg_layer)
+        # GPKG defaults to SQLite SQL dialect; field-only mapping SQL would drop geometry.
+        if creation_mode == MODE_OVERWRITE and truncate:
+            # Sobrescribir conservando la tabla: copia para restaurar los datos si la carga falla
+            guard = _OverwriteBackup(host, port, db, user, password, schema, name)
+            guard.create()
+        stderr = shp2postgis(
+            src_path, name, srs, host, port, db, schema, user, password, creation_mode, encoding,
+            sql=sql, preserve_fid=preserve_fid, creation_options=creation_options, config_options=config_options,
+            sql_dialect='OGRSQL', geom_type=nlt
+        )
+        if stderr.startswith("ERROR"):
+            raise rest_geoserver.RequestError(-1, stderr)
+        with Introspect(db, host=host, port=port, user=user, password=password) as i:
+            db_fields = i.get_fields(name, schema=schema)
+            for control_field in settings.CONTROL_FIELDS:
+                has_control_field = False
+                for field in db_fields:
+                    if field == control_field['name']:
+                        try:
+                            i.set_field_default(schema, name, control_field['name'], control_field.get('default'))
+                        except Exception:
+                            logger.exception("Error setting default value for control field: " + control_field['name'])
+                        has_control_field = True
+                if not has_control_field:
+                    try:
+                        i.add_column(schema, name, control_field['name'], control_field['type'], nullable=control_field.get('nullable', True), default=control_field.get('default'))
+                    except Exception:
+                        logger.exception("Error adding control field: " + control_field['name'])
+            # Narrow geometry(Geometry,srid) → geometry(Multi*,srid); never leave generic Geometry.
+            try:
+                i.promote_untyped_geometry_columns(schema, name)
+            except Exception:
+                logger.exception(
+                    "promote_untyped_geometry_columns failed for %s.%s after GPKG import",
+                    schema, name,
+                )
+            i.update_pk_sequences(name, schema=schema)
+
+        if creation_mode == MODE_OVERWRITE:
+            for trigger in Trigger.objects.filter(layer__datastore=datastore, layer__source_name=name):
+                try:
+                    trigger.drop()
+                    trigger.install()
+                except Exception:
+                    logger.exception("Failed to install trigger: " + str(trigger))
+
+        for layer in Layer.objects.filter(datastore=datastore, source_name=name):
+            gs.reload_featuretype(layer)
+            expose_pks = gs.datastore_check_exposed_pks(datastore)
+            layer.get_config_manager().refresh_field_conf(include_pks=expose_pks)
+            layer.save()
+        if guard is not None:
+            guard.drop()
+            guard = None
+        if not stderr:
+            return True
+    except rest_geoserver.RequestError as e:
+        logger.exception(e)
+        if guard is not None and guard.restore():
+            guard = None
+            raise rest_geoserver.RequestError(getattr(e, 'status_code', -1), _restored_message(e))
+        raise
+    except gdaltools.GdalToolsError as e:
+        logger.exception(str(e))
+        if e.code > 0:
+            if creation_mode == MODE_OVERWRITE and truncate:
+                # Antes se borraba la tabla y se recreaba solo con el fichero: ahora se conserva
+                # y se restauran sus datos originales
+                restored = guard is not None and guard.restore()
+                guard = None
+                raise rest_geoserver.RequestError(e.code, _restored_message(e) if restored else str(e))
+            if creation_mode == MODE_OVERWRITE:
+                params = json.loads(datastore.connection_params)
+                host = params['host']
+                port = params['port']
+                dbname = params['database']
+                user = params['user']
+                passwd = params['passwd']
+                schema = params.get('schema', 'public')
+                i = Introspect(database=dbname, host=host, port=port, user=user, password=passwd)
+                i.delete_table(schema, name)
+                i.close()
+                try:
+                    nlt = detect_gpkg_output_geom_type(gpkg_path, gpkg_layer)
+                    stderr = shp2postgis(
+                        gpkg_path, name, srs, host, port, dbname, schema, user, passwd,
+                        creation_mode, encoding,
+                        preserve_fid=bool(preserve_pk),
+                        creation_options={'FID': 'ogc_fid', 'GEOMETRY_NAME': 'wkb_geometry'},
+                        geom_type=nlt,
+                    )
+                    if stderr:
+                        raise rest_geoserver.RequestError(-1, stderr)
+                    return True
+                except gdaltools.GdalToolsError as e2:
+                    raise rest_geoserver.RequestError(e2.code, str(e2))
+            elif hasattr(e, 'message') and e.message and (
+                b'pkey' in e.message or b'duplicate key' in e.message or b'lave duplicada' in e.message
+            ):
+                msg = _("The export has failed because it would create duplicate values in the {pkfield} field, which does not allow duplicate values. Consider correcting the data or read the User Manual for the option 'Do not preserve primary key'. Details: {details}").format(pkfield=db_pk, details=str(e))
+                raise rest_geoserver.RequestError(e.code, msg)
+        raise rest_geoserver.RequestError(getattr(e, 'code', -1), str(e))
+    except Exception as e:
+        logger.exception(str(e))
+        message = _("Error uploading the layer. Review the file format. Cause: ") + str(e)
+        raise rest_geoserver.RequestError(-1, message)
+    finally:
+        if guard is not None:
+            # Fallo no contemplado arriba: los datos originales vuelven a la tabla
+            guard.restore()
+        if tmp_folder:
+            try:
+                shutil.rmtree(tmp_folder)
+            except Exception:
+                pass
+    raise rest_geoserver.RequestWarning(stderr)
 

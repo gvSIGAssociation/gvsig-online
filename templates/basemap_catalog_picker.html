@@ -1,0 +1,38 @@
+{% load i18n static %}{% comment %}
+Catálogo de mapas base del formulario de capa externa (gvsigol_services.basemap_catalog).
+Variables: basemap_catalog (serialize_catalog() o None) y basemap_catalog_selected (id elegido
+al volver a pintar el formulario tras un error). Sin catálogo no pinta nada, ni el
+campo oculto catalog_id: el formulario queda exactamente como antes.
+El comportamiento lo pone js/golBasemapCatalog.js; la plantilla que lo incluye decide qué
+campos rellena al elegir una base (onPick).
+{% endcomment %}{% if basemap_catalog and basemap_catalog.entries %}
+<link rel="stylesheet" href="{% static "css/gol-basemap-catalog.css" %}">
+<section class="gol-bm" id="basemap-catalog" aria-labelledby="basemap-catalog-title"
+	data-i18n-all="{% trans "All" context "basemap" %}"
+	data-i18n-overlay="{% trans "Labels on top" context "basemap" %}"
+	data-i18n-overlay-hint="{% trans "Labels only, transparent background: add it to a normal layer group above your thematic layers, not to the base layers group." context "basemap" %}"
+	data-i18n-attribution="{% trans "Attribution" context "basemap" %}"
+	data-i18n-terms="{% trans "This provider has its own terms of use (for example usage limits, licences for commercial use or mandatory attribution). Check them before using it." context "basemap" %}"
+	data-i18n-terms-link="{% trans "Read the terms" context "basemap" %}"
+	data-i18n-max-zoom="{% trans "Maximum zoom" context "basemap" %}"
+	data-i18n-clear="{% trans "Remove choice" context "basemap" %}"
+	data-i18n-hide="{% trans "Hide" context "basemap" %}"
+	data-i18n-show="{% trans "Show" context "basemap" %}"
+	data-i18n-connecting="{% trans "Connecting to the service…" context "basemap" %}"
+	data-i18n-ready="{% trans "Service fields filled in. Review the title and the layer group, then save." context "basemap" %}"
+	data-i18n-error="{% trans "The service did not respond as expected. Try again later or fill in the fields by hand." context "basemap" %}">
+	<div class="gol-bm__head">
+		<h2 class="gol-bm__title" id="basemap-catalog-title"><i class="fa fa-map-o" aria-hidden="true"></i>{% trans "Base map catalogue" context "basemap" %}</h2>
+		<p class="gol-bm__lead">{% trans "Free services, already checked. Choosing one fills in the service fields below; you can still review them." context "basemap" %}</p>
+		<button type="button" class="gol-bm__toggle" aria-expanded="true" aria-controls="basemap-catalog-body">{% trans "Hide" context "basemap" %}</button>
+	</div>
+	<div class="gol-bm__body" id="basemap-catalog-body">
+		<div class="gol-bm__filters" role="group" aria-label="{% trans "Filter by category" context "basemap" %}"></div>
+		<div class="gol-bm__grid"></div>
+		<div class="gol-bm__selected" aria-live="polite" hidden></div>
+	</div>
+	<input type="hidden" name="catalog_id" id="catalog_id" value="{{ basemap_catalog_selected|default:'' }}">
+	{{ basemap_catalog|json_script:"basemap-catalog-data" }}
+</section>
+<script src="{% static "js/golBasemapCatalog.js" %}"></script>
+{% endif %}

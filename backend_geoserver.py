@@ -31,7 +31,7 @@ from gvsigol_symbology.models import Symbolizer, Style, Rule, StyleLayer
 from gvsigol_symbology.services import create_default_style, clone_style
 from gvsigol_symbology import services as symbology_services
 from django.utils.translation import gettext_lazy as _
-from .backend_postgis import Introspect
+from .backend_postgis import Introspect, _normalize_geometry_subtype_for_geoserver
 import xml.etree.ElementTree as ET
 import geoserver.catalog as gscat
 from geoserver.support import DimensionInfo
@@ -62,7 +62,10 @@ from . import geographic_servers
 from requests.exceptions import RetryError, ConnectionError, Timeout, TooManyRedirects
 import psycopg2.errors
 from urllib.parse import urlparse, ParseResult
-from .shp2postgis import _valid_sql_name_regex, shp2postgis, do_export_to_postgis, get_fields_from_shape
+from .shp2postgis import (
+    _valid_sql_name_regex, shp2postgis, do_export_to_postgis, do_export_gpkg_to_postgis,
+    get_fields_from_shape, get_fields_from_gpkg,
+)
 from .exceptions import UnsupportedRequestError, BadFormat, WrongElevationPattern, WrongTimePattern, InvalidValue, UserInputError
 import importlib
 from gvsigol_services.authorization import PlainAuthorizationService, get_authz_servers, get_authz_server_for_layer
@@ -472,9 +475,15 @@ class Geoserver():
             else:
                 catalog.delete(ds, purge, recurse=True)
                 if delete_schema:
-                    utils.delete_schema_for_datastore(
-                        datastore.get_connection_params_dict()
-                    )
+                    sharing = utils.datastores_sharing_schema(datastore)
+                    if sharing:
+                        # Otros almacenes usan ese esquema: se conserva (se borrará con el último)
+                        logger.warning("Schema of datastore %s kept: also used by %s",
+                                       datastore, ', '.join(str(d) for d in sharing))
+                    else:
+                        utils.delete_schema_for_datastore(
+                            datastore.get_connection_params_dict()
+                        )
                 
             return True
         else:
@@ -641,28 +650,37 @@ class Geoserver():
         """
         Create new style
         """
+        self.last_style_error = None
         try:
+            from gvsigol_symbology.utils import geoserver_sld
+            from gvsigol_symbology.geoserver_urlchecks import maybe_ensure_for_sld
+            data = geoserver_sld(data)
+            maybe_ensure_for_sld(self, data)  # solo con GEOSERVER_ENSURE_SYMBOL_URLCHECK
             self.getGsconfig().create_style(name, data, overwrite=overwrite, workspace=None, style_format="sld10", raw=raw)
             return True
         
         except Exception as e:
             logger.exception('Sobrescribiendo estilo: ' + name)
             error_message = str(e)
-            if error_message.startswith("There is already a style named"):
+            self.last_style_error = error_message
+            if "There is already a style named" in error_message:
                 if not overwrite:
                     # A GeoServer orphan style (no Django record) blocks creation.
                     # Overwrite it so the new Django-tracked style takes effect.
                     try:
                         self.getGsconfig().create_style(name, data, overwrite=True, workspace=None, style_format="sld10", raw=raw)
+                        self.last_style_error = None
                         return True
                     except Exception as e2:
                         logger.exception('Sobrescribiendo estilo (retry overwrite): ' + name)
+                        self.last_style_error = str(e2)
                 # overwrite=True was already tried and still failed – bubble up.
                 try:
                     msg_name = name.split('_')[2]
                 except IndexError:
                     msg_name = name
                 error = str(_("There is already a style named")) + " " + msg_name
+                self.last_style_error = error
                 raise Exception(error)
             return False
     
@@ -691,7 +709,12 @@ class Geoserver():
         Update a style
         """
             
+        self.last_style_error = None
         try:
+            from gvsigol_symbology.utils import geoserver_sld
+            from gvsigol_symbology.geoserver_urlchecks import maybe_ensure_for_sld
+            sld_body = geoserver_sld(sld_body)
+            maybe_ensure_for_sld(self, sld_body)  # solo con GEOSERVER_ENSURE_SYMBOL_URLCHECK
             self.rest_catalog.update_style(style_name, sld_body, user=self.user, password=self.password, raw=raw)
             if layer is not None:
                 style_list = []
@@ -709,8 +732,10 @@ class Geoserver():
         except RequestError as e:
             logger.exception('Updating style: ' + style_name)
             logger.error(e.get_detailed_message())
+            self.last_style_error = str(e)
         except Exception as e:
             logger.exception('Updating style: ' + style_name)
+            self.last_style_error = str(e)
         return False
         
     def updateThumbnail(self, layer, mode='update'):
@@ -841,7 +866,12 @@ class Geoserver():
             return "java.sql.Time"
         elif sql_type in ["timestamp without time zone", "timestamp with time zone", "timestamp"]:
             return "java.sql.Timestamp"
-        sql_type = sql_type.upper()
+        # PostGIS may report MULTILINESTRINGM / POINTZ / etc.; JTS bindings are the base type.
+        normalized_geom = _normalize_geometry_subtype_for_geoserver(sql_type)
+        if normalized_geom:
+            sql_type = normalized_geom
+        else:
+            sql_type = sql_type.upper()
         if sql_type == "POINT":
             """
             Note: Geoserver 2.14 migrated from com.vividsolutions.jts.geom JTS packages to 
@@ -1474,6 +1504,44 @@ class Geoserver():
 
         return do_export_to_postgis(self, name, ds, creation_mode, shp_path, fields, srs, encoding, pk_column, preserve_pk, truncate)
 
+    def exportGpkgToPostgis(self, form_data):
+        name = form_data['name']
+        ds = form_data['datastore']
+        gpkg_path = form_data['file']
+        gpkg_layer = form_data.get('gpkg_layer')
+        pk_column = form_data.get('pk_column')
+        preserve_pk = (form_data.get('preserve_pk') != forms_geoserver.DO_NOT_PRESERVE_PK)
+        truncate = (form_data.get('truncate') == forms_geoserver.PRESERVE_TABLE)
+
+        if not gpkg_layer:
+            raise InvalidValue(-1, _("A GeoPackage layer name is required"))
+
+        fields = get_fields_from_gpkg(gpkg_path, gpkg_layer)
+        for field in fields:
+            if ' ' in field.name:
+                raise InvalidValue(-1, _("Invalid layer fields: '{value}'. Layer can't have fields with whitespaces").format(value=field.name))
+
+        if _valid_sql_name_regex.search(name) is None:
+            raise InvalidValue(-1, _("Invalid layer name: '{value}'. Identifiers must begin with a letter or an underscore (_). Subsequent characters can be letters, underscores or numbers").format(value=name))
+
+        name = name.lower()
+        srs = form_data.get('srs')
+        encoding = form_data.get('encoding') or 'UTF-8'
+        creation_mode = form_data.get('mode')
+        if encoding != 'autodetect' and encoding not in self.supported_encodings_plain:
+            msg = _("Error uploading the layer. Review the file format. Cause: ") + "Unsupported encoding"
+            logger.error(msg)
+            raise rest_geoserver.RequestError(server_message="Unsupported encoding")
+        if not srs in self.supported_srs_plain:
+            msg = _("Error uploading the layer. Review the file format. Cause: ") + "Unsupported SRS"
+            logger.error(msg)
+            raise rest_geoserver.RequestError(server_message=msg)
+
+        return do_export_gpkg_to_postgis(
+            self, name, ds, creation_mode, gpkg_path, gpkg_layer, fields, srs, encoding,
+            pk_column, preserve_pk, truncate
+        )
+
     
     def shpdir2postgis(self, request, datastore, application, dir_path, layergroup, table_definition,creation_mode, defaults):
         try:
@@ -1924,14 +1992,14 @@ class Geoserver():
             folder_path = zip_path.replace('file://','')
             try: 
                 try:
-                    os.chmod(folder_path, 0o775)
+                    os.chmod(folder_path, settings.FOLDER_DEFAULT_PERMISSIONS)
                 except Exception:
                     pass
                 filenames = os.listdir(folder_path)
                 founded = False
                 for filename in filenames:
                     try:
-                        os.chmod(folder_path+"/"+filename, 0o775)
+                        os.chmod(folder_path+"/"+filename, settings.FILE_DEFAULT_PERMISSIONS)
                         if (date_regex != "" and re.search(date_regex, filename) != None) or (ele_regex != "" and re.search(ele_regex, filename) != None):
                             founded = True
                     except:

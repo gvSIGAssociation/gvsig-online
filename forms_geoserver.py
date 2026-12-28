@@ -23,12 +23,13 @@
 '''
 
 from django import forms
-from django.utils.translation import gettext as _
-from .models import Workspace, Datastore, LayerGroup
+from django.utils.translation import gettext_lazy as _
+from .models import Workspace, Datastore, LayerGroup, LayerGroupRole
 from gvsigol.settings import SUPPORTED_ENCODINGS
 from gvsigol_core import utils as core_utils
 import json
-from gvsigol_services.utils import get_user_layergroups
+from gvsigol_auth import auth_backend
+from gvsigol_services.utils import get_user_layergroups, get_field_calculation_conflict, can_use_layergroup
 from .shp2postgis import MODE_APPEND, MODE_CREATE, MODE_OVERWRITE
 
 supported_encodings = tuple((x,x) for x in SUPPORTED_ENCODINGS)
@@ -108,10 +109,35 @@ class PostgisLayerUploadForm(forms.Form):
     preserve_pk = forms.ChoiceField(label=_('Preserve primary key'), required=True, choices=preserve_pk_choices, initial=PRESERVE_PK, widget=forms.Select(attrs={'class':'form-control  js-example-basic-single'}))
     pk_column = forms.ChoiceField(label=_('Primary key column'), required=False, choices=[], widget=forms.Select(attrs={'class':'form-control  js-example-basic-single'}))
     truncate = forms.ChoiceField(label=_('Preserve table structure'), required=False, choices=preserve_table_choices, initial=PRESERVE_TABLE_NOT_APPLIC, widget=forms.Select(attrs={'class':'form-control  js-example-basic-single'}))
-    
+    publish = forms.BooleanField(label=_('Publish layer after export'), required=False, initial=False, widget=forms.CheckboxInput())
+    title = forms.CharField(label=_('Title'), required=False, max_length=150, widget=forms.TextInput(attrs={'class' : 'form-control'}))
+    layer_group = forms.ModelChoiceField(label=_('Layer group'), required=False, queryset=LayerGroup.objects.none(), widget=forms.Select(attrs={'class' : 'form-control js-example-basic-single'}))
+    gpkg_layer = forms.ChoiceField(label=_('GeoPackage layer'), required=False, choices=[], widget=forms.Select(attrs={'class':'form-control js-example-basic-single'}))
+    # Opciones de publicación: las mismas que la persistencia de capas temporales del visor
+    # (gvsigol_plugin_projectapi.layer_import_api), aplicadas por publish_postgis_resource.
+    abstract = forms.CharField(label=_('Description'), required=False, widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 2}))
+    format = forms.ChoiceField(label=_('Format'), required=False, choices=[], widget=forms.Select(attrs={'class': 'form-control js-example-basic-single'}))
+    max_features = forms.IntegerField(label=_('WFS request feature limit'), required=False, min_value=0, initial=0, widget=forms.NumberInput(attrs={'class': 'form-control', 'min': 0}))
+    visible = forms.BooleanField(label=_('Visible'), required=False, initial=True, widget=forms.CheckboxInput())
+    queryable = forms.BooleanField(label=_('Queryable'), required=False, initial=True, widget=forms.CheckboxInput())
+    cached = forms.BooleanField(label=_('Cached'), required=False, initial=False, widget=forms.CheckboxInput())
+    allow_download = forms.BooleanField(label=_('Allow downloads'), required=False, initial=False, widget=forms.CheckboxInput())
+    is_public = forms.BooleanField(label=_('Is public'), required=False, initial=False, widget=forms.CheckboxInput())
+    read_roles = forms.MultipleChoiceField(label=_('Read permission'), required=False, choices=[])
+    write_roles = forms.MultipleChoiceField(label=_('Write permission'), required=False, choices=[])
+    manage_roles = forms.MultipleChoiceField(label=_('Permission to manage'), required=False, choices=[])
+
+    ROLE_FIELDS = ('read_roles', 'write_roles', 'manage_roles')
+
     def __init__(self, *args, **kwargs):
+        request = kwargs.pop('request', None)
         user = kwargs.pop('user', None)
-        source_columns = kwargs.pop('source_columns', [])
+        if user is None and request is not None:
+            user = request.user
+        source_columns = list(kwargs.pop('source_columns', []) or [])
+        gpkg_layers = kwargs.pop('gpkg_layers', None) or []
+        selected_gpkg_layer = kwargs.pop('selected_gpkg_layer', '') or ''
+        is_gpkg = kwargs.pop('is_gpkg', False)
         if 'ogc_fid' in source_columns:
             pk_column = 'ogc_fid'
         else:
@@ -119,11 +145,25 @@ class PostgisLayerUploadForm(forms.Form):
             source_columns.insert(0, pk_column)
         pk_column_choices = [(col, col) for col in source_columns]
         super(PostgisLayerUploadForm, self).__init__(*args, **kwargs)
-        if user.is_superuser:
+        self._user = user
+        self._is_gpkg = is_gpkg
+        if user is not None and user.is_superuser:
             qs = Datastore.objects.filter(type="v_PostGIS").order_by('name')
+        elif user is not None:
+            from gvsigol_services.models import DatastoreRole
+            user_roles = auth_backend.get_roles(user)
+            permitted_ds_ids = DatastoreRole.objects.filter(
+                role__in=user_roles,
+                can_use=True
+            ).values_list('datastore_id', flat=True)
+            qs = (
+                Datastore.objects.filter(type="v_PostGIS", created_by=user.username) |
+                Datastore.objects.filter(type="v_PostGIS", defaultuserdatastore__username=user.username) |
+                Datastore.objects.filter(type="v_PostGIS", id__in=permitted_ds_ids) |
+                Datastore.objects.filter(type="v_PostGIS", allow_all=True)
+            ).order_by('name').distinct()
         else:
-            qs = (Datastore.objects.filter(type="v_PostGIS", created_by=user.username) |
-                  Datastore.objects.filter(type="v_PostGIS", defaultuserdatastore__username=user.username)).order_by('name').distinct()
+            qs = Datastore.objects.none()
             
         self.fields["datastore"] = forms.ModelChoiceField(
             label=_('Datastore'), required=True,
@@ -136,9 +176,108 @@ class PostgisLayerUploadForm(forms.Form):
             initial = pk_column,
             widget=forms.Select(attrs={'class':'form-control js-example-basic-single'})
         )
+        self.fields["layer_group"] = forms.ModelChoiceField(
+            label=_('Layer group'), required=False,
+            queryset=self._layergroups_queryset(request, user),
+            widget=forms.Select(attrs={'class':'form-control js-example-basic-single'})
+        )
+        gpkg_choices = [(lyr, lyr) for lyr in gpkg_layers]
+        self.fields["gpkg_layer"] = forms.ChoiceField(
+            label=_('GeoPackage layer'),
+            required=is_gpkg,
+            choices=gpkg_choices,
+            initial=selected_gpkg_layer if selected_gpkg_layer in gpkg_layers else (gpkg_layers[0] if gpkg_layers else ''),
+            widget=forms.Select(attrs={'class':'form-control js-example-basic-single'})
+        )
+        if not is_gpkg:
+            self.fields["gpkg_layer"].required = False
+        self._init_publish_fields(user)
+
+    def _init_publish_fields(self, user):
+        from gvsigol_services.forms_services import img_formats
+        self.fields['format'].choices = list(img_formats)
+        self.fields['format'].initial = 'image/png'
+
+        try:
+            roles = auth_backend.get_all_roles_details(exclude_system=True) or []
+        except Exception:
+            roles = []
+        role_choices = []
+        for role in roles:
+            name = role.get('name') if isinstance(role, dict) else role
+            if not name:
+                continue
+            description = role.get('description') if isinstance(role, dict) else ''
+            label = '%s (%s)' % (name, description) if description and description != name else name
+            role_choices.append((name, label))
+        role_names = set(name for name, _label in role_choices)
+        # Como en el visor: por defecto, los roles del usuario que existen en el catálogo
+        default_roles = []
+        if user is not None:
+            try:
+                default_roles = [r for r in (auth_backend.get_roles(user) or []) if r in role_names]
+            except Exception:
+                default_roles = []
+        for field_name in self.ROLE_FIELDS:
+            self.fields[field_name].choices = role_choices
+            self.fields[field_name].initial = default_roles
+            self.fields[field_name].widget.attrs.update({
+                'class': 'form-control js-example-basic-multiple',
+                'multiple': 'multiple',
+            })
+
+    def publish_properties(self):
+        """Propiedades de la capa para publish_postgis_resource, a partir de cleaned_data."""
+        data = self.cleaned_data
+        return {
+            'abstract': data.get('abstract') or '',
+            'format': data.get('format') or 'image/png',
+            'max_features': data.get('max_features') or 0,
+            'visible': bool(data.get('visible')),
+            'queryable': bool(data.get('queryable')),
+            'cached': bool(data.get('cached')),
+            'allow_download': bool(data.get('allow_download')),
+            'native_srs': data.get('srs') or None,
+        }
+
+    def _layergroups_queryset(self, request, user):
+        if request is not None:
+            return (get_user_layergroups(request, permissions=LayerGroupRole.PERM_INCLUDEINPROJECTS) |
+                    LayerGroup.objects.filter(name='__default__')).order_by('name').distinct()
+        if user is None:
+            return LayerGroup.objects.none()
+        if user.is_superuser:
+            return LayerGroup.objects.all().order_by('name')
+        user_roles = auth_backend.get_roles(user)
+        user_created_groups = LayerGroup.objects.filter(created_by=user.username)
+        allowed_groups = LayerGroup.objects.filter(
+            layergrouprole__role__in=user_roles,
+            layergrouprole__permission=LayerGroupRole.PERM_INCLUDEINPROJECTS
+        )
+        return (user_created_groups | allowed_groups | LayerGroup.objects.filter(name='__default__')).order_by('name').distinct()
     
     def clean(self):
         cleaned_data = super(PostgisLayerUploadForm, self).clean()
+        if getattr(self, '_is_gpkg', False) and not cleaned_data.get('gpkg_layer'):
+            self.add_error('gpkg_layer', _('This field is required for GeoPackage exports.'))
+        publish = cleaned_data.get('publish')
+        if publish:
+            title = cleaned_data.get('title')
+            name = cleaned_data.get('name')
+            if not title and name:
+                cleaned_data['title'] = name
+                title = name
+            if not title:
+                self.add_error('title', _('This field is required when publishing the layer.'))
+            layer_group = cleaned_data.get('layer_group')
+            if not layer_group:
+                self.add_error('layer_group', _('This field is required when publishing the layer.'))
+            else:
+                datastore = cleaned_data.get('datastore')
+                if datastore and layer_group.server_id != datastore.workspace.server.id:
+                    self.add_error('layer_group', _('The selected layer group does not belong to the same server as the datastore.'))
+                if self._user is not None and not can_use_layergroup(self._user, layer_group, permission=LayerGroupRole.PERM_INCLUDEINPROJECTS):
+                    self.add_error('layer_group', _('You are not allowed to manage the selected layergroup'))
         return cleaned_data
 
 class CreateSqlViewForm(forms.Form):
@@ -168,6 +307,7 @@ class CreateFeatureTypeForm(forms.Form):
     cached = forms.BooleanField(label=_('Cached'), required=False, initial=False, widget=forms.CheckboxInput(attrs={'class' : 'form-control'}))
     single_image = forms.BooleanField(label=_('Single image'), required=False, initial=False, widget=forms.CheckboxInput(attrs={'class' : 'form-control'}))
     allow_download = forms.BooleanField(label=_('Allow downloads'), required=False, initial=False, widget=forms.CheckboxInput(attrs={'class' : 'form-control'}))
+    allow_calculated_fields = forms.BooleanField(label=_('Allow calculated attributes'), required=False, initial=False, widget=forms.CheckboxInput(attrs={'class' : 'form-control'}))
     fields = forms.CharField(label=_('Fields'), required=True, widget=forms.TextInput(attrs={'class' : 'form-control'}))
     time_enabled_field = forms.CharField(label=_('Field'), required=False, widget=forms.Select(attrs={'class' : 'form-control'}))
     time_enabled_endfield = forms.CharField(label=_('End field'), required=False, widget=forms.Select(attrs={'class' : 'form-control'}))
@@ -216,6 +356,12 @@ class CreateFeatureTypeForm(forms.Form):
             widget=forms.Select(attrs={'class':'form-control js-example-basic-single'})
         )
 
+    def clean_name(self):
+        # the rest of the layer flows (SHP import, ogr2ogr LAUNDER) work with
+        # lowercase identifiers, so an uppercase name here would not be found later
+        name = self.cleaned_data.get("name")
+        return name.lower() if name else name
+
     def clean(self):
         cleaned_data = super(CreateFeatureTypeForm, self).clean()
         fields = cleaned_data.get("fields")
@@ -225,4 +371,11 @@ class CreateFeatureTypeForm(forms.Form):
                 cleaned_data['fields'] = json.loads(fields)
             except:
                 self.add_error('connection_params', _("Error: Invalid field definition"))
+                return cleaned_data
+            for field in cleaned_data['fields']:
+                conflict = get_field_calculation_conflict(
+                    field.get('type'), field.get('calculation'), field.get('calculationLabel'))
+                if conflict:
+                    self.add_error(None, conflict)
+                    break
         return cleaned_data

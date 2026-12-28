@@ -22,7 +22,8 @@
 '''
 
 import ast
-from datetime import datetime
+from datetime import datetime, timedelta
+import copy
 import json
 import logging
 import os
@@ -56,7 +57,7 @@ from requests_futures.sessions import FuturesSession
 from gvsigol.basetypes import BackendNotAvailable
 
 from .backend_postgis import Introspect
-from .backend_postgis import SqlFrom, SqlField, SqlJoinFields
+from .backend_postgis import SqlFrom, SqlField, SqlJoinFields, prepare_sqlview_select_fields, SqlViewFieldError
 from .forms_geoserver import CreateFeatureTypeForm
 from .forms_services import ServerForm, SqlViewForm, WorkspaceForm, DatastoreForm, LayerForm, LayerUpdateForm, DatastoreUpdateForm, ExternalLayerForm, ServiceUrlForm, ConnectionForm, ConnectionUpdateForm
 from gdaltools import gdalsrsinfo
@@ -67,6 +68,7 @@ from gvsigol.settings import MOSAIC_DB
 from gvsigol_auth.utils import superuser_required, staff_required, get_primary_user_role, ascii_norm_username
 from gvsigol_auth import auth_backend
 from gvsigol_core import utils as core_utils
+from gvsigol_core import ai_assist
 from gvsigol_core.views import forbidden_view
 from gvsigol_core.models import Project, ProjectRole
 from gvsigol_core.models import ProjectLayerGroup
@@ -78,21 +80,31 @@ import gvsigol_services.tiling_service as tiling_service
 from .models import LayerFieldEnumeration, SqlView
 from .models import Workspace, Datastore, LayerGroup, Layer, Enumeration, EnumerationItem, \
     LayerLock, Server, Node, ServiceUrl, LayerGroupRole, LayerTopologyConfiguration, Connection, ConnectionRole, \
-    ConnectionTrigger, LayerConnectionTrigger, DatastoreRole
+    ConnectionTrigger, LayerConnectionTrigger, DatastoreRole, DownloadClipLayer
 from .rest_geoserver import RequestError
 from . import rest_geoserver
 from . import rest_geowebcache as geowebcache
 from . import signals
 from . import utils
+from . import url_safety
+from . import basemap_catalog
+from . import db_trash
+from .models import TrashedResource
+from . import layer_effects
+from . import detailed_info as detailed_info_utils
 import psycopg2
 from psycopg2 import sql
 
 from actstream import action
+from gvsigol_statistics.events import record_event, VERB_LAYER, CHANNEL_CLASSIC
 from actstream.models import Action
 from django_sendfile import sendfile
 from gvsigol_services.backend_geoserver import _valid_sql_name_regex
-from lxml import etree, html
+from lxml import html
 from django.contrib import messages
+from gvsigol_services import download_clip
+from gvsigol_services import unit_catalog
+from gvsigol_services import layer_history
 
 
 from . import tasks
@@ -110,6 +122,7 @@ import ast
 from django.conf import settings
 from .utils import paginate
 from django.db.models import Q
+from gvsigol_core.public_api.throttling import public_api_throttle
 
 logger = logging.getLogger("gvsigol")
 
@@ -124,6 +137,14 @@ def role_deleted_handler(sender, **kwargs):
         role = kwargs['role']
         LayerReadRole.objects.filter(role=role).delete()
         LayerWriteRole.objects.filter(role=role).delete()
+        # El resto de permisos por rol: si no, quedan huérfanos y un rol nuevo con el mismo nombre
+        # los heredaría
+        from gvsigol_services.models import LayerManageRole, ConnectionTriggerRole
+        LayerManageRole.objects.filter(role=role).delete()
+        LayerGroupRole.objects.filter(role=role).delete()
+        DatastoreRole.objects.filter(role=role).delete()
+        ConnectionRole.objects.filter(role=role).delete()
+        ConnectionTriggerRole.objects.filter(role=role).delete()
     except Exception as e:
         print(e)
         pass
@@ -259,7 +280,9 @@ def server_update(request, svid):
         server.description = description
         server.frontend_url = frontend_url
         server.user = user
-        server.password = password
+        # El formulario no muestra la contraseña guardada: si se deja vacía, se conserva
+        if password:
+            server.password = password
         server.save()
 
         workspaces = Workspace.objects.filter(server_id=server.id)
@@ -399,15 +422,20 @@ def workspace_add(request):
                 form.add_error(None, _("Invalid workspace name: '{value}'. Identifiers must begin with a letter or an underscore (_). Subsequent characters can be letters, underscores or numbers").format(value=name))
             else:
                 form.cleaned_data['is_public'] = form.cleaned_data['is_public'] if form.cleaned_data['is_public'] else False
-                if utils.create_workspace(form.cleaned_data['server'].id,
-                                       form.cleaned_data['name'],
-                                       form.cleaned_data['uri'],
-                                       form.cleaned_data,
-                                       request.user.username):
-                    return HttpResponseRedirect(reverse('workspace_list'))
+                if Workspace.objects.filter(name=name).exists():
+                    form.add_error(None, _("The workspace '{value}' cannot be created because it already exists.").format(value=name))
                 else:
-                    # FIXME: the backend should raise an exception to identify the cause (e.g. workspace exists, backend is offline)
-                    form.add_error(None, _("Error: workspace could not be created"))
+                    gs = geographic_servers.get_instance().get_server_by_id(form.cleaned_data['server'].id)
+                    if gs.getWorkspace(name):
+                        form.add_error(None, _("The workspace '{value}' cannot be created because that name already exists on the map server and is not in the list.").format(value=name))
+                    elif utils.create_workspace(form.cleaned_data['server'].id,
+                                           form.cleaned_data['name'],
+                                           form.cleaned_data['uri'],
+                                           form.cleaned_data,
+                                           request.user.username):
+                        return HttpResponseRedirect(reverse('workspace_list'))
+                    else:
+                        form.add_error(None, _("Error: workspace could not be created"))
 
     else:
         sv = None
@@ -463,12 +491,15 @@ def workspace_delete(request, wsid):
         return HttpResponseRedirect(reverse('workspace_list'))
     except BackendNotAvailable:
         return HttpResponse('The map server is not available. Try again later or contact the system administrators', status=503)
-    except:
-        if ws:
-            ws_str = ws.name
-        else:
-            ws_str = wsid
-        return HttpResponseNotFound('Workspace not found: {0}'.format(ws_str))
+    except Workspace.DoesNotExist:
+        return HttpResponseNotFound('Workspace not found: {0}'.format(wsid))
+    except Exception:
+        logger.exception("Error deleting workspace")
+        ws_name = ws.name if ws else wsid
+        return HttpResponse(
+            _("The workspace '{value}' could not be deleted from the map server, so it remains in the list.").format(value=ws_name),
+            status=409,
+        )
 
 @login_required()
 @superuser_required
@@ -709,8 +740,6 @@ def datastore_add(request):
 
     else:
         form = DatastoreForm(user=request.user)
-        if not request.user.is_superuser:
-            form.fields['workspace'].queryset = Workspace.objects.filter(created_by__exact=request.user.username).order_by('name')
     
     # Obtener roles para la pestaña de permisos
     all_roles = auth_backend.get_all_roles_details(exclude_system=True)
@@ -937,9 +966,20 @@ def datastore_delete(request, dsid):
                 'error': _(
                     'The schema "%(schema)s" is a protected system schema and '
                     'cannot be deleted. Uncheck the schema deletion option to '
-                    'remove the datastore from gvSIG Online only.'
+                    'remove the datastore from the platform only.'
                 ) % {'schema': schema_name}
             }, status=400)
+
+        if delete_schema:
+            sharing = utils.datastores_sharing_schema(ds)
+            if sharing:
+                return JsonResponse({
+                    'success': False,
+                    'error': _(
+                        'The schema "%(schema)s" is also used by other datastores (%(datastores)s) and '
+                        'cannot be deleted. Uncheck the schema deletion option to remove only this datastore.'
+                    ) % {'schema': schema_name, 'datastores': ', '.join(str(d) for d in sharing)}
+                }, status=400)
 
         gs = geographic_servers.get_instance().get_server_by_id(ds.workspace.server.id)
         gs.deleteDatastore(ds.workspace, ds, delete_schema=delete_schema)
@@ -1090,10 +1130,27 @@ def layer_refresh_conf(request, layer_id):
 @login_required()
 @staff_required
 def layer_delete(request, layer_id):
+    # «Mover también la tabla a la papelera»: hay que leer la capa antes de borrarla
+    table_to_trash = None
+    if request.POST.get('trash_table') == 'true':
+        layer = Layer.objects.filter(pk=layer_id).select_related('datastore').first()
+        if layer and not layer.external and layer.datastore_id:
+            table_to_trash = (layer.datastore, layer.source_name or layer.name, layer.title or layer.name)
     try:
         response = layer_delete_operation(request, layer_id)
         if response:
             return response
+        if table_to_trash:
+            datastore, table, title = table_to_trash
+            try:
+                # layer_delete_operation ya ha comprobado que el usuario puede gestionar la capa
+                db_trash.trash_resource(datastore, table, request.user, layer_title=title,
+                                        permission_checked=True)
+            except db_trash.TrashError as e:
+                return JsonResponse({
+                    'status': 'WARNING',
+                    'message': _('The layer was deleted, but its table was kept in the database: {error}').format(error=e),
+                })
         return HttpResponseRedirect(reverse('datastore_list'))
     except rest_geoserver.FailedRequestError as e:
         if e.status_code == 503:
@@ -1116,6 +1173,13 @@ def layer_delete(request, layer_id):
             
             # Limpiar triggers topológicos de la capa
             _cleanup_layer_topology_triggers(layer)
+
+            # Delete linked GeoNetwork metadata before removing the Layer row
+            # (LayerMetadata has CASCADE on Layer).
+            try:
+                signals.layer_deleted.send(sender=None, layer=layer)
+            except Exception:
+                logger.exception("Error notifying layer_deleted while force-deleting layer %s", layer_id)
             
             Layer.objects.all().filter(pk=layer_id).delete()
             core_utils.toc_remove_layer(layer)
@@ -1143,7 +1207,7 @@ def layer_delete_operation(request, layer_id):
                     'status_code': 403,
                     'message': msg,
                 }
-            return HttpResponse(json.dumps(data), status_code=403)
+            return JsonResponse(data, status=403)
         gs = geographic_servers.get_instance().get_server_by_id(layer.datastore.workspace.server.id)
         if layer.layer_group.name != '__default__':
             try:
@@ -1200,6 +1264,172 @@ def layer_delete_operation(request, layer_id):
         return JsonResponse(data, status=400)
 
 
+@login_required()
+@staff_required
+@require_http_methods(["GET", "HEAD"])
+def layer_delete_table_info(request, layer_id):
+    """
+    Para el diálogo de borrar capa: si se puede mover también su tabla a la papelera.
+    available=False oculta la opción; reason explica por qué no se puede (si procede).
+    """
+    layer = Layer.objects.filter(pk=layer_id).select_related('datastore').first()
+    if layer is None:
+        return JsonResponse({'available': False}, status=404)
+    if not utils.can_manage_layer(request, layer):
+        return JsonResponse({'available': False}, status=403)
+    datastore = layer.datastore
+    if layer.external or datastore is None or datastore.type != 'v_PostGIS':
+        return JsonResponse({'available': False})
+    table = layer.source_name or layer.name
+    data = {'available': True, 'enabled': False, 'name': table,
+            'table': '%s.%s' % (datastore.get_schema_name(), table)}
+    if not db_trash.is_gvsigol_datastore(datastore):
+        data['reason'] = _('The table is in an external database or in the public schema: it cannot be removed from gvSIG Online.')
+    elif db_trash.layers_using(datastore, table).exclude(pk=layer.pk).exists():
+        data['reason'] = _('Other layers use the same table.')
+    else:
+        try:
+            i, _params = datastore.get_db_connection()
+            with i as conn:
+                deps = db_trash._dependents(conn.cursor, datastore.get_schema_name(), table)
+            if deps:
+                data['reason'] = _('Other database objects depend on the table: {deps}.').format(deps=', '.join(deps))
+            else:
+                data['enabled'] = True
+        except Exception:
+            logger.exception('Error checking the table of layer %s', layer_id)
+            data['reason'] = _('The database could not be checked.')
+    return JsonResponse(data)
+
+
+def _get_managed_datastore(request, datastore_id):
+    """Almacén cuyos recursos sin publicar y papelera puede gestionar el usuario (solo superusuario)."""
+    if not db_trash.can_manage_trash(request.user):
+        return None
+    return Datastore.objects.filter(pk=datastore_id).select_related('workspace').first()
+
+
+@login_required()
+@staff_required
+@require_http_methods(["GET", "HEAD"])
+def datastore_resources(request, datastore_id):
+    """
+    Recursos sin publicar del almacén (los que se ofrecen al publicar una capa) y su
+    papelera: se pueden mandar a la papelera, restaurar o eliminar definitivamente.
+    """
+    datastore = _get_managed_datastore(request, datastore_id)
+    if datastore is None:
+        return forbidden_view(request)
+    managed = db_trash.is_gvsigol_datastore(datastore)
+    resources = None
+    resources_error = None
+    if managed:
+        try:
+            resources = db_trash.unpublished_resources(datastore)
+        except Exception:
+            logger.exception('Error listing the unpublished resources of datastore %s', datastore_id)
+        if resources is None:
+            resources_error = _('The resources of the datastore could not be read from GeoServer.')
+    # Publicados (filtro «Mostrar también las publicadas»): se ven, pero no se pueden borrar
+    # (también las de otros almacenes que apuntan al mismo esquema)
+    published = {}
+    siblings = db_trash.same_schema_datastores(datastore) if managed else [datastore.pk]
+    if managed:
+        for layer in Layer.objects.filter(datastore__in=siblings, external=False).select_related(
+                'datastore').order_by('title'):
+            entry = published.setdefault(layer.source_name or layer.name, {'layers': [], 'sqlview': False})
+            entry['layers'].append({'id': layer.id, 'title': layer.title or layer.name,
+                                    'datastore': layer.datastore.name if layer.datastore_id != datastore.pk else None})
+        for name in SqlView.objects.filter(datastore__in=siblings).values_list('name', flat=True):
+            published.setdefault(name, {'layers': [], 'sqlview': False})['sqlview'] = True
+    # Tipo, filas aproximadas y tamaño, para decidir qué se borra
+    stats = db_trash.resource_stats(datastore, datastore.get_schema_name(),
+                                    list(resources or []) + list(published)) if managed else {}
+    resource_rows = [dict(name=name, **stats.get(name, {})) for name in (resources or [])]
+    published_rows = [dict(name=name, published=True, layers=info['layers'], sqlview=info['sqlview'],
+                           **stats.get(name, {})) for name, info in sorted(published.items())]
+    # La papelera es del esquema: también lo que se movió desde otro almacén del mismo esquema
+    trashed = list(TrashedResource.objects.filter(datastore__in=siblings).select_related('datastore'))
+    other_datastores = sorted({ds.name for ds in Datastore.objects.filter(pk__in=siblings).exclude(pk=datastore.pk)})
+    trash_stats = db_trash.resource_stats(datastore, db_trash.TRASH_SCHEMA, [t.trash_name for t in trashed])
+    now = timezone.now()
+    for t in trashed:
+        t.expires_at = db_trash.expires_at(t)
+        # Por fechas de calendario: lo movido hoy muestra los 30 días, no 29
+        t.days_left = max(0, (timezone.localtime(t.expires_at).date() - timezone.localtime(now).date()).days)
+        t.stats = trash_stats.get(t.trash_name, {})
+    return render(request, 'datastore_resources.html', {
+        'datastore': datastore,
+        'managed': managed,
+        'resources': resource_rows,
+        'published': published_rows,
+        'resources_error': resources_error,
+        'trashed': trashed,
+        'trash_schema': db_trash.TRASH_SCHEMA,
+        'other_datastores': other_datastores,
+        'retention_days': db_trash.retention_days(),
+        # Fecha en la que se eliminaría lo que se mande hoy a la papelera
+        'new_expiry': now + timedelta(days=db_trash.retention_days()),
+    })
+
+
+@login_required()
+@staff_required
+@require_http_methods(["POST"])
+def datastore_resources_trash(request, datastore_id):
+    """Manda a la papelera los recursos sin publicar indicados (names). Resultado por recurso."""
+    datastore = _get_managed_datastore(request, datastore_id)
+    if datastore is None:
+        return JsonResponse({'message': _('You are not allowed to remove resources from this datastore.')}, status=403)
+    names = request.POST.getlist('names')
+    if not names:
+        return JsonResponse({'message': _('No resource was given.')}, status=400)
+    try:
+        unpublished = db_trash.unpublished_resources(datastore)
+    except Exception:
+        logger.exception('Error listing the unpublished resources of datastore %s', datastore_id)
+        unpublished = None
+    if unpublished is None:
+        return JsonResponse({'message': _('The resources of the datastore could not be read from GeoServer.')}, status=502)
+    results = []
+    for name in names:
+        try:
+            if name not in unpublished:
+                raise db_trash.TrashError(_('"{name}" is not an unpublished resource of this datastore.').format(name=name))
+            db_trash.trash_resource(datastore, name, request.user)
+            results.append({'name': name, 'ok': True})
+        except db_trash.TrashError as e:
+            results.append({'name': name, 'ok': False, 'message': str(e)})
+    return JsonResponse({'results': results})
+
+
+def _trashed_operation(request, trashed_id, operation):
+    record = TrashedResource.objects.filter(pk=trashed_id).select_related('datastore').first()
+    if record is None:
+        return JsonResponse({'message': _('The resource is no longer in the trash.')}, status=404)
+    if not db_trash.can_manage_trash(request.user):
+        return JsonResponse({'message': _('You are not allowed to manage the trash of this datastore.')}, status=403)
+    try:
+        operation(record, request.user)
+    except db_trash.TrashError as e:
+        return JsonResponse({'message': str(e)}, status=409)
+    return JsonResponse({'ok': True})
+
+
+@login_required()
+@staff_required
+@require_http_methods(["POST"])
+def trashed_resource_restore(request, trashed_id):
+    return _trashed_operation(request, trashed_id, db_trash.restore)
+
+
+@login_required()
+@staff_required
+@require_http_methods(["POST"])
+def trashed_resource_purge(request, trashed_id):
+    return _trashed_operation(request, trashed_id, db_trash.purge)
+
+
 
 @login_required()
 @staff_required
@@ -1220,6 +1450,32 @@ def backend_datastore_list(request):
     return HttpResponseBadRequest()
 
 
+def _resource_list_error_response(datastore):
+    """
+    Respuesta cuando GeoServer no puede enumerar los recursos del almacén.
+    En WMS en cascada suele deberse a una URL de capabilities incorrecta o
+    inalcanzable: GeoServer responde 500 y, si no se captura, el listado
+    acaba en un 500 opaco.
+    """
+    if getattr(datastore, 'type', None) == 'e_WMS':
+        message = _("The WMS capabilities could not be read. Check that the capabilities URL is correct and that the remote service is available.")
+    else:
+        message = _("Service is unavailable")
+    return JsonResponse({'message': message}, status=502)
+
+
+def _backend_resource_list_response(datastore, list_type):
+    gs = geographic_servers.get_instance().get_server_by_id(datastore.workspace.server.id)
+    try:
+        resources = gs.getResources(datastore.workspace, datastore, list_type)
+        if resources is None:
+            return _resource_list_error_response(datastore)
+        return HttpResponse(json.dumps(sorted(resources)))
+    except Exception:
+        logger.exception("Error getting resources for datastore %s", datastore.id)
+        return _resource_list_error_response(datastore)
+
+
 @login_required()
 @staff_required
 def backend_resource_list_available(request):
@@ -1234,11 +1490,32 @@ def backend_resource_list_available(request):
         if not utils.can_use_datastore(request.user, ds):
             return HttpResponseForbidden(json.dumps([]))
         if ds:
-            gs = geographic_servers.get_instance().get_server_by_id(ds.workspace.server.id)
-            resources = gs.getResources(ds.workspace, ds, 'available')
-            resources_sorted = sorted(resources)
-            return HttpResponse(json.dumps(resources_sorted))
+            return _backend_resource_list_response(ds, 'available')
     return HttpResponseBadRequest()
+
+@login_required()
+@staff_required
+def backend_resource_is_view(request):
+    """Indica si un recurso de un datastore PostGIS es una vista SQL (para bloquear la calculadora)."""
+    id_ds = request.GET.get('id_datastore')
+    name = request.GET.get('name')
+    if not id_ds or not name:
+        return HttpResponseBadRequest()
+    ds = Datastore.objects.filter(id=id_ds).first()
+    if not ds or not utils.can_use_datastore(request.user, ds):
+        return HttpResponseForbidden()
+    is_view = False
+    if ds.type == 'v_PostGIS':
+        try:
+            params = json.loads(ds.connection_params)
+            schema = params.get('schema', 'public')
+            i = Introspect(database=params['database'], host=params['host'], port=params['port'],
+                           user=params['user'], password=params['passwd'])
+            with i as c:
+                is_view = bool(c.is_view(schema, name))
+        except Exception as e:
+            logger.warning("No se pudo comprobar si %s es vista: %s", name, e)
+    return JsonResponse({'is_view': is_view})
 
 @login_required()
 @staff_required
@@ -1283,10 +1560,7 @@ def backend_resource_list_configurable(request):
         if not utils.can_use_datastore(request.user, ds):
             return HttpResponseForbidden("[]")
         if ds:
-            gs = geographic_servers.get_instance().get_server_by_id(ds.workspace.server.id)
-            resources = gs.getResources(ds.workspace, ds, 'configurable')
-            resources_sorted = sorted(resources)
-            return HttpResponse(json.dumps(resources_sorted))
+            return _backend_resource_list_response(ds, 'configurable')
     return HttpResponseBadRequest()
 
 
@@ -1307,10 +1581,7 @@ def backend_resource_list(request):
         if not utils.can_use_datastore(request.user, ds):
             return HttpResponseForbidden("[]")
         if ds:
-            gs = geographic_servers.get_instance().get_server_by_id(ds.workspace.server.id)
-            resources = gs.getResources(ds.workspace, ds, type)
-            resources_sorted = sorted(resources)
-            return HttpResponse(json.dumps(resources_sorted))
+            return _backend_resource_list_response(ds, type)
     return HttpResponseBadRequest()
 
 
@@ -1346,6 +1617,8 @@ def backend_fields_list(request):
         schema = params.get('schema', 'public')
         i = Introspect(database=dbname, host=host, port=port, user=user, password=passwd)
         layer_defs = i.get_fields_info(name, schema)
+        geom_cols = set(i.get_geometry_columns(name, schema) or [])
+        pk_cols = set(i.get_pk_columns(name, schema) or [])
         i.close()
         result_resources = []
         conf = None
@@ -1353,26 +1626,28 @@ def backend_fields_list(request):
             conf = ast.literal_eval(layer.conf)
         for resource_def in layer_defs:
             resource = resource_def['name']
+            field = {
+                'name': resource,
+                'type': resource_def.get('type'),
+                'is_geometry': resource in geom_cols,
+                'is_pk': resource in pk_cols,
+            }
             if conf:
                 founded = False
                 for f in conf['fields']:
                     if f['name'] == resource:
-                        field = {}
                         field['name'] = f['name']
                         for id, language in LANGUAGES:
                             field['title-'+id] = utils.get_field_title_for_lang(
                                 f, id, field['name'])
                         result_resources.append(field)
                         founded = True
+                        break
                 if not founded:
-                    field = {}
-                    field['name'] = resource
                     for id, language in LANGUAGES:
                         field['title-'+id] = resource
                     result_resources.append(field)
             else:
-                field = {}
-                field['name'] = resource
                 for id, language in LANGUAGES:
                     field['title-'+id] = resource
                 result_resources.append(field)
@@ -1428,6 +1703,20 @@ def create_symbology(server, layer):
 
 
 
+# «Actualizar capa cada...»: el formulario trabaja en segundos y en la BD se guardan milisegundos, que es
+# lo que leen los visores (SPA y clásico), con el mismo mínimo de 30 s que aplican ellos
+REAL_TIME_MIN_SECONDS = 30
+REAL_TIME_DEFAULT_SECONDS = 60
+
+
+def _update_interval_ms_from_form(value):
+    try:
+        seconds = int(round(float(str(value).strip().replace(',', '.'))))
+    except (TypeError, ValueError, OverflowError):
+        seconds = REAL_TIME_DEFAULT_SECONDS
+    return max(seconds, REAL_TIME_MIN_SECONDS) * 1000
+
+
 @login_required()
 @require_http_methods(["GET", "POST", "HEAD"])
 @staff_required
@@ -1435,14 +1724,7 @@ def layer_add(request):
     return layer_add_with_group(request, None)
 
 def _get_default_abstract(layer_type, title):
-    if layer_type:
-        if layer_type.startswith('v_'):
-            return _('Vector layer containing information on {}').format(title)
-        elif layer_type.startswith('c_'):
-            return _('Raster layer containing information on {}').format(title)
-        elif layer_type.startswith('e_'):
-            return _('External layer providing information on {}').format(title)
-    return _('Layer containing information on {}').format(title)
+    return utils.default_layer_abstract(layer_type, title)
 
 
 @login_required()
@@ -1491,6 +1773,10 @@ def layer_add_with_group(request, layergroup_id):
         if 'allow_download' in request.POST:
             allow_download = True
 
+        allow_calculated_fields = False
+        if 'allow_calculated_fields' in request.POST:
+            allow_calculated_fields = True
+
         real_time = False
         if 'real_time' in request.POST:
             real_time = True
@@ -1510,13 +1796,9 @@ def layer_add_with_group(request, layergroup_id):
         except:
             maxFeatures = 0
 
-        detailed_info_enabled = False
-        detailed_info_button_title = request.POST.get('detailed_info_button_title')
-        detailed_info_html = request.POST.get('detailed_info_html')
-        if 'detailed_info_enabled' in request.POST:
-            detailed_info_enabled = True
-            detailed_info_button_title = request.POST.get('detailed_info_button_title')
-            detailed_info_html = request.POST.get('detailed_info_html')
+        # Información detallada: HTML limpio si trae algo peligroso; ficha guiada si se envía
+        (detailed_info_enabled, detailed_info_button_title, detailed_info_html,
+         detailed_info_data) = detailed_info_utils.from_post(request.POST)
 
         time_enabled = False
         time_field=''
@@ -1561,6 +1843,7 @@ def layer_add_with_group(request, layergroup_id):
                     raise ValueError(_("You are not allowed to manage the selected layergroup"))
                 workspace = datastore.workspace
                 extraParams = {}
+                has_geometry = True
                 
                 abstract = request.POST.get('md-abstract')
                 fields_info = None  # Para almacenar información detallada de campos
@@ -1588,6 +1871,7 @@ def layer_add_with_group(request, layergroup_id):
                     with i as c:
                         fields = c.get_fields(form.cleaned_data['name'], schema)
                         is_view = c.is_view(schema, form.cleaned_data['name'])
+                        has_geometry = bool(c.get_geometry_columns(form.cleaned_data['name'], schema))
                         # Obtener información detallada de campos para el abstract
                         if not abstract:
                             try:
@@ -1630,6 +1914,8 @@ def layer_add_with_group(request, layergroup_id):
                     newRecord.visible = is_visible
                     newRecord.queryable = is_queryable
                     newRecord.allow_download = allow_download
+                    # Una vista SQL no admite ALTER/UPDATE: la calculadora no puede escribir en ella
+                    newRecord.allow_calculated_fields = allow_calculated_fields if (datastore.type == 'v_PostGIS' and not is_view) else False
                     newRecord.cached = cached
                     newRecord.single_image = single_image
                     newRecord.abstract = abstract
@@ -1653,13 +1939,16 @@ def layer_add_with_group(request, layergroup_id):
                     newRecord.timeout = request.POST.get('timeout')
                     newRecord.real_time = real_time
                     newRecord.vector_tile = vector_tile
-                    newRecord.update_interval = request.POST.get('update_interval')
+                    newRecord.update_interval = _update_interval_ms_from_form(request.POST.get('update_interval'))
 
                     params = {}
                     params['format'] = format_value
+                    params['has_geometry'] = has_geometry
                     newRecord.external_params = json.dumps(params)
 
                     newRecord.save()
+                    layer_id = newRecord.id
+                    detailed_info_utils.save_data(newRecord, detailed_info_data)
 
                     # EXCEPCIÓN ARTIFICIAL PARA PROBAR ROLLBACK
                     if test_rollback == '1':
@@ -1670,14 +1959,17 @@ def layer_add_with_group(request, layergroup_id):
                     }
 
                     utils.set_layer_permissions(newRecord, is_public, assigned_read_roles, assigned_write_roles, assigned_manage_roles)
-                    
+
                     if test_rollback == '2':
                         raise Exception("TEST_ROLLBACK_2: Excepción artificial después de configurar permisos")
-                    
+
                     do_config_layer(server, newRecord, featuretype)
-                    
+
                     if test_rollback == '3':
                         raise Exception("TEST_ROLLBACK_3: Excepción artificial después de configurar la capa")
+
+                    if not download_clip.save_layer_clip_config(newRecord, request.POST, allow_download, is_public):
+                        messages.warning(request, _('Only Polygon / MultiPolygon layers can be used as quick filters.'))
 
                     if newRecord.cached:
                         tasks.update_wmts_layer_info.apply_async(args=[newRecord.id])
@@ -1698,6 +1990,7 @@ def layer_add_with_group(request, layergroup_id):
                     logger.error(f"Error during layer creation/configuration for layer '{layer_name}' (ID: {layer_id}). Initiating rollback: {str(layer_error)}")
                     rollback_failed = False
                     rollback_error_msg = None
+                    layer_deleted_successfully = False
                     
                     try:
                         # 1. Eliminar estilos primero
@@ -1725,7 +2018,6 @@ def layer_add_with_group(request, layergroup_id):
                                 server.deleteResource(workspace, datastore, newRecord, purge=False)
                             
                             # Verificar que el recurso realmente se eliminó pq deleteResource siempre retorna true
-                            layer_deleted_successfully = False
                             try:
                                 import time
                                 time.sleep(0.5)  # Pequeña espera para que GeoServer procese la eliminación
@@ -1739,14 +2031,8 @@ def layer_add_with_group(request, layergroup_id):
                                     # Si el recurso sigue existiendo, puede ser que esté referenciado por un LayerGroup
                                     # Intentar eliminar la capa asociada primero
                                     try:
-                                        layers = catalog.get_layers()
-                                        layer_to_delete = None
-                                        for layer in layers:
-                                            if layer.resource.name == layer_name:
-                                                layer_to_delete = layer
-                                                logger.warning(f"Found layer '{layer.name}' associated with resource '{layer_name}' during rollback, attempting to delete layer first...")
-                                                break
-                                        
+                                        # Nombre cualificado: puede haber capas homónimas en otros workspaces
+                                        layer_to_delete = catalog.get_layer(workspace.name + ':' + layer_name)
                                         if layer_to_delete:
                                             try:
                                                 catalog.delete(layer_to_delete, purge=False, recurse=True)
@@ -1782,7 +2068,52 @@ def layer_add_with_group(request, layergroup_id):
                         except Exception as datastore_reload_error:
                             logger.warning(f"Could not reload datastore during rollback for layer '{layer_name}': {str(datastore_reload_error)}")
                         
-                        # 4. Actualizar LayerGroup SOLO si la capa NO se eliminó exitosamente. Si se eliminó, LayerGroup se actualizó automáticamente.
+                        # 4. Eliminar de TOC
+                        if newRecord is not None and layer_id is not None:
+                            try:
+                                core_utils.toc_remove_layer(newRecord)
+                                logger.info(f"Layer removed from TOC during rollback for layer '{layer_name}'")
+                            except Exception as toc_error:
+                                logger.warning(f"Could not remove layer from TOC during rollback for layer '{layer_name}': {str(toc_error)}")
+                        
+                        # 5. Eliminar thumbnail
+                        if newRecord is not None and hasattr(newRecord, 'thumbnail') and newRecord.thumbnail:
+                            try:
+                                if not 'no_thumbnail.jpg' in newRecord.thumbnail.name:
+                                    if os.path.isfile(newRecord.thumbnail.path):
+                                        os.remove(newRecord.thumbnail.path)
+                                        logger.info(f"Thumbnail deleted during rollback for layer '{layer_name}'")
+                            except Exception as thumb_error:
+                                logger.warning(f"Could not delete thumbnail during rollback for layer '{layer_name}': {str(thumb_error)}")
+                        
+                        # 6. Eliminar de la BD
+                        if layer_id is not None:
+                            try:
+                                Layer.objects.filter(pk=layer_id).delete()
+                                logger.info(f"Layer {layer_id} deleted from database during rollback")
+                            except Exception as db_error:
+                                logger.exception(f"Error deleting layer {layer_id} from database during rollback: {str(db_error)}")
+                                rollback_failed = True
+                                if rollback_error_msg:
+                                    rollback_error_msg += f"; Database cleanup failed: {str(db_error)}"
+                                else:
+                                    rollback_error_msg = f"Database cleanup failed: {str(db_error)}"
+
+                        # 7. Reglas de acceso: solo si la capa ya no existe en GeoServer. Si siguiera publicada,
+                        # borrarlas la dejaría accesible públicamente.
+                        if layer_deleted_successfully:
+                            if layer_id is not None:
+                                try:
+                                    server.deleteLayerRules(newRecord)
+                                    logger.info(f"Access rules deleted during rollback for layer '{layer_name}'")
+                                except Exception as rules_error:
+                                    logger.warning(f"Could not delete access rules during rollback for layer '{layer_name}': {str(rules_error)}")
+                        else:
+                            rollback_failed = True
+                            not_deleted_msg = f"Layer '{workspace.name}:{layer_name}' could not be confirmed as deleted from the backend"
+                            rollback_error_msg = f"{rollback_error_msg}; {not_deleted_msg}" if rollback_error_msg else not_deleted_msg
+
+                        # 8. Actualizar LayerGroup SOLO si la capa NO se eliminó exitosamente. Si se eliminó, LayerGroup se actualizó automáticamente.
                         if not layer_deleted_successfully:
                             if newRecord is not None and layer_id is not None:
                                 try:
@@ -1798,36 +2129,6 @@ def layer_add_with_group(request, layergroup_id):
                                     logger.warning(f"Could not refresh LayerGroup during rollback for layer '{layer_name}': {str(layergroup_error)}")
                         else:
                             logger.debug(f"LayerGroup update skipped during rollback for layer '{layer_name}' (layer was deleted successfully, LayerGroup already updated)")
-                        
-                        # 5. Eliminar de TOC
-                        if newRecord is not None and layer_id is not None:
-                            try:
-                                core_utils.toc_remove_layer(newRecord)
-                                logger.info(f"Layer removed from TOC during rollback for layer '{layer_name}'")
-                            except Exception as toc_error:
-                                logger.warning(f"Could not remove layer from TOC during rollback for layer '{layer_name}': {str(toc_error)}")
-                        
-                        # 6. Eliminar thumbnail
-                        if newRecord is not None and hasattr(newRecord, 'thumbnail') and newRecord.thumbnail:
-                            try:
-                                if not 'no_thumbnail.jpg' in newRecord.thumbnail.name:
-                                    if os.path.isfile(newRecord.thumbnail.path):
-                                        os.remove(newRecord.thumbnail.path)
-                                        logger.info(f"Thumbnail deleted during rollback for layer '{layer_name}'")
-                            except Exception as thumb_error:
-                                logger.warning(f"Could not delete thumbnail during rollback for layer '{layer_name}': {str(thumb_error)}")
-                        
-                        if layer_id is not None:
-                            try:
-                                Layer.objects.filter(pk=layer_id).delete()
-                                logger.info(f"Layer {layer_id} deleted from database during rollback")
-                            except Exception as db_error:
-                                logger.exception(f"Error deleting layer {layer_id} from database during rollback: {str(db_error)}")
-                                rollback_failed = True
-                                if rollback_error_msg:
-                                    rollback_error_msg += f"; Database cleanup failed: {str(db_error)}"
-                                else:
-                                    rollback_error_msg = f"Database cleanup failed: {str(db_error)}"
                     except Exception as cleanup_error:
                         logger.exception(f"Error during cleanup rollback for layer '{layer_name}': {str(cleanup_error)}")
                         rollback_failed = True
@@ -1896,8 +2197,15 @@ def layer_add_with_group(request, layergroup_id):
     datastore_types = {}
     for datastore in Datastore.objects.all():
         datastore_types[datastore.id] = datastore.type
+    posted_detailed_info = request.method == 'POST'
     return render(request, 'layer_add.html', {
             'form': form,
+            'detailed_info_form': detailed_info_utils.form_context(
+                None, request.POST.get('detailed_info') if posted_detailed_info else None),
+            'detailed_info_enabled': posted_detailed_info and request.POST.get('detailed_info_enabled') is not None,
+            'detailed_info_button_title': request.POST.get('detailed_info_button_title') if posted_detailed_info else None,
+            'detailed_info_html': request.POST.get('detailed_info_html') if posted_detailed_info else None,
+            'clip': _posted_clip_context(request) if request.method == 'POST' else _layer_clip_context(),
             'datastore_types': json.dumps(datastore_types),
             'roles': roles,
             'resource_is_public': is_public,
@@ -1930,7 +2238,11 @@ def layer_update(request, layer_id):
         datastore = request.POST.get('datastore')
         name = request.POST.get('name')
         title = request.POST.get('title')
-        abstract = request.POST.get('md-abstract')
+        if 'md-abstract' in request.POST:
+            abstract = request.POST.get('md-abstract')
+        else:
+            # Con el plugin de catálogo el formulario no lleva el resumen: se conserva el que hay
+            abstract = layer.abstract
         if not abstract:
             abstract = _get_default_abstract(layer.type, title)
 
@@ -1971,6 +2283,10 @@ def layer_update(request, layer_id):
         if 'allow_download' in request.POST:
             allow_download = True
 
+        allow_calculated_fields = False
+        if 'allow_calculated_fields' in request.POST:
+            allow_calculated_fields = True
+
         real_time = False
         if 'real_time' in request.POST:
             real_time = True
@@ -1992,18 +2308,38 @@ def layer_update(request, layer_id):
                 assigned_manage_roles.append(key[len('manage-usergroup-'):])
 
         assigned_write_roles = []
+        is_view = False
         if layer.type == 'v_PostGIS':
-            dbi, src, schema = layer.get_db_connection()
-            with dbi as c:
-                is_view = c.is_view(schema, src)
-        else:
-            is_view = False
+            try:
+                dbi, src, schema = layer.get_db_connection()
+                with dbi as c:
+                    is_view = c.is_view(schema, src)
+            except Exception as e:
+                logger.warning(
+                    "layer_update POST: no se pudo comprobar si la capa %s es vista: %s",
+                    layer_id, e,
+                )
+                is_view = False
         if not is_view:
             for key in request.POST:
                 if 'write-usergroup-' in key:
                     assigned_write_roles.append(key[len('write-usergroup-'):])
 
         is_public = (request.POST.get('resource-is-public') is not None)
+        if layer.public and not is_public and 'gvsigol_plugin_panels' in settings.INSTALLED_APPS:
+            from gvsigol_plugin_panels.models import Panel
+            dependent_panels = Panel.objects.filter(is_public=True).filter(
+                Q(widgets__layer=layer)
+                | Q(datasets__layer=layer)
+                | Q(widgets__dataset__layer=layer)
+            ).distinct()
+            if dependent_panels.exists():
+                names = ', '.join(dependent_panels.values_list('title', flat=True))
+                messages.error(
+                    request,
+                    _('This layer cannot be made private because it is used by public panels: {}').format(names),
+                )
+                return redirect(request.get_full_path())
 
         if layer.datastore.type.startswith('v_'):
             try:
@@ -2014,9 +2350,9 @@ def layer_update(request, layer_id):
             layerConf['featuretype'] = layerConf.get('featuretype', {})
             layerConf['featuretype']['max_features'] = maxFeatures
 
-        detailed_info_enabled = (request.POST.get('detailed_info_enabled') is not None)
-        detailed_info_button_title = request.POST.get('detailed_info_button_title')
-        detailed_info_html = request.POST.get('detailed_info_html')
+        # Información detallada: HTML limpio si trae algo peligroso; ficha guiada si se envía
+        (detailed_info_enabled, detailed_info_button_title, detailed_info_html,
+         detailed_info_data) = detailed_info_utils.from_post(request.POST, layer)
 
         time_enabled = False
         time_field=''
@@ -2078,10 +2414,17 @@ def layer_update(request, layer_id):
             layer.abstract = abstract
             layer.queryable = is_queryable
             layer.allow_download = allow_download
+            # Una vista SQL no admite ALTER/UPDATE: la calculadora no puede escribir en ella
+            layer.allow_calculated_fields = (
+                allow_calculated_fields and ds.type == 'v_PostGIS' and not _layer_source_is_view(layer)
+            )
             layer.single_image = single_image
+            # Solo al cambiar de grupo se coloca al final del nuevo; si no, conserva su posición
+            group_changed = layer.layer_group_id != layer_group.id
             layer.layer_group = layer_group
-            max_order = layer_group.layer_set.aggregate(Max('order')).get('order__max')
-            layer.order = max_order + 1 if max_order is not None else layer.order
+            if group_changed:
+                max_order = layer_group.layer_set.aggregate(Max('order')).get('order__max')
+                layer.order = max_order + 1 if max_order is not None else layer.order
             layer.time_enabled = time_enabled
             layer.time_enabled_field = time_field
             layer.time_enabled_endfield = time_endfield
@@ -2105,10 +2448,7 @@ def layer_update(request, layer_id):
                 layer.timeout = None
             layer.real_time = real_time
             layer.vector_tile = vector_tile
-            try:
-                layer.update_interval = int(request.POST.get('update_interval'))
-            except:
-                layer.update_interval = None
+            layer.update_interval = _update_interval_ms_from_form(request.POST.get('update_interval'))
 
             params = {}
             params['format'] = format_value
@@ -2116,6 +2456,7 @@ def layer_update(request, layer_id):
             layer.external_params = json.dumps(params)
             layer.conf = layerConf
             layer.save()
+            detailed_info_utils.save_data(layer, detailed_info_data)
 
             geocopilot_config_raw = request.POST.get('geocopilot_config', '').strip()
             if geocopilot_config_raw and 'gvsigol_plugin_geocopilot' in settings.INSTALLED_APPS:
@@ -2124,6 +2465,7 @@ def layer_update(request, layer_id):
                     gc_data = json.loads(geocopilot_config_raw)
                     gc_layer_desc = gc_data.get('layer_description', '')
                     gc_fields_list = gc_data.get('fields', [])
+                    gc_fields_loaded = bool(gc_data.get('_gc_loaded', True))
                     gc_fields_config = {}
                     for f in gc_fields_list:
                         fname = f.get('name', '')
@@ -2145,9 +2487,16 @@ def layer_update(request, layer_id):
                         }
                     )
                     gc_config.layer_description = gc_layer_desc
-                    gc_config.fields_config = gc_fields_config
+                    # Solo sustituir fields si la UI llegó a cargar la tabla de campos;
+                    # si no, conservar la config previa (evita borrarla al Guardar sin abrir la pestaña).
+                    if gc_fields_loaded or gc_fields_config:
+                        gc_config.fields_config = gc_fields_config
                     gc_config.updated_by = request.user.username
                     gc_config.save()
+                    logger.info(
+                        "GeoCopilot config guardada capa %s (desc_len=%s, fields=%s, loaded=%s)",
+                        layer.id, len(gc_layer_desc or ''), len(gc_fields_config), gc_fields_loaded,
+                    )
                 except Exception as e:
                     logger.warning(f"Error guardando config GeoCopilot para capa {layer.id}: {e}")
 
@@ -2155,11 +2504,9 @@ def layer_update(request, layer_id):
                 up_file = request.FILES['layer-image']
                 path, _ = utils.get_layer_img(layer.id, up_file.name)
 
-                destination = open(path, 'wb+')
-                for chunk in up_file.chunks():
-                    destination.write(chunk)
-                    destination.close()
-
+                with open(path, 'wb+') as destination:
+                    for chunk in up_file.chunks():
+                        destination.write(chunk)
 
             if layer.datastore.type == 'c_ImageMosaic':
                 gs.updateImageMosaicTemporal(layer.datastore, layer)
@@ -2173,9 +2520,19 @@ def layer_update(request, layer_id):
             # Actualizar formato MVT en GeoWebCache para capas vectoriales
             if ds.type.startswith('v_'):
                 try:
-                    gs.update_vector_tile_format(ds.workspace, layer.name, vector_tile)
+                    updated = gs.update_vector_tile_format(ds.workspace, layer.name, vector_tile)
+                    if vector_tile and not updated:
+                        messages.warning(
+                            request,
+                            _('Could not enable vector tile (MVT) format in GeoWebCache for layer "{}". The viewer will not be able to load it as vector tiles.').format(layer.name),
+                        )
                 except Exception as e:
                     logger.warning(f"No se pudo actualizar formato MVT para capa {layer.name}: {e}")
+                    if vector_tile:
+                        messages.warning(
+                            request,
+                            _('Could not enable vector tile (MVT) format in GeoWebCache for layer "{}". The viewer will not be able to load it as vector tiles.').format(layer.name),
+                        )
 
             new_layer_group = LayerGroup.objects.get(id=layer.layer_group_id)
 
@@ -2185,8 +2542,29 @@ def layer_update(request, layer_id):
                 gs.createOrUpdateGeoserverLayerGroup(new_layer_group)
 
             utils.set_layer_permissions(layer, is_public, assigned_read_roles, assigned_write_roles, assigned_manage_roles)
-            
+            if not download_clip.save_layer_clip_config(layer, request.POST, allow_download, is_public):
+                messages.warning(request, _('Only Polygon / MultiPolygon layers can be used as quick filters.'))
+
+            # Histórico de cambios: activa/desactiva el disparador de histórico de la capa
+            if ds.type == 'v_PostGIS' and 'layer_history_field' in request.POST:
+                from gvsigol_services import layer_history
+                wanted = 'layer_history' in request.POST
+                if wanted != layer_history.is_history_configured(layer):
+                    ok_hist, msg_hist = layer_history.set_layer_history(layer, wanted, request.user.username)
+                    if ok_hist and msg_hist:
+                        messages.success(request, msg_hist)
+                    elif not ok_hist:
+                        messages.error(request, _('Change history: %(error)s') % {'error': msg_hist})
+
             if layer.cached:
+                # Ensure GWC tile layer exists before WMTS options (sync; async task refreshes options)
+                try:
+                    tasks.ensure_internal_layer_in_gwc(layer)
+                except Exception:
+                    logger.exception(
+                        'Could not ensure GWC registration for cached layer %s',
+                        layer.name,
+                    )
                 tasks.update_wmts_layer_info.apply_async(args=[layer.id])
             gs.reload_nodes()
         if from_redirect:
@@ -2205,6 +2583,37 @@ def layer_update(request, layer_id):
         return render(request, 'layer_update.html', _layer_update_build_render_context(
             request, layer, layer_id, layergroup_id, project_id, from_redirect, redirect_to_layergroup, form))
 
+def _layer_history_context(layer, is_view=False):
+    """Estado de la casilla «Activar el historial de cambios» de las propiedades de la capa."""
+    if layer.datastore.type != 'v_PostGIS' or is_view:
+        return None
+    try:
+        from gvsigol_services import layer_history
+        lct = LayerConnectionTrigger.objects.filter(
+            layer=layer, trigger__kind=ConnectionTrigger.KIND_HISTORY).select_related('trigger').first()
+        available = lct is not None or layer_history.history_trigger_for_layer(layer) is not None
+        return {
+            'enabled': bool(lct and lct.is_enabled and lct.is_installed),
+            'configured': lct is not None,
+            'available': available,
+            'trigger_name': lct.trigger.name if lct else None,
+        }
+    except Exception:
+        logger.exception('Error reading layer history state')
+        return None
+
+
+def _layer_source_is_view(layer):
+    """True si la tabla de origen de la capa es una vista SQL (no se pueden calcular campos en ella)."""
+    try:
+        dbi, src, schema = layer.get_db_connection()
+        with dbi as c:
+            return bool(c.is_view(schema, src))
+    except Exception as e:
+        logger.warning("No se pudo comprobar si la capa %s es vista: %s", layer.id, e)
+        return False
+
+
 def _layer_update_build_render_context(request, layer, layer_id, layergroup_id, project_id, from_redirect, redirect_to_layergroup, form):
     datastore = Datastore.objects.get(id=layer.datastore.id)
     workspace = Workspace.objects.get(id=datastore.workspace_id)
@@ -2213,6 +2622,11 @@ def _layer_update_build_render_context(request, layer, layer_id, layergroup_id, 
         params = json.loads(layer.external_params)
         for key in params:
             form.initial[key] = params[key]
+
+    # vector_tile is stored separately; external_params.format stays image/png.
+    # Show "vector-tiles" in the Format select when MVT is enabled.
+    if getattr(layer, 'vector_tile', False):
+        form.initial['format'] = 'vector-tiles'
 
     try:
         layerConf = ast.literal_eval(layer.conf)
@@ -2223,18 +2637,32 @@ def _layer_update_build_render_context(request, layer, layer_id, layergroup_id, 
     if layer.type.startswith('v_'):
         layerConf['featuretype'] = layerConf.get('featuretype', {})
         layerConf['featuretype']['max_features'] = layerConf['featuretype'].get('max_features', 0)
+    is_view = False
     if layer.type == 'v_PostGIS':
-        aux_fields = get_date_fields(layer.id)
-        if 'fields' in layerConf:
-            for field in layerConf['fields']:
-                for data_field in aux_fields:
-                    if field['name'] == data_field:
-                        date_fields.append(field)
-        dbi, src, schema = layer.get_db_connection()
-        with dbi as c:
-            is_view = c.is_view(schema, src)
-    else:
-        is_view = False
+        # La BD del datastore puede ser remota e inaccesible en local (DNS/VPN).
+        # No tumbar la ficha de edición: degradar con valores seguros.
+        try:
+            aux_fields = get_date_fields(layer.id)
+            if 'fields' in layerConf:
+                for field in layerConf['fields']:
+                    for data_field in aux_fields:
+                        if field['name'] == data_field:
+                            date_fields.append(field)
+        except Exception as e:
+            logger.warning(
+                "layer_update: no se pudieron obtener campos de fecha para capa %s: %s",
+                layer_id, e,
+            )
+        try:
+            dbi, src, schema = layer.get_db_connection()
+            with dbi as c:
+                is_view = c.is_view(schema, src)
+        except Exception as e:
+            logger.warning(
+                "layer_update: no se pudo comprobar si la capa %s es vista: %s",
+                layer_id, e,
+            )
+            is_view = False
 
     md_uuid = core_utils.get_layer_metadata_uuid(layer)
     plugins_config = core_utils.get_plugins_config()
@@ -2246,6 +2674,9 @@ def _layer_update_build_render_context(request, layer, layer_id, layergroup_id, 
     roles = utils.get_all_user_roles_checked_by_layer(layer)
     return {
         'html': html, 'layer': layer,
+        'detailed_info_form': detailed_info_utils.form_context(
+            layer, request.POST.get('detailed_info') if request.method == 'POST' else None),
+        'ai_layer_description': ai_assist.get(ai_assist.LAYER_DESCRIPTION, request, layer),
         'workspace': workspace,
         'form': form,
         'layer_id': layer_id,
@@ -2258,7 +2689,9 @@ def _layer_update_build_render_context(request, layer, layer_id, layergroup_id, 
         'datastore_type': layer.datastore.type,
         'roles': roles,
         'resource_is_public': layer.public,
+        'clip': _layer_clip_context(layer),
         'is_view': is_view,
+        'history': _layer_history_context(layer, is_view),
         'redirect_to_layergroup': redirect_to_layergroup,
         'layergroup_id': layergroup_id,
         'project_id': project_id,
@@ -2284,6 +2717,7 @@ def get_date_fields(layer_id):
 
 
 @csrf_exempt
+@public_api_throttle()
 def get_date_fields_from_resource(request):
     if request.method == 'POST':
         resource_name = request.POST.get('name')
@@ -2425,6 +2859,36 @@ def _parse_form_groups(form_groups, fields):
     return form_groups
 
 
+# Referencia a otra tabla en las reglas topológicas: solo «esquema.tabla» con
+# identificadores simples. Estos valores llegan del formulario o de la API y se
+# interpolan en el SQL de la función del trigger, así que no se admite nada más.
+_TOPOLOGY_RELATION_RE = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*\.[A-Za-z_][A-Za-z0-9_]*$')
+
+
+def _topology_relation_parts(value):
+    """Devuelve (esquema, tabla) si value es una referencia válida; None si no."""
+    if not isinstance(value, str):
+        return None
+    value = value.strip()
+    if not _TOPOLOGY_RELATION_RE.match(value):
+        return None
+    schema_name, table_name = value.split('.', 1)
+    return schema_name, table_name
+
+
+def _topology_quote_ident(name):
+    """Entrecomilla un identificador SQL (equivale a quote_ident de PostgreSQL)."""
+    return '"' + str(name).replace('"', '""') + '"'
+
+
+def _topology_quoted_relation(value):
+    """«esquema.tabla» validada y entrecomillada; None si no es válida."""
+    parts = _topology_relation_parts(value)
+    if not parts:
+        return None
+    return '{}.{}'.format(_topology_quote_ident(parts[0]), _topology_quote_ident(parts[1]))
+
+
 def _generate_topology_trigger_sql(rule_type, layer, **kwargs):
     """
     Genera el SQL para crear triggers topológicos dinámicamente
@@ -2465,7 +2929,7 @@ def _generate_topology_trigger_sql(rule_type, layer, **kwargs):
                 import json
                 import os
                 crs_file_path = os.path.join(settings.BASE_DIR, 'gvsigol', 'crs_definitions.json')
-                with open(crs_file_path, 'r') as f:
+                with open(crs_file_path, 'r', encoding='utf-8') as f:
                     crs_definitions = json.load(f)
                 
                 srid_str = str(layer_srid)
@@ -2724,9 +3188,16 @@ def _generate_topology_trigger_sql(rule_type, layer, **kwargs):
             
             # Construir la consulta dinámica para cada tabla en overlap_layers
             overlap_checks = []
-            for layer_name, overlap_geom_field in overlap_geom_fields.items():
+            for layer_name, overlap_geom_field_raw in overlap_geom_fields.items():
+                overlap_relation = _topology_quoted_relation(layer_name)
+                if not overlap_relation:
+                    logger.error(f"overlap_layer no válida (se espera esquema.tabla): {layer_name!r}")
+                    return None
                 overlap_srid = overlap_srids.get(layer_name)
-                
+                if overlap_srid is not None:
+                    overlap_srid = int(overlap_srid)
+                overlap_geom_field = _topology_quote_ident(overlap_geom_field_raw)
+
                 needs_transform = (overlap_srid is not None and layer_srid is not None and overlap_srid != layer_srid)
                 
                 if needs_transform and layer_srid:
@@ -2738,7 +3209,7 @@ def _generate_topology_trigger_sql(rule_type, layer, **kwargs):
                     -- Comprobar solapamiento con {layer_name}
                     SELECT 1
                     INTO result
-                    FROM {layer_name}
+                    FROM {overlap_relation}
                     WHERE ST_DWithin(ST_Transform(NEW.{geom_field}, 3857), ST_Transform({overlap_geom_field}, 3857), radio) 
                       AND ST_Intersects(ST_SnapToGrid(NEW.{geom_field}, {snap_precision}), ST_SnapToGrid({overlap_geom_expr}, {snap_precision}))
                       AND NOT ST_Touches(ST_SnapToGrid(NEW.{geom_field}, {snap_precision}), ST_SnapToGrid({overlap_geom_expr}, {snap_precision}))
@@ -2749,7 +3220,7 @@ def _generate_topology_trigger_sql(rule_type, layer, **kwargs):
                         -- Obtener geometría del solapamiento para el error en el SRID nativo de la layer
                         SELECT ST_AsGeoJSON(ST_Intersection(NEW.{geom_field}, {overlap_geom_expr}))
                         INTO overlap_geojson
-                        FROM {layer_name}
+                        FROM {overlap_relation}
                         WHERE ST_DWithin(ST_Transform(NEW.{geom_field}, 3857), ST_Transform({overlap_geom_field}, 3857), radio) 
                           AND ST_Intersects(ST_SnapToGrid(NEW.{geom_field}, {snap_precision}), ST_SnapToGrid({overlap_geom_expr}, {snap_precision}))
                           AND NOT ST_Touches(ST_SnapToGrid(NEW.{geom_field}, {snap_precision}), ST_SnapToGrid({overlap_geom_expr}, {snap_precision}))
@@ -2821,11 +3292,15 @@ def _generate_topology_trigger_sql(rule_type, layer, **kwargs):
                 logger.error(f"covered_geom_field es requerido para la regla must_be_covered_by")
                 return None
             
-            # Parsear schema.tabla de la capa de cobertura
-            if '.' not in covered_by_layer:
-                logger.error(f"covered_by_layer debe tener formato schema.tabla: {covered_by_layer}")
+            # Validar y entrecomillar schema.tabla de la capa de cobertura
+            covered_relation = _topology_quoted_relation(covered_by_layer)
+            if not covered_relation:
+                logger.error(f"covered_by_layer no válida (se espera esquema.tabla): {covered_by_layer!r}")
                 return None
-            
+            covered_geom_field = _topology_quote_ident(covered_geom_field)
+            if covered_srid is not None:
+                covered_srid = int(covered_srid)
+
             needs_transform = (covered_srid is not None and layer_srid is not None and covered_srid != layer_srid)
             
             if needs_transform and layer_srid:
@@ -2848,7 +3323,7 @@ def _generate_topology_trigger_sql(rule_type, layer, **kwargs):
                 -- Obtener la unión de todas las geometrías que podrían cubrir la nueva geometría
                 SELECT ST_Union({covered_geom_expr})
                 INTO covering_union
-                FROM {covered_by_layer}
+                FROM {covered_relation}
                 WHERE ST_DWithin(ST_Transform(NEW.{geom_field}, 3857), ST_Transform({covered_geom_field}, 3857), radio)
                   AND ST_Intersects(ST_SnapToGrid({covered_geom_expr}, {snap_precision}), ST_SnapToGrid(NEW.{geom_field}, {snap_precision}));
 
@@ -3063,8 +3538,12 @@ def _apply_topology_trigger(layer, rule_type, **kwargs):
             if rule_type == "must_be_covered_by":
                 covered_by_layer = kwargs.get('covered_by_layer')
                 
-                if covered_by_layer and '.' in covered_by_layer:
-                    covered_schema, covered_table = covered_by_layer.split('.', 1)
+                covered_parts = _topology_relation_parts(covered_by_layer)
+                if not covered_parts:
+                    logger.error(f"covered_by_layer no válida (se espera esquema.tabla): {covered_by_layer!r}")
+                    return False
+                if covered_parts:
+                    covered_schema, covered_table = covered_parts
                     
                     covered_geom_columns = conn.get_geometry_columns(covered_table, covered_schema)
                     
@@ -3096,8 +3575,9 @@ def _apply_topology_trigger(layer, rule_type, **kwargs):
                 
                 for layer_name in overlap_layers:
                     logger.info(f"Processing overlap layer: {layer_name}")
-                    if '.' in layer_name:
-                        overlap_schema, overlap_table = layer_name.split('.', 1)
+                    overlap_parts = _topology_relation_parts(layer_name)
+                    if overlap_parts:
+                        overlap_schema, overlap_table = overlap_parts
                         logger.info(f"Split layer {layer_name} into schema: {overlap_schema}, table: {overlap_table}")
                         
                         overlap_geom_columns = conn.get_geometry_columns(overlap_table, overlap_schema)
@@ -3121,7 +3601,7 @@ def _apply_topology_trigger(layer, rule_type, **kwargs):
                         overlap_srids[layer_name] = overlap_srid
                         logger.info(f"Campo geometría de tabla {layer_name}: '{overlap_geom_field}', SRID: {overlap_srid}")
                     else:
-                        logger.error(f"overlap_layer debe tener formato schema.tabla: {layer_name}")
+                        logger.error(f"overlap_layer no válida (se espera esquema.tabla): {layer_name!r}")
                         return False
                 
                 kwargs['overlap_geom_fields'] = overlap_geom_fields
@@ -3279,40 +3759,7 @@ def _force_uninstall_layer_trigger(layer_trigger):
     ignorando la bandera is_installed. Útil para limpieza al eliminar capas.
     """
     try:
-        if layer_trigger.layer.datastore.connection is None:
-            return False, 'Layer datastore has no associated connection'
-        
-        schema, table = layer_trigger.get_schema_and_table()
-        
-        i, params = layer_trigger.layer.datastore.connection.get_db_connection()
-        
-        if i is None:
-            return False, 'Could not connect to database'
-        
-        try:
-            drop_trigger_sql = layer_trigger.trigger.generate_drop_trigger_sql(schema, table)
-            drop_function_sql = layer_trigger.trigger.generate_drop_function_sql(schema, table)
-            
-            logger.debug(f"Ejecutando: {drop_trigger_sql}")
-            i.cursor.execute(drop_trigger_sql)
-            
-            logger.debug(f"Ejecutando: {drop_function_sql}")
-            i.cursor.execute(drop_function_sql)
-            
-            i.conn.commit()
-            i.close()
-            
-            return True, 'Trigger uninstalled successfully'
-            
-        except Exception as e:
-            logger.error(f"Error ejecutando SQL de desinstalación: {e}")
-            try:
-                i.conn.rollback()
-                i.close()
-            except:
-                pass
-            return False, str(e)
-            
+        return layer_trigger.force_uninstall()
     except Exception as e:
         logger.error(f"Error en _force_uninstall_layer_trigger: {e}")
         return False, str(e)
@@ -3435,7 +3882,8 @@ def _save_layer_topology_rules(request, layer):
         no_overlap = data.get('no_overlap', False)
         no_gaps = data.get('no_gaps', False)
         must_be_covered_by = data.get('must_be_covered_by', False)
-        covered_by_layer = data.get('covered_by_layer', '').strip()
+        covered_by_layer = data.get('covered_by_layer') or ''
+        covered_by_layer = covered_by_layer.strip() if isinstance(covered_by_layer, str) else ''
         must_not_overlap_with = data.get('must_not_overlap_with', False)
         overlap_layers = data.get('overlap_layers', [])
         must_be_contiguous = data.get('must_be_contiguous', False)
@@ -3485,6 +3933,11 @@ def _save_layer_topology_rules(request, layer):
                 covered_by_layer_clean = convert_layer_format(covered_by_layer)
             else:
                 logger.warning(f"Invalid covered_by_layer format: {covered_by_layer}")
+            if covered_by_layer_clean and not _topology_relation_parts(covered_by_layer_clean):
+                logger.warning(f"covered_by_layer rechazada (se espera esquema.tabla): {covered_by_layer_clean!r}")
+                if raise_exceptions:
+                    raise ValueError("Invalid covered_by_layer: expected schema.table")
+                covered_by_layer_clean = ''
         
         # Convertir cada capa en la lista de overlap_layers
         overlap_layers_clean = []
@@ -3508,6 +3961,12 @@ def _save_layer_topology_rules(request, layer):
                         logger.warning(f"Invalid overlap layer format: {layer_ref}")
                 else:
                     logger.warning(f"Invalid overlap layer type: {type(layer_ref)}")
+            invalid_overlap = [ref for ref in overlap_layers_clean if not _topology_relation_parts(ref)]
+            if invalid_overlap:
+                logger.warning(f"overlap_layers rechazadas (se espera esquema.tabla): {invalid_overlap!r}")
+                if raise_exceptions:
+                    raise ValueError("Invalid overlap_layers: expected schema.table")
+                overlap_layers_clean = [ref for ref in overlap_layers_clean if ref not in invalid_overlap]
             logger.info(f"Final overlap_layers_clean for layer {layer.id}: {overlap_layers_clean}")
         
         # Crear o actualizar la configuración de topología
@@ -3577,7 +4036,10 @@ def layer_config(request, layer_id):
             }
         fields = []
         counter = int(request.POST.get('counter', 0))
-        
+        posted_field_names = {
+            request.POST.get('field-name-' + str(i)) for i in range(1, counter + 1)
+        } - {None, ''}
+
         existing_fields = {}
         if 'fields' in old_conf:
             for old_field in old_conf['fields']:
@@ -3595,6 +4057,11 @@ def layer_config(request, layer_id):
                 field['gvsigol_type'] = existing_field.get('gvsigol_type', '')
                 field['type_params'] = existing_field.get('type_params', {})
                 field['field_format'] = existing_field.get('field_format', {})
+                # Metadatos de la calculadora de atributos y de unidades
+                for key in _PRESERVED_FIELD_META:
+                    if key in existing_field:
+                        field[key] = existing_field[key]
+            _apply_posted_field_unit(request.POST, i, field, posted_field_names)
 
             for id, language in LANGUAGES:
                 posted_title = request.POST.get('field-title-' + id + '-' + str(i))
@@ -3628,6 +4095,10 @@ def layer_config(request, layer_id):
                     field['editableactive'] = control_field.get('editableactive', False)
                     field['editable'] = control_field.get('editable', False)
                     field['visible'] = control_field.get('visible', field['visible'])
+                    field['infovisible'] = control_field.get(
+                        'infovisible', control_field.get('visible', field['infovisible']))
+                    field['visibleactive'] = control_field.get('visibleactive', True)
+                    field['infovisibleactive'] = control_field.get('infovisibleactive', True)
                     field['mandatory'] = control_field.get('mandatory', field['mandatory'])
                     field['nullable'] = control_field.get('nullable', field['nullable'])
                 if  Trigger.objects.filter(layer=layer, field=field['name']).exists():
@@ -3675,6 +4146,8 @@ def layer_config(request, layer_id):
             expose_pks = gs.datastore_check_exposed_pks(layer.datastore)
             lyr_conf = layer.get_config_manager()
             fields = lyr_conf.get_field_viewconf(include_pks=expose_pks)
+            for f in fields:
+                f['is_numeric'] = _is_numeric_field_type(f.get('db_type') or f.get('type'))
             form_groups = _parse_form_groups(lyr_conf._conf.get('form_groups', []), fields)
         except:
             logger.exception("Retrieving fields")
@@ -3697,6 +4170,7 @@ def layer_config(request, layer_id):
         if layer.datastore and layer.datastore.connection:
             connection = layer.datastore.connection
             datastore_schema = layer.datastore.get_schema_name()
+            ConnectionTrigger.ensure_history_trigger(connection, request.user.username)
             
             # Obtener todos los triggers de la conexión
             available_triggers = ConnectionTrigger.objects.filter(
@@ -3722,6 +4196,13 @@ def layer_config(request, layer_id):
             layer_connection_triggers = []
             for lt in layer_connection_triggers_raw:
                 lt.can_manage = lt.trigger.can_use(request.user)
+                lt.history_stats = None
+                if lt.trigger.is_history and lt.history_table:
+                    try:
+                        from gvsigol_services import layer_history
+                        lt.history_stats = layer_history.history_stats(lt)
+                    except Exception:
+                        logger.exception("Error reading layer history stats")
                 layer_connection_triggers.append(lt)
         
         # Obtener campos ya usados por triggers calculados (para filtrar en el selector)
@@ -3751,8 +4232,49 @@ def layer_config(request, layer_id):
             'connection_triggers': connection_triggers,
             'layer_connection_triggers': layer_connection_triggers,
             'calculated_fields_used': json.dumps(calculated_fields_used),
+            'unit_options': unit_catalog.list_units(),
+            'unit_columns': [f['name'] for f in fields if not f.get('is_numeric')],
+            'unit_fields_count': len([f for f in fields if f.get('is_numeric')]),
+            # Asistente de IA para los títulos (lo aporta un plugin; None = sin botón)
+            'ai_field_titles': ai_assist.get(ai_assist.FIELD_TITLES, request, layer),
         }
         return render(request, 'layer_config.html', data)
+
+_PRESERVED_FIELD_META = (
+    'unit', 'dimension', 'unit_field',
+    'calculated_formula', 'calculated_sources', 'calculated_base',
+)
+
+_NUMERIC_DB_TYPES = (
+    'integer', 'bigint', 'smallint', 'bigserial', 'serial', 'smallserial',
+    'double precision', 'float', 'real', 'decimal', 'double', 'numeric',
+)
+
+
+def _is_numeric_field_type(field_type):
+    return (field_type or '').lower().split('(')[0].strip() in _NUMERIC_DB_TYPES
+
+
+def _apply_posted_field_unit(post, index, field, column_names):
+    """
+    Unit of a numeric field from the "Units" tab: a catalogue unit or a column
+    of the table holding it. Fields without the inputs keep what they had.
+    """
+    unit_key = 'field-unit-' + str(index)
+    unit_field_key = 'field-unit-field-' + str(index)
+    if unit_key not in post and unit_field_key not in post:
+        return
+    for key in ('unit', 'dimension', 'unit_field'):
+        field.pop(key, None)
+    unit_field = (post.get(unit_field_key) or '').strip()
+    if unit_field and unit_field in column_names and unit_field != field['name']:
+        field['unit_field'] = unit_field
+        return
+    code = unit_catalog.find_unit_code(post.get(unit_key))
+    if code:
+        field['unit'] = code
+        field['dimension'] = unit_catalog.get_unit(code)['dimension']
+
 
 def _set_field_nullable(layer_id, field_name, nullable):
     """
@@ -3776,7 +4298,7 @@ def check_nullable(request):
     layer_id = request.POST['layer_id']
     field_name = request.POST['field_name']
     if not utils.can_manage_layer(request, int(layer_id)):
-        return JsonResponse({"response": "Error: not allowed"}, status_code=403)
+        return JsonResponse({"response": "Error: not allowed"}, status=403)
     i, layername, dsname = utils.get_db_connect_from_layer(layer_id)
     hasnullvalues = i.check_has_null_values(dsname, layername, field_name)
     if(hasnullvalues):
@@ -3796,15 +4318,49 @@ def convert_to_enumerate(request):
         autogen = False if request.POST['autogen'] == 'False' else True
     except Exception:
         return utils.get_exception(400, 'Error in the input params')
+    confirm_type_change = request.POST.get('confirm_type_change', 'False') == 'True'
     usr = request.user
 
     layer = Layer.objects.get(id=layer_id)
     if not utils.can_manage_layer(request, layer):
         return HttpResponseForbidden('{"response": "error"}', content_type='application/json')
 
-    is_enum, _ = utils.is_field_enumerated(layer, field)
-    if is_enum:
-        return utils.get_exception(405, 'The field is already enumerated')
+    existing_lfe = LayerFieldEnumeration.objects.filter(layer=layer, field=field).first()
+
+    type_changed = False
+    try:
+        i, table, schema = utils.get_db_connect_from_layer(layer_id)
+        with i as con:
+            table_info = con.get_table_info(table, schema=schema)
+            col_info = table_info.get_column_info(field)
+            if col_info and utils.is_numeric_field_type(col_info.get('type')):
+                if con.is_view(schema, table) or con.is_materialized_view(schema, table):
+                    return utils.get_exception(
+                        400,
+                        _('Cannot convert a numeric column to text on a SQL view. '
+                          'Change the type on the base table first.')
+                    )
+                if not confirm_type_change:
+                    return utils.get_exception(
+                        409,
+                        _('Converting a numeric field to enumeration will change the '
+                          'database column type to text. Confirm to continue.')
+                    )
+                try:
+                    con.alter_column_to_text(schema, table, field)
+                    type_changed = True
+                except Exception as e:
+                    logger.exception('Error converting numeric field to text before enumeration')
+                    return utils.get_exception(
+                        400,
+                        _('Error converting field to text: {0}').format(str(e))
+                    )
+    except Exception:
+        logger.exception('Error checking field type before converting to enumeration')
+        return utils.get_exception(
+            400,
+            _('Error checking field type before converting to enumeration')
+        )
 
     if autogen:
         params = json.loads(layer.datastore.connection_params)
@@ -3823,14 +4379,7 @@ def convert_to_enumerate(request):
         enum_table.save()
         enum_id = enum_table.id
 
-        item = EnumerationItem()
-        item.name = ''
-        item.selected = False
-        item.order = 0
-        item.enumeration_id = enum_id
-        item.save()
-
-        i = 1
+        i = 0
         for row in rows:
             if(row[0] is not None and row[0] != ''):
                 try:
@@ -3845,21 +4394,46 @@ def convert_to_enumerate(request):
                     #Si da un error insertando no se inserta ese elemento pero no se bloquea.
                     #Siempre los pueden añadir a mano si falta alguno
                     pass
+        con.close()
 
     if enum_id == None:
         return utils.get_exception(400, 'We cannot find a enumerated with this name')
 
-    field_enum = LayerFieldEnumeration()
-    field_enum.layer = layer
-    field_enum.field = field
-    field_enum.enumeration_id = enum_id
-    field_enum.multiple = False
-    field_enum.save()
+    if existing_lfe:
+        # Re-apply: allow changing enumeration and/or migrating numeric→text.
+        existing_lfe.enumeration_id = enum_id
+        existing_lfe.multiple = False
+        existing_lfe.save()
+    else:
+        field_enum = LayerFieldEnumeration()
+        field_enum.layer = layer
+        field_enum.field = field
+        field_enum.enumeration_id = enum_id
+        field_enum.multiple = False
+        field_enum.save()
 
-    return HttpResponse('{"response": "ok"}', content_type='application/json')
+    try:
+        gs = geographic_servers.get_instance().get_server_by_id(layer.datastore.workspace.server.id)
+        expose_pks = gs.datastore_check_exposed_pks(layer.datastore)
+        gs.reload_featuretype(layer, attributes=True, nativeBoundingBox=False, latLonBoundingBox=False)
+        gs.reload_nodes()
+        layer.get_config_manager().refresh_field_conf(include_pks=expose_pks)
+        layer.save()
+    except Exception:
+        logger.exception('Error refreshing layer after convert_to_enumerate')
+
+    return HttpResponse(
+        json.dumps({
+            'response': 'ok',
+            'type_changed': type_changed,
+            'updated_existing': existing_lfe is not None,
+        }),
+        content_type='application/json'
+    )
 
 @require_http_methods(["POST"])
 @csrf_exempt
+@public_api_throttle()
 def layers_get_temporal_properties(request):
     try:
         #layer = Layer.objects.get(pk=layer_id)
@@ -4024,10 +4598,21 @@ def layer_group_cache_clear(layergroup):
 @login_required()
 @staff_required
 def layergroup_list(request):
-    layergroups_qs = utils.get_user_layergroups(request, permissions=LayerGroupRole.PERM_MANAGE)
     project_id = request.GET.get('project_id')
-    if project_id is not None:
-        layergroups_qs = layergroups_qs.filter(projectlayergroup__project__id=project_id)
+    if project_id:
+        try:
+            project_id = int(project_id)
+        except (TypeError, ValueError):
+            return not_found_view(request)
+        project = get_object_or_404(Project, id=project_id)
+        if not project.can_manage(request):
+            return forbidden_view(request)
+        layergroups_qs = LayerGroup.objects.filter(
+            projectlayergroup__project_id=project_id
+        ).exclude(name='__default__')
+    else:
+        project_id = None
+        layergroups_qs = utils.get_user_layergroups(request, permissions=LayerGroupRole.PERM_MANAGE)
     
     # Aplicar búsqueda si se proporciona el parámetro 'search'
     search_query = request.GET.get('search', '').strip()
@@ -4069,6 +4654,15 @@ def layergroup_list(request):
         )
         for plg in plgs:
             projects_by_lg[plg.layer_group_id].append(plg.project.name)
+
+    if request.user.is_superuser or not project_id:
+        manageable_ids = None
+    else:
+        manageable_ids = set(
+            utils.get_user_layergroups(request, permissions=LayerGroupRole.PERM_MANAGE)
+            .filter(id__in=lg_ids)
+            .values_list('id', flat=True)
+        )
     
     layergroups = []
     for lg in page_layergroups:
@@ -4082,6 +4676,7 @@ def layergroup_list(request):
             # Obtener server desde el diccionario cacheado
             server = servers_by_id.get(lg.server_id) if lg.server_id else None
             layergroup['server'] = server.title if server else ''
+            layergroup['can_manage'] = 'true' if manageable_ids is None or lg.id in manageable_ids else 'false'
             layergroups.append(layergroup)
 
     response = {
@@ -4153,7 +4748,7 @@ def layergroup_add_with_project(request, project_id):
                 response['redirect'] = from_redirect
             elif redirect_var:
                 response['redirect'] = redirect_var
-            return render(request, 'layergroup_add.html', redirect_var)
+            return render(request, 'layergroup_add.html', response)
 
         if LayerGroup.objects.filter(name=name).exists():
             message = _('Layer group name already exists')
@@ -4162,7 +4757,7 @@ def layergroup_add_with_project(request, project_id):
                 response['redirect'] = from_redirect
             elif redirect_var:
                 response['redirect'] = redirect_var
-            return render(request, 'layergroup_add.html', redirect_var)
+            return render(request, 'layergroup_add.html', response)
 
         layergroup = LayerGroup(
             server_id = server_id,
@@ -4221,45 +4816,50 @@ def layergroup_add_with_project(request, project_id):
         return render(request, 'layergroup_add.html', response)
 
 def layergroup_mapserver_toc(group, toc_string):
-    if toc_string != None or toc_string != '':
-        layer_ids = toc_string.split(',')
-        layer_ids = layer_ids[::-1]
-        layers_dict = {}
-        last = None
-        i=0
-        for layer_id in layer_ids:
-            try:
-                layer = Layer.objects.get(id=int(layer_id))
-                layer_json = {
-                    'name': layer.name,
-                    'title': layer.title,
-                    'order': 1000+i
-                }
-                layer.order = i
-                layer.save()
-                i = i + 1
-                
-                if not layer.external:
-                    layers_dict[layer.name] = layer_json
-                    last = layer
-            except:
-                logger.exception("Getting layer to update layer group order")
-
-        if len(layers_dict)> 0:
-            toc_object = {
-                'name': group.name,
-                'title': group.title,
-                'order': 1000,
-                'layers': layers_dict
-
+    if not toc_string:
+        return
+    layer_ids = toc_string.split(',')
+    layer_ids = layer_ids[::-1]
+    layers_dict = {}
+    last = None
+    i=0
+    for layer_id in layer_ids:
+        try:
+            layer = Layer.objects.get(id=int(layer_id))
+            layer_json = {
+                'name': layer.name,
+                'title': layer.title,
+                'order': 1000+i
             }
+            layer.order = i
+            layer.save()
+            i = i + 1
 
-            toc={}
-            toc[group.name] = toc_object
-            gs = geographic_servers.get_instance().get_server_by_id(last.datastore.workspace.server.id)
-            gs.createOrUpdateSortedGeoserverLayerGroup(toc)
-            gs.set_gwclayer_dynamic_subsets(None, group.name)
-            gs.reload_nodes()
+            if not layer.external:
+                layers_dict[layer.name] = layer_json
+                last = layer
+        except:
+            logger.exception("Getting layer to update layer group order")
+
+    if len(layers_dict)> 0:
+        if last.datastore_id is None:
+            raise Exception("Layer '%s' (id=%s) is not external but has no datastore" % (last.name, last.id))
+        toc_object = {
+            'name': group.name,
+            'title': group.title,
+            'order': 1000,
+            'layers': layers_dict
+
+        }
+
+        toc={}
+        toc[group.name] = toc_object
+        gs = geographic_servers.get_instance().get_server_by_id(last.datastore.workspace.server.id)
+        if gs is None:
+            raise Exception("Geographic server %s not found for layer '%s'" % (last.datastore.workspace.server_id, last.name))
+        gs.createOrUpdateSortedGeoserverLayerGroup(toc)
+        gs.set_gwclayer_dynamic_subsets(None, group.name)
+        gs.reload_nodes()
 
 def _layergroup_update(request, lgid, project_id):
     redirect_var = request.GET.get('redirect')
@@ -4294,6 +4894,7 @@ def _layergroup_update(request, lgid, project_id):
             visible = True
 
         if layergroup.name != name: # name changed
+            layers = Layer.objects.filter(layer_group_id=layergroup.id)
             if LayerGroup.objects.filter(name=name).exists():
                 message = _('Layer group name already exists')
                 return render(request, 'layergroup_update.html', {'message': message, 'layergroup': layergroup, 'layers': layers, 'roles': roles, 'workspaces': list(Workspace.objects.values()),'servers': list(Server.objects.values()), 'project_id': project_id, 'redirect': redirect_var, 'back_url': back_url})
@@ -4332,8 +4933,10 @@ def _layergroup_update(request, lgid, project_id):
         return redirect('layergroup_list')
     else:
         layergroup = LayerGroup.objects.get(id=int(lgid))
+        if not utils.can_manage_layergroup(request.user, layergroup):
+            return forbidden_view(request)
         layers = []
-        for layer in  Layer.objects.filter(layer_group_id=layergroup.id).order_by('-order'):
+        for layer in  Layer.objects.filter(layer_group_id=layergroup.id).order_by('-order', '-id'):
             lyr_def = {
                 'id': layer.id,
                 'name': layer.name,
@@ -4460,9 +5063,13 @@ def layer_create_with_group(request, layergroup_id):
         if 'allow_download' in request.POST:
             allow_download = True
 
-        detailed_info_enabled = (request.POST.get('detailed_info_enabled') is not None)
-        detailed_info_button_title = request.POST.get('detailed_info_button_title')
-        detailed_info_html = request.POST.get('detailed_info_html')
+        allow_calculated_fields = False
+        if 'allow_calculated_fields' in request.POST:
+            allow_calculated_fields = True
+
+        # Información detallada: HTML limpio si trae algo peligroso; ficha guiada si se envía
+        (detailed_info_enabled, detailed_info_button_title, detailed_info_html,
+         detailed_info_data) = detailed_info_utils.from_post(request.POST)
 
         assigned_read_roles = []
         assigned_write_roles = []
@@ -4568,6 +5175,7 @@ def layer_create_with_group(request, layergroup_id):
                         visible = is_visible,
                         queryable = is_queryable,
                         allow_download = allow_download,
+                        allow_calculated_fields = allow_calculated_fields if datastore.type == 'v_PostGIS' else False,
                         cached = cached,
                         single_image = single_image
                     )
@@ -4608,6 +5216,7 @@ def layer_create_with_group(request, layergroup_id):
                     
                     newRecord.conf = initial_conf
                     newRecord.save()
+                    detailed_info_utils.save_data(newRecord, detailed_info_data)
 
                     for i in form.cleaned_data['fields']:
                         if 'enumkey' in i:
@@ -4618,6 +5227,10 @@ def layer_create_with_group(request, layergroup_id):
                             field_enum.multiple = True if i['type'] == 'multiple_enumeration' else False
                             field_enum.save()
                         if i.get('calculation'):
+                            conflict = utils.get_field_calculation_conflict(
+                                i.get('type'), i.get('calculation'), i.get('calculationLabel'))
+                            if conflict:
+                                raise ValueError(conflict)
                             try:
                                 calculation = i.get('calculation')
                                 procedure = TriggerProcedure.objects.get(signature=calculation)
@@ -4628,8 +5241,9 @@ def layer_create_with_group(request, layergroup_id):
                                 trigger.save()
 
                                 trigger.install()
-                            except:
+                            except Exception:
                                 logger.exception("Error creating trigger for calculated field")
+                                raise
 
                     featuretype = {
                         'max_features': maxFeatures
@@ -4663,7 +5277,7 @@ def layer_create_with_group(request, layergroup_id):
                 try:
                     msg = e.get_message()
                 except Exception:
-                    msg = _("Error: layer could not be published")
+                    msg = str(e) or _("Error: layer could not be published")
                 # FIXME: the backend should raise more specific exceptions to identify the cause (e.g. layer exists, backend is offline)
                 form.add_error(None, msg)
 
@@ -4682,6 +5296,7 @@ def layer_create_with_group(request, layergroup_id):
                 'detailed_info_html': detailed_info_html,
                 'back_url': back_url
             }
+            data['detailed_info_form'] = detailed_info_utils.form_context(None, request.POST.get('detailed_info'))
             return render(request, "layer_create.html", data)
 
         else:
@@ -4709,6 +5324,7 @@ def layer_create_with_group(request, layergroup_id):
                 'detailed_info_html': detailed_info_html,
                 'back_url': back_url
             }
+            data['detailed_info_form'] = detailed_info_utils.form_context(None, request.POST.get('detailed_info'))
             return render(request, "layer_create.html", data)
 
     else:
@@ -4736,6 +5352,7 @@ def layer_create_with_group(request, layergroup_id):
             'from_redirect': from_redirect,
             'back_url': back_url
         }
+        data['detailed_info_form'] = detailed_info_utils.form_context(None, request.POST.get('detailed_info') if request.method == 'POST' else None)
         return render(request, "layer_create.html", data)
 
     return HttpResponseBadRequest()
@@ -4778,92 +5395,117 @@ def enumeration_list(request):
     return render(request, 'enumeration_list.html', response)
 
 
+def _enumeration_name_taken(name):
+    """El nombre ya está en uso, sin distinguir mayúsculas ni espacios a los lados."""
+    wanted = name.strip().lower()
+    return any((n or '').strip().lower() == wanted
+               for n in Enumeration.objects.values_list('name', flat=True))
+
+
+def _suggest_enumeration_name():
+    """Primer enm_<n> libre. Antes se usaba el número de enumeraciones, que tras
+    borrar alguna podía proponer un nombre ya existente."""
+    taken = set((n or '').strip().lower() for n in Enumeration.objects.values_list('name', flat=True))
+    index = len(taken)
+    while 'enm_' + str(index) in taken:
+        index += 1
+    return 'enm_' + str(index)
+
+
+def _enumeration_items_from_post(post):
+    """Elementos del formulario en el orden en que llegan, sin vacíos ni dobles espacios."""
+    items_data = []
+    for key in post:
+        if 'item-content' in key:
+            aux_name = post.get(key).strip()
+            while '  ' in aux_name:
+                aux_name = aux_name.replace('  ', ' ')
+            if aux_name.__len__() > 0:
+                items_data.append(aux_name)
+    return items_data
+
+
 @login_required()
 @staff_required
 def enumeration_add(request):
     if request.method == 'POST':
-        name = request.POST.get('enumeration_name')
-        title = request.POST.get('enumeration_title')
+        name = (request.POST.get('enumeration_name') or '').strip()
+        title = (request.POST.get('enumeration_title') or '').strip()
         order_type = request.POST.get('order_type')
+        if order_type not in (Enumeration.MANUAL, Enumeration.ALPHABETICAL):
+            order_type = Enumeration.MANUAL
         show_first_value = False
         if 'show_first_value' in request.POST:
             show_first_value = True
+        items_data = _enumeration_items_from_post(request.POST)
 
-        name_exists = False
-        enums = Enumeration.objects.all()
-        for enum in enums:
-            if name == enum.name:
-                name_exists = True
-
-        if not name_exists:
-            if title != '':
-                enum = Enumeration(
-                    name = name,
-                    title = title,
-                    created_by = request.user.username,
-                    order_type = order_type,
-                    show_first_value = show_first_value
-                )
-                enum.save()
-
-                items_data = []
-                for key in request.POST:
-                    if 'item-content' in key:
-                        aux_name = request.POST.get(key).strip()
-                        while '  ' in aux_name:
-                            aux_name = aux_name.replace('  ', ' ')
-
-                        if aux_name.__len__() > 0:
-                            items_data.append(aux_name)
-
-                if order_type == Enumeration.ALPHABETICAL:
-                    items_data.sort(key=lambda x: x.lower())
-
-                for index, item_name in enumerate(items_data):
-                    item = EnumerationItem(
-                        enumeration = enum,
-                        name = item_name,
-                        selected = False,
-                        order = index 
-                    )
-                    item.save()
-
-            else:
-                index = len(Enumeration.objects.all())
-                enum_name = 'enm_' + str(index)
-                message = _('You must enter a title for enumeration')
-                return render(request, 'enumeration_add.html', {
-                    'message': message, 
-                    'enum_name': enum_name,
-                    'MANUAL': Enumeration.MANUAL,
-                    'ALPHABETICAL': Enumeration.ALPHABETICAL
-                })
-        else:
-            index = len(Enumeration.objects.all())
-            enum_name = 'enm_' + str(index)
+        message = None
+        if not name:
+            message = _('You must enter a name for the enumeration')
+        elif _enumeration_name_taken(name):
             message = _('Name already taken')
+        elif title == '':
+            message = _('You must enter a title for enumeration')
+
+        if message:
+            # Se vuelve a mostrar lo que había escrito para no perderlo
             return render(request, 'enumeration_add.html', {
-                'message': message, 
-                'enum_name': enum_name,
+                'message': message,
+                'enum_name': name,
+                'enum_title': title,
+                'order_type': order_type,
+                'show_first_value': show_first_value,
+                'items': [{'id': 'r' + str(i), 'name': n} for i, n in enumerate(items_data)],
                 'MANUAL': Enumeration.MANUAL,
                 'ALPHABETICAL': Enumeration.ALPHABETICAL
             })
 
+        enum = Enumeration(
+            name = name,
+            title = title,
+            created_by = request.user.username,
+            order_type = order_type,
+            show_first_value = show_first_value
+        )
+        enum.save()
+
+        if order_type == Enumeration.ALPHABETICAL:
+            items_data.sort(key=lambda x: x.lower())
+
+        for index, item_name in enumerate(items_data):
+            item = EnumerationItem(
+                enumeration = enum,
+                name = item_name,
+                selected = False,
+                order = index
+            )
+            item.save()
+
         return redirect('enumeration_list')
 
     else:
-        index = len(Enumeration.objects.all())
-        enum_name = 'enm_' + str(index)
         return render(request, 'enumeration_add.html', {
-            'enum_name': enum_name,
+            'enum_name': _suggest_enumeration_name(),
             'MANUAL': Enumeration.MANUAL,
             'ALPHABETICAL': Enumeration.ALPHABETICAL
         })
 
 
+def _can_manage_enumeration(user, eid):
+    """Modifica o borra una enumeración quien la creó o un superusuario (la lista ya filtra así)."""
+    if user.is_superuser:
+        return True
+    try:
+        return Enumeration.objects.filter(id=int(eid), created_by__exact=user.username).exists()
+    except (TypeError, ValueError):
+        return False
+
+
 @login_required()
 @staff_required
 def enumeration_update(request, eid):
+    if not _can_manage_enumeration(request.user, eid):
+        return forbidden_view(request)
     if request.method == 'POST':
         name = request.POST.get('enumeration_name')
         title = request.POST.get('enumeration_title')
@@ -4999,6 +5641,7 @@ def enumeration_update(request, eid):
 
 
 @csrf_exempt
+@public_api_throttle()
 def get_enumeration(request):
     if request.method == 'POST':
         enumerations = []
@@ -5037,6 +5680,8 @@ def get_enumeration(request):
 @login_required()
 @staff_required
 def enumeration_delete(request, eid):
+    if not _can_manage_enumeration(request.user, eid):
+        return HttpResponseForbidden()
     if request.method == 'POST':
         enum = Enumeration.objects.get(id=int(eid))
         enum.delete()
@@ -5086,6 +5731,7 @@ def is_grouped_symbology_request(request, url, aux_response, styles, future_sess
     return aux_response
 
 @csrf_exempt
+@public_api_throttle('public_heavy', 'PUBLIC_API_HEAVY_RATE')
 def get_feature_info(request):
     if request.method == 'POST':
         results = []
@@ -5321,6 +5967,7 @@ def get_clustered_values(geojson, ds_name):
     return features
 
 @csrf_exempt
+@public_api_throttle()
 def get_unique_values(request):
     if request.method == 'POST':
         layer_name = request.POST.get('layer_name')
@@ -5332,10 +5979,21 @@ def get_unique_values(request):
         if not utils.can_read_layer(request, layer):
             return HttpResponseForbidden(json.dumps({'values': []}), content_type='application/json')
 
+        # limit es opcional (lo mandan las expresiones de simbología): sin él, como siempre
+        try:
+            limit = int(request.POST.get('limit') or 0)
+        except (TypeError, ValueError):
+            limit = 0
+        limit = min(limit, 5000) if limit > 0 else None
+
         i, source_name, schema = layer.get_db_connection()
         with i as c:
-            unique_fields = c.get_unique_values(schema, source_name, field)
-            return HttpResponse(json.dumps({'values': unique_fields}, indent=4), content_type='application/json')
+            if limit:
+                unique_fields = c.get_unique_values(schema, source_name, field, limit=limit + 1)
+                result = {'values': unique_fields[:limit], 'truncated': len(unique_fields) > limit, 'limit': limit}
+            else:
+                result = {'values': c.get_unique_values(schema, source_name, field)}
+            return HttpResponse(json.dumps(result, indent=4), content_type='application/json')
 
 
 def is_numeric_type(type):
@@ -5350,6 +6008,7 @@ def is_string_type(type):
     return False;
 
 @csrf_exempt
+@public_api_throttle()
 def get_datatable_data(request):
     if request.method == 'POST':
         layer_name = request.POST.get('layer_name')
@@ -5526,6 +6185,7 @@ def get_datatable_data(request):
 
 
 @csrf_exempt
+@public_api_throttle()
 def get_feature_wfs(request):
     if request.method == 'POST':
         layer_name = request.POST.get('layer_name')
@@ -5598,6 +6258,7 @@ def get_feature_wfs(request):
 
 
 @csrf_exempt
+@public_api_throttle()
 def get_feature_resources(request):
     if request.method == 'POST':
         query_layer = request.POST.get('query_layer')
@@ -5632,6 +6293,7 @@ def get_feature_resources(request):
         return HttpResponse(json.dumps(response, indent=4), content_type='application/json')
 
 @require_safe
+@public_api_throttle()
 def get_resource(request, resource_id):
     try:
         resource = LayerResource.objects.get(id=resource_id)
@@ -5770,6 +6432,7 @@ def delete_resources(request):
 
 
 @csrf_exempt
+@public_api_throttle()
 def describe_layer_config(request):
     if request.method == 'POST':
         lyr = request.POST.get('layer')
@@ -5863,6 +6526,7 @@ def describe_layer_config(request):
         return HttpResponse(json.dumps(response, indent=4), content_type='application/json')
 
 @csrf_exempt
+@public_api_throttle()
 def describeFeatureType(request):
     if request.method == 'POST':
         lyr = request.POST.get('layer')
@@ -5912,10 +6576,7 @@ def _describeFeatureType(layer, skip_pks):
                     layer_defs.remove(layer_def)
             enum, multiple = utils.is_field_enumerated(layer, layer_def['name'])
             if enum:
-                if multiple:
-                    layer_def['type'] = 'multiple_enumeration'
-                else:
-                    layer_def['type'] = 'enumeration'
+                utils.set_field_enumeration_type(layer_def, multiple=multiple)
 
         response = {'fields': layer_defs}
 
@@ -5956,10 +6617,7 @@ def describe_feature_type(lyr, workspace):
         for layer_def in layer_defs:
             enum, multiple = utils.is_field_enumerated(layer, layer_def['name'])
             if enum:
-                if multiple:
-                    layer_def['type'] = 'multiple_enumeration'
-                else:
-                    layer_def['type'] = 'enumeration'
+                utils.set_field_enumeration_type(layer_def, multiple=multiple)
 
         response = {'fields': layer_defs}
 
@@ -5972,6 +6630,7 @@ def describe_feature_type(lyr, workspace):
     return response
 
 @csrf_exempt
+@public_api_throttle()
 def describeFeatureTypeWithPk(request):
     if request.method == 'POST':
         lyr = request.POST.get('layer')
@@ -6016,8 +6675,11 @@ def describeFeatureTypeWithPk(request):
 @require_safe
 @staff_required
 def external_layer_list(request):
+    # Los tipos gestionados por plugins (p. ej. capas 3D) tienen su propia sección
+    from gvsigol_services.external_layer_types import get_registered_types
+    plugin_types = [code for code, h in get_registered_types().items() if h.managed_by_plugin]
     if request.user.is_superuser:
-        external_layer_list = Layer.objects.filter(external=True).order_by('id')
+        external_layer_list = Layer.objects.filter(external=True).exclude(type__in=plugin_types).order_by('id')
 
         response = {
             'external_layers': external_layer_list
@@ -6026,7 +6688,7 @@ def external_layer_list(request):
     else:
         user_roles = auth_backend.get_roles(request)
         external_layer_list = (Layer.objects.filter(created_by=request.user.username, external=True)
-            | Layer.objects.filter(layermanagerole__role__in=user_roles, external=True)).order_by('id').distinct()
+            | Layer.objects.filter(layermanagerole__role__in=user_roles, external=True)).exclude(type__in=plugin_types).order_by('id').distinct()
         response = {
             'external_layers': external_layer_list
         }
@@ -6164,15 +6826,29 @@ def _rollback_failed_external_wms_cache(layer, params, server, master_node_url):
     _best_effort_reload_gwc_nodes(server.id)
 
 
+def _can_edit_external_layer_permissions(request):
+    return bool(settings.MANAGE_PERMISSION_UI or request.user.is_superuser)
+
+
+def _manage_roles_from_post(request):
+    return [key[len('manage-usergroup-'):] for key in request.POST if key.startswith('manage-usergroup-')]
+
+
+# Los decoradores estaban sobre _can_edit_external_layer_permissions (al insertar las funciones
+# auxiliares quedaron separados de la vista): el alta de capas externas no exigía iniciar sesión.
 @login_required()
 @require_http_methods(["GET", "POST", "HEAD"])
 @staff_required
 def external_layer_add(request):
     back_url = reverse('external_layer_list')
+    can_manage_permissions = _can_edit_external_layer_permissions(request)
     if request.method == 'POST':
         form = ExternalLayerForm(request, request.POST)
+        assigned_manage_roles = _manage_roles_from_post(request)
+        roles = utils.get_layer_checked_roles_from_user_input([], [], assigned_manage_roles)
 
         try:
+            url_safety.check_external_layer_post(request.POST)
             is_visible = False
             if 'visible' in request.POST:
                 is_visible = True
@@ -6188,7 +6864,8 @@ def external_layer_add(request):
 
             detailed_info_enabled = (request.POST.get('detailed_info_enabled') is not None)
             detailed_info_button_title = request.POST.get('detailed_info_button_title')
-            detailed_info_html = request.POST.get('detailed_info_html')
+            # Capas externas: solo HTML, limpio si trae algo peligroso
+            detailed_info_html, _changed = detailed_info_utils.sanitize_html(request.POST.get('detailed_info_html'))
 
             crs_list = []
             for key in request.POST:
@@ -6259,9 +6936,12 @@ def external_layer_add(request):
             if external_layer.type == 'WMTS':
                 params['matrixset'] = request.POST.get('matrixset')
                 params['tilematrix'] = request.POST.get('tilematrix')
-                params['capabilities'] = request.POST.get('capabilities') ## TODO remove this
                 wmts_options = json.loads(request.POST.get('wmts_options'))
-                wmts_options = utils.wmts_options_for_openlayers(wmts_options, params['format'])
+                wmts_options = utils.wmts_options_for_openlayers(
+                    wmts_options,
+                    params['format'],
+                    tilematrixsetname=params.get('matrixset') or None,
+                )
                 params['wmts_options'] = wmts_options
 
             if external_layer.type == 'Bing':
@@ -6313,9 +6993,16 @@ def external_layer_add(request):
                 params['srs'] = external_layer.native_srs
             else:
                 external_layer.vector_tile = False
-                
+
+            # Catálogo de mapas base: solo si el formulario lo envía y la capa es la de la entrada
+            params.update(basemap_catalog.catalog_params_from_post(request.POST, external_layer.type, params))
+            # Efectos de presentación (gris, brillo...): solo si difieren de los de por defecto
+            layer_effects.apply_to_params(params, layer_effects.effects_from_post(request.POST))
             external_layer.external_params = json.dumps(params)
             external_layer.save()
+
+            if can_manage_permissions:
+                utils.set_external_layer_manage_roles(external_layer, assigned_manage_roles)
 
             if external_layer.cached:
                 if external_layer.type == 'WMS':
@@ -6356,8 +7043,18 @@ def external_layer_add(request):
     else:
         form = ExternalLayerForm(request)
         form.initial['srs'] = 'EPSG:3857'
+        roles = utils.get_all_user_roles_checked_by_layer(None, get_primary_user_role(request))
 
-    return render(request, 'external_layer_add.html', {'form': form, 'bing_layers': BING_LAYERS, 'back_url': back_url})
+    return render(request, 'external_layer_add.html', {
+        'form': form, 'bing_layers': BING_LAYERS, 'back_url': back_url,
+        'roles': roles, 'can_manage_permissions': can_manage_permissions,
+        'basemap_catalog': basemap_catalog.picker_data(),
+        'basemap_catalog_selected': request.POST.get('catalog_id', '') if request.method == 'POST' else '',
+        'layer_effects': layer_effects.form_values(
+            {layer_effects.EFFECTS_KEY: layer_effects.effects_from_post(request.POST)}
+            if request.method == 'POST' else None),
+        'layer_effects_preview': layer_effects.preview_image(),
+    })
 
 @login_required()
 @require_http_methods(["GET", "POST", "HEAD"])
@@ -6370,6 +7067,17 @@ def external_layer_update(request, external_layer_id):
     external_layer = Layer.objects.get(id=external_layer_id)
     if not utils.can_manage_layer(request, external_layer):
         return forbidden_view(request)
+    can_manage_permissions = _can_edit_external_layer_permissions(request)
+
+    # Tipos aportados por plugins (p. ej. 3D Tiles): se editan desde el propio plugin
+    from gvsigol_services.external_layer_types import get_handler
+    plugin_handler = get_handler(external_layer.type)
+    if plugin_handler and plugin_handler.managed_by_plugin:
+        edit_url = plugin_handler.admin_edit_url(external_layer)
+        if edit_url:
+            # Se conservan los parámetros (redirect, layergroup_id, project_id) para volver al origen
+            query = request.GET.urlencode()
+            return redirect(edit_url + ('?' + query if query else ''))
 
     if redirect_to_layergroup:
         if from_redirect:
@@ -6385,17 +7093,22 @@ def external_layer_update(request, external_layer_id):
 
     if request.method == 'POST':
         form = ExternalLayerForm(request, request.POST)
+        assigned_manage_roles = _manage_roles_from_post(request)
+        roles = utils.get_layer_checked_roles_from_user_input([], [], assigned_manage_roles)
         if not layergroup_id:
             layergroup_id = request.POST.get('layer_group')
         try:
             layer_group = LayerGroup.objects.get(id=layergroup_id)
         except LayerGroup.DoesNotExist:
             return not_found_view(request)
-        if not utils.can_use_layergroup(request, layer_group, permission=LayerGroupRole.PERM_INCLUDEINPROJECTS):
+        if layer_group.id != external_layer.layer_group_id and not (
+                utils.can_manage_layergroup(request, external_layer.layer_group)
+                and utils.can_manage_layergroup(request, layer_group)):
             return forbidden_view(request)
         server = Server.objects.get(id=layer_group.server_id)
 
         try:
+            url_safety.check_external_layer_post(request.POST, external_layer.type)
             prev_params = {}
             if external_layer.external_params:
                 try:
@@ -6425,7 +7138,8 @@ def external_layer_update(request, external_layer_id):
 
             detailed_info_enabled = (request.POST.get('detailed_info_enabled') is not None)
             detailed_info_button_title = request.POST.get('detailed_info_button_title')
-            detailed_info_html = request.POST.get('detailed_info_html')
+            # Capas externas: solo HTML, limpio si trae algo peligroso
+            detailed_info_html, _changed = detailed_info_utils.sanitize_html(request.POST.get('detailed_info_html'))
 
             crs_list = []
             for key in request.POST:
@@ -6457,6 +7171,10 @@ def external_layer_update(request, external_layer_id):
             external_layer.detailed_info_button_title = detailed_info_button_title
             external_layer.detailed_info_html = detailed_info_html
             external_layer.timeout = request.POST.get('timeout')
+            # El resumen se editaba en el formulario pero no se guardaba
+            if 'md-abstract' in request.POST:
+                external_layer.abstract = request.POST.get('md-abstract') or \
+                    _get_default_abstract("e_", external_layer.title)
 
             layer_md_uuid = request.POST.get('uuid', '').strip()
             core_utils.update_layer_metadata_uuid(external_layer, layer_md_uuid)
@@ -6496,10 +7214,13 @@ def external_layer_update(request, external_layer_id):
             if external_layer.type == 'WMTS':
                 params['matrixset'] = request.POST.get('matrixset')
                 params['tilematrix'] = request.POST.get('tilematrix')
-                params['capabilities'] = request.POST.get('capabilities') ## TODO remove this
                 try:
                     wmts_options = json.loads(request.POST.get('wmts_options'))
-                    wmts_options = utils.wmts_options_for_openlayers(wmts_options, params['format'])
+                    wmts_options = utils.wmts_options_for_openlayers(
+                        wmts_options,
+                        params['format'],
+                        tilematrixsetname=params.get('matrixset') or None,
+                    )
                     params['wmts_options'] = wmts_options
                 except Exception as e:
                     logger.exception("Error updating wmts options")
@@ -6616,9 +7337,17 @@ def external_layer_update(request, external_layer_id):
             else:
                 external_layer.vector_tile = False
 
+            # Catálogo de mapas base: se conserva mientras la capa siga apuntando al mismo servicio
+            params.update(basemap_catalog.catalog_params_from_post(
+                request.POST, external_layer.type, params, prev_params))
+            # Efectos de presentación: sin la sección en el formulario se conservan los de antes
+            layer_effects.apply_to_params(params, layer_effects.effects_from_post(request.POST, prev_params))
             #geographic_servers.get_instance().get_server_by_id(server.id).updateThumbnail(external_layer)
             external_layer.external_params = json.dumps(params)
             external_layer.save()
+
+            if can_manage_permissions:
+                utils.set_external_layer_manage_roles(external_layer, assigned_manage_roles)
 
             if external_layer.cached and external_layer.type == 'WMS':
                 new_gwc_config = _external_cached_wms_gwc_config(
@@ -6687,12 +7416,16 @@ def external_layer_update(request, external_layer_id):
                 'from_redirect': from_redirect,
                 'back_url': back_url,
                 'layer_md_uuid': core_utils.get_layer_metadata_uuid(external_layer),
+                'roles': roles,
+                'can_manage_permissions': can_manage_permissions,
                 'plugins_config': core_utils.get_plugins_config(),
                 'layer_id': external_layer.id,
             }
 
     else:
         form = ExternalLayerForm(request, instance=external_layer)
+        form.fields['layer_group'].queryset = (utils.get_user_layergroups(request) | LayerGroup.objects.filter(id=external_layer.layer_group_id)).order_by('name').distinct()
+        roles = utils.get_all_user_roles_checked_by_layer(external_layer)
 
         if external_layer.external_params:
             params = json.loads(external_layer.external_params)
@@ -6737,10 +7470,23 @@ def external_layer_update(request, external_layer_id):
             'back_url': back_url,
             'style_file_error_message': style_file_error_message,
             'layer_md_uuid': md_uuid,
+            'roles': roles,
+            'can_manage_permissions': can_manage_permissions,
             'plugins_config': plugins_config,
             'layer_id': external_layer.id,
         }
 
+    response['basemap_catalog_entry'] = basemap_catalog.layer_summary(external_layer.external_params)
+    try:
+        current_params = json.loads(external_layer.external_params) if external_layer.external_params else {}
+    except Exception:
+        current_params = {}
+    if request.method == 'POST':
+        # Formulario devuelto con un error: se muestran los efectos que se habían elegido
+        current_params = {layer_effects.EFFECTS_KEY: layer_effects.effects_from_post(request.POST, current_params),
+                          basemap_catalog.CATALOG_ID_KEY: current_params.get(basemap_catalog.CATALOG_ID_KEY)}
+    response['layer_effects'] = layer_effects.form_values(current_params)
+    response['layer_effects_preview'] = layer_effects.preview_image(current_params)
     return render(request, 'external_layer_update.html', response)
 
 
@@ -6819,8 +7565,10 @@ def external_layer_delete(request, external_layer_id):
         return redirect('external_layer_list')
 
     except Exception as e:
-        if e.server_message:
-            if 'Unknown layer' in e.server_message:
+        # Solo los errores de GeoServer traen server_message
+        server_message = getattr(e, 'server_message', None) or ''
+        if server_message:
+            if 'Unknown layer' in server_message:
                 _delete_local_style_file(layer_id=external_layer_id)
                 
                 external_layer.delete()
@@ -6840,7 +7588,6 @@ def ows_get_capabilities(url, service, version, layer, remove_extra_params=True)
     infoformats = []
     styles = []
     matrixsets = []
-    capabilities = None
     wmts_options = None
     title = ''
     crs_list = None
@@ -6848,18 +7595,28 @@ def ows_get_capabilities(url, service, version, layer, remove_extra_params=True)
     matrix = {}
 
     auth = Authentication(verify=False)
+    # Protección SSRF (url_safety): la URL la introduce el usuario y la descarga el servidor
+    try:
+        url_safety.check_url(url)
+    except url_safety.UnsafeUrlError as e:
+        return {'response': '500', 'message': str(e)}
     try:
         if service == 'WMS':
             if not version:
                 try:
-                    response = requests.get(url, verify=False, timeout=(CONNECT_TIMEOUT, READ_TIMEOUT))
+                    response = url_safety.safe_get(url, verify=False, timeout=(CONNECT_TIMEOUT, READ_TIMEOUT))
                     data = xmltodict.parse(response.content)
                     version = data['WMT_MS_Capabilities']['@version']
+                except url_safety.UnsafeUrlError:
+                    raise
                 except:
                     version = WMS_MAX_VERSION
 
             print('Add base layer: ' + url+ ', version: ' + version)
-            wms = WebMapService(url, version=version, auth=auth)
+            capabilities_xml = url_safety.fetch_bytes(
+                url_safety.capabilities_url('WMS', url, version),
+                verify=False, timeout=(CONNECT_TIMEOUT, READ_TIMEOUT))
+            wms = WebMapService(url, version=version, xml=capabilities_xml, auth=auth)
 
             print('Add base layer type ' + wms.identification.type)
             title = wms.identification.title
@@ -6909,13 +7666,11 @@ def ows_get_capabilities(url, service, version, layer, remove_extra_params=True)
         elif service == 'WMTS':
             if not version:
                 version = WMTS_MAX_VERSION
-            wmts = WebMapTileService(url, version=version, auth=auth)
+            capabilities_xml = url_safety.fetch_bytes(
+                url_safety.capabilities_url('WMTS', url, version),
+                verify=False, timeout=(CONNECT_TIMEOUT, READ_TIMEOUT))
+            wmts = WebMapTileService(url, version=version, xml=capabilities_xml, auth=auth)
             title = wmts.identification.title
-            try:
-                capabilities = etree.tostring(wmts._capabilities, encoding='unicode')
-            except:
-                capabilities = wmts.getServiceXML()
-                capabilities = capabilities.decode('utf-8')
 
             layers = list(wmts.contents)
             if (not layer) and len(layers) > 0:
@@ -6980,7 +7735,6 @@ def ows_get_capabilities(url, service, version, layer, remove_extra_params=True)
         'styles': styles,
         'title': title,
         'matrixsets': matrixsets,
-        'capabilities': capabilities,
         'crs_list': crs_list,
         'get_map_url': get_map_url,
         'tilematrix' : matrix
@@ -7027,6 +7781,7 @@ def get_json_tilematrix(matrix):
 
 
 @require_GET
+@public_api_throttle('public_heavy', 'PUBLIC_API_HEAVY_RATE')
 def get_capabilities(request):
     url = request.GET.get('url')
     service = request.GET.get('type')
@@ -7095,11 +7850,30 @@ def layer_cache_config(request, layer_id):
         zoom_stop = request.POST.get('input_zoom_stop')
 
         try:
+            master_node = geographic_servers.get_instance().get_master_node(server.id)
+            master_url = master_node.getUrl()
+            if layer.external:
+                configured_grid_subsets = geowebcache.get_instance().get_configured_grid_subsets(
+                    None, layer, server, master_url
+                )
+            else:
+                # Repair missing GWC tile layer before seed/truncate (same as cached=True flow)
+                tasks.ensure_internal_layer_in_gwc(layer)
+                configured_grid_subsets = geowebcache.get_instance().get_configured_grid_subsets(
+                    layer.datastore.workspace.name, layer, server, master_url
+                )
+            if grid_set and grid_set not in configured_grid_subsets:
+                raise geowebcache.FailedRequestError(
+                    -1,
+                    "Unknown grid set {grid_set}. Available: {available}".format(
+                        grid_set=grid_set,
+                        available=', '.join(configured_grid_subsets) or '(none)',
+                    ),
+                )
+
             if layer.external:
                 if settings.CACHE_OPTIONS['OPERATION_MODE'] == 'ONLY_MASTER':
-                    master_node = geographic_servers.get_instance().get_master_node(server.id)
-                    url = master_node.getUrl()
-                    geowebcache.get_instance().execute_cache_operation(None, layer, server, url, min_x, min_y, max_x, max_y, grid_set, zoom_start, zoom_stop, format, operation_type, number_of_tasks)
+                    geowebcache.get_instance().execute_cache_operation(None, layer, server, master_url, min_x, min_y, max_x, max_y, grid_set, zoom_start, zoom_stop, format, operation_type, number_of_tasks)
 
                 elif settings.CACHE_OPTIONS['OPERATION_MODE'] == 'ALL_NODES':
                     all_nodes = geographic_servers.get_instance().get_all_nodes(server.id)
@@ -7109,9 +7883,7 @@ def layer_cache_config(request, layer_id):
 
             else:
                 if settings.CACHE_OPTIONS['OPERATION_MODE'] == 'ONLY_MASTER':
-                    master_node = geographic_servers.get_instance().get_master_node(server.id)
-                    url = master_node.getUrl()
-                    geowebcache.get_instance().execute_cache_operation(layer.datastore.workspace.name, layer, server, url, min_x, min_y, max_x, max_y, grid_set, zoom_start, zoom_stop, format, operation_type, number_of_tasks)
+                    geowebcache.get_instance().execute_cache_operation(layer.datastore.workspace.name, layer, server, master_url, min_x, min_y, max_x, max_y, grid_set, zoom_start, zoom_stop, format, operation_type, number_of_tasks)
 
                 elif settings.CACHE_OPTIONS['OPERATION_MODE'] == 'ALL_NODES':
                     all_nodes = geographic_servers.get_instance().get_all_nodes(server.id)
@@ -7126,18 +7898,7 @@ def layer_cache_config(request, layer_id):
                 gs.updateBoundingBoxFromData(layer)
                 gs.updateThumbnail(layer, 'update')
 
-            layer_list = None
-            if request.user.is_superuser:
-                layer_list = Layer.objects.filter(cached=True).order_by('id')
-            else:
-                user_roles = auth_backend.get_roles(request)
-                layer_list = (Layer.objects.filter(created_by=request.user.username, cached=True)
-                    | Layer.objects.filter(layermanagerole__role__in=user_roles, cached=True)).exclude(type__in=['WMTS', 'XYZ']).order_by('id').distinct()
-
-            response = {
-                'layers': layer_list
-            }
-            return render(request, 'cache_list.html', response)
+            return redirect('cache_list')
 
         except Exception as e:
             error_message = gettext_lazy('Error configuring layer. Cause: {cause}.').format(cause=str(e))
@@ -7183,24 +7944,36 @@ def layer_cache_config(request, layer_id):
 
     else:
         try:
-            config = None
-            tasks = None
+            gwc_tasks = None
             master_node = geographic_servers.get_instance().get_master_node(server.id)
+            master_url = master_node.getUrl()
             if layer.external:
-                #config = geowebcache.get_instance().get_layer(None, layer, server, master_node.getUrl()).get('wmsLayer')
-                tasks = geowebcache.get_instance().get_pending_and_running_tasks(None, layer, server, master_node.getUrl())
+                grid_subsets = geowebcache.get_instance().get_configured_grid_subsets(
+                    None, layer, server, master_url
+                )
+                gwc_tasks = geowebcache.get_instance().get_pending_and_running_tasks(
+                    None, layer, server, master_url
+                )
             else:
-                #config = geowebcache.get_instance().get_layer(layer.datastore.workspace.name, layer, server, master_node.getUrl()).get('GeoServerLayer')
-                tasks = geowebcache.get_instance().get_pending_and_running_tasks(layer.datastore.workspace.name, layer, server, master_node.getUrl())
+                ws_name = layer.datastore.workspace.name
+                tasks.ensure_internal_layer_in_gwc(layer)
+                grid_subsets = geowebcache.get_instance().get_configured_grid_subsets(
+                    ws_name, layer, server, master_url
+                )
+                gwc_tasks = geowebcache.get_instance().get_pending_and_running_tasks(
+                    ws_name, layer, server, master_url
+                )
 
             response = {
+                "layer": layer,
                 "layer_id": layer_id,
                 "max_zoom_level": list(range(settings.MAX_ZOOM_LEVEL + 1)),
-                "grid_subsets": settings.CACHE_OPTIONS['GRID_SUBSETS'],
-                "json_grid_subsets": json.dumps(settings.CACHE_OPTIONS['GRID_SUBSETS']),
+                "grid_subsets": grid_subsets,
+                "json_grid_subsets": json.dumps(grid_subsets),
                 "format_choices": getattr(settings, 'SUPPORTED_FORMATS_CHOICES', [(f, f) for f in settings.CACHE_OPTIONS['FORMATS']]),
-                "tasks": tasks['long-array-array'],
-                "latlong_extent": layer.latlong_extent
+                "tasks": gwc_tasks['long-array-array'],
+                "latlong_extent": layer.latlong_extent,
+                "supported_crs": json.dumps(core_utils.get_supported_crs()),
             }
 
             return render(request, 'layer_cache_config.html', response)
@@ -7231,10 +8004,22 @@ def group_cache_config(request, group_id):
         zoom_stop = request.POST.get('input_zoom_stop')
 
         try:
+            master_node = geographic_servers.get_instance().get_master_node(server.id)
+            master_url = master_node.getUrl()
+            configured_grid_subsets = geowebcache.get_instance().get_group_configured_grid_subsets(
+                layer_group, server, master_url
+            )
+            if grid_set and grid_set not in configured_grid_subsets:
+                raise geowebcache.FailedRequestError(
+                    -1,
+                    "Unknown grid set {grid_set}. Available: {available}".format(
+                        grid_set=grid_set,
+                        available=', '.join(configured_grid_subsets) or '(none)',
+                    ),
+                )
+
             if settings.CACHE_OPTIONS['OPERATION_MODE'] == 'ONLY_MASTER':
-                master_node = geographic_servers.get_instance().get_master_node(server.id)
-                url = master_node.getUrl()
-                geowebcache.get_instance().execute_group_cache_operation(layer_group, server, url, min_x, min_y, max_x, max_y, grid_set, zoom_start, zoom_stop, format, operation_type, number_of_tasks)
+                geowebcache.get_instance().execute_group_cache_operation(layer_group, server, master_url, min_x, min_y, max_x, max_y, grid_set, zoom_start, zoom_stop, format, operation_type, number_of_tasks)
 
             elif settings.CACHE_OPTIONS['OPERATION_MODE'] == 'ALL_NODES':
                 all_nodes = geographic_servers.get_instance().get_all_nodes(server.id)
@@ -7244,36 +8029,30 @@ def group_cache_config(request, group_id):
 
             gs = geographic_servers.get_instance().get_server_by_id(server.id)
             gs.reload_nodes()
-            layer_list = None
-            group_list = None
-            if request.user.is_superuser:
-                layer_list = Layer.objects.filter(cached=True)
-                group_list = LayerGroup.objects.filter(cached=True)
-            else:
-                group_list = utils.get_user_layergroups(request).filter(cached=True)
-            response = {
-                'layers': layer_list,
-                'groups': group_list
-            }
-            return render(request, 'cache_list.html', response)
+            return redirect('cache_list')
 
         except Exception as e:
             message = e
-            config = None
             tasks = None
             master_node = geographic_servers.get_instance().get_master_node(server.id)
-
-            #config = geowebcache.get_instance().get_group(layer_group, server, master_node.getUrl()).get('GeoServerLayer')
-            tasks = geowebcache.get_instance().get_group_pending_and_running_tasks(layer_group, server, master_node.getUrl())
+            master_url = master_node.getUrl()
+            grid_subsets = geowebcache.get_instance().get_group_configured_grid_subsets(
+                layer_group, server, master_url
+            )
+            tasks = geowebcache.get_instance().get_group_pending_and_running_tasks(
+                layer_group, server, master_url
+            )
 
             response = {
                 "message": message,
+                "layergroup": layer_group,
                 "group_id": group_id,
                 "max_zoom_level": list(range(settings.MAX_ZOOM_LEVEL + 1)),
-                "grid_subsets": settings.CACHE_OPTIONS['GRID_SUBSETS'],
-                "json_grid_subsets": json.dumps(settings.CACHE_OPTIONS['GRID_SUBSETS']),
+                "grid_subsets": grid_subsets,
+                "json_grid_subsets": json.dumps(grid_subsets),
                 "format_choices": getattr(settings, 'SUPPORTED_FORMATS_CHOICES', [(f, f) for f in settings.CACHE_OPTIONS['FORMATS']]),
-                "tasks": tasks['long-array-array']
+                "tasks": tasks['long-array-array'],
+                "supported_crs": json.dumps(core_utils.get_supported_crs()),
             }
 
             return render(request, 'group_cache_config.html', response)
@@ -7283,20 +8062,25 @@ def group_cache_config(request, group_id):
 
     else:
         try:
-            config = None
             tasks = None
             master_node = geographic_servers.get_instance().get_master_node(server.id)
-
-            #config = geowebcache.get_instance().get_group(layer_group, server, master_node.getUrl()).get('GeoServerLayer')
-            tasks = geowebcache.get_instance().get_group_pending_and_running_tasks(layer_group, server, master_node.getUrl())
+            master_url = master_node.getUrl()
+            grid_subsets = geowebcache.get_instance().get_group_configured_grid_subsets(
+                layer_group, server, master_url
+            )
+            tasks = geowebcache.get_instance().get_group_pending_and_running_tasks(
+                layer_group, server, master_url
+            )
 
             response = {
+                "layergroup": layer_group,
                 "group_id": group_id,
                 "max_zoom_level": list(range(settings.MAX_ZOOM_LEVEL + 1)),
-                "grid_subsets": settings.CACHE_OPTIONS['GRID_SUBSETS'],
-                "json_grid_subsets": json.dumps(settings.CACHE_OPTIONS['GRID_SUBSETS']),
+                "grid_subsets": grid_subsets,
+                "json_grid_subsets": json.dumps(grid_subsets),
                 "format_choices": getattr(settings, 'SUPPORTED_FORMATS_CHOICES', [(f, f) for f in settings.CACHE_OPTIONS['FORMATS']]),
-                "tasks": tasks['long-array-array']
+                "tasks": tasks['long-array-array'],
+                "supported_crs": json.dumps(core_utils.get_supported_crs()),
             }
 
             return render(request, 'group_cache_config.html', response)
@@ -7312,6 +8096,8 @@ def group_cache_config(request, group_id):
 def get_cache_tasks(request):
     layer_id = request.POST.get('layer_id')
     layer = Layer.objects.get(id=int(layer_id))
+    if not utils.can_manage_layer(request, layer):
+        return HttpResponseForbidden()
     layer_group = LayerGroup.objects.get(id=layer.layer_group.id)
     server = Server.objects.get(id=layer_group.server_id)
     master_node = geographic_servers.get_instance().get_master_node(server.id)
@@ -7330,6 +8116,8 @@ def get_cache_tasks(request):
 def get_group_cache_tasks(request):
     group_id = request.POST.get('group_id')
     layer_group = LayerGroup.objects.get(id=int(group_id))
+    if not utils.can_manage_layergroup(request.user, layer_group):
+        return HttpResponseForbidden()
     server = Server.objects.get(id=layer_group.server_id)
     master_node = geographic_servers.get_instance().get_master_node(server.id)
 
@@ -7343,6 +8131,8 @@ def get_group_cache_tasks(request):
 def kill_all_tasks(request):
     layer_id = request.POST.get('layer_id')
     layer = Layer.objects.get(id=int(layer_id))
+    if not utils.can_manage_layer(request, layer):
+        return HttpResponseForbidden()
     layer_group = LayerGroup.objects.get(id=layer.layer_group.id)
     server = Server.objects.get(id=layer_group.server_id)
     master_node = geographic_servers.get_instance().get_master_node(server.id)
@@ -7362,6 +8152,8 @@ def kill_all_tasks(request):
 def kill_all_group_tasks(request):
     group_id = request.POST.get('group_id')
     layer_group = LayerGroup.objects.get(id=int(group_id))
+    if not utils.can_manage_layergroup(request.user, layer_group):
+        return HttpResponseForbidden()
     server = Server.objects.get(id=layer_group.server_id)
     master_node = geographic_servers.get_instance().get_master_node(server.id)
 
@@ -7451,7 +8243,7 @@ def service_url_update(request, svid):
         service_url = ServiceUrl.objects.get(id=int(svid))
         form = ServiceUrlForm(instance=service_url)
 
-        return render(request, 'service_url_update.html', {'svid': svid, 'form': form})
+        return render(request, 'service_url_update.html', {'svid': svid, 'form': form, 'service_url': service_url})
 
 
 # ============================================================================
@@ -7828,14 +8620,27 @@ def connection_update(request, connection_id):
         elif conn_type == 'padron-atm':
             # Soportar variantes del nombre del campo idacceso (la API usa 'idacceso')
             id_acceso = params.get('idacceso', '') or params.get('id_acceso', '') or params.get('idAcceso', '') or params.get('id-acceso', '')
+            entorno = (params.get('entorno') or 'PRO').upper()
+            if entorno not in ('PRO', 'PRE'):
+                entorno = 'PRO'
             initial_data.update({
                 'padron_atm_email': params.get('email', ''),
                 'padron_atm_id_acceso': id_acceso,
+                'padron_atm_entorno': entorno,
             })
         elif conn_type == 'sgarexws':
             initial_data.update({
                 'sgarexws_url': params.get('url', ''),
                 'sgarexws_username': params.get('username', ''),
+            })
+        elif conn_type == 'gestiona':
+            initial_data.update({
+                'gestiona_url': params.get('url', ''),
+            })
+        elif conn_type == 'api-key':
+            initial_data.update({
+                'apikey_url': params.get('url', ''),
+                'apikey_header': params.get('header', ''),
             })
         
         form = ConnectionUpdateForm(instance=connection, initial=initial_data)
@@ -7944,12 +8749,17 @@ def connection_test(request):
         
         if conn_type in ('PostGIS', 'PostgreSQL'):
             try:
+                user = request.POST.get('user', '')
+                password = request.POST.get('password', '')
+                host = request.POST.get('host', '')
+                port = request.POST.get('port', '')
+                database = request.POST.get('database', '')
                 conn = psycopg2.connect(
-                    user=request.POST.get('user', ''),
-                    password=request.POST.get('password', ''),
-                    host=request.POST.get('host', ''),
-                    port=request.POST.get('port', ''),
-                    database=request.POST.get('database', '')
+                    user=user,
+                    password=password,
+                    host=host,
+                    port=port,
+                    database=database
                 )
                 conn.close()
                 return JsonResponse({'success': True, 'message': _('Connection successful')})
@@ -8092,8 +8902,12 @@ def connection_test(request):
                     'password': request.POST.get('password', ''),
                     'idacceso': request.POST.get('idacceso', '')
                 }
-                
-                url_auth = "https://pmcloudserver.atm-maggioli.es/api/auth/login"
+                entorno = (request.POST.get('entorno') or 'PRO').upper()
+                if entorno == 'PRE':
+                    base_url = 'https://pre-pmcloudserver.atm-maggioli.es'
+                else:
+                    base_url = 'https://pmcloudserver.atm-maggioli.es'
+                url_auth = f"{base_url}/api/auth/login"
                 response = req.post(url_auth, json=credenciales)
                 
                 if response.status_code == 200:
@@ -8146,7 +8960,76 @@ def connection_test(request):
                 return JsonResponse({'success': False, 'error': str(desc)})
             except Exception as e:
                 return JsonResponse({'success': False, 'error': str(e)})
+
+        elif conn_type == 'gestiona':
+            try:
+                import requests as req
+                base_url = (request.POST.get('url', '') or '').strip().rstrip('/')
+                access_token = request.POST.get('access-token', '') or ''
+                connection_id = request.POST.get('connection_id')
+                if not access_token and connection_id:
+                    try:
+                        conn_obj = Connection.objects.get(pk=int(connection_id))
+                        if conn_obj.type == 'gestiona':
+                            saved = json.loads(conn_obj.connection_params or '{}')
+                            access_token = saved.get('access-token') or ''
+                    except (ValueError, Connection.DoesNotExist, json.JSONDecodeError, TypeError):
+                        access_token = ''
+                if not base_url or not access_token:
+                    return JsonResponse({'success': False, 'error': _('URL and Access Token are required')})
+                test_url = base_url + '/rest/files?max-results=1'
+                response = req.get(
+                    test_url,
+                    headers={
+                        'User-agent': 'gvSIG Online/2.6.1',
+                        'content-type': 'application/json',
+                        'X-Gestiona-Access-Token': access_token,
+                    },
+                    verify=False,
+                    timeout=30,
+                )
+                if response.status_code in (200, 204):
+                    return JsonResponse({'success': True, 'message': _('Connection successful')})
+                return JsonResponse({
+                    'success': False,
+                    'error': f'HTTP {response.status_code}: {response.text[:500]}'
+                })
+            except Exception as e:
+                return JsonResponse({'success': False, 'error': str(e)})
         
+        elif conn_type == 'api-key':
+            # Una petición GET a la URL con la clave en su cabecera. Muchos servicios responden 404 en la raíz:
+            # solo 401/403 indican que la clave no vale.
+            try:
+                import requests as req
+                url = (request.POST.get('url', '') or '').strip()
+                header = (request.POST.get('header', '') or '').strip()
+                key = request.POST.get('key', '') or ''
+                connection_id = request.POST.get('connection_id')
+                if not key and connection_id:
+                    try:
+                        conn_obj = Connection.objects.get(pk=int(connection_id))
+                        if conn_obj.type == 'api-key':
+                            key = json.loads(conn_obj.connection_params or '{}').get('key') or ''
+                    except (ValueError, Connection.DoesNotExist, json.JSONDecodeError, TypeError):
+                        key = ''
+                if not url or not header or not key:
+                    return JsonResponse({'success': False, 'error': _('URL, header name and key are required')})
+                if not url.lower().startswith(('http://', 'https://')):
+                    return JsonResponse({'success': False, 'error': _('The URL must start with http:// or https://')})
+                response = req.get(url, headers={'User-Agent': 'gvSIG Online', 'Accept': 'application/json',
+                                                 header: key},
+                                   timeout=15, allow_redirects=False)
+                if response.status_code in (401, 403):
+                    return JsonResponse({'success': False,
+                                         'error': _('The service rejects the key (HTTP %(status)s)')
+                                         % {'status': response.status_code}})
+                if response.status_code >= 500:
+                    return JsonResponse({'success': False, 'error': 'HTTP %s' % response.status_code})
+                return JsonResponse({'success': True, 'message': _('Connection successful')})
+            except Exception as e:
+                return JsonResponse({'success': False, 'error': str(e)})
+
         else:
             return JsonResponse({'success': False, 'error': _('Connection type not supported for testing')})
     
@@ -8172,8 +9055,13 @@ def connection_config(request, connection_id):
             messages.error(request, _('Configuration is only available for PostGIS connections'))
             return HttpResponseRedirect(reverse('connection_list'))
         
+        # El trigger de sistema "Histórico de cambios" siempre está disponible
+        ConnectionTrigger.ensure_history_trigger(connection, request.user.username)
+
         # Obtener triggers de esta conexión
-        triggers = ConnectionTrigger.objects.filter(connection=connection).order_by('name')
+        triggers = list(ConnectionTrigger.objects.filter(connection=connection).order_by('name'))
+        for trigger in triggers:
+            trigger.deletable = trigger.can_be_deleted_by(request.user)
         
         # Obtener otras conexiones PostGIS para la opción de duplicar triggers
         # Excluir la conexión actual
@@ -8325,6 +9213,11 @@ def connection_trigger_update(request, connection_id, trigger_id):
         available_schemas = list(Datastore.objects.filter(connection=connection).values_list('name', flat=True).distinct())
         selected_schemas = trigger.get_schemas_list()
         
+        if request.method == 'POST' and trigger.is_history:
+            # El disparador de histórico es de solo lectura: se puede ver y duplicar
+            messages.error(request, _('The change history trigger cannot be edited'))
+            return HttpResponseRedirect(reverse('connection_trigger_update', args=[connection.id, trigger.id]))
+
         if request.method == 'POST':
             name = request.POST.get('name', '').strip()
             description = request.POST.get('description', '').strip()
@@ -8339,6 +9232,11 @@ def connection_trigger_update(request, connection_id, trigger_id):
             except:
                 schemas = []
             is_calculated_field = request.POST.get('is_calculated_field') == '1'
+            if trigger.is_history:
+                # El histórico siempre va en los tres eventos, después y por sentencia
+                timing = ConnectionTrigger.TIMING_AFTER
+                events = ['INSERT', 'UPDATE', 'DELETE']
+                is_calculated_field = False
             
             # Validaciones
             if not name:
@@ -8528,6 +9426,7 @@ def connection_triggers_api(request, connection_id, trigger_id=None):
                     'timing': trigger.timing,
                     'sql_code': trigger.sql_code,
                     'is_calculated_field': trigger.is_calculated_field,
+                    'kind': trigger.kind,
                     'created_by': trigger.created_by,
                     'created_at': trigger.created_at.isoformat(),
                     'updated_at': trigger.updated_at.isoformat(),
@@ -8543,6 +9442,7 @@ def connection_triggers_api(request, connection_id, trigger_id=None):
                         'event': t.event,
                         'timing': t.timing,
                         'is_calculated_field': t.is_calculated_field,
+                        'kind': t.kind,
                     } for t in triggers]
                 })
         
@@ -8581,6 +9481,8 @@ def connection_triggers_api(request, connection_id, trigger_id=None):
             data = json.loads(request.body)
             
             trigger = ConnectionTrigger.objects.get(id=trigger_id, connection=connection)
+            if trigger.is_history:
+                return JsonResponse({'error': _('The change history trigger cannot be edited')}, status=403)
             
             # Validar nombre único si cambió
             if data['name'] != trigger.name and ConnectionTrigger.objects.filter(connection=connection, name=data['name']).exists():
@@ -8605,6 +9507,10 @@ def connection_triggers_api(request, connection_id, trigger_id=None):
                 return JsonResponse({'error': _('Trigger ID is required')}, status=400)
             
             trigger = ConnectionTrigger.objects.get(id=trigger_id, connection=connection)
+            if not trigger.can_be_deleted_by(request.user):
+                # El de la conexión del sistema no se borra; las copias en BD externas,
+                # solo un superusuario (se quita de sus capas; las tablas se conservan)
+                return JsonResponse({'error': _('The change history trigger cannot be deleted')}, status=403)
             
             # Desinstalar de todas las capas donde está aplicado
             layer_triggers = LayerConnectionTrigger.objects.filter(trigger=trigger)
@@ -8618,6 +9524,10 @@ def connection_triggers_api(request, connection_id, trigger_id=None):
                 # Eliminar la asignación
                 layer_trigger.delete()
             
+            if trigger.is_history:
+                # La función del histórico de esta copia (las tablas se conservan)
+                layer_history.drop_function(trigger)
+
             # Eliminar el trigger de la conexión
             trigger.delete()
             
@@ -8725,6 +9635,7 @@ def connection_trigger_duplicate(request):
             is_calculated_field=source_trigger.is_calculated_field,
             sql_code=source_trigger.sql_code,
             allow_all=source_trigger.allow_all,
+            kind=source_trigger.kind,
             created_by=request.user.username,
         )
         
@@ -8784,6 +9695,17 @@ def layer_trigger_assign(request):
         # Si es campo calculado, el campo es obligatorio
         if trigger.is_calculated_field and not field_name:
             return JsonResponse({'error': _('Field name is required for calculated field triggers')}, status=400)
+
+        if trigger.is_calculated_field and field_name:
+            enum = LayerFieldEnumeration.objects.filter(layer=layer, field=field_name).first()
+            field_type = None
+            if enum:
+                field_type = 'multiple_enumeration' if enum.multiple else 'enumeration'
+            if field_type:
+                conflict = utils.get_field_calculation_conflict(
+                    field_type, trigger.name, trigger.description)
+                if conflict:
+                    return JsonResponse({'error': conflict}, status=400)
         
         # Verificar que el campo no esté ya usado por otro trigger calculado
         if trigger.is_calculated_field and field_name:
@@ -8878,6 +9800,53 @@ def layer_trigger_remove(request):
     except Exception as e:
         logger.exception("Error removing trigger from layer")
         return JsonResponse({'error': str(e)}, status=500)
+
+
+@login_required()
+@require_POST
+@staff_required
+def layer_trigger_history_config(request):
+    """
+    Guarda la retención (días) del histórico de cambios de una capa. Vacío = sin límite.
+    Con purge=true aplica la retención en el momento.
+    """
+    from gvsigol_services import layer_history
+    try:
+        layer_trigger = LayerConnectionTrigger.objects.select_related('layer', 'trigger').get(
+            id=int(request.POST.get('id')))
+    except (TypeError, ValueError, LayerConnectionTrigger.DoesNotExist):
+        return JsonResponse({'error': _('Assignment not found')}, status=404)
+    if not layer_trigger.trigger.is_history:
+        return JsonResponse({'error': _('This trigger is not a change history trigger')}, status=400)
+    if not utils.can_manage_layer(request, layer_trigger.layer):
+        return JsonResponse({'error': _('Permission denied')}, status=403)
+    raw = (request.POST.get('retention_days') or '').strip()
+    if raw == '':
+        retention = None
+    else:
+        try:
+            retention = int(raw)
+            if retention < 1:
+                raise ValueError()
+        except ValueError:
+            return JsonResponse({'error': _('Retention must be a positive number of days')}, status=400)
+    layer_trigger.retention_days = retention
+    layer_trigger.save(update_fields=['retention_days'])
+    purged = 0
+    try:
+        if retention and request.POST.get('purge', 'false').lower() == 'true':
+            purged = layer_history.purge(layer_trigger)
+        stats = layer_history.history_stats(layer_trigger)
+    except Exception as e:
+        logger.exception("Error applying history retention")
+        return JsonResponse({'error': str(e)}, status=500)
+    return JsonResponse({
+        'success': True,
+        'retention_days': retention,
+        'purged': purged,
+        'rows': stats['rows'] if stats else 0,
+        'size': stats['size'] if stats else 0,
+    })
 
 
 @login_required()
@@ -8983,6 +9952,11 @@ def field_add_with_trigger(request):
         # Verificar que es un trigger de campo calculado
         if not trigger.is_calculated_field:
             return JsonResponse({'error': _('Selected trigger is not a calculated field trigger')}, status=400)
+
+        conflict = utils.get_field_calculation_conflict(
+            field_type, trigger.name, trigger.description)
+        if conflict:
+            return JsonResponse({'error': conflict}, status=400)
         
         # Verificar que el campo no esté ya usado por otro trigger calculado
         if LayerConnectionTrigger.objects.filter(
@@ -9016,6 +9990,7 @@ def field_add_with_trigger(request):
             i.add_column(schema, table, field_name, db_type)
             i.conn.commit()
             i.close()
+            layer_history.log_layer_columns(layer)
             
         except Exception as e:
             logger.exception("Error creating field")
@@ -9158,7 +10133,7 @@ def connection_list_for_etl(request):
         if category == 'database':
             connections = connections.filter(type__in=['PostGIS', 'Oracle', 'SQLServer', 'MySQL'])
         elif category == 'api':
-            connections = connections.filter(type__in=['indenova', 'segex', 'sharepoint', 'padron-atm', 'sgarexws'])
+            connections = connections.filter(type__in=['indenova', 'segex', 'sharepoint', 'padron-atm', 'sgarexws', 'gestiona'])
         
         result = []
         for conn in connections.order_by('name'):
@@ -9216,6 +10191,73 @@ def connection_params_for_etl(request, connection_id):
         return JsonResponse({'success': False, 'error': str(e)})
 
 
+def _wms_getcapabilities_url(raw_url):
+    """Asegura que la URL pide GetCapabilities, sin pisar un REQUEST ya indicado."""
+    raw_url = (raw_url or '').strip()
+    parts = urllib.parse.urlparse(raw_url)
+    query = urllib.parse.parse_qsl(parts.query, keep_blank_values=True)
+    keys = {key.lower() for key, _value in query}
+    if 'request' not in keys:
+        if 'service' not in keys:
+            query.append(('SERVICE', 'WMS'))
+        query.append(('REQUEST', 'GetCapabilities'))
+    return urllib.parse.urlunparse(parts._replace(query=urllib.parse.urlencode(query)))
+
+
+def _wms_capabilities_document(payload):
+    sample = payload[:8192].lower() if payload else b''
+    return b'wms_capabilities' in sample or b'wmt_ms_capabilities' in sample
+
+
+def _test_wms_connection(connection_params):
+    """
+    Comprueba que la URL responde con un documento GetCapabilities.
+    Un GET a la URL tal cual no basta: muchos servidores devuelven 200 con
+    una página de error, y un código distinto de 2xx también tiene que fallar.
+    """
+    try:
+        url = _wms_getcapabilities_url(connection_params.get('url'))
+        if not urllib.parse.urlparse(url).scheme or not urllib.parse.urlparse(url).netloc:
+            return {
+                'error': _('Connection failed') + '<br>' + _('The URL did not return a WMS GetCapabilities document.'),
+                'success': False
+            }
+        username = (connection_params.get('username') or '').strip()
+        password = connection_params.get('password') or ''
+        auth = (username, password) if username else None
+        try:
+            response = url_safety.safe_get(url, auth=auth, timeout=20, verify=False, stream=True)
+        except url_safety.UnsafeUrlError as e:
+            return {
+                'error': _('Connection failed') + '<br>' + str(e),
+                'success': False
+            }
+        try:
+            status_code = response.status_code
+            chunk = next(response.iter_content(8192), b'')
+            if isinstance(chunk, str):
+                chunk = chunk.encode('utf-8', 'replace')
+        finally:
+            response.close()
+        if status_code < 200 or status_code >= 300:
+            return {
+                'error': _('Connection failed') + '<br>' + _("Status code: ") + str(status_code),
+                'success': False
+            }
+        if not _wms_capabilities_document(chunk):
+            return {
+                'error': _('Connection failed') + '<br>' + _('The URL did not return a WMS GetCapabilities document.'),
+                'success': False
+            }
+        return {'success': True}
+    except Exception as e:
+        logger.exception("Error connecting WMS")
+        return {
+            'error': _('Connection failed') + '<br>' + escape(strip_tags(str(e))),
+            'success': False
+        }
+
+
 @login_required()
 @staff_required
 def test_connection(request):
@@ -9241,25 +10283,7 @@ def test_connection(request):
                     'success': False
                 }
         elif datastore_type == 'e_WMS':
-            try:
-                user = connection_params.get('username')
-                password = connection_params.get('password')
-                url = connection_params.get('url')
-
-                with requests.get(url, auth=(user, password), stream=True, verify=False) as r:
-                    if r.status_code >= 200 or r.status_code < 300:
-                        response = { 'success': True }
-                    else:
-                        response = {
-                                'error': _('Connection failed') + '<br>' + _("Status code: ") + str(r.status_code),
-                                'success': False
-                            }
-            except Exception as e:
-                logger.exception("Error connecting WMS")
-                response = {
-                    'error': _('Connection failed') + '<br>' + escape(strip_tags(str(e))),
-                    'success': False
-                }
+            response = _test_wms_connection(connection_params)
         else:
                 response = {
                     'error': _('Connection error'),
@@ -9269,6 +10293,7 @@ def test_connection(request):
 
 #@login_required(login_url='/gvsigonline/auth/login_user/')
 @csrf_exempt
+@public_api_throttle()
 def register_action(request):
     if request.method == 'POST':
         layer_name = request.POST.get('layer_name')
@@ -9280,9 +10305,9 @@ def register_action(request):
                 layer = Layer.objects.get(name=layer_name, external=True)
 
             if request.user.is_anonymous:
-                action.send(layer, verb="gvsigol_services/layer_activate", action_object=layer)
+                record_event(layer, VERB_LAYER, action_object=layer, channel=CHANNEL_CLASSIC)
             else:
-                action.send(request.user, verb="gvsigol_services/layer_activate", action_object=layer)
+                record_event(request.user, VERB_LAYER, action_object=layer, channel=CHANNEL_CLASSIC)
         except:
             logger.exception(f"register action - layer: {layer_name} - ws: {workspace}")
         return HttpResponse(json.dumps({'success': True}, indent=4), content_type='application/json')
@@ -9349,7 +10374,10 @@ def db_field_delete(request):
             params = json.loads(layer.datastore.connection_params)
             con = Introspect(database=params['database'], host=params['host'], port=params['port'], user=params['user'], password=params['passwd'])
             schema = params.get('schema', 'public')
-            con.delete_column(schema, layer.source_name, field)
+            field_conf, field_enum = layer_history.layer_field_meta(layer, field)
+            con.delete_column(schema, layer.source_name, field, username=request.user.username,
+                              history_label=_('Delete field: {0}').format(field),
+                              field_conf=field_conf, enumeration=field_enum)
             con.close()
 
             layer_conf = ast.literal_eval(layer.conf) if layer.conf else {}
@@ -9374,6 +10402,7 @@ def db_field_delete(request):
             layer_conn_triggers.delete()
 
 
+            layer_history.log_layer_columns(layer)
             gs = geographic_servers.get_instance().get_server_by_id(layer.datastore.workspace.server.id)
             gs.reload_featuretype(layer, nativeBoundingBox=False, latLonBoundingBox=False)
             gs.reload_nodes()
@@ -9401,7 +10430,7 @@ def db_field_rename(request):
             field = request.POST.get('field')
             new_field_name = request.POST.get('new_field_name').lower()
             if _valid_sql_name_regex.search(new_field_name) == None:
-                utils.get_exception(400, 'Invalid field name: {fname}. Fields must begin with a letter or an underscore (_). Subsequent characters can be letters, underscores or numbers'.format(fname=new_field_name))
+                return utils.get_exception(400, 'Invalid field name: {fname}. Fields must begin with a letter or an underscore (_). Subsequent characters can be letters, underscores or numbers'.format(fname=new_field_name))
             layer_id = request.POST.get('layer_id')
             layer = Layer.objects.get(id=layer_id)
             if not utils.can_manage_layer(request, layer):
@@ -9436,6 +10465,7 @@ def db_field_rename(request):
                 triggerDef.save()
                 triggerDef.install()
 
+            layer_history.log_layer_columns(layer)
             gs = geographic_servers.get_instance().get_server_by_id(layer.datastore.workspace.server.id)
             gs.reload_featuretype(layer, nativeBoundingBox=False, latLonBoundingBox=False)
             gs.reload_nodes()
@@ -9688,7 +10718,7 @@ def db_add_field(request):
         try:
             field_name = request.POST.get('field').lower()
             if _valid_sql_name_regex.search(field_name) == None:
-                utils.get_exception(400, 'Invalid field name: {fname}. Fields must begin with a letter or an underscore (_). Subsequent characters can be letters, underscores or numbers'.format(fname=field_name))
+                return utils.get_exception(400, 'Invalid field name: {fname}. Fields must begin with a letter or an underscore (_). Subsequent characters can be letters, underscores or numbers'.format(fname=field_name))
             field_type = request.POST.get('type')
             layer_id = request.POST.get('layer_id')
             enumkey = request.POST.get('enumkey')
@@ -9697,6 +10727,10 @@ def db_add_field(request):
             type_params = request.POST.get('type_params', '{}')
             field_format = request.POST.get('field_format', '{}')
             layer = Layer.objects.get(id=layer_id)
+
+            conflict = utils.get_field_calculation_conflict(field_type, calculation)
+            if conflict:
+                return utils.get_exception(400, conflict)
 
             for ctrl_field in settings.CONTROL_FIELDS:
                 if field_name == ctrl_field.get('name'):
@@ -9737,9 +10771,11 @@ def db_add_field(request):
                     trigger.save()
 
                     trigger.install()
-                except:
+                except Exception:
                     logger.exception("Error creating trigger for calculated field")
+                    raise
 
+            layer_history.log_layer_columns(layer)
             expose_pks = gs.datastore_check_exposed_pks(layer.datastore)
             gs.reload_featuretype(layer, nativeBoundingBox=False, latLonBoundingBox=False)
             gs.reload_nodes()
@@ -9864,12 +10900,23 @@ def db_add_field(request):
             logger.exception(_('Error creating field. Cause: {0}').format(str(e)))
 
             # clean potential half created field
-            if layer:
-                LayerFieldEnumeration.objects.filter(layer=layer, field=field_name).delete()
-            iconn = Introspect(database=params['database'], host=params['host'], port=params['port'], user=params['user'], password=params['passwd'])
-            with iconn as con:
-                schema = params.get('schema', 'public')
-                con.delete_column(schema, layer.source_name, field_name)
+            try:
+                if layer:
+                    LayerFieldEnumeration.objects.filter(layer=layer, field=field_name).delete()
+                    for trigger_def in Trigger.objects.filter(layer=layer, field=field_name):
+                        try:
+                            trigger_def.drop()
+                        except Exception:
+                            logger.exception("Error dropping trigger while rolling back field creation")
+                        trigger_def.delete()
+                    if 'params' in locals() and params:
+                        iconn = Introspect(database=params['database'], host=params['host'], port=params['port'], user=params['user'], password=params['passwd'])
+                        with iconn as con:
+                            schema = params.get('schema', 'public')
+                            con.delete_column(schema, layer.source_name, field_name)
+            except Exception:
+                logger.exception("Error rolling back field creation")
+            return utils.get_exception(400, _('Error creating field. Cause: {0}').format(str(e)))
 
     return utils.get_exception(400, 'Error in the input params')
 
@@ -9932,6 +10979,24 @@ def _check_join_field_types(from_def):
     return ""
 
 
+def _drop_renamed_sqlview(previous):
+    """Tras renombrar una vista SQL (o moverla de almacén), borra la vista con el nombre anterior
+    si ninguna capa la usa. Si alguna la usa, se conserva para no romperla."""
+    try:
+        old_ds = Datastore.objects.get(pk=previous['datastore_id'])
+        if Layer.objects.filter(datastore=old_ds, source_name=previous['name']).exists() or \
+                Layer.objects.filter(datastore=old_ds, name=previous['name']).exists():
+            logger.warning("SQL view %s renamed: the old view is kept because a layer uses it", previous['name'])
+            return
+        old_schema = json.loads(old_ds.connection_params or '{}').get('schema', 'public')
+        i, params = old_ds.get_db_connection()
+        with i as c:
+            c.delete_view(old_schema, previous['name'])
+            c.delete_geoserver_view_pk_columns(old_schema, previous['name'])
+    except Exception:
+        logger.exception("error dropping renamed SQL view %s", previous.get('name'))
+
+
 def _sqlview_update(request, is_update, sql_view=None):
     view_id = ''
     if request.method == 'POST':
@@ -9940,10 +11005,13 @@ def _sqlview_update(request, is_update, sql_view=None):
             sql_view.created_by = request.user.username
             form = SqlViewForm(request.user, request.POST)
         else:
-            form = SqlViewForm(request.user, request.POST, instance=sql_view)
             if not request.user.is_superuser and sql_view.created_by != request.user.username:
-                form.add_error(None, gettext_lazy("The user can't manage this SQL view"))
-                raise Exception
+                return forbidden_view(request)
+            # Lo guardado antes de cambiar nada: el formulario modifica la instancia al validar y,
+            # si la vista nueva no se puede crear, se vuelve a esto
+            previous = {'name': sql_view.name, 'datastore_id': sql_view.datastore_id,
+                        'json_def': copy.deepcopy(sql_view.json_def)}
+            form = SqlViewForm(request.user, request.POST, instance=sql_view)
             view_id = sql_view.id
         if form.is_valid():
             try:
@@ -9953,6 +11021,8 @@ def _sqlview_update(request, is_update, sql_view=None):
                 target_schema = target_datastore_params.get('schema', 'public')
                 from_objs = []
                 table_fields = {}
+                table_geoms = {}
+                table_pks = {}
                 field_aliases = {}
                 pks = []
                 main_table = None
@@ -9967,13 +11037,12 @@ def _sqlview_update(request, is_update, sql_view=None):
                     i, params = ds.get_db_connection()
                     schema = params.get('schema', 'public')
                     with i as c:
+                        table_pks[table_alias] = c.get_pk_columns(table_name, schema=schema) or []
                         if idx == 0:
-                            pks = c.get_pk_columns(table_name, schema=schema)
-                            if len(pks) == 0:
-                                form.add_error(None, gettext_lazy('The main table must have a primary key'))
-                                raise Exception
+                            pks = table_pks[table_alias]
                             main_table = table_alias
                         table_fields[table_alias] = c.get_fields(table_name, schema=schema)
+                        table_geoms[table_alias] = set(c.get_geometry_columns(table_name, schema=schema) or [])
 
                     if idx > 0:
                         join_field1 = table.get('join_field1')
@@ -9996,6 +11065,8 @@ def _sqlview_update(request, is_update, sql_view=None):
 
                 field_objs = []
                 for idx, field in enumerate(form.cleaned_data.get('fields')):
+                    if field.get('generated'):
+                        continue
                     table_alias = field.get('table_alias')
                     field_name = field.get('name')
                     field_alias = field.get('alias')
@@ -10007,43 +11078,114 @@ def _sqlview_update(request, is_update, sql_view=None):
 
                     field_objs.append(field_obj)
                     field_aliases[table_alias][field_name] = field_alias
+                where_def = form.cleaned_data.get('where_clause') or {}
+
+                def _validate_where_items(items):
+                    for cond in items:
+                        if cond.get('type') == 'group' or ('conditions' in cond and not cond.get('table_alias')):
+                            _validate_where_items(cond.get('conditions') or [])
+                            continue
+                        table_alias = cond.get('table_alias')
+                        field_name = cond.get('name')
+                        if table_alias not in table_fields:
+                            form.add_error(None, gettext_lazy('Filter references unknown table alias: {alias}').format(alias=table_alias))
+                            raise Exception
+                        if field_name not in table_fields[table_alias]:
+                            form.add_error(None, gettext_lazy('Filter field does not exist: {field}').format(field=field_name))
+                            raise Exception
+
+                _validate_where_items(where_def.get('conditions') or [])
+                geometry_keys = set()
+                for table_alias, geoms in table_geoms.items():
+                    for geom_name in geoms:
+                        geometry_keys.add((table_alias, geom_name))
+                geometry_choice = form.cleaned_data.get('geometry') or {}
+                pk_choice = form.cleaned_data.get('pk_clause') or {}
+                if not pk_choice.get('mode'):
+                    if len(from_objs) > 1:
+                        pk_choice = {'mode': 'generated'}
+                    elif pks:
+                        pk_choice = {'mode': 'field', 'table_alias': main_table, 'name': pks[0]}
+                if pk_choice.get('mode') == 'field':
+                    t_alias = pk_choice.get('table_alias')
+                    f_name = pk_choice.get('name')
+                    if t_alias not in table_fields or f_name not in table_fields.get(t_alias, []):
+                        form.add_error(None, gettext_lazy('The selected primary key does not exist: {field}').format(field=f_name))
+                        raise Exception
                 try:
-                    pk_aliases = [ field_aliases[main_table][p] for p in pks]
-                except:
-                    form.add_error(None, gettext_lazy('The field {field} is the primary key of main table and must be included').format(field=", ".join(pks)))
+                    field_objs, pk_aliases, geometry_json, pk_json = prepare_sqlview_select_fields(
+                        field_objs, main_table, pks, geometry_keys,
+                        geometry_choice=geometry_choice or None,
+                        pk_choice=pk_choice,
+                        table_pks=table_pks,
+                    )
+                except SqlViewFieldError as e:
+                    if e.code == 'missing_pk':
+                        form.add_error(None, gettext_lazy('A primary key is required for the view'))
+                    elif e.code == 'multiple_geometry':
+                        form.add_error(None, gettext_lazy('Multiple geometry columns were selected. Choose a single geometry for the view.'))
+                    elif e.code == 'unknown_geometry':
+                        form.add_error(None, gettext_lazy('The selected geometry column does not exist: {field}').format(field=e.params.get('field')))
+                    else:
+                        form.add_error(None, str(e))
                     raise Exception
                 field_defs = [ f.to_json() for f in field_objs]
                 sql_view.json_def = {
-                    'fields':field_defs,
+                    'fields': field_defs,
                     'from': from_def,
-                    'pks': pk_aliases
+                    'pks': pk_aliases,
                 }
+                if pk_json:
+                    sql_view.json_def['pk'] = pk_json
+                if geometry_json:
+                    sql_view.json_def['geometry'] = geometry_json
+                if where_def.get('conditions'):
+                    sql_view.json_def['where'] = where_def
                 sql_view.save()
                 view_id = sql_view.id
                 # re-set the form in case there are some error after this point
                 form.cleaned_data['from_tables'] = json.dumps(sql_view.json_def['from'])
                 form.cleaned_data['fields'] = json.dumps(sql_view.json_def['fields'])
+                form.cleaned_data['where_clause'] = json.dumps(sql_view.json_def.get('where', {}))
+                form.cleaned_data['geometry'] = json.dumps(sql_view.json_def.get('geometry', {}))
+                form.cleaned_data['pk_clause'] = json.dumps(sql_view.json_def.get('pk', {}))
+                # Misma vista (ni nombre ni almacén cambian): se sustituye. Si cambian, el nombre nuevo
+                # tiene que estar libre, como al crearla (antes se borraba lo que hubiera con ese nombre)
+                same_object = is_update and previous['name'] == sql_view.name \
+                    and previous['datastore_id'] == sql_view.datastore_id
                 try:
                     i, params = sql_view.datastore.get_db_connection()
                     with i as c:
+                        previous_sql = None
                         if c.object_exists(target_schema, sql_view.name):
-                            if is_update:
+                            if same_object:
+                                previous_sql = c.get_view_definition(target_schema, sql_view.name)
                                 c.delete_view(target_schema, sql_view.name)
                             else:
                                 form.add_error(None, gettext_lazy('An object already exists with name: {}').format(sql_view.name))
                                 raise Exception
-                        if not c.create_view(target_schema, sql_view.name, from_objs, field_objs):
+                        if not c.create_view(target_schema, sql_view.name, from_objs, field_objs, where=where_def or None):
+                            if previous_sql:
+                                # La vista anterior se borró para crear la nueva: se restaura
+                                try:
+                                    c.create_view_from_sql(target_schema, sql_view.name, previous_sql)
+                                except Exception:
+                                    logger.exception("error restoring previous SQL view %s", sql_view.name)
                             msg = _check_join_field_types(from_def)
                             if msg:
                                 form.add_error(None, msg)
+                            elif getattr(c, 'last_error', None):
+                                form.add_error(None, gettext_lazy('The view could not be created: {error}').format(error=c.last_error))
                             else:
                                 form.add_error(None, gettext_lazy('The view could not be created'))
                             raise Exception
-                        if is_update: # delete and insert again in case the pk field has a new alias
+                        if same_object: # delete and insert again in case the pk field has a new alias
                             c.delete_geoserver_view_pk_columns(target_schema, sql_view.name)
                         if not c.insert_geoserver_view_pk_columns(target_schema, sql_view.name, pk_aliases):
                             form.add_error(None, gettext_lazy('Pk columns could not be inserted'))
                             raise Exception
+                    if is_update and not same_object:
+                        _drop_renamed_sqlview(previous)
                         # TODO: we should add indexes to the join fields to ensure optimal performance
                         # TODO: maybe we should warn the user if a view name is changed and some layer relies in the old name
                         # TODO: maybe we should warn the user if a view is deleted and some layer relies in the old name
@@ -10059,6 +11201,10 @@ def _sqlview_update(request, is_update, sql_view=None):
                             c.delete_geoserver_view_pk_columns(target_schema, sql_view.name)
                         sql_view.delete()
                         view_id = ''
+                    else:
+                        # El registro ya se guardó con la definición nueva: vuelve a la anterior,
+                        # que es la que sigue en la base de datos
+                        SqlView.objects.filter(pk=sql_view.pk).update(**previous)
 
             except Exception as e:
                 logger.exception(str(e))
@@ -10068,7 +11214,13 @@ def _sqlview_update(request, is_update, sql_view=None):
         if sql_view is None:
             form = SqlViewForm(request.user)
         else:
-            initial = {'from_tables': json.dumps(sql_view.json_def['from']), 'fields': json.dumps(sql_view.json_def['fields'])}
+            initial = {
+                'from_tables': json.dumps(sql_view.json_def['from']),
+                'fields': json.dumps(sql_view.json_def['fields']),
+                'where_clause': json.dumps(sql_view.json_def.get('where', {})),
+                'geometry': json.dumps(sql_view.json_def.get('geometry', {})),
+                'pk_clause': json.dumps(sql_view.json_def.get('pk', {})),
+            }
             form = SqlViewForm(request.user, initial=initial, instance=sql_view)
             view_id = sql_view.id
         if not request.user.is_superuser:
@@ -10077,7 +11229,8 @@ def _sqlview_update(request, is_update, sql_view=None):
     return render(request, 'sqlview_add.html', {
             'form': form,
             'view_id': view_id,
-            'is_update': is_update
+            'is_update': is_update,
+            'sql_view': sql_view,
         })
 
 @login_required()
@@ -10180,6 +11333,7 @@ def list_datastores_in_db(request):
         return HttpResponse(json.dumps(filtered_datastores))
     return HttpResponseBadRequest()
 
+@public_api_throttle()
 def test_dnie(request):
     cert_s_dn = request.META.get('HTTP_X_SSL_CLIENT_S_DN')
     print(request.META.get('HTTP_X_SSL_CLIENT_VERIFY'))
@@ -10197,6 +11351,7 @@ def test_dnie(request):
         return HttpResponse(response)
     return HttpResponse("No autenticado")
 
+@public_api_throttle()
 def test_dnie2(request):
     # este método debe mostrar no validado ya que se accede por una URL que no activa el certificado
     return test_dnie(request)
@@ -10208,6 +11363,7 @@ def test_dnie_external(request):
     return HttpResponse(response)
 
 @never_cache
+@public_api_throttle('public_heavy', 'PUBLIC_API_HEAVY_RATE')
 def download_layer_resources(request, workspace_name, layer_name):
     try:
         layer = Layer.objects.get(name=layer_name, datastore__workspace__name=workspace_name)
@@ -10216,10 +11372,9 @@ def download_layer_resources(request, workspace_name, layer_name):
         if not utils.can_read_layer(request, layer):
             return JsonResponse({"status": "error", "Error": "You are not allowed to read this layer"}, status=403)
         readable_ids = authz.get_readable_feature_ids(request, layer)
-        if readable_ids is None:
-            layer_resources = LayerResource.objects.all()
-        else:
-            layer_resources = LayerResource.objects.filter(feature__in=readable_ids)
+        layer_resources = LayerResource.objects.filter(layer=layer)
+        if readable_ids is not None:
+            layer_resources = layer_resources.filter(feature__in=readable_ids)
         paths = []
         for resource in layer_resources:
             localpath = resource.get_abspath()
@@ -11043,6 +12198,7 @@ def attributions_clone(request, attr_id):
     return HttpResponseRedirect(reverse('attributions_add') + '?source={}'.format(attr_id))
 
 
+@public_api_throttle()
 def attributions_public_download(request, file_path):
     """
     Sirve sin autenticación un archivo adjunto de atribuciones. Replica el
@@ -11089,3 +12245,39 @@ def attributions_public_download(request, file_path):
 
     filename = os.path.basename(str(resolved))
     return sendfile(request, str(resolved), attachment=True, attachment_filename=filename)
+
+
+@login_required()
+@staff_required
+@require_safe
+def download_clip_fields(request):
+    """Fields and polygon check of a datastore table, for the layer form "Clip" tab."""
+    datastore = Datastore.objects.filter(id=request.GET.get('datastore_id') or 0).first()
+    table = (request.GET.get('table') or '').strip()
+    if datastore is None or not table:
+        return JsonResponse({'fields': [], 'is_polygon': False})
+    if not utils.can_use_datastore(request, datastore):
+        return JsonResponse({'fields': [], 'is_polygon': False}, status=403)
+    return JsonResponse({
+        'fields': download_clip.table_attribute_fields(datastore, table),
+        'is_polygon': download_clip.table_has_polygon_geometry(datastore, table),
+    })
+
+
+def _layer_clip_context(layer=None):
+    entry = DownloadClipLayer.objects.filter(layer=layer).first() if layer is not None else None
+    return {
+        'enabled': entry is not None,
+        'label': entry.label if entry else '',
+        'order': entry.order if entry else 100,
+        'filter_fields': entry.filter_fields if entry else [],
+    }
+
+
+def _posted_clip_context(request):
+    return {
+        'enabled': 'download_clip_enabled' in request.POST,
+        'label': request.POST.get('download_clip_label', ''),
+        'order': request.POST.get('download_clip_order') or 100,
+        'filter_fields': download_clip.posted_clip_filter_fields(request.POST),
+    }

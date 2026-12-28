@@ -1,0 +1,117 @@
+{% load i18n %}{% comment %}
+Opción «Eliminar también la tabla de la base de datos» del diálogo de borrar capa (va dentro
+de .modal-body; el botón de aceptar del diálogo es #button-delete-layer-accept). Antes de
+abrir el diálogo: golLayerTrashOption.prepare(layerId); al aceptar, añadir
+golLayerTrashOption.postData() a los datos del POST a layer_delete.
+
+Para el usuario la tabla se elimina sin vuelta atrás (y así se le dice): para evitar que se
+marque sin leer, hay que escribir el nombre de la tabla para poder aceptar, y el botón de
+aceptar pasa a rojo. Por dentro va a la papelera de la base de datos, que solo gestiona el
+superusuario (ver gvsigol_services.db_trash).
+{% endcomment %}<style>
+	/* Hay CSS de plugins que pone en mayúsculas y a 11px todas las «.modal-body label»: aquí
+	   el nombre de la tabla tiene que verse tal cual, porque hay que escribirlo igual. Por eso
+	   las reglas van con el id del bloque (más específicas que esa). */
+	.ldt { margin-top: 14px; border: 1px solid var(--gol-border, #e8ecef); border-radius: 8px; padding: 12px 14px; }
+	#layer-delete-trash-option, #layer-delete-trash-option label, #layer-delete-trash-option p,
+	#layer-delete-trash-option span, #layer-delete-trash-option strong { text-transform: none; letter-spacing: normal; }
+	#layer-delete-trash-option .ldt-check { display: flex; align-items: flex-start; gap: 10px; margin: 0; font-weight: 600; font-size: 14px;
+		color: var(--gol-text, #2e3a45); cursor: pointer; }
+	.ldt-check input { margin: 2px 0 0; flex: none; }
+	#layer-delete-trash-option .ldt-check.is-disabled { cursor: default; color: var(--gol-muted, #7b8a96); }
+	.ldt-table { display: block; margin-top: 2px; font-weight: 400; font-size: 12px; color: var(--gol-muted, #7b8a96);
+		font-family: SFMono-Regular, Menlo, Consolas, monospace; word-break: break-all; }
+	.ldt-reason { margin: 8px 0 0 23px; font-size: 12px; color: var(--gol-muted, #7b8a96); }
+	.ldt-danger { display: none; margin-top: 12px; padding: 12px 14px; border-radius: 6px; background: #fdf1f0;
+		border: 1px solid #f3c9c4; border-left: 4px solid #c0392b; }
+	.ldt-danger-title { margin: 0 0 10px; color: #a93226; font-weight: 600; font-size: 13px; line-height: 1.45; }
+	.ldt-danger-title .fa { margin-right: 6px; }
+	#layer-delete-trash-option .ldt-confirm-label { display: block; margin: 0 0 6px; font-weight: 400; font-size: 12px; color: var(--gol-text, #2e3a45); }
+	.ldt-confirm-label strong { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-weight: 600;
+		user-select: all; word-break: break-all; }
+	.ldt-input { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+	.ldt-input.is-ok { border-color: #27ae60; box-shadow: none; }
+	.btn.ldt-accept-danger, .btn.ldt-accept-danger:hover, .btn.ldt-accept-danger:focus {
+		background: #c0392b !important; border-color: #c0392b !important; color: #fff !important; }
+	.btn.ldt-accept-danger[disabled] { opacity: .45; }
+</style>
+<div id="layer-delete-trash-option" class="ldt" style="display:none;">
+	<label class="ldt-check" for="checkbox-trash-layer-table">
+		<input type="checkbox" id="checkbox-trash-layer-table">
+		<span>{% trans "Also delete the table from the database" %}<span class="ldt-table js-trash-table"></span></span>
+	</label>
+	<p class="ldt-reason js-trash-reason" style="display:none;"><i class="fa fa-info-circle" aria-hidden="true"></i> <span></span></p>
+	<div class="ldt-danger js-trash-confirm" role="alert">
+		<p class="ldt-danger-title"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i>{% trans "The table and all its data will be deleted from the database. You will not be able to recover them." %}</p>
+		<label class="ldt-confirm-label" for="input-trash-layer-table">{% trans "To confirm, type the name of the table:" %} <strong class="js-trash-name"></strong></label>
+		<input type="text" id="input-trash-layer-table" class="form-control ldt-input" autocomplete="off" autocapitalize="off" spellcheck="false">
+	</div>
+</div>
+<script>
+window.golLayerTrashOption = (function ($) {
+	'use strict';
+	var request = null;
+	var tableName = '';
+	function $box() { return $('#layer-delete-trash-option'); }
+	function $accept() { return $('#button-delete-layer-accept'); }
+	function confirmed() {
+		return $.trim($('#input-trash-layer-table').val()) === tableName;
+	}
+	// Con la casilla marcada: aviso visible, botón de aceptar en rojo y deshabilitado
+	// hasta escribir el nombre de la tabla
+	function refresh() {
+		var checked = $('#checkbox-trash-layer-table').is(':checked');
+		$box().find('.js-trash-confirm').toggle(checked);
+		$('#input-trash-layer-table').toggleClass('is-ok', checked && confirmed());
+		$accept().toggleClass('ldt-accept-danger', checked).prop('disabled', checked && !confirmed());
+	}
+	function reset() {
+		if (request) { request.abort(); request = null; }
+		tableName = '';
+		$box().hide();
+		$('#checkbox-trash-layer-table').prop('checked', false).prop('disabled', true);
+		$box().find('.ldt-check').addClass('is-disabled');
+		$('#input-trash-layer-table').val('');
+		$box().find('.js-trash-reason').hide().find('span').text('');
+		refresh();
+	}
+	$(document).on('change', '#checkbox-trash-layer-table', function () {
+		$('#input-trash-layer-table').val('');
+		refresh();
+		if (this.checked) { $('#input-trash-layer-table').trigger('focus'); }
+	});
+	$(document).on('input', '#input-trash-layer-table', refresh);
+	return {
+		prepare: function (layerId) {
+			reset();
+			request = $.getJSON('/gvsigonline/services/layer_delete_table_info/' + layerId + '/')
+				.done(function (info) {
+					if (!info || !info.available) { return; }
+					tableName = info.name || '';
+					$box().find('.js-trash-table').text(info.table || '');
+					$box().find('.js-trash-name').text(tableName);
+					if (info.enabled) {
+						$('#checkbox-trash-layer-table').prop('disabled', false);
+						$box().find('.ldt-check').removeClass('is-disabled');
+					} else {
+						$box().find('.js-trash-reason').show().find('span').text(info.reason || '');
+					}
+					$box().show();
+				})
+				.always(function () { request = null; });
+		},
+		postData: function () {
+			var $cb = $('#checkbox-trash-layer-table');
+			return ($cb.is(':checked') && !$cb.prop('disabled') && confirmed()) ? { trash_table: 'true' } : {};
+		},
+		// Respuesta de layer_delete: {status: 'WARNING', message} si la capa se borró pero la tabla no
+		warningOf: function (response) {
+			var json = response;
+			if (typeof response === 'string') {
+				try { json = JSON.parse(response); } catch (e) { return null; }
+			}
+			return (json && json.status === 'WARNING') ? json.message : null;
+		}
+	};
+})(jQuery);
+</script>

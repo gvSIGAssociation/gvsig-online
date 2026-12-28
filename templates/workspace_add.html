@@ -3,63 +3,38 @@
 {% load i18n %}
 
 {% block header %}
+<link rel="stylesheet" href="{% static "css/gol-form-page.css" %}">
+<link rel="stylesheet" href="{% static "css/gol-services-form.css" %}">
+<link rel="stylesheet" href="{% static "css/gol-form-with-aside.css" %}">
 <style>
-:root {
-	--pf-accent:    #4a7fa5;
-	--pf-accent-dk: #2d5f80;
-	--pf-text:      #2e3a45;
-	--pf-muted:     #7b8a96;
-	--pf-border:    #e8ecef;
-	--pf-bg:        #f4f6f8;
-	--pf-white:     #ffffff;
-	--pf-radius:    10px;
-	--pf-shadow:    0 2px 12px rgba(0,0,0,0.08);
-	--pf-transition: 0.2s ease;
-}
-.pf-topbar { display: flex; align-items: center; justify-content: flex-end; padding: 12px 0 16px; gap: 10px; flex-wrap: wrap; }
-.pf-topbar-left { flex: 1; display: flex; align-items: center; gap: 8px; }
-.btn-pf-save { display: inline-flex; align-items: center; gap: 7px; background: var(--pf-accent); color: #fff !important; border: none; border-radius: 7px; font-size: 13px; font-weight: 600; padding: 8px 20px; cursor: pointer; transition: background var(--pf-transition); letter-spacing: 0.2px; }
-.btn-pf-save:hover { background: var(--pf-accent-dk); }
-.btn-pf-back { display: inline-flex; align-items: center; gap: 7px; background: var(--pf-bg); color: var(--pf-muted) !important; border: 1px solid var(--pf-border); border-radius: 7px; font-size: 13px; font-weight: 600; padding: 8px 16px; cursor: pointer; transition: background var(--pf-transition); text-decoration: none !important; }
-.btn-pf-back:hover { background: var(--pf-border); color: var(--pf-text) !important; }
-.pf-error-msg { display: none; background: #fff5f5; border-left: 4px solid #e74c3c; border-radius: 6px; padding: 12px 16px; margin-bottom: 16px; font-size: 13px; color: #c0392b; }
-.pf-error-msg:has(li), .pf-error-msg:has(p:not(:empty)), .pf-error-msg:has(ul:not(:empty)) { display: block; }
-.pf-error-msg ul { margin: 0; padding-left: 18px; }
-.pf-error-msg p { margin: 0 0 4px; }
-.nav-tabs { border-bottom: 2px solid var(--pf-border); margin-bottom: 0; }
-.nav-tabs > li > a { border-radius: 7px 7px 0 0; font-size: 13px; font-weight: 600; color: var(--pf-muted); padding: 9px 18px; border: 1px solid transparent; transition: color var(--pf-transition), background var(--pf-transition); }
-.nav-tabs > li > a:hover { background: var(--pf-bg); color: var(--pf-accent); border-color: transparent; }
-.nav-tabs > li.active > a, .nav-tabs > li.active > a:hover, .nav-tabs > li.active > a:focus { color: var(--pf-accent); border: 1px solid var(--pf-border); border-bottom-color: var(--pf-white); background: var(--pf-white); font-weight: 700; }
-.tab-content { background: var(--pf-white); border: 1px solid var(--pf-border); border-top: none; border-radius: 0 0 var(--pf-radius) var(--pf-radius); padding: 24px; box-shadow: var(--pf-shadow); }
-.tab-content label { font-size: 12px; font-weight: 700; color: var(--pf-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; display: block; }
-.tab-content .form-control { border-radius: 7px; border: 1px solid var(--pf-border); background: var(--pf-bg); font-size: 13px; color: var(--pf-text); box-shadow: none; transition: border-color var(--pf-transition), box-shadow var(--pf-transition); padding: 6px 12px; }
-.tab-content .form-control:focus { border-color: var(--pf-accent); background: var(--pf-white); box-shadow: 0 0 0 3px rgba(74,127,165,0.12); outline: none; }
-.tab-content .form-control[readonly] { background: #f0f3f5; color: var(--pf-muted); cursor: default; }
-.pf-card { background: var(--pf-white); border: 1px solid var(--pf-border); border-radius: var(--pf-radius); box-shadow: var(--pf-shadow); padding: 24px; }
-.pf-card label { font-size: 12px; font-weight: 700; color: var(--pf-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; display: block; }
-.pf-card .form-control { border-radius: 7px; border: 1px solid var(--pf-border); background: var(--pf-bg); font-size: 13px; color: var(--pf-text); box-shadow: none; transition: border-color var(--pf-transition), box-shadow var(--pf-transition); padding: 6px 12px; }
-.pf-card .form-control:focus { border-color: var(--pf-accent); background: var(--pf-white); box-shadow: 0 0 0 3px rgba(74,127,165,0.12); outline: none; }
-.pf-card .form-control[disabled] { background: #f0f3f5; color: var(--pf-muted); cursor: default; }
+.gol-pg-card--keep-fields .box-body .errorlist.nonfield { display: none; }
 </style>
 {% endblock %}
 
 {% block content %}	
 <form role="form" method="post" action="/gvsigonline/services/workspace_add/">
-	<div class="row">
-		<div class="col-md-12">	
-			<div class="row">
-				<div class="col-md-12 form-group">
-					<div class="pf-topbar">
-					<button type="submit" class="btn-pf-save"><i class="fa fa-floppy-o margin-r-5"></i> {% trans "Save" %}</button>
-				</div>
-				</div>				
-			</div>
+<div class="gol-pg-page">
+	<div class="gol-pg-header">
+		<nav aria-label="{% trans "Breadcrumb" context "services" %}">
+			<ol class="gol-pg-crumbs">
+				<li>{% trans "Services and data" %}</li>
+				<li><a href="{% url 'workspace_list' %}">{% trans "Workspaces" %}</a></li>
+				<li aria-current="page">{% trans "Add workspace" %}</li>
+			</ol>
+		</nav>
+		<h1 class="gol-pg-title"><span class="gol-pg-icon" aria-hidden="true"><i class="fa fa-folder"></i></span>{% trans "Add workspace" %}</h1>
+		<p class="gol-pg-lead">{% trans "Groups the datastores and layers of a server under a name and its own service addresses (WMS, WFS...)." context "services" %}</p>
+	</div>
+	<div class="gol-pg-grid">
+		<div class="gol-pg-card gol-pg-card--wide gol-pg-card--keep-fields">
 			<div class="pf-card">
 				{% csrf_token %}
 				{% if form.errors %}
 				<div class="pf-error-msg">
 					<ul>
-					{{ form.non_field_errors }}
+					{% for error in form.non_field_errors %}
+						<li>{{ error }}</li>
+					{% endfor %}
 					{% for field in form %}
 						{% if field.errors %}
 							<li>{{field.label}}. {{ field.errors|striptags }}</li>
@@ -71,9 +46,21 @@
 				<div class="box-body">				
 				{{ form }}				
 				</div>	
-			</div>			
-		</div>				
+			</div>
+			<div class="gol-pg-footer">
+				<a href="{% url 'workspace_list' %}" class="btn-pf-secondary">{% trans "Cancel" %}</a>
+				<button type="submit" class="btn-pf-save"><i class="fa fa-floppy-o margin-r-5"></i> {% trans "Save" %}</button>
+			</div>
+		</div>
+		<aside class="gol-pg-aside">
+			<h2 class="gol-pg-aside-title"><i class="fa fa-info-circle" aria-hidden="true"></i>{% trans "Good to know" context "services" %}</h2>
+			<ul class="gol-pg-aside-list gol-pg-aside-list--info">
+				<li>{% trans "Choose the server first: the URI and the service addresses are filled in from it." context "services" %}</li>
+				<li>{% trans "The name must start with a letter or an underscore; then use only letters, numbers or underscores." context "services" %}</li>
+			</ul>
+		</aside>
 	</div>
+</div>
 </form>
 {% endblock %}
 

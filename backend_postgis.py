@@ -47,22 +47,53 @@ _GEOMETRY_SUBTYPES_GEOSERVER = frozenset({
 
 def _normalize_geometry_subtype_for_geoserver(label):
     """
-    Map PostGIS ST_GeometryType / typmod labels (e.g. ST_MultiPolygonZ) to a plain
-    OGC name that matches geometry_columns / GeoServer (MULTIPOLYGON, ...).
+    Map PostGIS ST_GeometryType / typmod / geometry_columns labels to a plain
+    OGC name that matches GeoServer/JTS bindings (MULTIPOLYGON, MULTILINESTRING, ...).
+
+    Accepts dimension variants such as MULTILINESTRINGM, ST_MultiPolygonZ,
+    or "MultiLineString M" / "MultiLineString ZM".
     """
     if not label:
         return None
     s = str(label).strip().upper()
     if s.startswith('ST_'):
         s = s[3:]
+    # geometry_columns / typmod: MULTILINESTRINGM; WKT-style: "MULTILINESTRING M"
+    s = re.sub(r'\s+', '', s)
     for suffix in ('ZM', 'Z', 'M'):
         if len(s) > len(suffix) and s.endswith(suffix):
             base = s[: -len(suffix)]
             if base in _GEOMETRY_SUBTYPES_GEOSERVER:
-                return base
+                return force_multi_geometry_subtype(base)
     if s in _GEOMETRY_SUBTYPES_GEOSERVER:
-        return s
+        return force_multi_geometry_subtype(s)
     return None
+
+
+def force_multi_geometry_subtype(label):
+    """
+    gvSIG Online layers must never use unconstrained GEOMETRY nor single-part
+    Point/LineString/Polygon typmods — always the Multi* equivalent.
+    """
+    if not label:
+        return None
+    s = str(label).strip().upper()
+    if s.startswith('ST_'):
+        s = s[3:]
+    s = re.sub(r'\s+', '', s)
+    for suffix in ('ZM', 'Z', 'M'):
+        if len(s) > len(suffix) and s.endswith(suffix):
+            s = s[: -len(suffix)]
+            break
+    mapping = {
+        'POINT': 'MULTIPOINT',
+        'MULTIPOINT': 'MULTIPOINT',
+        'LINESTRING': 'MULTILINESTRING',
+        'MULTILINESTRING': 'MULTILINESTRING',
+        'POLYGON': 'MULTIPOLYGON',
+        'MULTIPOLYGON': 'MULTIPOLYGON',
+    }
+    return mapping.get(s)
 
 
 def _geometry_typmod_subtype_is_generic(raw_subtype):
@@ -126,11 +157,12 @@ class SqlFrom():
 
 class SqlField():
     """ Used to define View fields and alias """
-    def __init__(self, table_alias, field, alias=None):
+    def __init__(self, table_alias, field, alias=None, expression=None):
         self.table_alias = table_alias
         self.field = field
         self.alias = alias
-    
+        self.expression = expression
+
     def to_json(self):
         r = {
             "table_alias": self.table_alias,
@@ -138,7 +170,294 @@ class SqlField():
         }
         if self.alias:
             r["alias"] = self.alias
+        if self.expression is not None:
+            r["generated"] = True
         return r
+
+
+SQLVIEW_GENERATED_PK_ALIAS = 'gvol_pk'
+
+
+class SqlViewFieldError(Exception):
+    """Structured error while preparing SqlView SELECT fields."""
+    def __init__(self, code, **params):
+        self.code = code
+        self.params = params
+        super().__init__(code)
+
+
+def uniquify_sql_alias(base, used):
+    alias = base or 'field'
+    if alias not in used:
+        used.add(alias)
+        return alias
+    n = 1
+    while True:
+        candidate = '%s_%d' % (alias, n)
+        if candidate not in used:
+            used.add(candidate)
+            return candidate
+        n += 1
+
+
+def _sqlview_qualified_column(table_alias, field_name):
+    return sqlbuilder.SQL('{alias}.{field}').format(
+        alias=sqlbuilder.Identifier(table_alias),
+        field=sqlbuilder.Identifier(field_name),
+    )
+
+
+def build_generated_pk_expression(components):
+    """
+    Stable unique integer key for each view row.
+
+    Uses ROW_NUMBER() ordered by the source PK columns so each join result
+    gets a distinct bigint even when source PKs repeat after a 1-N join.
+    """
+    order_parts = []
+    for table_alias, field_name in components:
+        order_parts.append(_sqlview_qualified_column(table_alias, field_name))
+    if not order_parts:
+        return None
+    return sqlbuilder.SQL('ROW_NUMBER() OVER (ORDER BY {order})').format(
+        order=sqlbuilder.SQL(', ').join(order_parts),
+    )
+
+
+def prepare_sqlview_select_fields(field_objs, main_table, pks, geometry_keys,
+                                  geometry_choice=None, pk_choice=None, table_pks=None):
+    """
+    Prepare SELECT fields for a SqlView:
+    - at most one geometry column
+    - PK is either a chosen field, the main-table PK (default), or a generated unique key
+    """
+    pks = list(pks or [])
+    geometry_keys = set(tuple(k) for k in (geometry_keys or []))
+    field_objs = list(field_objs or [])
+    table_pks = table_pks or {}
+    pk_choice = pk_choice or {}
+
+    def _key(field_obj):
+        return (field_obj.table_alias, field_obj.field)
+
+    selected_geoms = [f for f in field_objs if _key(f) in geometry_keys]
+    chosen = None
+    if geometry_choice and geometry_choice.get('table_alias') and geometry_choice.get('name'):
+        chosen_key = (
+            geometry_choice.get('table_alias'),
+            geometry_choice.get('name'),
+        )
+        if chosen_key not in geometry_keys:
+            raise SqlViewFieldError('unknown_geometry', field=chosen_key[1])
+        chosen = next((f for f in field_objs if _key(f) == chosen_key), None)
+        if chosen is None:
+            chosen = SqlField(
+                chosen_key[0],
+                chosen_key[1],
+                geometry_choice.get('alias') or chosen_key[1],
+            )
+            field_objs.append(chosen)
+    elif len(selected_geoms) == 1:
+        chosen = selected_geoms[0]
+    elif len(selected_geoms) > 1:
+        raise SqlViewFieldError('multiple_geometry')
+
+    if chosen is not None:
+        keep_geom = _key(chosen)
+        field_objs = [
+            f for f in field_objs
+            if _key(f) not in geometry_keys or _key(f) == keep_geom
+        ]
+
+    mode = (pk_choice.get('mode') or '').strip().lower()
+    generated_field = None
+    required_pk_keys = []
+
+    if mode == 'generated':
+        components = []
+        for alias, pk_names in (table_pks or {}).items():
+            for pk_name in (pk_names or []):
+                components.append((alias, pk_name))
+        if not components:
+            for pk in pks:
+                components.append((main_table, pk))
+        if not components:
+            raise SqlViewFieldError('missing_pk', field='')
+        expr = build_generated_pk_expression(components)
+        generated_field = SqlField('', SQLVIEW_GENERATED_PK_ALIAS, SQLVIEW_GENERATED_PK_ALIAS, expression=expr)
+        generated_field._pk_components = [
+            {'table_alias': a, 'name': n} for a, n in components
+        ]
+    elif mode == 'field' and pk_choice.get('table_alias') and pk_choice.get('name'):
+        required_pk_keys = [(pk_choice.get('table_alias'), pk_choice.get('name'))]
+    else:
+        required_pk_keys = [(main_table, pk) for pk in pks]
+
+    for table_alias, pk_name in required_pk_keys:
+        match = next((f for f in field_objs if f.table_alias == table_alias and f.field == pk_name), None)
+        if match is None:
+            field_objs.append(SqlField(table_alias, pk_name, pk_name))
+
+    used = set()
+    alias_map = {}
+    if generated_field is not None:
+        generated_field.alias = uniquify_sql_alias(generated_field.alias or SQLVIEW_GENERATED_PK_ALIAS, used)
+
+    for table_alias, pk_name in required_pk_keys:
+        match = next((f for f in field_objs if f.table_alias == table_alias and f.field == pk_name), None)
+        if match is None:
+            raise SqlViewFieldError('missing_pk', field=pk_name)
+        alias_map[(table_alias, pk_name)] = uniquify_sql_alias(match.alias or pk_name, used)
+
+    result = []
+    if generated_field is not None:
+        result.append(generated_field)
+
+    for field_obj in field_objs:
+        key = _key(field_obj)
+        if key in alias_map:
+            alias = alias_map[key]
+        else:
+            alias = uniquify_sql_alias(field_obj.alias or field_obj.field, used)
+            alias_map[key] = alias
+        result.append(SqlField(field_obj.table_alias, field_obj.field, alias, expression=field_obj.expression))
+
+    if generated_field is not None:
+        pk_aliases = [generated_field.alias]
+        pk_json = {
+            'mode': 'generated',
+            'alias': generated_field.alias,
+            'components': generated_field._pk_components,
+        }
+    else:
+        pk_aliases = [alias_map[k] for k in required_pk_keys]
+        pk_json = {
+            'mode': 'field',
+            'table_alias': required_pk_keys[0][0] if required_pk_keys else main_table,
+            'name': required_pk_keys[0][1] if required_pk_keys else None,
+            'alias': pk_aliases[0] if pk_aliases else None,
+        }
+        if not required_pk_keys:
+            raise SqlViewFieldError('missing_pk', field='')
+
+    geom_json = None
+    if chosen is not None:
+        alias = alias_map[_key(chosen)]
+        geom_json = {
+            'table_alias': chosen.table_alias,
+            'name': chosen.field,
+            'alias': alias,
+        }
+    return result, pk_aliases, geom_json, pk_json
+
+
+# Operators accepted in structured SqlView WHERE definitions
+SQLVIEW_WHERE_OPS = frozenset({
+    '=', '<>', '<', '>', '<=', '>=', 'LIKE', 'ILIKE',
+    'IS NULL', 'IS NOT NULL', 'IN', 'CONTAINS', 'NOT CONTAINS',
+})
+SQLVIEW_WHERE_NULL_OPS = frozenset({'IS NULL', 'IS NOT NULL'})
+SQLVIEW_WHERE_JOINERS = frozenset({'AND', 'OR'})
+
+
+def _sqlview_where_condition(condition):
+    """
+    Compile one structured WHERE condition to psycopg2.sql composable.
+    Expected keys: table_alias, name, op; optional value.
+    """
+    table_alias = (condition.get('table_alias') or '').strip()
+    field_name = (condition.get('name') or '').strip()
+    operator = str(condition.get('op') or '').strip().upper()
+    value = condition.get('value')
+
+    if not table_alias or not field_name or operator not in SQLVIEW_WHERE_OPS:
+        return None
+
+    column = _sqlview_qualified_column(table_alias, field_name)
+
+    if operator in SQLVIEW_WHERE_NULL_OPS:
+        return sqlbuilder.SQL('({col} {op})').format(
+            col=column, op=sqlbuilder.SQL(operator))
+
+    if operator == 'IN':
+        values = value if isinstance(value, (list, tuple)) else \
+            [v.strip() for v in str(value or '').split(',') if v.strip()]
+        if not values:
+            return None
+        cleaned = []
+        for raw in values:
+            text = str(raw).strip()
+            if len(text) >= 2 and text[0] == text[-1] and text[0] in ("'", '"'):
+                text = text[1:-1]
+            cleaned.append(text)
+        return sqlbuilder.SQL('({col} IN ({vals}))').format(
+            col=column,
+            vals=sqlbuilder.SQL(', ').join(
+                [sqlbuilder.Literal(v) for v in cleaned]),
+        )
+
+    if operator in ('CONTAINS', 'NOT CONTAINS'):
+        values = value if isinstance(value, (list, tuple)) else [value]
+        like = sqlbuilder.SQL('NOT ILIKE') if operator == 'NOT CONTAINS' else sqlbuilder.SQL('ILIKE')
+        joiner = sqlbuilder.SQL(' AND ') if operator == 'NOT CONTAINS' else sqlbuilder.SQL(' OR ')
+        parts = [
+            sqlbuilder.SQL('{col} {like} {val}').format(
+                col=column, like=like,
+                val=sqlbuilder.Literal('%{0}%'.format('' if v is None else v)),
+            )
+            for v in values
+        ]
+        return sqlbuilder.SQL('({0})').format(joiner.join(parts))
+
+    if operator in ('=', '<>', '<', '>', '<=', '>=', 'LIKE', 'ILIKE'):
+        return sqlbuilder.SQL('({col} {op} {val})').format(
+            col=column,
+            op=sqlbuilder.SQL(operator),
+            val=sqlbuilder.Literal('' if value is None else str(value)),
+        )
+    return None
+
+
+def _sqlview_is_where_group(item):
+    if not isinstance(item, dict):
+        return False
+    if item.get('type') == 'group':
+        return True
+    return 'conditions' in item and not item.get('table_alias') and not item.get('name')
+
+
+def build_sqlview_where(where_def):
+    """
+    Build a WHERE clause from a structured definition.
+
+    Leaves: {"table_alias", "name", "op", "value"?}
+    Groups:  {"type": "group", "operator": "AND"|"OR", "conditions": [...]}
+    Root:    {"operator": "AND"|"OR", "conditions": [leaf|group, ...]}
+    """
+    if not where_def or not isinstance(where_def, dict):
+        return None
+    conditions = where_def.get('conditions') or []
+    if not conditions:
+        return None
+    joiner_key = str(where_def.get('operator') or 'AND').strip().upper()
+    if joiner_key not in SQLVIEW_WHERE_JOINERS:
+        joiner_key = 'AND'
+    joiner = sqlbuilder.SQL(' OR ') if joiner_key == 'OR' else sqlbuilder.SQL(' AND ')
+
+    parts = []
+    for item in conditions:
+        if not isinstance(item, dict):
+            continue
+        if _sqlview_is_where_group(item):
+            compiled = build_sqlview_where(item)
+        else:
+            compiled = _sqlview_where_condition(item)
+        if compiled is not None:
+            parts.append(compiled)
+    if not parts:
+        return None
+    return sqlbuilder.SQL('({0})').format(joiner.join(parts))
+
 
 class TableInfo():
     def __init__(self, column_names, column_info, pks) -> None:
@@ -194,6 +513,9 @@ class Introspect:
             delattr(self, 'password')
             self.conn.set_isolation_level(psycopg2.extensions.ISOLATION_LEVEL_AUTOCOMMIT)
             self.cursor = self.conn.cursor()
+            # Las vistas filtradas por usuario leen gvsigol.user (ver gvsigol_core.db_session_user)
+            from gvsigol_core.db_session_user import apply_session_user
+            apply_session_user(self.cursor)
         return self
     
     def __exit__(self, exc_type, exc_val, exc_tb):
@@ -409,7 +731,8 @@ class Introspect:
             if not (generic_by_catalog or generic_by_typmod):
                 continue
             concrete = self.resolve_concrete_geometry_type(schema, table, geom_col)
-            if not concrete or concrete == 'GEOMETRY' or concrete not in _GEOMETRY_SUBTYPES_GEOSERVER:
+            concrete = force_multi_geometry_subtype(concrete)
+            if not concrete or concrete not in _GEOMETRY_SUBTYPES_GEOSERVER:
                 continue
             try:
                 srid_val = int(srid) if srid is not None else 0
@@ -422,9 +745,10 @@ class Introspect:
                 except ValueError:
                     pass
             sub_sql = sqlbuilder.SQL(concrete)
+            # ST_Multi: Polygon→MultiPolygon cast via typmod alone often fails in PostGIS.
             stmt = sqlbuilder.SQL(
                 'ALTER TABLE {sch}.{tbl} ALTER COLUMN {geom} TYPE geometry({sub}, {srid}) '
-                'USING {geom}::geometry({sub}, {srid})'
+                'USING ST_Multi({geom})::geometry({sub}, {srid})'
             ).format(
                 sch=sqlbuilder.Identifier(schema),
                 tbl=sqlbuilder.Identifier(table),
@@ -469,6 +793,9 @@ class Introspect:
             format_type = (ft_row[0] or '').strip() if ft_row and ft_row[0] else ''
             if not _geometry_format_type_needs_concrete_subtype(format_type):
                 continue
+            geom_subtype = force_multi_geometry_subtype(geom_subtype)
+            if not geom_subtype or geom_subtype not in _GEOMETRY_SUBTYPES_GEOSERVER:
+                continue
             m = re.search(r'geometry\s*\(\s*[^,)\s]+\s*,\s*(-?\d+)', format_type, flags=re.IGNORECASE)
             try:
                 srid_val = int(m.group(1)) if m else (int(srid) if srid is not None else 0)
@@ -477,7 +804,7 @@ class Introspect:
             sub_sql = sqlbuilder.SQL(geom_subtype)
             stmt = sqlbuilder.SQL(
                 'ALTER TABLE {sch}.{tbl} ALTER COLUMN {geom} TYPE geometry({sub}, {srid}) '
-                'USING {geom}::geometry({sub}, {srid})'
+                'USING ST_Multi({geom})::geometry({sub}, {srid})'
             ).format(
                 sch=sqlbuilder.Identifier(schema),
                 tbl=sqlbuilder.Identifier(table),
@@ -587,10 +914,12 @@ class Introspect:
         r = self.cursor.fetchone()
         return r[0] > 0
   
-    def create_view(self, schema, view_name, from_tables, fields):
+    def create_view(self, schema, view_name, from_tables, fields, where=None):
         """
-        Creates a SQL view that joins 2 tables using a joining field from
-        each table. Only the provided fields will be included in the created view.
+        Creates a SQL view that joins N tables using a joining field from
+        each consecutive pair. Only the provided fields will be included.
+        Optional structured ``where`` dict adds a WHERE clause
+        (see build_sqlview_where).
         """
         try:
             view_from_tables = []
@@ -629,32 +958,53 @@ class Introspect:
 
             view_fields = []
             for field in fields:
-                field_sql = sqlbuilder.SQL("{table_alias}.{field}").format(
-                    table_alias=sqlbuilder.Identifier(field.table_alias),
-                    field=sqlbuilder.Identifier(field.field)
-                )
+                if getattr(field, 'expression', None) is not None:
+                    field_sql = field.expression
+                else:
+                    field_sql = sqlbuilder.SQL("{table_alias}.{field}").format(
+                        table_alias=sqlbuilder.Identifier(field.table_alias),
+                        field=sqlbuilder.Identifier(field.field)
+                    )
                 if field.alias:
                     field_sql = sqlbuilder.SQL(" ").join([field_sql, sqlbuilder.SQL("{alias}").format(alias=sqlbuilder.Identifier(field.alias))])
                 view_fields.append(field_sql)
 
+            where_sql = build_sqlview_where(where)
+            if where_sql is not None:
+                where_clause = sqlbuilder.SQL(" WHERE {clause}").format(clause=where_sql)
+            else:
+                where_clause = sqlbuilder.SQL("")
+
             query = sqlbuilder.SQL("""
             CREATE VIEW {schema}.{view_name} AS
             SELECT {fields_sql}
-            {view_from}
+            {view_from}{where_clause}
             """).format(
                 schema=sqlbuilder.Identifier(schema),
                 view_name=sqlbuilder.Identifier(view_name),
                 fields_sql=sqlbuilder.SQL(', ').join(view_fields),
-                view_from = sqlbuilder.SQL(" ").join(view_from_tables)           
+                view_from=sqlbuilder.SQL(" ").join(view_from_tables),
+                where_clause=where_clause,
             )
             self.cursor.execute(query)
+            self.last_error = None
             return True
         except Exception as e:
-            import logging
-            logger = logging.getLogger()
-            logger.exception("error")
+            self.last_error = str(e)
+            logger.exception("error creating SQL view")
             print(str(e))
             return False
+
+    def get_view_definition(self, schema, view_name):
+        """SELECT de una vista existente (para poder restaurarla), o None."""
+        try:
+            self.cursor.execute(
+                "SELECT pg_get_viewdef(format('%%I.%%I', %s, %s)::regclass, true)", [schema, view_name])
+            row = self.cursor.fetchone()
+            return row[0].strip().rstrip(';') if row and row[0] else None
+        except Exception:
+            logger.exception("error reading SQL view definition")
+            return None
 
     def delete_view(self, schema, view_name):
         query = sqlbuilder.SQL("DROP VIEW IF EXISTS {schema}.{view}").format(
@@ -2080,12 +2430,50 @@ class Introspect:
                 res[r[0]] = True
         return res
 
-    def delete_column(self, schema, table_name, column_name):
+    def _columns_ddl(self, schema, table_name, query, before=None):
+        """
+        Ejecuta un cambio de columnas de gvSIG Online. Si la tabla tiene histórico de
+        cambios, antes anota como no controlado lo que se haya cambiado por fuera y
+        después anota la nueva estructura como controlada, todo en una transacción
+        (la de la llamada, si ya hay una abierta). ``before``: función a ejecutar antes
+        del cambio con el cursor (p. ej. guardar los valores de una columna).
+        """
+        from gvsigol_services import layer_history
+        own_tx = (self.conn.autocommit and
+                  self.conn.get_transaction_status() == psycopg2.extensions.TRANSACTION_STATUS_IDLE)
+        if own_tx:
+            self.cursor.execute('BEGIN')
+        try:
+            layer_history.before_columns_change(self.cursor, schema, table_name)
+            if before:
+                before(self.cursor)
+            self.cursor.execute(query, [])
+            layer_history.after_columns_change(self.cursor, schema, table_name)
+            if own_tx:
+                self.cursor.execute('COMMIT')
+        except Exception:
+            if own_tx:
+                self.cursor.execute('ROLLBACK')
+            raise
+
+    def delete_column(self, schema, table_name, column_name, username=None, history_label=None,
+                      field_conf=None, enumeration=None):
+        """
+        Borra una columna. Si la tabla tiene histórico de cambios activo, antes guarda
+        sus valores en el histórico (en la misma transacción), para poder recuperar la
+        columna con sus datos al restaurar o al deshacer el borrado. ``username`` y
+        ``history_label`` identifican la operación en el historial; ``field_conf`` y
+        ``enumeration`` (configuración del campo en la capa) se guardan con la definición
+        de la columna para recuperarla igual.
+        """
+        from gvsigol_services import layer_history
         query = sqlbuilder.SQL("ALTER TABLE {schema}.{table} DROP COLUMN {column}").format(
             schema=sqlbuilder.Identifier(schema),
             table=sqlbuilder.Identifier(table_name),
             column=sqlbuilder.Identifier(column_name))
-        self.cursor.execute(query,  [])
+        self._columns_ddl(schema, table_name, query, before=lambda cur: layer_history.before_drop_column(
+            cur, schema, table_name, column_name, username=username, label=history_label,
+            field_conf=field_conf, enumeration=enumeration))
 
     def rename_column(self, schema, table_name, column_name, new_column_name):
         query = sqlbuilder.SQL("ALTER TABLE {schema}.{table} RENAME COLUMN {column_name} TO {new_column_name}").format(
@@ -2093,7 +2481,7 @@ class Introspect:
             table=sqlbuilder.Identifier(table_name),
             column_name=sqlbuilder.Identifier(column_name),
             new_column_name=sqlbuilder.Identifier(new_column_name))
-        self.cursor.execute(query,  [])
+        self._columns_ddl(schema, table_name, query)
 
     def add_column(self, schema, table_name, column_name, sql_type, nullable=True, default=None):
         """
@@ -2118,7 +2506,24 @@ class Introspect:
             sql_type=sqlbuilder.SQL(data_type),
             nullable=nullable_query,
             default=default_query)
-        self.cursor.execute(query,  [])
+        self._columns_ddl(schema, table_name, query)
+
+    def alter_column_to_text(self, schema, table_name, column_name):
+        """
+        Convert an existing column to character varying, casting current values to text.
+        Used when applying an enumeration to a numeric (or other non-text) column.
+        """
+        query = sqlbuilder.SQL(
+            "ALTER TABLE {schema}.{table} "
+            "ALTER COLUMN {column} TYPE character varying "
+            "USING ({column})::text"
+        ).format(
+            schema=sqlbuilder.Identifier(schema),
+            table=sqlbuilder.Identifier(table_name),
+            column=sqlbuilder.Identifier(column_name),
+        )
+        self._columns_ddl(schema, table_name, query)
+
     """
     def allowed_conversion(self, new_type, old_type):
         " ""
@@ -2169,7 +2574,11 @@ class Introspect:
         self.cursor.execute(query,  [])
     """
 
-    def get_unique_values(self, schema, table_name, column_name, where=None):
+    def get_unique_values(self, schema, table_name, column_name, where=None, limit=None):
+        """
+        Valores distintos (como texto, sin nulos) ordenados. Con limit se leen como
+        mucho limit filas: los nulos van al final, así que solo pueden ocupar la última.
+        """
         values = []
 
         if not where:
@@ -2182,7 +2591,11 @@ class Introspect:
                 column_name=sqlbuilder.Identifier(column_name),
                 where=where
             )
-            self.cursor.execute(query,  [])
+            params = []
+            if limit is not None:
+                query = query + sqlbuilder.SQL(" LIMIT %s")
+                params.append(int(limit))
+            self.cursor.execute(query, params)
             rows = self.cursor.fetchall()
             for row in rows:
                 if row[0] is not None:

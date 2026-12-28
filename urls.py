@@ -1,7 +1,22 @@
 from django.urls import path
 from gvsigol_services import views as services_views
+from gvsigol_services import calculated_fields
+from gvsigol_services.download_api import (
+    DownloadLayersView,
+    DownloadClipLayersView,
+    DownloadClipLayerValuesView,
+    DownloadLayerDescriptionView,
+    download_featurelist,
+)
 
 urlpatterns = [
+    path('api/v1/download/layers/', DownloadLayersView.as_view(), name='api_download_layers'),
+    path('api/v1/download/layers/<int:layer_id>/description/', DownloadLayerDescriptionView.as_view(), name='api_download_layer_description'),
+    path('api/v1/download/layers/<int:layer_id>/featurelist/', download_featurelist, name='api_download_layer_featurelist'),
+    path('api/v1/download/clip-layers/', DownloadClipLayersView.as_view(), name='api_download_clip_layers'),
+    path('api/v1/download/clip-layers/<int:entry_id>/values/', DownloadClipLayerValuesView.as_view(), name='api_download_clip_layer_values'),
+    path('download_clip_fields/', services_views.download_clip_fields, name='download_clip_fields'),
+
     path('server_list/', services_views.server_list, name='server_list'),
     path('server_add/', services_views.server_add, name='server_add'),
     path('server_delete/<int:svid>/', services_views.server_delete, name='server_delete'),
@@ -17,8 +32,13 @@ urlpatterns = [
     path('datastore_add/', services_views.datastore_add, name='datastore_add'),
     path('datastore_update/<int:datastore_id>/', services_views.datastore_update, name='datastore_update'),
     path('datastore_delete/<int:dsid>/', services_views.datastore_delete, name='datastore_delete'),
+    path('datastore_resources/<int:datastore_id>/', services_views.datastore_resources, name='datastore_resources'),
+    path('datastore_resources/<int:datastore_id>/trash/', services_views.datastore_resources_trash, name='datastore_resources_trash'),
+    path('datastore_trash/<int:trashed_id>/restore/', services_views.trashed_resource_restore, name='trashed_resource_restore'),
+    path('datastore_trash/<int:trashed_id>/purge/', services_views.trashed_resource_purge, name='trashed_resource_purge'),
     path('backend_datastore_list/', services_views.backend_datastore_list, name='backend_datastore_list'),
     path('backend_resource_list_available/', services_views.backend_resource_list_available, name='backend_resource_list_available'),
+    path('backend_resource_is_view/', services_views.backend_resource_is_view, name='backend_resource_is_view'),
     path('backend_resource_list_configurable/', services_views.backend_resource_list_configurable, name='backend_resource_list_configurable'),
     path('backend_resource_list/', services_views.backend_resource_list, name='backend_resource_list'),
     path('backend_fields_list/', services_views.backend_fields_list, name='backend_fields_list'),
@@ -28,6 +48,7 @@ urlpatterns = [
     path('layer_add/<int:layergroup_id>/', services_views.layer_add_with_group, name='layer_add_with_group'),
     path('layer_update/<int:layer_id>/', services_views.layer_update, name='layer_update'),
     path('layer_delete/<int:layer_id>/', services_views.layer_delete, name='layer_delete'),
+    path('layer_delete_table_info/<int:layer_id>/', services_views.layer_delete_table_info, name='layer_delete_table_info'),
     path('layer_config/<int:layer_id>/', services_views.layer_config, name='layer_config'),
     path('convert_to_enumerate/', services_views.convert_to_enumerate, name='convert_to_enumerate'),
     path('layer_refresh_conf/<int:layer_id>/', services_views.layer_refresh_conf, name='layer_refresh_conf'),
@@ -108,6 +129,7 @@ urlpatterns = [
     path('api/layer_trigger/assign/', services_views.layer_trigger_assign, name='layer_trigger_assign'),
     path('api/layer_trigger/remove/', services_views.layer_trigger_remove, name='layer_trigger_remove'),
     path('api/layer_trigger/toggle/', services_views.layer_trigger_toggle, name='layer_trigger_toggle'),
+    path('api/layer_trigger/history_config/', services_views.layer_trigger_history_config, name='layer_trigger_history_config'),
     path('api/field_add_with_trigger/', services_views.field_add_with_trigger, name='field_add_with_trigger'),
     
     # Connection Trigger utilities
@@ -127,6 +149,12 @@ urlpatterns = [
     path('get_field_format/', services_views.get_field_format, name='get_field_format'),
     path('db_delete_field_format/', services_views.db_delete_field_format, name='db_delete_field_format'),
     path('db_field_add/', services_views.db_add_field, name='db_field_add'),
+    path('api/calculated_field/joinable_layers/', calculated_fields.calculated_field_joinable_layers, name='calculated_field_joinable_layers'),
+    path('api/calculated_field/suggest_unit/', calculated_fields.calculated_field_suggest_unit, name='calculated_field_suggest_unit'),
+    path('api/calculated_field/join_cardinality/', calculated_fields.calculated_field_join_cardinality, name='calculated_field_join_cardinality'),
+    path('api/calculated_field/validate/', calculated_fields.calculated_field_validate, name='calculated_field_validate'),
+    path('api/calculated_field/create/', calculated_fields.calculated_field_create, name='calculated_field_create'),
+    path('api/calculated_field/temporary/', calculated_fields.calculated_field_temporary, name='calculated_field_temporary'),
     path('db_fill_link_field/', services_views.db_fill_link_field, name='db_fill_link_field'),
     path('sqlview_list/', services_views.sqlview_list, name='sqlview_list'),
     path('sqlview_add/', services_views.sqlview_add, name='sqlview_add'),

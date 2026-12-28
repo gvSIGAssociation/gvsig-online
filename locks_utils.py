@@ -59,7 +59,7 @@ def add_layer_lock(layer_name, request, ws_name=None, lock_type=LayerLock.GEOPOR
 def get_layer_lock(workspace_name, layer_name, request, check_writable=False, lock_type=None):
     try:
         layer = Layer.objects.get(name=layer_name, datastore__workspace__name=workspace_name)
-        if check_writable and not can_write_layer(layer, request):
+        if check_writable and not can_write_layer(request, layer):
             raise PermissionDenied    
     except Layer.DoesNotExist:
         raise PermissionDenied

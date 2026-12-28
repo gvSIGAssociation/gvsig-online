@@ -1,0 +1,69 @@
+{% load i18n static %}{% comment %}
+Efectos de presentación de una capa externa (gvsigol_services.layer_effects).
+Variables: layer_effects (form_values(): todos los efectos con su valor) y
+layer_effects_preview (URL de la imagen de muestra). El campo oculto effects_form indica al
+backend que el formulario trae la sección; sin él se conservan los efectos guardados.
+{% endcomment %}{% if layer_effects %}
+<link rel="stylesheet" href="{% static "css/gol-layer-effects.css" %}">
+<section class="gol-fx" id="layer-effects" aria-labelledby="layer-effects-title">
+	<input type="hidden" name="effects_form" value="1">
+	<div class="gol-fx__head">
+		<h2 class="gol-fx__title" id="layer-effects-title"><i class="fa fa-adjust" aria-hidden="true"></i>{% trans "Display effects" context "effects" %}</h2>
+		<p class="gol-fx__lead">{% trans "Soften a base map so the thematic layers stand out. Applied in the 2D viewer; in 3D without night mode or blending; not printed." context "effects" %}</p>
+		<button type="button" class="gol-fx__reset" id="layer-effects-reset">{% trans "Reset" context "effects" %}</button>
+	</div>
+	<div class="gol-fx__body">
+		<div class="gol-fx__controls">
+			<div class="gol-fx__row">
+				<label for="effect_grayscale">{% trans "Grayscale" context "effects" %}</label>
+				<input type="range" name="effect_grayscale" id="effect_grayscale" min="0" max="100" step="5" value="{{ layer_effects.grayscale }}" data-default="0">
+				<output for="effect_grayscale" data-unit="%">{{ layer_effects.grayscale }}%</output>
+			</div>
+			<div class="gol-fx__row">
+				<label for="effect_brightness">{% trans "Brightness" context "effects" %}</label>
+				<input type="range" name="effect_brightness" id="effect_brightness" min="30" max="170" step="5" value="{{ layer_effects.brightness }}" data-default="100">
+				<output for="effect_brightness" data-unit="%">{{ layer_effects.brightness }}%</output>
+			</div>
+			<div class="gol-fx__row">
+				<label for="effect_contrast">{% trans "Contrast" context "effects" %}</label>
+				<input type="range" name="effect_contrast" id="effect_contrast" min="30" max="170" step="5" value="{{ layer_effects.contrast }}" data-default="100">
+				<output for="effect_contrast" data-unit="%">{{ layer_effects.contrast }}%</output>
+			</div>
+			<div class="gol-fx__row">
+				<label for="effect_saturate">{% trans "Saturation" context "effects" %}</label>
+				<input type="range" name="effect_saturate" id="effect_saturate" min="0" max="200" step="5" value="{{ layer_effects.saturate }}" data-default="100">
+				<output for="effect_saturate" data-unit="%">{{ layer_effects.saturate }}%</output>
+			</div>
+			<div class="gol-fx__row">
+				<label for="effect_opacity">{% trans "Opacity" context "effects" %}</label>
+				<input type="range" name="effect_opacity" id="effect_opacity" min="10" max="100" step="5" value="{{ layer_effects.opacity }}" data-default="100">
+				<output for="effect_opacity" data-unit="%">{{ layer_effects.opacity }}%</output>
+			</div>
+			<div class="gol-fx__row gol-fx__row--select">
+				<label for="effect_blend">{% trans "Blend mode" context "effects" %}</label>
+				<select name="effect_blend" id="effect_blend" class="form-control" data-default="normal">
+					<option value="normal"{% if layer_effects.blend == "normal" %} selected{% endif %}>{% trans "Normal" context "effects" %}</option>
+					<option value="multiply"{% if layer_effects.blend == "multiply" %} selected{% endif %}>{% trans "Multiply (relief over another map)" context "effects" %}</option>
+					<option value="screen"{% if layer_effects.blend == "screen" %} selected{% endif %}>{% trans "Screen" context "effects" %}</option>
+					<option value="overlay"{% if layer_effects.blend == "overlay" %} selected{% endif %}>{% trans "Overlay" context "effects" %}</option>
+					<option value="soft-light"{% if layer_effects.blend == "soft-light" %} selected{% endif %}>{% trans "Soft light" context "effects" %}</option>
+					<option value="darken"{% if layer_effects.blend == "darken" %} selected{% endif %}>{% trans "Darken" context "effects" %}</option>
+					<option value="lighten"{% if layer_effects.blend == "lighten" %} selected{% endif %}>{% trans "Lighten" context "effects" %}</option>
+				</select>
+			</div>
+			<div class="gol-fx__row gol-fx__row--check form-group">
+				<input type="checkbox" name="effect_night" id="effect_night" value="1"{% if layer_effects.night %} checked{% endif %}>
+				<label for="effect_night">{% trans "Night mode (inverts the colours: a dark map from a light one)" context "effects" %}</label>
+			</div>
+			<p class="gol-fx__hint">{% trans "Blend modes only change the result when the layer is above another one (for example, relief above a base map)." context "effects" %}</p>
+		</div>
+		<figure class="gol-fx__preview">
+			<div class="gol-fx__preview-frame">
+				<img id="layer-effects-preview" src="{{ layer_effects_preview }}" alt="">
+			</div>
+			<figcaption>{% trans "Approximate preview" context "effects" %}</figcaption>
+		</figure>
+	</div>
+</section>
+<script src="{% static "js/golLayerEffects.js" %}"></script>
+{% endif %}
