@@ -717,15 +717,11 @@ msgid "Write parameters as JSON (optional). Example:"
 msgstr "Escriu els paràmetres en JSON (opcional). Exemple:"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:625
-#, fuzzy
-#| msgid "Send e-mail after process finishes correctly"
 
 msgid "Send to endpoint after process finishes correctly"
 msgstr "Envia a l'endpoint quan el procés finalitzi correctament"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:632
-#, fuzzy
-#| msgid "Send e-mail if process fails"
 
 msgid "Send to endpoint if process fails"
 msgstr "Envia a l'endpoint si el procés falla"
@@ -857,11 +853,9 @@ msgid "Rename Attribute"
 msgstr "Reanomena Atribut"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:67
-#, fuzzy
-#| msgid "Status"
 
 msgid "Statistics"
-msgstr "Estat"
+msgstr "Estadístiques"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:72
 
@@ -1060,11 +1054,9 @@ msgstr ""
 
 #: gvsigol_plugin_geoetl/templates/etl.html:332
 #: gvsigol_plugin_geoetl/templates/etl.html:339
-#, fuzzy
-#| msgid "DB Connection"
 
 msgid "Add Connection"
-msgstr "Connexió a BBDD"
+msgstr "Afegir connexió"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:342
 
@@ -1162,19 +1154,15 @@ msgid "Entities with website in SEDIPUALB@"
 msgstr ""
 
 #: gvsigol_plugin_geoetl/templates/etl.html:544
-#, fuzzy
-#| msgid "Get attributes"
 
 msgid "Get entities"
-msgstr "Obtenir atributs"
+msgstr "Obtenir entitats"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:563
 #: gvsigol_plugin_geoetl/templates/etl.html:581
-#, fuzzy
-#| msgid "Password:"
 
 msgid "Password"
-msgstr "Contrasenya:"
+msgstr "Contrasenya"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:574
 
@@ -1234,11 +1222,9 @@ msgid "Edit permission"
 msgstr "Permís per editar"
 
 #: gvsigol_plugin_geoetl/templates/geoetl_workspaces_permissions.html:34
-#, fuzzy
-#| msgid "Execute permission"
 
 msgid "Restricted edition permission"
-msgstr "Permís per executar"
+msgstr "Permís d'edició restringit"
 
 #: gvsigol_plugin_geoetl/templates/geoetl_workspaces_permissions.html:40
 
@@ -1263,7 +1249,6 @@ msgstr "Tancar sense guardar"
 msgid "Apply"
 msgstr "Aplicar"
 
-#, fuzzy
 #~| msgid "Save"
 #~ msgid "Save TTL"
 #~ msgstr "Guardar"
