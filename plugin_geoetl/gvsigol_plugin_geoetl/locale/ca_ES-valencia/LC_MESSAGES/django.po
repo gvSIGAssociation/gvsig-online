@@ -65,11 +65,9 @@ msgstr "Estat"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:34
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:36
-#, fuzzy
-#| msgid "Intersection"
 
 msgid "Last execution"
-msgstr "Intersecció"
+msgstr "Última execució"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:35
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_concat_workspaces.html:140
@@ -525,32 +523,24 @@ msgid "Set time (in hours)"
 msgstr ""
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:330
-#, fuzzy
-#| msgid "Clean temporal tables"
 
 msgid "Hours to keep temporary tables"
-msgstr "Netejar taules temporals"
+msgstr "Hores que es conserven les taules temporals"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:336
-#, fuzzy
-#| msgid "Clean temporal tables"
 
 msgid "Clean temporary tables now"
-msgstr "Netejar taules temporals"
+msgstr "Netejar ara les taules temporals"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:339
-#, fuzzy
-#| msgid "Clean temporal tables"
 
 msgid "Clean temporary tables"
 msgstr "Netejar taules temporals"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:347
-#, fuzzy
-#| msgid "Save"
 
 msgid "Save time"
-msgstr "Guardar"
+msgstr "Guardar el temps"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:371
 
@@ -585,16 +575,12 @@ msgstr "Paràmetres d'usuari"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:415
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:555
-#, fuzzy
-#| msgid "Schemas"
 
 msgid "Schedule e-mails"
-msgstr "Esquemes"
+msgstr "Programar correus electrònics"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:416
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:617
-#, fuzzy
-#| msgid "SQL Parameters"
 
 msgid "Endpoint Parameters"
 msgstr "Paràmetres de l'endpoint"
@@ -702,11 +688,9 @@ msgid "Attributes"
 msgstr "Atributs"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:561
-#, fuzzy
-#| msgid "Get schemas"
 
 msgid "Get e-mails"
-msgstr "Obtenir esquemes"
+msgstr "Obtenir correus electrònics"
 
 #: gvsigol_plugin_geoetl/templates/dashboard_geoetl_workspaces_list.html:584
 
@@ -975,11 +959,9 @@ msgid "WKT to Geometry"
 msgstr "WKT a Geometria"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:97
-#, fuzzy
-#| msgid "Geometric Transformers"
 
 msgid "Geostatistical Transformers"
-msgstr "Transformadors geomètrics"
+msgstr "Transformadors geoestadístics"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:99
 
@@ -1073,11 +1055,9 @@ msgstr ""
 
 #: gvsigol_plugin_geoetl/templates/etl.html:332
 #: gvsigol_plugin_geoetl/templates/etl.html:339
-#, fuzzy
-#| msgid "DB Connection"
 
 msgid "Add Connection"
-msgstr "Connexió a BBDD"
+msgstr "Afegir connexió"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:342
 
@@ -1138,11 +1118,9 @@ msgid "Server"
 msgstr ""
 
 #: gvsigol_plugin_geoetl/templates/etl.html:468
-#, fuzzy
-#| msgid "Database:"
 
 msgid "Database"
-msgstr "Base de dades:"
+msgstr "Base de dades"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:474
 
@@ -1177,19 +1155,15 @@ msgid "Entities with website in SEDIPUALB@"
 msgstr ""
 
 #: gvsigol_plugin_geoetl/templates/etl.html:544
-#, fuzzy
-#| msgid "Get attributes"
 
 msgid "Get entities"
-msgstr "Obtenir atributs"
+msgstr "Obtenir entitats"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:563
 #: gvsigol_plugin_geoetl/templates/etl.html:581
-#, fuzzy
-#| msgid "Password:"
 
 msgid "Password"
-msgstr "Contrasenya:"
+msgstr "Contrasenya"
 
 #: gvsigol_plugin_geoetl/templates/etl.html:574
 
@@ -1249,11 +1223,9 @@ msgid "Edit permission"
 msgstr "Permís per editar"
 
 #: gvsigol_plugin_geoetl/templates/geoetl_workspaces_permissions.html:34
-#, fuzzy
-#| msgid "Execute permission"
 
 msgid "Restricted edition permission"
-msgstr "Permís per executar"
+msgstr "Permís d'edició restringit"
 
 #: gvsigol_plugin_geoetl/templates/geoetl_workspaces_permissions.html:40
 
