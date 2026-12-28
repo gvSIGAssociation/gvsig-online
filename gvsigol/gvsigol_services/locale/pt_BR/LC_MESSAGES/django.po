@@ -776,12 +776,8 @@ msgid "Users"
 msgstr "Usuários"
 
 #: shp2postgis.py:93
-msgid ""
-"gvSIG Online only supports overwriting/appending tables with primary key "
-"named ogc_fid due to the version of gdal/ogr installed on the server."
-msgstr ""
-"gvSIG Online só suporta sobrescrever/anexar tabelas com chave primária "
-"chamada ogc_fid devido à versão de gdal/ogr instalada no servidor."
+msgid "Only tables with a primary key named ogc_fid can be overwritten or appended to, due to the version of gdal/ogr installed on the server."
+msgstr "Só é possível sobrescrever ou acrescentar a tabelas com chave primária chamada ogc_fid, devido à versão do gdal/ogr instalada no servidor."
 
 #: shp2postgis.py:149
 #, python-brace-format
@@ -2984,12 +2980,8 @@ msgstr ""
 "Um grupo de camadas: é exibido como uma pasta no sumário do visualizador."
 
 msgctxt "services"
-msgid ""
-"A map server (GeoServer) and its nodes, where the layers of gvSIG Online are"
-" published."
-msgstr ""
-"Um servidor de mapas (GeoServer) e seus nós, onde as camadas do gvSIG Online"
-" são publicadas."
+msgid "A map server (GeoServer) and its nodes, where the layers of the platform are published."
+msgstr "Um servidor de mapas (GeoServer) e seus nós, onde as camadas da plataforma são publicadas."
 
 msgctxt "services"
 msgid ""
@@ -4989,3 +4981,12 @@ msgstr "Você deve informar um nome para a enumeração"
 #: gvsigol_services/templates/layer_update.html:226
 msgid "Update interval (seconds, minimum 30)"
 msgstr "Intervalo de atualização (segundos, mínimo 30)"
+
+#: gvsigol_services/templates/datastore_list.html:197
+msgid "This datastore uses the protected schema \"public\". The schema cannot be deleted. The datastore can be removed from the platform without affecting the database schema."
+msgstr "Este armazém de dados usa o esquema protegido \"public\". O esquema não pode ser excluído. O armazém de dados pode ser removido da plataforma sem afetar o esquema do banco de dados."
+
+#: gvsigol_services/views.py:937
+#, python-format
+msgid "The schema \"%(schema)s\" is a protected system schema and cannot be deleted. Uncheck the schema deletion option to remove the datastore from the platform only."
+msgstr "O esquema \"%(schema)s\" é um esquema de sistema protegido e não pode ser excluído. Desmarque a opção de excluir o esquema para remover o armazém de dados somente da plataforma."

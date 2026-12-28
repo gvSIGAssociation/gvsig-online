@@ -29,7 +29,7 @@
 	var CLOSE_SECONDS = 10;
 	var FINISHED = ['SUCCESS', 'FAILURE', 'REVOKED'];
 
-	document.title = t('uploadsTitle') + ' · gvSIG Online';
+	document.title = t('uploadsTitle') + ' · ' + document.title;	// el <title> de la plantilla es GVSIGOL_NAME
 
 	function extOf(name) {
 		var parts = String(name).split('.');

@@ -1389,8 +1389,8 @@ msgstr "Kategoriedaten"
 
 #: templates/library_add.html
 msgctxt "symbology"
-msgid "Create a color ramp library from a file exported from gvSIG Online."
-msgstr "Erstellen Sie eine Farbverlaufsbibliothek aus einer aus gvSIG Online exportierten Datei."
+msgid "Create a color ramp library from a file exported from the platform."
+msgstr "Erstellen Sie eine Farbverlaufsbibliothek aus einer aus der Plattform exportierten Datei."
 
 #: templates/library_add.html
 msgctxt "symbology"
@@ -1399,8 +1399,8 @@ msgstr "Erstellen Sie einen Layerstil aus einer SLD-Datei."
 
 #: templates/library_add.html
 msgctxt "symbology"
-msgid "Create a symbol library from a file exported from gvSIG Online."
-msgstr "Erstellen Sie eine Symbolbibliothek aus einer aus gvSIG Online exportierten Datei."
+msgid "Create a symbol library from a file exported from the platform."
+msgstr "Erstellen Sie eine Symbolbibliothek aus einer aus der Plattform exportierten Datei."
 
 #: templates/library_add.html
 msgctxt "symbology"
@@ -1434,8 +1434,8 @@ msgstr "Farbverlaufsbibliothek importieren"
 
 #: templates/library_add.html
 msgctxt "symbology"
-msgid "Labels exported from gvSIG Online keep their advanced options."
-msgstr "Aus gvSIG Online exportierte Beschriftungen behalten ihre erweiterten Optionen."
+msgid "Labels exported from the platform keep their advanced options."
+msgstr "Aus der Plattform exportierte Beschriftungen behalten ihre erweiterten Optionen."
 
 #: templates/library_add.html
 msgctxt "symbology"
@@ -1666,8 +1666,8 @@ msgstr "Erweiterte Symbole werden als klassische Symbole exportiert (Form, Farbe
 
 #: templates/library_update.html templates/library_list.html
 msgctxt "symbology"
-msgid "Earlier versions of gvSIG Online cannot import advanced symbols correctly. If the library is for one of them, export it for earlier versions: advanced symbols become classic symbols (shape, colours and dashes)."
-msgstr "Frühere Versionen von gvSIG Online können erweiterte Symbole nicht korrekt importieren. Ist die Bibliothek für eine davon bestimmt, exportieren Sie sie für frühere Versionen: Erweiterte Symbole werden zu klassischen Symbolen (Form, Farben und Strichmuster)."
+msgid "Earlier versions of the platform cannot import advanced symbols correctly. If the library is for one of them, export it for earlier versions: advanced symbols become classic symbols (shape, colours and dashes)."
+msgstr "Frühere Versionen der Plattform können erweiterte Symbole nicht korrekt importieren. Ist die Bibliothek für eine davon bestimmt, exportieren Sie sie für frühere Versionen: Erweiterte Symbole werden zu klassischen Symbolen (Form, Farben und Strichmuster)."
 
 #: templates/library_update.html templates/library_list.html
 msgctxt "symbology"
@@ -1676,10 +1676,10 @@ msgstr "Für frühere Versionen exportieren"
 
 #: templates/library_update.html
 msgctxt "symbology"
-msgid "This library has %(counter)s symbol with advanced symbology. Earlier versions of gvSIG Online cannot import it correctly: to use the library there, export it for earlier versions."
-msgid_plural "This library has %(counter)s symbols with advanced symbology. Earlier versions of gvSIG Online cannot import them correctly: to use the library there, export it for earlier versions."
-msgstr[0] "Diese Bibliothek enthält %(counter)s Symbol mit erweiterter Symbologie. Frühere Versionen von gvSIG Online können es nicht korrekt importieren: Um die Bibliothek dort zu verwenden, exportieren Sie sie für frühere Versionen."
-msgstr[1] "Diese Bibliothek enthält %(counter)s Symbole mit erweiterter Symbologie. Frühere Versionen von gvSIG Online können sie nicht korrekt importieren: Um die Bibliothek dort zu verwenden, exportieren Sie sie für frühere Versionen."
+msgid "This library has %(counter)s symbol with advanced symbology. Earlier versions of the platform cannot import it correctly: to use the library there, export it for earlier versions."
+msgid_plural "This library has %(counter)s symbols with advanced symbology. Earlier versions of the platform cannot import them correctly: to use the library there, export it for earlier versions."
+msgstr[0] "Diese Bibliothek enthält %(counter)s Symbol mit erweiterter Symbologie. Frühere Versionen der Plattform können es nicht korrekt importieren: Um die Bibliothek dort zu verwenden, exportieren Sie sie für frühere Versionen."
+msgstr[1] "Diese Bibliothek enthält %(counter)s Symbole mit erweiterter Symbologie. Frühere Versionen der Plattform können sie nicht korrekt importieren: Um die Bibliothek dort zu verwenden, exportieren Sie sie für frühere Versionen."
 
 #: gvsigol_symbology/editor_service.py
 msgid "GeoServer could not set the default style"

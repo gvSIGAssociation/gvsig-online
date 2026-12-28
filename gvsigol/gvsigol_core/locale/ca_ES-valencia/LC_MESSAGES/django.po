@@ -2554,10 +2554,8 @@ msgid "Package reports"
 msgstr "Informes de paquets"
 
 #: gvsigol_core/templates/project_list.html:709
-msgid ""
-"Select a project package file (.zip) exported from another gvSIG Online "
-"server."
-msgstr "Seleccioneu un fitxer de paquet de projecte (.zip) exportat des d'un altre servidor gvSIG Online."
+msgid "Select a project package file (.zip) exported from another server."
+msgstr "Seleccioneu un fitxer de paquet de projecte (.zip) exportat des d'un altre servidor."
 
 #: gvsigol_core/templates/project_list.html:711
 msgid "Package file"

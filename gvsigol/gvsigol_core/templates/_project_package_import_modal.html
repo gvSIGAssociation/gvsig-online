@@ -11,7 +11,7 @@
 			<form method="post" action="{% url 'project_package_import' %}" enctype="multipart/form-data" id="form-import-project-package">
 				{% csrf_token %}
 				<div class="modal-body">
-					<p class="pp-dialog-lead">{% trans "Select a project package file (.zip) exported from another gvSIG Online server." %}</p>
+					<p class="pp-dialog-lead">{% trans "Select a project package file (.zip) exported from another server." %}</p>
 					<div class="pp-drop" id="pp-import-drop">
 						<i class="fa fa-file-archive-o" aria-hidden="true"></i>
 						<span class="pp-drop-title">{% trans "Package file" %}</span>

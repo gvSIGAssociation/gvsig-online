@@ -265,3 +265,9 @@ msgstr "Concluído"
 
 msgid "Done with warnings"
 msgstr "Concluído com avisos"
+
+msgid "The uploads go on in a separate window, so you can use the rest of the platform."
+msgstr "Os envios continuam em uma janela separada, e você pode usar o restante da plataforma."
+
+msgid "Keep this window open while uploading. You can go on working in the platform."
+msgstr "Mantenha esta janela aberta durante o envio. Você pode continuar trabalhando na plataforma."
