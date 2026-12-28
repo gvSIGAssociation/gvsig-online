@@ -98,6 +98,9 @@ LineSymbolizer.prototype.getStrokeTabUI = function() {
 LineSymbolizer.prototype.decorationUI = function(key, shapes, along) {
 	var d = this.symbolOptions[key] || SymbolOptions.decoration(shapes[0], along ? 10 : 12, along ? 20 : undefined);
 	var path = 'opt:' + key;
+	if (this.symbolOptions[key] && $.inArray(d.shape, shapes) < 0 && SymbolOptions.shapeInfo(d.shape)) {
+		shapes = shapes.concat([d.shape]);
+	}
 	var ui = SymbolOptions.ui.shapeChoice(path + '.shape', symoptT('Shape'), shapes, this.symbolOptions[key] ? d.shape : 'none', true);
 	var fields = [
 		SymbolOptions.ui.number('deco-' + key + '-size', path + '.size', gettext('Size'), d.size, 1, 100, 0.5, 'px', path),
