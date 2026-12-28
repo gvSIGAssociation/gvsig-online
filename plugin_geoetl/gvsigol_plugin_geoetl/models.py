@@ -1,4 +1,8 @@
 import uuid
+try:
+    from django.db.models import JSONField
+except ImportError:
+    from django_jsonfield_backport.models import JSONField
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -104,7 +108,7 @@ class ETLstatus(models.Model):
     visualizer_session_id = models.UUIDField(null=True, blank=True)
     celery_task_id = models.CharField(max_length=250, null=True, blank=True, default='')
     # Filas que han salido por cada puerto en la ejecución en curso o la última (etl_rowcount).
-    node_counts = models.JSONField(null=True, blank=True)
+    node_counts = JSONField(null=True, blank=True)
 
     
     class Meta:
@@ -156,7 +160,7 @@ class ETLrun(models.Model):
     ended_at = models.DateTimeField(null=True, blank=True)
     status = models.CharField(max_length=50, default='Running')
     message = models.TextField(blank=True, default='')
-    node_counts = models.JSONField(null=True, blank=True)
+    node_counts = JSONField(null=True, blank=True)
 
     class Meta:
         ordering = ['-started_at', '-id']
