@@ -7202,3 +7202,25 @@ msgstr "percentatge"
 msgctxt "unit dimension"
 msgid "currency ({0})"
 msgstr "moneda ({0})"
+
+#, python-brace-format
+msgid "The access rule '{rule}' could not be applied in GeoServer (status {status})"
+msgstr "No s'ha pogut aplicar la regla d'accés '{rule}' en GeoServer (estat {status})"
+
+msgid "the layer could not be deleted from GeoServer"
+msgstr "no s'ha pogut esborrar la capa de GeoServer"
+
+msgid "its access has been restricted to the administrator"
+msgstr "l'accés s'ha restringit a l'administrador"
+
+msgid "its access could not be restricted, so it may be public"
+msgstr "no s'ha pogut restringir l'accés, de manera que pot ser pública"
+
+msgid "the layer could not be deleted from the database"
+msgstr "no s'ha pogut esborrar la capa de la base de dades"
+
+msgid "WARNING: Rollback failed"
+msgstr "AVÍS: no s'ha pogut desfer la publicació"
+
+msgid "The permissions of the layer could not be applied in GeoServer. Its previous access rules may still be active: save the layer again."
+msgstr "No s'han pogut aplicar els permisos de la capa en GeoServer. És possible que continuen actives les regles d'accés anteriors: torneu a guardar la capa."

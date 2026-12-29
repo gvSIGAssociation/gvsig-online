@@ -5478,3 +5478,25 @@ msgstr "percentagem"
 msgctxt "unit dimension"
 msgid "currency ({0})"
 msgstr "moeda ({0})"
+
+#, python-brace-format
+msgid "The access rule '{rule}' could not be applied in GeoServer (status {status})"
+msgstr "Não foi possível aplicar a regra de acesso '{rule}' no GeoServer (estado {status})"
+
+msgid "the layer could not be deleted from GeoServer"
+msgstr "não foi possível eliminar a camada do GeoServer"
+
+msgid "its access has been restricted to the administrator"
+msgstr "o acesso foi restringido ao administrador"
+
+msgid "its access could not be restricted, so it may be public"
+msgstr "não foi possível restringir o acesso, pelo que pode ser pública"
+
+msgid "the layer could not be deleted from the database"
+msgstr "não foi possível eliminar a camada da base de dados"
+
+msgid "WARNING: Rollback failed"
+msgstr "AVISO: não foi possível desfazer a publicação"
+
+msgid "The permissions of the layer could not be applied in GeoServer. Its previous access rules may still be active: save the layer again."
+msgstr "Não foi possível aplicar as permissões da camada no GeoServer. As regras de acesso anteriores podem continuar ativas: volte a guardar a camada."

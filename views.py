@@ -1658,8 +1658,25 @@ def backend_fields_list(request):
     return HttpResponseBadRequest()
 
 
+def _protect_resource(server, workspace_name, name, force=False):
+    """
+    Restringe un recurso de GeoServer al administrador. Devuelve False si el servicio
+    de autorización del servidor no lo permite.
+    """
+    authz = server.getAuthorizationService()
+    if not hasattr(authz, 'protect_resource'):
+        logger.warning(f"{type(authz).__name__} cannot protect the resource '{workspace_name}:{name}' in advance")
+        return False
+    authz.protect_resource(server, workspace_name, name, force=force)
+    return True
+
+
 def do_add_layer(server, datastore, name, title, is_queryable, extraParams):
     workspace = datastore.workspace
+
+    # GeoServer da acceso público a las capas sin reglas: se restringe antes de publicarla.
+    # Los permisos definitivos se asignan después, con set_layer_permissions
+    _protect_resource(server, workspace.name, name)
 
     # first create the resource on the backend
     server.createResource(
@@ -1671,13 +1688,117 @@ def do_add_layer(server, datastore, name, title, is_queryable, extraParams):
     )
 
     if datastore.type != 'e_WMS' and datastore.type != 'c_ImageMosaic':
-        server.setQueryable(
-            workspace.name,
-            datastore.name,
-            datastore.type,
-            name,
-            is_queryable
-        )
+        try:
+            server.setQueryable(
+                workspace.name,
+                datastore.name,
+                datastore.type,
+                name,
+                is_queryable
+            )
+        except Exception:
+            logger.error(f"Error configuring the new resource '{workspace.name}:{name}': it will be deleted")
+            # purge=False: se conserva la tabla o vista de la BD
+            server.deleteResource(workspace, datastore, Layer(name=name), purge=False)
+            raise
+
+
+def _rollback_layer_publication(server, datastore, name, layer, layer_group):
+    """
+    Deshace la publicación de una capa que ha fallado después de crear el recurso en
+    GeoServer. Conserva la tabla o vista de la BD. Si no se puede confirmar que la capa
+    se ha borrado de GeoServer, la deja restringida al administrador.
+
+    layer es el registro Layer, o None si no se llegó a crear. No lanza excepciones:
+    devuelve un mensaje con lo que no se ha podido deshacer, o None si todo ha ido bien.
+    """
+    workspace = datastore.workspace
+    layer_id = layer.pk if layer is not None else None
+    errors = []
+
+    # 1. Estilos
+    if layer_id is not None:
+        try:
+            server.deleteLayerStyles(layer)
+        except Exception:
+            logger.exception(f"Rollback of layer '{name}': could not delete the styles")
+
+    # 2. Recurso de GeoServer. deleteResource no informa de los errores: hay que comprobarlo
+    deleted = False
+    try:
+        server.deleteResource(workspace, datastore, layer if layer is not None else Layer(name=name), purge=False)
+        time.sleep(0.5)  # Pequeña espera para que GeoServer procese la eliminación
+        if server.is_layer_published(workspace.name, name):
+            # GeoServer no borra el recurso si la capa está en un grupo: borrar antes la capa.
+            # Nombre cualificado: puede haber capas homónimas en otros workspaces
+            catalog = server.getGsconfig()
+            catalog.delete(catalog.get_layer(workspace.name + ':' + name), purge=False, recurse=True)
+            time.sleep(0.5)
+        deleted = not server.is_layer_published(workspace.name, name)
+    except Exception:
+        logger.exception(f"Rollback of layer '{name}': error deleting the resource from GeoServer")
+
+    # 3. Si la capa sigue publicada (o no se sabe), que solo la vea el administrador
+    if not deleted:
+        errors.append(_("the layer could not be deleted from GeoServer"))
+        restricted = False
+        try:
+            restricted = _protect_resource(server, workspace.name, name, force=True)
+        except Exception:
+            logger.exception(f"Rollback of layer '{name}': could not restrict the access")
+        if restricted:
+            errors.append(_("its access has been restricted to the administrator"))
+        else:
+            errors.append(_("its access could not be restricted, so it may be public"))
+
+    # 4. Recargar el datastore para que el recurso vuelva a aparecer como disponible
+    try:
+        server.rest_catalog.datastore_reload(workspace.name, datastore.name, user=server.user, password=server.password)
+        time.sleep(2)
+    except Exception:
+        logger.exception(f"Rollback of layer '{name}': could not reload the datastore")
+
+    if layer_id is not None:
+        # 5. TOC de los proyectos
+        try:
+            core_utils.toc_remove_layer(layer)
+        except Exception:
+            logger.exception(f"Rollback of layer '{name}': could not remove the layer from the TOC")
+
+        # 6. Miniatura
+        try:
+            if layer.thumbnail and 'no_thumbnail.jpg' not in layer.thumbnail.name and os.path.isfile(layer.thumbnail.path):
+                os.remove(layer.thumbnail.path)
+        except Exception:
+            logger.exception(f"Rollback of layer '{name}': could not delete the thumbnail")
+
+        # 7. Registro de la BD
+        try:
+            Layer.objects.filter(pk=layer_id).delete()
+        except Exception:
+            logger.exception(f"Rollback of layer '{name}': could not delete the layer {layer_id} from the database")
+            errors.append(_("the layer could not be deleted from the database"))
+
+    # 8. Reglas de acceso: solo si la capa ya no existe, porque sin reglas sería pública
+    if deleted:
+        try:
+            server.deleteLayerRules(layer if layer is not None else Layer(name=name, datastore=datastore))
+        except Exception:
+            logger.exception(f"Rollback of layer '{name}': could not delete the access rules")
+
+    # 9. Grupo de capas: al borrar la capa, GeoServer ya la quita del grupo
+    if not deleted and layer_group is not None:
+        try:
+            server.createOrUpdateGeoserverLayerGroup(layer_group)
+        except Exception:
+            logger.exception(f"Rollback of layer '{name}': could not refresh the layer group")
+
+    if errors:
+        message = '; '.join(str(e) for e in errors)
+        logger.critical(f"Rollback of layer '{workspace.name}:{name}' (ID: {layer_id}) failed: {message}")
+        return message
+    logger.info(f"Rollback of layer '{workspace.name}:{name}' (ID: {layer_id}) completed")
+    return None
 
 def do_config_layer(server, layer, featuretype):
     layer_autoconfig(layer, featuretype)
@@ -1734,8 +1855,6 @@ def layer_add_with_group(request, layergroup_id):
     redirect_to_layergroup = request.GET.get('redirect')
     from_redirect = request.GET.get('from_redirect')
     project_id = request.GET.get('project_id')
-    test_rollback = request.GET.get('test_rollback') or request.POST.get('test_rollback')
-    logger.debug(f"DEBUG test_rollback: GET={request.GET.get('test_rollback')}, POST={request.POST.get('test_rollback')}, final={test_rollback}")
 
     if redirect_to_layergroup:
         if from_redirect:
@@ -1897,7 +2016,6 @@ def layer_add_with_group(request, layergroup_id):
                 do_add_layer(server, datastore, form.cleaned_data['name'], form.cleaned_data['title'], is_queryable, extraParams)
                 
                 newRecord = None
-                layer_id = None
                 try:
                     # Generar abstract estructurado si no existe
                     if not abstract:
@@ -1947,12 +2065,7 @@ def layer_add_with_group(request, layergroup_id):
                     newRecord.external_params = json.dumps(params)
 
                     newRecord.save()
-                    layer_id = newRecord.id
                     detailed_info_utils.save_data(newRecord, detailed_info_data)
-
-                    # EXCEPCIÓN ARTIFICIAL PARA PROBAR ROLLBACK
-                    if test_rollback == '1':
-                        raise Exception("TEST_ROLLBACK_1: Excepción artificial después de guardar en BD")
 
                     featuretype = {
                         'max_features': maxFeatures
@@ -1960,13 +2073,7 @@ def layer_add_with_group(request, layergroup_id):
 
                     utils.set_layer_permissions(newRecord, is_public, assigned_read_roles, assigned_write_roles, assigned_manage_roles)
 
-                    if test_rollback == '2':
-                        raise Exception("TEST_ROLLBACK_2: Excepción artificial después de configurar permisos")
-
                     do_config_layer(server, newRecord, featuretype)
-
-                    if test_rollback == '3':
-                        raise Exception("TEST_ROLLBACK_3: Excepción artificial después de configurar la capa")
 
                     if not download_clip.save_layer_clip_config(newRecord, request.POST, allow_download, is_public):
                         messages.warning(request, _('Only Polygon / MultiPolygon layers can be used as quick filters.'))
@@ -1983,162 +2090,14 @@ def layer_add_with_group(request, layergroup_id):
                     else:
                         to_url = back_url
                     return HttpResponseRedirect(to_url)
-                    
+
                 except Exception as layer_error:
-                    # ROLLBACK: Si falló en cualquier punto después de crear el recurso en el backend, eliminarlo
-                    layer_name = form.cleaned_data.get('name', 'unknown')
-                    logger.error(f"Error during layer creation/configuration for layer '{layer_name}' (ID: {layer_id}). Initiating rollback: {str(layer_error)}")
-                    rollback_failed = False
-                    rollback_error_msg = None
-                    layer_deleted_successfully = False
-                    
-                    try:
-                        # 1. Eliminar estilos primero
-                        if newRecord is not None and layer_id is not None:
-                            try:
-                                server.deleteLayerStyles(newRecord)
-                                logger.info(f"Styles deleted during rollback for layer '{layer_name}'")
-                            except Exception as style_error:
-                                logger.warning(f"Could not delete styles during rollback for layer '{layer_name}': {str(style_error)}")
-                        
-                        # 2. Eliminar el recurso de GeoServer (purge=False para preservar la vista/tabla de BD)
-                        # Nota: deleteResource puede fallar si el recurso está referenciado por un LayerGroup,
-                        # pero esto se maneja más abajo eliminando la capa primero
-                        try:
-                            if newRecord is None:
-                                temp_layer = Layer(
-                                    name=form.cleaned_data['name'],
-                                    datastore=datastore,
-                                    layer_group=layergroup
-                                )
-                                logger.debug(f"Deleting resource '{layer_name}' from backend (temp_layer, purge=False)")
-                                server.deleteResource(workspace, datastore, temp_layer, purge=False)
-                            else:
-                                logger.debug(f"Deleting resource '{layer_name}' from backend (newRecord, purge=False)")
-                                server.deleteResource(workspace, datastore, newRecord, purge=False)
-                            
-                            # Verificar que el recurso realmente se eliminó pq deleteResource siempre retorna true
-                            try:
-                                import time
-                                time.sleep(0.5)  # Pequeña espera para que GeoServer procese la eliminación
-                                catalog = server.getGsconfig()
-                                deleted_resource = catalog.get_resource(layer_name, datastore.name, workspace.name)
-                                if deleted_resource is None:
-                                    logger.info(f"Layer '{layer_name}' resource successfully deleted from backend during rollback (purge=False to preserve database view/table)")
-                                    layer_deleted_successfully = True
-                                else:
-                                    logger.warning(f"Resource '{layer_name}' still exists in GeoServer after deletion attempt during rollback")
-                                    # Si el recurso sigue existiendo, puede ser que esté referenciado por un LayerGroup
-                                    # Intentar eliminar la capa asociada primero
-                                    try:
-                                        # Nombre cualificado: puede haber capas homónimas en otros workspaces
-                                        layer_to_delete = catalog.get_layer(workspace.name + ':' + layer_name)
-                                        if layer_to_delete:
-                                            try:
-                                                catalog.delete(layer_to_delete, purge=False, recurse=True)
-                                                logger.warning(f"Successfully deleted layer '{layer_to_delete.name}' during rollback")
-                                                layer_deleted_successfully = True
-                                                time.sleep(0.5)
-
-                                                deleted_resource_check = catalog.get_resource(layer_name, datastore.name, workspace.name)
-                                                if deleted_resource_check is None:
-                                                    logger.info(f"Resource '{layer_name}' successfully deleted after removing layer during rollback")
-                                                else:
-                                                    logger.warning(f"Resource '{layer_name}' still exists after deleting layer during rollback (will be cleaned up automatically later)")
-                                            except Exception as layer_delete_error:
-                                                error_msg = str(layer_delete_error)
-                                                logger.warning(f"Could not delete layer '{layer_to_delete.name}' during rollback: {error_msg}")
-                                    except Exception as layer_search_error:
-                                        logger.warning(f"Could not search for layer during rollback: {str(layer_search_error)}")
-                            except Exception as verify_error:
-                                logger.debug(f"Could not verify resource deletion (this may be normal): {str(verify_error)}")
-                                
-                        except Exception as backend_error:
-                            logger.exception(f"Error deleting resource from backend during rollback for layer '{layer_name}': {str(backend_error)}")
-                            rollback_failed = True
-                            rollback_error_msg = f"Backend cleanup failed: {str(backend_error)}"
-                        
-                        # 3. Recargar el datastore para que el recurso aparezca como disponible de nuevo después del rollback
-                        try:
-                            server.rest_catalog.datastore_reload(workspace.name, datastore.name, user=server.user, password=server.password)
-                            logger.info(f"Datastore '{datastore.name}' reloaded during rollback for layer '{layer_name}' to refresh available resources list")
-                            # Esperar un poco más después de recargar el datastore
-                            import time
-                            time.sleep(2)
-                        except Exception as datastore_reload_error:
-                            logger.warning(f"Could not reload datastore during rollback for layer '{layer_name}': {str(datastore_reload_error)}")
-                        
-                        # 4. Eliminar de TOC
-                        if newRecord is not None and layer_id is not None:
-                            try:
-                                core_utils.toc_remove_layer(newRecord)
-                                logger.info(f"Layer removed from TOC during rollback for layer '{layer_name}'")
-                            except Exception as toc_error:
-                                logger.warning(f"Could not remove layer from TOC during rollback for layer '{layer_name}': {str(toc_error)}")
-                        
-                        # 5. Eliminar thumbnail
-                        if newRecord is not None and hasattr(newRecord, 'thumbnail') and newRecord.thumbnail:
-                            try:
-                                if not 'no_thumbnail.jpg' in newRecord.thumbnail.name:
-                                    if os.path.isfile(newRecord.thumbnail.path):
-                                        os.remove(newRecord.thumbnail.path)
-                                        logger.info(f"Thumbnail deleted during rollback for layer '{layer_name}'")
-                            except Exception as thumb_error:
-                                logger.warning(f"Could not delete thumbnail during rollback for layer '{layer_name}': {str(thumb_error)}")
-                        
-                        # 6. Eliminar de la BD
-                        if layer_id is not None:
-                            try:
-                                Layer.objects.filter(pk=layer_id).delete()
-                                logger.info(f"Layer {layer_id} deleted from database during rollback")
-                            except Exception as db_error:
-                                logger.exception(f"Error deleting layer {layer_id} from database during rollback: {str(db_error)}")
-                                rollback_failed = True
-                                if rollback_error_msg:
-                                    rollback_error_msg += f"; Database cleanup failed: {str(db_error)}"
-                                else:
-                                    rollback_error_msg = f"Database cleanup failed: {str(db_error)}"
-
-                        # 7. Reglas de acceso: solo si la capa ya no existe en GeoServer. Si siguiera publicada,
-                        # borrarlas la dejaría accesible públicamente.
-                        if layer_deleted_successfully:
-                            if layer_id is not None:
-                                try:
-                                    server.deleteLayerRules(newRecord)
-                                    logger.info(f"Access rules deleted during rollback for layer '{layer_name}'")
-                                except Exception as rules_error:
-                                    logger.warning(f"Could not delete access rules during rollback for layer '{layer_name}': {str(rules_error)}")
-                        else:
-                            rollback_failed = True
-                            not_deleted_msg = f"Layer '{workspace.name}:{layer_name}' could not be confirmed as deleted from the backend"
-                            rollback_error_msg = f"{rollback_error_msg}; {not_deleted_msg}" if rollback_error_msg else not_deleted_msg
-
-                        # 8. Actualizar LayerGroup SOLO si la capa NO se eliminó exitosamente. Si se eliminó, LayerGroup se actualizó automáticamente.
-                        if not layer_deleted_successfully:
-                            if newRecord is not None and layer_id is not None:
-                                try:
-                                    server.createOrUpdateGeoserverLayerGroup(newRecord.layer_group)
-                                    logger.info(f"LayerGroup refreshed in backend during rollback for layer '{layer_name}' (after resource deletion)")
-                                except Exception as layergroup_error:
-                                    logger.warning(f"Could not refresh LayerGroup during rollback for layer '{layer_name}': {str(layergroup_error)}")
-                            elif layergroup is not None:
-                                try:
-                                    server.createOrUpdateGeoserverLayerGroup(layergroup)
-                                    logger.info(f"LayerGroup refreshed in backend during rollback for layer '{layer_name}' (after resource deletion, using form layergroup)")
-                                except Exception as layergroup_error:
-                                    logger.warning(f"Could not refresh LayerGroup during rollback for layer '{layer_name}': {str(layergroup_error)}")
-                        else:
-                            logger.debug(f"LayerGroup update skipped during rollback for layer '{layer_name}' (layer was deleted successfully, LayerGroup already updated)")
-                    except Exception as cleanup_error:
-                        logger.exception(f"Error during cleanup rollback for layer '{layer_name}': {str(cleanup_error)}")
-                        rollback_failed = True
-                        rollback_error_msg = f"Critical cleanup error: {str(cleanup_error)}"
-                    
-                    if rollback_failed and rollback_error_msg:
-                        setattr(layer_error, 'rollback_failed', True)
-                        setattr(layer_error, 'rollback_error', rollback_error_msg)
-                        logger.error(f"ROLLBACK FAILED for layer '{layer_name}': {rollback_error_msg}")
-                    
+                    # La capa ya está en GeoServer: se borra, antes que dejarla sin los permisos adecuados
+                    layer_name = form.cleaned_data['name']
+                    logger.error(f"Error publishing layer '{layer_name}', starting rollback: {str(layer_error)}")
+                    rollback_error = _rollback_layer_publication(server, datastore, layer_name, newRecord, layergroup)
+                    if rollback_error:
+                        layer_error.rollback_error = rollback_error
                     # Re-lanzar el error original para que se maneje en el except externo
                     raise
             except utils.TemporalValidationFailed:
@@ -2146,22 +2105,14 @@ def layer_add_with_group(request, layergroup_id):
             except rest_geoserver.RequestError as e:
                 msg = e.server_message
                 logger.exception(msg)
-                
-                if hasattr(e, 'rollback_failed') and e.rollback_failed:
-                    rollback_msg = getattr(e, 'rollback_error', 'Unknown error')
-                    msg += '. ' + _("WARNING: Rollback failed") + ': ' + rollback_msg
-                    logger.critical(f"Layer publication failed AND rollback failed: {msg}")
-                
+                if getattr(e, 'rollback_error', None):
+                    msg = str(msg) + '. ' + _("WARNING: Rollback failed") + ': ' + e.rollback_error
                 form.add_error(None, msg)
             except Exception as e:
                 msg = _("Error: layer could not be published") + '. ' + str(e)
                 logger.exception(msg)
-                
-                if hasattr(e, 'rollback_failed') and e.rollback_failed:
-                    rollback_msg = getattr(e, 'rollback_error', 'Unknown error')
-                    msg += '. ' + _("WARNING: Rollback failed") + ': ' + rollback_msg
-                    logger.critical(f"Layer publication failed AND rollback failed: {msg}")
-                
+                if getattr(e, 'rollback_error', None):
+                    msg = str(msg) + '. ' + _("WARNING: Rollback failed") + ': ' + e.rollback_error
                 # FIXME: the backend should raise more specific exceptions to identify the cause (e.g. layer exists, backend is offline)
                 form.add_error(None, msg)
 
@@ -2213,8 +2164,7 @@ def layer_add_with_group(request, layergroup_id):
             'layergroup_id': layergroup_id,
             'from_redirect': from_redirect,
             'project_id': project_id,
-            'back_url': back_url,
-            'test_rollback': test_rollback
+            'back_url': back_url
             })
 
 @login_required()
@@ -2541,7 +2491,11 @@ def layer_update(request, layer_id):
                 gs.createOrUpdateGeoserverLayerGroup(old_layer_group)
                 gs.createOrUpdateGeoserverLayerGroup(new_layer_group)
 
-            utils.set_layer_permissions(layer, is_public, assigned_read_roles, assigned_write_roles, assigned_manage_roles)
+            try:
+                utils.set_layer_permissions(layer, is_public, assigned_read_roles, assigned_write_roles, assigned_manage_roles)
+            except Exception:
+                logger.exception(f"Error setting the permissions of layer {layer.id}")
+                messages.error(request, _("The permissions of the layer could not be applied in GeoServer. Its previous access rules may still be active: save the layer again."))
             if not download_clip.save_layer_clip_config(layer, request.POST, allow_download, is_public):
                 messages.warning(request, _('Only Polygon / MultiPolygon layers can be used as quick filters.'))
 

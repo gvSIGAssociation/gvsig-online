@@ -5636,3 +5636,25 @@ msgstr ""
 
 msgid "Delete permanently"
 msgstr ""
+
+#, python-brace-format
+msgid "The access rule '{rule}' could not be applied in GeoServer (status {status})"
+msgstr ""
+
+msgid "the layer could not be deleted from GeoServer"
+msgstr ""
+
+msgid "its access has been restricted to the administrator"
+msgstr ""
+
+msgid "its access could not be restricted, so it may be public"
+msgstr ""
+
+msgid "the layer could not be deleted from the database"
+msgstr ""
+
+msgid "WARNING: Rollback failed"
+msgstr ""
+
+msgid "The permissions of the layer could not be applied in GeoServer. Its previous access rules may still be active: save the layer again."
+msgstr ""

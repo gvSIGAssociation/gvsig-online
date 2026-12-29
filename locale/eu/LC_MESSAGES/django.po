@@ -4160,3 +4160,25 @@ msgstr "Saioa iraungi da edo ez duzu baimenik. Kargatu orria berriro eta saiatu 
 msgctxt "detailed info"
 msgid "Suggested by AI"
 msgstr "AAk iradokia"
+
+#, python-brace-format
+msgid "The access rule '{rule}' could not be applied in GeoServer (status {status})"
+msgstr "Ezin izan da '{rule}' sarbide-araua GeoServer-en aplikatu (egoera: {status})"
+
+msgid "the layer could not be deleted from GeoServer"
+msgstr "ezin izan da geruza GeoServer-etik ezabatu"
+
+msgid "its access has been restricted to the administrator"
+msgstr "sarbidea administratzaileari mugatu zaio"
+
+msgid "its access could not be restricted, so it may be public"
+msgstr "ezin izan da sarbidea mugatu; beraz, publikoa izan daiteke"
+
+msgid "the layer could not be deleted from the database"
+msgstr "ezin izan da geruza datu-basetik ezabatu"
+
+msgid "WARNING: Rollback failed"
+msgstr "ABISUA: ezin izan da argitalpena desegin"
+
+msgid "The permissions of the layer could not be applied in GeoServer. Its previous access rules may still be active: save the layer again."
+msgstr "Ezin izan dira geruzaren baimenak GeoServer-en aplikatu. Baliteke aurreko sarbide-arauek indarrean jarraitzea: gorde berriro geruza."

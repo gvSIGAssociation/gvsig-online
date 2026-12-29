@@ -1471,6 +1471,9 @@ def clone_layer(target_datastore, layer, layer_group, clone_conf=None):
                     layer_manage_role.layer = new_layer_instance
                     layer_manage_role.save()
                 server.setLayerDataRules(layer, read_roles, write_roles)
+            else:
+                # do_add_layer deja la capa restringida al administrador: aplicar si es pública o no
+                server.setLayerDataRules(layer, [], [])
             
             set_time_enabled(server, new_layer_instance)
             
