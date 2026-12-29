@@ -2,6 +2,7 @@ from gvsigol_services.models import Layer, Server
 #from gvsigol_services.utils import _get_user
 from gvsigol_auth.auth_backend import get_roles, to_provider_rolename, get_admin_role, get_all_roles
 from django.contrib.auth.models import AnonymousUser, User
+from django.utils.translation import gettext as _
 from .models import LayerReadRole, LayerWriteRole, LayerManageRole, LayerGroupRole, LayerGroup
 from gvsigol_services import geographic_servers
 from gvsigol_services import apps as gvsigol_services_apps
@@ -106,9 +107,53 @@ Pensar responsabilidades para método set_layer_data_rules:
 --> revisar si todo funcionaría como conceptualmente había pensado
 
 """
+def _check_rule_response(result, rule):
+    """
+    Raises an error if GeoServer rejected an access rule. A layer without rules is
+    public, so a rejected rule must never go unnoticed.
+    """
+    if result.status_code >= 400:
+        from gvsigol_services import rest_geoserver
+        logging.getLogger(LOGNAME).error(
+            'GeoServer rejected the access rule %s. Status: %s', rule, result.status_code)
+        raise rest_geoserver.FailedRequestError(
+            result.status_code,
+            _("The access rule '{rule}' could not be applied in GeoServer (status {status})").format(
+                rule=rule, status=result.status_code))
+
 class PlainAuthorizationService():
     def __init__(authn_server_conf):
         pass
+
+    def protect_resource(self, server, workspace_name, name, force=False):
+        """
+        Restricts a resource to the admin role. It is meant to be used before publishing
+        the resource, so that it is never accessible without rules, even if the
+        publication is interrupted. The final rules are set by set_layer_permissions.
+
+        If the resource already exists in GeoServer its current rules are preserved,
+        unless force is True.
+        """
+        exists = False
+        if not force:
+            exists = server.is_layer_published(workspace_name, name)
+        url = server.rest_catalog.get_service_url() + "/security/acl/layers.json"
+        session = server.rest_catalog.get_session()
+        auth = (server.user, server.password)
+        admin_role = to_provider_rolename(get_admin_role(), provider='geoserver')
+        for operation in ('r', 'w'):
+            rule = workspace_name + "." + name + "." + operation
+            data = {rule: admin_role}
+            if exists:
+                result = session.post(url, json=data, verify=False, auth=auth)
+                if result.status_code == 409:
+                    # the resource already has this rule: keep it
+                    continue
+            else:
+                result = session.put(url, json=data, verify=False, auth=auth)
+                if result.status_code == 409:
+                    result = session.post(url, json=data, verify=False, auth=auth)
+            _check_rule_response(result, rule)
     
     def get_write_restrictions(self, request_or_user, layer_id):
         """
@@ -292,11 +337,15 @@ class PlainAuthorizationService():
         """
         layers = Layer.objects.filter(external=False, datastore__workspace__server=server)
         for layer in layers:
-            read_roles = LayerReadRole.objects.filter(layer=layer).values_list('role', flat=True).distinct()
-            self.set_layer_read_rules(layer, read_roles)
+            try:
+                read_roles = LayerReadRole.objects.filter(layer=layer).values_list('role', flat=True).distinct()
+                self.set_layer_read_rules(layer, read_roles)
 
-            write_roles = LayerWriteRole.objects.filter(layer=layer).values_list('role', flat=True).distinct()
-            self.set_layer_write_rules(layer, write_roles)
+                write_roles = LayerWriteRole.objects.filter(layer=layer).values_list('role', flat=True).distinct()
+                self.set_layer_write_rules(layer, write_roles)
+            except Exception:
+                # keep on setting the rules of the remaining layers
+                logging.getLogger(LOGNAME).exception('Error setting the access rules of layer %s', layer.id)
         self._setWfsTransactionRules(server)
 
     def set_data_rules(self):
@@ -343,6 +392,7 @@ class PlainAuthorizationService():
             # We could delete and then add, but it is safer in this way (the layer remains protected in every instant)
             # It also safe if the geoserver/gvsigol rules get incoherent
             result = gs.rest_catalog.get_session().post(url, json=data, verify=False, auth=(gs.user, gs.password))
+        _check_rule_response(result, read_rule_path)
     
     def set_layer_write_rules(self, layer, write_roles):
         gs = geographic_servers.get_instance().get_server_by_id(layer.datastore.workspace.server.id)
@@ -364,6 +414,7 @@ class PlainAuthorizationService():
                 # We could delete and then add, but it is safer in this way (the layer remains protected in every instant)
                 # It also safe if the geoserver/gvsigol rules get incoherent 
                 result = gs.rest_catalog.get_session().post(url, json=data, verify=False, auth=(gs.user, gs.password))
+            _check_rule_response(result, write_rule_path)
         else:
             # clean any existing write rule for the layer 
             gs.rest_catalog.get_session().delete(gs.rest_catalog.get_service_url() + "/security/acl/layers/" + write_rule_path, verify=False, auth=(gs.user, gs.password))
@@ -380,7 +431,11 @@ class PlainAuthorizationService():
             service['wfs.Transaction'] = service_write_roles
             result = gs.rest_catalog.get_session().put(services_url, json=service, verify=False, auth=(gs.user, gs.password))
             if result.status_code == 409:
-                gs.rest_catalog.get_session().post(services_url, json=service, verify=False, auth=(gs.user, gs.password))
+                result = gs.rest_catalog.get_session().post(services_url, json=service, verify=False, auth=(gs.user, gs.password))
+            if result.status_code >= 400:
+                # service-wide rule: it does not expose the layer, which has its own rules
+                logging.getLogger(LOGNAME).error(
+                    'GeoServer rejected the wfs.Transaction rule. Status: %s', result.status_code)
 
     def setWfsTransactionRules(self):
         for s in Server.objects.all():

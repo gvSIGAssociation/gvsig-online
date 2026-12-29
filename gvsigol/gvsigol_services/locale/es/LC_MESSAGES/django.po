@@ -7189,3 +7189,25 @@ msgstr "Papelera"
 
 msgid "Delete permanently"
 msgstr "Borrar definitivamente"
+
+#, python-brace-format
+msgid "The access rule '{rule}' could not be applied in GeoServer (status {status})"
+msgstr "No se ha podido aplicar la regla de acceso '{rule}' en GeoServer (estado {status})"
+
+msgid "the layer could not be deleted from GeoServer"
+msgstr "no se ha podido borrar la capa de GeoServer"
+
+msgid "its access has been restricted to the administrator"
+msgstr "su acceso se ha restringido al administrador"
+
+msgid "its access could not be restricted, so it may be public"
+msgstr "no se ha podido restringir su acceso, así que puede ser pública"
+
+msgid "the layer could not be deleted from the database"
+msgstr "no se ha podido borrar la capa de la base de datos"
+
+msgid "WARNING: Rollback failed"
+msgstr "AVISO: no se ha podido deshacer la publicación"
+
+msgid "The permissions of the layer could not be applied in GeoServer. Its previous access rules may still be active: save the layer again."
+msgstr "No se han podido aplicar los permisos de la capa en GeoServer. Es posible que sigan activas las reglas de acceso anteriores: vuelve a guardar la capa."

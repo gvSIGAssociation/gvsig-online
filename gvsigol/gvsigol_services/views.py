@@ -1658,8 +1658,25 @@ def backend_fields_list(request):
     return HttpResponseBadRequest()
 
 
+def _protect_resource(server, workspace_name, name, force=False):
+    """
+    Restringe un recurso de GeoServer al administrador. Devuelve False si el servicio
+    de autorización del servidor no lo permite.
+    """
+    authz = server.getAuthorizationService()
+    if not hasattr(authz, 'protect_resource'):
+        logger.warning(f"{type(authz).__name__} cannot protect the resource '{workspace_name}:{name}' in advance")
+        return False
+    authz.protect_resource(server, workspace_name, name, force=force)
+    return True
+
+
 def do_add_layer(server, datastore, name, title, is_queryable, extraParams):
     workspace = datastore.workspace
+
+    # GeoServer da acceso público a las capas sin reglas: se restringe antes de publicarla.
+    # Los permisos definitivos se asignan después, con set_layer_permissions
+    _protect_resource(server, workspace.name, name)
 
     # first create the resource on the backend
     server.createResource(
@@ -1671,13 +1688,117 @@ def do_add_layer(server, datastore, name, title, is_queryable, extraParams):
     )
 
     if datastore.type != 'e_WMS' and datastore.type != 'c_ImageMosaic':
-        server.setQueryable(
-            workspace.name,
-            datastore.name,
-            datastore.type,
-            name,
-            is_queryable
-        )
+        try:
+            server.setQueryable(
+                workspace.name,
+                datastore.name,
+                datastore.type,
+                name,
+                is_queryable
+            )
+        except Exception:
+            logger.error(f"Error configuring the new resource '{workspace.name}:{name}': it will be deleted")
+            # purge=False: se conserva la tabla o vista de la BD
+            server.deleteResource(workspace, datastore, Layer(name=name), purge=False)
+            raise
+
+
+def _rollback_layer_publication(server, datastore, name, layer, layer_group):
+    """
+    Deshace la publicación de una capa que ha fallado después de crear el recurso en
+    GeoServer. Conserva la tabla o vista de la BD. Si no se puede confirmar que la capa
+    se ha borrado de GeoServer, la deja restringida al administrador.
+
+    layer es el registro Layer, o None si no se llegó a crear. No lanza excepciones:
+    devuelve un mensaje con lo que no se ha podido deshacer, o None si todo ha ido bien.
+    """
+    workspace = datastore.workspace
+    layer_id = layer.pk if layer is not None else None
+    errors = []
+
+    # 1. Estilos
+    if layer_id is not None:
+        try:
+            server.deleteLayerStyles(layer)
+        except Exception:
+            logger.exception(f"Rollback of layer '{name}': could not delete the styles")
+
+    # 2. Recurso de GeoServer. deleteResource no informa de los errores: hay que comprobarlo
+    deleted = False
+    try:
+        server.deleteResource(workspace, datastore, layer if layer is not None else Layer(name=name), purge=False)
+        time.sleep(0.5)  # Pequeña espera para que GeoServer procese la eliminación
+        if server.is_layer_published(workspace.name, name):
+            # GeoServer no borra el recurso si la capa está en un grupo: borrar antes la capa.
+            # Nombre cualificado: puede haber capas homónimas en otros workspaces
+            catalog = server.getGsconfig()
+            catalog.delete(catalog.get_layer(workspace.name + ':' + name), purge=False, recurse=True)
+            time.sleep(0.5)
+        deleted = not server.is_layer_published(workspace.name, name)
+    except Exception:
+        logger.exception(f"Rollback of layer '{name}': error deleting the resource from GeoServer")
+
+    # 3. Si la capa sigue publicada (o no se sabe), que solo la vea el administrador
+    if not deleted:
+        errors.append(_("the layer could not be deleted from GeoServer"))
+        restricted = False
+        try:
+            restricted = _protect_resource(server, workspace.name, name, force=True)
+        except Exception:
+            logger.exception(f"Rollback of layer '{name}': could not restrict the access")
+        if restricted:
+            errors.append(_("its access has been restricted to the administrator"))
+        else:
+            errors.append(_("its access could not be restricted, so it may be public"))
+
+    # 4. Recargar el datastore para que el recurso vuelva a aparecer como disponible
+    try:
+        server.rest_catalog.datastore_reload(workspace.name, datastore.name, user=server.user, password=server.password)
+        time.sleep(2)
+    except Exception:
+        logger.exception(f"Rollback of layer '{name}': could not reload the datastore")
+
+    if layer_id is not None:
+        # 5. TOC de los proyectos
+        try:
+            core_utils.toc_remove_layer(layer)
+        except Exception:
+            logger.exception(f"Rollback of layer '{name}': could not remove the layer from the TOC")
+
+        # 6. Miniatura
+        try:
+            if layer.thumbnail and 'no_thumbnail.jpg' not in layer.thumbnail.name and os.path.isfile(layer.thumbnail.path):
+                os.remove(layer.thumbnail.path)
+        except Exception:
+            logger.exception(f"Rollback of layer '{name}': could not delete the thumbnail")
+
+        # 7. Registro de la BD
+        try:
+            Layer.objects.filter(pk=layer_id).delete()
+        except Exception:
+            logger.exception(f"Rollback of layer '{name}': could not delete the layer {layer_id} from the database")
+            errors.append(_("the layer could not be deleted from the database"))
+
+    # 8. Reglas de acceso: solo si la capa ya no existe, porque sin reglas sería pública
+    if deleted:
+        try:
+            server.deleteLayerRules(layer if layer is not None else Layer(name=name, datastore=datastore))
+        except Exception:
+            logger.exception(f"Rollback of layer '{name}': could not delete the access rules")
+
+    # 9. Grupo de capas: al borrar la capa, GeoServer ya la quita del grupo
+    if not deleted and layer_group is not None:
+        try:
+            server.createOrUpdateGeoserverLayerGroup(layer_group)
+        except Exception:
+            logger.exception(f"Rollback of layer '{name}': could not refresh the layer group")
+
+    if errors:
+        message = '; '.join(str(e) for e in errors)
+        logger.critical(f"Rollback of layer '{workspace.name}:{name}' (ID: {layer_id}) failed: {message}")
+        return message
+    logger.info(f"Rollback of layer '{workspace.name}:{name}' (ID: {layer_id}) completed")
+    return None
 
 def do_config_layer(server, layer, featuretype):
     layer_autoconfig(layer, featuretype)
@@ -1893,86 +2014,105 @@ def layer_add_with_group(request, layergroup_id):
                 server = geographic_servers.get_instance().get_server_by_id(workspace.server.id)
                 # first create the resource on the backend
                 do_add_layer(server, datastore, form.cleaned_data['name'], form.cleaned_data['title'], is_queryable, extraParams)
+                
+                newRecord = None
+                try:
+                    # Generar abstract estructurado si no existe
+                    if not abstract:
+                        abstract = _get_default_abstract(datastore.type, form.cleaned_data['title'])
 
-                # Generar abstract estructurado si no existe
-                if not abstract:
-                    abstract = _get_default_abstract(datastore.type, form.cleaned_data['title'])
+                    # save it on DB if successfully created
+                    del form.cleaned_data['format']
+                    newRecord = Layer(**form.cleaned_data)
+                    if not newRecord.source_name:
+                        newRecord.source_name = newRecord.name
+                    newRecord.external = False
+                    newRecord.created_by = request.user.username
+                    newRecord.type = datastore.type
+                    newRecord.visible = is_visible
+                    newRecord.queryable = is_queryable
+                    newRecord.allow_download = allow_download
+                    # Una vista SQL no admite ALTER/UPDATE: la calculadora no puede escribir en ella
+                    newRecord.allow_calculated_fields = allow_calculated_fields if (datastore.type == 'v_PostGIS' and not is_view) else False
+                    newRecord.cached = cached
+                    newRecord.single_image = single_image
+                    newRecord.abstract = abstract
+                    newRecord.time_enabled = time_enabled
+                    newRecord.time_enabled_field = time_field
+                    newRecord.time_enabled_endfield = time_endfield
+                    newRecord.time_presentation = time_presentation
+                    newRecord.time_resolution_year = time_resolution_year
+                    newRecord.time_resolution_month = time_resolution_month
+                    newRecord.time_resolution_week = time_resolution_week
+                    newRecord.time_resolution_day = time_resolution_day
+                    newRecord.time_resolution_hour = time_resolution_hour
+                    newRecord.time_resolution_minute = time_resolution_minute
+                    newRecord.time_resolution_second = time_resolution_second
+                    newRecord.time_default_value_mode = time_default_value_mode
+                    newRecord.time_default_value = time_default_value
+                    newRecord.time_resolution = time_resolution
+                    newRecord.detailed_info_enabled = detailed_info_enabled
+                    newRecord.detailed_info_button_title = detailed_info_button_title
+                    newRecord.detailed_info_html = detailed_info_html
+                    newRecord.timeout = request.POST.get('timeout')
+                    newRecord.real_time = real_time
+                    newRecord.vector_tile = vector_tile
+                    newRecord.update_interval = _update_interval_ms_from_form(request.POST.get('update_interval'))
 
-                # save it on DB if successfully created
-                del form.cleaned_data['format']
-                newRecord = Layer(**form.cleaned_data)
-                if not newRecord.source_name:
-                    newRecord.source_name = newRecord.name
-                newRecord.external = False
-                newRecord.created_by = request.user.username
-                newRecord.type = datastore.type
-                newRecord.visible = is_visible
-                newRecord.queryable = is_queryable
-                newRecord.allow_download = allow_download
-                # Una vista SQL no admite ALTER/UPDATE: la calculadora no puede escribir en ella
-                newRecord.allow_calculated_fields = allow_calculated_fields if (datastore.type == 'v_PostGIS' and not is_view) else False
-                newRecord.cached = cached
-                newRecord.single_image = single_image
-                newRecord.abstract = abstract
-                newRecord.time_enabled = time_enabled
-                newRecord.time_enabled_field = time_field
-                newRecord.time_enabled_endfield = time_endfield
-                newRecord.time_presentation = time_presentation
-                newRecord.time_resolution_year = time_resolution_year
-                newRecord.time_resolution_month = time_resolution_month
-                newRecord.time_resolution_week = time_resolution_week
-                newRecord.time_resolution_day = time_resolution_day
-                newRecord.time_resolution_hour = time_resolution_hour
-                newRecord.time_resolution_minute = time_resolution_minute
-                newRecord.time_resolution_second = time_resolution_second
-                newRecord.time_default_value_mode = time_default_value_mode
-                newRecord.time_default_value = time_default_value
-                newRecord.time_resolution = time_resolution
-                newRecord.detailed_info_enabled = detailed_info_enabled
-                newRecord.detailed_info_button_title = detailed_info_button_title
-                newRecord.detailed_info_html = detailed_info_html
-                newRecord.timeout = request.POST.get('timeout')
-                newRecord.real_time = real_time
-                newRecord.vector_tile = vector_tile
-                newRecord.update_interval = _update_interval_ms_from_form(request.POST.get('update_interval'))
+                    params = {}
+                    params['format'] = format_value
+                    params['has_geometry'] = has_geometry
+                    newRecord.external_params = json.dumps(params)
 
-                params = {}
-                params['format'] = format_value
-                params['has_geometry'] = has_geometry
-                newRecord.external_params = json.dumps(params)
+                    newRecord.save()
+                    detailed_info_utils.save_data(newRecord, detailed_info_data)
 
-                newRecord.save()
-                detailed_info_utils.save_data(newRecord, detailed_info_data)
+                    featuretype = {
+                        'max_features': maxFeatures
+                    }
 
-                featuretype = {
-                    'max_features': maxFeatures
-                }
+                    utils.set_layer_permissions(newRecord, is_public, assigned_read_roles, assigned_write_roles, assigned_manage_roles)
 
-                utils.set_layer_permissions(newRecord, is_public, assigned_read_roles, assigned_write_roles, assigned_manage_roles)
-                do_config_layer(server, newRecord, featuretype)
-                if not download_clip.save_layer_clip_config(newRecord, request.POST, allow_download, is_public):
-                    messages.warning(request, _('Only Polygon / MultiPolygon layers can be used as quick filters.'))
-                if newRecord.cached:
-                    tasks.update_wmts_layer_info.apply_async(args=[newRecord.id])
+                    do_config_layer(server, newRecord, featuretype)
 
-                if redirect_to_layergroup and (layergroup_id != newRecord.layer_group.id):
-                    new_layergroup_id = newRecord.layer_group.id
-                    if project_id:
-                        to_url =  reverse('layergroup_update_with_project', kwargs={'lgid': new_layergroup_id, 'project_id': project_id})+query_string
+                    if not download_clip.save_layer_clip_config(newRecord, request.POST, allow_download, is_public):
+                        messages.warning(request, _('Only Polygon / MultiPolygon layers can be used as quick filters.'))
+
+                    if newRecord.cached:
+                        tasks.update_wmts_layer_info.apply_async(args=[newRecord.id])
+
+                    if redirect_to_layergroup and (layergroup_id != newRecord.layer_group.id):
+                        new_layergroup_id = newRecord.layer_group.id
+                        if project_id:
+                            to_url =  reverse('layergroup_update_with_project', kwargs={'lgid': new_layergroup_id, 'project_id': project_id})+query_string
+                        else:
+                            to_url = reverse('layergroup_update', kwargs={'lgid': new_layergroup_id})+query_string
                     else:
-                        to_url = reverse('layergroup_update', kwargs={'lgid': new_layergroup_id})+query_string
-                else:
-                    to_url = back_url
-                return HttpResponseRedirect(to_url)
+                        to_url = back_url
+                    return HttpResponseRedirect(to_url)
+
+                except Exception as layer_error:
+                    # La capa ya está en GeoServer: se borra, antes que dejarla sin los permisos adecuados
+                    layer_name = form.cleaned_data['name']
+                    logger.error(f"Error publishing layer '{layer_name}', starting rollback: {str(layer_error)}")
+                    rollback_error = _rollback_layer_publication(server, datastore, layer_name, newRecord, layergroup)
+                    if rollback_error:
+                        layer_error.rollback_error = rollback_error
+                    # Re-lanzar el error original para que se maneje en el except externo
+                    raise
             except utils.TemporalValidationFailed:
                 pass
             except rest_geoserver.RequestError as e:
                 msg = e.server_message
                 logger.exception(msg)
+                if getattr(e, 'rollback_error', None):
+                    msg = str(msg) + '. ' + _("WARNING: Rollback failed") + ': ' + e.rollback_error
                 form.add_error(None, msg)
             except Exception as e:
                 msg = _("Error: layer could not be published") + '. ' + str(e)
                 logger.exception(msg)
+                if getattr(e, 'rollback_error', None):
+                    msg = str(msg) + '. ' + _("WARNING: Rollback failed") + ': ' + e.rollback_error
                 # FIXME: the backend should raise more specific exceptions to identify the cause (e.g. layer exists, backend is offline)
                 form.add_error(None, msg)
 
@@ -2351,7 +2491,11 @@ def layer_update(request, layer_id):
                 gs.createOrUpdateGeoserverLayerGroup(old_layer_group)
                 gs.createOrUpdateGeoserverLayerGroup(new_layer_group)
 
-            utils.set_layer_permissions(layer, is_public, assigned_read_roles, assigned_write_roles, assigned_manage_roles)
+            try:
+                utils.set_layer_permissions(layer, is_public, assigned_read_roles, assigned_write_roles, assigned_manage_roles)
+            except Exception:
+                logger.exception(f"Error setting the permissions of layer {layer.id}")
+                messages.error(request, _("The permissions of the layer could not be applied in GeoServer. Its previous access rules may still be active: save the layer again."))
             if not download_clip.save_layer_clip_config(layer, request.POST, allow_download, is_public):
                 messages.warning(request, _('Only Polygon / MultiPolygon layers can be used as quick filters.'))
 

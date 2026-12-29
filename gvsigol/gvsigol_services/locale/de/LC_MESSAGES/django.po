@@ -4833,3 +4833,25 @@ msgstr "Papierkorb"
 
 msgid "Delete permanently"
 msgstr "Endgültig löschen"
+
+#, python-brace-format
+msgid "The access rule '{rule}' could not be applied in GeoServer (status {status})"
+msgstr "Die Zugriffsregel '{rule}' konnte in GeoServer nicht angewendet werden (Status {status})"
+
+msgid "the layer could not be deleted from GeoServer"
+msgstr "der Layer konnte nicht aus GeoServer gelöscht werden"
+
+msgid "its access has been restricted to the administrator"
+msgstr "der Zugriff wurde auf den Administrator beschränkt"
+
+msgid "its access could not be restricted, so it may be public"
+msgstr "der Zugriff konnte nicht beschränkt werden, der Layer ist möglicherweise öffentlich"
+
+msgid "the layer could not be deleted from the database"
+msgstr "der Layer konnte nicht aus der Datenbank gelöscht werden"
+
+msgid "WARNING: Rollback failed"
+msgstr "WARNUNG: Die Veröffentlichung konnte nicht rückgängig gemacht werden"
+
+msgid "The permissions of the layer could not be applied in GeoServer. Its previous access rules may still be active: save the layer again."
+msgstr "Die Berechtigungen des Layers konnten in GeoServer nicht angewendet werden. Die bisherigen Zugriffsregeln sind möglicherweise noch aktiv: Speichern Sie den Layer erneut."

@@ -394,6 +394,19 @@ class Geoserver():
             pass
         return False
 
+    def is_layer_published(self, workspace, name):
+        """
+        Checks if a layer exists in GeoServer. Unlike resource_exists, it raises an
+        error when GeoServer can't tell, instead of assuming that it does not exist.
+        """
+        url = self.rest_catalog.get_service_url() + '/layers/' + workspace + ':' + name + '.json'
+        result = self.rest_catalog.get_session().get(url, verify=False, auth=(self.user, self.password))
+        if result.status_code == 200:
+            return True
+        if result.status_code == 404:
+            return False
+        raise rest_geoserver.FailedRequestError(result.status_code, result.content)
+
     def updateDatastore(self, wsname, dsname, description, dstype, conn_params):
         try:
             format_nature=dstype[:1]

@@ -6527,3 +6527,25 @@ msgstr "Lixeira"
 
 msgid "Delete permanently"
 msgstr "Excluir definitivamente"
+
+#, python-brace-format
+msgid "The access rule '{rule}' could not be applied in GeoServer (status {status})"
+msgstr "Não foi possível aplicar a regra de acesso '{rule}' no GeoServer (status {status})"
+
+msgid "the layer could not be deleted from GeoServer"
+msgstr "não foi possível excluir a camada do GeoServer"
+
+msgid "its access has been restricted to the administrator"
+msgstr "o acesso foi restrito ao administrador"
+
+msgid "its access could not be restricted, so it may be public"
+msgstr "não foi possível restringir o acesso, portanto pode ser pública"
+
+msgid "the layer could not be deleted from the database"
+msgstr "não foi possível excluir a camada do banco de dados"
+
+msgid "WARNING: Rollback failed"
+msgstr "AVISO: não foi possível desfazer a publicação"
+
+msgid "The permissions of the layer could not be applied in GeoServer. Its previous access rules may still be active: save the layer again."
+msgstr "Não foi possível aplicar as permissões da camada no GeoServer. As regras de acesso anteriores podem continuar ativas: salve a camada novamente."
